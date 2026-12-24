@@ -21,6 +21,7 @@ internal sealed class MailCatalog
         return new StreamReader(input).ReadToEnd();
     }
 
+    // string source 为邮件目录 JSON，SummonCatalog rewards 为可用奖励目录。构造函数校验资源和模板，无返回值。
     internal MailCatalog(string source, SummonCatalog rewards)
     {
         this.rewards = rewards;
@@ -29,7 +30,7 @@ internal sealed class MailCatalog
             throw new InvalidDataException("Invalid mail catalog fields.");
         if (config.SchemaVersion != 1 || config.RulesVersion < 1 || config.LetterTypes.Length != 2 || !config.LetterTypes.Any(x => x.Id == "standard" && x.BulkEligible) || !config.LetterTypes.Any(x => x.Id == "gm" && !x.BulkEligible))
             throw new InvalidDataException("Invalid mail rules.");
-        if (config.Senders.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 64 || x.Name.Any(char.IsControl) || !PresentationId(x.Icon)) || config.Resources.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 120 || !PresentationId(x.Icon)) || config.Bundles.Any(x => x.Attachments == null || x.Attachments.Any(x => x == null) || !PresentationId(x.Icon) || (!string.IsNullOrEmpty(x.Cover) && !PresentationId(x.Cover))))
+        if (config.Senders.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 64 || x.Name.Any(char.IsControl) || !PresentationId(x.Icon)) || config.Resources.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 120 || x.Stars is < 0 or > 6 || !PresentationId(x.Icon)) || config.Bundles.Any(x => x.Attachments == null || x.Attachments.Any(x => x == null) || !PresentationId(x.Icon) || (!string.IsNullOrEmpty(x.Cover) && !PresentationId(x.Cover))))
             throw new InvalidDataException("Invalid mail presentation.");
         foreach (var ids in new[]
         {
@@ -57,13 +58,14 @@ internal sealed class MailCatalog
         }
     }
 
+    // 无参数，返回 object，包含可发放资源、显示星级、发件人、模板与管理端输入约束。
     internal object SafeCatalog() => new
     {
         config.RulesVersion,
         config.LetterTypes,
         config.Senders,
         resources = config.Resources.Where(x => CanIssue(x.Kind, x.Key))
-            .Select(x => new { x.Kind, x.Key, x.Name, x.Icon, maxQuantity = IsInstance(x.Kind) ? 10 : 1_000_000 }),
+            .Select(x => new { x.Kind, x.Key, x.Name, x.Icon, x.Stars, maxQuantity = IsInstance(x.Kind) ? 10 : 1_000_000 }),
         bundles = availableBundles,
         templates = availableTemplates,
         limits = new
@@ -111,6 +113,8 @@ internal sealed class MailCatalog
         return new(config.RulesVersion, template?.Id ?? "custom", type, sender.Id, sender.Name, sender.Icon, title, body, days, letter.BulkEligible, outer, flattened, presentation, outer.FirstOrDefault(x => x.Presentation == presentation)?.Cover ?? "");
     }
 
+    // MailAttachmentInput input 为附件，HashSet<string> stack 追踪礼包循环，int depth 为嵌套层数。
+    // 返回 MailReward，冻结业务键、显示信息与数量，英雄和神器的星级仍以实际模板为准。
     private MailReward FreezeAttachment(MailAttachmentInput input, HashSet<string> stack, int depth)
     {
         if (input == null || input.Quantity is < 1 or > 1_000_000 || input.Kind == null || input.Key == null || depth > 8)
@@ -126,7 +130,7 @@ internal sealed class MailCatalog
         }
 
         var resource = config.Resources.FirstOrDefault(x => x.Kind == input.Kind && x.Key == input.Key) ?? throw Invalid();
-        int stars = 0;
+        int stars = resource.Stars;
         EquipmentGrant? equipment = null;
         bool valid = input.Kind switch
         {
@@ -162,6 +166,6 @@ internal sealed class MailCatalog
 internal sealed record MailConfiguration(int SchemaVersion, int RulesVersion, MailLetterType[] LetterTypes, MailSender[] Senders, MailResource[] Resources, MailBundle[] Bundles, MailTemplate[] Templates);
 internal sealed record MailLetterType(string Id, bool BulkEligible);
 internal sealed record MailSender(string Id, string Name, string Icon);
-internal sealed record MailResource(string Kind, string Key, string Name, string Icon);
+internal sealed record MailResource(string Kind, string Key, string Name, string Icon, int Stars = 0);
 internal sealed record MailBundle(string Id, string Name, string Icon, string Presentation, string Cover, MailAttachmentInput[] Attachments);
 internal sealed record MailTemplate(string Id, string Purpose, string LetterType, string SenderId, string Title, string Body, int ExpiresInDays, MailAttachmentInput[] Attachments);

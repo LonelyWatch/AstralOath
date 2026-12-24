@@ -440,6 +440,28 @@ namespace AstralOath.Client.FoundationDemo
                     TransferReward = ShowTransferReward,
                     ChoiceAssets = assets,
                     ArtifactChoiceName = id => artifactArt?.Find(id)?.template.Name,
+                    OpenMoonlightBook = async (options, owned, redeem, ct) =>
+                    {
+                        using var book = new BindingScope(ct);
+                        var window = pages.Summon.Get();
+                        var effects = pages.Presentation.Get();
+                        var ready = Task.WhenAll(window, effects);
+                        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        using var registration = ct.Register(() => cancelled.TrySetResult(true));
+                        await Task.WhenAny(ready, cancelled.Task);
+                        ct.ThrowIfCancellationRequested();
+                        await ready;
+                        var choice = new SummonWindowBinder(window.Result, summon, art, characterArt, artifactArt,
+                            effects.Result, assets, locale, ReturnHome);
+                        choice.OpenInformation = (hero, id, cancel) =>
+                            OpenCatalogInformationAsync(hero, id, cancel, heroStars: 5);
+                        await choice.OpenMoonlightBookAsync(book, options, owned, async (id, cancel) =>
+                        {
+                            var granted = await redeem(id, cancel);
+                            firstReads.ReconcileInventories();
+                            return granted;
+                        });
+                    },
                     TicketReceived = (receipt,ct) =>
                     {
                         firstReads.ReconcileInventories();

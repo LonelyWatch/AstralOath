@@ -60,6 +60,9 @@ internal sealed partial class SummonCatalog
         var skills = heroCatalog.Skills.ToDictionary(skill => skill.Id, StringComparer.Ordinal);
         var moonlight = heroCatalog.Heroes.Where(x => x.Element is "light" or "dark")
             .Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        // 首期月光羁绊按展示顺序固定。后续扩充月光召唤或调整 UP 均不会扩大自选书的范围。
+        MoonlightChoiceCandidates = new[] { "c2007", "c2012", "c2047", "c1022", "c2006", "c2050" }
+            .Where(id => moonlight.Contains(id) && HeroGrades[id] == 5 && HeroLaunchPolicy.Current.Allows(id)).ToArray();
         for (int i = 0; i < config.Banners.Length; i++)
         {
             var source = config.Banners[i];
@@ -131,6 +134,7 @@ internal sealed partial class SummonCatalog
     internal IReadOnlyDictionary<string, int> HeroGrades { get; }
     internal IReadOnlyDictionary<string, int> ArtifactGrades { get; }
     internal int StorageCapacity => config.StorageCapacity;
+    internal string[] MoonlightChoiceCandidates { get; }
     internal string[] WishHeroCandidates { get; }
     internal string[] WishArtifactCandidates { get; }
 

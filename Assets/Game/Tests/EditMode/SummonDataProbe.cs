@@ -25,7 +25,7 @@ namespace AstralOath.Client.Tests
         const string Page="Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab";
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         sealed class Entry{internal string Id,Role,Path;internal RectTransform Source;}
-        sealed class Labels:ILocaleService
+        internal sealed class Labels:ILocaleService
         {
             public string TextLocale=>"zh-Hans";public string VoiceLocale=>"ja";
             public event Action TextChanged{add{}remove{}}public void SelectText(string x){}public void SelectVoice(string x){}
@@ -68,7 +68,7 @@ namespace AstralOath.Client.Tests
                 float scale=viewport.y/1080f;var surface=new GameObject("SummonData",typeof(RectTransform),typeof(Canvas)).GetComponent<RectTransform>();
                 var canvas=surface.GetComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;canvas.enabled=false;surface.sizeDelta=new Vector2(viewport.x/scale,1080);
                 surface.localScale=new Vector3(scale,scale,1);surface.gameObject.SetActive(false);var binding=new BindingScope(CancellationToken.None);
-                var art=ScriptableObject.CreateInstance<HomeHeroArt>();var artifacts=ScriptableObject.CreateInstance<ArtifactArtCatalog>();GameObject instance=null;HeroRosterPortrait portrait=null;
+                var art=ScriptableObject.CreateInstance<HomeHeroArt>();var presentation=ScriptableObject.CreateInstance<global::AstralOath.Client.Summon.SummonPresentation>();var artifacts=ScriptableObject.CreateInstance<ArtifactArtCatalog>();GameObject instance=null;HeroRosterPortrait portrait=null;
                 try
                 {
                     instance=(GameObject)PrefabUtility.InstantiatePrefab(source,surface);var map=instance.GetComponent<BindingMap>();
@@ -81,8 +81,8 @@ namespace AstralOath.Client.Tests
                         new HomeHeroArt.Hero{id="c1002",name="伊赛丽亚测量名字",heroClass="ranger",elementId="light",zodiac="leo",element=sprite,cardElement=sprite,role=sprite,zodiacIcon=sprite}};
                     Set(artifacts,"entries",new Dictionary<string,ArtifactArtCatalog.Entry>(StringComparer.Ordinal));
                     var viewType=Module("SummonWindow");Assert.That(typeof(UIBaseView).IsAssignableFrom(viewType),Is.True);var view=Activator.CreateInstance(viewType);
-                    Invoke(typeof(UIBaseView),view,"Attach",instance);Invoke(viewType,view,"BindCardLayout",binding);Invoke(viewType,view,"LayoutConfirmation",count==10);
-                    var binderType=Module("SummonWindowBinder");var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(binding);var binder=Activator.CreateInstance(binderType,new object[]{view,null,art,imageArt,artifacts,null,null,new Labels(),null,null});
+                    Invoke(typeof(UIBaseView),view,"Attach",instance);Invoke(viewType,view,"BindCardLayout",binding);Invoke(viewType,view,"LayoutConfirmation",count==10,false);
+                    var binderType=Module("SummonWindowBinder");var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(binding);var binder=Activator.CreateInstance(binderType,new object[]{view,null,art,imageArt,artifacts,presentation,null,new Labels(),null,null});
                     Set(binder,"images",new HeroArtImages(imageArt,binding));
                     var pages=new[]{"mainPage","resultPanel","revealPanel"}.Select(k=>map.Require<GameObject>(k)).ToArray();
                     var overlays=new[]{"confirmPanel","infoPanel","wishPanel","storagePanel","settingsPanel"}.Select(k=>map.Require<GameObject>(k)).ToArray();
@@ -92,16 +92,25 @@ namespace AstralOath.Client.Tests
                         new JObject{["kind"]="hero",["templateId"]="c1001",["stars"]=3,["weight"]=500},new JObject{["kind"]="hero",["templateId"]="c1002",["stars"]=5,["weight"]=100},
                         new JObject{["kind"]="artifact",["templateId"]="ProbeArtifact",["stars"]=4,["weight"]=400})};
                     Set(binder,"state",Dto("SummonState",new JObject{["banners"]=new JArray(banner),["wishHeroes"]=new JArray(),["wishArtifacts"]=new JArray()}));
+                    Set(binder,"bannerId","iseria");
                     Set(binder,"lastReceipt",Dto("SummonReceipt",new JObject{["bannerId"]="iseria",["payment"]="bookmarks",["count"]=count,["results"]=rewards}));
                     surface.gameObject.SetActive(true);Invoke(binderType,binder,"ShowSummary");Flush();
                     var summary=map.Require<RectTransform>("resultItems");Assert.That(summary.childCount,Is.EqualTo(count));
-                    for(int i=0;i<count;i++)MeasureRole("Summary",sourceMap.Require<GameObject>("resultCardTemplate").transform,summary.GetChild(i),"Summary"+count+"/"+(i+1));
+                    for(int i=0;i<count;i++)
+                    {
+                        var row=summary.GetChild(i);
+                        Assert.That(row.GetComponentsInChildren(Glow,true).Length,Is.EqualTo((int)rewards[i]["stars"]-3),"结果卡动态光效层数");
+                        MeasureRole("Summary",sourceMap.Require<GameObject>("resultCardTemplate").transform,row,"Summary"+count+"/"+(i+1));
+                    }
                     // Each remaining template is measured only after its real Binder creates/places it.
                     map.Require<GameObject>("wishPanel").SetActive(true);
                     foreach(string list in new[]{"wishItems","wishSelectedHeroes","wishSelectedArtifacts"})
                     {
                         bool chosen=list!="wishItems";Invoke(binderType,binder,"ResizeWishGrid",list,chosen);
-                        Invoke(binderType,binder,"AddWishCard",list,list=="wishSelectedArtifacts"?"artifact":"hero",list=="wishSelectedArtifacts"?"ProbeArtifact":"c1001",count==10,chosen);
+                        bool artifact=list=="wishSelectedArtifacts";string id=artifact?"ProbeArtifact":"c1001";
+                        var selected=new HashSet<string>(StringComparer.Ordinal);
+                        if(count==10||chosen)selected.Add(id);
+                        Invoke(binderType,binder,"RenderWishCards",list,artifact?"artifact":"hero",new[]{id},selected,chosen);
                     }
                     Flush();
                     foreach(string list in new[]{"wishItems","wishSelectedHeroes","wishSelectedArtifacts"})
@@ -130,7 +139,14 @@ namespace AstralOath.Client.Tests
                     {var column=map.Require<RectTransform>(key);Assert.That(column.childCount,Is.GreaterThan(0));for(int i=0;i<column.childCount;i++)MeasureRole("RateRow",sourceMap.Require<GameObject>("infoRowTemplate").transform,column.GetChild(i),key+"/"+count+"/"+i);}
                     Set(binder,"storage",Dto("SummonStorage",new JObject{["capacity"]=50,["items"]=new JArray(Reward(1,"hero",5,"c1001"),Reward(2,"artifact",4,"ProbeArtifact"))}));
                     map.Require<GameObject>("storagePanel").SetActive(true);Invoke(binderType,binder,"RenderStorage");Flush();var storage=map.Require<RectTransform>("storageItems");
-                    Assert.That(storage.childCount,Is.EqualTo(2));for(int i=0;i<storage.childCount;i++)MeasureRole("StorageRow",sourceMap.Require<GameObject>("rowTemplate").transform,storage.GetChild(i),"Storage/"+count+"/"+i);
+                    Assert.That(storage.childCount,Is.EqualTo(2));
+                    // 仓库仅布局当前页签，按上方样本的英雄、神器顺序分别切换后再测量。
+                    for(int i=0;i<storage.childCount;i++)
+                    {
+                        Invoke(binderType,binder,"ShowStorage",i==1);Flush();
+                        Assert.That(storage.GetChild(i).gameObject.activeInHierarchy,Is.True);
+                        MeasureRole("StorageRow",sourceMap.Require<GameObject>("rowTemplate").transform,storage.GetChild(i),"Storage/"+count+"/"+i);
+                    }
                     MeasureStatic("CurrencyCaption","Confirmation/"+count);
                     portrait=new HeroRosterPortrait(null,64,animated:false);portrait.Attach(imageArt,binding);Set(binder,"revealPortrait",portrait);
                     map.Require<GameObject>("revealPanel").SetActive(true);Invoke(binderType,binder,"FillReveal",Dto("SummonReward",Reward(1,"hero",5,count==1?"c1001":"c1002")));Flush();
@@ -152,11 +168,11 @@ namespace AstralOath.Client.Tests
                             ["nativeImageSpace"]=NativeSpace(e,rect,owner),["drawQuad"]=e.Role=="WishCard"&&rect!=owner?DrawQuad(rect.GetComponent<Image>(),viewport):null});
                     }
                 }
-                finally{portrait?.Dispose();binding.Dispose();if(instance)Object.DestroyImmediate(instance);Object.DestroyImmediate(art);Object.DestroyImmediate(artifacts);Object.DestroyImmediate(surface.gameObject);}
+                finally{portrait?.Dispose();binding.Dispose();if(instance)Object.DestroyImmediate(instance);Object.DestroyImmediate(art);Object.DestroyImmediate(artifacts);Object.DestroyImmediate(presentation);Object.DestroyImmediate(surface.gameObject);}
             }
             foreach(var pin in pins.Properties())Assert.That(Hash(pin.Name),Is.EqualTo((string)pin.Value),"Read-only source changed.");
             Directory.CreateDirectory(output);File.WriteAllText(Path.Combine(output,"Geometry.json"),new JObject{["status"]="CapturedActualRuntimeTemplatesAndWriters",["sourceHashes"]=pins,["savedSources"]=sourceRows,["rows"]=rows,
-                ["wishBoundaries"]=wishBoundaries,["coveredIds"]=new JArray(coverage),["scope"]="Actual ShowSummary executes the source current ordering; actual ResizeWishGrid/AddWishCard, ShowRateTab, RenderStorage, LayoutConfirmation and FillReveal. DTO data and locale isolated in memory. Existing UI sprite exercises native sprite dimensions, no character visual claim. Empty artifact index does not load external catalogs. Real portrait wrapper with absent skeleton/page/atlas creates no actor/RT; no OpenAsync/API/network/award/input/audio/render/PNG."}.ToString());
+                ["wishBoundaries"]=wishBoundaries,["coveredIds"]=new JArray(coverage),["scope"]="Actual ShowSummary executes the source current ordering; actual ResizeWishGrid/RenderWishCards, ShowRateTab, RenderStorage/ShowStorage, LayoutConfirmation and FillReveal. DTO data and locale isolated in memory. Existing UI sprite exercises native sprite dimensions, no character visual claim. Empty artifact index does not load external catalogs. Real portrait wrapper with absent skeleton/page/atlas creates no actor/RT; no OpenAsync/API/network/award/input/audio/render/PNG."}.ToString());
             Assert.That(coverage,Is.EquivalentTo(entries.Select(e=>e.Id)),"Every66 ID must be measured under an actual runtime owner; bare templates do not count.");
             string baseline=Environment.GetEnvironmentVariable("ASTRAL_SUMMON_DATA_BEFORE");
             if(!string.IsNullOrEmpty(baseline))
@@ -254,9 +270,11 @@ namespace AstralOath.Client.Tests
             return result;
         }
         static Type Module(string name)=>Type.GetType("AstralOath.Client.Summon."+name+", AstralOath.Client.Summon",true);
-        static object Dto(string name,JObject data)=>JsonConvert.DeserializeObject(data.ToString(),Module(name));
+        // 按召唤协议创建测试样本。name 是类型短名，data 是字段和值，返回对应的协议对象 object。
+        internal static object Dto(string name,JObject data)=>JsonConvert.DeserializeObject(data.ToString(),Module(name));
         static JObject Reward(int position,string kind,int stars,string hero)=>new JObject{["position"]=position,["kind"]=kind,["stars"]=stars,["templateId"]=kind=="hero"?hero:"ProbeArtifact",["instanceId"]="Probe"+position,["isNew"]=position%2==0,["inStorage"]=position%3==0};
-        static void Set(object target,string name,object value){var field=target.GetType().GetField(name,Hidden);Assert.That(field,Is.Not.Null,name);field.SetValue(target,value);}
+        // 为布局测试注入已有私有字段。target 是目标实例，name 是字段名，value 是样本值，返回 void。
+        internal static void Set(object target,string name,object value){var field=target.GetType().GetField(name,Hidden);Assert.That(field,Is.Not.Null,name);field.SetValue(target,value);}
         static void Invoke(Type type,object target,string name,params object[] args){var method=type.GetMethod(name,Hidden|BindingFlags.Public);Assert.That(method,Is.Not.Null,name);method.Invoke(target,args);}
         static void BindingShape(BindingMap source,BindingMap clone)
         {
@@ -291,8 +309,33 @@ namespace AstralOath.Client.Tests
         static JObject Measure(RectTransform r,Transform space,Vector2Int viewport)
         {var corners=new Vector3[4];r.GetWorldCorners(corners);return new JObject{["size"]=new JArray(r.rect.width,r.rect.height),["scale"]=new JArray(r.localScale.x,r.localScale.y,r.localScale.z),["physicalCanvasCorners"]=new JArray(corners.Select(p=>new JArray(p.x+viewport.x*.5f,p.y+viewport.y*.5f,p.z))),["relativeCorners"]=new JArray(corners.Select(p=>{var q=space.InverseTransformPoint(p);return new JArray(q.x,q.y,q.z);}))};}
         static string Reference(Object x)=>!x?"null":AssetDatabase.TryGetGUIDAndLocalFileIdentifier(x,out string guid,out long id)?guid+":"+id:x.GetType().Name+":"+x.name;
-        static int[] Address(Transform root,Transform node){var path=new Stack<int>();for(;node!=root;node=node.parent){Assert.That(node,Is.Not.Null);path.Push(node.GetSiblingIndex());}return path.ToArray();}
-        static Transform At(Transform root,int[] path){foreach(int i in path)root=root.GetChild(i);return root;}
+        static readonly Type Glow=Module("SummonResultGlow");
+
+        // 计算预制层级路径。root 为模板或实例根，node 为待测节点，返回 int[]，仅移除运行时新增的光效兄弟序号。
+        static int[] Address(Transform root,Transform node)
+        {
+            var path=new Stack<int>();
+            for(;node!=root;node=node.parent)
+            {
+                Assert.That(node,Is.Not.Null);
+                int index=node.GetSiblingIndex();
+                for(int i=index-1;i>=0;i--)if(node.parent.GetChild(i).GetComponent(Glow))--index;
+                path.Push(index);
+            }
+            return path.ToArray();
+        }
+
+        // 在实例中定位预制节点。root 为实例根，path 为模板索引路径，返回 Transform，保留全部原有节点的次序检查。
+        static Transform At(Transform root,int[] path)
+        {
+            foreach(int index in path)
+            {
+                int actual=index;
+                for(int i=0;i<=actual;i++)if(root.GetChild(i).GetComponent(Glow))++actual;
+                root=root.GetChild(actual);
+            }
+            return root;
+        }
         static string Hash(string path){using var sha=SHA256.Create();return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","").ToLowerInvariant();}
     }
 }

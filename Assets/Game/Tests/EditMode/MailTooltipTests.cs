@@ -11,6 +11,23 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MailTooltipTests
     {
+        // 核对月光自选书在邮件、背包和奖励中的原图、背景与说明。无参数，返回 void，任一引用不符时断言失败。
+        [Test]
+        public void MoonlightChoiceUsesTheSharedFiveStarBook()
+        {
+            var catalog = Newtonsoft.Json.Linq.JObject.Parse(global::AstralOath.Editor.NameFiles.ReadAllText("Config/Mail/Catalog.json"));
+            var reward = catalog["resources"].ToObject<MailReward[]>().Single(r => r.key == "moonlight_hero_choice");
+            Assert.That(reward.icon, Is.EqualTo("sp_heromselect_3"));
+            var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/SpHeromselect3.png");
+            var frame = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff5.png");
+            Assert.That(icon, Is.Not.Null);
+            Assert.That(art.items.Single(item => item.key == reward.icon).icon, Is.SameAs(icon));
+            Assert.That(art.quality[ItemFrames.Grade(reward.key) - 1], Is.SameAs(frame));
+            Assert.That(MailItemDescriptions.GetKind(reward), Is.Not.Empty);
+            Assert.That(MailItemDescriptions.GetDescription(reward), Does.Contain("5★月光英雄"));
+        }
+
         [Test]
         public void DailyQuestRewardsResolveTheirOriginalSpritesAndInspectionText()
         {
@@ -18,7 +35,7 @@ namespace AstralOath.Client.Tests
             var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
             var mail = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab").GetComponent<BindingMap>();
             var rewards = catalog["rewards"].ToObject<MailReward[]>();
-            Assert.That(rewards.Select(r => r.key), Is.EqualTo(new[] { "friendship", "gold", "skystones", "bookmarks", "silverTransmitStones" }));
+            Assert.That(rewards.Select(r => r.key), Is.EqualTo(new[] { "friendship", "gold", "skystones", "bookmarks", "silverTransmitStones", "goldTransmitStones" }));
             foreach (var reward in rewards)
             {
                 Assert.That(MailItemDescriptions.GetKind(reward), Is.Not.Empty, reward.key);

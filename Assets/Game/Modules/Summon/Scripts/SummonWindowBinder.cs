@@ -132,35 +132,25 @@ namespace AstralOath.Client.Summon
                 new[] { view.Panel("mainPage"), view.Panel("resultPanel"), view.Panel("revealPanel") },
                 new[] { view.Panel("confirmPanel"), view.Panel("infoPanel"), view.Panel("wishPanel"), view.Panel("storagePanel"), view.Panel("settingsPanel"), groupLayer });
             ShowPanel(null);
-            player = presentation.CreatePlayer(view.Effects, view.Audio);
+            BindReveal(scope);
             featuredPortrait = new HeroRosterPortrait(view.Raw("upPortrait"), renderSize: 1024, positionOffset: 2000, framing: 1.04f, headFocus: .23f, matchSurfaceAspect: true);
-            revealPortrait = new HeroRosterPortrait(view.Raw("revealHero"), renderSize: 1024, positionOffset: 3000, framing: 1.20f, headFocus: .26f);
             wishPortraits = Enumerable.Range(0, 7).Select(index => new HeroRosterPortrait(view.Raw("wishHero" + index),
                 renderSize: 480, animated: true, positionOffset: 4000 + index * 1000, framing: .83f, headFocus: .30f)).ToArray();
             featuredPortrait.Attach(characterArt,scope);
-            revealPortrait.Attach(characterArt,scope);
             foreach(var portrait in wishPortraits) portrait.Attach(characterArt,scope);
-            miniature=new CharacterArtBinding<SkeletonPlayerSource>(scope,player.ShowHeroMiniature,Debug.LogException);
             Canvas.willRenderCanvases += featuredPortrait.Tick;
-            Canvas.willRenderCanvases += revealPortrait.Tick;
             foreach (var portrait in wishPortraits) Canvas.willRenderCanvases += portrait.Tick;
             scope.Add(() =>
             {
-                playback?.Cancel();
-                StopRewardAudio();
                 moonFaces?.Dispose();
                 moonFaces = null;
                 Canvas.willRenderCanvases -= featuredPortrait.Tick;
-                Canvas.willRenderCanvases -= revealPortrait.Tick;
                 featuredPortrait.Dispose();
-                revealPortrait.Dispose();
                 foreach (var portrait in wishPortraits)
                 {
                     Canvas.willRenderCanvases -= portrait.Tick;
                     portrait.Dispose();
                 }
-                miniature.Dispose();
-                player.Dispose();
                 wishCards.Clear();
                 if (!view.Root) return;
                 foreach (string list in new[] { "infoHeroColumn", "infoArtifactColumn", "wishItems", "wishSelectedHeroes", "wishSelectedArtifacts", "storageItems", "resultItems" })
@@ -225,17 +215,11 @@ namespace AstralOath.Client.Summon
             Hook("resultClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("resultAgain", _ => CanRepeat(Banner)
                 ? Quote(lastReceipt.count, RepeatPayment(lastReceipt)) : Task.CompletedTask);
-            Hook("skip", _ => { playback?.Cancel(); return Task.CompletedTask; }, allowBusy: true);
-            Hook("next", Next, allowBusy: true);
-            Hook("revealDismiss", _ => { CloseRewardDialogue(); return Task.CompletedTask; }, allowBusy: true);
-            Hook("revealDetails", _ => ShowRewardDialogue(voice: false), allowBusy: true);
-            Hook("revealVoice", _ => ShowRewardDialogue(voice: true), allowBusy: true);
 
             view.Text("title").text = L("title");
             view.Text("infoTitle").text = L("info.title");
             view.Text("wishTitle").text = L("wish.title");
             view.Text("resultTitle").text = L("result.title");
-            view.Text("skipLabel").text = L("reveal.skip");
             if (view.Music) player.PlayTheme(view.Music, ceremony: false);
             SetStatus(null);
             await DelayedLoadingHint.RunAsync(()=>ReadState(scope.Token,initial),
@@ -1073,6 +1057,32 @@ namespace AstralOath.Client.Summon
             rewardAudio = null;
         }
 
+        /// <summary>参数 scope 是本次窗口的资源和事件生命周期。返回 void，给卡池和自选书绑定同一套揭晓动作、台词及跳过按钮。</summary>
+        private void BindReveal(BindingScope scope)
+        {
+            player = presentation.CreatePlayer(view.Effects, view.Audio);
+            revealPortrait = new HeroRosterPortrait(view.Raw("revealHero"), renderSize: 1024, positionOffset: 3000, framing: 1.20f, headFocus: .26f);
+            revealPortrait.Attach(characterArt, scope);
+            miniature = new CharacterArtBinding<SkeletonPlayerSource>(scope, player.ShowHeroMiniature, Debug.LogException);
+            Canvas.willRenderCanvases += revealPortrait.Tick;
+            scope.Add(() =>
+            {
+                playback?.Cancel();
+                StopRewardAudio();
+                Canvas.willRenderCanvases -= revealPortrait.Tick;
+                revealPortrait.Dispose();
+                miniature.Dispose();
+                player.Dispose();
+            });
+            Hook("skip", _ => { playback?.Cancel(); return Task.CompletedTask; }, allowBusy: true);
+            Hook("next", Next, allowBusy: true);
+            Hook("revealDismiss", _ => { CloseRewardDialogue(); return Task.CompletedTask; }, allowBusy: true);
+            Hook("revealDetails", _ => ShowRewardDialogue(voice: false), allowBusy: true);
+            Hook("revealVoice", _ => ShowRewardDialogue(voice: true), allowBusy: true);
+            view.Text("skipLabel").text = L("reveal.skip");
+        }
+
+        /// <summary>参数 receipt 为卡池回执、windowToken 随窗口取消、recovered 表示断线后恢复。返回 Task，更新余额与保底并呈现抽取结果。</summary>
         private async Task ShowReceipt(SummonReceipt receipt, CancellationToken windowToken, bool recovered = false)
         {
             if (receipt?.results == null || receipt.results.Length != receipt.count || receipt.count is < 1 or > 10)
@@ -1124,6 +1134,15 @@ namespace AstralOath.Client.Summon
             }
             RenderMain();
 
+            await PlayRewardsAsync(receipt.results, windowToken);
+            if (windowToken.IsCancellationRequested) return;
+            player.PlaySummary();
+            ShowSummary();
+        }
+
+        /// <summary>参数 rewards 为服务器已发放的奖励、windowToken 为窗口取消令牌。返回 Task，只播放获得过程，不提交抽卡、不更改卡池或历史。</summary>
+        private async Task PlayRewardsAsync(SummonReward[] rewards, CancellationToken windowToken)
+        {
             using var sequence = CancellationTokenSource.CreateLinkedTokenSource(windowToken);
             using var audioWarmup = CancellationTokenSource.CreateLinkedTokenSource(sequence.Token);
             audioWarmup.CancelAfter(TimeSpan.FromSeconds(20));
@@ -1136,9 +1155,9 @@ namespace AstralOath.Client.Summon
             if (view.Music) player.PlayTheme(view.Music, ceremony: true);
             try
             {
-                var ready = PrepareRewardAudio(receipt.results, audioWarmup.Token);
-                await player.PlayOpeningAsync(receipt.results.Select(EffectGrade).Max(), token);
-                foreach (var result in receipt.results.OrderBy(item => item.position))
+                var ready = PrepareRewardAudio(rewards, audioWarmup.Token);
+                await player.PlayOpeningAsync(rewards.Select(EffectGrade).Max(), token);
+                foreach (var result in rewards.OrderBy(item => item.position))
                 {
                     bool isArtifact = result.kind == "artifact";
                     heroes.TryGetValue(result.templateId, out var hero);
@@ -1191,8 +1210,6 @@ namespace AstralOath.Client.Summon
             view.Button("skip").gameObject.SetActive(false);
             view.Button("next").gameObject.SetActive(false);
             if (displayedReward != null) ResetReveal();
-            player.PlaySummary();
-            ShowSummary();
         }
 
         /// <summary>关闭召唤台词或继续展示本次实抽的下一项奖励。</summary>
@@ -1398,7 +1415,7 @@ namespace AstralOath.Client.Summon
                 if (!allowBusy)
                 {
                     busy = false;
-                    if (!token.IsCancellationRequested && view.Root && openOverlay != view.Panel("wishPanel")) RenderMain();
+                    if (!token.IsCancellationRequested && view.Root && state != null && openOverlay != view.Panel("wishPanel")) RenderMain();
                 }
             }
         }

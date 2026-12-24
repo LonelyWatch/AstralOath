@@ -18,6 +18,9 @@ namespace AstralOath.Client.Tests
         [TestCase("mysticMedals",4)]
         [TestCase("token_ticket_special",4)]
         [TestCase("galaxyBookmarks",5)]
+        [TestCase("moonlight_hero_choice",5)]
+        [TestCase("sp_heromselect_3",5)]
+        [TestCase("SpHeromselect3",5)]
         public void EachReusableItemSurfaceUsesTheSameMaterialGrades(string key,int grade)
         {
             var tip=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab");

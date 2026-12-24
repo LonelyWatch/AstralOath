@@ -376,6 +376,65 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        /// <summary>无参数。返回 IEnumerator，验证自选预览、取消二次确认、重复点击、月光演出和收尾不启用连抽。</summary>
+        [UnityTest, Timeout(45000)]
+        public IEnumerator MoonlightChoicePreviewsSixAndRevealsOnlyTheConfirmedHero()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(null, render, SummonClarityTests.Chinese(), choiceOnly: true);
+            var options = new ChoiceBoxOptions { kind = "hero", itemId = "moonlight_hero_choice", quantity = 1,
+                templateIds = new[] { "c2007", "c2012", "c2047", "c1022", "c2006", "c2050" } };
+            var pending = new TaskCompletionSource<ChoiceBoxReceipt>();
+            int attempts = 0;
+            string confirmed = null;
+            var show = page.binder.OpenMoonlightBookAsync(page.scope, options, new[] { "c2050" }, (id, token) =>
+            {
+                attempts++;
+                confirmed = id;
+                return pending.Task;
+            });
+            yield return null;
+            var stage = page.view.Root.transform.Find("MoonlightBook/Selection");
+            Assert.That(stage, Is.Not.Null);
+            Assert.That(stage.Find("Roster").childCount, Is.EqualTo(6));
+            stage.Find("Roster/c2050").GetComponent<GameButton>().onClick.Invoke();
+            Assert.That(stage.Find("Roster/c2050/Selection").gameObject.activeSelf, Is.True);
+            Assert.That(attempts, Is.Zero);
+            yield return null;
+            Capture(render, "MoonlightBook");
+            stage.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
+            Assert.That(attempts, Is.Zero);
+            Capture(render, "MoonlightBookConfirm");
+            var backing = stage.Find("Confirmation/Plate");
+            Assert.That(backing, Is.Not.Null, "确认信息需要独立的深色底板，避免底层的英雄姓名穿透。");
+            Assert.That(backing.GetComponent<Image>().color.a, Is.GreaterThanOrEqualTo(.95f));
+            Assert.That(backing.GetSiblingIndex(), Is.LessThan(stage.Find("Confirmation/Dialog").GetSiblingIndex()));
+            stage.Find("Confirmation/Cancel").GetComponent<GameButton>().onClick.Invoke();
+            Assert.That(attempts, Is.Zero);
+            stage.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
+            var confirm = stage.Find("Confirmation/Confirm").GetComponent<GameButton>();
+            confirm.onClick.Invoke();
+            confirm.onClick.Invoke();
+            Assert.That(attempts, Is.EqualTo(1));
+            Assert.That(confirmed, Is.EqualTo("c2050"));
+            pending.SetResult(new ChoiceBoxReceipt { itemId = options.itemId, kind = "hero", templateId = confirmed, stars = 5 });
+            var next = page.map.Require<GameButton>("next");
+            var until = Time.realtimeSinceStartupAsDouble + 30;
+            while (!show.IsCompleted && !next.isActiveAndEnabled && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.That(page.map.Require<GameObject>("revealSpeech").activeInHierarchy, Is.True);
+            Assert.That(page.map.Require<GameObject>("revealNew").activeSelf, Is.False);
+            Assert.That(page.map.Require<GameText>("revealName").text, Does.Contain("泰妮布里雅"));
+            yield return null;
+            Capture(render, "MoonlightBookReveal");
+            page.map.Require<GameButton>("revealDismiss").onClick.Invoke();
+            next.onClick.Invoke();
+            while (!show.IsCompleted && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.That(show.IsCompleted, Is.True);
+            show.GetAwaiter().GetResult();
+            Assert.That(page.map.Require<GameObject>("resultPanel").activeInHierarchy, Is.False);
+            Assert.That(typeof(SummonWindowBinder).GetField("lastReceipt", Private).GetValue(page.binder), Is.Null);
+        }
+
         [UnityTest, Timeout(45000)]
         public IEnumerator DuplicateHeroPlaysAcquisitionLineFromTheCurrentRoster()
         {

@@ -37,6 +37,7 @@ namespace AstralOath.Client.Common
             ["heroTicket5"]=("召唤券","随机召唤1名5★英雄。"),
             ["artifactTicket5"]=("召唤券","随机召唤1件5★神器。"),
             ["rookie_hero_choice"]=("活动奖励","可选择并获得一名5★英雄。"),
+            ["moonlight_hero_choice"]=("活动奖励","可从第一期月光羁绊的6名5★月光英雄中选择并获得1名。"),
             ["bottle"]=("强化材料","用于突破5★神器的极限。"),
             ["leif"]=("货币","被誉为神之点心的天上食材。可换取各种入场券。"),
             ["skystones"]=("货币","可用于兑换召唤书签等物品的宝石。"),

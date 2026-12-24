@@ -36,6 +36,12 @@
 
 召唤窗口注入 CharacterUiArt，精选、结果和当前展示模型分别持有显示租约；技能演出仍使用原 BattleRosterAssets 与播放时钟。界面关闭和旧请求迟到时先清理显示再归还资源。索引与母包边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
 
+## 月光自选书
+
+从背包使用 `moonlight_hero_choice` 时，`OpenMoonlightBookAsync` 展示服务端提供的六名候选。切换头像只预览立绘、属性、技能和持有状态。点击放大镜或技能打开英雄信息。二次确认后由背包接口兑换，成功回执中的英雄才进入 `PlayRewardsAsync`。该方法也用于普通召唤，复用紫色开场、揭晓、获得台词及跳过按钮。自选流程不访问抽取接口、不写入召唤历史，也不覆盖未完成的抽取请求或改变保底。结束后返回原背包页。
+
+PlayMode `SummonOfferTests.MoonlightChoicePreviewsSixAndRevealsOnlyTheConfirmedHero` 检查预览、取消、重复提交和领取后的演出。`RookieCalendarTests.BoxesUseServerCandidatesAndSendOnlyTheChoiceAndRetryId` 检查请求白名单。
+
 ## 召唤结果
 
 结果卡在 `SummonWindowBinder.ShowSummary` 中逐张读取回执星级和英雄属性。五星普通英雄和神器显示金色流光，五星光暗英雄显示紫色流光，两者都带上浮星芒。四星只显示同色系、周期 1.5 秒的柔光，三星不创建特效。开场仍取整批的最高演出等级。

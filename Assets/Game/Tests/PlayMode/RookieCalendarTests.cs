@@ -195,6 +195,15 @@ namespace AstralOath.Client.Tests
                 Assert.Throws<ArgumentException>(()=>local.RedeemChoiceAsync(id,
                     new ChoiceBoxRequest{requestId=Guid.NewGuid().ToString("N"),templateId="c1095"},default).GetAwaiter().GetResult());
             }
+            using (var choiceApi = new HeroInventoryApi(new Uri("http://127.0.0.1"), _ => throw new InvalidOperationException(), default))
+            {
+                Assert.Throws<OperationCanceledException>(() => choiceApi.RedeemChoiceAsync("moonlight_hero_choice",
+                    new ChoiceBoxRequest { requestId = Guid.NewGuid().ToString("N"), templateId = "c2007" },
+                    new CancellationToken(true)).GetAwaiter().GetResult());
+                Assert.Throws<ArgumentException>(() => choiceApi.RedeemChoiceAsync("moonlight_hero_choice",
+                    new ChoiceBoxRequest { requestId = Guid.NewGuid().ToString("N"), templateId = "random" },
+                    default).GetAwaiter().GetResult());
+            }
             var options = JsonUtility.FromJson<ChoiceBoxOptions>(
                 "{\"itemId\":\"rookie_hero_choice\",\"kind\":\"hero\",\"quantity\":1,\"templateIds\":[\"c1095\"]}");
             Assert.That(options.templateIds.Single(), Is.EqualTo("c1095"));

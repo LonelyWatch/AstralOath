@@ -61,8 +61,20 @@ namespace AstralOath.Client.Tests
                     var viewType=Type.GetType("AstralOath.Client.Summon.SummonWindow, AstralOath.Client.Summon",true);var view=Activator.CreateInstance(viewType);
                     Invoke(typeof(UIBaseView),view,"Attach",instance);Invoke(viewType,view,"BindCardLayout",binding);
                     var binderType=Type.GetType("AstralOath.Client.Summon.SummonWindowBinder, AstralOath.Client.Summon",true);
-                    var binder=Activator.CreateInstance(binderType,new object[]{view,null,art,null,null,null,null,null,null});Invoke(binderType,binder,"StyleBanner","covenant",!up);Invoke(binderType,binder,"StyleBanner","iseria",up);
-                    var map=instance.GetComponent<BindingMap>();map.Require<GameText>("revealQuote").text=up?string.Concat(Enumerable.Repeat("用于核对字形与自动字号的长段台词。",12)):"用于核对字形的短台词。";
+                    var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(binding);
+                    var binder=Activator.CreateInstance(binderType,new object[]{view,null,art,imageArt,null,null,null,new SummonDataProbe.Labels(),null,null});
+                    var map=instance.GetComponent<BindingMap>();
+                    var backdrop=map.Require<RawImage>("featuredBackdropImage");
+                    SummonDataProbe.Set(binder,"images",new HeroArtImages(imageArt,binding));
+                    SummonDataProbe.Set(binder,"covenantPosition",((RectTransform)map.Require<GameButton>("covenant").transform).anchoredPosition);
+                    SummonDataProbe.Set(binder,"iseriaBanner",map.Require<Image>("iseriaPoster").sprite);
+                    SummonDataProbe.Set(binder,"iseriaBackdrop",backdrop.texture);
+                    SummonDataProbe.Set(binder,"iseriaBackdropUv",backdrop.uvRect);
+                    SummonDataProbe.Set(binder,"state",SummonDataProbe.Dto("SummonState",new JObject{["banners"]=new JArray(
+                        new JObject{["id"]="iseria",["featuredHero"]="c1024"},new JObject{["id"]="covenant"})}));
+                    SummonDataProbe.Set(binder,"bannerId",up?"iseria":"covenant");
+                    Invoke(binderType,binder,"RenderBannerTabs",!up);
+                    map.Require<GameText>("revealQuote").text=up?string.Concat(Enumerable.Repeat("用于核对字形与自动字号的长段台词。",12)):"用于核对字形的短台词。";
                     map.Require<GameText>("revealSpeaker").text="拉斯";map.Require<GameText>("skipLabel").text="跳过";map.Require<GameText>("status").text="召唤状态说明";
                     surface.gameObject.SetActive(true);LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)instance.transform);Canvas.ForceUpdateCanvases();
                     foreach(var e in entries)
@@ -86,7 +98,7 @@ namespace AstralOath.Client.Tests
             Assert.That(rows.Count,Is.EqualTo(352));foreach(var p in pins.Properties())Assert.That(Hash(p.Name),Is.EqualTo((string)p.Value));
             Directory.CreateDirectory(output);File.WriteAllText(Path.Combine(output,"Geometry.json"),new JObject{["status"]="Measured44ResponsiveNativeRegions",["sourceHashes"]=pins,["rows"]=rows,
                 ["savedSources"]=new JArray(entries.Select(e=>new JObject{["id"]=e.Id,["role"]=e.Role,["path"]=e.Path,["parent"]=Reference(e.Source.parent),["rect"]=Saved(e.Source),["appearance"]=Appearance(e.Source)})),
-                ["scope"]="Actual View.Attach/BindCardLayout and normal Binder.StyleBanner, four positive height-match surfaces, disabled WorldSpace canvas/media, no services/Open/render/audio. ASRF/layout/autoSize ownership and actual drivenByObject are observations, not blanket compliance exceptions. Responsive widths remain measured; no detached-zero-parent inference."}.ToString());
+                ["scope"]="Actual View.Attach/BindCardLayout and normal Binder.RenderBannerTabs, four positive height-match surfaces, disabled WorldSpace canvas/media, no services/Open/render/audio. ASRF/layout/autoSize ownership and actual drivenByObject are observations, not blanket compliance exceptions. Responsive widths remain measured; no detached-zero-parent inference."}.ToString());
             if(baseline!=null)
             {
                 var delta=Compare(baseline,JObject.Parse(File.ReadAllText(Path.Combine(output,"Geometry.json"))));delta["beforeFileSHA"]=Hash(baselinePath);

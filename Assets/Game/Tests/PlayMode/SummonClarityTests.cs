@@ -71,7 +71,7 @@ namespace AstralOath.Client.Tests
             internal readonly BindingMap map;
             private readonly SummonApi api;
             private readonly bool ownsCanvas;
-            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null, IAssetService delayedArt = null)
+            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null, IAssetService delayedArt = null, bool choiceOnly = false)
             {
                 ownsCanvas = render == null;
                 canvas = render?.Root ?? new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
@@ -90,6 +90,7 @@ namespace AstralOath.Client.Tests
                     AssetDatabase.LoadAssetAtPath<SummonPresentation>("Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset"),
                     assets,
                     locale ?? new Locale(), () => Task.CompletedTask);
+                if (choiceOnly) return;
                 var ids = art.heroes.Take(7).Select(hero => hero.id).ToArray();
                 var initial = new SummonState
                 {

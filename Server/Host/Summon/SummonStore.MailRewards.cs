@@ -1,5 +1,6 @@
 using AstralOath.Server.Entry;
 using AstralOath.Server.Mail;
+using AstralOath.Server.Inventory;
 using MySqlConnector;
 
 namespace AstralOath.Server.Summon;
@@ -19,7 +20,7 @@ internal sealed partial class SummonStore
 
     private const string FreeCovenant = "freeCovenant";
     internal static string[] MailCurrencyKeys => GmWalletColumns.Keys.Append(FreeCovenant).ToArray();
-    internal static string[] MailMaterialKeys => GmMaterials.Where(x => x != "energy").ToArray();
+    internal static string[] MailMaterialKeys => GmMaterials.Where(x => x != "energy").Append(InventoryStore.MoonlightChoiceBook).ToArray();
 
     internal async Task CheckMailRewards(MySqlConnection connection, MySqlTransaction tx, string player, MailReward[] items, CancellationToken ct)
     {

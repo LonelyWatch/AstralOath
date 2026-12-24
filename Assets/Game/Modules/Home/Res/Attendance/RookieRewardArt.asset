@@ -37,6 +37,14 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
   - key: token_ticket_rare_2
     icon: {fileID: 21300000, guid: 3ee72589caaaf924690d535254785a42, type: 3}
+  - key: token_friendpoint
+    icon: {fileID: 21300000, guid: ed9e54fd8adb5e718f019fc087a06e2c, type: 3}
+  - key: token_hero1
+    icon: {fileID: 21300000, guid: d0e0972f7fbe5684e9d787215cd25b01, type: 3}
+  - key: token_clan
+    icon: {fileID: 21300000, guid: c88658054f8958dd8f46e1bab53dea03, type: 3}
+  - key: sp_daily_achieve_1
+    icon: {fileID: 21300000, guid: 06ab75b745e655a3a859c7b919fda3e1, type: 3}
   - key: voucher
     icon: {fileID: 21300000, guid: 3e6b49402ba55d4ca4466712cf574228, type: 3}
   - key: ma_coupon_name
@@ -49,6 +57,8 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 8a1722a6cf014e13a291ba0973ee8b8c, type: 3}
   - key: sp_herobox_5
     icon: {fileID: 21300000, guid: 8a1722a6cf014e13a291ba0973ee8b8c, type: 3}
+  - key: sp_heromselect_3
+    icon: {fileID: 21300000, guid: a79917fad3c844c88023b4debfd6d681, type: 3}
   - key: sp_artibox_5
     icon: {fileID: 21300000, guid: 528160a11bda4017839c56e15e5e12a1, type: 3}
   - key: icon_eq_stone_acce_2
@@ -85,14 +95,6 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: b73338dc53b9514390b2333e9c738f98, type: 3}
   - key: powder
     icon: {fileID: 21300000, guid: 3d797fcfabfe5dabbbf32f7b2e16f8ab, type: 3}
-  - key: token_friendpoint
-    icon: {fileID: 21300000, guid: ed9e54fd8adb5e718f019fc087a06e2c, type: 3}
-  - key: token_hero1
-    icon: {fileID: 21300000, guid: d0e0972f7fbe5684e9d787215cd25b01, type: 3}
-  - key: token_clan
-    icon: {fileID: 21300000, guid: c88658054f8958dd8f46e1bab53dea03, type: 3}
-  - key: sp_daily_achieve_1
-    icon: {fileID: 21300000, guid: 06ab75b745e655a3a859c7b919fda3e1, type: 3}
   quality:
   - {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
   - {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}

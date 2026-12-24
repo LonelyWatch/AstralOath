@@ -27,12 +27,14 @@ namespace AstralOath.Client.Home
 
     public sealed partial class HeroInventoryApi
     {
+        public const string MoonlightChoiceBook = "moonlight_hero_choice";
+
         internal static bool IsTicket(string itemId) =>
             itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5";
 
         private Uri ChoiceUri(string itemId)
         {
-            if (!IsTicket(itemId) && itemId != "rookie_hero_choice" && itemId != "rookie_artifact_choice")
+            if (!IsTicket(itemId) && itemId != MoonlightChoiceBook && itemId != "rookie_hero_choice" && itemId != "rookie_artifact_choice")
                 throw new ArgumentException("Unknown choice item.", nameof(itemId));
             return new Uri(endpoint, "/api/inventory/choices/" + itemId);
         }

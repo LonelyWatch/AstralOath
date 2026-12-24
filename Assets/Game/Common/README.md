@@ -20,6 +20,8 @@
 
 ## 物品底框和可领取提示
 
+5★月光英雄自选书使用 [SpHeromselect3.png](Res/Textures/ItemIcon/SpHeromselect3.png)，原图为用户素材库的 `item/sp_heromselect_3.png`。邮件和背包通过 `RookieRewardArt` 共用该图标，更新引用时运行 `ArenaUiBuilder.UpdateShopRewards`。物品键 `moonlight_hero_choice`、图标键 `sp_heromselect_3` 和精灵名 `SpHeromselect3` 都使用与背包 5 级品质相同的 [ItembgStuff5.png](Res/Textures/ItemCard/ItembgStuff5.png)。
+
 `ItemFrames.Grade` 按物品键映射物品表的品级。天空石、誓约书签用 3 级，神秘奖牌用 4 级，银河书签用 5 级。新增物品先核对原物品表的 `grade`，再将项目键和必要的图标别名归入同一档。缺少物品键的旧入口可按已登记的图标名解析，其余默认 1 级。装备提供的显式底框优先。调用通用领奖窗时给 `RewardNoticeBinder.Item.ItemId` 传稳定资源键。
 
 `RewardNotice` 和 `ItemTooltip` 通过各自的 BindingMap 持有一套不可见的五档底框引用，行复用时重新选图。原图位于 `Res/Textures/ItemCard`，随该目录图集收集。用 `ArenaUiBuilder.RefreshItemFrames` 在编辑器中刷新两份预制、竞技场以及收集器。不会在滚动与长按过程中读磁盘。

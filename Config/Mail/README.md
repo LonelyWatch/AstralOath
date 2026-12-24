@@ -2,6 +2,10 @@
 
 `Catalog.json` 是运营及 GM 邮件目录的编辑源。Host 以 `AstralOath.MailCatalog` 嵌入源 JSON，加载时检查 schema、rulesVersion、普通及 GM 两种行为、唯一 ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录后需要重新发布 Host。
 
+## 新手月光自选
+
+在后台邮件活动中使用 `registeredLogin` 和注册时间条件，附件选 `material:moonlight_hero_choice`，数量填 1。活动由管理员发布，数据库迁移只登记物品。一个账号在本区服同一活动下最多收到一封，实际领取后增加背包里的自选书。发件前需应用 [086 迁移](../../Server/Host/Foundation/Migrations/086MoonlightChoice.sql) 并更新 Host 和 Admin 的内嵌邮件目录。图标为 `sp_heromselect_3`，邮件目录的 `stars` 指定物品显示星级。详见[六人名单及兑换](../../Server/Host/Inventory/README.md#5月光英雄自选书)。
+
 ## 每日任务奖励
 
 [DailyQuest.json](DailyQuest.json) 作为 `AstralOath.DailyQuest` 随 Host 发布，为邮件活动 `dailyQuest` 的默认内容。管理页自定义该活动内容后以数据库为准。每天首次成功进入区服后，服务端把整套奖励合并到一封 `dailyQuest` 标准邮件，领取前不增加余额。配置决定标题、正文、有效天数、附件顺序、数量、名称和图标。当前有效期为投递后 30 天，在邮箱满时保留首次登录当天冻结的内容。修改配置只影响之后新记录的服务日。

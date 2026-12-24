@@ -62,6 +62,7 @@ namespace AstralOath.Editor
                 new RookieRewardArt.Entry { key = pair.Key, icon = Load<Sprite>(pair.Value + ".png") })).ToArray();
         }
 
+        // 将邮件和背包共用的道具图标写入 art（RookieRewardArt 资源）。返回 void，按图标键覆盖，重复刷新不添加重复条目。
         static void AddShopRewards(RookieRewardArt art)
         {
             const string gear=Home+"Res/Textures/Inventory/EquipmentEnhancement/";
@@ -71,6 +72,7 @@ namespace AstralOath.Editor
             {
                 ["voucher"]=item+"Voucher",["ma_coupon_name"]=item+"NameTicket",["ma_devotion1"]=item+"Potential",
                 ["token_stigma"]=item+"Stigma",["sp_herobox_3"]=item+"SpHerobox3",["sp_herobox_5"]=item+"SpHerobox3",
+                ["sp_heromselect_3"]=item+"SpHeromselect3",
                 ["sp_artibox_5"]=item+"SpArtibox3",["icon_eq_stone_acce_2"]=gear+"IconEqStoneAcce2",
                 ["icon_eq_stone_acce_1"]=gear+"IconEqStoneAcce1",["bottle"]=mail+"Bottle",["gm_gift"]=mail+"GmGift",
                 ["ma_elemental_1"]=Home+"Res/Textures/Inventory/Growth/MaElemental1",["ma_elemental_2"]=item+"MaElemental2",
