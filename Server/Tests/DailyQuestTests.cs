@@ -42,8 +42,8 @@ public sealed class DailyQuestTests
         Assert.True(letter.GetProperty("bulkEligible").GetBoolean());
         var rewards = new Dictionary<string, int>
         {
-            ["friendship"] = 50, ["gold"] = 140000, ["skystones"] = 65, ["bookmarks"] = 1,
-            ["silverTransmitStones"] = 1
+            ["friendship"] = 200, ["gold"] = 300000, ["skystones"] = 100, ["bookmarks"] = 10,
+            ["silverTransmitStones"] = 10, ["goldTransmitStones"] = 1
         };
         var attachments = letter.GetProperty("attachments").EnumerateArray().ToArray();
         Assert.Equal(rewards.Count, attachments.Length);
@@ -163,7 +163,7 @@ public sealed class DailyQuestTests
         clear.Parameters.AddWithValue("@p", account.Id);
         Assert.Equal(1, await clear.ExecuteNonQueryAsync());
         await SocialFixture.Post(client, "/api/mail/claim", input);
-        Assert.Equal(50, (await Balances(client))["friendship"]);
+        Assert.Equal(200, (await Balances(client))["friendship"]);
     }
 
     [MySqlFact]
@@ -186,7 +186,7 @@ public sealed class DailyQuestTests
         var summary = await SocialFixture.Get(client, Summary);
         Assert.Equal(JsonValueKind.Null, summary.GetProperty("dailyGoldBoostUntil").ValueKind);
         var after = await Balances(client);
-        Assert.Equal(280000, after["gold"] - before["gold"]);
+        Assert.Equal(600000, after["gold"] - before["gold"]);
         Assert.Equal(before["reputation"], after["reputation"]);
         Assert.Equal(0, await f.Count("SELECT COUNT(*) FROM daily_gold_boost WHERE player_id=@p", account.Id));
     }
@@ -226,8 +226,8 @@ public sealed class DailyQuestTests
                 new { requestId = SocialFixture.Id(), deliveryId = letter.GetProperty("deliveryId").GetString() });
             return (await SocialFixture.Get(client, Summary)).GetProperty("dailyGoldBoostUntil").GetDateTime();
         }
-        var expires = await Claim(7);
-        Assert.Equal(expires, await Claim(5));
+        var expires = await Claim(items.Length);
+        Assert.Equal(expires, await Claim(old.Attachments.Length));
         Assert.Equal(80, (await Balances(client))["reputation"] - before["reputation"]);
     }
 
@@ -264,9 +264,15 @@ public sealed class DailyQuestTests
         Assert.Equal(100, await f.Count("SELECT COUNT(*) FROM mail_delivery WHERE player_id=@p AND outcome='active'", account.Id));
     }
 
-    private static async Task<Dictionary<string, int>> Balances(HttpClient client) =>
-        (await SocialFixture.Get(client, "/api/inventory/growth")).GetProperty("items").EnumerateArray()
+    /// <summary>参数 client 是已认证玩家客户端。返回 Task 包含的余额字典，同时核对背包与召唤钱包。</summary>
+    private static async Task<Dictionary<string, int>> Balances(HttpClient client)
+    {
+        var result = (await SocialFixture.Get(client, "/api/inventory/growth")).GetProperty("items").EnumerateArray()
             .ToDictionary(item => item.GetProperty("itemId").GetString()!, item => item.GetProperty("quantity").GetInt32());
+        result["goldTransmitStones"] = (await client.GetFromJsonAsync<JsonElement>("/api/summon"))
+            .GetProperty("goldTransmitStones").GetInt32();
+        return result;
+    }
 
     private sealed class Clock : TimeProvider
     {

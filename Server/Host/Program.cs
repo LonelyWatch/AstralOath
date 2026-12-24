@@ -41,6 +41,13 @@ if (args is ["migrate"])
     return;
 }
 
+if (args is ["banners", var action])
+{
+    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+    Environment.ExitCode = await BannerPlan.Run(action,connectionString!,timeout.Token);
+    return;
+}
+
 if (args.FirstOrDefault() == "mail")
 {
     using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));

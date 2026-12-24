@@ -9,6 +9,20 @@ namespace AstralOath.Client.Tests
 {
     public sealed class CharacterLabBuildProfileTests
     {
+        // 检查正式母包的文件名、系统显示名和默认皮肤头像。无参数，返回 void，配置漂移时报告断言失败。
+        [Test] public void FoundationUsesGameTitleAndElenaSkinIcon()
+        {
+            Assert.That(CharacterLabBuildProfile.Foundation.ExecutableName, Is.EqualTo("星轮誓约"));
+            Assert.That(CharacterLabBuildProfile.CharacterLab.ExecutableName, Is.EqualTo("CharacterLab"));
+            Assert.That(PlayerSettings.productName, Is.EqualTo("星轮誓约"));
+            const string asset = "Assets/Game/Editor/ElenaIcon.png";
+            var avatar = AssetDatabase.LoadAssetAtPath<Texture2D>(asset);
+            Assert.That(avatar, Is.Not.Null);
+            Assert.That(avatar.width, Is.EqualTo(avatar.height));
+            Assert.That(avatar.width, Is.GreaterThanOrEqualTo(112));
+            Assert.That(PlayerSettings.GetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, IconKind.Any), Does.Contain(avatar));
+        }
+
         [Test] public void LaboratoryRejectsFoundationAndLegacyBaselines()
         {
             var lab = CharacterLabBuildProfile.CharacterLab;

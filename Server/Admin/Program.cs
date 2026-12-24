@@ -30,7 +30,11 @@ string Asset(string file) => Path.Combine(AppContext.BaseDirectory,"wwwroot",fil
 app.MapGet("/", () => Results.File(Asset("Index.html"),"text/html; charset=utf-8"));
 app.MapGet("/Panel.css", () => Results.File(Asset("Panel.css"),"text/css; charset=utf-8"));
 app.MapGet("/Panel.js", () => Results.File(Asset("Panel.js"),"text/javascript; charset=utf-8"));
+app.MapGet("/Banner.css", () => Results.File(Asset("Banner.css"),"text/css; charset=utf-8"));
+app.MapGet("/Banner.js", () => Results.File(Asset("Banner.js"),"text/javascript; charset=utf-8"));
+BannerApi.Map(app, db.ConnectionString);
 app.MapGet("/favicon.ico", () => Results.NoContent());
 AdminQueries.Map(app,db.ConnectionString);
 AdminMail.Map(app,db.ConnectionString);
+MailCampaignApi.Map(app,db.ConnectionString);
 await app.RunAsync();

@@ -2310,6 +2310,10 @@
       "text": "房间服务暂不可用，请稍后重试。"
     },
     {
+      "key": "arena.error.simulation_locked",
+      "text": "账号达到40级且拥有至少10名不同的可选英雄后，即可进入模拟战。"
+    },
+    {
       "key": "arena.error.request_failed",
       "text": "请求未完成，请重试。"
     },

@@ -49,7 +49,7 @@ internal sealed partial class InventoryStore
             while (await reader.ReadAsync(ct))
                 milestones[reader.GetInt32(0)] = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc));
         }
-        var banners = source.Items.Any(item => item.Pickup) ? commerceSummon!.CurrentBanners(now) : [];
+        var banners = source.Items.Any(item => item.Pickup) ? await commerceSummon!.CurrentBanners(db, tx, now, ct) : [];
         return CommerceCatalog.Active(source, now, Catalog, banners, rank, milestones);
     }
 

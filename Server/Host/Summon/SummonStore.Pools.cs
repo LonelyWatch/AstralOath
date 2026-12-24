@@ -18,13 +18,14 @@ internal sealed partial class SummonStore
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await InventoryStore.LockInventoryOwner(db, tx, player, ct);
         var now = clock.GetUtcNow();
-        var banner = catalog.Active(now).SingleOrDefault(x => x.Id == input.BannerId)
+        var schedule = await catalog.Scheduled(db, tx, ct);
+        var banner = schedule.Active(now).SingleOrDefault(x => x.Id == input.BannerId)
             ?? throw new EntryProblem(409, "banner_unavailable");
         if (!banner.SelectByStars) throw new EntryProblem(400, "invalid_selection");
         var wallet = await ReadWallet(db, tx, player, ct);
         var progress = await ReadProgress(db, tx, player, banner, ct);
         var picks = progress.Picks;
-        if (input.Revision != catalog.Revision(banner, wallet.Wishlist, picks))
+        if (input.Revision != schedule.Revision(banner, wallet.Wishlist, picks))
             throw new EntryProblem(409, "banner_changed");
 
         var target = banner.FeaturedHeroes!.SingleOrDefault(x => x.HeroId == input.HeroId)

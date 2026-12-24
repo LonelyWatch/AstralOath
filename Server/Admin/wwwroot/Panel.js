@@ -17,6 +17,7 @@ const paths = {
   pulse:'M2 12h5l3-9 4 18 3-9h5',
   plus:'M16 21v-2q0-4-4-4H6q-4 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 10h6M19 7v6',
   mail:'M3 4h18v16H3z M3 5l9 8 9-8',
+  calendar:'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2',
   send:'M22 2 2 10l8 4 4 8z M10 14 22 2',
   star:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
   shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6z M12 7v9 M8 11h8',
@@ -75,8 +76,9 @@ function fmt(v) {
 }
 const routes = {
   overview:['运营总览','grid'], players:['玩家档案','users'], mail:['邮件记录','mail'], compose:['投递中心','send'],
+  campaigns:['邮件活动','calendar'],
   heroes:['英雄','star'], equipment:['装备','shield'], artifacts:['神器','gem'], arena:['竞技场','cup'],
-  battles:['竞技场战斗','sword'], dungeons:['副本战斗','map'], summons:['召唤记录','spark'],
+  battles:['竞技场战斗','sword'], dungeons:['副本战斗','map'], summons:['召唤记录','spark'], banners:['卡池排期','star'],
   shop:['商店订单','cart'], wallet:['召唤货币流水','wallet'], audit:['操作日志','logs']
 };
 function link(route, css, ...children) {
@@ -176,12 +178,12 @@ function go(route,query=''){
   if (!csrf) return;
   menu(false);
   if(!Object.hasOwn(routes,route)) route='overview';
-  if (current==='compose' && mailState?.busy) {notify('正在处理投递，请稍候。');return;}
+  if (mailState?.busy) {notify('正在处理邮件，请稍候。');return;}
   $('detail').close();
   if(location.hash!=='#'+route) history.pushState(null,'','#'+route);
   current=route;filter=query;page=1;
   $('lookup').reset();
-  $('realmBox').hidden=route==='compose';
+  $('realmBox').hidden=['compose','campaigns','banners'].includes(route);
   document.querySelectorAll('nav a').forEach(a=>{
     if(a.hash==='#'+route) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -213,6 +215,12 @@ async function render(){
     }else if(current==='compose'){
       const catalog=await request('mail/catalog',{signal});
       if(!signal.aborted) compose(catalog,signal);
+    }else if(current==='campaigns'){
+      const [catalog,data]=await Promise.all([request('mail/catalog',{signal}),request('mail/campaigns',{signal})]);
+      if(!signal.aborted)campaignList(catalog,data.items,signal);
+    }else if(current==='banners'){
+      await window.renderBanners({signal,request,$,node,div,text,hint,title,icon,button,field,input,option,number,
+        fmt,notify,blank,dialog,summary,render,view,tools:$('tools'),subtitle:$('subtitle'),beijingInput,beijingUtc});
     }else{
       const result=await request('list/'+current+'?'+new URLSearchParams({q:filter,realm,page,size}),{signal});
       if(!signal.aborted) {
@@ -420,14 +428,10 @@ function rewardList(items){
   if(!items?.length) return hint('无附件');
   return div('chips',...items.map(i=>text(i.name+' × '+number(i.quantity),'token')));
 }
-function compose(catalog,signal){
-  const {realmId,letterTypes,senders,resources,templates}=catalog;
-  $('subtitle').textContent='当前区服 '+realmId+'  ·  投递前必须预览并确认';
-  const recipients=node('textarea');
-  recipients.required=true;recipients.rows=3;recipients.maxLength=2000;
-  recipients.placeholder='粘贴 32 位玩家 ID，用空格、逗号或换行分隔';
-  recipients.value=draftTarget;
-  draftTarget='';
+// 共用邮件编辑器。catalog (object) 为服务器道具与模板目录，initial (object?) 为已有邮件。
+// 返回 object，包含表单、有效天数、模板控件与读取草稿函数。
+function draftEditor(catalog,initial){
+  const {letterTypes,senders,resources,templates}=catalog;
   const template=node('select',null,option('自定义邮件',''),...templates.map((t,i)=>option(t.title,i)));
   const sender=node('select',null,...senders.map(s=>option(s.name,s.id)));
   const type=node('select',null,...letterTypes.map(t=>option(t.bulkEligible?'普通邮件 · 可一键领取':'GM 邮件 · 单独领取',t.id)));
@@ -436,37 +440,64 @@ function compose(catalog,signal){
   const message=node('textarea');message.placeholder='输入邮件正文，最多 8,000 字';message.rows=5;message.maxLength=8000;
   const rows=div('attachments');
   const add=button('添加附件',()=>attach(),'link','add');
+  // 添加附件选择行。item (object?) 为已有奖励及数量，返回 void，最多 20 行。
   function attach(item){
     if(rows.childElementCount>=20)return;
-    const resource=node('select',null,...resources.map((r,i)=>option(r.name,i)));
+    const resource=node('select',null,...resources.map((r,i)=>option(r.key==='voucher'?'代金券（RMB）':r.name,i)));
     resource.setAttribute('aria-label','物品');
-    if(item)resource.value=resources.findIndex(r=>r.kind===item.kind&&r.key===item.key);
+    const index=item?resources.findIndex(r=>r.kind===item.kind&&r.key===item.key):0;
+    if(index<0)resource.append(option('道具已失效，请重新选择',''));
+    resource.value=index<0?'':String(index);resource.required=true;
     const quantity=input('数量','number');quantity.required=true;quantity.min=1;
     quantity.value=item?.quantity||1;
-    resource.onchange=()=>quantity.max=resources[resource.value].maxQuantity;
+    resource.onchange=()=>quantity.max=resources[resource.value]?.maxQuantity??0;
     resource.onchange();
     const row=div('attachment',resource,quantity);
     const remove=button('',()=>{row.remove();add.disabled=false;},'icon','close');
     remove.setAttribute('aria-label','移除附件');
     row.append(remove);rows.append(row);add.disabled=rows.childElementCount>=20;
   }
-  template.onchange=()=>{
-    const t=templates[template.value];
+  // 将 t (object?) 的邮件内容回填到所有控件，无内容时清空。返回 void。
+  function populate(t){
     subject.value=t?.title||'';message.value=t?.body||'';days.value=t?.expiresInDays||7;
     type.value=t?.letterType||letterTypes[0].id;sender.value=t?.senderId||senders[0].id;
     rows.replaceChildren();add.disabled=false;
-    t?.attachments.forEach(attach);
-  };
+    t?.attachments?.forEach(attach);
+  }
+  template.onchange=()=>populate(templates[template.value]);
+  populate(initial);
+  const form=node('form','card',title('撰写邮件'),field('模板',template),
+    div('fields',field('发件人',sender),field('领取方式',type)),field('邮件标题',subject),
+    field('正文',message),div('bar',node('h3',null,'奖励附件'),add),rows);
+  form.id='composeForm';
+  // 读取已校验的表单，无参数，返回 object，字段与投递和活动共用的服务端草稿一致。
+  function readDraft(){
+    const attachments=[...rows.children].map(row=>{
+      const {kind,key}=resources[row.querySelector('select').value];
+      return {kind,key,quantity:Number(row.querySelector('input').value)};
+    });
+    return {title:subject.value.trim(),body:message.value,expiresInDays:Number(days.value),
+      letterType:type.value,senderId:sender.value,attachments};
+  }
+  return {form,days,template,readDraft};
+}
+// 指定玩家投递。catalog (object) 为区服目录，signal (AbortSignal) 表示页面生命周期，返回 void。
+function compose(catalog,signal){
+  const {realmId}=catalog;
+  const {form,days,template,readDraft}=draftEditor(catalog);
+  $('subtitle').textContent='当前区服 '+realmId+'  ·  投递前必须预览并确认';
+  $('tools').append(button('邮件活动',()=>go('campaigns'),'','calendar'));
+  const recipients=node('textarea');
+  recipients.required=true;recipients.rows=3;recipients.maxLength=2000;
+  recipients.placeholder='粘贴 32 位玩家 ID，用空格、逗号或换行分隔';
+  recipients.value=draftTarget;
+  draftTarget='';
   const error=div('error');error.setAttribute('role','alert');
   const preview=button('预览投递',null,'primary','eye');
   const batch=input('32 位投递批次 ID');
   batch.required=true;batch.pattern='[a-fA-F0-9]{32}';batch.maxLength=32;
   const tracker=node('form','card',title('跟踪投递'),batch,button('查询批次',null,'','search'));
   tracker.onsubmit=e=>{e.preventDefault();openBatch(batch.value.trim());};
-  const form=node('form','card',title('撰写邮件'),field('模板',template),
-    div('fields',field('发件人',sender),field('领取方式',type)),field('邮件标题',subject),
-    field('正文',message),div('bar',node('h3',null,'奖励附件'),add),rows);
-  form.id='composeForm';
   const target=div('card',title('收件人设置'),field('玩家 ID',recipients),
     hint('限已注册并进入本区服的玩家，最多 50 人。可从玩家档案复制 ID。'),field('有效天数',days),
     div('note','确认后邮件将进入投递队列，请核对每份奖励与收件人数。'),error,preview);
@@ -480,12 +511,7 @@ function compose(catalog,signal){
     if(ids.length<1 || ids.length>50 || !ids.every(id=>/^[a-f0-9]{32}$/i.test(id))){
       error.textContent='请提供 1 到 50 个有效的 32 位玩家 ID。';return;
     }
-    const attachments=[...rows.children].map(row=>{
-      const {kind,key}=resources[row.querySelector('select').value];
-      return {kind,key,quantity:Number(row.querySelector('input').value)};
-    });
-    const draft={title:subject.value.trim(),body:message.value,expiresInDays:Number(days.value),
-      letterType:type.value,senderId:sender.value,attachments};
+    const draft=readDraft();
     state.busy=preview.disabled=true;error.textContent='';
     try{
       const data=await request('mail/preview',{method:'POST',body:{realmId,playerIds:ids,draft},signal});
@@ -497,6 +523,180 @@ function compose(catalog,signal){
     finally{state.busy=preview.disabled=false;}
   };
   $('view').replaceChildren(div('compose',form,div('stack',target,tracker)));
+}
+const triggerNames={
+  registeredLogin:'登录发奖 · 每人一次',periodicLogin:'每日登录发奖',once:'定时投递 · 单次',
+  daily:'定时投递 · 每日',weekly:'定时投递 · 每周'
+};
+// 将 utc (string|null) 转换为北京时间的输入值，返回 string，未设置时间时为空串。
+function beijingInput(utc){
+  return utc?new Date(Date.parse(utc)+8*3600000).toISOString().slice(0,19):'';
+}
+// 将本地日期控件值 value (string) 固定按 UTC+8 解析，返回 string|null，独立于浏览器时区。
+function beijingUtc(value){
+  return value?new Date(value+'+08:00').toISOString():null;
+}
+// 描述触发条件。参数为 object，含 trigger (string) 和三个 UTC 时间 (string|null)。返回 string，供编辑与确认共用。
+function campaignRule({trigger,startUtc,endUtc,registeredBeforeUtc}){
+  const start=startUtc?fmt(startUtc):'指定时间';
+  if(trigger==='registeredLogin'){
+    const limits=[startUtc&&'严格晚于 '+start,registeredBeforeUtc&&'严格早于 '+fmt(registeredBeforeUtc)].filter(Boolean);
+    return (limits.length?'注册时间'+limits.join(' 且 '):'请指定至少一个注册时间边界')+'。'+
+      (endUtc?'在 '+fmt(endUtc)+' 前':'活动启用后')+'首次登录时发放，每人一次。'+
+      (registeredBeforeUtc?'边界时刻注册的玩家不参与。':'包含符合条件的新注册玩家。');
+  }
+  const local=beijingInput(startUtc),time=local.slice(11)||'指定时间';
+  const weekday=local?'周'+'日一二三四五六'[new Date(local.slice(0,10)+'T00:00:00Z').getUTCDay()]:'首发当天';
+  const limit=endUtc?'，到 '+fmt(endUtc)+' 截止（不含）':'，无截止时间';
+  if(trigger==='periodicLogin')return '从 '+start+' 开始，每天 '+time+' 重置。玩家在每个周期首次登录时收到一封邮件'+limit+'。';
+  if(trigger==='once')return '在 '+start+' 向本区服符合条件的全部玩家投递一次，无需登录。'+(endUtc?'截止于 '+fmt(endUtc)+'（不含）。':'');
+  return '从 '+start+' 开始，'+(trigger==='weekly'?'每'+weekday:'每天')+' '+time+' 向本区服符合条件的全部玩家投递，无需登录'+limit+'。';
+}
+// 显示邮件活动。catalog (object) 是区服邮件目录，items (object[]) 是活动列表，signal (AbortSignal) 随页面结束取消，返回 void。
+function campaignList(catalog,items,signal){
+  const state=mailState={busy:false};
+  signal.addEventListener('abort',()=>{if(mailState===state)mailState=null;},{once:true});
+  $('subtitle').textContent='当前区服 '+catalog.realmId+'  ·  北京时间（UTC+8）';
+  const add=button('新建活动',()=>editCampaign(catalog,null,signal,state),'primary','add');
+  $('tools').append(add);
+  const header=node('tr',null,...['活动名称','触发方式','下次执行 / 截止','当前受众','已投递','待投递','状态','操作'].map(label=>node('th',null,label)));
+  const body=node('tbody');
+  // 操作前读取最新版本。item (object) 是所选行，toggle (boolean) 为真时切换启用状态。返回 Promise<void>。
+  async function open(item,toggle){
+    if(state.busy)return;
+    state.busy=add.disabled=true;
+    try{
+      const value=await request('mail/campaigns/'+encodeURIComponent(item.id),{signal});
+      if(signal.aborted)return;
+      if(toggle){
+        if(value.version!==item.version||value.enabled!==item.enabled){notify('活动状态有变，请重新核对。');render();return;}
+        confirmCampaign(catalog,value,{id:value.id,version:value.version,enabled:!value.enabled},true,state);
+      }else editCampaign(catalog,value,signal,state);
+    }catch(err){if(!signal.aborted)notify(err.message);}
+    finally{state.busy=add.disabled=false;}
+  }
+  for(const c of items){
+    const ended=c.endUtc&&Date.parse(c.endUtc)<=Date.now();
+    const finished=c.trigger==='once'&&!c.nextRunUtc;
+    const status=ended?text('已截止','token stale'):finished?text('已执行','token stale'):
+      c.enabled?text('已启用','token good'):text('已停用','token warn');
+    const time=c.trigger==='registeredLogin'?'首次登录时':c.trigger==='periodicLogin'?
+      '每日 '+beijingInput(c.startUtc).slice(11)+' 重置':fmt(c.nextRunUtc);
+    const row=node('tr',null,node('td',null,node('strong',null,c.name),hint(c.frozen?.title??c.draft.title)),
+      node('td',null,triggerNames[c.trigger],c.startUtc?hint((c.trigger==='registeredLogin'?'注册晚于 ':'开始 ')+fmt(c.startUtc)):null,
+        c.registeredBeforeUtc?hint('注册早于 '+fmt(c.registeredBeforeUtc)):null),
+      node('td',null,time,hint(c.endUtc?'截止 '+fmt(c.endUtc):'无截止时间')),
+      node('td',null,fmt(c.eligibleCount)),node('td',null,fmt(c.deliveredCount)),node('td',null,fmt(c.pendingCount)),
+      node('td',null,status),node('td',null,div('inline',button('编辑',()=>open(c,false),'link'),
+        button(c.enabled?'停用':'启用',()=>open(c,true),'link'))));
+    body.append(row);
+  }
+  const tableArea=items.length?div('scroll',node('table','campaigns',node('thead',null,header),body)):
+    div('empty',icon('calendar'),'还没有邮件活动。新建活动可选择登录发奖或定时投递。');
+  $('view').replaceChildren(div('card',div('bar wrap',title('全部活动 · '+number(items.length)),
+    hint('当前受众随注册和登录情况变化，已投递按邮件封数累计。')),tableArea));
+}
+// 新建或编辑。catalog (object) 为目录，source (object|null) 为原活动，signal (AbortSignal) 随导航取消，state (object) 防止重复请求。返回 void。
+function editCampaign(catalog,source,signal,state){
+  const id=source?.id??crypto.randomUUID().replaceAll('-','');
+  // 每日任务的两项额外奖励仅供该内置规则选择，普通邮件继续使用服务端目录。
+  if(id==='dailyQuest')catalog={...catalog,resources:[...catalog.resources,
+    {kind:'material',key:'friendship',name:'友情点数',maxQuantity:1000000},
+    {kind:'material',key:'silverTransmitStones',name:'银光传承石',maxQuantity:1000000}]};
+  const {form,days,readDraft}=draftEditor(catalog,source?.frozen??source?.draft);
+  const name=input('活动名称');name.required=true;name.maxLength=60;name.value=source?.name??'';
+  const trigger=node('select',null,...Object.entries(triggerNames).map(([key,label])=>option(label,key)));
+  trigger.setAttribute('aria-label','触发方式');trigger.value=source?.trigger??'registeredLogin';
+  const start=input('活动起点','datetime-local'),end=input('活动截止','datetime-local');
+  const before=input('注册时间上界','datetime-local'),beforeField=field('注册时间早于（不含）',before);
+  start.step=end.step=before.step=1;
+  before.value=beijingInput(source?.registeredBeforeUtc);
+  start.value=beijingInput(source?.startUtc);end.value=beijingInput(source?.endUtc);
+  start.disabled=trigger.disabled=before.disabled=!!source?.triggerLocked;
+  const startLabel=text(''),endLabel=text(''),rule=div('note');
+  const enabled=node('select',null,option('停用 · 仅保存配置','false'),option('启用 · 按规则发放','true'));
+  enabled.value=String(source?.enabled??false);enabled.setAttribute('aria-label','保存后状态');
+  const preview=button('预览活动',null,'primary','eye'),error=div('error');error.setAttribute('role','alert');
+  // 同步时间字段的说明和必填性。无参数，返回 void。
+  function updateRule(){
+    const login=trigger.value==='registeredLogin';
+    startLabel.textContent=login?'注册时间晚于（不含）':trigger.value==='periodicLogin'?'首次重置时间':'首次投递时间';
+    endLabel.textContent=login?'登录截止（选填，不含）':'活动截止（选填，不含）';
+    start.required=!login;beforeField.hidden=!login;
+    rule.textContent=campaignRule({trigger:trigger.value,startUtc:beijingUtc(start.value),endUtc:beijingUtc(end.value),
+      registeredBeforeUtc:login?beijingUtc(before.value):null});
+  }
+  start.oninput=end.oninput=before.oninput=trigger.onchange=updateRule;updateRule();
+  const settings=div('card',div('bar',title('投递规则'),hint('北京时间 UTC+8')),field('活动名称',name),
+    field('触发方式',trigger),field(startLabel,start),beforeField,field(endLabel,end),rule,
+    source?.triggerLocked?hint('此活动的触发方式和时间起点已锁定。'):null,
+    div('fields',field('邮件有效天数',days),field('保存后状态',enabled)),error,preview);
+  for(const control of [name,trigger,start,before,end,days,enabled,preview])control.setAttribute('form',form.id);
+  $('pageTitle').textContent=source?'编辑邮件活动':'新建邮件活动';
+  $('tools').replaceChildren(button('返回活动列表',render,'','left'));
+  $('view').replaceChildren(div('compose campaign-editor',form,settings));
+  // 只发送预览。e (SubmitEvent) 为表单事件，返回 Promise<void>，确认前不写入活动。
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(state.busy||signal.aborted)return;
+    const payload={id,version:source?.version??0,name:name.value.trim(),trigger:trigger.value,
+      startUtc:source?.triggerLocked?source.startUtc:beijingUtc(start.value),endUtc:beijingUtc(end.value),
+      registeredBeforeUtc:trigger.value==='registeredLogin'?
+        (source?.triggerLocked?source.registeredBeforeUtc??null:beijingUtc(before.value)):null,
+      enabled:enabled.value==='true',draft:readDraft()};
+    if(!payload.name||!payload.draft.title){error.textContent='请填写活动名称和邮件标题。';return;}
+    if(!payload.startUtc&&!payload.registeredBeforeUtc){
+      error.textContent=trigger.value==='registeredLogin'?'请至少设置一个注册时间边界。':'请填写活动起点。';return;
+    }
+    if(payload.startUtc&&payload.registeredBeforeUtc&&Date.parse(payload.registeredBeforeUtc)<=Date.parse(payload.startUtc)){
+      error.textContent='注册时间上界必须晚于下界。';return;
+    }
+    if(payload.startUtc&&payload.endUtc&&Date.parse(payload.endUtc)<=Date.parse(payload.startUtc)){error.textContent='截止时间必须晚于起点。';return;}
+    state.busy=preview.disabled=true;error.textContent='';
+    try{
+      const result=await request('mail/campaigns/preview',{method:'POST',body:payload,signal});
+      if(!signal.aborted)confirmCampaign(catalog,result,payload,false,state);
+    }catch(err){if(!signal.aborted)error.textContent=err.message;}
+    finally{state.busy=preview.disabled=false;}
+  };
+}
+// 复核邮件及受众。catalog (object) 为目录，data (object) 为服务端预览，payload (object) 为已预览的请求，
+// toggle (boolean) 区分启停与保存，state (object) 防止重复请求。返回 void，只有人工确认才提交。
+function confirmCampaign(catalog,data,payload,toggle,state){
+  const action=toggle?(payload.enabled?'启用':'停用'):'保存';
+  const signal=dialog('确认'+action+'邮件活动');
+  const mail=data.frozen??data.draft;
+  const error=div('error');error.setAttribute('role','alert');
+  const check=input('核对活动','checkbox');
+  const cancel=button('返回',()=>$('detail').close());
+  const confirm=button('确认'+action,async()=>{
+    if(state.busy||!check.checked||signal.aborted)return;
+    state.busy=confirm.disabled=cancel.disabled=check.disabled=$('close').disabled=true;
+    $('detail').oncancel=e=>e.preventDefault();
+    error.textContent='';
+    try{
+      await request('mail/campaigns/'+(toggle?'toggle':'save'),{method:'POST',body:payload,signal});
+      if(signal.aborted)return;
+      $('detail').close();notify('活动已'+action+'。');render();
+    }catch(err){
+      if(!signal.aborted){error.textContent=err.message+' 请刷新活动列表核实结果。';check.checked=false;}
+    }finally{
+      state.busy=cancel.disabled=check.disabled=$('close').disabled=false;
+      $('detail').oncancel=null;
+    }
+  },'primary');
+  confirm.disabled=true;check.onchange=()=>confirm.disabled=!check.checked;
+  const warning=payload.enabled?'启用后将按规则发放。已投递邮件无法撤回，请核对奖励和时间。':
+    '保存为停用状态。已投递邮件不会撤回。';
+  $('body').replaceChildren(div('bar wrap',title(data.name),text(triggerNames[data.trigger],'token')),
+    hint('区服 '+catalog.realmId+'  ·  北京时间（UTC+8）'),div('note',campaignRule(data)),
+    summary([{label:'当前受众',value:data.eligibleCount},{label:'已投递',value:data.deliveredCount},
+      {label:'待投递',value:data.pendingCount}]),title(mail.title),
+    hint('发件人 '+(mail.senderName??mail.senderId)+'  ·  有效 '+mail.expiresInDays+' 天  ·  '+
+      (mail.bulkEligible?'一键领取':'单独领取')),
+    div('pre',mail.body),node('h3',null,'每人每次附件'),rewardList(mail.attachments),
+    div('campaign-warning',warning),node('label','inline campaign-check',check,'已核对受众、发放规则和每份奖励'),
+    error,div('buttons',cancel,confirm));
 }
 function previewDelivery(data,ids,done,state){
   const {mail,previewId,recipientCount,duplicateCount,totalRewards,previewExpiresAt}=data;

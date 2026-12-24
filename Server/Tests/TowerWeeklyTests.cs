@@ -5,6 +5,8 @@ using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 using Xunit;
 
+// 与会启动全服投递器的邮件用例隔离，防止模拟跨周重启时其他宿主抢先处理同一期批次。
+[Collection("Daily quest accounts")]
 public sealed class TowerWeeklyTests
 {
     [MySqlFact]

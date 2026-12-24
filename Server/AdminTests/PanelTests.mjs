@@ -1,0 +1,306 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { webcrypto as crypto } from 'node:crypto';
+import { setImmediate as tick } from 'node:timers/promises';
+
+const script=readFileSync(new URL('../Admin/wwwroot/Panel.js',import.meta.url),'utf8');
+const bannerScript=readFileSync(new URL('../Admin/wwwroot/Banner.js',import.meta.url),'utf8');
+const mailCatalog=JSON.parse(readFileSync(new URL('../../Config/Mail/Catalog.json',import.meta.url),'utf8'));
+const catalog={realmId:'test',letterTypes:[{id:'ordinary',bulkEligible:true}],senders:[{id:'gm',name:'测试'}],
+  resources:[{kind:'item',key:'leaf',name:'测试叶子',maxQuantity:100},...mailCatalog.resources],templates:[]};
+const campaign={id:'a'.repeat(32),version:3,name:'每日登录测试',trigger:'periodicLogin',enabled:true,
+  startUtc:'2031-01-01T19:00:00Z',endUtc:null,eligibleCount:21,deliveredCount:12,pendingCount:1,triggerLocked:true,
+  draft:{title:'测试标题',body:'测试正文',senderId:'gm',letterType:'ordinary',expiresInDays:7,
+    attachments:[{kind:'item',key:'leaf',quantity:5}]}};
+
+// 建立仅容纳本页控件的模拟节点。tag (string) 是标签名，返回 object 供脚本挂载子节点和事件。
+function element(tag){
+  return {tag,children:[],style:{},classList:{toggle(){}},value:'',textContent:'',required:false,
+    // 追加控件，items (Array) 为子项。无返回值 (void)。
+    append(...items){this.children.push(...items);},
+    // 前插控件，items (Array) 为子项。无返回值 (void)。
+    prepend(...items){this.children.unshift(...items);},
+    // 更新节点，items (Array) 为新子项。无返回值 (void)。
+    replaceChildren(...items){this.children=items;},
+    // 读取子节点数，无参数，返回 number。
+    get childElementCount(){return this.children.length;},
+    // 记录属性，key、value (string) 为名称与属性值。无返回值 (void)。
+    setAttribute(key,value){this[key]=value;},
+    // 删除属性，key (string) 为属性名。无返回值 (void)。
+    removeAttribute(key){delete this[key];},
+    // 查找附件中的字段，name (string) 为标签名，返回 object 或 undefined。
+    querySelector(name){return this.children.find(x=>x.tag===name);},
+    // 打开对话框，无参数，无返回值 (void)。
+    showModal(){this.open=true;},
+    // 关闭对话框，无参数，无返回值 (void)。
+    close(){this.open=false;this.onclose?.();},
+    // 其余节点无须保存表单初值。无参数，无返回值 (void)。
+    reset(){}
+  };
+}
+
+// 隔离加载网页。items (Array) 为活动列表，banners (object?) 为排期，direct (boolean) 指明单次投递页。
+// 返回 Promise<object> 供断言节点与模拟请求。
+async function panel(items=[],banners=null,direct=false){
+  const nodes={},calls=[];
+  // 按 id (string) 取得页面固定节点，返回 object。
+  const byId=id=>nodes[id]??=element(id);
+  // 递归查找可见控件，root (object) 为起点，返回 object[]。
+  const walk=root=>[root,...root.children.flatMap(x=>x?.children?walk(x):[])];
+  // 按属性、标签或按钮文本定位，name (string) 为关键字，返回 object。
+  const find=name=>{
+    const found=['body','tools','view'].flatMap(key=>walk(byId(key))).find(x=>
+      x.id===name||x.tag===name||x.placeholder===name||x['aria-label']===name||(x.tag==='button'&&x.children.includes(name)));
+    assert.ok(found,'找不到控件 '+name);
+    return found;
+  };
+  // 模拟后台，url (string) 为接口，options (object) 含提交参数。返回 Promise<object>，永远不访问网络。
+  async function fetch(url,options){
+    const body=options.body&&JSON.parse(options.body);
+    calls.push({url,body,headers:options.headers});
+    const replies={'/api/session':{authenticated:true,csrf:'test-token'},'/api/mail/catalog':catalog,
+      '/api/mail/preview':{mail:body?.draft,previewId:'test-preview',recipientCount:1,duplicateCount:0,totalRewards:[]},
+      '/api/mail/campaigns':{items},...Object.fromEntries(items.map(c=>['/api/mail/campaigns/'+c.id,c]))};
+    const data=url.startsWith('/api/banners')?(body?
+      {...banners,banners:[...banners.banners.filter(b=>b.id!==body.banner.id),body.banner]}:banners):replies[url]??{...campaign,...body};
+    return {ok:true,status:200,json:async()=>data};
+  }
+  const route=direct?'#compose':banners?'#banners':'#campaigns';
+  runInNewContext(bannerScript+'\n'+script,{document:{getElementById:byId,createElement:element,createElementNS:()=>element('svg'),
+    addEventListener(){},querySelectorAll:()=>[]},window:{scrollTo(){}},history:{pushState(){}},location:{hash:route},
+    Option:function(label,value){return {label,value};},fetch,crypto,AbortController,AbortSignal,URLSearchParams,
+    clearTimeout,setTimeout:()=>0});
+  await tick();
+  assert.equal(nodes.pageTitle.textContent,direct?'投递中心':banners?'卡池排期':'邮件活动');
+  return {find,calls,nodes};
+}
+
+// 验证登录补偿的开闭区间、时区转换、预览冻结和显式确认。无参数，返回 Promise<void>。
+test('登录活动必须先预览并确认，发送北京时间对应的 UTC 与唯一活动编号',async()=>{
+  const {find,calls}=await panel();
+  await find('新建活动').onclick();
+  find('活动名称').value='维护补偿';
+  find('最多 120 字').value='测试补偿';
+  find('活动起点').value='2030-12-31T23:59:00';
+  find('活动截止').value='2030-12-31T23:59:00';
+  const submit=find('form').onsubmit;
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('活动截止').value='2031-01-01T00:01:00';
+  await submit({preventDefault(){}});
+  const preview=calls.at(-1);
+  assert.equal(preview.url,'/api/mail/campaigns/preview');
+  assert.match(preview.body.id,/^[0-9a-f]{32}$/);
+  assert.equal(preview.body.version,0);
+  assert.equal(preview.body.trigger,'registeredLogin');
+  assert.equal(preview.body.startUtc,'2030-12-31T15:59:00.000Z');
+  assert.equal(preview.body.endUtc,'2030-12-31T16:01:00.000Z');
+  assert.equal(preview.body.draft.title,'测试补偿');
+  const save=find('确认保存');
+  assert.equal(save.disabled,true);
+  await save.onclick();
+  assert.equal(calls.at(-1),preview);
+  const check=find('核对活动');
+  check.checked=true;check.onchange();
+  await Promise.all([save.onclick(),save.onclick()]);
+  const saved=calls.filter(c=>c.url.endsWith('/save'));
+  assert.equal(saved.length,1);
+  assert.deepEqual(saved[0].body,preview.body);
+  assert.equal(saved[0].headers['X-Admin-CSRF'],'test-token');
+});
+
+// 验证已投递活动的时间锁、附件回填与版本。无参数，返回 Promise<void>。
+test('编辑已投递活动保留锁定字段、附件、版本',async()=>{
+  const {find,calls}=await panel([campaign]);
+  await find('编辑').onclick();
+  assert.equal(find('触发方式').disabled,true);
+  assert.equal(find('活动起点').disabled,true);
+  assert.equal(find('活动起点').value,'2031-01-02T03:00:00');
+  assert.equal(find('数量').max,100);
+  await find('form').onsubmit({preventDefault(){}});
+  assert.equal(calls.at(-1).body.version,3);
+  assert.equal(calls.at(-1).body.id,campaign.id);
+  assert.deepEqual(calls.at(-1).body.draft,campaign.draft);
+});
+
+// 验证停用前必须确认，且只传编号、版本和启用状态。无参数，返回 Promise<void>。
+test('停用需核对并提交当前版本',async()=>{
+  const {find,calls}=await panel([campaign]);
+  await find('停用').onclick();
+  assert.equal(calls.filter(c=>c.body).length,0);
+  const check=find('核对活动');
+  check.checked=true;check.onchange();
+  await find('确认停用').onclick();
+  assert.deepEqual(calls.find(c=>c.url.endsWith('/toggle')).body,{id:campaign.id,version:3,enabled:false});
+});
+
+// 逐类验证定时发放和一次性限制互不串用。无参数，返回 Promise<void>。
+test('其他发放方式可不设截止，首发时间跨 UTC 日期无偏移',async()=>{
+  for(const trigger of ['once','daily','weekly','periodicLogin']){
+    const {find,calls}=await panel();
+    await find('新建活动').onclick();
+    find('触发方式').value=trigger;find('触发方式').onchange();
+    assert.equal(find('活动截止').required,false);
+    find('活动名称').value='定时发放';
+    find('最多 120 字').value='定时邮件';
+    find('活动起点').value='2031-01-06T00:15';
+    await find('form').onsubmit({preventDefault(){}});
+    assert.equal(calls.at(-1).body.trigger,trigger);
+    assert.equal(calls.at(-1).body.enabled,false);
+    assert.equal(calls.at(-1).body.endUtc,null);
+    assert.equal(calls.at(-1).body.startUtc,'2031-01-05T16:15:00.000Z');
+  }
+});
+
+// 验证每日配置中的附件可编辑并保持数量。无参数，返回 Promise<void>。
+test('每日登录活动可回填全部奖励，不向普通活动暴露专属物品',async()=>{
+  const daily=JSON.parse(readFileSync(new URL('../../Config/Mail/DailyQuest.json',import.meta.url),'utf8'));
+  const attachments=daily.rewards.map(({key,quantity})=>({key,quantity,
+    kind:mailCatalog.resources.find(r=>r.key===key)?.kind??'material'}));
+  const {find,calls}=await panel([{...campaign,id:'dailyQuest',draft:{...campaign.draft,attachments}}]);
+  await find('编辑').onclick();
+  assert.equal(find('数量').max,1000000);
+  await find('form').onsubmit({preventDefault(){}});
+  assert.deepEqual(calls.at(-1).body.draft.attachments,attachments);
+  const other=await panel([campaign]);
+  await other.find('编辑').onclick();
+  assert.ok(!other.find('物品').children.some(o=>o.label==='友情点数'));
+});
+
+// 验证开服时点前注册的登录活动，无参数，返回 Promise<void>。
+test('登录活动支持只设注册上界，两端同时为空或倒序时不可提交',async()=>{
+  const {find,calls}=await panel();
+  await find('新建活动').onclick();
+  find('活动名称').value='开服奖励';find('最多 120 字').value='代金券';
+  const submit=find('form').onsubmit;
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('注册时间上界').value='2031-01-01T00:00';
+  find('活动起点').value='2031-02-01T00:00';
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('活动起点').value='';
+  await submit({preventDefault(){}});
+  assert.equal(calls.at(-1).body.registeredBeforeUtc,'2030-12-31T16:00:00.000Z');
+  assert.equal(calls.at(-1).body.startUtc,null);
+  assert.equal(calls.at(-1).body.endUtc,null);
+});
+
+const roster=['fire','ice','wind','dark','light','light'].map((element,i)=>({id:'c'+i,name:'测试英雄'+i,element,stars:i===4?4:5}));
+const arts=[0,1,2].map(i=>({id:'ef'+i,name:'测试神器'+i}));
+const pickup={id:'test1',title:'普通测试',kind:'pickup',startUtc:'2030-01-01T00:00:00Z',endUtc:null,
+  heroes:['c0'],artifact:'ef1',pairs:[],cost:5,pity:120,fourPity:0,bonusAfter:0};
+const rosterData={version:6,nowUtc:'2030-01-02T00:00:00Z',heroes:roster,artifacts:arts,banners:[pickup]};
+
+// 验证普通排期的锁定规则与预览确认。无参数，返回 Promise<void>。
+test('进行中的普通 UP 锁定起点和主角，使用已预览版本保存',async()=>{
+  const {find,calls}=await panel([],rosterData);
+  find('编辑').onclick();
+  assert.equal(find('开始时间').disabled,true);
+  assert.equal(find('UP 英雄 1').disabled,true);
+  find('结束时间').value='2030-01-12T03:00';
+  await find('form').onsubmit({preventDefault(){}});
+  const preview=calls.at(-1);
+  assert.equal(preview.url,'/api/banners/preview');
+  assert.equal(preview.body.version,6);
+  assert.equal(preview.body.create,false);
+  assert.equal(preview.body.banner.endUtc,'2030-01-11T19:00:00.000Z');
+  assert.equal(preview.body.banner.pity,120);
+  const check=find('核对排期');check.checked=true;check.onchange();
+  const save=find('确认保存');
+  await Promise.all([save.onclick(),save.onclick()]);
+  const writes=calls.filter(c=>c.url.endsWith('/save'));
+  assert.equal(writes.length,1);
+  assert.deepEqual(writes[0].body,preview.body);
+});
+
+// 验证神秘卡池多选及相邻档期。无参数，返回 Promise<void>。
+test('神秘卡池可复制新期，重叠被拒绝，首尾相接可新增五星 UP',async()=>{
+  const mystic={...pickup,kind:'mystic',heroes:['c3','c4'],artifact:null,endUtc:'2030-01-12T00:00:00Z'};
+  const {find,calls}=await panel([],{...rosterData,banners:[mystic]});
+  find('复制新期').onclick();
+  find('卡池编号').value='test2';
+  find('开始时间').value='2030-01-10T08:00';
+  find('结束时间').value='2030-01-15T08:00';
+  const submit=find('form').onsubmit;
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('开始时间').value='2030-01-12T08:00';
+  find('添加英雄').onclick();
+  find('UP 英雄 3').value='c5';
+  find('UP 英雄 3').onchange();
+  await submit({preventDefault(){}});
+  assert.equal(calls.at(-1).body.create,true);
+  assert.deepEqual(calls.at(-1).body.banner.heroes,['c3','c4','c5']);
+});
+
+// 验证组合英雄与神器的唯一性和开始后的锁定。无参数，返回 Promise<void>。
+test('组合池开池后配对只读，复制新期不能选择相同神器',async()=>{
+  const group={...pickup,kind:'group',heroes:[],artifact:null,pairs:arts.map((a,i)=>({heroId:'c'+i,artifactId:a.id})),
+    endUtc:'2030-01-12T00:00:00Z'};
+  const {find,calls}=await panel([],{...rosterData,banners:[group]});
+  find('编辑').onclick();
+  assert.equal(find('配对神器 1').disabled,true);
+  await find('返回排期').onclick();
+  find('复制新期').onclick();
+  find('卡池编号').value='test3';
+  find('开始时间').value='2030-01-12T08:00';
+  find('结束时间').value='2030-01-18T08:00';
+  const submit=find('form').onsubmit;
+  find('配对神器 3').value='ef0';
+  find('配对神器 3').onchange();
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('配对神器 3').value='ef2';
+  find('配对神器 3').onchange();
+  await submit({preventDefault(){}});
+  assert.deepEqual(calls.at(-1).body.banner.pairs,group.pairs);
+});
+
+// 检查共享附件控件不改变原投递协议。无参数，返回 Promise<void>。
+test('指定玩家预览沿用原有接口，活动规则不混入正文',async()=>{
+  const {find,calls,nodes}=await panel([],null,true);
+  const id='c'.repeat(32);
+  const inputs=find('textarea');
+  inputs.value='正文';
+  find('最多 120 字').value='测试标题';
+  find('添加附件').onclick();
+  find('数量').value='7';
+  find('粘贴 32 位玩家 ID，用空格、逗号或换行分隔').value=id;
+  await find('form').onsubmit({preventDefault(){}});
+  const request=calls.at(-1);
+  assert.equal(request.url,'/api/mail/preview');
+  assert.equal(nodes.detailTitle.textContent,'确认邮件投递');
+  assert.deepEqual(request.body,{realmId:'test',playerIds:[id],draft:{...campaign.draft,body:'正文',
+    attachments:[{kind:'item',key:'leaf',quantity:7}]}});
+});
+
+// 检查普通池并行范围。无参数，返回 Promise<void>。
+test('普通 UP 可与不同英雄排期并行，同一英雄不可重叠',async()=>{
+  const {find,calls}=await panel([],rosterData);
+  find('复制新期').onclick();
+  find('卡池编号').value='test4';
+  find('开始时间').value='2030-01-12T08:00';
+  find('结束时间').value='2030-01-18T08:00';
+  const submit=find('form').onsubmit;
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('UP 英雄 1').value='c1';
+  find('UP 英雄 1').onchange();
+  await submit({preventDefault(){}});
+  assert.equal(calls.at(-1).body.banner.heroes[0],'c1');
+});
+// 当前轮换只调整 UP 时可保持原有的未设截止状态。无入参，返回 Promise<void>。
+test('神秘池只换英雄时允许保留原来的空结束时间',async()=>{
+  const mystic={...pickup,kind:'mystic',heroes:['c3','c4'],artifact:null};
+  const {find,calls}=await panel([],{...rosterData,banners:[mystic]});
+  find('编辑').onclick();
+  assert.equal(find('结束时间').required,false);
+  find('UP 英雄 1').value='c5';
+  find('UP 英雄 1').onchange();
+  await find('form').onsubmit({preventDefault(){}});
+  assert.equal(calls.at(-1).body.banner.endUtc,null);
+  assert.deepEqual(calls.at(-1).body.banner.heroes,['c5','c4']);
+});

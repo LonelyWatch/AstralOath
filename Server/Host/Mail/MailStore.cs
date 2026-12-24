@@ -142,7 +142,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
     internal Task<MailSummary> ReadSummary(string player, CancellationToken ct, bool activeSession = true) =>
         Transaction(player, async (db, tx, now) =>
         {
-            if (activeSession) await DailyQuest(db, tx, player, now, ct);
+            if (activeSession) await ApplyLoginCampaigns(db, tx, player, now, false, ct);
             return await Summary(db, tx, player, now, ct);
         }, ct);
     private const string SelectItem = "SELECT delivery_id,delivered_at,expires_at,read_at,history_at,outcome,frozen FROM mail_delivery ";
@@ -173,7 +173,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
 
         return Transaction(player, async (db, tx, now) =>
         {
-            if (!history) await DailyQuest(db, tx, player, now, ct);
+            if (!history) await ApplyLoginCampaigns(db, tx, player, now, false, ct);
             var all = new List<MailItem>();
             string time = history ? "history_at" : "delivered_at";
             using (var q = OwnerSql(db, tx, player, SelectItem + "WHERE realm_id=@realm AND player_id=@player AND " + (history ? "outcome<>'active' AND history_at>=@cutoff" : "outcome='active'") + " ORDER BY " + time + " DESC,delivery_id DESC LIMIT 100;", ("@cutoff", now.AddDays(-90))))
@@ -285,7 +285,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             throw new EntryProblem(409, "no_eligible_mail");
         await Bump(db, tx, player, ct);
         await ResumeQueued(db, tx, player, ct);
-        await DailyQuest(db, tx, player, now, ct);
+        await ApplyLoginCampaigns(db, tx, player, now, false, ct);
         var merged = MailCatalog.Merge(rewards);
         var result = new MailClaimReceipt(request, claimed.ToArray(), skipped.ToArray(), merged, merged.Select(x => x.Kind).Distinct().ToArray(), await Summary(db, tx, player, now, ct), presentation, cover);
         await SaveReceipt(db, tx, player, request, digest, result, ct);

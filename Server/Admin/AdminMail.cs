@@ -173,17 +173,23 @@ internal static class AdminMail
         return path != null && Path.IsPathFullyQualified(path) ? path : throw new InvalidOperationException(key);
     }
 
-    private static async Task<IResult> Execute(string connection, string[] args, CancellationToken ct)
+    // 在本机操作员身份下执行服务端指令。string connection 为数据库连接串，string[] args 为固定指令及已验证参数，
+    // CancellationToken ct 控制取消；string? input 是标准输入 JSON，string? bannerAction 非空时选用卡池命令。
+    // 返回 Task<IResult>，仅公开成功结果及已知业务校验错误，不返回进程诊断。
+    internal static async Task<IResult> Execute(string connection, string[] args, CancellationToken ct,
+        string? input = null, string? bannerAction = null)
     {
         var dll = RequiredPath("ASTRAL_ADMIN_SERVER_DLL");
         var start = new ProcessStartInfo(RequiredPath("ASTRAL_ADMIN_DOTNET"))
         {
             WorkingDirectory = Path.GetDirectoryName(dll)!,
+            RedirectStandardInput = input != null,
+            StandardInputEncoding = input == null ? null : new UTF8Encoding(false),
             RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false,
             CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
         };
         start.ArgumentList.Add(dll);
-        start.ArgumentList.Add("mail");
+        start.ArgumentList.Add(bannerAction == null ? "mail" : "banners");
         foreach (string value in args) start.ArgumentList.Add(value);
         foreach (string key in start.Environment.Keys.Where(k =>
             k.StartsWith("ASTRAL_ADMIN_", StringComparison.OrdinalIgnoreCase)).ToArray())
@@ -195,15 +201,28 @@ internal static class AdminMail
         {
             Task<string> output = child.StandardOutput.ReadToEndAsync(ct);
             Task<string> errors = child.StandardError.ReadToEndAsync(ct);
+            if (input != null)
+            {
+                await child.StandardInput.WriteAsync(input.AsMemory(), ct);
+                child.StandardInput.Close();
+            }
             await child.WaitForExitAsync(ct);
             var result = await output;
             var error = await errors;
             if (child.ExitCode == 0)
                 return Results.Json(JsonSerializer.Deserialize<JsonElement>(result));
-            if (child.ExitCode != 2) return Error("投递服务暂不可用，请先查询原批次的处理结果。", 503);
+            if (child.ExitCode != 2)
+                return Error(bannerAction != null ? "卡池服务暂不可用，请刷新后重试。" :
+                    args[0] == "campaign" ? "邮件活动服务暂不可用，请刷新后核对状态。" :
+                    "投递服务暂不可用，请先查询原批次的处理结果。", 503);
             var code = JsonSerializer.Deserialize<JsonElement>(error).GetProperty("error").GetString();
+            if (bannerAction != null) return Error(code ?? "卡池配置校验未通过。");
             return code switch
             {
+                "mail_campaign_conflict" => Error("活动版本已更新，请刷新后再编辑。", 409),
+                "mail_campaign_locked" => Error("活动已有投递记录或已执行，不能修改触发方式或起点。", 409),
+                "mail_campaign_missing" => Error("未找到此邮件活动。", 404),
+                "invalid_mail_campaign" => Error("请检查活动名称、触发方式、时间范围和邮件内容。"),
                 "mail_unknown_recipient" => Error("收件人不存在或尚未在本区服注册。"),
                 "mail_preview_expired" => Error("预览已过期，请重新预览。", 409),
                 "mail_preview_not_found" => Error("预览不存在或属于其他操作者。", 404),

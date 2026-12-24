@@ -13,6 +13,7 @@ namespace AstralOath.Client.Arena
         public int score, scorePerClear, division;
         public TowerRankDto[] ranks;
         public int playerRank, opponentRank, winStreak, nextWinBonus;
+        public int simulationHeroCount;
         public long flags, conquestPoints, gold, crystals;
         public string playerName;
         public string rankId;

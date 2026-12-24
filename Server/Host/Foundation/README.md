@@ -1,5 +1,15 @@
 # 服务端共享支持
 
+迁移 [085MerurinRewards.sql](Migrations/085MerurinRewards.sql) 更新[梅露铃普通签到](../../../Config/Attendance/README.md#梅露铃的签到奖励)的默认 28 格，保留领取流水和另行修改的格子。
+
+迁移 [084AttendanceQuantity.sql](Migrations/084AttendanceQuantity.sql) 将萌新签到配置的数量范围对齐梅露铃、背包和钱包。各物品按配置发放，升级时不更改任何奖励数量和历史投递。
+
+迁移 [083RookieRewards.sql](Migrations/083RookieRewards.sql) 只更新萌新签到默认格子。配套更新 Host 后再开启签到，检查自定义格子与[当前奖励](../../../Config/Attendance/README.md#萌新玩家签到活动)的差异。保留原累计登录记录、邮件和梅露铃配置。
+
+迁移 [082SummonPlan.sql](Migrations/082SummonPlan.sql) 建立 `summon_plan` 单行排期及只追加的 `summon_plan_log` 版本记录。读取和抽取使用同一版本，后台发布时必须同时更新两表。
+
+迁移 [081MailCampaigns.sql](Migrations/081MailCampaigns.sql) 新增 `mail_campaign` 和 `mail_campaign_delivery`，登记每日登录活动并导入每日任务旧账本。迁移账号需读取旧每日账本和投递记录，运行账号需要对新表的 SELECT、INSERT 和 UPDATE 权限。见[邮件活动管理](../Mail/README.md#邮件活动管理)。
+
 迁移 [080DungeonStarter.sql](Migrations/080DungeonStarter.sql) 为 `undying-memory` 的 49 个原有关卡追加 7 个入门关、1 张基础掉落表、2 个一级敌人模板和 7 组阵容。目录和阵容在同一条 UPDATE 中合并并递增一次版本。已有首通、扫荡、历史结算和运营调参保持不变。迁移后应有 56 个关卡和 56 组阵容，旧配置数量不符合前置条件时请检查差异。见[副本](../Dungeons/README.md)。
 
 迁移 [079GroupSummon.sql](Migrations/079GroupSummon.sql) 新增 `summon_group_progress`（个人选择、首抽时间、硬币）及 `summon_group_purchase`（兑换明细）。升级前执行完整迁移，运行账号需要两表的 SELECT、INSERT 及进度表 UPDATE 权限。旧钱包及回执不做改写。规则见[自选组合召唤](../Summon/README.md#自选组合召唤)。

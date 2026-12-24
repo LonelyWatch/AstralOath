@@ -22,7 +22,7 @@ internal static class ArenaEndpoints
         {
             var settings = provider.GetRequiredService<IConfiguration>();
             return new ArenaStore(settings.GetConnectionString("MySql"), provider.GetRequiredService<ArenaRoomEvents>(),
-                settings.GetValue("Entry:AllowLegacyArenaGuests", false));
+                provider.GetRequiredService<ArenaBattleCatalog>(), settings.GetValue("Entry:AllowLegacyArenaGuests", false));
         });
         services.AddHostedService<ArenaRoomLeaseWorker>();
         services.AddHostedService<ArenaMatchTick>();
@@ -96,7 +96,7 @@ internal static class ArenaEndpoints
             await store.RecordTelemetry(Player(http), eventId.ToString("N"), operation, cancellation);
             return Results.NoContent();
         }).WithMetadata(new RequestSizeLimitAttribute(512)).RequireRateLimiting(TelemetryLimit);
-        authenticated.MapGet("/rooms", async (string? visibility, string? sort, string? direction, string? query,
+        authenticated.MapGet("/rooms", async (HttpContext http, string? visibility, string? sort, string? direction, string? query,
             ArenaStore store, CancellationToken cancellation) =>
         {
             visibility ??= "all";
@@ -106,7 +106,7 @@ internal static class ArenaEndpoints
                 direction is not ("asc" or "desc"))
                 throw new ArenaProblem(400, "invalid_directory");
             query = string.IsNullOrWhiteSpace(query) ? "" : Normalize(query, 28, "invalid_directory");
-            return Results.Ok(new { rooms = await store.Directory(visibility, sort, direction, query, cancellation) });
+            return Results.Ok(new { rooms = await store.Directory(Player(http), visibility, sort, direction, query, cancellation) });
         });
         authenticated.MapPost("/rooms", async (ArenaCreateRoomRequest request, HttpContext http, ArenaStore store,
             ArenaBattleCatalog catalog, CancellationToken cancellation) =>

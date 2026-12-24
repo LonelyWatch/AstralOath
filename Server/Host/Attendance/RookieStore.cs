@@ -18,6 +18,8 @@ internal sealed class RookieStore(IConfiguration config, SummonCatalog calendarC
     private const int Days = 14;
     private sealed record Login(DateOnly Date, int Streak);
 
+    // string player 为当前玩家，AttendanceClaim? claim 为空时仅读日历，非空时提交对应服务日签到，CancellationToken ct 控制取消。
+    // 返回 Task<RookiePage>，包含最新日历和发信状态。补发时按物品合并，拒绝超出背包或钱包可表示范围的配置。
     internal async Task<RookiePage> Visit(string player, AttendanceClaim? claim, CancellationToken ct)
     {
         string? connection = config.GetConnectionString("MySql");
@@ -94,17 +96,24 @@ internal sealed class RookieStore(IConfiguration config, SummonCatalog calendarC
             // A catch-up letter puts choice boxes first, then other days in calendar order.
             // Bonuses follow all main rewards and use the streak recorded on each original day.
             int bonusDays = due.Count(r => logins[r.Day - 1].Streak >= 2);
+            // 不同物品分别入账。先用长整型计算同一物品的累计数量，再写入邮件的整数数量字段。
             var ordered = due.OrderByDescending(r => items[r.ItemId].Action == "choice");
+            var grants = ordered.Concat(bonusDays == 0 ? [] : extras).GroupBy(r => r.ItemId);
+            var attachments = new List<MailReward>();
             var currencies = SummonStore.MailCurrencyKeys;
-            var attachments = ordered.Concat(bonusDays == 0 ? [] : extras.Select(r =>
-                    r with { Quantity = checked(r.Quantity * bonusDays) }))
-                .Select(r => new MailReward(currencies.Contains(r.ItemId) ? "currency" : "material",
-                    r.ItemId, r.Quantity, r.Name, r.Icon, [])).ToArray();
+            foreach (var grant in grants)
+            {
+                long total = grant.Sum(r => (long)r.Quantity * (r.Day == 0 ? bonusDays : 1));
+                if (total is < 1 or > 1_000_000_000) throw Invalid();
+                var item = grant.First();
+                attachments.Add(new MailReward(currencies.Contains(item.ItemId) ? "currency" : "material",
+                    item.ItemId, (int)total, item.Name, item.Icon, []));
+            }
             await tx.SaveAsync("rookie_delivery", ct);
             string delivery;
             try
             {
-                delivery = await mail.DeliverRookieRewards(db, tx, player, attachments, ct);
+                delivery = await mail.DeliverRookieRewards(db, tx, player, attachments.ToArray(), ct);
             }
             catch (EntryProblem error) when (error.Code == "mailbox_full")
             {

@@ -24,6 +24,7 @@ public sealed class PresentationTests
         await using(var app=f.Factory.WithWebHostBuilder(b=>b.ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"BattleReplay:PresentationArchiveId",A}}))))
         using(var c=app.CreateClient())
         {
+            await ArenaAdmissionTests.Qualify(f,id);
             c.DefaultRequestHeaders.Authorization=host.DefaultRequestHeaders.Authorization;
             await Rejected(c,"/api/arena/rooms",new{name="version",rule="basic",allowChat=true},"battle_presentation_changed");
             c.DefaultRequestHeaders.Add("X-Astral-Presentation",B);
@@ -38,11 +39,13 @@ public sealed class PresentationTests
     [MySqlFact]
     public async Task ADeploymentChangeRequiresReopeningTheFrozenRoomInsteadOfRelabelingIt()
     {
-        await using var f=await SocialFixture.Create();var (host,_)=await f.Guest();var (guest,_)=await f.Guest();using(host)using(guest)
+        await using var f=await SocialFixture.Create();var (host,hostId)=await f.Guest();var (guest,guestId)=await f.Guest();using(host)using(guest)
         await using(var oldApp=f.Factory.WithWebHostBuilder(b=>b.ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"BattleReplay:PresentationArchiveId",A}}))))
         await using(var newApp=f.Factory.WithWebHostBuilder(b=>b.ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"BattleReplay:PresentationArchiveId",B}}))))
         using(var a=oldApp.CreateClient())using(var b=newApp.CreateClient())
         {
+            await ArenaAdmissionTests.Qualify(f,hostId);
+            await ArenaAdmissionTests.Qualify(f,guestId);
             a.DefaultRequestHeaders.Authorization=host.DefaultRequestHeaders.Authorization;a.DefaultRequestHeaders.Add("X-Astral-Presentation",A);
             var made=await SocialFixture.Post(a,"/api/arena/rooms",new{name="frozen",rule="basic",allowChat=true});string room=made.GetProperty("room").GetProperty("id").GetString()!;
             b.DefaultRequestHeaders.Authorization=guest.DefaultRequestHeaders.Authorization;b.DefaultRequestHeaders.Add("X-Astral-Presentation",B);

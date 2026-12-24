@@ -5,7 +5,9 @@ using MySqlConnector;
 namespace AstralOath.Server.Summon;
 internal sealed partial class SummonStore
 {
-    internal SummonBanner[] CurrentBanners(DateTimeOffset now) => catalog.Active(now);
+    // db、tx 是商店事务，now 为当前时间，ct 控制取消。返回 Task<SummonBanner[]>，与召唤共用当期排期。
+    internal async Task<SummonBanner[]> CurrentBanners(MySqlConnection db, MySqlTransaction tx,
+        DateTimeOffset now, CancellationToken ct) => (await catalog.Scheduled(db, tx, ct)).Active(now);
 
     internal async Task DebitTransmitStones(MySqlConnection db, MySqlTransaction tx, string player, int amount,
         string operation, CancellationToken ct)

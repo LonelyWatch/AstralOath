@@ -78,7 +78,11 @@ $db=Get-Content "$hostDir/Database.json" -Raw|ConvertFrom-Json
 if((Get-FileHash $server).Hash -ine $live.hostSha256 -or (Get-LocalListener 7880) -ne $live.apiPid -or
     $live.dbPort -ne $db.dbPort -or $live.dbPid -ne $db.dbPid -or (Get-LocalListener $db.dbPort) -ne $db.dbPid -or
     $db.schema -cnotmatch '^[a-zA-Z0-9_]+$'){throw 'The local host or database does not match its descriptor.'}
-if(!$CredentialFile){$CredentialFile=Join-Path $repo '.artifacts/Dec15Fix/Local/Private/localapp.xml'}
+if(!$CredentialFile){
+    # 独立开发实例的应用账号与启动描述同目录，旧实例保留原入口。
+    $localAccount=Join-Path (Split-Path $starter.starterPath) 'Private/localapp.xml'
+    $CredentialFile=if(Test-Path -LiteralPath $localAccount){$localAccount}else{Join-Path $repo '.artifacts/Dec15Fix/Local/Private/localapp.xml'}
+}
 Assert-AdminPath $CredentialFile
 $account=Import-Clixml -LiteralPath $CredentialFile
 if($account.UserName -cne 'localapp'){throw 'Expected local application account.'}

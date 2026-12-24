@@ -3,10 +3,11 @@
   "body": "今日登录奖励已送达。",
   "expiresInDays": 30,
   "rewards": [
-    { "key": "friendship", "quantity": 50, "name": "友情点数", "icon": "token_friendpoint" },
-    { "key": "gold", "quantity": 140000, "name": "金币", "icon": "to_gold" },
-    { "key": "skystones", "quantity": 65, "name": "天空石", "icon": "to_crystal" },
-    { "key": "bookmarks", "quantity": 1, "name": "誓约书签", "icon": "to_covenant" },
-    { "key": "silverTransmitStones", "quantity": 1, "name": "银光传承石", "icon": "token_hero1" }
+    { "key": "friendship", "quantity": 200, "name": "友情点数", "icon": "token_friendpoint" },
+    { "key": "gold", "quantity": 300000, "name": "金币", "icon": "to_gold" },
+    { "key": "skystones", "quantity": 100, "name": "天空石", "icon": "to_crystal" },
+    { "key": "bookmarks", "quantity": 10, "name": "誓约书签", "icon": "to_covenant" },
+    { "key": "silverTransmitStones", "quantity": 10, "name": "银光传承石", "icon": "token_hero1" },
+    { "key": "goldTransmitStones", "quantity": 1, "name": "金光传承石", "icon": "to_goldtransmit" }
   ]
 }

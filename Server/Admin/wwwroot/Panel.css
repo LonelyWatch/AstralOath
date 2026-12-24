@@ -159,6 +159,23 @@ dd{font-size:16px;overflow-wrap:anywhere;font-weight:600;margin-top:3px}
 .error{color:#ad3140;overflow-wrap:anywhere}
 .buttons{justify-content:flex-end}
 #body .bar,.wrap{flex-wrap:wrap}
+.campaigns small,.campaigns strong{display:block}
+.campaigns small{margin-top:3px;font-size:12px}
+.campaigns td:first-child{white-space:normal;min-width:150px;max-width:265px;overflow-wrap:anywhere}
+.campaigns td,.campaigns th{padding-inline:12px}
+.campaigns td:last-child,.campaigns th:last-child{position:sticky;right:0;background:white;box-shadow:-1px 0 var(--border)}
+.campaigns th:last-child{background:#f7f9fc}
+.campaigns tr:hover td:last-child{background:#f8faff}
+.campaigns .inline{gap:4px}
+.campaign-editor{grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr)}
+.campaign-editor .card{min-width:0}
+.campaign-editor .error:empty{display:none}
+.campaign-editor input:disabled,.campaign-editor select:disabled{background:#f5f7fb;color:#657591;opacity:1;cursor:default}
+.campaign-editor .note{line-height:1.75}
+.campaign-check input{width:17px;height:17px;accent-color:var(--blue);flex:none}
+.campaign-check{cursor:pointer}
+.campaign-warning{color:#855208;background:#fff6e4;padding:11px 14px;font-size:13px;border-radius:8px}
+#body h2{overflow-wrap:anywhere}
 @media(max-width:1150px){
   #app{grid-template-columns:195px minmax(0,1fr)}
   main{padding:20px}header{padding:0 20px;gap:12px}

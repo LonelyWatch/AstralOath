@@ -11,7 +11,7 @@ using static AstralOath.Server.Summon.SummonPayment;
 
 namespace AstralOath.Server.Summon;
 
-internal sealed class SummonCatalog
+internal sealed partial class SummonCatalog
 {
     internal const int TotalWeight = 10_000_000;
     internal static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { IncludeFields = true };
@@ -270,7 +270,7 @@ internal sealed class SummonCatalog
         return entry;
     }
 
-    private static string ReadResource(string name)
+    internal static string ReadResource(string name)
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)
             ?? throw new InvalidDataException("Missing server resource " + name);

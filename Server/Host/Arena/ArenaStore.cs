@@ -2,12 +2,13 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Runtime.CompilerServices;
 using AstralOath.Server.Foundation;
+using AstralOath.Server.Entry;
 using AstralOath.Server.Battle;
 using MySqlConnector;
 
 namespace AstralOath.Server.Arena;
 
-internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEvents events, bool allowLegacyGuests = true)
+internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEvents events, ArenaBattleCatalog simulationCatalog, bool allowLegacyGuests = true)
 {
     private const int Capacity = 50;
     private const int PinIterations = 100_000;
@@ -70,10 +71,40 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         return await reader.ReadAsync(token) ? ReadPlayer(reader, 0) : null;
     }
 
-    public async Task<IReadOnlyList<ArenaRoom>> Directory(string visibility, string sort, string direction, string query,
+    /// <summary>
+    /// 参数 db、tx 为当前连接及可选事务，player 是玩家 ID，catalog 为选禁目录，enter 表示是否实际进入模拟战，token 是取消令牌。
+    /// 返回 Task&lt;int&gt;，内容是已拥有且当前可选的不同模板数。仅进入时对不足 40 级或 10 名英雄的账号拒绝访问。
+    /// </summary>
+    internal static async Task<int> SimulationHeroCount(MySqlConnection db, MySqlTransaction? tx, string player,
+        ArenaBattleCatalog catalog, bool enter, CancellationToken token)
+    {
+        using var query = Command(db, tx, """
+            SELECT DISTINCT h.template_id, COALESCE(p.experience>=l.experience,FALSE)
+            FROM inventory_hero h
+            LEFT JOIN player_rank_progress p ON p.player_id=h.player_id AND p.realm_id=h.realm_id
+            LEFT JOIN player_rank_level_config l ON l.`rank`=40
+            WHERE h.player_id=@player AND h.realm_id=@realm
+            """, ("@player", player), ("@realm", EntryEndpoints.RealmId));
+        await using var row = await query.ExecuteReaderAsync(token);
+        int count = 0;
+        while (await row.ReadAsync(token))
+        {
+            if (enter && !row.GetBoolean(1)) break;
+            if (catalog.IsSelectable(row.GetString(0))) count++;
+        }
+        if (enter && count < 10) throw new ArenaProblem(403, "simulation_locked");
+        return count;
+    }
+
+    /// <summary>
+    /// 参数 player 为访问者，visibility、sort、direction、query 为可见性、排序字段、方向与关键词，token 为取消令牌。
+    /// 返回 Task&lt;IReadOnlyList&lt;ArenaRoom&gt;&gt;，提供具备资格的玩家可浏览的模拟战房间。
+    /// </summary>
+    public async Task<IReadOnlyList<ArenaRoom>> Directory(ArenaPlayer player, string visibility, string sort, string direction, string query,
         CancellationToken token)
     {
         await using var connection = await Open(token);
+        await SimulationHeroCount(connection, null, player.Id, simulationCatalog, true, token);
         await SweepExpiredRooms(connection, token);
         using var command = Command(connection, null, """
             SELECT r.id, r.name, r.password_hash IS NOT NULL, r.allow_chat, r.rule, r.created_at,
@@ -113,6 +144,7 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         await SweepPriorRoom(connection, player.Id, exceptRoomId: null, token);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         await LockPlayer(connection, transaction, player.Id, token);
+        await SimulationHeroCount(connection, transaction, player.Id, simulationCatalog, true, token);
         if (await FindMembership(connection, transaction, player.Id, token) is not null)
             throw new ArenaProblem(409, "already_in_room");
         using var insert = Command(connection, transaction, """
@@ -179,6 +211,7 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         var room = await LockActiveRoom(connection, transaction, id, token);
         await RequirePresentation(connection, transaction, id, presentationArchiveId, token);
         await LockPlayer(connection, transaction, player.Id, token);
+        await SimulationHeroCount(connection, transaction, player.Id, simulationCatalog, true, token);
         var membership = await FindMembership(connection, transaction, player.Id, token);
         var members = await Members(connection, transaction, id, token);
         if (membership != id)
@@ -205,7 +238,10 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
     {
         string? id;
         await using (var connection = await Open(token))
+        {
+            await SimulationHeroCount(connection, null, player.Id, simulationCatalog, true, token);
             id = await FindMembership(connection, null, player.Id, token);
+        }
         if (id is null) return null;
         try { return await ReadRoom(id, player, token); }
         catch (ArenaProblem problem) when (problem.Code is "room_not_found" or "not_in_room") { return null; }

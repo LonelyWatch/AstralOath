@@ -232,12 +232,17 @@ namespace AstralOath.Editor
                 compiled, aot, RequiredHotMetadata(compiled, config, aot, archive), false);
         }
 
+        // 校验归档的脚本登记。profile 为构建配置，target 为 Unity 目标平台，baselinePath 为母包路径。
+        // 返回 void，新母包优先使用正式名称，旧母包不改名、不改动原始归档。
         private static void CheckBundleScriptAssemblies(CharacterLabBuildProfile profile, BuildTarget target, string baselinePath)
         {
             if (profile != CharacterLabBuildProfile.Foundation || target != BuildTarget.StandaloneWindows64)
                 return;
 
-            string registry = Path.Combine(baselinePath, profile.ExecutableName + "_Data", "ScriptingAssemblies.json");
+            string data = Path.Combine(baselinePath, profile.ExecutableName + "_Data");
+            if (!Directory.Exists(data))
+                data = Path.Combine(baselinePath, "AstralOath_Data");
+            string registry = Path.Combine(data, "ScriptingAssemblies.json");
             if (!File.Exists(registry))
             {
                 Debug.LogWarning("母包归档缺少 ScriptingAssemblies.json，未核对资源脚本程序集登记。");

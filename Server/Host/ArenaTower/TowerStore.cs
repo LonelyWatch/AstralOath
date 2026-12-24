@@ -117,6 +117,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         }
         int unlocked = Math.Max(highest + 1, await GmTowerProgress.Read(db, tx, owner, ct));
         var rank = await PlayerRank.Read(db, tx, ct);
+        int simulationHeroCount = await Arena.ArenaStore.SimulationHeroCount(db, tx, owner, cache, false, ct);
         using var q = Sql(db,tx,owner,"""
             SELECT p.display_name,COALESCE(r.experience,0),COALESCE(t.win_streak,0),
                 COALESCE(CASE WHEN t.flags>=5 THEN t.flags ELSE LEAST(5,t.flags+GREATEST(0,TIMESTAMPDIFF(HOUR,t.flag_clock,UTC_TIMESTAMP(6)))) END,5),
@@ -132,7 +133,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         if(!await row.ReadAsync(ct)) throw new EntryProblem(401,"unauthorized");
         int winStreak = row.GetInt32(2);
         var result = new { playerName=row.GetString(0),playerRank=rank.Level(row.GetInt64(1)),opponentRank=rank.ExperienceAtRank.Length,
-            winStreak,nextWinBonus=NextWinBonus(winStreak),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
+            simulationHeroCount,winStreak,nextWinBonus=NextWinBonus(winStreak),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
             highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, unlocked),
             score, scorePerClear = TowerCatalog.ScorePerClear, current.RankId, current.Division,
             ranks = tower.Ranks.Select(r => new { r.RankId, r.Division, r.RequiredScore, r.Skystones,

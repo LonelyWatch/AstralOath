@@ -60,13 +60,17 @@ internal sealed partial class MailStore
         MailReward[] rewards, CancellationToken ct) =>
         DeliverInventoryRewards(db, tx, player, rewards, "shop.exchange", "shopPack", title, "", ct);
 
+    // 合并并投递可信库存奖励。MySqlConnection db 与 MySqlTransaction tx 为调用方的连接及事务，string player 为收件人。
+    // MailReward[] rewards 为附件，string source、template、title、prefix 分别是来源、模板、标题、正文前缀。
+    // CancellationToken ct 控制取消，返回 Task<string>，完成后得到投递编号。
     private async Task<string> DeliverInventoryRewards(MySqlConnection db, MySqlTransaction tx, string player,
         MailReward[] rewards, string source, string template, string title, string prefix, CancellationToken ct)
     {
         var items = MailCatalog.Merge(rewards);
-        if (items.Length is 0 or > 20 || items.Any(r => r.Kind is not ("material" or "currency") ||
-                r.Quantity is < 1 or > 1_000_000) || items.Sum(r => (long)r.Quantity) > 10_000_000)
-            throw new EntryProblem(503, source == "shop.exchange" ? "shop_config_invalid" : "attendance_config_invalid");
+        bool shop = source == "shop.exchange";
+        if (items.Length is 0 or > 20 || items.Any(r => r.Kind is not ("material" or "currency") || r.Quantity < 1)
+            || shop && (items.Any(r => r.Quantity > 1_000_000) || items.Sum(r => (long)r.Quantity) > 10_000_000))
+            throw new EntryProblem(503, shop ? "shop_config_invalid" : "attendance_config_invalid");
         // Settlement uses canonical merged rewards. The inbox uses the first attachment as its icon.
         var attachments = items.OrderBy(item =>
             Array.FindIndex(rewards, r => r.Kind == item.Kind && r.Key == item.Key)).ToArray();
@@ -262,6 +266,7 @@ internal sealed partial class MailStore
         return await BatchStatus(batchId, ct);
     }
 
+    /// <summary>参数 ct 为服务停止信号，返回 Task。推进运营批次、定时活动并补投可接收邮件的活动目标。</summary>
     internal async Task ProcessPending(CancellationToken ct)
     {
         var batches = new List<string>();
@@ -275,6 +280,7 @@ internal sealed partial class MailStore
 
         foreach (string batch in batches)
             await ProcessBatch(batch, ct);
+        await ProcessCampaigns(ct);
     }
 
     private async Task ProcessBatch(string batch, CancellationToken ct)

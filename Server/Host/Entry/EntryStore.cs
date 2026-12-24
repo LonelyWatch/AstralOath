@@ -227,7 +227,7 @@ internal sealed class EntryStore(string? connectionString, MailStore mail)
             ON DUPLICATE KEY UPDATE last_entered_at=UTC_TIMESTAMP(6),registered=TRUE;
             """, ("@realm", EntryEndpoints.RealmId), ("@player", player.Id)))
             await membership.ExecuteNonQueryAsync(cancellation);
-        await mail.DeliverDailyQuestOnEntry(connection, transaction, player.Id, cancellation);
+        await mail.DeliverOnEntry(connection, transaction, player.Id, cancellation);
         await OperationAudit.Record(connection, transaction, "entry.realm.select", "account", player.Id,
             "realm", EntryEndpoints.RealmId, null, cancellation);
         await transaction.CommitAsync(cancellation);

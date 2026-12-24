@@ -76,7 +76,8 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             return existing;
         }
 
-        var banner = catalog.Active(now, includeGroupTail: true).SingleOrDefault(x => x.Id == input.BannerId)
+        var schedule = await catalog.Scheduled(connection, transaction, ct);
+        var banner = schedule.Active(now, includeGroupTail: true).SingleOrDefault(x => x.Id == input.BannerId)
             ?? throw new EntryProblem(409, "banner_unavailable");
         var wallet = await ReadWallet(connection, transaction, player, ct);
         var progress = await ReadProgress(connection, transaction, player, banner, ct);
@@ -84,15 +85,15 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         var group = await ReadGroup(connection, transaction, player, banner, ct);
         if (group != null && now >= group.DrawEndUtc) throw new EntryProblem(409, "banner_unavailable");
         if (group is { Selected.Length: 0 }) throw new EntryProblem(409, "group_selection_required");
-        var revision = catalog.Revision(banner, wallet.Wishlist, picks, group);
+        var revision = schedule.Revision(banner, wallet.Wishlist, picks, group);
         if (!string.Equals(revision, input.Revision, StringComparison.Ordinal))
             throw new EntryProblem(409, "banner_changed");
 
         DateOnly period = DateOnly.FromDateTime(catalog.LastReset(now).UtcDateTime);
         var quota = wallet.Quota.ForPeriod(period);
         int cost = Pay(banner, input, wallet, quota.Remaining(catalog.DailyFreeCount), progress);
-        var entries = input.Payment == GalaxyBonus ? catalog.BonusEntries(banner, wallet.Wishlist) :
-            catalog.Entries(banner, wallet.Wishlist, picks, group?.Selected);
+        var entries = input.Payment == GalaxyBonus ? schedule.BonusEntries(banner, wallet.Wishlist) :
+            schedule.Entries(banner, wallet.Wishlist, picks, group?.Selected);
         var room = await ReadRoom(connection, transaction, player, ct);
         bool hasHeroes = entries.Any(entry => entry.Kind == "hero");
         bool hasArtifacts = entries.Any(entry => entry.Kind == "artifact");
@@ -201,8 +202,9 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         Wallet wallet, DateTimeOffset now, CancellationToken ct)
     {
         var banners = new List<SummonBannerView>();
-        var nextChange = catalog.NextBannerChangeUtc(now);
-        foreach (var banner in catalog.Active(now, includeGroupTail: true))
+        var schedule = await catalog.Scheduled(connection, transaction, ct);
+        var nextChange = schedule.NextBannerChangeUtc(now);
+        foreach (var banner in schedule.Active(now, includeGroupTail: true))
         {
             var group = await ReadGroup(connection, transaction, player, banner, ct);
             GroupView? detail = null;
@@ -218,13 +220,13 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             }
             var progress = await ReadProgress(connection, transaction, player, banner, ct);
             var picks = progress.Picks;
-            banners.Add(new SummonBannerView(banner.Id, catalog.Revision(banner, wallet.Wishlist, picks, group), banner.Title,
+            banners.Add(new SummonBannerView(banner.Id, schedule.Revision(banner, wallet.Wishlist, picks, group), banner.Title,
                 picks.Five ?? featured.FirstOrDefault()?.HeroId, banner.FeaturedArtifact, progress.Misses,
                 banner.GuaranteeAfter(picks.Stars), banner.BookmarksPerDraw, banner.DailyFree, banner.AllowsEpicBookmarks, banner.UsesWishlist,
-                banner.StartUtc, group?.DrawEndUtc ?? banner.EndUtc, catalog.Entries(banner, wallet.Wishlist, picks, group?.Selected), featured, banner.Payment,
+                banner.StartUtc, group?.DrawEndUtc ?? banner.EndUtc, schedule.Entries(banner, wallet.Wishlist, picks, group?.Selected), featured, banner.Payment,
                 picks.Five, picks.Four, picks.Stars, banner.SelectByStars ? progress.BaseMisses : 0, progress.FourMisses,
                 banner.SelectByStars ? banner.PityMisses : 0, banner.FourPityMisses, progress.BonusProgress,
-                banner.BonusAfter, progress.Available(banner), catalog.BonusEntries(banner, wallet.Wishlist), detail));
+                banner.BonusAfter, progress.Available(banner), schedule.BonusEntries(banner, wallet.Wishlist), detail));
         }
         var reset = catalog.LastReset(now);
         var wishes = await ReadWishCandidates(connection, transaction, player, banners, ct);

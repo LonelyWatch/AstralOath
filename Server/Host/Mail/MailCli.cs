@@ -15,6 +15,8 @@ internal static class MailCli
         MaxDepth = 16
     };
 
+    // 执行本机邮件 CLI。string[] arguments 为受支持的操作，string? connectionString 为服务端数据库连接，
+    // CancellationToken cancellation 控制取消。返回 Task<int>，0 成功，2 业务校验失败，1 系统错误，130 取消。
     public static async Task<int> Run(string[] arguments, string? connectionString, CancellationToken cancellation)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
@@ -22,6 +24,19 @@ internal static class MailCli
         deadline.CancelAfter(TimeSpan.FromMinutes(2));
         try
         {
+            if (arguments is ["mail", "campaign", "list" or "detail" or "preview" or "save" or "toggle"])
+            {
+                // 标准输入只接收 UTF-8 正文，命令行和审计日志没有邮件内容。
+                using var stream = Console.OpenStandardInput();
+                var bytes = new byte[65537];
+                int size = await stream.ReadAtLeastAsync(bytes, bytes.Length, false, deadline.Token);
+                if (size == bytes.Length) throw new EntryProblem(400, "invalid_mail_campaign");
+                var payload = new UTF8Encoding(false, true).GetString(bytes, 0, size);
+                var admin = new MailStore(connectionString, MailCatalog.Load());
+                var response = await admin.Campaign(arguments[2], payload, OperatorId(), deadline.Token);
+                Console.WriteLine(JsonSerializer.Serialize(response, Json));
+                return 0;
+            }
             var options = Parse(arguments);
             object result;
             if (options.Action == "preview")

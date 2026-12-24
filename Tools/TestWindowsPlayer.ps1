@@ -31,7 +31,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if (-not $Player) { $Player = Join-Path $repo '.artifacts/UnityWindows/.artifacts/builds/Windows/AstralOath.exe' }
+if (-not $Player) {
+    $build = Join-Path $repo '.artifacts/UnityWindows/.artifacts/builds/Windows'
+    $Player = Join-Path $build '星轮誓约.exe'
+    if (-not (Test-Path -LiteralPath $Player -PathType Leaf)) { $Player = Join-Path $build 'AstralOath.exe' }
+}
 if (-not (Test-Path -LiteralPath (Resolve-NamePath -Path $Player) -PathType Leaf)) { throw 'Build the Windows IL2CPP player first.' }
 $log = Join-Path $repo ".artifacts/$Name.log"
 $png = Join-Path $repo ".artifacts/$Name.png"

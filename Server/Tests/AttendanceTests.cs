@@ -10,6 +10,7 @@ public sealed class AttendanceTests
 {
     private const string Page = "/api/attendance/merurin";
 
+    // 无参数，返回 Task，验证普通签到按最新配置发放大额货币，改表后仍能回读旧的领取凭据。
     [MySqlFact]
     public async Task LiveConfigurationControlsPreviewAndGrantAndPreservesEarlierReceipts()
     {
@@ -23,26 +24,27 @@ public sealed class AttendanceTests
         Assert.Equal("leif", original.GetProperty("itemId").GetString());
         try
         {
-            await SetDay("bookmarks", 17);
+            await SetDay("bookmarks", 12_345_678);
             var updated = await SocialFixture.Get(client, Page);
             var configured = updated.GetProperty("rewards")[0];
             Assert.Equal("bookmarks", configured.GetProperty("itemId").GetString());
-            Assert.Equal(17, configured.GetProperty("quantity").GetInt32());
+            Assert.Equal(12_345_678, configured.GetProperty("quantity").GetInt32());
             await SocialFixture.Post(client, Page + "/claim", new { serviceDay = Day(updated) });
             await SetDay("leif", 4);
             var retry = await SocialFixture.Post(client, Page + "/claim", new { serviceDay = Day(updated) });
             var receipt = retry.GetProperty("rewards")[0];
             Assert.Equal("bookmarks", receipt.GetProperty("itemId").GetString());
-            Assert.Equal(17, receipt.GetProperty("quantity").GetInt32());
+            Assert.Equal(12_345_678, receipt.GetProperty("quantity").GetInt32());
             var (other, _) = await fixture.Guest();
             using var otherClient = other;
             var next = await SocialFixture.Get(otherClient, Page);
             Assert.Equal(4, next.GetProperty("rewards")[0].GetProperty("quantity").GetInt32());
-            Assert.Equal(17, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='bookmarks'", player));
+            Assert.Equal(12_345_678, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='bookmarks'", player));
             Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM merurin_attendance_claim WHERE player_id=@p", player));
         }
         finally { await SetDay("leif", original.GetProperty("quantity").GetInt32()); }
 
+        // string item 为物品键，int amount 为数量。返回 Task，等待第一天奖励配置更新。
         async Task SetDay(string item, int amount)
         {
             using var cmd = new MySqlCommand("UPDATE merurin_attendance_reward_config SET item_id=@item, quantity=@amount WHERE day_index=1", db);
@@ -84,6 +86,7 @@ public sealed class AttendanceTests
         }
     }
 
+    // 无参数，返回 Task。核验 28 格奖励与实际流水、重复登录、跨日及周期切换。
     [MySqlFact]
     public async Task ClaimsAreIsolatedAndIdempotentAcrossDailyResetGapsAndCalendarCycles()
     {
@@ -101,9 +104,17 @@ public sealed class AttendanceTests
         var rewards = initial.GetProperty("rewards");
         Assert.Equal(28, rewards.GetArrayLength());
         Assert.Equal(Enumerable.Range(1, 28), rewards.EnumerateArray().Select(r => r.GetProperty("day").GetInt32()));
+        (string Id, int Quantity)[] expected =
+        [
+            ("leif",4), ("gold",400_000), ("ma_est4e",6), ("bookmarks",20), ("ma_moragora1",3), ("skystones",200), ("ma_elemental_2",8),
+            ("leif",4), ("gold",400_000), ("ma_est4e",6), ("mysticMedals",100), ("ma_moragora1",3), ("skystones",200), ("sp_artibox_3",2),
+            ("leif",4), ("gold",400_000), ("ma_est4e",6), ("bookmarks",20), ("ma_moragora1",3), ("skystones",200), ("sp_herobox_3",2),
+            ("leif",4), ("gold",400_000), ("ma_est4e",6), ("mysticMedals",100), ("ma_moragora1",3), ("skystones",200), ("galaxyBookmarks",10)
+        ];
+        Assert.Equal(expected, rewards.EnumerateArray().Select(r => (r.GetProperty("itemId").GetString()!, r.GetProperty("quantity").GetInt32())));
         var first = await Task.WhenAll(Claim(initial), Claim(initial), Claim(initial));
         Assert.All(first, p => AssertProgress(p, 1, 1, 1));
-        Assert.Equal(2, await fixture.Count("SELECT balance FROM inventory_artifact_material WHERE player_id=@p AND material_id='leif'", player));
+        Assert.Equal(4, await fixture.Count("SELECT balance FROM inventory_artifact_material WHERE player_id=@p AND material_id='leif'", player));
         Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='attendance.merurin.claim'", player));
         var (other, _) = await fixture.Guest();
         using var otherSession = other;
@@ -123,9 +134,10 @@ public sealed class AttendanceTests
             AssertProgress(await Claim(await SocialFixture.Get(client, Page)), 1, i, i - 2);
         }
         Assert.False((await SocialFixture.Get(client, Page)).GetProperty("canClaim").GetBoolean());
-        Assert.Equal(400000, await fixture.Count("SELECT SUM(delta) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='gold'", player));
-        Assert.Equal(400, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='skystones'", player));
-        Assert.Equal(5, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='galaxy_bookmarks'", player));
+        Assert.Equal(12, await fixture.Count("SELECT SUM(delta) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='ma_moragora1'", player));
+        Assert.Equal(1_600_000, await fixture.Count("SELECT SUM(delta) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='gold'", player));
+        Assert.Equal(800, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='skystones'", player));
+        Assert.Equal(10, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='galaxy_bookmarks'", player));
         clock.Now = clock.Now.AddDays(1);
         var freshCycle = await SocialFixture.Get(client, Page);
         Assert.Equal(2, freshCycle.GetProperty("cycle").GetInt32());
@@ -133,6 +145,7 @@ public sealed class AttendanceTests
         AssertProgress(await Claim(freshCycle), 2, 1, 27);
         Assert.Equal(29, await fixture.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='attendance.merurin.claim'", player));
 
+        // JsonElement before 为上次读取的日历。返回 Task<JsonElement>，包含签到完成后的日历快照。
         Task<JsonElement> Claim(JsonElement before) =>
             SocialFixture.Post(client, Page + "/claim", new { serviceDay = Day(before) });
     }

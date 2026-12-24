@@ -1,5 +1,11 @@
 # 固定防守竞技场
 
+## 模拟战入口
+
+普通竞技场 `GET /api/arena/tower` 仍向新账号开放，返回 `playerRank` 和 `simulationHeroCount`。后者取当前区服持有的不同英雄模板，与模拟战可选目录求交集。重复实例、未开放和无可用战斗定义的模板不计入，防误分解的锁不影响参战。模拟战要求账号达到 40 级且该数量至少为 10。进入目录、恢复当前房、建房和加入房间均重新检查，未达标返回 `403 simulation_locked`。退出房间不设门槛，已开始的战斗仍能结算。
+
+服务端回归见 [ArenaAdmissionTests](../../Tests/ArenaAdmissionTests.cs)。
+
 新防守队伍按[国际服开放分界](../../../Config/HeroRelease/README.md)换上已开放的替补，沿用站位、等级和配装。新挑战和改编队拒绝尚未开放的英雄实例，返回 `409 hero_not_available`。已创建的挑战和首通记录保留冻结的阵容。
 
 ## 同角色编队准入（2026-12-03）

@@ -6,11 +6,11 @@
 
 ## 每日任务奖励
 
-正式账号成功选服时，在登录事务内记录服务日并寄出一封 [每日任务奖励](../../../Config/Mail/README.md#每日任务奖励)。服务日沿用签到及召唤的 UTC 19 时日界，即北京时间每日凌晨 3 点。保持在线或恢复有效会话时，读取邮箱摘要、收件箱、事件流心跳及成功领件均可触发当天投递。离线错过的服务日不补领。开发游客、后台过期清理和 GM 预览不会生成每日奖励。运营与 GM 邮件目录不提供这个系统模板或增益附件。
+迁移 `081MailCampaigns.sql` 注册 `dailyQuest` 在线日常活动，默认按 `Config/Mail/DailyQuest.json` 生成。正式账号成功选服时，在登录事务内记录服务日并寄出一封 [每日任务奖励](../../../Config/Mail/README.md#每日任务奖励)。服务日沿用签到及召唤的 UTC 19 时日界，即北京时间每日凌晨 3 点。保持在线或恢复有效会话时，读取邮箱摘要、收件箱、事件流心跳及成功领件均可触发当天投递。离线错过的服务日不补领。开发游客、后台过期清理和 GM 预览不会生成每日奖励。运营与 GM 邮件目录不提供这个系统模板或增益附件。
 
-玩家及邮箱锁保护 `daily_quest_mail` 的区服、玩家、服务日唯一记录。首次记录时写入 `daily.quest.login` 审计。满箱保留冻结奖励，允许正常登录。腾出空位后按服务日从早到晚自动补寄，实际投递时开始计算邮件有效期，记录改存投递编号。重复登录、服务重启、已领取或已过期均不重寄。投递、通知、领取和审计继续使用常规邮件事务。可以单独领取或全部领取。
+玩家及邮箱锁保护 `mail_campaign_delivery` 的活动、区服、玩家、周期唯一记录，同时保留旧 `daily_quest_mail` 服务日流水，升级不会重寄或覆盖已排队的内容。首次记录时写入 `daily.quest.login` 审计。满箱保留冻结奖励，允许正常登录。腾出空位后按服务日从早到晚自动补寄，实际投递时开始计算邮件有效期，记录改存投递编号。重复登录、服务重启、已领取或已过期均不重寄。投递、通知、领取和审计继续使用常规邮件事务。可以单独领取或全部领取。
 
-新邮件只发友情点数、金币、天空石、誓约书签和银光传承石。领取时 [Inventory](../Inventory/README.md) 更新这五项余额，不增加声誉，也不启动或延长战斗金币增益。旧邮件按投递或排队时冻结的内容领取。邮箱摘要的 `dailyGoldBoostUntil` 保留历史增益的 UTC 截止时间，未生效或已过期时为 `null`。详见[副本结算](../Dungeons/README.md)和[每日奖励测试](../../Tests/DailyQuestTests.cs)。
+默认新邮件发放友情点数 200、金币 300000、天空石 100、誓约书签 10、银光传承石 10 和金光传承石 1。领取时 [Inventory](../Inventory/README.md) 及召唤钱包更新这六项余额，不增加声誉，也不启动或延长战斗金币增益。旧邮件按投递或排队时冻结的内容领取。邮箱摘要的 `dailyGoldBoostUntil` 保留历史增益的 UTC 截止时间，未生效或已过期时为 `null`。详见[副本结算](../Dungeons/README.md)和[每日奖励测试](../../Tests/DailyQuestTests.cs)。
 
 萌新签到通过 `MailStore.DeliverRookieRewards` 接收服务端从已登记的背包物品和钱包中解析的附件。同次补发按物品合并，使用 `rookieAttendance` 标准邮件，支持全部领取。收件箱图标取第一件附件，单日显示主奖励，补发时自选箱优先，同类按首次出现的签到日排序，连续奖励排在最后。邮件正文逐行列出合并后的物品名与数量。领取结算继续使用邮件系统按种类和物品键合并的奖励。投递复用邮箱容量检查、过期处理、版本通知及审计，在签到事务内冻结附件。客户端不能提交这些附件，GM 草稿目录的白名单保持不变。[签到服务](../Attendance/README.md)
 
@@ -21,6 +21,18 @@
 邮件目录唯一编辑入口为 `Config/Mail/Catalog.json`，随 Host 嵌入并在加载时验证。玩家只访问安全目录和自己的区服邮箱，开发 GM 自发仅在 Development 且回环监听的 Host 注册。正文、标题为纯文本；模板用途与 `standard` / `gm` 行为类型分别配置。
 
 收件容量100；历史展示最近90天内最新100条。读取正文不减少收件数，服务器 UTC 到期或权威领取成功才移入历史。奖励通过既有账号锁、同一个 MySQL 事务发放；客户端动画不发奖。详情及回归由 [服务端说明](../../README.md)、[设计](../../../Docs/Plans/GameMail.md) 和 [本轮实施计划](../../../Docs/Plans/MailImplementation.md) 持续维护。
+
+## 邮件活动管理
+
+本机管理服务沿用已登录会话和写操作防伪校验。读取列表用 `GET /api/mail/campaigns`，读取详情用 `GET /api/mail/campaigns/{id}`。同前缀下 `POST /preview` 只校验并统计，`POST /save` 创建或更新，`POST /toggle` 用 `{id,version,enabled}` 启停。Host 的 `mail campaign list|detail|preview|save|toggle` 命令执行同样操作，从标准输入接收至多 64 KiB 的 UTF-8 JSON。列表输入为 `{}`，详情只需 `id`。
+
+预览和保存使用相同的 `id, version, name, trigger, startUtc, endUtc, registeredBeforeUtc, enabled, draft`。新建使用 32 位无连字符的小写 UUID 和版本 0。编辑时传上一次读取的版本。名称最多 60 字，`draft` 使用既有邮件模板和奖励校验。时间使用带时区的 ISO 8601 字符串，可空字段传 `null`。所有模式的 `endUtc` 均为不包含在内的截止点，留空表示长期有效。
+
+- `registeredLogin` 在进入区服时触发。账号注册时间严格晚于 `startUtc` 且严格早于 `registeredBeforeUtc`，可仅填其中一项，每人一次。预览统计当前符合注册条件的正式账号，新账号按实际注册时间判断。
+- `periodicLogin` 以 `startUtc` 为每日周期起点，玩家在当期登录或在线时发放。内置 `dailyQuest` 沿用北京时间凌晨 3 点日界。友情点数和银光传承石两项专用材料仅此活动可填。
+- `once`、`daily`、`weekly` 从 `startUtc` 起定时安排当期符合条件的正式账号，无需玩家在线。以上四种非注册模式的 `registeredBeforeUtc` 均应留空。
+
+详情返回展开后的 `frozen`、符合条件人数 `eligibleCount`、已投递及待投递件数 `deliveredCount` 和 `pendingCount`、下次定时时刻 `nextRunUtc`、锁定状态 `triggerLocked`。内置每日活动或已经执行过的排期锁定触发类型、起始时间和注册上界，仍可编辑截止时间和后续邮件。启停和编辑均不会抹除历史记录，也不会改写已排队的附件。保存和启停写入操作审计。见[活动管理回归](../../Tests/MailCampaignAdminTests.cs)和[投递回归](../../Tests/MailDeliveryTests.cs)。
 
 ## 本机运营命令
 

@@ -218,12 +218,12 @@ if(-not $hot){
     [IO.Directory]::CreateDirectory((Join-Path $output 'stripped-aot'))|Out-Null
     [IO.File]::WriteAllText((Join-Path $output 'stripped-aot/Fixture.dll'),'fixture; not real AOT')
     if($platform -eq 'StandaloneWindows64'){
-        [IO.File]::WriteAllText((Join-Path $output 'AstralOath.exe'),'fixture player; never executed')
+        [IO.File]::WriteAllText((Join-Path $output '星轮誓约.exe'),'fixture player; never executed')
         [IO.File]::WriteAllText((Join-Path $output 'UnityPlayer.dll'),'fixture native DLL; never loaded')
-        [IO.Directory]::CreateDirectory((Join-Path $output 'AstralOath_Data'))|Out-Null
-        [IO.File]::WriteAllText((Join-Path $output 'AstralOath_Data/Fixture.dat'),'fixture player data')
+        [IO.Directory]::CreateDirectory((Join-Path $output '星轮誓约_Data'))|Out-Null
+        [IO.File]::WriteAllText((Join-Path $output '星轮誓约_Data/Fixture.dat'),'fixture player data')
     }else{
-        [IO.File]::WriteAllText((Join-Path $output 'AstralOath.apk'),'fixture APK; never installed')
+        [IO.File]::WriteAllText((Join-Path $output '星轮誓约.apk'),'fixture APK; never installed')
     }
 }
 [IO.Directory]::CreateDirectory($ReportRoot)|Out-Null
@@ -523,19 +523,19 @@ if ($IncludeBuildHarness) {
         $mother = Get-Content -LiteralPath (Join-Path $baselinePath 'player-baseline.json') -Raw | ConvertFrom-Json -AsHashtable
         Assert-True ($mother.baselineId -match '^[a-f0-9]{32}$' -and $mother.baselineId -cne '11111111111111111111111111111111') 'Full must remember the newly generated mother identity'
         Assert-True ([IO.File]::Exists((Join-Path $baselinePath 'PlayerInputs.json'))) 'Full must freeze the actual stable input index for subsequent hot updates'
-        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter 'AstralOath.exe' | Where-Object { -not $_.FullName.StartsWith($baselinePath + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) })
+        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '星轮誓约.exe' | Where-Object { -not $_.FullName.StartsWith($baselinePath + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) })
         Assert-Equal $copies.Count 1 'Full must export one separate usable Windows client directory'
         $clientRoot = $copies[0].DirectoryName
-        Assert-Equal (Get-FileHash -LiteralPath $copies[0].FullName).Hash (Get-FileHash -LiteralPath (Join-Path $baselinePath 'AstralOath.exe')).Hash 'The exported Windows executable must retain its built bytes'
+        Assert-Equal (Get-FileHash -LiteralPath $copies[0].FullName).Hash (Get-FileHash -LiteralPath (Join-Path $baselinePath '星轮誓约.exe')).Hash 'The exported Windows executable must retain its built bytes'
         Assert-True ([IO.File]::Exists((Join-Path $clientRoot 'UnityPlayer.dll'))) 'The Windows client must include its native DLL'
-        Assert-Equal ([IO.File]::ReadAllText((Join-Path $clientRoot 'AstralOath_Data/Fixture.dat'))) 'fixture player data' 'The Windows client must include the matching Data directory'
+        Assert-Equal ([IO.File]::ReadAllText((Join-Path $clientRoot '星轮誓约_Data/Fixture.dat'))) 'fixture player data' 'The Windows client must include the matching Data directory'
         $clientBaseline = Get-Content -LiteralPath (Join-Path $clientRoot 'player-baseline.json') -Raw | ConvertFrom-Json -AsHashtable
         Assert-Equal $clientBaseline.baselineId $mother.baselineId 'The client copy must carry the actual new mother identity'
         $zips = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '*.zip')
         Assert-Equal $zips.Count 1 'The Windows client must also be exported as a ZIP'
         $zip = [IO.Compression.ZipFile]::OpenRead($zips[0].FullName)
         try {
-            foreach ($required in @('AstralOath.exe','UnityPlayer.dll','AstralOath_Data/Fixture.dat','player-baseline.json')) {
+            foreach ($required in @('星轮誓约.exe','UnityPlayer.dll','星轮誓约_Data/Fixture.dat','player-baseline.json')) {
                 Assert-Equal @($zip.Entries | Where-Object { $_.FullName -eq $required -or $_.FullName.EndsWith('/'+$required,[StringComparison]::Ordinal) }).Count 1 ('The client ZIP must contain ' + $required)
             }
             Assert-Equal @($zip.Entries | Where-Object { $_.FullName -match '(^|/)(stripped-aot|sources|TestKeys|bundles)/|\.(key|pem)$|(^|/)(baseline|package)\.complete\.json$' }).Count 0 'The client ZIP must not contain build sources, signing keys or non-client package outputs'
@@ -591,9 +591,9 @@ if ($IncludeBuildHarness) {
         Assert-True $builds[0].androidSigningComplete 'The inherited signing environment must survive orchestration'
         $updated = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json -AsHashtable
         $baselinePath = [IO.Path]::GetFullPath($updated.AndroidEtc2.BaselinePath, $fixture)
-        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter 'AstralOath.apk' | Where-Object { -not $_.FullName.StartsWith($baselinePath + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) })
+        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '星轮誓约.apk' | Where-Object { -not $_.FullName.StartsWith($baselinePath + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) })
         Assert-Equal $copies.Count 1 'Full Android must export a separate APK'
-        Assert-Equal (Get-FileHash -LiteralPath $copies[0].FullName).Hash (Get-FileHash -LiteralPath (Join-Path $baselinePath 'AstralOath.apk')).Hash 'The exported Android APK must retain its built bytes'
+        Assert-Equal (Get-FileHash -LiteralPath $copies[0].FullName).Hash (Get-FileHash -LiteralPath (Join-Path $baselinePath '星轮誓约.apk')).Hash 'The exported Android APK must retain its built bytes'
         $text = $result.Stdout + $result.Stderr + [IO.File]::ReadAllText($tracePath)
         foreach ($sentinel in @('FixtureStorePassword','FixtureAliasPassword')) {
             Assert-True (-not $text.Contains($sentinel)) 'Successful builds must not log Android passwords'

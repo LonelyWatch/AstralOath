@@ -13,7 +13,7 @@ namespace AstralOath.Editor
     {
         public static readonly CharacterLabBuildProfile Foundation = new CharacterLabBuildProfile(
             "foundation", "Foundation", "foundation-", ArenaUiBuilder.StartupScene,
-            "Config/HotUpdate/assemblies.json", "AstralOath", "AstralOath.Client.FoundationDemo",
+            "Config/HotUpdate/assemblies.json", "星轮誓约", "AstralOath.Client.FoundationDemo",
             "AstralOath.Client.FoundationDemo.FoundationEntry", "AstralOath.Client.Common.IHotUpdateEntry");
         public static readonly CharacterLabBuildProfile CharacterLab = new CharacterLabBuildProfile(
             "characterlab", "CharacterLab", "characterlab-", "Assets/Game/Modules/CharacterLab/Scenes/CharacterLab.unity",

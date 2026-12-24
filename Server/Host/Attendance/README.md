@@ -9,9 +9,15 @@
 - 同次补发的所有日奖励和连续奖励合并为一封 30 天有效的标准邮件。收件箱满时返回 409 `mailbox_full`，当天登录仍然有效，腾出空间后可同日重试。409 `attendance_day_changed` 时重新获取日历。缺行或无效门槛等异常返回 503 `attendance_config_invalid`。
 - `rookie_attendance_login` 按账号角色、区服和服务日保存登录，天数也有独立唯一键。玩家锁保护进度、信件投递和收据。首次记入当天记录时写入 `attendance.rookie.login`，寄送时写入 `attendance.rookie.send` 并关联邮件编号，和业务变化一并提交。邮箱领取仍走原有 `mail.claim` 及背包、钱包流水。
 
+[迁移 083](../Foundation/Migrations/083RookieRewards.sql) 同时调整累计和连续两种奖励。第 3、9 天各发 80 个魔罗戈拉，第 7、14 天各发 2 个对应自选箱，第 12 天仍发 500 天空石，其他默认数量为原来的四倍。第 5 天按表发 120 万金币。此前已经寄出的奖励与日历记录沿用当时数量，未达到等级的奖励在补发时按新表计算。梅露铃签到不受影响。
+
+[迁移 084](../Foundation/Migrations/084AttendanceQuantity.sql) 统一萌新和梅露铃的配置数量范围。两种签到均按配置原数发放。萌新签到按原始签到日分别计算连续奖励次数，以 64 位整数汇总同种物品，按背包及钱包实际可容纳的数量检查。单个物品超出余额范围时整批回滚，修正配置后可以重试。不同物品不合计限额，领取时仍需检查实际余额。
+
 [日历与配表](../../../Config/Attendance/README.md) · [真实 MySQL 测试](../../Tests/RookieCheckInTests.cs) · [邮件规则](../Mail/README.md)
 
 ## 梅露铃签到
+
+[迁移 085](../Foundation/Migrations/085MerurinRewards.sql) 更新 28 格普通签到的默认奖励。每周金币 40 万，魔罗戈拉 3 个，其余各格数量翻倍，详见[梅露铃日历](../../../Config/Attendance/README.md#梅露铃的签到奖励)。活动日界、轮次及萌新签到保持不变。
 
 签到使用当前认证玩家及区服。登录时客户端先读日历，若 `canClaim` 为真则提交当日并在成功后展示盖章。确认按钮关闭日历。同日再次查看只读状态。
 

@@ -14,6 +14,7 @@ public sealed class RookieCheckInTests
     private static Task<JsonElement> Visit(HttpClient client, JsonElement page) =>
         SocialFixture.Post(client, Page + "/claim", new { serviceDay = Day(page) });
 
+    // 无参数，返回 Task，核验 14 天主奖励与连续奖励，含断签补领、合并邮件和实际到账数量。
     [MySqlFact]
     public async Task EarnsOneLetterPerLoginAndCatchesUpAtRankWithoutDoubleGrants()
     {
@@ -34,8 +35,9 @@ public sealed class RookieCheckInTests
         Assert.Equal(new[] { "ma_m8021", "bookmarks", "ma_moragora1", "ma_est4e", "gold", "ma_gradejump_1",
             "rookie_hero_choice", "ma_m8031", "ma_moragora1", "bookmarks", "ma_est4e", "skystones", "ma_awakenjump_1",
             "rookie_artifact_choice" }, rewards.Select(r => r.GetProperty("itemId").GetString()));
-        Assert.Equal(new[] { 10, 30, 10, 12, 300000, 1, 1, 4, 10, 30, 12, 500, 1, 1 }, rewards.Select(r => r.GetProperty("quantity").GetInt32()));
-        Assert.Equal(2, initial.GetProperty("streakRewards").GetArrayLength());
+        Assert.Equal(new[] { 40, 120, 80, 48, 1200000, 4, 2, 16, 80, 120, 48, 500, 4, 2 }, rewards.Select(r => r.GetProperty("quantity").GetInt32()));
+        Assert.Equal(new[] { 4, 80 }, initial.GetProperty("streakRewards").EnumerateArray()
+            .Select(r => r.GetProperty("quantity").GetInt32()));
         var first = await Task.WhenAll(Visit(client, initial), Visit(client, initial), Visit(client, initial));
         Assert.All(first, p => AssertPage(p, 1, 1, false, 1));
         Assert.Equal(rewards[0].GetProperty("owned").GetInt32(), first[0].GetProperty("rewards")[0].GetProperty("owned").GetInt32());
@@ -44,7 +46,7 @@ public sealed class RookieCheckInTests
         await SocialFixture.Post(client, "/api/mail/claim", take);
         await SocialFixture.Post(client, "/api/mail/claim", take);
         var received = await SocialFixture.Get(client, Page);
-        Assert.Equal(10, received.GetProperty("rewards")[0].GetProperty("owned").GetInt32() - rewards[0].GetProperty("owned").GetInt32());
+        Assert.Equal(40, received.GetProperty("rewards")[0].GetProperty("owned").GetInt32() - rewards[0].GetProperty("owned").GetInt32());
         var (other, _) = await fixture.Guest();
         using var otherPlayer = other;
         AssertPage(await SocialFixture.Get(otherPlayer, Page), 0, 0, true, 0);
@@ -63,9 +65,9 @@ public sealed class RookieCheckInTests
         var letter = Assert.Single((await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray());
         var amounts = letter.GetProperty("rewards").EnumerateArray().ToDictionary(
             r => r.GetProperty("key").GetString()!, r => r.GetProperty("quantity").GetInt32());
-        Assert.Equal(30, amounts["bookmarks"]);
-        Assert.Equal(20, amounts["epicBookmarks"]);
-        Assert.Equal(1, amounts["leif"]);
+        Assert.Equal(120, amounts["bookmarks"]);
+        Assert.Equal(80, amounts["epicBookmarks"]);
+        Assert.Equal(4, amounts["leif"]);
         clock.Now = clock.Now.AddDays(3);
         for (int i = 3; i <= 14; i++)
         {
@@ -88,16 +90,17 @@ public sealed class RookieCheckInTests
             "leif", "epicBookmarks");
         await SocialFixture.Post(client, "/api/mail/claim-all", new { requestId = SocialFixture.Id(),
             deliveryIds = mailbox.EnumerateArray().Select(x => x.GetProperty("deliveryId").GetString()).ToArray() });
-        Assert.Equal(240, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND currency='epic_bookmarks' AND operation_id LIKE 'mail-%'", player));
-        Assert.Equal(60, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND currency='bookmarks' AND operation_id LIKE 'mail-%'", player));
-        Assert.Equal(24, await fixture.Count("SELECT balance FROM inventory_artifact_material WHERE player_id=@p AND material_id='ma_est4e'", player));
+        Assert.Equal(960, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND currency='epic_bookmarks' AND operation_id LIKE 'mail-%'", player));
+        Assert.Equal(240, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND currency='bookmarks' AND operation_id LIKE 'mail-%'", player));
+        Assert.Equal(96, await fixture.Count("SELECT balance FROM inventory_artifact_material WHERE player_id=@p AND material_id='ma_est4e'", player));
         Assert.Equal(500, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND currency='skystones' AND operation_id LIKE 'mail-%'", player));
-        Assert.Equal(300000, await fixture.Count("SELECT SUM(delta) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='gold' AND delta=300000", player));
+        Assert.Equal(160, await fixture.Count("SELECT SUM(delta) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='ma_moragora1' AND delta=160", player));
+        Assert.Equal(1200000, await fixture.Count("SELECT SUM(delta) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='gold' AND delta=1200000", player));
         var bag = (await SocialFixture.Get(client, "/api/inventory/growth")).GetProperty("items").EnumerateArray().ToArray();
         foreach (string id in new[] { "rookie_hero_choice", "rookie_artifact_choice" })
         {
             var box = Assert.Single(bag, x => x.GetProperty("itemId").GetString() == id);
-            Assert.Equal(1, box.GetProperty("quantity").GetInt32());
+            Assert.Equal(2, box.GetProperty("quantity").GetInt32());
             Assert.Equal("choice", box.GetProperty("action").GetString());
             Assert.Equal("sp_promotion_5starbox", box.GetProperty("icon").GetString());
         }
@@ -207,6 +210,7 @@ public sealed class RookieCheckInTests
         Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM mail_batch_target WHERE player_id=@p AND outcome='delivered'", player));
     }
 
+    // 无参数，返回 Task，临时调整第一日配置并恢复原值，确认已经寄出的附件与日历不被重写。
     [MySqlFact]
     public async Task MissingRowBlocksWritesAndLiveReconfigurationPreservesWhatWasSent()
     {
@@ -228,29 +232,94 @@ public sealed class RookieCheckInTests
             Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM rookie_attendance_login WHERE player_id=@p", player));
             using var replace = new MySqlCommand("""
                 INSERT INTO rookie_attendance_reward_config(day_index,slot_index,item_id,quantity,required_rank)
-                VALUES(1,1,'bookmarks',42,1)
+                VALUES(1,1,'bookmarks',12345678,1)
                 """, db);
             Assert.Equal(1, await replace.ExecuteNonQueryAsync());
             var configured = (await SocialFixture.Get(client, Page)).GetProperty("rewards")[0];
             Assert.Equal("bookmarks", configured.GetProperty("itemId").GetString());
-            Assert.Equal(42, configured.GetProperty("quantity").GetInt32());
+            Assert.Equal(12_345_678, configured.GetProperty("quantity").GetInt32());
             AssertPage(await Visit(client, initial), 1, 1, false, 1);
         }
         finally
         {
             using var restore = new MySqlCommand("""
                 INSERT INTO rookie_attendance_reward_config(day_index,slot_index,item_id,quantity,required_rank)
-                VALUES(1,1,'ma_m8021',10,1) ON DUPLICATE KEY UPDATE item_id='ma_m8021',quantity=10
+                VALUES(1,1,'ma_m8021',40,1) ON DUPLICATE KEY UPDATE item_id='ma_m8021',quantity=40
                 """, db);
             await restore.ExecuteNonQueryAsync();
         }
         var sent = (await SocialFixture.Get(client, Page)).GetProperty("rewards")[0];
         Assert.Equal("bookmarks", sent.GetProperty("itemId").GetString());
-        Assert.Equal(42, sent.GetProperty("quantity").GetInt32());
+        Assert.Equal(12_345_678, sent.GetProperty("quantity").GetInt32());
         var letter = Assert.Single((await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray());
         var reward = Assert.Single(letter.GetProperty("rewards").EnumerateArray());
         Assert.Equal("bookmarks", reward.GetProperty("key").GetString());
-        Assert.Equal(42, reward.GetProperty("quantity").GetInt32());
+        Assert.Equal(12_345_678, reward.GetProperty("quantity").GetInt32());
+        await SocialFixture.Post(client, "/api/mail/claim", new
+        {
+            requestId = SocialFixture.Id(), deliveryId = letter.GetProperty("deliveryId").GetString()
+        });
+        Assert.Equal(12_345_678, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND currency='bookmarks' AND operation_id LIKE 'mail-%'", player));
+    }
+
+    // 无参数，返回 Task。连续签到补发在合并后校验数值，越界整批回滚，更正配置后按真实数量入账。
+    [MySqlFact]
+    public async Task CatchUpRejectsOverflowAndRetriesConfiguredGoldWithoutPerLetterCap()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var clock = new TestClock { Now = new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero) };
+        await using var factory = fixture.Factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<TimeProvider>(clock)));
+        var (guest, player) = await fixture.Guest();
+        using var session = guest;
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = session.DefaultRequestHeaders.Authorization;
+        for (int i = 0; i < 5; i++)
+        {
+            await Visit(client, await SocialFixture.Get(client, Page));
+            clock.Now = clock.Now.AddDays(1);
+        }
+        await SetRank(player, 16);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync(ct);
+        using var set = new MySqlCommand("""
+            UPDATE rookie_attendance_reward_config SET item_id=@key,quantity=@quantity WHERE day_index=0 AND slot_index=1
+            """, db);
+        set.Parameters.AddWithValue("@key", "gold");
+        var amount = set.Parameters.AddWithValue("@quantity", 600_000_000);
+        try
+        {
+            var page = await SocialFixture.Get(client, Page);
+            foreach (int invalid in new[] { 600_000_000, 250_000_000 })
+            {
+                amount.Value = invalid;
+                await set.ExecuteNonQueryAsync(ct);
+                using var bad = await client.PostAsJsonAsync(Page + "/claim", new { serviceDay = Day(page) }, ct);
+                Assert.Equal(HttpStatusCode.ServiceUnavailable, bad.StatusCode);
+                Assert.Equal("attendance_config_invalid", (await bad.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("code").GetString());
+                Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM rookie_attendance_login WHERE player_id=@p AND delivery_id IS NOT NULL", player));
+            }
+            amount.Value = 3_000_000;
+            await set.ExecuteNonQueryAsync(ct);
+            AssertPage(await Visit(client, page), 6, 5, false, 6);
+            var letters = (await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray().ToArray();
+            Assert.Equal(2, letters.Length);
+            var gold = Assert.Single(letters.SelectMany(x => x.GetProperty("rewards").EnumerateArray()), x => x.GetProperty("key").GetString() == "gold");
+            Assert.Equal(13_200_000, gold.GetProperty("quantity").GetInt32());
+            await SocialFixture.Post(client, "/api/mail/claim-all", new
+            {
+                requestId = SocialFixture.Id(), deliveryIds = letters.Select(x => x.GetProperty("deliveryId").GetString()).ToArray()
+            });
+            Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='gold' AND delta=13200000", player));
+        }
+        finally
+        {
+            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            set.Parameters["@key"].Value = "leif";
+            amount.Value = 4;
+            await set.ExecuteNonQueryAsync(cleanup.Token);
+        }
     }
 
     private static async Task SetRank(string player, int rank)

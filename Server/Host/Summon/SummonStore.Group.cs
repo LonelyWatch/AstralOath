@@ -94,12 +94,13 @@ internal sealed partial class SummonStore
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await InventoryStore.LockInventoryOwner(db, tx, player, ct);
         var now = clock.GetUtcNow();
-        var banner = catalog.Active(now).SingleOrDefault(x => x.Id == input.BannerId && x.GroupCandidates != null)
+        var schedule = await catalog.Scheduled(db, tx, ct);
+        var banner = schedule.Active(now).SingleOrDefault(x => x.Id == input.BannerId && x.GroupCandidates != null)
             ?? throw new EntryProblem(409, "banner_unavailable");
         var wallet = await ReadWallet(db, tx, player, ct);
         var progress = (await ReadGroup(db, tx, player, banner, ct))!;
         if (progress.FirstDrawUtc != null) throw new EntryProblem(409, "group_locked");
-        if (input.Revision != catalog.Revision(banner, wallet.Wishlist, group: progress))
+        if (input.Revision != schedule.Revision(banner, wallet.Wishlist, group: progress))
             throw new EntryProblem(409, "banner_changed");
         var selected = ids.Select(id => banner.GroupCandidates!.SingleOrDefault(x => x.HeroId == id)
             ?? throw new EntryProblem(400, "invalid_group_selection")).ToArray();
@@ -163,11 +164,12 @@ internal sealed partial class SummonStore
         }
         if (!replay)
         {
-            var banner = catalog.Active(now, true).SingleOrDefault(x => x.Id == input.BannerId && x.GroupCandidates != null)
+            var schedule = await catalog.Scheduled(db, tx, ct);
+            var banner = schedule.Active(now, true).SingleOrDefault(x => x.Id == input.BannerId && x.GroupCandidates != null)
                 ?? throw new EntryProblem(409, "group_shop_closed");
             var progress = (await ReadGroup(db, tx, player, banner, ct))!;
             if (progress.ShopEndUtc == null || now >= progress.ShopEndUtc) throw new EntryProblem(409, "group_shop_closed");
-            if (input.Revision != catalog.Revision(banner, wallet.Wishlist, group: progress))
+            if (input.Revision != schedule.Revision(banner, wallet.Wishlist, group: progress))
                 throw new EntryProblem(409, "banner_changed");
             var group = await GroupDetail(db, tx, player, banner, progress, now, ct);
             var offer = group.Offers.SingleOrDefault(x => x.Id == input.OfferId)

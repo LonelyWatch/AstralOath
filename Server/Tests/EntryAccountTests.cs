@@ -246,7 +246,8 @@ public sealed class EntryAccountTests
         Assert.Equal(3L, await CountOwnedHeroes(connection, firstPlayerId, ct));
         Authorize(client, firstSession);
         using var rooms = await client.GetAsync("/api/arena/rooms", ct);
-        Assert.Equal(HttpStatusCode.OK, rooms.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, rooms.StatusCode);
+        Assert.Equal("simulation_locked", (await rooms.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("code").GetString());
         var starterIds = InventoryTests.AssertStarters(await InventoryTests.Read(client, ct));
 
         using var wrongPassword = await client.PostAsJsonAsync(Entry + "/login", new { account = email, password = password + "!" }, ct);

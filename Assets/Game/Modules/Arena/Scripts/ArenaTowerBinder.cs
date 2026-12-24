@@ -81,7 +81,14 @@ namespace AstralOath.Client.Arena
             view.Overlay.gameObject.SetActive(false);
             view.Button("back").BindBack(scope, () => closeRename?.Invoke() ?? closeTeam?.Invoke()
                 ?? (windows.TryCloseOverlay() ? Task.CompletedTask : home()));
-            view.Button("simulation").Bind(scope, _ => simulation());
+            // 只拦截模拟战。名册按服务端选禁规则去重，点击时不再加载装备、神器或逐个计算战力。
+            view.Button("simulation").Bind(scope, _ =>
+            {
+                if (pageData == null) return Task.CompletedTask;
+                if (pageData.playerRank >= 40 && pageData.simulationHeroCount >= 10) return simulation();
+                view.Text("status").text = locale.Resolve("arena.error.simulation_locked");
+                return Task.CompletedTask;
+            });
             view.Button("record").Bind(scope, ct =>
             {
                 if(OpenRecords!=null)return OpenRecords(ct);
