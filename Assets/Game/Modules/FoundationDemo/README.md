@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## 顶部奖励来源
+
+领取金光传承石时传入 goldTransmitStones，单件购买传入 ShopGrant.Resource。两个入口都把实发数量与稳定物品标识交给 SingleItemRewardBinder，物品格按标识匹配品质，余额与发奖继续由现有服务端回执决定。
+
 ## 备战和领取入口
 
 副本备战接入顶栏帮助，副本和竞技场从我方位置查看英雄时传递实例 ID。召唤与商店共用顶部 SingleItemReward，按实发数显示并随来源页释放。装备回执同步首读缓存，金币与账号摘要不一致时刷新公共钱包。

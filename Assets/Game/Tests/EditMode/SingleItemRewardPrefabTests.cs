@@ -65,11 +65,19 @@ namespace AstralOath.Client.Tests
             var map=Asset().GetComponent<BindingMap>();var sheet=map.Require<Image>("effect").sprite.texture;
             Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(sheet)),Is.EqualTo("2541e29b5dbb58759159550eb674bb7f"));
             Assert.That(sheet.width,Is.EqualTo(3072));Assert.That(sheet.height,Is.EqualTo(3072));
-            Assert.That(((RectTransform)map.Require<Image>("effect").transform).rect.size,Is.EqualTo(new Vector2(1024,256)));
+            Assert.That(((RectTransform)map.transform).rect.size,Is.EqualTo(new Vector2(1024,256)));
+            var plate=map.Require<Image>("effect").rectTransform;
+            Assert.That(plate.rect.size,Is.EqualTo(new Vector2(1004,251)));
+            Assert.That(plate.anchoredPosition.y,Is.EqualTo(-7f));
             var mail=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab").GetComponent<BindingMap>();
             foreach(string key in new[]{"singleReward","singleEffect","singleIcon","singleQuantity","singleKind","singleText"})Assert.That(mail.Require<Object>(key),Is.Not.Null);
             var nested=mail.Require<GameObject>("singleReward");Assert.That(PrefabUtility.GetCorrespondingObjectFromOriginalSource(nested),Is.EqualTo(Asset()));
             Assert.That(mail.Require<Image>("singleEffect"),Is.Not.Null);
+            var tile=nested.GetComponent<BindingMap>().Require<BindingMap>("item");
+            Assert.That(PrefabUtility.GetCorrespondingObjectFromOriginalSource(tile.gameObject),
+                Is.EqualTo(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/RewardItem.prefab")));
+            Assert.That(mail.Require<Image>("singleIcon"),Is.SameAs(tile.Require<Image>("icon")));
+            Assert.That(mail.Require<GameText>("singleQuantity"),Is.SameAs(tile.Require<GameText>("quantity")));
         }
 
         [Test] public void OrdinaryBinderUsesElapsedTimeBurstReentryAndOwnerCleanup()
@@ -82,15 +90,25 @@ namespace AstralOath.Client.Tests
                 var view=(UIBaseView)viewType.GetMethod("ForInstance").Invoke(null,new object[]{instance});var binder=Activator.CreateInstance(binderType,view,scope);
                 void Update(float elapsed)=>binderType.GetMethod("Update").Invoke(binder,new object[]{elapsed});
                 int Count()=>(int)binderType.GetProperty("ActiveParticleCount").GetValue(binder);
-                void Play()=>binderType.GetMethod("Play").Invoke(binder,new object[]{null,"42","currency","<b>literal</b>"});
+                // 按物品标识 id 模拟同一弹板连续展示不同品质。返回 void。
+                void Play(string id="goldTransmitStones")=>binderType.GetMethod("Play").Invoke(binder,new object[]{null,"42","currency","<b>literal</b>",id});
                 Play();Update(.266f);Assert.That(Count(),Is.Zero);Update(.277f);Assert.That(Count(),Is.EqualTo(80));
                 var map=instance.GetComponent<BindingMap>();Assert.That(map.Require<GameText>("text").text,Is.EqualTo("<b>literal</b>"));
+                var tile=map.Require<BindingMap>("item");
+                var frame=tile.Require<Image>("frame");
+                Assert.That(frame.sprite,Is.SameAs(map.Require<Image>("rewardGrade5").sprite));
+                Assert.That(map.Require<RectTransform>("particles").GetSiblingIndex(),Is.LessThan(tile.transform.GetSiblingIndex()));
+                foreach(var key in new[]{"kind","text"})
+                    Assert.That(map.Require<GameText>(key).fontSharedMaterial.GetFloat("_OutlineWidth"),Is.GreaterThan(.1f));
                 var images=map.Require<RectTransform>("particles").GetComponentsInChildren<Image>(true);
                 Assert.That(images.Any(i=>i.color.r<.25f&&i.color.g>.8f&&i.color.b>.95f&&i.color.a>.1f),Is.True,"原t/alpha/RGB曲线必须产生淡入的青蓝星，不能误读为RGBA或固定白点");
                 var positions=images.Select(i=>i.rectTransform.anchoredPosition).ToArray();Update(.477f);
                 Assert.That(images.Skip(50).Select((image,index)=>image.enabled&&Vector2.Distance(image.rectTransform.anchoredPosition,positions[index+50])>10).Any(moved=>moved),Is.True,"第二源emitter的径向2500±2000必须实际推进，不能只放静态随机点");
                 Update(1.468f);Assert.That(Count(),Is.Zero,"所有源粒子最大寿命1.2+delay.267后结束，不能一直刷");
-                Play();Update(.277f);Assert.That(Count(),Is.EqualTo(80),"再次领取重置而非叠加两批");
+                Play("mysticMedals");Assert.That(frame.sprite,Is.SameAs(map.Require<Image>("rewardGrade4").sprite));
+                Assert.That(map.Require<CanvasGroup>("edges").alpha,Is.Zero);
+                Play("gold");Assert.That(frame.sprite,Is.SameAs(map.Require<Image>("rewardGrade1").sprite));
+                Update(.277f);Assert.That(Count(),Is.EqualTo(80),"再次领取重置而非叠加两批");
                 binderType.GetMethod("Stop").Invoke(binder,null);Assert.That(Count(),Is.Zero);Play();scope.Dispose();Assert.That(instance.activeSelf,Is.False);
             }
             finally{scope.Dispose();Object.DestroyImmediate(instance);}

@@ -1736,7 +1736,9 @@ namespace AstralOath.Client.BattleScene
             if (item.Amount > 0)
             {
                 actionFeedback.PresentHealing(item, view.Actor);
-                turnHud.ShowImpact(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
+                // 与治疗粒子使用相同的躯干挂点，避免武器、披风或浮空姿态偏移模型包围盒中心。
+                var torso = view.Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : view.Actor.Bounds.center;
+                turnHud.ShowImpact(item, view.FeedbackAnchor, torso, camera);
                 if (item.StatusKind.HasValue) ShowStatusWord(view, item.StatusKind.Value);
             }
         }

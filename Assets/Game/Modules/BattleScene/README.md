@@ -1,5 +1,9 @@
 # BattleScene
 
+## 受治疗反馈
+
+治疗数字与 heal_hp_01 以角色 target 挂点为中心，无该挂点时退回模型包围盒中心。BattleTurnHudFeedback 为治疗独立控制字号、渐变和跳动幅度，数字节点再次用于伤害时重新读取对应参数。BattleHudParticles 只为当前治疗实例调整十字、光点与局部柔光，护盾和解除效果仍独立触发。PlayMode 的 PartyHealingRisesLocallyAndCentersEachAmountOnItsRecipient 可用 ASTRAL_ACTION_FEEDBACK_CAPTURE_DIR 保存四人治疗三个时刻的画面。
+
 ## 入门关战场绑定
 
 每类入门关沿用对应的战场。更新 `Config/Dungeons/Presentation.json` 及两个导入清单后，执行 `AstralOath.Editor.DungeonWaveAuthor.InstallStageBindings` 可单独更新 `DungeonWaveArt`、`BackdropStages` 和 `DamedStageArt` 中的关卡 ID，保留原战场材质、图层与预制。六个静态环境共 48 个绑定，装备的动态暗祭坛有 8 个绑定。

@@ -462,7 +462,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             if (quantity > 0 && !owner.IsCancellationRequested)
                 _ = ShowSingleRewardAsync(_ => Task.FromResult(icon), quantity.ToString("N0"),
-                    locale.Resolve("commerce.kind.currency"), locale.Resolve("gm.res.goldTransmitStones"), owner);
+                    locale.Resolve("commerce.kind.currency"), locale.Resolve("gm.res.goldTransmitStones"), "goldTransmitStones", owner);
         }
 
         // ShopGrant grant 是商店权威回执，CancellationToken owner 随页面取消。返回 Task，按单件、邮件或礼包分流。
@@ -472,7 +472,7 @@ namespace AstralOath.Client.FoundationDemo
             if (string.IsNullOrEmpty(receipt.deliveryId) && !(receipt.rewards?.Length > 1))
             {
                 await ShowSingleRewardAsync(scope => LoadShopRewardIconAsync(grant, scope),
-                    grant.Quantity.ToString("N0"), grant.Kind, grant.Name, owner);
+                    grant.Quantity.ToString("N0"), grant.Kind, grant.Name, grant.Resource, owner);
                 return;
             }
             try
@@ -488,9 +488,9 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         // Func<BindingScope, Task<Sprite>> loadIcon 在弹板作用域取得图标，string quantity、kind、name 为数量、分类、名称。
-        // CancellationToken owner 是来源页生命周期。返回 Task，在顶部通用弹板播完或取消后释放画面和音效。
+        // string id 为品质查询所用的物品标识，CancellationToken owner 是来源页生命周期。返回 Task，在顶部通用弹板播完或取消后释放画面和音效。
         private async Task ShowSingleRewardAsync(Func<BindingScope, Task<Sprite>> loadIcon, string quantity, string kind,
-            string name, CancellationToken owner)
+            string name, string id, CancellationToken owner)
         {
             SocialPanel panel = null;
             try
@@ -506,7 +506,7 @@ namespace AstralOath.Client.FoundationDemo
                     var sound = await assets.LoadAsync<AudioClip>(UiAudioPlayback.ClipAddress("SingleReward"), scope);
                     var view = await views.CreateAsync<SingleItemReward>(assets, panel.Parent, scope);
                     reward = new SingleItemRewardBinder(view, scope);
-                    reward.Play(icon, quantity, kind, name);
+                    reward.Play(icon, quantity, kind, name, id);
                     var audio = view.Root.AddComponent<AudioSource>();
                     audio.playOnAwake = false;
                     audio.spatialBlend = 0;

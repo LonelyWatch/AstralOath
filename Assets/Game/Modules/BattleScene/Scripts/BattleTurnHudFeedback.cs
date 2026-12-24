@@ -12,6 +12,7 @@ namespace AstralOath.Client.BattleScene
     internal sealed partial class BattleTurnHud
     {
         private const float OrdinaryScale = 1.08f;
+        private const float HealingScale = .90f;
         private const float GlyphBounce = 0.16f;
         private const float GlyphStagger = 0.036f;
         private const float NumberHold = 0.29f;
@@ -21,8 +22,8 @@ namespace AstralOath.Client.BattleScene
         private static readonly Color CriticalTop = new Color32(255, 68, 58, 255);
         private static readonly Color CriticalBottom = new Color32(255, 255, 99, 255);
         private static readonly Color DamageBottom = new Color32(139, 139, 139, 255);
-        private static readonly Color HealingTop = new Color32(235, 255, 232, 255);
-        private static readonly Color HealingBottom = new Color32(49, 251, 49, 255);
+        private static readonly Color HealingTop = new Color32(228, 255, 215, 255);
+        private static readonly Color HealingBottom = new Color32(39, 234, 36, 255);
         private readonly List<Feedback> impactLabels = new List<Feedback>();
         private readonly Dictionary<string, DamageTotal> damageTotals = new Dictionary<string, DamageTotal>(StringComparer.Ordinal);
         private int hitCount;
@@ -105,6 +106,8 @@ namespace AstralOath.Client.BattleScene
             return popup;
         }
 
+        // popup 为复用的数字节点，targetId、amount、kind、healing 为目标、数值、命中类型和治疗标记。
+        // anchor 为备用界面挂点，targetWorld、worldCamera 为世界坐标和投影相机。返回 void，重置字号、渐变及动画。
         private void ShowNumber(Feedback popup, string targetId, long amount, BattleHitKind kind, bool healing,
             RectTransform anchor, Vector3 targetWorld, Camera worldCamera)
         {
@@ -117,14 +120,14 @@ namespace AstralOath.Client.BattleScene
 
             bool critical = kind == BattleHitKind.Critical;
             // A crushing hit keeps the ordinary white/gray gradient. Only its footprint changes.
-            float scale = kind switch
+            float scale = healing ? HealingScale : kind switch
             {
                 BattleHitKind.Miss => .88f,
                 BattleHitKind.Crushing => OrdinaryScale * 1.25f,
                 BattleHitKind.Critical => 1.5f,
                 _ => OrdinaryScale
             };
-            popup.BounceHeight = critical ? 79f : 64f;
+            popup.BounceHeight = healing ? 24f : critical ? 79f : 64f;
             popup.Healing = healing;
             popup.Critical = critical;
             popup.Top = healing ? HealingTop : critical ? CriticalTop : Color.white;
@@ -242,13 +245,14 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // index 为字形在数字中的下标，popup 为所属提示。返回 float，表示该字形相对首字形的延迟秒数。
         private static float DigitDelay(int index, Feedback popup)
         {
             int count = popup.GlyphCount;
             if (count <= 1)
                 return 0f;
             if (popup.Healing)
-                return Mathf.Min(4, count - 1 - index) * GlyphStagger;
+                return Mathf.Min(4, count - 1 - index) * .02f;
             float distanceFromCenter = Mathf.Abs(index - (count - 1) * 0.5f);
             float outsideDelay = Mathf.Min(4f, Mathf.Floor(distanceFromCenter)) * GlyphStagger;
             return outsideDelay + (index % 2 == 0 ? 0f : GlyphStagger * 0.55f);

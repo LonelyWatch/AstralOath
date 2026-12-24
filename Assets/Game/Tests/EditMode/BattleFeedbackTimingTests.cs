@@ -48,6 +48,7 @@ namespace AstralOath.Tests
             Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/target")), Is.Null);
         }
 
+        // nativeFont 为 true 时验证位图字形，否则检查备用文字。返回 void，确认治疗的字号和渐变不会留到普通伤害。
         [TestCase(true)]
         [TestCase(false)]
         public void PooledDigitsReapplyTheHealingAndOrdinaryDamageGradients(bool nativeFont)
@@ -76,12 +77,14 @@ namespace AstralOath.Tests
                 var heights = digits.Select(glyph => glyph.rectTransform.anchoredPosition.y).ToArray();
                 Assert.That(heights.Max() - heights.Min(), Is.GreaterThan(20f), "Recovery digits bounce independently.");
             }
+            // green 指当前是否为治疗提示。返回 void，按当前类型检查字号与渐变。
             void CheckGradient(bool green)
             {
                 Color32 top, bottom;
                 if (nativeFont)
                 {
                     var glyph = label.GetComponentsInChildren<RawImage>().First();
+                    Assert.That(glyph.rectTransform.rect.height, Is.EqualTo(73f * (green ? .90f : 1.08f)).Within(.1f));
                     using var mesh = new VertexHelper();
                     typeof(Graphic).GetMethod("OnPopulateMesh", Instance, null, new[] { typeof(VertexHelper) }, null)
                         .Invoke(glyph, new object[] { mesh });
@@ -94,6 +97,7 @@ namespace AstralOath.Tests
                 else
                 {
                     var text = label.GetComponentInChildren<GameText>();
+                    Assert.That(text.fontSize, Is.EqualTo(54f * (green ? .90f : 1.08f)).Within(.1f));
                     Assert.That(text.enableVertexGradient, Is.True);
                     top = text.colorGradient.topLeft;
                     bottom = text.colorGradient.bottomLeft;

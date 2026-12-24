@@ -137,14 +137,65 @@ namespace AstralOath.Client.BattleScene
             }
 
             private float intensityScale = 1f;
-            // bool healing 为 true 时保留治疗十字，为 false 时降低解除效果的暗底和火花。返回 void。
-            // 只在发射器创建后调用一次，缩小大底光时保持治疗十字的运动和发射时序。
+            private Vector2 edgeTint;
+            // healing 为 true 时调节治疗十字、星点与两层柔光，false 时弱化解除效果的暗底和火花。
+            // 返回 void。在发射器创建后仅调用一次，修改本实例解析出的参数，不改变共用贴图和技能粒子。
             public void ConfigureRecoveryLight(bool healing)
             {
+                if (healing)
+                {
+                    // 保持原始发射节奏，单独调整尺寸与运动，避免缩小十字后连同上升距离一起缩短。
+                    switch (data.textureFileName)
+                    {
+                        case "particle/heal_cross_01.sct":
+                            intensityScale = .63f;
+                            // 复用骨骼着色器的双色通道，只提亮原图暗边，贴图透明区域仍然透明。
+                            edgeTint = linearizeSourceColors ? new Vector2(.27f, .77f) : new Vector2(.56f, .89f);
+                            data.startParticleSize = 94f;
+                            data.startParticleSizeVariance = 14f;
+                            data.particleLifespan = .75f;
+                            data.particleLifespanVariance = .10f;
+                            data.sourcePositionVariancex = 75f;
+                            data.sourcePositionVariancey = 25f;
+                            data.sourcePositiony = 30f;
+                            data.speed = 460f;
+                            data.speedVariance = 70f;
+                            data.angleVariance = 22f;
+                            data.gravityy = -470f;
+                            data.radialAcceleration = data.radialAccelVariance = 0f;
+                            break;
+                        case "particle/cross_02.sct":
+                            intensityScale = .32f;
+                            data.startParticleSize = 138f;
+                            data.angleVariance = 25f;
+                            data.speed = 280f;
+                            data.gravityy = 35f;
+                            break;
+                        case "particle/pati_01.sct":
+                            intensityScale = .19f;
+                            RemapPalette(c => new Color(.58f * c.r, c.g, .47f + .45f * c.b, c.a));
+                            data.sourcePositiony = -65f;
+                            data.sourcePositionVariancey = 90f;
+                            data.angle = 90f;
+                            data.angleVariance = 32f;
+                            data.speed = 255f;
+                            data.gravityy = -105f;
+                            data.radialAcceleration = data.radialAccelVariance = 0f;
+                            break;
+                        case "particle/flash.sct":
+                            intensityScale = .23f;
+                            data.startParticleSize = 780f;
+                            data.sourcePositiony = -95f;
+                            data.angle = 90f;
+                            data.speed = 240f;
+                            data.gravityy = -105f;
+                            break;
+                    }
+                    return;
+                }
                 bool additive = data.blendFuncDestination == 1;
-                if (healing && !additive) return;
                 bool wide = data.startParticleSize >= 1000f;
-                intensityScale = !additive ? .38f : wide ? .09f : healing ? .16f : .40f;
+                intensityScale = !additive ? .38f : wide ? .09f : .40f;
                 root.transform.localScale *= wide ? .68f : .89f;
                 if (additive && !wide) material.SetFloat("_SoftEmissionFalloff", 1f);
             }
@@ -276,6 +327,7 @@ namespace AstralOath.Client.BattleScene
                 return true;
             }
 
+            // 无参数，返回 void。按当前粒子的位置、渐变和双色着色参数刷新网格，复用各顶点缓冲区。
             private void Draw()
             {
                 if (particles.Count == 0 && mesh.vertexCount == 0)
@@ -300,7 +352,7 @@ namespace AstralOath.Client.BattleScene
                         vertices.Add(particle.Position + axis * corner.x + perpendicular * corner.y);
                         colors.Add(color);
                         uvs.Add((corner + Vector2.one) * 0.5f);
-                        darkTint.Add(Vector2.zero);
+                        darkTint.Add(edgeTint);
                     }
                     triangles.Add(index);
                     triangles.Add(index + 2);

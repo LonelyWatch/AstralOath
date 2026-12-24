@@ -115,6 +115,10 @@ namespace AstralOath.Client.Tests
                     .Where(IsReward).ToArray();
                 Assert.That(visuals.Any(map => map.gameObject.activeInHierarchy), Is.True,
                     "The actual blue-bar visual must already be open; an asset-load or setup failure is not this audio RED.");
+                var top = visuals.Single(map => map.gameObject.activeInHierarchy);
+                var tile = top.Require<BindingMap>("item");
+                Assert.That(tile.Require<Image>("frame").sprite, Is.SameAs(ItemFrames.Resolve(top, grant.Resource)));
+                Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo("5"));
                 Assert.That(started, Is.EqualTo(1),
                     "A confirmed purchase currently opens its original blue bar without starting the source gain cue.");
                 Assert.That(assets.CueLoads, Is.EqualTo(1), "The reward scope owns the original audio load independently of the closed purchase.");

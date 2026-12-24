@@ -334,6 +334,63 @@ namespace AstralOath.Client.Tests
             Assert.That(bursts.All(x => !x.gameObject.activeSelf), Is.True);
         }
 
+        // 无参数，返回 IEnumerator。实景同时治疗四人，检查躯干定位、十字上浮和光晕范围，并分阶段截取画面。
+        [UnityTest]
+        public IEnumerator PartyHealingRisesLocallyAndCentersEachAmountOnItsRecipient()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var views = (IDictionary)Field(simulation, "views");
+            var cues = Field(simulation, "actionFeedback");
+            var hud = Field(simulation, "turnHud");
+            var camera = (Camera)Field(simulation, "camera");
+            var layer = (RectTransform)Field(hud, "feedbackLayer");
+            int[] amounts = { 2492, 1815, 513, 462 };
+            for (int i = 0; i < amounts.Length; i++)
+                Call(simulation, "ShowHealing", Event((ulong)(501 + i), BattleFlowEventKind.Healing,
+                    BattleActionOrigin.Primary, false, amounts[i], targetId: "ally-" + (i + 1)));
+
+            var issues = new List<string>();
+            foreach (var (delta, phase) in new[] { (.18f, "rise"), (.19f, "peak"), (.28f, "tail") })
+            {
+                Call(cues, "Tick", delta);
+                Call(hud, "TickFeedback", delta);
+                yield return Capture("party-healing-" + phase);
+                if (phase != "peak") continue;
+                Call(hud, "TickFeedback", 0f);
+                for (int i = 0; i < amounts.Length; i++)
+                {
+                    string id = "ally-" + (i + 1);
+                    var view = views[id];
+                    var actor = (BattlePreviewActor)view.GetType().GetProperty("Actor", Instance).GetValue(view);
+                    var effect = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback heal_hp_01"));
+                    var label = layer.Find(global::AstralOath.Client.Core.NodeLabel.Path(id));
+                    var digits = label.GetComponentsInChildren<RawImage>();
+                    Assert.That(digits.Length, Is.EqualTo(1 + amounts[i].ToString().Length));
+                    if (Vector2.Distance(camera.WorldToScreenPoint(effect.position), camera.WorldToScreenPoint(label.position)) > 3f)
+                        issues.Add(id + " 回血数字未对齐治疗挂点");
+                    if (digits.Any(g => g.rectTransform.rect.height > 68f))
+                        issues.Add(id + " 数字过高，遮挡相邻队友");
+                    var emitters = effect.GetComponentsInChildren<MeshRenderer>();
+                    Assert.That(emitters.Length, Is.EqualTo(4), "治疗不应额外生成防护罩。");
+                    var cross = emitters.Single(r => SourceAssetKey.Of(r.sharedMaterial.mainTexture) == "heal_cross_01");
+                    var mesh = cross.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.That(mesh.vertexCount, Is.GreaterThan(0));
+                    if (cross.sharedMaterial.GetFloat("_PresentationOpacity") > .75f)
+                        issues.Add(id + " 实心十字过亮");
+                    if (mesh.uv2.Length != mesh.vertexCount || mesh.uv2.Any(tint => tint.x <= 0 || tint.y <= tint.x))
+                        issues.Add(id + " 治疗十字缺少黄绿色柔边");
+                    if (cross.transform.TransformPoint(mesh.bounds.center).y <= effect.position.y)
+                        issues.Add(id + " 十字未向躯干上方浮起");
+                }
+            }
+            Assert.That(issues, Is.Empty, string.Join("，", issues));
+        }
+
         // 无参数，返回 IEnumerator。验证治疗和攻击提升分别跟随目标骨骼，截取治疗数字时固定模拟时钟。
         [UnityTest]
         public IEnumerator ActualHealingAndAttackBuffRenderAtTheirOwnSourceBones()
@@ -562,6 +619,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // scene 为战斗场景，name 和 directory 是截帧名及目录，width 和 height 是输出尺寸。返回 IEnumerator，临时切换分辨率并恢复原视口。
         internal static IEnumerator CaptureScene(Scene scene, string name, string directory,int width=1920,int height=1080)
         {
             if (string.IsNullOrWhiteSpace(directory)) yield break;
@@ -602,6 +660,10 @@ namespace AstralOath.Client.Tests
                 // One ordinary player-loop tick updates projected status anchors after
                 // the viewport change; unlike WaitForEndOfFrame this runs in batchmode.
                 yield return null;
+                // 暂停时不会自动刷新数字投影。仅按截帧视口重投影，不推进治疗和伤害的时钟。
+                var simulation = Field(host, "simulation");
+                if (simulation != null && Field(simulation, "turnHud") is object hud)
+                    Call(hud, "TickFeedback", 0f);
                 Canvas.ForceUpdateCanvases();
                 foreach (var item in cameras) item.Render();
                 RenderTexture.active = target;

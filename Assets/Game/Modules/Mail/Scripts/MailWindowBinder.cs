@@ -366,9 +366,8 @@ namespace AstralOath.Client.Mail
                 windows.ShowOverlay("singleReward",toast=>
                 {
                     var single=Get<GameObject>("singleReward");single.transform.SetAsLastSibling();
-                    var icon=Get<Image>("singleIcon");SetRewardArt(icon,reward);
                     string kind=L(reward.kind=="energy"?"entryCurrency":reward.kind=="currency"||reward.key=="gold"?"currency":reward.kind=="material"?"enhancementStone":"attachment");
-                    singleReward.Play(icon.enabled?icon.sprite:null,Number(reward.quantity),kind,reward.name);
+                    singleReward.Play(RewardArt(reward),Number(reward.quantity),kind,reward.name,reward.key);
                     toast.Add(()=>{singleReward.Stop();singleUntil=-1;});singleStarted=Time.unscaledTime;singleUntil=singleStarted+singleReward.Duration;
                 });
                 Play("SingleReward");return;
@@ -441,7 +440,7 @@ namespace AstralOath.Client.Mail
         {
             image.sprite=RewardArt(reward);
             image.enabled=image.sprite;
-            // List, detail, tooltip, single receipt and legacy reward tiles all own a parent frame.
+            // List, detail, tooltip and legacy reward tiles all own a parent frame.
             image.transform.parent.GetComponent<Image>().sprite=ItemFrames.Resolve(itemTooltip,reward?.key,image.sprite);
         }
 

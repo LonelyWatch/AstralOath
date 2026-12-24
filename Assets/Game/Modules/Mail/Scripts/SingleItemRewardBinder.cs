@@ -22,6 +22,7 @@ namespace AstralOath.Client.Mail
         private readonly SingleItemReward view;private readonly BindingScope owner;private readonly Image effect;
         private readonly Sprite originalAtlas;private readonly Sprite[] frames;private readonly Particle[] particles;
         private readonly JArray emitters;private readonly Key[] ramp;private readonly float scale,delay,fps;private readonly RectTransform particleRoot;
+        private readonly CanvasGroup edges;
         private float elapsed;private bool spawned,disposed;
         private const float Step=1f/120;
         public bool IsPlaying{get;private set;}
@@ -32,7 +33,7 @@ namespace AstralOath.Client.Mail
             this.view=view??throw new ArgumentNullException(nameof(view));this.owner=owner??throw new ArgumentNullException(nameof(owner));owner.Token.ThrowIfCancellationRequested();
             var source=JObject.Parse(SingleItemRewardSource.Json);emitters=(JArray)source["emitters"];
             scale=(float)source["sourceToDesignScale"];delay=(int)source["sourcePrimitiveDelayMilliseconds"]/1000f;fps=(float)source["framesPerSecond"];
-            effect=view.Map.Require<Image>("effect");originalAtlas=effect.sprite;
+            edges=view.Map.Require<CanvasGroup>("edges");effect=view.Map.Require<Image>("effect");originalAtlas=effect.sprite;
             int columns=(int)source["columns"],rows=(int)source["rows"],w=(int)source["cellWidth"],h=(int)source["cellHeight"];
             frames=new Sprite[(int)source["frameCount"]];
             try
@@ -50,11 +51,13 @@ namespace AstralOath.Client.Mail
             }
             catch{foreach(var frame in frames)Destroy(frame);throw;}
         }
-        public void Play(Sprite icon,string quantity,string kind,string text)
+        // icon 为物品图标，quantity 为实发数量文本，kind 与 text 为本地化分类和名称，id 为物品标识。
+        // 返回 void。每次均按通用物品表重绘品质框并重启弹板动画。
+        public void Play(Sprite icon,string quantity,string kind,string text,string id)
         {
             if(disposed)throw new ObjectDisposedException(nameof(SingleItemRewardBinder));owner.Token.ThrowIfCancellationRequested();Stop();
-            var image=view.Map.Require<Image>("icon");image.sprite=icon;image.enabled=icon;
-            Set("quantity",quantity);Set("kind",kind);Set("text",text);
+            RewardItemBinder.Show(view.Map.Require<BindingMap>("item"),view.Map,id,icon,quantity);
+            Set("kind",kind);Set("text",text);
             elapsed=0;IsPlaying=true;spawned=false;view.Root.GetComponent<CanvasGroup>().alpha=1;view.Show();Update(0);
         }
         private void Set(string key,string value){var text=view.Map.Require<GameText>(key);text.richText=false;text.text=value??"";}
@@ -66,6 +69,9 @@ namespace AstralOath.Client.Mail
             if(elapsed<this.elapsed){spawned=false;foreach(var p in particles){p.tick=0;p.image.enabled=false;}}
             this.elapsed=elapsed;effect.sprite=frames[Mathf.Clamp((int)(elapsed*fps),0,frames.Length-1)];effect.enabled=true;
             view.Root.GetComponent<CanvasGroup>().alpha=Mathf.Clamp01((Duration-elapsed)/.20f);
+            // 亮边随底板展开，退场时先淡出。用累计时间保证重复播放和倒序定位一致。
+            edges.alpha=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.10f,delay,elapsed)) *
+                Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.51f,Duration-elapsed));
             if(elapsed<delay){ActiveParticleCount=0;return;}
             if(!spawned){Spawn();spawned=true;}
             float age=elapsed-delay;ActiveParticleCount=0;
@@ -76,7 +82,7 @@ namespace AstralOath.Client.Mail
                 while(p.tick<tick){Advance(ref p.position,ref p.velocity,p.gravity,p.radial,p.tangential,Step);p.tick++;}
                 var position=p.position;var velocity=p.velocity;Advance(ref position,ref velocity,p.gravity,p.radial,p.tangential,age-p.tick*Step);
                 float t=age/p.life;var rect=p.image.rectTransform;rect.anchoredPosition=position*scale;
-                rect.sizeDelta=Vector2.one*Mathf.Lerp(p.startSize,p.endSize,t)*scale;rect.localRotation=Quaternion.Euler(0,0,-(p.rotation+p.spin*age));p.image.color=ColorAt(ramp,t);
+                rect.sizeDelta=Vector2.one*Mathf.Lerp(p.startSize,p.endSize,t)*(scale*.78f);rect.localRotation=Quaternion.Euler(0,0,-(p.rotation+p.spin*age));p.image.color=ColorAt(ramp,t);
             }
         }
         private void Spawn()
@@ -113,6 +119,7 @@ namespace AstralOath.Client.Mail
         {
             IsPlaying=false;ActiveParticleCount=0;spawned=false;elapsed=0;
             if(particles!=null)foreach(var p in particles)if(p.image)p.image.enabled=false;
+            if(edges)edges.alpha=0;
             if(effect){effect.sprite=originalAtlas;effect.enabled=false;}
             if(view.Root)view.Hide();
         }

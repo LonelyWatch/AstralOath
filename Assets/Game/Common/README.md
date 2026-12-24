@@ -1,5 +1,9 @@
 # Common UI
 
+## 顶部单件奖励
+
+`SingleItemReward` 嵌套 [RewardItem](Res/Prefab/RewardItem.prefab)。物品标识传给 RewardItemBinder.Show，每次展示都用 ItemFrames.Resolve 重新取底框。数量用同一物品格的底部居中布局。分类和名称使用 RewardCount 描边，蓝条的边光和星点位于图文下方。RewardSpark 只校正这块亮色底板上的星光，其他界面沿用各自材质。
+
 ## 编队与技能说明
 
 TeamFormationBinder 根据调用场景决定已上阵按钮与候补操作。InfoPanelBinder 和 HeroSkillButton 接收当前技能的实际强化档数。按顺序点亮已强化项，灰显剩余项。图鉴等没有持有实例的入口按零档显示。

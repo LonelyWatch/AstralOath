@@ -102,11 +102,11 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        // 无参数，返回 IEnumerator。真实点击顶层召唤按钮，用服务器批量回执验证圈向、余数、余额和通用顶部领奖。
+        // size 为画布分辨率，返回 IEnumerator。真实点击顶层召唤按钮，用服务器批量回执验证圈向、余数、余额和通用顶部领奖。
         [UnityTest]
-        public IEnumerator StoneBatchShowsUncappedCountAndPresentsOneTopReward()
+        public IEnumerator StoneBatchShowsUncappedCountAndPresentsOneTopReward([ValueSource(nameof(Sizes))] Vector2Int size)
         {
-            using var render = new AnchorRenderScope(Sizes[0]);
+            using var render = new AnchorRenderScope(size);
             var locale = SummonClarityTests.Chinese();
             using var page = new Page(state =>
             {
@@ -150,6 +150,20 @@ namespace AstralOath.Client.Tests
             Assert.That(top.Require<GameText>("quantity").text, Is.EqualTo("2"));
             Assert.That(top.Require<Image>("icon").sprite, Is.SameAs(button.transform.GetChild(0).GetComponent<Image>().sprite));
             ui.Capture("StoneGranted");
+            var tile = top.Require<BindingMap>("item");
+            var frame = tile.Require<Image>("frame");
+            Assert.That(frame.sprite, Is.SameAs(top.Require<Image>("rewardGrade5").sprite));
+            Assert.That(tile.Require<GameText>("quantity"), Is.SameAs(top.Require<GameText>("quantity")));
+            Assert.That(tile.Require<Image>("icon"), Is.SameAs(top.Require<Image>("icon")));
+            Assert.That(frame.rectTransform.rect.width, Is.EqualTo(144f).Within(1f));
+            Assert.That(top.transform.InverseTransformPoint(frame.transform.position).x, Is.EqualTo(-90).Within(2));
+            Assert.That(top.Require<CanvasGroup>("edges").alpha, Is.GreaterThan(.8f));
+            Assert.That(tile.Require<Image>("icon").rectTransform.rect.width, Is.EqualTo(126f).Within(1f));
+            if (size == Sizes[0])
+            {
+                yield return new WaitForSecondsRealtime(.55f);
+                ui.Capture("StoneSettled");
+            }
             ui.Click("epic");
             yield return null;
             Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1));

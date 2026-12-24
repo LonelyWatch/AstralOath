@@ -1,5 +1,9 @@
 # Mail
 
+## 单件回执
+
+SingleItemRewardBinder.Play 接收图标、实发数量文本、已翻译的分类与名称、物品标识。单件蓝条用 reward.key 解析物品品质，连续展示时切换底框并重置边光与粒子。MailWindow 内的 singleIcon 与 singleQuantity 引用嵌套的通用物品格。已接入 PresentReward 的邮件仍沿用通用领奖页。
+
 ## 物品底框
 
 邮件行右侧与通用领奖列表共用 [RewardItem 预制](../../Common/Res/Prefab/RewardItem.prefab)和 [RewardItemBinder](../../Common/HotUI/RewardItemBinder.cs)。邮件行只负责格子定位和窄屏缩放。内层数量在图标下沿居中，长数字自动缩小。单件附件、信件详情、长按信息和领取回执按同一物品键选底框。多件附件保留礼包封面，展开后的每个奖励单独取品级。周奖天空石为蓝底，神秘奖牌为紫底。默认底框仍用于行动力等 1 级道具。说明来源见[物品说明与图标核对](../../../../Config/Mail/README.md#物品说明与图标核对)。

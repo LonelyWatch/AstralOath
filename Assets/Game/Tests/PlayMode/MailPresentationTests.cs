@@ -267,6 +267,27 @@ namespace AstralOath.Client.Tests
             Assert.That(api.writes,Is.Zero);
         }
 
+        // 无参数，返回 IEnumerator。邮件单件回执应复用奖励格并按邮件的物品标识选择底图。
+        [UnityTest]
+        public IEnumerator SingleReceiptUsesSharedItemGrade()
+        {
+            var api=new Replies();
+            var items=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/Catalog.json"))["resources"];
+            var medal=items.Single(x=>(string)x["key"]=="mysticMedals").ToObject<MailReward>();
+            medal.quantity=50;
+            api.inbox[0].attachments=api.inbox[0].rewards=new[]{medal};
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            yield return new WaitForSecondsRealtime(.35f);
+            page.Row("0");
+            yield return null;
+            var top=page.Get<GameObject>("singleReward").GetComponent<BindingMap>();
+            Assert.That(top.gameObject.activeInHierarchy,Is.True);
+            var tile=top.Require<BindingMap>("item");
+            Assert.That(tile.Require<Image>("frame").sprite,Is.SameAs(top.Require<Image>("rewardGrade4").sprite));
+            Assert.That(tile.Require<GameText>("quantity").text,Is.EqualTo("50"));
+        }
+
         [UnityTest]
         public IEnumerator MailTabsMeetTheirDividerAndSingleClaimKeepsTheBulkButtonGreen()
         {

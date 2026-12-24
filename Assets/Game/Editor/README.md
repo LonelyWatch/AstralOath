@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 通用单件奖励生成
+
+在编辑器执行“工具菜单 → 游戏主页 → 更新顶部单件奖励”或调用 ArenaUiBuilder.RefreshSingleReward。该入口更新 SingleItemReward、专用星光材质和邮件嵌套绑定。通用 RewardItem 保留自己的默认布局，单件蓝条在实例上定位。完整生成邮件时仍由 BuildSingleItemRewardAssets 创建同一蓝条。
+
 ## 备战和背包作者入口
 
 DungeonUiAuthor.InstallReadyManagement 更新 DungeonReady 的管理队伍与自动配置控件。ArenaUiBuilder.RefreshBagHeroLevel 只修改 HeroInventory 背包行等级字号，完整生成使用同一字号。两者沿用已有预制及其资源地址。

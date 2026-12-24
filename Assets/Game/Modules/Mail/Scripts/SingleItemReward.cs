@@ -14,6 +14,8 @@ namespace AstralOath.Client.Mail
         {
             var effect=Bindings.Require<Image>("effect");
             if(!effect.sprite)throw new InvalidOperationException("The original reward atlas sprite is missing.");
+            Bindings.Require<BindingMap>("item").Validate();
+            Bindings.Require<CanvasGroup>("edges");
             Bindings.Require<Image>("icon");Bindings.Require<RectTransform>("particles");
             foreach(string key in new[]{"quantity","kind","text"})Bindings.Require<GameText>(key);
         }
