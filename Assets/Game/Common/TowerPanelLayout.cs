@@ -64,14 +64,14 @@ namespace AstralOath.Client.Common
                 Bounds(formationHeader,0,0,1,.092f,new Vector2(0,1),Vector2.one);FillX(formationRule,0,.995f,1,.012f);
                 if(teamPower.GetComponentInParent<FormationLayout>(true))
                 {
-                Bounds(footer,.109f,.693f,.701f,.297f,new Vector2(.5f,0),new Vector2(.5f,0));Box(opponentRank,.73f,.024f,.26f,.17f);Box(opponentStage,.72f,.186f,.27f,.14f);Box(opponentTier,.71f,.33f,.28f,.14f);FillX(footerRule,0,.511f,1,.012f);Box(streak,.061f,.573f,.25f,.15f);Box(streakPlus,.013f,.632f,.035f,.18f);Box(reward,.061f,.724f,.30f,.16f);
+                Bounds(footer,.109f,.693f,.701f,.297f,new Vector2(.5f,0),new Vector2(.5f,0));Box(opponentRank,.73f,.027f,.26f,.17f);Box(opponentStage,.72f,.167f,.27f,.14f);Box(opponentTier,.71f,.292f,.28f,.14f);FillX(footerRule,0,.511f,1,.012f);Box(streak,.061f,.573f,.25f,.15f);Box(streakPlus,.013f,.632f,.035f,.18f);Box(reward,.061f,.724f,.30f,.16f);
                 // Shared preparation controls are owned by FormationLayout on the nested source.
                 Box(historyCross,.47f,.953f,.018f,.025f);Box(historyHint,.488f,.938f,.16f,.05f);
                 FixedPoint(versus,.466f,.56f,new Vector2(310.5f,310.5f));
                 }
                 else
                 {
-                Bounds(footer,.109f,.693f,.701f,.297f,new Vector2(.5f,0),new Vector2(.5f,0));Box(formationSymbol,.239f,.125f,.072f,.316f);Box(formationGlyph,.13f,.13f,.74f,.74f);Box(powerTitle,.35f,.10f,.31f,.16f);Box(powerGlyph,.326f,.098f,.025f,.13f);Box(teamPower,.326f,.218f,.40f,.26f);Box(opponentRank,.73f,.024f,.26f,.17f);Box(opponentStage,.72f,.186f,.27f,.14f);Box(opponentTier,.71f,.33f,.28f,.14f);FillX(footerRule,0,.511f,1,.012f);Box(streak,.061f,.573f,.25f,.15f);Box(streakPlus,.013f,.632f,.035f,.18f);Box(reward,.061f,.724f,.30f,.16f);Box(feedback,.335f,.565f,.34f,.27f);
+                Bounds(footer,.109f,.693f,.701f,.297f,new Vector2(.5f,0),new Vector2(.5f,0));Box(formationSymbol,.239f,.125f,.072f,.316f);Box(formationGlyph,.13f,.13f,.74f,.74f);Box(powerTitle,.35f,.10f,.31f,.16f);Box(powerGlyph,.326f,.098f,.025f,.13f);Box(teamPower,.326f,.218f,.40f,.26f);Box(opponentRank,.73f,.027f,.26f,.17f);Box(opponentStage,.72f,.167f,.27f,.14f);Box(opponentTier,.71f,.292f,.28f,.14f);FillX(footerRule,0,.511f,1,.012f);Box(streak,.061f,.573f,.25f,.15f);Box(streakPlus,.013f,.632f,.035f,.18f);Box(reward,.061f,.724f,.30f,.16f);Box(feedback,.335f,.565f,.34f,.27f);
                 Bounds(roster,.817f,.092f,.183f,.908f,Vector2.right,Vector2.one);Box(sort,.030f,.012f,.473f,.061f);Box(sortIcon,.01f,.16f,.17f,.68f);Box(search,.52f,.01f,.46f,.072f);Box(searchIcon,.037f,.13f,.21f,.74f);Box(searchCaption,.27f,0,.67f,1);
                 // The existing roster-filter writer takes the power icon when Formation
                 // first shows. Keep its later caption-following39px rectangle untouched.

@@ -39,7 +39,7 @@ namespace AstralOath.Client.Common
         public float PlayerLabelBaseLeft=>playerRank.localPosition.x+playerRank.rect.xMin-playerInset;
         public void PlacePlayerLabels(float inset)
         {
-            playerInset=inset;if(kind!=Kind.Page||!playerRank||!playerName||!playerTier)return;Box(playerRank,.008f,.024f,.22f,.17f);Box(playerName,.008f,.186f,.233f,.14f);Box(playerTier,.008f,.33f,.23f,.14f);foreach(var label in new[]{playerRank,playerName,playerTier})label.anchoredPosition+=Vector2.right*inset;
+            playerInset=inset;if(kind!=Kind.Page||!playerRank||!playerName||!playerTier)return;Box(playerRank,.0115f,.027f,.22f,.17f);Box(playerName,.0115f,.167f,.233f,.14f);Box(playerTier,.0115f,.292f,.23f,.14f);foreach(var label in new[]{playerRank,playerName,playerTier})label.anchoredPosition+=Vector2.right*inset;
         }
         public void CalculateLayoutInputHorizontal(){}
         public void CalculateLayoutInputVertical(){}
@@ -68,7 +68,11 @@ namespace AstralOath.Client.Common
                     Box(stagePrototype,0,0,1,.17f);Box(stageColumn,.11f,0,.78f,1);PlacePlayerLabels(playerInset);
                     bool shared=allyPads[0].GetComponentInParent<FormationLayout>(true);
                     if(!shared){Box(squadPrototype,0,0,1,.092f);Box(squadScroll,0,0,1,.827f);Box(ownedScroll,0,.074f,1,.926f);Box(sortLabel,.20f,0,.61f,1);Box(renameInput,.124f,.25f,.75f,.143f);Box(renameViewport,.034f,.03f,.932f,.94f);if(!formationBound){Point(pen,.118f,.157f,68,68);Point(focusAction,.772f,.387f,115,106);}}
-                    float[] x={.329f,.253f,.244f,.174f},foot={.528f,.618f,.442f,.534f};for(int i=0;i<4;i++){if(!shared){Point(allyPads[i],x[i],foot[i],268,110);Point(commands[i],x[i],foot[i],268,110);}Point(enemyPads[i],.915f-x[i],foot[i],268,110);}
+                    for(int i=0;i<4;i++)
+                    {
+                        if(!shared)FormationLayout.PlaceArenaSeat(allyPads[i],commands[i],i,false);
+                        FormationLayout.PlaceArenaSeat(enemyPads[i],null,i,true);
+                    }
                     stagePrototype.GetComponent<TowerNativeLayout>().Arrange();squadPrototype.GetComponent<TowerNativeLayout>().Arrange();
                 }
             }

@@ -79,6 +79,48 @@ namespace AstralOath.Client.Tests
             return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
         }
 
+        // 无参数，返回 void。验证竞技场共用配队预制在录屏和窄屏比例下的分隔线、筛选和搜索按钮。
+        [Test]
+        public void ArenaRosterEdgeAndSearchTrackActualPanelWidth()
+        {
+            var host = new GameObject("ArenaRosterFit",typeof(RectTransform),typeof(Canvas));
+            try
+            {
+                host.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;
+                var viewport=(RectTransform)host.transform;
+                var asset=Assets.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab");
+                var shared=Object.Instantiate(asset,viewport,false).GetComponent<BindingMap>();
+                shared.gameObject.SetActive(true);
+                var panel=(RectTransform)shared.Require<ScrollRect>("list").transform.parent;
+                var search=shared.Require<GameButton>("search");
+                var sort=shared.Require<GameButton>("sort");
+                foreach(float width in new[]{2217.6f,1440f,2560f})
+                {
+                    viewport.sizeDelta=new Vector2(width,1080);
+                    var root=(RectTransform)shared.transform;
+                    root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
+                    root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,1080);
+                    shared.GetComponent<FormationLayout>().Arrange();
+                    Canvas.ForceUpdateCanvases();
+                    foreach(string name in new[]{"Upper roster edge","Lower roster edge"})
+                    {
+                        var edge=(RectTransform)panel.Find(NodeLabel.Path(name));
+                        Assert.That(Bounds(edge,panel).center.x,Is.EqualTo(panel.rect.xMin).Within(.1f),name);
+                    }
+                    var searchBounds=Bounds((RectTransform)search.transform,panel);
+                    var sortBounds=Bounds((RectTransform)sort.transform,panel);
+                    Assert.That(sortBounds.xMax,Is.LessThan(searchBounds.xMin));
+                    Assert.That(searchBounds.xMax,Is.LessThan(panel.rect.xMax));
+                    Assert.That(searchBounds.center.y,Is.EqualTo(sortBounds.center.y).Within(.5f));
+                }
+                Assert.That(search.targetGraphic.color.maxColorComponent,Is.LessThan(.5f));
+                Assert.That(search.transform.Find(NodeLabel.Path("Magnifier")).GetComponent<Image>().color.maxColorComponent,Is.LessThan(.6f));
+                foreach(string caption in new[]{"searchCaption","order"})
+                    Assert.That(shared.Require<GameText>(caption).color.maxColorComponent,Is.InRange(.69f,.80f));
+            }
+            finally {Object.DestroyImmediate(host);}
+        }
+
         [TestCase(2348, 1320)]
         [TestCase(2560, 1080)]
         [TestCase(1280, 960)]

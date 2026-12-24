@@ -44,11 +44,43 @@ namespace AstralOath.Client.Common
         // formation.csb has four independent n_hp_info origins. Offsets are local to
         // the moving seat, in the same server order as the pads (right, bottom, top, left).
         // Calibrated against the 2348 x 1320 ready page, not the arena's nameplates.
+        static readonly Vector2[] ReadyCenters={new Vector2(.454f,.608f),new Vector2(.352f,.720f),new Vector2(.345f,.507f),new Vector2(.232f,.624f)};
         static readonly Vector2[] ReadyTags =
         {
             new Vector2(-53.16f,365), new Vector2(-33.9f,345.75f),
             new Vector2(-47.5f,321.7f), new Vector2(-53.35f,335.5f)
         };
+
+        // pvp_team_formation 的角色脚点和底座中心各有一套坐标，顺序为前、下、上、后。
+        static readonly Vector2[] AllyFeet={new Vector2(60,34),new Vector2(-39,-33),new Vector2(-54,93),new Vector2(-156,27)};
+        static readonly Vector2[] EnemyFeet={new Vector2(-164,34),new Vector2(-60,-33),new Vector2(-54,93),new Vector2(52,24)};
+        static readonly Vector2[] Tiles={new Vector2(91,48),new Vector2(-54,-48),new Vector2(-80,132),new Vector2(-224,35)};
+
+        // RectTransform seat 是角色席位，commands 是可空的操作栏，int slot 从 0 开始，bool enemy 指定防守侧。
+        // 返回 void。固定角色绘制区域，只按原图比例缩放底座，横向按可用宽度适配，给中间的 VS 留出空间。
+        internal static void PlaceArenaSeat(RectTransform seat,RectTransform commands,int slot,bool enemy)
+        {
+            const float unit=1080f/720, referenceWidth=2464f*720/1200;
+            var feet=enemy?EnemyFeet[slot]:AllyFeet[slot];
+            var origin=enemy?new Vector2(referenceWidth-443,306):new Vector2(417,316);
+            var floor=Tiles[slot]*.7f;
+            if(enemy)floor.x=-97-floor.x;
+            var span=((RectTransform)seat.parent).rect.size;
+            var center=origin+feet;
+            seat.anchorMin=seat.anchorMax=Vector2.one*.5f;
+            seat.sizeDelta=new Vector2(268,110);
+            seat.anchoredPosition=new Vector2(span.x*(center.x/referenceWidth-.5f),span.y*(center.y/720f-.5f));
+            if(commands)
+            {
+                commands.anchorMin=commands.anchorMax=seat.anchorMin;
+                commands.sizeDelta=seat.sizeDelta;
+                commands.anchoredPosition=seat.anchoredPosition;
+            }
+            var tile=DirectoryLayout.Role(seat,"Floor");
+            tile.anchorMin=tile.anchorMax=Vector2.one*.5f;
+            tile.sizeDelta=new Vector2(slot==0?310:258,122)*(.7f*unit);
+            tile.anchoredPosition=(floor-feet)*unit;
+        }
 
         void ArrangeReadyHead(int slot)
         {
@@ -96,18 +128,33 @@ namespace AstralOath.Client.Common
                 {var size=((RectTransform)rect.parent).rect.size;rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.sizeDelta=new Vector2(w,h);rect.anchoredPosition=new Vector2(size.x*(x-.5f),size.y*(.5f-y));}
                 var squads=bindings.Require<ScrollRect>("squads");var navigation=(RectTransform)squads.transform.parent;
                 Box(navigation,0,.092f,pve?.121f:.096f,.908f,false,true,0);Box((RectTransform)squads.transform,0,0,1,.827f);
+                if(!pve)
+                {
+                    // 翻转后的九宫格在右侧有 10 像素透明留白，选中条和实际可见背景共用边界。
+                    var rail=Find(navigation,"Squad list backdrop");
+                    rail.offsetMin=Vector2.zero;
+                    rail.offsetMax=new Vector2(15,0);
+                    squads.viewport.offsetMax=Vector2.zero;
+                }
                 Box((RectTransform)bindings.Require<GameObject>("squadRow").transform,0,0,1,.092f);
-                Box(Find(navigation,"List end"),0,.834f,1,.012f,true);var add=Button("addSquad");Box(add,0,.838f,1,.159f,true);
-                Box(Find(add,"Add"),.35f,.11f,.30f,.38f);Box(Find(add,"Add squad"),.02f,.53f,.96f,.35f);
+                var rule=Find(navigation,"List end");
+                Box(rule,pve?0:.113f,pve?.834f:.824f,pve?1:.774f,pve?.012f:.017f,true);
+                var add=Button("addSquad");
+                Box(add,0,pve?.838f:.831f,1,.159f,true);
+                Box(Find(add,"Add"),.35f,.11f,.30f,.38f);
+                Box(Find(add,"Add squad"),.02f,pve?.53f:.49f,.96f,.35f);
                 var list=bindings.Require<ScrollRect>("list");var roster=(RectTransform)list.transform.parent;
                 Box(roster,pve?.706f:.817f,.092f,pve?.294f:.183f,.908f,false,true,1);Box((RectTransform)list.transform,0,.074f,1,.926f);
                 if (pve) ArrangeReadyTools(Button("sort"), Button("search"));
                 else
                 {
-                    var sort=Button("sort");Box(sort,.030f,.012f,.473f,.061f);Box(Find(sort,"Filter icon"),.01f,.16f,.17f,.68f);
-                    Box(bindings.Require<GameText>("order").rectTransform,.20f,0,.61f,1);
+                    // 两个工具共享录屏中的中心线，窄屏为跟在排序文字后面的战斗力图标预留空间。
+                    bool compact=roster.rect.width<340;
+                    var sort=Button("sort");Box(sort,.030f,.010f,compact?.50f:.473f,.061f);Box(Find(sort,"Filter icon"),.026f,.13f,.17f,.68f);
+                    Box(bindings.Require<GameText>("order").rectTransform,.22f,0,compact?.46f:.61f,1);
                     if(!bound)Box(bindings.Require<Image>("orderPowerIcon").rectTransform,.78f,.18f,.18f,.64f);
-                    var search=Button("search");Box(search,.52f,.01f,.46f,.072f);Box(Find(search,"Magnifier"),.037f,.13f,.21f,.74f);Box(bindings.Require<GameText>("searchCaption").rectTransform,.27f,0,.67f,1);
+                    var search=Button("search");Box(search,compact?.54f:.52f,.006f,compact?.44f:.46f,.069f);
+                    Box(Find(search,"Magnifier"),.05f,.13f,.21f,.74f);Box(bindings.Require<GameText>("searchCaption").rectTransform,.24f,0,.67f,1);
                 }
                 var power=bindings.Require<GameText>("teamSize").rectTransform;var footer=(RectTransform)power.parent;
                 Box(footer,.109f,.693f,.701f,.297f,false,false,.5f,0);
@@ -115,13 +162,22 @@ namespace AstralOath.Client.Common
                 Box(Find(footer,"Combat power"),.35f,.10f,.31f,.16f);Box(Find(footer,"Team symbol"),.326f,.098f,.025f,.13f);Box(power,.326f,.218f,.40f,.26f);Box(bindings.Require<GameText>("feedback").rectTransform,.335f,.565f,.34f,.27f);
                 // PvE uses the source formation.csb floor dimensions (.9*.98 scale), not a
                 // scaled TeamFormation root. Fixed actor surfaces retain the Arena renderer.
-                float[] x=pve?new[]{.454f,.352f,.345f,.232f}:new[]{.329f,.253f,.244f,.174f};
-                float[] foot=pve?new[]{.608f,.720f,.507f,.624f}:new[]{.528f,.618f,.442f,.534f};
                 for(int i=0;i<4;i++)
                 {
-                    Point((RectTransform)Button("position"+i).parent,x[i],foot[i],pve?341.334f:268,pve?161.406f:110);
-                    Point((RectTransform)bindings.Require<GameObject>("commands"+i).transform,x[i],foot[i],268,110);
-                    if(pve&&!headsPlaced)ArrangeReadyHead(i);
+                    var seat=(RectTransform)Button("position"+i).parent;
+                    var commands=(RectTransform)bindings.Require<GameObject>("commands"+i).transform;
+                    if(!pve)
+                    {
+                        PlaceArenaSeat(seat,commands,i,false);
+                        continue;
+                    }
+                    Point(seat,ReadyCenters[i].x,ReadyCenters[i].y,341.334f,161.406f);
+                    Point(commands,ReadyCenters[i].x,ReadyCenters[i].y,268,110);
+                    var tile=bindings.Require<Image>("floor"+i).rectTransform;
+                    tile.anchorMin=Vector2.zero;
+                    tile.anchorMax=Vector2.one;
+                    tile.sizeDelta=tile.anchoredPosition=Vector2.zero;
+                    if(!headsPlaced)ArrangeReadyHead(i);
                 }
                 if(pve)
                 {

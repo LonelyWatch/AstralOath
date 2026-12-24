@@ -1,5 +1,11 @@
 # Arena
 
+## 竞技场编队布局与侧栏
+
+普通竞技场编队使用 [TeamFormation](../../Common/Res/Prefab/TeamFormation.prefab)。[FormationLayout](../../Common/FormationLayout.cs) 分开定位双方四个角色的脚点和底座，操作热区跟随角色。副本使用独立的席位、底座和血条布局。玩家和对手的信息行分别由 TowerNativeLayout、TowerPanelLayout 排列。
+
+工具栏灰色文字、图标、暗色搜索底图、左栏底板和右栏金线由 [ArenaUiBuilder](../../Editor/ArenaUiBuilder.TowerFormation.cs) 的 ConfigureFormationAppearance 统一设置。增量更新可在编辑器执行 ArenaUiBuilder.RefreshFormationAppearance，同步编队预制和竞技场双方第三行字号。筛选状态由 ArenaDraftRosterFilter 读取编队预制的默认文字颜色，清空条件或关闭页面时恢复。回归入口为 FormationEdgeTests 和 ArenaTowerPageTests。
+
 ## 配队进场与连续切队
 
 竞技场列表取得推荐关卡后，并行预读名册和已保存的阵容，只在 10 秒内沿用同一批请求。当前关卡双方至多八个不同的待机模型每次预热两个。实际开战仍以用户选中并由服务端确认的关卡与编队为准。等待超过 350 毫秒显示可返回的加载页。数据到达后首绘最多等待 900 毫秒，平时保留列表到队伍就绪，左右栏与角色一起用 180 毫秒入场。

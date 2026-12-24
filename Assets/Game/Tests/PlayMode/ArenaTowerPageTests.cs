@@ -423,6 +423,19 @@ namespace AstralOath.Client.Tests
                 Assert.That(moving,Is.True,"队伍应整体滑入");
                 Assert.That(gate.interactable&&gate.alpha==1f,Is.True);
                 Debug.Log($"ASTRAL_TOWER_FORMATION enterMs={(Time.realtimeSinceStartupAsDouble-opened)*1000:F1}");
+                Canvas.ForceUpdateCanvases();
+                var sharedMap=overlay.Require<BindingMap>("formation");
+                var rail=(RectTransform)sharedMap.Require<ScrollRect>("squads").transform.parent;
+                var shade=rail.Find(NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();
+                Assert.That(shade.material.IsKeywordEnabled("REFERENCE_PANEL"),Is.True,"半透明队伍栏应在混合后校正显示深度");
+                Assert.That(sharedMap.Require<ScrollRect>("squads").viewport.rect.width,Is.EqualTo(rail.rect.width).Within(.1f));
+                foreach(var keys in new[]{new[]{"playerRank","playerName","playerTier"},new[]{"opponentRank","title","enemyInfo"}})
+                {
+                    var infoRows=keys.Select(key=>overlay.Require<GameText>(key)).ToArray();
+                    Assert.That(infoRows[2].fontSize,Is.EqualTo(30).Within(.1f));
+                    for(int line=1;line<3;line++)
+                        Assert.That(infoRows[line-1].rectTransform.localPosition.y-infoRows[line].rectTransform.localPosition.y,Is.EqualTo(40).Within(1));
+                }
                 var defenders = table.stages[54].heroIds;
                 Assert.That(prepared, Is.EquivalentTo(defenders.Distinct()), "An empty formation may still prepare the known defenders.");
                 Assert.That(overlay.Require<GameObject>("scene").activeInHierarchy,Is.True);
@@ -459,6 +472,16 @@ namespace AstralOath.Client.Tests
                         Assert.That(number.name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("HeroLevelBadge")));
                         var actor=(RectTransform)overlay.Require<RawImage>(side+"Model"+seat).transform.parent;
                         var pad=(RectTransform)actor.parent;
+                        var tile=(RectTransform)pad.Find(NodeLabel.Format("Floor"));
+                        Assert.That(tile.rect.width,Is.EqualTo(seat==0?325.5f:270.9f).Within(.2f));
+                        Assert.That(tile.rect.height,Is.EqualTo(128.1f).Within(.2f));
+                        if(size.x==2464 && size.y==1200)
+                        {
+                            int n=seat+(side=="enemy"?4:0);
+                            var xy=RectTransformUtility.WorldToScreenPoint(camera,tile.TransformPoint(tile.rect.center));
+                            Assert.That(xy.x,Is.EqualTo(new[]{801,632,602,434,1458,1627,1657,1825}[n]).Within(1.2f));
+                            Assert.That(size.y-xy.y,Is.EqualTo(new[]{617,729,519,633,634,746,536,649}[n]).Within(1.2f));
+                        }
                         var floor=actor.TransformPoint(actor.rect.center.x,actor.rect.yMin+actor.rect.height*50f/240f,0);
                         Assert.That(Vector2.Distance(pad.InverseTransformPoint(floor),pad.rect.center),Is.LessThan(.1f));
                     }
@@ -479,6 +502,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.Require<Image>("orderPowerIcon").enabled,Is.False);
                 filters.Require<GameButton>("sort_power").onClick.Invoke();
                 filters.Require<GameButton>("close").onClick.Invoke();
+                Assert.That(order.color.maxColorComponent,Is.InRange(.69f,.80f),"切换排序后仍保留名册的灰色文字");
+                Assert.That(overlay.Require<Image>("orderPowerIcon").color,Is.EqualTo(order.color));
                 overlay.Require<GameButton>("search").onClick.Invoke();
                 Assert.That(query.isActiveAndEnabled,Is.True);
                 query.text="unavailable hero id";

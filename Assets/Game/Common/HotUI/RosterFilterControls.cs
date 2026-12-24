@@ -18,6 +18,7 @@ namespace AstralOath.Client.Common
         private readonly string defaultSort;
         private readonly GameButton toggle;
         private readonly GameText caption;
+        protected Color IdleCaptionColor { get; set; } = Color.white;
         private readonly Image toolbarPower;
         private readonly TMPro.TextAlignmentOptions toolbarAlignment;
         private readonly ILocaleService locale;
@@ -78,7 +79,11 @@ namespace AstralOath.Client.Common
             });
             DrawToolbar();
             locale.TextChanged += DrawToolbar;
-            scope.Add(() => locale.TextChanged -= DrawToolbar);
+            scope.Add(() =>
+            {
+                locale.TextChanged -= DrawToolbar;
+                if(caption)caption.color=IdleCaptionColor;
+            });
         }
 
         public bool Compact { get; private set; }
@@ -364,7 +369,7 @@ namespace AstralOath.Client.Common
         private void DrawToolbar()
         {
             caption.text = sort=="power"?locale.Resolve(LabelPrefix+"ability")+":":locale.Resolve(LabelPrefix + sort);
-            caption.color = selections.Values.Any(items => items.Count > 0) || hideMax || equippedSets.Count>0 ? Mist : Color.white;
+            caption.color = selections.Values.Any(items => items.Count > 0) || hideMax || equippedSets.Count>0 ? Mist : IdleCaptionColor;
             if (toolbarPower)
             {
                 toolbarPower.enabled = sort=="power";

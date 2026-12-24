@@ -80,6 +80,7 @@ namespace AstralOath.Editor
                 Write(output.GetComponent<BindingMap>(),selected);
                 output.AddComponent<FormationLayout>().Configure(output.GetComponent<BindingMap>());
                 Canonicalize(rect);
+                ArenaUiBuilder.ConfigureFormationAppearance(output.GetComponent<BindingMap>());
                 foreach(var button in output.GetComponentsInChildren<GameButton>(true))button.GetComponent<RectTransform>().hasChanged=false;
                 PrefabUtility.SaveAsPrefabAsset(output,Path);
                 if(!AssetDatabase.LoadAssetAtPath<GameObject>(Path))throw new InvalidOperationException("Shared formation source save failed.");

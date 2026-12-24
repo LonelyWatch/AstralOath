@@ -249,6 +249,7 @@ namespace AstralOath.Editor
             return asset;
         }
 
+
         private static void FormationRosterRule(RectTransform directory)
         {
             // pvp_ready.csb places two mirrored scale-nine bars at the same inner endpoint.
@@ -319,6 +320,58 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(level.gameObject);
             RecordInventoryButton(go);
             return map.Require<Image>("face");
+        }
+
+        // BindingMap map 为通用编队预制的绑定表。返回 void，分别处理侧栏底板与控件，不改变英雄或选中行的显示曲线。
+        internal static void ConfigureFormationAppearance(BindingMap map)
+        {
+            var rail=map.Require<ScrollRect>("squads").transform.parent;
+            var shade=rail.Find(global::AstralOath.Client.Core.NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();
+            shade.material=Load<Material>(SourceOverlay.PanelMaterialPath);
+            shade.color=new Color32(255,244,255,133);
+            var directory=(RectTransform)map.Require<ScrollRect>("list").transform.parent;
+            foreach(string name in new[]{"Upper roster edge","Lower roster edge"})
+            {
+                var edge=(RectTransform)directory.Find(global::AstralOath.Client.Core.NodeLabel.Path(name));
+                // 两段金线贴住面板左侧，避免设计分辨率下的中心偏移在宽屏露出额外黑边。
+                var low=edge.anchorMin;var high=edge.anchorMax;var position=edge.anchoredPosition;
+                low.x=high.x=position.x=0;
+                edge.anchorMin=low;edge.anchorMax=high;edge.anchoredPosition=position;
+                edge.GetComponentInChildren<Image>(true).color=new Color32(108,85,61,255);
+            }
+            var caption=new Color32(190,190,190,255);
+            var icon=new Color32(128,130,133,255);
+            var order=map.Require<GameButton>("sort");
+            order.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Filter icon")).GetComponent<Image>().color=icon;
+            map.Require<GameText>("order").color=caption;
+            map.Require<Image>("orderPowerIcon").color=caption;
+            var search=map.Require<GameButton>("search");
+            search.targetGraphic.color=new Color32(78,88,96,255);
+            search.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Magnifier")).GetComponent<Image>().color=icon;
+            var label=map.Require<GameText>("searchCaption");
+            label.color=caption;
+            label.fontSize=27;
+        }
+
+        // 编队外观增量生成入口。无入参，返回 void；保留原预制的绑定、嵌套实例及节点标识。
+        public static void RefreshFormationAppearance()
+        {
+            foreach(string path in new[]{TeamFormAuthor.Path,ArenaTowerPath})
+            {
+                var root=PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var map=root.GetComponent<BindingMap>();
+                    if(path==TeamFormAuthor.Path)ConfigureFormationAppearance(map);
+                    else
+                    {
+                        var overlay=map.Require<GameObject>("overlay").GetComponent<BindingMap>();
+                        foreach(var name in new[]{"playerTier","enemyInfo"})overlay.Require<GameText>(name).fontSize=30;
+                    }
+                    if(!PrefabUtility.SaveAsPrefabAsset(root,path))throw new InvalidDataException("Formation refresh failed: "+path);
+                }
+                finally{PrefabUtility.UnloadPrefabContents(root);}
+            }
         }
 
         public static void GenerateSharedFormationSource()
@@ -472,10 +525,10 @@ namespace AstralOath.Editor
             keys.Add(("addIcon",Picture(powerDigits,"Add",TowerArt("hero_config_btn_add2"),0,0,0,0)));
             keys.Add(("removeIcon",Picture(powerDigits,"Remove",TowerArt("hero_config_btn_remove"),0,0,0,0)));
             var footer=Area(scene,"Formation information",.109f,.693f,.701f,.297f);
-            var playerRank=Text(footer,"Player rank",null,33.75f,.008f,.024f,.22f,.17f,Color.white);
+            var playerRank=Text(footer,"Player rank",null,33.75f,.0115f,.027f,.22f,.17f,Color.white);
             keys.Add(("playerRank",playerRank));keys.Add(("playerRankPrefix",ConfigureFormationRank(playerRank,false)));
-            keys.Add(("playerName",Text(footer,"Player name",null,29,.008f,.186f,.233f,.14f,Color.white)));
-            keys.Add(("playerTier",Text(footer,"Player tier",null,26,.008f,.33f,.23f,.14f,Gold)));
+            keys.Add(("playerName",Text(footer,"Player name",null,29,.0115f,.167f,.233f,.14f,Color.white)));
+            keys.Add(("playerTier",Text(footer,"Player tier",null,30,.0115f,.292f,.23f,.14f,Gold)));
             var symbol=Area(footer,"Formation symbol",.239f,.125f,.072f,.316f);
             Paint(symbol,CommonArt("_btn_small_black"),Color.white,sliced:true);
             Picture(symbol,"Formation",TowerArt("hero_dedi_p_1"),.13f,.13f,.74f,.74f,true);
@@ -489,10 +542,10 @@ namespace AstralOath.Editor
             power.overflowMode=TextOverflowModes.Overflow;
             power.enableAutoSizing=false;
             keys.Add(("teamSize",power));
-            var opponentRank=Text(footer,"Opponent rank",null,33.75f,.73f,.024f,.26f,.17f,Color.white,TextAlignmentOptions.MidlineRight);
+            var opponentRank=Text(footer,"Opponent rank",null,33.75f,.73f,.027f,.26f,.17f,Color.white,TextAlignmentOptions.MidlineRight);
             keys.Add(("opponentRank",opponentRank));keys.Add(("opponentRankPrefix",ConfigureFormationRank(opponentRank,true)));
-            keys.Add(("title",Text(footer,"Opponent stage",null,29,.72f,.186f,.27f,.14f,Color.white,TextAlignmentOptions.MidlineRight)));
-            keys.Add(("enemyInfo",Text(footer,"Opponent tier",null,26,.71f,.33f,.28f,.14f,Gold,TextAlignmentOptions.MidlineRight)));
+            keys.Add(("title",Text(footer,"Opponent stage",null,29,.72f,.167f,.27f,.14f,Color.white,TextAlignmentOptions.MidlineRight)));
+            keys.Add(("enemyInfo",Text(footer,"Opponent tier",null,30,.71f,.292f,.28f,.14f,Gold,TextAlignmentOptions.MidlineRight)));
             DirectoryRule(footer,"Footer divider",.511f,135);
             var streak=Text(footer,"Win streak",null,26,.061f,.573f,.25f,.15f,Gold);
             var streakIcons=Area(footer,"Win streak plus",.013f,.632f,.035f,.18f);

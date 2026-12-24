@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 竞技场配队布局校准
+
+[通用配队预制与竞技场布局](../Assets/Game/Modules/Arena/README.md) 已调整左右栏、双方角色底座和信息行间距。Unity 编辑器实拍和 50 项相关测试通过，含副本配队回归。见[变更日志](Development/ChangeLog.md)与[本机对照页](../.artifacts/Refine/Align/index.html)。本次未打包或部署。
+
 ## 配队加载、召唤奖励与通用物品
 
 - [编队](../Assets/Game/Modules/Arena/README.md)在列表页预读，待机片段按 [导出区间](../Assets/Game/Modules/CharacterPresentation/README.md) 复制，预绘邻队并保留最后一次切换意图。延迟时仍可返回。实测见[测试与差异](Development/ChangeLog.md#配队和奖励回归)。

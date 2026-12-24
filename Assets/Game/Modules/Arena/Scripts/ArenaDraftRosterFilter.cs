@@ -19,7 +19,10 @@ namespace AstralOath.Client.Arena
             : base(panel,toggle,caption,locale,windows,refreshRoster,
                 formation ? "tower/formation/filter" : preban ? "arena/draft-preban-filter" : "arena/draft-roster-filter",
                 formation ? "power" : preban ? "stars" : "level",
-                formation ? new[]{"stars","level","name","acquired","power"} : new[]{"stars","level","name","attack","defense","health","speed"},toolbarPower) {}
+                formation ? new[]{"stars","level","name","acquired","power"} : new[]{"stars","level","name","attack","defense","health","speed"},toolbarPower)
+        {
+            if(formation)IdleCaptionColor=caption.color;
+        }
 
         internal bool Matches(ArenaDraftArt.Hero hero) => Matches(hero,hero.Level,hero.BaseStars);
         internal bool Matches(ArenaDraftArt.Hero hero,int level,int stars) =>
