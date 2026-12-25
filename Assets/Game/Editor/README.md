@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+召唤舞台及配对确认使用 `SummonPresentationBuilder.BindGroupArt` 引用 `Styles/Green/ConfirmButton.prefab` 根节点的 BindingMap。重新生成后运行 `SummonBannerAndFooterTests.GroupSelectionUsesCommonGreenButton` 核对引用和按压配置。
+
 装备背包工具栏通过 `ArenaUiBuilder.RefreshBagEquipment` 和运行时共用 `EquipmentBagLayout`。七个筛选页签采用与英雄页相同的基准宽度。神器详情的技能标签字号和闪电图标随详情栏宽度调整，生成入口见 `ArenaUiBuilder.ArtifactBagDetail.cs`。
 
 副本备战、首领攻略和结算的普通物品通过 `DungeonUiAuthor.ReadyRewardItem` 嵌套通用奖励预制，结算装备单独使用 `EquipmentRewardItem`。更新怪物时，`MonsterAssets.Build` 按规则目录校验可玩身份及其表现资源，不依赖写死的怪物总数。后续索引生成与依赖见 [CharacterPresentation](../Modules/CharacterPresentation/README.md)。

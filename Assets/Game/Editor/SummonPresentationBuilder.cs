@@ -75,6 +75,9 @@ namespace AstralOath.Editor
             asset.groupRule = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/Bar23.png");
             asset.groupPopup = Load("Assets/Game/Common/Res/Textures/FeatureNotice/RenewPopupBg2.png");
             asset.groupFrame = Load("Assets/Game/Modules/Summon/Res/Textures/RenewPopupBgAlpha.png");
+            const string greenButton = "Assets/Game/Common/Res/Prefab/Styles/Green/ConfirmButton.prefab";
+            asset.groupConfirm = AssetDatabase.LoadAssetAtPath<GameObject>(greenButton)?.GetComponent<BindingMap>()
+                ?? throw new FileNotFoundException(greenButton);
             asset.groupGreen = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGreen.png");
             asset.groupBlue = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnBlue.png");
             asset.groupBrown = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGold.png");

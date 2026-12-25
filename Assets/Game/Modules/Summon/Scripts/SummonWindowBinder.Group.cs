@@ -95,6 +95,26 @@ namespace AstralOath.Client.Summon
             return button;
         }
 
+        // 复用绿色确认预制。parent 为父节点，name 为实例名，label 为翻译后的文案，position 为中心坐标，
+        // width 和 fontSize 为设计宽度及字号，action 为窗口内操作。返回已绑定常态与按下态的 GameButton。
+        private GameButton GroupPrimary(Transform parent, string name, string label, Vector2 position, float width,
+            int fontSize, Func<CancellationToken, Task> action)
+        {
+            var map = Object.Instantiate(presentation.groupConfirm, parent, false);
+            var rect = (RectTransform)map.transform;
+            rect.name = name;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(width, 74);
+            var caption = map.Require<GameText>("label");
+            caption.fontSharedMaterial = groupInk;
+            caption.enableWordWrapping = false;
+            caption.fontSize = caption.fontSizeMax = fontSize;
+            caption.fontSizeMin = fontSize * .65f;
+            caption.enableAutoSizing = true;
+            caption.text = label;
+            return GroupTap(map.Require<GameButton>("button"), action);
+        }
+
         // 为商品、头像和按钮添加触摸处理。Image bg 为点击区，Func<CancellationToken,Task> action 随窗口取消。
         // 返回 GameButton，统一经过窗口的忙碌与重复点击检查。
         private GameButton GroupTap(Image bg, Func<CancellationToken,Task> action)
@@ -102,6 +122,12 @@ namespace AstralOath.Client.Summon
             bg.raycastTarget = true;
             var button = bg.gameObject.AddComponent<GameButton>();
             button.targetGraphic = bg;
+            return GroupTap(button, action);
+        }
+
+        // button 为已有按钮，action 为随窗口取消的操作。返回原 GameButton，仅接入防重逻辑，保留预制的按压样式。
+        private GameButton GroupTap(GameButton button, Func<CancellationToken,Task> action)
+        {
             button.onClick.AddListener(() =>
             {
                 if (button && button.isActiveAndEnabled && button.IsInteractable()) RunClick(action, false);
@@ -120,11 +146,14 @@ namespace AstralOath.Client.Summon
             groupIcons = new HeroArtImages(characterArt, groupScope);
             openOverlay = groupLayer;
             layers.ShowOverlay(groupLayer, () => ClosePanel(screen.Token));
+            // 遮罩铺满窗口，独立于内容的等比缩放。前面的面板底板负责拦截内部空白处的点击。
+            var shade = GroupImage(groupLayer.transform, "Mask", null, 0, 0, 0, 0);
+            shade.rectTransform.anchorMin = Vector2.zero;
+            shade.rectTransform.anchorMax = Vector2.one;
+            shade.color = new Color32(0, 0, 0, 224);
+            GroupTap(shade, ClosePanel);
             var stage = GroupBox(groupLayer.transform, name, 0, 0, 1280, 720);
             stage.localScale = Vector3.one * Mathf.Min(1.5f, ((RectTransform)groupLayer.transform).rect.width / 1152f);
-            var shade = GroupImage(stage, "Mask", null, 0, 0, 4096, 2048);
-            shade.color = new Color32(0, 0, 0, 224);
-            shade.raycastTarget = true;
             if (opening && FadePanel != null) _ = FadePanel(groupLayer, true);
             return stage;
         }

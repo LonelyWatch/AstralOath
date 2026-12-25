@@ -1,6 +1,7 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
+using AstralOath.Client.Summon;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -12,6 +13,21 @@ namespace AstralOath.Client.Tests
     public sealed class SummonBannerAndFooterTests
     {
         private const string Prefab = "Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab";
+
+        // 无参数，返回 void。校验组合召唤的生成资源直接引用绿色通用预制，并保留按下贴图与文字反馈。
+        [Test]
+        public void GroupSelectionUsesCommonGreenButton()
+        {
+            var presentation = AssetDatabase.LoadAssetAtPath<SummonPresentation>(
+                "Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset");
+            var common = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Common/Res/Prefab/Styles/Green/ConfirmButton.prefab").GetComponent<BindingMap>();
+            Assert.That(presentation.groupConfirm, Is.SameAs(common));
+            var button = common.Require<GameButton>("button");
+            Assert.That(button.transition, Is.EqualTo(Selectable.Transition.SpriteSwap));
+            Assert.IsTrue(button.DimOnPress);
+            Assert.AreEqual("_btn_green_p", SourceAssetKey.Of(button.spriteState.pressedSprite));
+        }
 
         [Test]
         public void RepeatDrawUsesTheSourcePricePlateAndOneHitArea()

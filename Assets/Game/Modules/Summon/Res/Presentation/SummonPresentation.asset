@@ -26,6 +26,7 @@ MonoBehaviour:
   groupRule: {fileID: 21300000, guid: 3e86daa3a9a75ddb8b5edfa655761f9a, type: 3}
   groupPopup: {fileID: 21300000, guid: d1c7fcb4153853d8b461dfb082dd7fea, type: 3}
   groupFrame: {fileID: 21300000, guid: 84342f80dc7b50088e6acc3a1c551459, type: 3}
+  groupConfirm: {fileID: 957196012494066960, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
   groupGreen: {fileID: 21300000, guid: 218baa0ccc925a4d8ed521286b0ec495, type: 3}
   groupBlue: {fileID: 21300000, guid: 26b8a9438c33584b9e5d81a7faf86bf6, type: 3}
   groupBrown: {fileID: 21300000, guid: 35aa6f46eab9544d937e492508e72062, type: 3}

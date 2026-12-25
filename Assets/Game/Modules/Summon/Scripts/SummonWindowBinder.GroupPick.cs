@@ -350,7 +350,7 @@ namespace AstralOath.Client.Summon
                 hint.lineSpacing=9;
                 count.fontStyle=FontStyles.Bold;
                 GroupImage(hint.transform,"Info",view.Button("wishInfo").transform.GetChild(0).GetComponent<Image>().sprite,-248,0,29,29);
-                confirm=GroupButton(footer.transform,"GroupConfirm",L("group.complete"),true,394,0,278,74,SaveGroupAsync);
+                confirm=GroupPrimary(footer.transform,"GroupConfirm",L("group.complete"),new Vector2(394,0),278,25,SaveGroupAsync);
                 confirm.gameObject.AddComponent<CanvasGroup>();
             }
             else

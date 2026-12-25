@@ -204,7 +204,12 @@ public sealed class SummonTests
             Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
             using var save = await client.PutAsJsonAsync("/api/summon/wishlist", new { heroes, artifacts }, ct);
             save.EnsureSuccessStatusCode();
-            var changed = Covenant(await save.Content.ReadFromJsonAsync<JsonElement>(ct));
+            var saved = await save.Content.ReadFromJsonAsync<JsonElement>(ct);
+            var changed = Covenant(saved);
+            foreach (string key in new[] { "bookmarks", "epicBookmarks", "freeRemaining" })
+                Assert.Equal(state.GetProperty(key).GetInt32(), saved.GetProperty(key).GetInt32());
+            Assert.Equal(covenant.GetProperty("payment").GetString(), changed.GetProperty("payment").GetString());
+            Assert.True(changed.GetProperty("allowsEpicBookmarks").GetBoolean());
             string revision = changed.GetProperty("revision").GetString()!;
             Assert.NotEqual(originalRevision, revision);
             Assert.Equal(100m, changed.GetProperty("entries").EnumerateArray().Sum(x => x.GetProperty("probability").GetDecimal()));

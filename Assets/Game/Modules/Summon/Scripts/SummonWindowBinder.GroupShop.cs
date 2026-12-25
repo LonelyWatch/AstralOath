@@ -29,7 +29,6 @@ namespace AstralOath.Client.Summon
             }
 
             var stage = OpenGroupPanel("GroupShop");
-            GroupTap(stage.Find("Mask").GetComponent<Image>(), ClosePanel);
             bool hasPowder = !group.shopOnly && group.offers.Any(item => item.currency == "powder");
             groupShopPowder &= hasPowder;
             bool powder = groupShopPowder;

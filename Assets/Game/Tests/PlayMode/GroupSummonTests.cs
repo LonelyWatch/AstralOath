@@ -7,6 +7,7 @@ using AstralOath.Client.Common;
 using AstralOath.Client.Summon;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Page = AstralOath.Client.Tests.SummonClarityTests.Page;
@@ -66,12 +67,10 @@ namespace AstralOath.Client.Tests
         }
         private static readonly int[] Widths={1600,2348};
 
-        // 无参数。返回 IEnumerator，先按本期八组名单核对两种视角，再用四行名单验证切换与底栏撤销。
-        [UnityTest, Timeout(45000)]
-        public IEnumerator ConfiguredPairsKeepScrollAndPreview()
+        // 无参数。返回 SummonGroup，提供用于预览、滚动和遮罩交互的独立八组候选快照。
+        private static SummonGroup ConfiguredGroup()
         {
-            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
-            var group = new SummonGroup
+            return new SummonGroup
             {
                 candidates=new[]
                 {
@@ -86,6 +85,125 @@ namespace AstralOath.Client.Tests
                 },
                 heroIds=Array.Empty<string>(), offers=Array.Empty<GroupOffer>(), drawEndUtc="2027-01-14T00:00:00Z"
             };
+        }
+
+        // 无参数。返回 IEnumerator，用实际射线验证外点分层关闭、面板内空白拦截和未提交的草稿丢弃。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator GroupPickerOutsideTapClosesOnlyTheTopLayer()
+        {
+            var group=ConfiguredGroup();
+            var pool=new SummonBanner { id="group", payment="bookmarks", bookmarksPerDraw=5,
+                revision="v1", endUtc=group.drawEndUtc, entries=Array.Empty<SummonEntry>(), group=group };
+            using var render=new AnchorRenderScope(new Vector2Int(2350,1285));
+            using var page=new Page(state=>{
+                state.serverTimeUtc="2026-12-24T03:00:00Z";
+                state.banners=state.banners.Append(pool).ToArray();
+            },render,SummonClarityTests.Chinese());
+            var events=EventSystem.current ? EventSystem.current : render.Root.AddComponent<EventSystem>();
+            var raycaster=render.Root.AddComponent<GraphicRaycaster>();
+            var pointer=new PointerEventData(events);
+            var output=Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            // name 为节点名，返回当前可见的 GameButton。
+            GameButton Find(string name)=>page.canvas.GetComponentsInChildren<GameButton>().Single(b=>b.name==name);
+            // point 为屏幕像素坐标，返回最上层 GameObject，避免直接调用底下的按钮事件。
+            GameObject Hit(Vector2 point)
+            {
+                Canvas.ForceUpdateCanvases();
+                pointer.position=point;
+                var hits=new System.Collections.Generic.List<RaycastResult>();
+                raycaster.Raycast(pointer,hits);
+                Assert.That(hits,Is.Not.Empty,point.ToString());
+                return hits[0].gameObject;
+            }
+            // target 为命中节点，返回 void，通过事件系统依次按下、抬起和点击。
+            void Tap(GameObject target)
+            {
+                ExecuteEvents.ExecuteHierarchy(target,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.ExecuteHierarchy(target,pointer,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.ExecuteHierarchy(target,pointer,ExecuteEvents.pointerClickHandler);
+            }
+            // state 为截图状态名，返回 void，按原始画布保留整页。
+            void Capture(string state)
+            {
+                if(string.IsNullOrEmpty(output)) return;
+                render.Layer(); Canvas.ForceUpdateCanvases();
+                render.Capture(new AnchorRenderScope.Frame{state=state,crop=new Rect(0,0,2350,1285)},output,null);
+            }
+            yield return null;
+            page.map.Require<GameButton>("iseria").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            int draws=0;
+            foreach(string key in new[]{"single","ten"}) page.map.Require<GameButton>(key).onClick.AddListener(()=>draws++);
+            foreach(var edge in new[]{new Vector2(18,640),new Vector2(2330,640),new Vector2(860,1272),new Vector2(1460,12)})
+            {
+                var entry=Find("GroupChoose");
+                var center=RectTransformUtility.WorldToScreenPoint(render.Camera,entry.transform.position);
+                var hit=Hit(center);
+                Assert.That(hit.GetComponentInParent<GameButton>(),Is.SameAs(entry));
+                if(edge.x==18)
+                {
+                    Capture("ChooserIdle");
+                    ExecuteEvents.ExecuteHierarchy(hit,pointer,ExecuteEvents.pointerDownHandler);
+                    Capture("ChooserDown");
+                    ExecuteEvents.ExecuteHierarchy(hit,pointer,ExecuteEvents.pointerUpHandler);
+                    Capture("ChooserUp");
+                    Assert.IsFalse(page.canvas.GetComponentsInChildren<GameButton>().Any(b=>b.name=="GroupClose"));
+                }
+                Tap(hit);
+                yield return page.WaitForBanner();
+                yield return null;
+                var panel=Find("GroupToggle").transform.parent;
+                Assert.IsFalse(Find("Pairc5071").transform.Find("Picked").gameObject.activeSelf);
+                if(edge.x==18)
+                {
+                    yield return new WaitForSecondsRealtime(.35f);
+                    Capture("ChooserPanel");
+                    var inner=Hit(RectTransformUtility.WorldToScreenPoint(render.Camera,panel.TransformPoint(new Vector3(-510,300,0))));
+                    Assert.AreEqual("Frame",inner.name);
+                    Tap(inner);
+                    Assert.IsTrue(panel.gameObject.activeInHierarchy);
+                    // 名单内起拖，在遮罩上松手，滚动结束不应算成遮罩的一次点击。
+                    var roster=panel.Find("Candidates").GetComponent<ScrollRect>();
+                    pointer.position=RectTransformUtility.WorldToScreenPoint(render.Camera,roster.transform.position);
+                    pointer.pressPosition=pointer.position;
+                    ExecuteEvents.Execute(roster.gameObject,pointer,ExecuteEvents.beginDragHandler);
+                    pointer.position=edge;
+                    ExecuteEvents.Execute(roster.gameObject,pointer,ExecuteEvents.dragHandler);
+                    ExecuteEvents.Execute(roster.gameObject,pointer,ExecuteEvents.endDragHandler);
+                    Assert.IsTrue(panel.gameObject.activeInHierarchy);
+                    Tap(Find("GroupToggle").gameObject);
+                    yield return page.WaitForBanner();
+                    Assert.IsTrue(Find("Pairc5071").transform.Find("Picked").gameObject.activeSelf);
+                    foreach(var (key,layer) in new[]{("Filter","Filters"),("Help","Rules")})
+                    {
+                        Tap(Find(key).gameObject);
+                        yield return page.WaitForBanner();
+                        Assert.IsTrue(panel.Find(layer).gameObject.activeSelf);
+                        Tap(Hit(edge));
+                        yield return page.WaitForBanner();
+                        Assert.IsTrue(panel.gameObject.activeInHierarchy);
+                        Assert.IsFalse(panel.Find(layer).gameObject.activeSelf,layer);
+                    }
+                }
+                var mask=Hit(edge);
+                Assert.AreEqual("Mask",mask.name);
+                Tap(mask);
+                yield return page.WaitForBanner();
+                Assert.IsFalse(panel && panel.gameObject.activeInHierarchy,edge.ToString());
+                Assert.IsEmpty(group.heroIds);
+                Assert.AreEqual(0,draws);
+                yield return null;
+            }
+            Capture("ChooserDismissed");
+        }
+
+        // 无参数。返回 IEnumerator，先按本期八组名单核对两种视角，再用四行名单验证切换与底栏撤销。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator ConfiguredPairsKeepScrollAndPreview()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            var group = ConfiguredGroup();
             var pool = new SummonBanner { id="group", payment="bookmarks", bookmarksPerDraw=5,
                 revision="v1", endUtc=group.drawEndUtc, entries=Array.Empty<SummonEntry>(), group=group };
             using var page = new Page(state=>{
@@ -454,7 +572,10 @@ namespace AstralOath.Client.Tests
             Find("SwitchCurrency").onClick.Invoke();
             yield return page.WaitForBanner();
             Capture("GroupPowder");
-            binder.GetMethod("ShowPanel",flags).Invoke(page.binder,new object[]{null});
+            var shop=Find("SwitchCurrency").transform.parent;
+            shop.parent.Find("Mask").GetComponent<GameButton>().onClick.Invoke();
+            yield return page.WaitForBanner();
+            Assert.IsFalse(shop && shop.gameObject.activeInHierarchy);
             var times=(System.Collections.Generic.Dictionary<string,double>)binder.GetField("bannerDeadlines",flags).GetValue(page.binder);
             times[pool.id]=Time.realtimeSinceStartupAsDouble-1;
             binder.GetMethod("RenderMain",flags).Invoke(page.binder,null);

@@ -33,6 +33,7 @@ namespace AstralOath.Client.Summon
         public Sprite groupRule;
         public Sprite groupPopup;
         public Sprite groupFrame;
+        public BindingMap groupConfirm;
         public Sprite groupGreen;
         public Sprite groupBlue;
         public Sprite groupBrown;

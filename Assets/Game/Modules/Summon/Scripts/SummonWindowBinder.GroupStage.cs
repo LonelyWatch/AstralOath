@@ -184,14 +184,8 @@ namespace AstralOath.Client.Summon
                 visit.color = new Color32(64,120,20,255);
                 GroupImage(shop.transform,"Arrow",presentation.groupArrow,-24,-12,13,17).color=new Color32(59,122,13,255);
 
-                groupPicker = (RectTransform)GroupButton(groupStage,"GroupChoose",L("group.choose"),true,95,-173,296,74,
-                    _ => ShowGroupPicker()).transform;
-                var backing=GroupImage(groupPicker,"Depth",presentation.groupGreen,0,0,296,74);
-                backing.type=Image.Type.Sliced;
-                backing.transform.SetAsFirstSibling();
-                backing.color=new Color(1,1,1,.72f);
-                var chooseText=groupPicker.GetComponentInChildren<GameText>();
-                chooseText.fontSize=chooseText.fontSizeMax=21;
+                groupPicker = (RectTransform)GroupPrimary(groupStage, "GroupChoose", L("group.choose"),
+                    new Vector2(95, -173), 296, 21, _ => ShowGroupPicker()).transform;
                 GroupImage(groupStage,"ClockShade",presentation.groupLight,94,-249,565,51).color=new Color32(0,0,0,183);
                 groupClock = GroupLabel(groupStage,"Clock","",17,102,-252,502,39);
                 var timer=view.Panel("eventTimerRow").GetComponentInChildren<Image>(true);

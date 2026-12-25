@@ -102,6 +102,72 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        private static readonly int[] EpicBalances = { 0, 15, 50 };
+
+        // epic 为保存前后的史诗书签数。返回 IEnumerator，检查愿望单改选只更新名单和版本，两个报价始终按各自整单余额显示。
+        [UnityTest]
+        public IEnumerator WishlistSaveKeepsCovenantPayment([ValueSource(nameof(EpicBalances))] int epic)
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2352, 1303));
+            SummonState snapshot = null;
+            using var page = new Page(state =>
+            {
+                snapshot = state;
+                var banner = state.banners[0];
+                banner.revision = Revision(1);
+                banner.allowsEpicBookmarks = true;
+                banner.bookmarksPerDraw = 5;
+                banner.payment = "bookmarks";
+                state.epicBookmarks = epic;
+                state.bookmarks = 75;
+                state.wishHeroCandidates = new[] { "c1024", "c1002", "c1102", "c1009", "c1095", "c1016", "c1019", "c1076" };
+                state.wishHeroes = state.wishHeroCandidates.Skip(1).ToArray();
+                state.wishArtifacts = state.wishArtifactCandidates = new[] { "efw01", "efw02", "efw03", "efw04", "efw05", "efw06", "efw07" };
+            }, render, SummonClarityTests.Chinese());
+            var ui = new Screen(page, render);
+            ui.Replies.Respond = request =>
+            {
+                var reply = JObject.FromObject(snapshot);
+                reply["wishHeroes"] = request["heroes"];
+                reply["banners"][0]["revision"] = Revision(2);
+                return reply;
+            };
+            yield return null;
+            var green = page.map.Require<Image>("epicCoin").sprite;
+            var standard = page.map.Require<Image>("normalCoin").sprite;
+            Assert.AreNotSame(green, standard);
+            Assert.That(page.map.Require<Image>("singleCoin").sprite, Is.SameAs(epic >= 5 ? green : standard));
+            Assert.That(page.map.Require<Image>("tenCoin").sprite, Is.SameAs(epic >= 50 ? green : standard));
+            ui.Click("wish");
+            yield return page.WaitForBanner();
+            ui.Click("wishRecommend");
+            yield return page.WaitForBanner();
+            ui.Click("wishSave");
+            yield return page.WaitForBanner();
+            yield return null;
+            var saved = ui.Replies.Calls.Single();
+            Assert.That((string)saved["request"], Is.EqualTo("PUT /api/summon/wishlist"));
+            CollectionAssert.AreEquivalent(snapshot.wishHeroCandidates.Take(7), saved["heroes"].ToObject<string[]>());
+            Assert.That(ui.Text("mysticBalance"), Is.EqualTo(epic.ToString()));
+            Assert.That(ui.Text("balance"), Is.EqualTo("75"));
+            ui.Capture("WishSaved" + epic);
+            foreach (var (key, cost) in new[] { ("single", 5), ("ten", 50) })
+            {
+                var icon = epic >= cost ? green : standard;
+                Assert.That(page.map.Require<Image>(key + "Coin").sprite, Is.SameAs(icon));
+                ui.Click(key);
+                yield return page.WaitForBanner();
+                var quote = (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
+                Assert.That(quote.revision, Is.EqualTo(Revision(2)));
+                Assert.That(quote.payment, Is.EqualTo(epic >= cost ? "epic_bookmarks" : "bookmarks"));
+                Assert.That(ui.Text("confirmCost"), Is.EqualTo(cost.ToString()));
+                Assert.That(page.map.Require<Image>("confirmCoin").sprite, Is.SameAs(icon));
+                ui.Click("confirmNo");
+                yield return page.WaitForBanner();
+            }
+            Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1), "保存和查看报价不应发送抽卡请求");
+        }
+
         // size 为画布分辨率，返回 IEnumerator。真实点击顶层召唤按钮，用服务器批量回执验证圈向、余数、余额和通用顶部领奖。
         [UnityTest]
         public IEnumerator StoneBatchShowsUncappedCountAndPresentsOneTopReward([ValueSource(nameof(Sizes))] Vector2Int size)
