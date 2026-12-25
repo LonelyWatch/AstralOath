@@ -1,10 +1,13 @@
 using AstralOath.Server.Entry;
+using AstralOath.Shared.Battle;
 using MySqlConnector;
 
 namespace AstralOath.Server.Inventory;
 
 internal sealed partial class InventoryStore
 {
+    // db、tx 为 MySqlConnection 和 MySqlTransaction，player、operation 是玩家与幂等编号字符串。
+    // request 为 GrowthCommand，state 为事务内 GrowthState，ct 为 CancellationToken。Task<GrowthState> 完成后返回扣费与成长后的状态。
     private async Task<GrowthState> ApplyGrowth(MySqlConnection db, MySqlTransaction tx, string player, string operation,
         GrowthCommand request, GrowthState state, CancellationToken ct)
     {
@@ -59,7 +62,20 @@ internal sealed partial class InventoryStore
             {
                 var cost = state.Promotion;
                 if (cost == null || level < state.LevelCap) throw new EntryProblem(409, "hero_cannot_promote");
-                Charge(cost.ItemId, cost.Quantity);
+                if (!string.IsNullOrEmpty(request.ItemId) && request.ItemId != cost.ItemId)
+                    throw new EntryProblem(409, "growth_materials_changed");
+                if (!BloomCost.TryPlan(cost.ItemId, cost.Quantity, id => items.GetValueOrDefault(id)?.Quantity ?? 0, out var flowers))
+                    throw new EntryProblem(409, "growth_material_insufficient");
+                // 旧版仅传目标花，新版附带所见消耗。明细只用于比对，不由客户端指定扣款。
+                if (request.Materials is { Length: > 0 } quoted)
+                {
+                    if (quoted.Any(m => m == null || string.IsNullOrEmpty(m.ItemId) || m.Quantity < 1) ||
+                        quoted.Select(m => m.ItemId).Distinct(StringComparer.Ordinal).Count() != quoted.Length)
+                        throw new EntryProblem(400, "invalid_growth_materials");
+                    if (quoted.Length != flowers.Count || quoted.Any(m => flowers.GetValueOrDefault(m.ItemId) != m.Quantity))
+                        throw new EntryProblem(409, "growth_materials_changed");
+                }
+                foreach (var flower in flowers) Charge(flower.Key, flower.Value);
                 Charge("gold", cost.Gold);
                 stars++;
                 break;

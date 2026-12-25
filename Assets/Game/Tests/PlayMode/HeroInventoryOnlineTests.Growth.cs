@@ -38,6 +38,7 @@ namespace AstralOath.Client.Tests
         {
             public readonly TaskCompletionSource<bool> PageRead = new();
             public int Reads, Writes;
+            public HeroGrowthCommand LastCommand;
             public readonly HeroGrowthState State = new HeroGrowthState
             {
                 instanceId="training", heroId="c1095", level=49, stars=5, levelCap=50, gold=700000,
@@ -50,19 +51,72 @@ namespace AstralOath.Client.Tests
                 awakeningSteps=Array.Empty<HeroGrowthAwakening>(), skills=Array.Empty<HeroGrowthSkill>()
             };
 
+            // request（HttpRequestMessage）为养成读写，token（CancellationToken）管理取消。
+            // 返回 Task<HttpResponseMessage>，完成时给出测试快照，保留最后一次提交供核对。
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
             {
                 if(request.Method==HttpMethod.Post)
                 {
                     var command=JsonUtility.FromJson<HeroGrowthCommand>(await request.Content.ReadAsStringAsync());
+                    LastCommand=command;
                     if(++Writes==1 && command.action=="level")State.level=50;
-                    else if(Writes==2 && command.action=="promote"){State.stars=6;State.levelCap=60;}
+                    else if(State.level==State.levelCap && command.action=="promote"){State.stars=6;State.levelCap=60;}
                     else return new HttpResponseMessage(HttpStatusCode.Conflict);
                 }
                 else if(++Reads==2)await PageRead.Task;
                 token.ThrowIfCancellationRequested();
                 return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(JsonUtility.ToJson(State))};
             }
+        }
+
+        // 无参数。返回 IEnumerator，检查五星升星预览的混合抵扣和实际发出的材料清单。
+        [UnityTest,Timeout(30000)]
+        public IEnumerator PromotionUsesOnlyTheMissingBlooms()
+        {
+            using var scope=new Core.BindingScope(CancellationToken.None);
+            using var api=new HeroInventoryApi(new Uri("http://127.0.0.1:1"),_=>Task.FromResult("test"),scope.Token);
+            var wire=new TrainingReply();
+            wire.PageRead.TrySetResult(true);
+            var state=wire.State;
+            state.level=50;
+            state.promotion.gold=150000;
+            state.items=new[]
+            {
+                new HeroGrowthItem{itemId="ma_elemental_1",name="下级精灵之花",icon="ma_elemental_1",action="promote",rarity=2,quantity=17},
+                new HeroGrowthItem{itemId="ma_elemental_2",name="上级精灵之花",icon="ma_elemental_2",action="promote",rarity=3,quantity=7},
+                new HeroGrowthItem{itemId="ma_elemental_3",name="最上级精灵之花",icon="ma_elemental_3",action="promote",rarity=4,quantity=18}
+            };
+            var field=typeof(HeroInventoryApi).GetField("http",BindingFlags.Instance|BindingFlags.NonPublic);
+            ((HttpClient)field.GetValue(api)).Dispose();
+            field.SetValue(api,new HttpClient(wire));
+            var owned=new HeroInventoryItem{instanceId=state.instanceId,templateId=state.heroId,level=50,stars=5};
+            var open=OpenArtifactWindow(true,scope,api,null,null,
+                initialHeroes:new HeroInventorySnapshot{heroes=new[]{owned},used=1,capacity=100});
+            yield return Wait(()=>open.IsCompleted,"Hero window");
+            var roster=open.GetAwaiter().GetResult();
+            var growth=roster.Require<BindingMap>("growth");
+            Click(roster,"growthHeroTab");
+            yield return Wait(()=>roster.Require<GameText>("heroGrowthXp").text.Length>0,"Overview");
+            Click(roster,"growthOpenlevel");
+            yield return Wait(()=>growth.Require<GameObject>("promote").activeInHierarchy &&
+                growth.Require<GameObject>("page").GetComponent<CanvasGroup>().alpha>=.999f,"Promotion");
+            yield return new WaitForSecondsRealtime(.6f);
+            yield return Capture("BloomOffer",2464,1200);
+            Assert.That(wire.Writes,Is.Zero);
+            Assert.That(growth.Require<GameButton>("submit").IsInteractable(),Is.True,"18 朵最上级、7 朵上级和 15 朵下级足够升星");
+            Assert.That(growth.Require<GameText>("promotionCost").text,Does.EndWith("20/20"));
+            Assert.That(growth.Require<GameText>("stock0").text,Is.EqualTo("2(-15)"));
+            Assert.That(growth.Require<GameText>("stock1").text,Is.EqualTo("0(-7)"));
+            Assert.That(growth.Require<GameText>("stock2").text,Is.EqualTo("0(-18)"));
+            Click(growth,"row0");
+            Assert.That(growth.Require<GameText>("promotionCost").text,Does.EndWith("20/20"));
+            Click(growth,"submit");
+            yield return Wait(()=>wire.Writes==1,"Promotion request");
+            Assert.That(wire.LastCommand.action,Is.EqualTo("promote"));
+            Assert.That(wire.LastCommand.itemId,Is.EqualTo("ma_elemental_3"));
+            Assert.That(wire.LastCommand.materials.Select(m=>m.itemId+"="+m.quantity),Is.EquivalentTo(
+                new[]{"ma_elemental_1=15","ma_elemental_2=7","ma_elemental_3=18"}));
+            yield return Wait(()=>owned.stars==6,"Promotion result");
         }
 
         [UnityTest,Timeout(30000)]
@@ -133,6 +187,29 @@ namespace AstralOath.Client.Tests
 
     public sealed class HeroGrowthPresentationTests
     {
+        // tier、required、covered（int）分别为目标档、需求量、预计可抵整朵数。low、mid、top（long）为三档持有量。
+        // usedLow、usedMid、usedTop（int）为预期消耗。无返回值，验证预览只抵扣整朵，且不会反向兑换。
+        [TestCase(3,20,19,4,4,19,0,0,19)]
+        [TestCase(3,20,19,499,0,0,475,0,0)]
+        [TestCase(3,20,20,500,0,0,500,0,0)]
+        [TestCase(3,20,20,500,100,0,0,100,0)]
+        [TestCase(3,20,20,500,100,long.MaxValue,0,0,20)]
+        [TestCase(2,16,16,80,0,7,80,0,0)]
+        [TestCase(1,12,11,11,100,30,11,0,0)]
+        public void BloomPreviewKeepsRemainders(int tier,int required,int covered,long low,long mid,long top,
+            int usedLow,int usedMid,int usedTop)
+        {
+            var state=new HeroGrowthState
+            {
+                promotion=new HeroGrowthPromotion{itemId="ma_elemental_"+tier,quantity=required},
+                items=new[]{low,mid,top}.Select((count,i)=>new HeroGrowthItem
+                    {itemId="ma_elemental_"+(i+1),action="promote",quantity=count}).ToArray()
+            };
+            Assert.That(HeroGrowthSelection.BloomOffer(state,out var costs),Is.EqualTo(covered));
+            Assert.That(state.items.Select(item=>costs.TryGetValue(item.itemId,out var used)?used:0),
+                Is.EqualTo(new[]{usedLow,usedMid,usedTop}));
+        }
+
         [Test]
         public void GrowthSectionsAreAvailableOnTheOwnedHeroPrefab()
         {

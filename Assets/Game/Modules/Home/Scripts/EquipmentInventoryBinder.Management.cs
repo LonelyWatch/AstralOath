@@ -117,6 +117,21 @@ namespace AstralOath.Client.Home
         private static string PanelValue(int index, int value) => index < 4 ? Num(value) :
             (value / 100m).ToString("0.0#",System.Globalization.CultureInfo.InvariantCulture) + "%";
 
+        // source 与 copy（RectTransform）分别为套装菜单的原节点与副本。返回 void，保留外部布局驱动的几何信息。
+        private static void CopySetMenuLayout(RectTransform source, RectTransform copy)
+        {
+            // Instantiate 会丢失上层 RosterPanelLayout 驱动的矩形。滚动区内的行仍由副本自己的布局计算。
+            copy.anchorMin = source.anchorMin;
+            copy.anchorMax = source.anchorMax;
+            copy.sizeDelta = source.sizeDelta;
+            copy.anchoredPosition = source.anchoredPosition;
+            if (source.TryGetComponent<ScrollRect>(out _)) return;
+            for (int i = 0; i < source.childCount; ++i)
+                if (source.GetChild(i) is RectTransform child && copy.GetChild(i) is RectTransform target)
+                    CopySetMenuLayout(child, target);
+        }
+
+        // owner（BindingScope）管理选择列表与事件寿命。返回 void，切换当前装备管理页的套装菜单。
         private void ToggleManagementSets(BindingScope owner)
         {
             if (busy || CloseManagementFilter()) return;
@@ -135,10 +150,12 @@ namespace AstralOath.Client.Home
                     setChoices = null;
                 });
                 var filters = page.Require<BindingMap>("rosterTools").Require<GameObject>("filters").GetComponent<BindingMap>();
+                // 直接进装备管理时英雄筛选面板尚未激活。先让原布局计算弹窗和视口，再复制独立列表。
+                filters.Require<RectTransform>("panel").GetComponent<RosterPanelLayout>().SetLayoutHorizontal();
                 var source = filters.Require<GameObject>("sets");
                 var list = UnityEngine.Object.Instantiate(source, setBackdrop.transform, false);
                 var rect = (RectTransform)list.transform;
-                // The source header uses fixed offsets from the centre. Preserve its authored window size.
+                CopySetMenuLayout((RectTransform)source.transform, rect);
                 rect.anchorMin = rect.anchorMax = new Vector2(.91f, .455f);
                 rect.pivot = new Vector2(1, .5f);
                 rect.anchoredPosition = Vector2.zero;

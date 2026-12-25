@@ -72,6 +72,7 @@ namespace AstralOath.Client.Home
             submit.alignment=TMPro.TextAlignmentOptions.Center;
         }
 
+        // scope（BindingScope）管理英雄养成页事件和生命周期。返回 void，绑定各操作及材料选择。
         void BindHeroGrowth(BindingScope scope)
         {
             inventoryMap=view.Root.GetComponent<BindingMap>();
@@ -241,7 +242,12 @@ namespace AstralOath.Client.Home
                 {
                     if (pendingCommand!=null)return Task.CompletedTask;
                     if(section=="level") ChangeFood(index,1);
-                    else if (index<TrainingMaterials().Length) {promotionItemId=TrainingMaterials()[index].itemId;PaintGrowth();}
+                    else if (TrainingMaterials().ElementAtOrDefault(index) is HeroGrowthItem material)
+                    {
+                        // 任意参与抵扣的花都切回同一升星方案。只有灵药可改变升星方式。
+                        promotionItemId=material.action=="ascend"?material.itemId:null;
+                        PaintGrowth();
+                    }
                     return Task.CompletedTask;
                 });
             }

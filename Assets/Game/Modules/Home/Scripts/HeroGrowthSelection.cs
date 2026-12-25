@@ -1,11 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AstralOath.Shared.Battle;
 
 namespace AstralOath.Client.Home
 {
     public static class HeroGrowthSelection
     {
+        // state（HeroGrowthState）为服务端养成快照，costs（Dictionary<string,int>）输出各档花的预扣量。
+        // 返回 int 为可抵扣的目标花数，最多补到本次需求。
+        public static int BloomOffer(HeroGrowthState state, out Dictionary<string, int> costs)
+        {
+            var promotion = state.promotion;
+            return BloomCost.Plan(promotion?.itemId, promotion?.quantity ?? 0, id =>
+                (int)Math.Clamp(state.items.FirstOrDefault(i => i.itemId == id && i.action == "promote")?.quantity ?? 0, 0L, int.MaxValue),
+                out costs);
+        }
+
         public static (int level, int xp) Preview(HeroGrowthState hero, long gain)
         {
             int level = hero.level;

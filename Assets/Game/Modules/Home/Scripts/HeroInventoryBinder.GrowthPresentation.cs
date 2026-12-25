@@ -102,6 +102,7 @@ namespace AstralOath.Client.Home
             return rows.Count;
         }
 
+        // art（HomeHeroArt.Hero）为当前英雄的展示资源。返回 void，同步升级或升星预览、实际材料消耗和提交按钮。
         void PaintTraining(HomeHeroArt.Hero art)
         {
             bool promote=section=="promotion";
@@ -123,8 +124,13 @@ namespace AstralOath.Client.Home
                 arrow.gameObject.SetActive(!promote && visible.Length>1);
                 Gate(arrow,true);
             }
-            Caption("trainingHint",potion?locale.Resolve("bag.growth.ascend"):L(promote?"bloomHint":"levelHint"));
             int required=potion?1:state.promotion?.quantity ?? 0;
+            Dictionary<string,int> flowers=null;
+            int offered=potion?(int)Math.Min(1,item.quantity):promote?HeroGrowthSelection.BloomOffer(state,out flowers):0;
+            bool canCombine=promote && !potion && item!=null && item.quantity<required && BloomCost.AllowsSubstitutes(item.itemId);
+            Caption("trainingHint",potion?locale.Resolve("bag.growth.ascend"):canCombine
+                ?string.Format(CultureInfo.InvariantCulture,L("combineHint"),BloomCost.Ratio)
+                :L(promote?"bloomHint":"levelHint"));
             (int level,int xp) preview=HeroGrowthSelection.Preview(state,promote?0:FoodXp());
             int newStars=promote?(potion?item.value:Math.Min(6,state.stars+1)):state.stars;
             long cost=promote?(potion?item.gold:state.promotion?.gold ?? 0):FoodGold();
@@ -176,9 +182,13 @@ namespace AstralOath.Client.Home
                 row.gameObject.SetActive(mat!=null);
                 if(mat==null)continue;
                 ingredients.TryGetValue(mat.itemId,out int chosen);
-                if(promote && mat.itemId==item?.itemId)
-                    chosen=(int)Math.Min(required,mat.quantity);
-                bool eligible=!promote || state.promotion?.itemId==mat.itemId || mat.action=="ascend";
+                if(promote)
+                {
+                    chosen=0;
+                    if(potion && mat==item) chosen=offered;
+                    else if(flowers!=null) flowers.TryGetValue(mat.itemId,out chosen);
+                }
+                bool eligible=!promote || state.promotion?.itemId==mat.itemId || mat.action=="ascend" || chosen>0;
                 PaintBagItemIcon(mat,G<Image>("materialIcon"+i),G<Image>("materialFrame"+i),G<BindingMap>("materialFace"+i));
                 bool flowerRow=promote && i<3;
                 row.image.color=flowerRow?Color.clear:Color.white;
@@ -209,7 +219,7 @@ namespace AstralOath.Client.Home
                 price.margin=new Vector4(27,0,0,12);
                 price.fontSize=28;
                 price.lineSpacing=16;
-                Caption("promotionCost",(item?.name ?? "")+"\n"+Num(Math.Min(item?.quantity ?? 0,required))+"/"+required);
+                Caption("promotionCost",(item?.name ?? "")+"\n"+Num(offered)+"/"+required);
             }
             int threshold=state.levels.FirstOrDefault(r=>r.level==preview.level)?.xp ?? 0;
             long gained=promote?0:FoodXp();
@@ -241,7 +251,7 @@ namespace AstralOath.Client.Home
             submit.gameObject.SetActive(!offer);
             actionLayout.SetPromotion(promote,offer);
             Gate(submit,state.gold>=cost && (promote
-                ? item!=null && required>0 && item.quantity>=required && (potion || state.level==state.levelCap)
+                ? item!=null && required>0 && offered>=required && (potion || state.level==state.levelCap)
                 : ingredients.Count>0 && state.level<state.levelCap),allowRetry:true);
         }
 
@@ -677,6 +687,7 @@ namespace AstralOath.Client.Home
             await enterGrowthResult(action=="level"?.18f:.43f,startRealtime);
         }
 
+        // token（CancellationToken）由养成窗口持有。返回 Task，在服务端确认扣款并刷新显示或处理失败后完成。
         async Task SubmitGrowth(CancellationToken token)
         {
             if(sending || SwitchingSkillCosts || growthState==null || selected==null || selected.instanceId!=growthState.instanceId) return;
@@ -693,6 +704,12 @@ namespace AstralOath.Client.Home
                     var mat=old.items.FirstOrDefault(x=>x.itemId==(promotionItemId??old.promotion?.itemId));
                     if(mat==null)return;
                     request.action=mat.action;request.itemId=mat.itemId;
+                    if(mat.action=="promote")
+                    {
+                        if(old.promotion==null || old.promotion.quantity<=0 || old.gold<old.promotion.gold ||
+                            HeroGrowthSelection.BloomOffer(old,out var costs)!=old.promotion.quantity) return;
+                        request.materials=costs.Select(x=>new HeroGrowthMaterial{itemId=x.Key,quantity=x.Value}).ToArray();
+                    }
                 }
                 if(section=="awakening"){request.action="awaken";request.itemId=old.items.First(i=>i.action=="awaken").itemId;}
                 if(section=="skill")request.skillId=old.skills[chosenSkill].skillId;
@@ -746,10 +763,10 @@ namespace AstralOath.Client.Home
                 Refresh(false);PaintGrowth();
             }
             catch(OperationCanceledException) when(token.IsCancellationRequested){}
-            catch(HeroGrowthRejectedException)
+            catch(HeroGrowthRejectedException errorResponse)
             {
                 if(token.IsCancellationRequested)return;
-                Caption("status",L("applyError"));
+                Caption("status",L(errorResponse.Code=="growth_materials_changed"?"materialsChanged":"applyError"));
                 try
                 {
                     var state=await growthApi.FetchGrowthAsync(id,token);

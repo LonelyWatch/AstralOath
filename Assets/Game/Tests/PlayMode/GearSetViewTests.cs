@@ -11,6 +11,7 @@ using AstralOath.Client.Core;
 using AstralOath.Client.Home;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Assets = global::AstralOath.Editor.NameAssetDb;
@@ -240,6 +241,125 @@ namespace AstralOath.Client.Tests
                 Select("unityhelmet");
                 Assert.That(pane.Find("ProposedLoadout/DualAttack").GetComponent<BindingMap>().Require<GameText>("value").text,Is.EqualTo("11.0%"));
             }
+        }
+
+        // 首次直接进管理页，按实际屏幕坐标选套装、叠加主副属性、逐项清除。无参数，返回 IEnumerator 驱动逐帧交互。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ManagementSetFilterAcceptsPointerAndCombinesWithStats()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2352, 1296));
+            var events = EventSystem.current ? EventSystem.current : render.Root.AddComponent<EventSystem>();
+            var raycaster = render.Root.AddComponent<GraphicRaycaster>();
+            using var scope = new BindingScope(default);
+            using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
+                _ => throw new InvalidOperationException("Unexpected equipment request"), scope.Token);
+            var root = Object.Instantiate(Inventory, render.Root.transform, false);
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(view, new object[] { root });
+            var binder = new HeroInventoryBinder(view, ArtData, Art.Open(scope), SummonClarityTests.Chinese(),
+                _ => throw new InvalidOperationException("Unexpected hero request"), () => Task.CompletedTask, equipmentApi: api);
+            var hero = new HeroInventoryItem { instanceId = "Hero", templateId = "c1001", level = 1, stars = 3 };
+            var items = new[] { Item("speed"), Item("speed"), Item("attack"), Item("might") };
+            items[1].instanceId = "SecondSpeed";
+            foreach (var item in new[] {items[0], items[2]})
+                item.substats = new[] { new EquipmentStatValue { kind = "speed", value = 4 } };
+            var load = binder.OpenAsync(true, scope,
+                new HeroInventorySnapshot { heroes = new[] { hero }, used = 1, capacity = 1000 }, null,
+                new EquipmentInventorySnapshot { version = 1, used = items.Length, capacity = 500, items = items,
+                    materials = new EquipmentEnhancementBalances() });
+            while (!load.IsCompleted) yield return null;
+            load.GetAwaiter().GetResult();
+            var page = root.GetComponent<BindingMap>();
+            var browser = page.Require<BindingMap>("gearBrowser");
+            var sets = browser.Require<GameButton>("manageSetFilter");
+            var content = browser.Require<ScrollRect>("items").content;
+            var settle = new WaitForSecondsRealtime(.35f);
+
+            // expected（GameButton）是目标控件，point（Vector2?）默认取控件中心。返回 void，向实际命中物体分发指针事件。
+            void Tap(GameButton expected, Vector2? point = null)
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                var corners = render.Corners((RectTransform)expected.transform);
+                var pointer = new PointerEventData(events) { position = point ?? (corners[0] + corners[2]) / 2f,
+                    button = PointerEventData.InputButton.Left };
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                raycaster.Raycast(pointer, hits);
+                Assert.That(hits, Is.Not.Empty, $"{expected.name} at {pointer.position}");
+                var hit = hits[0].gameObject;
+                Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit), Is.SameAs(expected.gameObject),
+                    $"{expected.name} at {pointer.position} hit {hit.name}");
+                Assert.That(expected.IsInteractable(), Is.True, expected.name);
+                ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerClickHandler);
+            }
+
+            // indices（int[]）指定应显示的库存下标。返回 void，校验实际可见卡片。
+            void Expect(params int[] indices) => CollectionAssert.AreEquivalent(
+                indices.Select(index => NodeLabel.Format(items[index].instanceId)),
+                content.Cast<Transform>().Where(row => row.gameObject.activeInHierarchy).Select(row => row.name));
+
+            yield return settle;
+            Tap(page.Require<GameButton>("gearManage"));
+            yield return settle;
+            Expect(0, 1, 2, 3);
+            Capture(render, "ManageSetBefore");
+            Tap(sets);
+            yield return settle;
+            Capture(render, "ManageSetOpen");
+            Tap(Choices(browser.gameObject)["speed"]);
+            yield return settle;
+            Expect(0, 1);
+            Capture(render, "ManageSetSpeed");
+            Tap(browser.Require<GameButton>("manageStatFilter0"));
+            yield return settle;
+            Tap(browser.Require<GameButton>("manageStatOption_health"));
+            yield return settle;
+            Expect();
+            Tap(browser.Require<GameButton>("manageStatFilter0"));
+            yield return settle;
+            Tap(browser.Require<GameButton>("manageStatOption_attack"));
+            yield return settle;
+            Expect(0, 1);
+            Tap(browser.Require<GameButton>("manageStatFilter1"));
+            yield return settle;
+            Tap(browser.Require<GameButton>("manageStatOption_speed"));
+            yield return settle;
+            Expect(0);
+            Capture(render, "ManageSetCombined");
+            Tap(sets);
+            yield return settle;
+            Tap(browser.GetComponentsInChildren<GameButton>().Single(button => button.name == NodeLabel.Format("Set all")));
+            yield return settle;
+            Expect(0, 2);
+            Tap(browser.Require<GameButton>("manageStatFilter1"));
+            yield return settle;
+            Tap(browser.Require<GameButton>("manageStatOption_all"));
+            yield return settle;
+            Tap(browser.Require<GameButton>("manageStatFilter0"));
+            yield return settle;
+            Tap(browser.Require<GameButton>("manageStatOption_all"));
+            yield return settle;
+            Expect(0, 1, 2, 3);
+            Capture(render, "ManageSetCleared");
+            Tap(sets);
+            yield return settle;
+            var last = Choices(browser.gameObject)["might"];
+            var backdrop = last.GetComponentsInParent<GameButton>().Last();
+            Tap(backdrop, new Vector2(450, 420));
+            yield return settle;
+            Assert.That(last.gameObject.activeInHierarchy, Is.False);
+            Expect(0, 1, 2, 3);
+            Tap(sets);
+            yield return settle;
+            ScrollBottom(last.GetComponentInParent<ScrollRect>().gameObject);
+            yield return null;
+            Capture(render, "ManageSetBottom");
+            Tap(last);
+            yield return settle;
+            Expect(3);
         }
 
         [UnityTest, Timeout(60000)]

@@ -1,10 +1,107 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using MySqlConnector;
 using Xunit;
 
 public sealed class HeroGrowthTests
 {
+    // player 为当前账号的 HttpClient，key 为物品编号，value 为目标库存。返回 Task，等待测试账号库存写入完成。
+    private static async Task SetStock(HttpClient player, string key, int value) =>
+        await SocialFixture.Post(player, "/api/development/gm/actions",
+            new { requestId = SocialFixture.Id(), action = "set", key, value });
+
+    // state 为英雄成长回执。返回星级、金币和从高到低的各级精灵之花数量。
+    private static (int Stars, int Gold, int Epic, int Greater, int Lesser) Stock(JsonElement state)
+    {
+        var items = state.GetProperty("items").EnumerateArray()
+            .ToDictionary(item => item.GetProperty("itemId").GetString()!, item => item.GetProperty("quantity").GetInt32());
+        return (state.GetProperty("stars").GetInt32(), state.GetProperty("gold").GetInt32(),
+            items["ma_elemental_3"], items["ma_elemental_2"], items["ma_elemental_1"]);
+    }
+
+    // player 为账号 HttpClient，path 为操作路径，request 为请求对象，code 为错误码，status 为 HTTP 状态。Task 在校验回执后完成。
+    private static async Task Reject(HttpClient player, string path, object request, string code, HttpStatusCode status = HttpStatusCode.Conflict)
+    {
+        using var response = await player.PostAsJsonAsync(path, request);
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+
+    // 无参数。返回 Task，验证旧请求自动补低级花、跨级混用、并发重试、过期报价以及资源不足回滚。
+    [MySqlFact]
+    public async Task PromotionBloomsFillOnlyTheShortfallAndChargeOnce()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (account, _) = await fixture.Guest();
+        using var player = account;
+        string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
+        string path = "/api/inventory/heroes/" + hero + "/growth";
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var prepare = new MySqlCommand("UPDATE inventory_hero SET stars=4,level=40 WHERE instance_id=@id", db);
+        prepare.Parameters.AddWithValue("@id", hero);
+        await prepare.ExecuteNonQueryAsync();
+        const string epic = "ma_elemental_3", greater = "ma_elemental_2", lesser = "ma_elemental_1";
+        await SetStock(player, "gold", 189999);
+        await SetStock(player, epic, 18);
+        await SetStock(player, greater, 15);
+        await SetStock(player, lesser, 9);
+        var oldRequest = new { requestId = SocialFixture.Id(), action = "promote", itemId = greater, quantity = 1 };
+        Assert.Equal((5, 149999, 18, 0, 4), Stock(await SocialFixture.Post(player, path, oldRequest)));
+
+        await SetStock(player, greater, 3);
+        await SetStock(player, lesser, 35);
+        var mixed = new { requestId = SocialFixture.Id(), action = "promote", itemId = epic, quantity = 1,
+            materials = new[] { new { itemId = lesser, quantity = 35 }, new { itemId = epic, quantity = 18 },
+                new { itemId = greater, quantity = 3 } } };
+        await Reject(player, path, mixed, "hero_cannot_promote");
+        Assert.Equal((5, 149999, 18, 3, 35), Stock(await SocialFixture.Get(player, path)));
+        prepare.CommandText = "UPDATE inventory_hero SET level=50 WHERE instance_id=@id";
+        await prepare.ExecuteNonQueryAsync();
+        await Reject(player, path, mixed, "growth_material_insufficient");
+        Assert.Equal((5, 149999, 18, 3, 35), Stock(await SocialFixture.Get(player, path)));
+        await SetStock(player, "gold", 150000);
+        await SetStock(player, lesser, 34);
+        await Reject(player, path, mixed, "growth_material_insufficient");
+        Assert.Equal((5, 150000, 18, 3, 34), Stock(await SocialFixture.Get(player, path)));
+
+        await SetStock(player, lesser, 35);
+        await SetStock(player, greater, 4);
+        await Reject(player, path, mixed, "growth_materials_changed");
+        Assert.Equal((5, 150000, 18, 4, 35), Stock(await SocialFixture.Get(player, path)));
+        await SetStock(player, greater, 3);
+        var duplicate = new { requestId = SocialFixture.Id(), action = "promote", itemId = epic,
+            materials = new[] { mixed.materials[0], mixed.materials[0], mixed.materials[2] } };
+        await Reject(player, path, duplicate, "invalid_growth_materials", HttpStatusCode.BadRequest);
+        await Reject(player, path, new { requestId = SocialFixture.Id(), action = "promote", itemId = greater }, "growth_materials_changed");
+        var receipts = await Task.WhenAll(SocialFixture.Post(player, path, mixed), SocialFixture.Post(player, path, mixed));
+        Assert.All(receipts, receipt => Assert.Equal((6, 0, 0, 0, 0), Stock(receipt)));
+        Assert.Equal((6, 0, 0, 0, 0), Stock(await SocialFixture.Get(player, path)));
+    }
+
+    // 无参数。返回 Task，验证只用下级花补足最上级的缺口，低于一朵所需比率的余量仍留在背包。
+    [MySqlFact]
+    public async Task PromotionBloomsUseTwentyFiveLesserForOneEpic()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (account, _) = await fixture.Guest();
+        using var player = account;
+        string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
+        string path = "/api/inventory/heroes/" + hero + "/growth";
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var prepare = new MySqlCommand("UPDATE inventory_hero SET stars=5,level=50 WHERE instance_id=@id", db);
+        prepare.Parameters.AddWithValue("@id", hero);
+        await prepare.ExecuteNonQueryAsync();
+        await SetStock(player, "gold", 150000);
+        await SetStock(player, "ma_elemental_3", 19);
+        await SetStock(player, "ma_elemental_2", 0);
+        await SetStock(player, "ma_elemental_1", 29);
+        var request = new { requestId = SocialFixture.Id(), action = "promote" };
+        Assert.Equal((6, 0, 0, 0, 4), Stock(await SocialFixture.Post(player, path, request)));
+    }
+
     [MySqlFact]
     public async Task CraftShellHasItsOwnConfiguredTypeAndNoStartingBalance()
     {

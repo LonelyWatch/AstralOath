@@ -6,6 +6,12 @@
 
 本模块负责已拥有英雄、装备、材料和养成操作。写入统一使用现有账号所有权、区服、库存版本、请求幂等及事务审计；服务端随机和资源结算不交客户端动画执行。
 
+## 英雄升星
+
+`POST /api/inventory/heroes/{instanceId}/growth` 的 `promote` 操作读取当前星级要求，优先扣同级精灵之花，缺少的每朵用低一档的 5 朵抵扣。两档之间允许混合，例如缺一朵最上级时，2 朵上级和 15 朵下级就够。只扣实际使用的花，不生成中间材料，金币仍按 `hero_growth_promotion_config` 收取。英雄需达到当前等级上限，飞翔的灵药沿用单独的 `ascend` 流程。
+
+服务器在养成事务中使用共享 `BloomCost` 重新计算。旧端可省略 `materials` 或传空数组。非空明细需与本次实际消耗逐项一致，顺序不限。重复、空编号或非正数返回 `invalid_growth_materials`，目标花或报价变化返回 `growth_materials_changed`，花或金币不足返回 `growth_material_insufficient`。失败不扣款，成功请求重放不重复升星或扣款。
+
 ## 5★月光英雄自选箱
 
 [迁移 086](../Foundation/Migrations/086MoonlightChoice.sql) 登记 `moonlight_hero_choice`，走背包的 `tool/choice` 流程。玩家从[注册邮件](../../../Config/Mail/README.md#新手月光自选)中领取后，每个自选箱可选择一位英雄。[迁移 087](../Foundation/Migrations/087MoonlightBox.sql) 仅更新背包显示名，原有库存与旧邮件领取后获得的物品共用同一数量。服务端的首期月光羁绊名单固定如下，独立于当前召唤排期和愿望单。

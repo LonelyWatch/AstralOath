@@ -126,6 +126,8 @@ namespace AstralOath.Client.Home
 
         private Uri GrowthUri(string id) => new Uri(endpoint, "/api/inventory/heroes/" + Uri.EscapeDataString(id) + "/growth");
 
+        // address（Uri）为请求地址，command（object）为提交内容或读取时的 null，token（CancellationToken）控制取消。
+        // 返回 Task<T>，完成时得到服务端快照，业务拒绝时按操作保留错误码。
         private async Task<T> ReadGrowth<T>(Uri address, object command, CancellationToken token) where T : class
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
@@ -143,7 +145,7 @@ namespace AstralOath.Client.Home
                     if (status >= 400 && status < 500 && status != 408)
                     {
                         string code = null;
-                        if (command is ChoiceBoxRequest || command is HeroGrowthCommand { action: "specialty" })
+                        if (command is ChoiceBoxRequest || command is HeroGrowthCommand { action: "specialty" or "promote" })
                         {
                             string body = await response.Content.ReadAsStringAsync();
                             try { code = JsonUtility.FromJson<HeroGrowthError>(body)?.code; }

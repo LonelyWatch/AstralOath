@@ -42,6 +42,8 @@
     { "key": "home.growth.level", "text": "升等" },
     { "key": "home.growth.levelHint", "text": "英雄达到当前星级的等级上限后，经验不再累积。" },
     { "key": "home.growth.bloomHint", "text": "达到等级上限后，可消耗精灵之花与金币升星。" },
+    { "key": "home.growth.combineHint", "text": "每{0}朵低一级的花可自动抵扣1朵高一级的花。" },
+    { "key": "home.growth.materialsChanged", "text": "升星材料已变化，请重新确认消耗数量。" },
     { "key": "home.growth.goToShelter", "text": "前往成长庇护" },
     { "key": "home.growth.usePotion", "text": "使用" },
     { "key": "home.growth.promotion", "text": "升星" },

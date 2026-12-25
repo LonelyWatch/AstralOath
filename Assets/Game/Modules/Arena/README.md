@@ -1,5 +1,7 @@
 # Arena
 
+共用中文表的 `home.growth.combineHint` 和 `home.growth.materialsChanged` 供英雄升星页提示低级花折算比例和库存变更。比例由共享规则传入。
+
 `ArenaZhHans.json` 的 `home.gear.sale*` 供 Home 背包出售确认、成功提示和粉末详情读取。件数和金币数通过格式参数传入，名称共用物品词条。
 
 共用中文文案表中的 `summon.group.*` 包含组合召唤首抽锁定提示、底部规则及个人倒计时。选择页与卡池页通过召唤模块读取，活动时间和锁定状态来自服务端。
