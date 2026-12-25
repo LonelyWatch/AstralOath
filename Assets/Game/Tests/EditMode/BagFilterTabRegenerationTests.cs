@@ -93,7 +93,11 @@ namespace AstralOath.Client.Tests
                     }
                     var normal = bindings.Require<Image>(ConsumerKey("icon"));
                     var selected = bindings.Require<Image>(ConsumerKey("selectedIcon"));
-                    Assert.That(normal.transform.parent, Is.Not.EqualTo(selected.transform.parent));
+                    // Transform 实现了 IEnumerable。EqualTo 会逐项比较两棵相同结构的子树，实际要验证的是父节点身份和选中图层归属。
+                    var highlight = bindings.Require<Image>(ConsumerKey("selected")).transform;
+                    Assert.That(normal.transform.parent, Is.Not.SameAs(selected.transform.parent));
+                    Assert.That(normal.transform.IsChildOf(highlight), Is.False);
+                    Assert.That(selected.transform.IsChildOf(highlight), Is.True);
                 }
                 finally { Object.DestroyImmediate(consumer); }
                 var after = SourceIdentifiers();

@@ -189,7 +189,7 @@ namespace AstralOath.Client.Home
 
             var gear = Bindings.Require<BindingMap>("gearBrowser");
             var bag = gear.Require<BindingMap>("bagPane");
-            EquipmentBagLayout.Apply(bag);
+            EquipmentBagLayout.Apply(bag, this);
             EquipmentInfoStyle.LayoutBag(gear,bag);
             Region(Field(bag,"status"),.12f,.35f,.56f,.18f);
             var retry=Field(bag,"retry");Region(retry,.32f,.53f,.14f,.066f);Caption(retry);
@@ -643,7 +643,7 @@ namespace AstralOath.Client.Home
         internal BindingMap WornFilters => Bindings.Require<BindingMap>("wornFilters");
         internal GameButton WornSort => Bindings.Require<GameButton>("bagSort");
         internal Image WornSortAttack => Bindings.Require<Image>("bagSortAttack");
-        internal static readonly string[] ClassNames = { "all", "knight", "warrior", "mage", "ranger", "thief", "soul_weaver" };
+        internal static readonly string[] ClassNames = { "all", "warrior", "knight", "thief", "ranger", "mage", "soul_weaver" };
         internal GameButton ClassFilter(string key) => Bindings.Require<GameButton>("filter_" + key);
         internal Image ClassSelection(string key) => Bindings.Require<Image>("filterActive_" + key);
         internal Image TabSelection(string key) => Bindings.Require<Image>("tabActive_" + key);

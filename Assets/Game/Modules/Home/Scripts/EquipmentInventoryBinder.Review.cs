@@ -99,12 +99,14 @@ namespace AstralOath.Client.Home
             slotVersion = snapshot.version;
             PaintEquipmentLock(column, Items.First(row => row.instanceId == item.instanceId));
             if (!picker && selected != null) PaintEquipmentLock(bagPane, selected);
+            if (!picker && itemCards.TryGetValue(item.instanceId, out var card))
+                card.ShowProtection(desired ? page.Require<Image>("artifactLockOn") : null);
             SetEquipmentStatus("");
         }
 
         private void BindEquipmentReview(BindingScope scope)
         {
-            bagPane.Require<GameButton>("review").BindBack(scope,()=>{OpenEquipmentReview();return Task.CompletedTask;});
+            bagPane.Require<GameButton>("review").BindForWindow(scope, ToggleBagSale);
             bagPane.Require<GameButton>("cleanup").BindBack(scope,()=>{OpenEquipmentReview();return Task.CompletedTask;});
         }
         private void OpenEquipmentReview()
@@ -116,7 +118,7 @@ namespace AstralOath.Client.Home
                 view.Root.transform.SetAsLastSibling();
                 var binder=new EquipmentReviewBinder(view,opening,locale,()=>CloseEquipmentReview(),BindSlotArt,
                     ItemName,row=>L(row.grade)+L(row.slot),row=>L(row.kind),StatValue,
-                    row=>SetProgress(row,true),SetArt);
+                    row=>SetProgress(row),SetArt);
                 binder.SetItems(reviewItems);
                 for (int i = 0; i < Math.Min(3, reviewItems.Length); ++i)
                 {

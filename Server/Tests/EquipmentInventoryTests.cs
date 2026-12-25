@@ -152,6 +152,94 @@ public sealed class EquipmentInventoryTests
 
     private sealed record Change(string Slot, string InstanceId);
 
+    /// <summary>无参数，返回 Task。经 HTTP 核验多选出售的整批保护、跨部位合并和重复确认只入账一次。</summary>
+    [MySqlFact]
+    public async Task BatchSaleChecksEveryItemBeforeCreditingBothPowdersOnce()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        using var factory = new WebApplicationFactory<Program>();
+        using var app = Configure(factory, database, true);
+        using var client = app.CreateClient();
+        using var stranger = app.CreateClient();
+        string player = await InventoryTests.OpenGuest(client, "eq_" + Id()[..12], ct);
+        string other = await InventoryTests.OpenGuest(stranger, "eq_" + Id()[..12], ct);
+        await using var db = new MySqlConnection(database);
+        await db.OpenAsync(ct);
+        try
+        {
+            var hero = InventoryTests.AssertStarters(await InventoryTests.Read(client, ct))[0];
+            var initial = await Read(client, ct);
+            var protectedItem = initial.GetProperty("items")[0];
+            var wornItem = initial.GetProperty("items")[1];
+            var foreign = (await Read(stranger, ct)).GetProperty("items")[0];
+            await using (var tx = await db.BeginTransactionAsync(ct))
+            {
+                foreach (string slot in new[] { "weapon", "ring" })
+                    await InventoryStore.GrantGmEquipment(db, tx, player,
+                        DungeonEquipFactory.Make(85, "epic", slot, "speed", _ => 0), 54, Id(), ct);
+                await tx.CommitAsync(ct);
+            }
+            var before = await Read(client, ct);
+            var locked = await Send(client, Action(protectedItem, "", Version(before)) with { Action = "lock" }, HttpStatusCode.OK, ct);
+            var quote = await Send(client, Action(wornItem, hero, Version(locked)), HttpStatusCode.OK, ct);
+            // item 是 JsonElement 装备实例，返回 Change，保留勾选项的真实部位和编号。
+            static Change Row(JsonElement item) => new(item.GetProperty("slot").GetString()!, item.GetProperty("instanceId").GetString()!);
+            var selection = quote.GetProperty("items").EnumerateArray().Where(v => v.GetProperty("itemLevel").GetInt32() == 85)
+                .Select(Row).ToArray();
+            Assert.Equal(108, selection.Length);
+            var intent = new { requestId = Id(), action = "sellBatch", expectedVersion = Version(quote), changes = selection };
+            await Send(client, intent with { changes = [] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [selection[0], null!] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [selection[0], selection[0]] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [selection[0] with { Slot = "boots" }] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [selection[0], Row(foreign)] }, HttpStatusCode.NotFound, ct);
+            await Send(client, intent with { expectedVersion = Version(locked) }, HttpStatusCode.Conflict, ct);
+            Assert.Equal("equipment_locked", (await Send(client, intent with { changes = [selection[0], Row(protectedItem)] },
+                HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
+            Assert.Equal("equipment_in_use", (await Send(client, intent with { changes = [selection[0], Row(wornItem)] },
+                HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
+            Assert.Equal(quote.ToString(), (await Read(client, ct)).ToString());
+
+            var retry = intent with { changes = selection.Reverse().ToArray() };
+            var result = await Task.WhenAll(Send(client, intent, HttpStatusCode.OK, ct), Send(client, retry, HttpStatusCode.OK, ct));
+            Assert.Equal(result[0].ToString(), result[1].ToString());
+            var after = await Read(client, ct);
+            Assert.Equal(result[0].ToString(), after.ToString());
+            Assert.Equal(Version(quote) + 1, Version(after));
+            Assert.Equal(initial.GetProperty("used").GetInt32(), after.GetProperty("used").GetInt32());
+            Assert.DoesNotContain(after.GetProperty("items").EnumerateArray(), v => v.GetProperty("itemLevel").GetInt32() == 85);
+            var oldWallet = quote.GetProperty("materials");
+            var wallet = after.GetProperty("materials");
+            Assert.Equal(oldWallet.GetProperty("gold").GetInt64() + 108 * 25525, wallet.GetProperty("gold").GetInt64());
+            foreach (string powder in new[] { "ma_est1e", "ma_est1j" })
+            {
+                // materials 是 JsonElement 钱包，返回 long 表示当前循环中的粉末余额。
+                long Amount(JsonElement materials) => materials.GetProperty("items").EnumerateArray()
+                    .Single(v => v.GetProperty("kind").GetString() == powder).GetProperty("quantity").GetInt64();
+                Assert.Equal(Amount(oldWallet) + 54 * 5, Amount(wallet));
+            }
+            Assert.Equal("request_conflict", (await Send(client, intent with { changes = [selection[0]] },
+                HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
+            using var audit = new MySqlCommand("""
+                SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@player
+                 AND operation='inventory.equipment.sell_batch' AND subject_id=@request;
+                """, db);
+            audit.Parameters.AddWithValue("@player", player);
+            audit.Parameters.AddWithValue("@request", intent.requestId);
+            Assert.Equal(1, Convert.ToInt32(await audit.ExecuteScalarAsync(ct)));
+        }
+        finally
+        {
+            using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id IN (@a,@b);", db);
+            clean.Parameters.AddWithValue("@a", player);
+            clean.Parameters.AddWithValue("@b", other);
+            await clean.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
     [MySqlFact]
     public async Task SixSlotsReplaceMoveUnequipAndReplayStayScopedToOwnerAndHeroInstance()
     {

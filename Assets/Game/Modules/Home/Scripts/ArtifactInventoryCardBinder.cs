@@ -15,9 +15,13 @@ namespace AstralOath.Client.Home
         internal ArtifactInventoryItem Item { get; private set; }
         private GameObject saleMark;
         private readonly Color selectionInk;
-        private readonly float nameSpacing;
+        private readonly float nameSpacing, nameSize, rankSize;
+        private readonly RectTransform rankPrefix;
+        private readonly Vector2 prefixSize;
+        private readonly Vector4 rankMargin;
+        private float labelFit = 1f;
         private readonly int selectionOrder;
-        private readonly Vector2 badgeSize, badgePosition;
+        private readonly OwnedBadgeLayout badgeLayout;
 
         internal void MarkForSale(GameObject template, bool marked)
         {
@@ -27,16 +31,20 @@ namespace AstralOath.Client.Home
             view.Selection.color = marked ? new Color32(255,248,219,255) : selectionInk;
         }
 
+        // instance 是神器卡预制体实例。构造绑定器并记录复用回缩略图时需要恢复的样式。
         internal ArtifactInventoryCardBinder(GameObject instance)
         {
             Root = (RectTransform)instance.transform;
             view = new ArtifactInventoryCard(instance);
             selectionInk = view.Selection.color;
             selectionOrder = view.Selection.transform.GetSiblingIndex();
-            var badge = (RectTransform)view.Enhancement.transform;
-            badgePosition = badge.anchoredPosition;
-            badgeSize = badge.sizeDelta;
+            badgeLayout = view.Enhancement.GetComponent<OwnedBadgeLayout>();
             view.SkillLevel.textPreprocessor = ArtifactRankInk.Instance;
+            rankSize = view.SkillLevel.fontSize;
+            rankPrefix = view.SkillLevel.GetComponentInChildren<Image>(true).rectTransform;
+            prefixSize = rankPrefix.sizeDelta;
+            rankMargin = view.SkillLevel.margin;
+            nameSize = view.Name.fontSize;
             nameSpacing = view.Name.characterSpacing;
             layout = instance.GetComponent<ArtifactCardLayout>();
             if (!layout) throw new System.InvalidOperationException("神器卡缺少原生布局。");
@@ -45,22 +53,32 @@ namespace AstralOath.Client.Home
             rarity = new CenteredRarityStars(view.Stars, view.Emblem.rectTransform);
         }
 
+        // fullBag 表示是否使用双列背包大卡。返回 void，切换选中框、强化角标和文字样式。
         internal void SetFullBag(bool fullBag)
         {
-            if (layout.FullBag == fullBag) return;
+            // 卡片窄于 480 时，固定字号会超出卡片实际行高，名称会被省略成整行空白。
+            float fit = fullBag ? Mathf.Clamp01(Root.rect.width / 480f) : 1f;
+            if (layout.FullBag == fullBag && Mathf.Approximately(labelFit, fit)) return;
+            labelFit = fit;
             layout.FullBag = fullBag;
             view.Selection.fillCenter = !fullBag;
             // Keep the inner border of the sliced selection behind the banner artwork.
             view.Selection.transform.SetSiblingIndex(fullBag ? 0 : selectionOrder);
-            var badge = (RectTransform)view.Enhancement.transform;
-            badge.anchoredPosition = badgePosition + (fullBag ? new Vector2(7,-10) : Vector2.zero);
-            badge.sizeDelta = badgeSize + (fullBag ? new Vector2(10,8) : Vector2.zero);
-            view.Name.characterSpacing = fullBag ? -9f : nameSpacing;
-            view.Name.color = fullBag ? new Color32(232,232,232,255) : Color.white;
+            // 角标由原布局组件统一定位，避免刷新列表时把手动改过的偏移重置。
+            badgeLayout.SetLayoutVertical();
+            view.SkillLevel.fontSize = fullBag ? 34f * fit : rankSize;
+            rankPrefix.sizeDelta = prefixSize * fit;
+            var margin = rankMargin;
+            margin.x *= fit;
+            view.SkillLevel.margin = margin;
+            view.Name.fontSize = nameSize * fit;
+            view.Name.characterSpacing = fullBag ? -3f : nameSpacing;
             view.Banner.color = fullBag ? new Color32(236,236,236,255) : Color.white;
             view.Emblem.color = fullBag ? new Color32(247,247,247,255) : Color.white;
         }
 
+        // item 为背包实例，entry 为神器配置与美术资源，roleIcon 为职业图标，skillLevel 为技能等级文本，
+        // selected 指示选中状态，wearer 为可选佩戴者头像。返回 void，绘制卡片并按星级居中显示星星。
         internal void Display(ArtifactInventoryItem item, ArtifactArtCatalog.Entry entry, Sprite roleIcon,
             string skillLevel, bool selected, Sprite wearer = null)
         {
@@ -81,7 +99,9 @@ namespace AstralOath.Client.Home
             view.WearerFrame.SetActive(wearer);
             enhancement.Set(false, item.level, 15 + 3 * item.limitBreaks);
             layout.Arrange();
-            rarity.Show(entry.template.Stars);
+            // 双列卡每 384 个设计单位中相邻星心相隔 16，缩略图及换装恢复原始间距。
+            if (layout.FullBag) rarity.ShowAtPitch(entry.template.Stars, 16f / 384f);
+            else rarity.Show(entry.template.Stars);
             for (int i = 0; i < view.Breaks.Length; i++)
             {
                 view.Breaks[i].enabled = i < item.limitBreaks;

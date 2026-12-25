@@ -207,18 +207,22 @@ namespace AstralOath.Client.Tests
             yield return null;
             ExpectOrder("装备分数");
             var review = page.Require<BindingMap>("gearReview");
-            foreach (var entry in new[] { manage, cleanup })
-            {
-                Assert.That(review.gameObject.activeInHierarchy, Is.False);
-                Click(entry);
-                yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(review.gameObject.activeInHierarchy, Is.True, entry.name);
-                Assert.That(review.Require<GameText>("empty").gameObject.activeInHierarchy, Is.True);
-                review.Require<GameButton>("close").onClick.Invoke();
-                yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(review.gameObject.activeInHierarchy, Is.False);
-                ExpectOrder("装备分数");
-            }
+            Click(manage);
+            yield return null;
+            Assert.That(manage.GetComponent<BindingMap>().Require<GameText>("label").text, Is.EqualTo("取消"));
+            Assert.That(pane.Require<GameButton>("filter_ring").gameObject.activeInHierarchy, Is.False);
+            Click(manage);
+            yield return null;
+            Assert.That(pane.Require<GameButton>("filter_ring").gameObject.activeInHierarchy, Is.True);
+            Assert.That(review.gameObject.activeInHierarchy, Is.False);
+            Click(cleanup);
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(review.gameObject.activeInHierarchy, Is.True, cleanup.name);
+            Assert.That(review.Require<GameText>("empty").gameObject.activeInHierarchy, Is.True);
+            review.Require<GameButton>("close").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(review.gameObject.activeInHierarchy, Is.False);
+            ExpectOrder("装备分数");
         }
 
         [UnityTest, Timeout(60000)]

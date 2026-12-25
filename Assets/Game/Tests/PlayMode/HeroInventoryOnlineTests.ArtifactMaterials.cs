@@ -231,6 +231,98 @@ namespace AstralOath.Client.Tests
             Assert.That(VisibleRows(page, "artifactItems").Length, Is.EqualTo(5));
         }
 
+        // 无参数。返回 IEnumerator，双列实绘、缩小及复用后核验星列与徽章的位置，结束后释放本地快照。
+        [UnityTest]
+        public IEnumerator ArtifactBagStarsFollowTheEmblemAcrossModes()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var account = new HeroInventorySnapshot { heroes = new[] {
+                new HeroInventoryItem { instanceId = "wearer", templateId = "c1001", level = 60, stars = 6 } }, used = 1, capacity = 1000 };
+            var ids = new[] { "efw01", "efr02", "efm01", "efh01", "efk02", "efa01", "efr01", "efa07" };
+            var inventory = new ArtifactInventorySnapshot { capacity = 300, used = ids.Length,
+                materials = new ArtifactInventoryMaterials { gold = 148918046, powder = 233 },
+                artifacts = ids.Select((id,i) => new ArtifactInventoryItem
+                {
+                    instanceId = "artifact-" + i, templateId = id, level = 30, limitBreaks = 5, locked = true,
+                    experience = art.Catalog.ExperienceForLevel(30), heroInstanceId = i == 0 ? "wearer" : null
+                }).ToArray() };
+            using var scope = new BindingScope(default);
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"),
+                _ => throw new System.InvalidOperationException("Unexpected artifact request."), scope.Token);
+            var open = OpenArtifactMaterialReview(false, scope, api, art, account, inventory);
+            yield return Wait(() => open.IsCompleted, "Artifact bag did not open.");
+            var page = open.GetAwaiter().GetResult();
+            Click(page, "tabArtifacts");
+            yield return new WaitForSecondsRealtime(.4f);
+            yield return Capture("artifact-stars-wide", 2608, 1200);
+            yield return Capture("artifact-stars", 1920, 1080);
+            yield return Capture("artifact-stars-narrow", 1400, 1080);
+            var options = page.Require<BindingMap>("artifactListOptions");
+            // compact（bool）为缩小画面状态。返回 void，验证间距、轴心以及最后一次布局后的星星数量。
+            void CheckStars(bool compact)
+            {
+                Canvas.ForceUpdateCanvases();
+                var rows = VisibleRows(page, "artifactItems");
+                Assert.That(rows.Length, Is.AtLeast(2));
+                foreach (var row in rows.Take(2))
+                {
+                    var root = (RectTransform)row.transform;
+                    var emblem = row.Require<Image>("artifactCardPortrait").rectTransform;
+                    var stars = Enumerable.Range(0, 5).Select(i => row.Require<Image>("star" + i)).ToArray();
+                    Assert.That(stars.All(s => s.enabled), Is.True);
+                    var first = stars[0].rectTransform;
+                    var last = stars[4].rectTransform;
+                    float pitch = (last.anchoredPosition.x - first.anchoredPosition.x) / 4;
+                    Assert.That((last.anchoredPosition.x + first.anchoredPosition.x) / 2, Is.EqualTo(emblem.anchoredPosition.x).Within(.1f));
+                    // 参考图中 640 像素宽的卡片，五星的首尾中心相距约 106 像素。
+                    Assert.That(pitch / root.rect.width, Is.EqualTo(compact ? .059f : 106f / (4 * 640)).Within(.001f));
+                    if (!compact)
+                        Assert.That(-first.anchoredPosition.y / root.rect.height, Is.EqualTo(.34f).Within(.005f));
+                    var badge = (RectTransform)row.Require<BindingMap>("artifactCardBadge").transform;
+                    Assert.That(badge.rect.height / root.rect.height, Is.EqualTo(compact ? .176f : .234f).Within(.002f));
+                    Assert.That(badge.anchoredPosition.y / root.rect.height, Is.EqualTo(compact ? .379f : .307f).Within(.002f));
+                }
+                var top = page.Require<Image>("artifactRarity0").rectTransform;
+                var bottom = page.Require<Image>("artifactRarity4").rectTransform;
+                float column = (top.anchoredPosition.y - bottom.anchoredPosition.y) / ((RectTransform)top.parent).rect.height;
+                Assert.That(column, Is.EqualTo(.2f).Within(.001f));
+                var detail = (RectTransform)page.Require<BindingMap>("artifactDetailBadge").transform;
+                Assert.That(detail.rect.height / ((RectTransform)detail.parent).rect.height, Is.EqualTo(.077f).Within(.001f));
+                var glyph = page.Require<Image>("artifactDetailSkillGlyph").rectTransform;
+                var caption = page.Require<GameText>("artifactDetailSkillLabel").rectTransform;
+                Assert.That(glyph.TransformPoint(glyph.rect.max).x, Is.LessThanOrEqualTo(caption.TransformPoint(caption.rect.min).x));
+            }
+            CheckStars(false);
+            // 非截图模式也模拟窄屏，按真实列表宽度重新投放卡片，确保名称不会整行被截掉。
+            var list = page.Require<ScrollRect>("artifactItems");
+            var listRect = (RectTransform)list.transform;
+            var prior = listRect.sizeDelta;
+            try
+            {
+                listRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 660);
+                Canvas.ForceUpdateCanvases();
+                list.onValueChanged.Invoke(list.normalizedPosition);
+                CheckStars(false);
+                foreach (var row in VisibleRows(page, "artifactItems").Take(2))
+                {
+                    var label = row.Require<GameText>("artifactCardName");
+                    label.ForceMeshUpdate(true, true);
+                    Assert.That(label.GetParsedText(), Is.EqualTo(label.text));
+                }
+            }
+            finally
+            {
+                listRect.sizeDelta = prior;
+                list.onValueChanged.Invoke(list.normalizedPosition);
+            }
+            Click(page, "artifactSort");
+            yield return new WaitForSecondsRealtime(.3f);
+            Click(options, "option3");
+            CheckStars(true);
+            Click(options, "option3");
+            CheckStars(false);
+        }
+
         [UnityTest]
         public IEnumerator ArtifactBagReferenceSequenceKeepsGradeTiesInInventoryOrder()
         {

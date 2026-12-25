@@ -9,6 +9,7 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        // detail 为神器背包详情容器，refs 收集预制体控件的绑定。返回 void，创建立绘与属性区域。
         private static void BuildArtifactBagDetail(RectTransform detail, List<(string Key, Object Target)> refs)
         {
             void Link(string key, Object target) => refs.Add(("artifact" + key, target));
@@ -33,7 +34,7 @@ namespace AstralOath.Editor
             for (int i = 0; i < 5; i++)
             {
                 Link("Rarity" + i, Picture(illustration, "Rarity " + i, DraftSprite("TeamBadges/cm_icon_star"),
-                    .856f, .025f + i * .052f, .096f, .051f, true));
+                    .862f, .026f + i * .050f, .092f, .047f, true));
                 float x = .622f + i * .061f;
                 Picture(detail, "Breakthrough track " + i, SummonArt("arti_gauge_bg"), x, .293f, .063f, .019f, true);
                 Link("Break" + i, Picture(detail, "Breakthrough " + i, BagArt("arti_gauge_bar"), x, .293f, .063f, .019f, true));
@@ -115,8 +116,8 @@ namespace AstralOath.Editor
                 if (key == "Skill")
                 {
                     Link("DetailSkillGlyph", Picture((RectTransform)tab.transform, "Artifact skill",
-                        InventoryArt("icon_menu_pararti"), .24f, .16f, .13f, .68f, true));
-                    Place(text.rectTransform, .33f, 0, .42f, 1);
+                        InventoryArt("icon_menu_pararti"), .173f, .16f, .13f, .68f, true));
+                    Place(text.rectTransform, .304f, 0, .456f, 1);
                 }
                 text.transform.SetAsLastSibling();
                 Link("Detail" + key + "Tab", tab);

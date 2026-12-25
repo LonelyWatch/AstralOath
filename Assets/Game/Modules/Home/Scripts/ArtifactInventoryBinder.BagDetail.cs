@@ -78,6 +78,7 @@ namespace AstralOath.Client.Home
             onChanged();
         }
 
+        // scope 管理背包详情页事件的生命周期。返回 void，绑定立绘、技能与背景标签以及操作按钮。
         private void BindBagDetail(BindingScope scope)
         {
             detailBadge = new NotificationBadgeBinder(ui.Get<BindingMap>("DetailBadge"));
@@ -113,7 +114,10 @@ namespace AstralOath.Client.Home
             ui.Get<GameText>("Attack").fontSize = ui.Get<GameText>("Health").fontSize = 30;
             foreach (string tab in new[] { "DetailSkill", "DetailStory" })
             {
-                ui.Get<GameText>(tab + "Label").fontSize = 26;
+                var caption = ui.Get<GameText>(tab + "Label");
+                caption.fontSize = caption.fontSizeMax = 26;
+                caption.fontSizeMin = 18;
+                caption.enableAutoSizing = true;
                 ui.Get<GameButton>(tab + "Tab").targetGraphic.color = new Color(0,0,0,.4f);
             }
             skill.fontSize = 25;

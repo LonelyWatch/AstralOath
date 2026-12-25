@@ -26,19 +26,16 @@ namespace AstralOath.Client.Tests
 {
     public sealed partial class HeroInventoryOnlineTests
     {
+        /// <summary>无参数。用实际目标宽高渲染英雄和装备页，比较每个页签的同屏矩形。返回 IEnumerator 等待 Unity 完成布局。</summary>
         [UnityTest]
         public IEnumerator BagFiltersKeepTheSameGeometryWhenSwitchingCategories()
         {
-            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Bag filter comparison"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvas.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920,1080);
-            scaler.matchWidthOrHeight = 1f;
-            using var scope = new BindingScope(CancellationToken.None);
-            using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1"), _ => throw new InvalidOperationException("Unexpected network read."), scope.Token);
-            try
+            foreach (var size in new[] { new Vector2Int(1920,1080), new Vector2Int(2464,1200), new Vector2Int(1400,1080) })
             {
+                using var render = new AnchorRenderScope(size);
+                var canvas = render.Root;
+                using var scope = new BindingScope(CancellationToken.None);
+                using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1"), _ => throw new InvalidOperationException("Unexpected network read."), scope.Token);
                 var registry = new UIViewRegistry();
                 registry.Register<HeroInventory>();
                 var view = registry.CreateAsync<HeroInventory>(new InventoryPrefab(),canvas.transform,scope).GetAwaiter().GetResult();
@@ -57,31 +54,41 @@ namespace AstralOath.Client.Tests
                 var pageRect = (RectTransform)view.Root.transform;
                 var heroKeys = new[]{"all","warrior","knight","thief","ranger","mage","soul_weaver"};
                 var gearKeys = new[]{"all","weapon","helmet","armor","necklace","ring","boots"};
-                foreach(var size in new[]{new Vector2Int(1920,1080), new Vector2Int(2464,1200)})
+                // 目标尺寸在读取矩形前即生效，不能在截图后又退回编辑器分辨率。
+                Assert.That(pageRect.rect.width, Is.EqualTo(size.x * 1080f / size.y).Within(.05f));
+                map.Require<GameButton>("tabHeroes").onClick.Invoke();
+                map.Require<GameButton>("filter_knight").onClick.Invoke();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(map.Require<Image>("filterActive_knight").gameObject.activeInHierarchy);
+                var positions = heroKeys.Select(key=>Read(map,key)).ToArray();
+                Capture("HeroFilters");
+                map.Require<GameButton>("tabEquipment").onClick.Invoke();
+                gear.Require<GameButton>("filter_helmet").onClick.Invoke();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(gear.Require<Image>("active_helmet").gameObject.activeInHierarchy);
+                for(int i=0;i<gearKeys.Length;i++)
                 {
-                    map.Require<GameButton>("tabHeroes").onClick.Invoke();
-                    map.Require<GameButton>("filter_knight").onClick.Invoke();
-                    yield return null;
-                    Canvas.ForceUpdateCanvases();
-                    Assert.That(map.Require<Image>("filterActive_knight").gameObject.activeInHierarchy);
-                    var positions = heroKeys.Select(key=>Read(map,key)).ToArray();
-                    yield return MailPresentationTests.Frame(canvas,"hero-"+size.x,size.x,size.y,"ASTRAL_BAG_FILTER_CAPTURE_DIR");
-                    map.Require<GameButton>("tabEquipment").onClick.Invoke();
-                    gear.Require<GameButton>("filter_helmet").onClick.Invoke();
-                    yield return null;
-                    Canvas.ForceUpdateCanvases();
-                    Assert.That(gear.Require<Image>("active_helmet").gameObject.activeInHierarchy);
-                    for(int i=0;i<gearKeys.Length;i++)
-                    {
-                        Rect current=Read(gear,gearKeys[i]);
-                        Assert.That((current.position-positions[i].position).magnitude,Is.LessThan(.05f),gearKeys[i]);
-                        Assert.That((current.size-positions[i].size).magnitude,Is.LessThan(.05f),gearKeys[i]);
-                        Assert.That(current.width,Is.EqualTo(112.5f).Within(.05f));
-                        Assert.That(current.height,Is.EqualTo(87f).Within(.05f));
-                    }
-                    yield return MailPresentationTests.Frame(canvas,"equipment-"+size.x,size.x,size.y,"ASTRAL_BAG_FILTER_CAPTURE_DIR");
+                    Rect current=Read(gear,gearKeys[i]);
+                    Assert.That((current.position-positions[i].position).magnitude,Is.LessThan(.05f),gearKeys[i]);
+                    Assert.That((current.size-positions[i].size).magnitude,Is.LessThan(.05f),gearKeys[i]);
+                    if (size.x >= 1920) Assert.That(current.width, Is.EqualTo(112.5f).Within(.05f));
+                    else Assert.That(current.width, Is.InRange(80f,112.5f));
+                    Assert.That(current.height,Is.EqualTo(87f).Within(.05f));
+                }
+                Capture("EquipmentFilters");
+
+                // 参数 state 是截图名，返回 void，未配置证据目录时不写入磁盘。
+                void Capture(string state)
+                {
+                    string folder = Environment.GetEnvironmentVariable("ASTRAL_BAG_FILTER_CAPTURE_DIR");
+                    if (string.IsNullOrEmpty(folder)) return;
+                    render.Layer();
+                    render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0,0,size.x,size.y) }, folder, null);
                 }
 
+                // 参数 toolbar 是页签容器，key 是筛选键。返回 Rect 表示页签在窗口中的实际位置与尺寸。
                 Rect Read(BindingMap toolbar,string key)
                 {
                     var corners=new Vector3[4];
@@ -90,7 +97,6 @@ namespace AstralOath.Client.Tests
                     return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
                 }
             }
-            finally { scope.Dispose(); UnityEngine.Object.Destroy(canvas); }
         }
     }
 }

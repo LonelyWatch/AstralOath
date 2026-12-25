@@ -42,7 +42,8 @@ namespace AstralOath.Client.Home
         private EquipmentInventorySnapshot snapshot;
         private EquipmentInventoryItem selected;
         private string filter, targetId, action, requestId;
-        private EquipmentInventoryItem saleItem;
+        private EquipmentInventoryItem[] saleItems;
+        internal Action<string> ShowNotice { get; set; }
         private long quotedVersion;
         private bool picker, busy, loadFailed;
         private UIPanelBase.Panels panels;
@@ -139,6 +140,9 @@ namespace AstralOath.Client.Home
                 api.RemoteInventoryChanged -= OnRemoteInventory;
                 if (transferPrompt) Object.Destroy(transferPrompt.gameObject);
                 transferPrompt = null;
+                bagCardScope?.Dispose();
+                if (bagTools) Object.Destroy(bagTools.gameObject);
+                if (emptySale) Object.Destroy(emptySale.gameObject);
                 dialogScope = null;
                 Clear(cards);
                 itemCards.Clear();
@@ -258,6 +262,7 @@ namespace AstralOath.Client.Home
         {
             if (busy) return;
             ResetDraft();
+            ResetBagSale();
             loadoutPanel.ShowWallet(false);
             if (TryShowSingleSlot(fromHero,slot)) return;
             picker = fromHero;
@@ -276,13 +281,31 @@ namespace AstralOath.Client.Home
             Refresh();
         }
 
-        internal void Hide() { loadoutPanel?.ShowWallet(false); ResetDraft(); CloseEquipmentReview(); CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
+        /// <summary>离开装备页时取消长按、清理勾选并关闭子窗口。无参数，返回 void。</summary>
+        internal void Hide()
+        {
+            ResetBagSale();
+            bagCardScope?.Dispose();
+            bagCardScope = null;
+            loadoutPanel?.ShowWallet(false);
+            ResetDraft();
+            CloseEquipmentReview();
+            CloseEquipmentEnhancement();
+            ResetSingleSlot();
+            ui.gameObject.SetActive(false);
+        }
         internal bool Back()
         {
             if (CloseEquipmentReview()) return true;
             if (CloseEquipmentEnhancement()) return true;
             if (!ui.gameObject.activeInHierarchy) return false;
             if (panels.IsOpen(Get<GameObject>("dialog"))) { if (!busy) CloseDialog(); return true; }
+            if (organizingBag)
+            {
+                if (bagTools.Require<GameObject>("menu").activeSelf) SetSaleRules(false);
+                else ToggleBagSale();
+                return true;
+            }
             if (CloseManagementFilter()) return true;
             if (BackSingleSlot()) return true;
             if (!picker) return false;
@@ -348,7 +371,17 @@ namespace AstralOath.Client.Home
             if (!picker) filtered = OrderBagItems(filtered);
             var visible = filtered.ToArray();
             SetEquipmentReviewItems(visible);
-            if (Managing) RestoreDraft();
+            bagCardScope?.Dispose();
+            bagCardScope = picker ? null : new BindingScope(dialogScope.Token);
+            checkedMarks.Clear();
+            if (organizingBag)
+            {
+                var eligible = new HashSet<string>(visible.Where(CanSell).Select(row => row.instanceId));
+                bagChoices.RemoveAll(id => !eligible.Contains(id));
+                var last = bagChoices.LastOrDefault();
+                selected = last == null ? null : visible.FirstOrDefault(row => row.instanceId == last);
+            }
+            else if (Managing) RestoreDraft();
             else selected = visible.FirstOrDefault(row => row.instanceId == selected?.instanceId) ?? visible.FirstOrDefault();
             Clear(cards);
             itemCards.Clear();
@@ -360,12 +393,36 @@ namespace AstralOath.Client.Home
                 {
                     if (busy || requestId != null) return;
                     var current = Items.FirstOrDefault(row => row.instanceId == item.instanceId);
-                    if (Managing) ChooseForSlot(current);
+                    if (organizingBag)
+                    {
+                        if (!CanSell(current)) return;
+                        if (bagChoices.Remove(item.instanceId))
+                        {
+                            var last = bagChoices.LastOrDefault();
+                            selected = last == null ? null : Items.FirstOrDefault(row => row.instanceId == last);
+                        }
+                        else
+                        {
+                            bagChoices.Add(item.instanceId);
+                            selected = current;
+                        }
+                    }
+                    else if (Managing) ChooseForSlot(current);
                     else selected = current;
                     PaintDetail();
                 });
                 if (picker) card.StyleManager(item.locked ? page.Require<Image>("artifactLockOn") : null);
-                else card.StyleBag(caption);
+                else
+                {
+                    card.StyleBag(caption);
+                    if (item.locked) card.ShowProtection(page.Require<Image>("artifactLockOn"));
+                    BindBagHold(card, item, bagCardScope);
+                    if (organizingBag)
+                    {
+                        card.SetSelected(false);
+                        if (!CanSell(item)) card.Select.gameObject.SetActive(false);
+                    }
+                }
                 itemCards.Add(item.instanceId,card);
                 cards.Add(card.Select.gameObject);
             }
@@ -382,7 +439,8 @@ namespace AstralOath.Client.Home
 
         private void PaintDetail()
         {
-            foreach (var pair in itemCards) pair.Value.SetSelected(pair.Key == selected?.instanceId);
+            if (organizingBag) PaintBagSale();
+            else foreach (var pair in itemCards) pair.Value.SetSelected(pair.Key == selected?.instanceId);
             Pane.Require<GameObject>("detail").SetActive(selected != null);
             Pane.Require<GameText>("status").text = loadFailed ? L("loadFailed") : itemCards.Count == 0 ? L("empty") : "";
             Pane.Require<GameButton>("retry").gameObject.SetActive(loadFailed);
@@ -390,6 +448,7 @@ namespace AstralOath.Client.Home
             if (selected == null) return;
             slotDetails.PaintInformation(bagInformation, selected, SetCount(selected));
             EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
+            if (organizingBag) return;
             PaintEquipmentLock(bagPane, selected);
             Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
             Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");
@@ -411,6 +470,14 @@ namespace AstralOath.Client.Home
         private void Prepare(string operation)
         {
             if (busy || requestId != null || loadFailed || (operation == "sell" && !CanSell(selected))) return;
+            if (organizingBag && operation != "sell") return;
+            if (operation == "sell")
+            {
+                var ids = new HashSet<string>(bagChoices);
+                var quote = organizingBag ? Items.Where(row => ids.Contains(row.instanceId)).ToArray() : new[] { selected };
+                if (quote.Length == 0 || (organizingBag && quote.Length != ids.Count) || !quote.All(CanSell)) return;
+                saleItems = quote;
+            }
             if (Managing)
             {
                 if (draftHero == null || currentHero()?.instanceId != draftHero) return;
@@ -430,15 +497,9 @@ namespace AstralOath.Client.Home
             Clear(targets);
             if (operation == "sell")
             {
-                saleItem = selected;
                 Get<ScrollRect>("targets").gameObject.SetActive(false);
                 Get<GameText>("summary").text = L("sellTitle");
-                ShowTransferQuote(new List<string>
-                {
-                    F("sellItem", ItemName(saleItem)),
-                    F("sellReturn", saleItem.saleGold.ToString("N0", CultureInfo.InvariantCulture),
-                        locale.Resolve("gm.res." + saleItem.salePowderKind), Num(saleItem.salePowder))
-                });
+                ShowTransferQuote(new List<string> { F("saleQuestion", saleItems.Length) });
                 return;
             }
             if (targetId != null) { Quote(); return; }
@@ -532,12 +593,11 @@ namespace AstralOath.Client.Home
                 // Clone the inventory's nested SourceConfirmation only when a transfer is requested.
                 // The two inventories keep independent controls, callbacks and in-flight requests.
                 transferPrompt = Object.Instantiate(page.Require<BindingMap>("artifactSaleConfirm"),dialog.transform,false);
-                HeroInventory.LayoutInventoryPrompt(transferPrompt,false);
                 transferPrompt.Require<GameButton>("cancel").interactable = true;
                 transferPrompt.Require<GameButton>("confirm").interactable = true;
                 transferPrompt.Require<GameButton>("cancel").BindForWindow(dialogScope,CloseDialog);
                 transferPrompt.Require<GameButton>("confirm").BindBack(dialogScope,() =>
-                    busy || requestId == null || (action == "sell" ? saleItem == null : targetId == null)
+                    busy || requestId == null || (action == "sell" ? saleItems == null : targetId == null)
                         ? Task.CompletedTask : SubmitAsync(dialogScope.Token));
                 transferPrompt.Require<GameText>("cancelLabel").Bind(locale,dialogScope,Prefix+"cancel");
                 transferPrompt.Require<GameText>("confirmLabel").Bind(locale,dialogScope,Prefix+"confirm");
@@ -551,7 +611,18 @@ namespace AstralOath.Client.Home
                 body.fontSizeMax = 28;
             }
             Get<GameObject>("ordinaryQuote").SetActive(false);
+            bool selling = action == "sell";
+            HeroInventory.LayoutInventoryPrompt(transferPrompt, selling);
             dialog.GetComponent<Image>().color = new Color(0,0,0,.96f);
+            var heading = transferPrompt.Require<GameText>("title");
+            var message = transferPrompt.Require<GameText>("body");
+            heading.fontSizeMax = selling ? 45 : 35;
+            heading.margin = selling ? new Vector4(0,-14,0,14) : Vector4.zero;
+            message.margin = selling ? new Vector4(0,-35,0,35) : Vector4.zero;
+            if (selling) ((RectTransform)transferPrompt.transform).sizeDelta = new Vector2(0,678);
+            if (selling && !saleRewards) BindSaleProceeds();
+            if (saleRewards) saleRewards.gameObject.SetActive(selling);
+            if (selling) ShowSaleProceeds();
             transferPrompt.Require<GameText>("title").text = Get<GameText>("summary").text;
             // Keep both the wearer note and all actual attribute changes, even on a narrow screen.
             int columns = lines.Count > 5 ? 2 : 1;
@@ -568,14 +639,16 @@ namespace AstralOath.Client.Home
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), false);
             Clear(targets);
             quotedGear = null;
-            saleItem = null;
+            saleItems = null;
+            if (saleRewards) saleRewards.Require<BindingMap>("tooltip").gameObject.SetActive(false);
             targetId = action = requestId = null;
         }
 
         /// <summary>提交冻结的操作并按权威回执刷新背包。token 绑定窗口生命周期，返回 Task 表示请求与界面更新完成。</summary>
         private async Task SubmitAsync(CancellationToken token)
         {
-            var item = saleItem ?? selected;
+            var item = saleItems?[0] ?? selected;
+            long proceeds = saleItems?.Sum(row => (long)row.saleGold) ?? 0;
             bool selling = action == "sell";
             var cue = action == "unequip" ? GameUiFeedback.Sound.EquipRemove : selling ? default : EquipCue(quotedGear?[0].slot ?? item.slot);
             busy = true;
@@ -583,7 +656,9 @@ namespace AstralOath.Client.Home
             Get<GameButton>("manageConfirm").interactable = false;
             try
             {
-                var response = quotedGear != null
+                var response = saleItems?.Length > 1
+                    ? await api.ChangePiecesAsync("sellBatch",requestId,null,saleItems,quotedVersion,token)
+                    : quotedGear != null
                     ? await api.ChangeLoadoutAsync(requestId,targetId,quotedGear,quotedVersion,token)
                     : await api.ChangeAsync(action,requestId,targetId,item.instanceId,item.slot,quotedVersion,token);
                 var fresh = cachedRead == null ? response : await cachedRead(token);
@@ -593,7 +668,13 @@ namespace AstralOath.Client.Home
                 busy = false;
                 CloseDialog();
                 if (Managing) { ResetDraft(); filter = Slots[0]; }
-                if (!selling) OnSingleSlotApplied();
+                if (selling)
+                {
+                    ResetBagSale();
+                    selected = null;
+                    ShowNotice?.Invoke(F("saleSucceeded", proceeds.ToString("N0", CultureInfo.InvariantCulture)));
+                }
+                else OnSingleSlotApplied();
                 if (ui.gameObject.activeSelf) Refresh();
                 changed();
             }

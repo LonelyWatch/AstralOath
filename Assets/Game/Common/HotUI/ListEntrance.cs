@@ -62,8 +62,11 @@ namespace AstralOath.Client.Common
             }
             if (progress >= 1f) { Stop(); return; }
             float remaining = 1f - Mathf.SmoothStep(0f, 1f, progress);
-            applied = origin + translation * remaining;
-            target.anchoredPosition = applied;
+            // 最后一小段偏移可能落入 RectTransform 的浮点忽略区间，提前精确归位。
+            // 保存真正写入的值，避免把引擎舍入误差当成下一轮布局指定的新原点。
+            var delta = translation * remaining;
+            target.anchoredPosition = delta.sqrMagnitude < .000001f ? origin : origin + delta;
+            applied = target.anchoredPosition;
             group.alpha = opacity * Mathf.Lerp(1f, initial, remaining);
         }
 

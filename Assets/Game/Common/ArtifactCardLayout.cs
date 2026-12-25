@@ -41,6 +41,7 @@ namespace AstralOath.Client.Common
         public override void SetLayoutVertical() => Arrange();
         protected override void OnEnable() { base.OnEnable(); Arrange(); }
         protected override void OnRectTransformDimensionsChange() { base.OnRectTransformDimensionsChange(); Arrange(); }
+        // 无参数，返回 void。按卡片尺寸摆放徽章、星星和横幅，并保留已居中的星列。
         public void Arrange()
         {
 #if UNITY_EDITOR
@@ -61,9 +62,9 @@ namespace AstralOath.Client.Common
                 Box(emblem, new Vector2(size.x * 116 / 358, size.y * 128 / 135), FullBag ? size.x * .01f : 0, size.y * .012f);
                 Box(banner, new Vector2(size.x * 260 / 358, size.y * 92 / 135), bannerLeft, bannerTop);
                 Box(rim, new Vector2(size.x * 272 / 358, size.y * 114 / 135), bannerLeft, bannerTop - size.y * 10 / 135);
-                Box(role, new Vector2(size.x * .077f, size.y * .206f), labelLeft + size.x * .004f, size.y * (FullBag ? .115f : .163f));
+                Box(role, new Vector2(size.x * .077f, size.y * .206f), labelLeft + size.x * .004f, size.y * .163f);
                 Box(level, new Vector2(size.x * .63f, size.y * .223f), labelLeft + (FullBag ? size.x * .007f : 0), size.y * (FullBag ? .321f : .385f));
-                Box(nameLabel, new Vector2(size.x * .63f, size.y * .229f), labelLeft, size.y * (FullBag ? .515f : .603f));
+                Box(nameLabel, new Vector2(size.x * .63f, size.y * .229f), labelLeft, size.y * (FullBag ? .507f : .603f));
                 Box(experience, new Vector2(size.x * .267f, size.y * .238f), size.x * .022f, -size.y * .004f);
                 Box(count, new Vector2(size.x * .297f, size.y * .221f), size.x * .011f, size.y * .723f);
                 Box(locked, new Vector2(size.x * .083f, size.y * .22f), size.x * .005f, size.y * (FullBag ? .097f : .062f));
@@ -81,7 +82,7 @@ namespace AstralOath.Client.Common
                     m_Tracker.Add(this, star, DrivenTransformProperties.Anchors | DrivenTransformProperties.AnchoredPositionY | DrivenTransformProperties.SizeDelta);
                     star.anchorMin = star.anchorMax = Vector2.one * .5f;
                     star.sizeDelta = FullBag ? new Vector2(size.x * .065f, size.y * .170f) : new Vector2(size.x * .071f, size.y * .185f);
-                    star.anchoredPosition = new Vector2(starX, size.y * (.5f - (FullBag ? .744f : .787f)) - star.sizeDelta.y * (1 - star.pivot.y));
+                    star.anchoredPosition = new Vector2(starX, size.y * (.5f - (FullBag ? .756f : .787f)) - star.sizeDelta.y * (1 - star.pivot.y));
                 }
                 // The sliced selection is a genuine card-following background with a
                 // small authored outset. Its sprite, PPU and transform scale stay intact.

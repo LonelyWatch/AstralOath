@@ -23,6 +23,14 @@ namespace AstralOath.Client.Home
             view.Select.image.color = Color.white;
             view.Select.image.pixelsPerUnitMultiplier = 1f / 1.5f;
             view.Stat.fontSize = 21f;
+            ShowProtection(lockSource);
+        }
+
+        /// <summary>共用白锁标记。lockSource 为锁图样本，传空时隐藏。返回 void，原位复用已有标记。</summary>
+        internal void ShowProtection(Image lockSource)
+        {
+            var existing = view.Select.transform.Find("Protection");
+            if (existing) { existing.gameObject.SetActive(lockSource != null); return; }
             if (!lockSource) return;
             var marker = Object.Instantiate(lockSource,view.Select.transform,false);
             marker.name = "Protection";

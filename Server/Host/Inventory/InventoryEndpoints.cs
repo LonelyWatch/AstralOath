@@ -88,7 +88,8 @@ internal static class InventoryEndpoints
         inventory.MapPost("/equipment/actions", (HttpContext http, EquipmentMutation request, ArenaStore sessions,
             InventoryStore store, CancellationToken cancellation) => Handle(app, http, sessions,
                 id => store.ChangeEquipment(id, request, cancellation), cancellation))
-            .WithMetadata(new RequestSizeLimitAttribute(4096));
+            // 一次提交所有勾选的部位和实例号，按 900 格全选预留请求空间。
+            .WithMetadata(new RequestSizeLimitAttribute(128 * 1024));
         inventory.MapPost("/artifacts/sell", (HttpContext http, ArtifactSale request, ArenaStore sessions,
             InventoryStore store, CancellationToken cancellation) => Handle(app, http, sessions,
                 id => store.SellArtifacts(id, request, cancellation), cancellation))

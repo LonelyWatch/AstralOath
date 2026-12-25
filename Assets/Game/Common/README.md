@@ -1,5 +1,9 @@
 # Common UI
 
+`ListEntrance` 记录视口实际写入的位置，最后不足 0.001 个设计单位的平移直接回到布局原点，退出时恢复输入与透明度。
+
+`ArtifactCardLayout` 的双列模式与 `OwnedBadgeLayout` 共用徽章比例，`ArtifactDetailLayout` 单独排布立绘竖星和技能页签。横星数量由 Home 绑定器决定，通用布局不读取背包数据。
+
 `SoftTextShadow` 按页面和原字体材质复用轻投影，窗口释放时还原材质。顶栏资源、召唤角色名与台词采用相同规则。`TowerPanelLayout` 控制段位与积分轨道的相对位置，进度按本档和下一档的门槛差计算。
 
 ## 顶部单件奖励

@@ -17,7 +17,8 @@ namespace AstralOath.Client.Home
         private int Columns => bag && !pickingMaterial && bagOptions.options[3] ? 3 : 2;
         private float CellWidth => Mathf.Clamp(scroll.viewport.rect.width / Columns, 1, 400f * 1.5f);
         private bool FullBagCards => bag && !pickingMaterial && Columns == 2;
-        private float CardWidth => Mathf.Min(358f * 1.5f, CellWidth * (FullBagCards ? 1 : .96f));
+        // 双列常规背包每 400 个设计单位占 384，缩略、材料和换装列表保留原有卡宽。
+        private float CardWidth => Mathf.Min((FullBagCards ? 384f : 358f) * 1.5f, CellWidth * .96f);
         private float RowHeight => CardWidth * (136f / 358f);
         private Vector2 lastBrowserSize;
         private static readonly string[] FilterClasses =

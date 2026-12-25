@@ -12,7 +12,8 @@ namespace AstralOath.Client.Home
 
         // Reference coordinates are measured from the right edge of a 1200px-high screen.
         // Keep cards at native size. Only compress the tools and leather panel on narrow windows.
-        public static void Apply(BindingMap bag)
+        /// <summary>按窗口尺寸排列工具条。bag 为装备背包绑定，inventory 为共用页签行的英雄窗口，编辑器仅刷新装备时可省略。返回 void。</summary>
+        public static void Apply(BindingMap bag, HeroInventory inventory = null)
         {
             var root = (RectTransform)bag.transform;
             float width = root.rect.width > 0 ? root.rect.width : 1920;
@@ -57,12 +58,16 @@ namespace AstralOath.Client.Home
             Caption(bag.Require<GameText>("capacity"), 36, 3, 150, 29, 191);
             Caption(manage.GetComponent<BindingMap>().Require<GameText>("label"), -2, 4, 178, 28, 255);
 
-            const float start = 215;
-            float step = Mathf.Min(118, (width - 905 * unit - start) / Slots.Length);
+            // 与 HeroBagLayout 的通用页签采用同一组 1.5 倍设计坐标，窄屏才为右侧按钮压缩。
+            const float start = 145.5f * 1.5f;
+            float step = Mathf.Min(75f * 1.5f, (width - 905 * unit - start) / Slots.Length);
             for (int i = 0; i < Slots.Length; i++)
             {
                 var rect = (RectTransform)bag.Require<GameButton>("filter_" + Slots[i]).transform;
-                Position(rect, Vector2.up, start + (i + .5f) * step, -168, step, 87);
+                float center = start + (i + .5f) * step;
+                Position(rect, Vector2.up, center, -168, step, 87);
+                if (inventory != null)
+                    Position((RectTransform)inventory.ClassFilter(HeroInventory.ClassNames[i]).transform, Vector2.up, center, -168, step, 87);
                 bag.Require<Image>("active_" + Slots[i]).color = new Color32(255,255,255,135);
             }
             var scroll = bag.Require<ScrollRect>("items");
@@ -78,8 +83,53 @@ namespace AstralOath.Client.Home
             rule.anchorMax = Vector2.one;
             rule.offsetMin = new Vector2(199.5f, -219);
             rule.offsetMax = new Vector2(-667 * scale, -204);
+
+            var rootTools = root.Find(NodeLabel.Format("BagSaleTools"));
+            if (!rootTools || !rootTools.gameObject.activeSelf) return;
+            var tools = rootTools.GetComponent<BindingMap>();
+            manage.image.color = Color.white;
+            manage.GetComponent<BindingMap>().Require<GameText>("label").color = new Color32(23, 26, 34, 255);
+            var bar = tools.Require<RectTransform>("bar");
+            float available = width - 213 - 746 * unit;
+            float factor = Mathf.Min(.9f, available / 1110f);
+            float span = available / factor;
+            bar.localScale = new Vector3(factor, factor, 1);
+            bar.anchorMin = bar.anchorMax = Vector2.up;
+            bar.sizeDelta = new Vector2(span,84);
+            bar.pivot = Vector2.one * .5f;
+            bar.anchoredPosition = new Vector2(213 + available * .5f, -159);
+            Position((RectTransform)tools.Require<GameButton>("auto").transform, new Vector2(0,.5f), 114, 0, 228, 84);
+            Position((RectTransform)tools.Require<GameButton>("settings").transform, new Vector2(0,.5f), 280, 0, 84, 84);
+            var line = (RectTransform)bar.Find(NodeLabel.Path("Rule"));
+            if (line) Position(line, new Vector2(0,.5f), 338, 0, 2, 62);
+            Position((RectTransform)tools.Require<GameButton>("sell").transform, new Vector2(0,.5f), 473, 0, 240, 84);
+            Position((RectTransform)bar.Find(NodeLabel.Format("BagExtract")), new Vector2(0,.5f), 723, 0, 240, 84);
+            Position(tools.Require<GameText>("count").rectTransform, new Vector2(1,.5f), -148, 0, 116, 74);
+            Position((RectTransform)tools.Require<GameButton>("reset").transform, new Vector2(1,.5f), -41, 0, 82, 78);
+            var rules = tools.Require<RectTransform>("rules");
+            rules.localScale = new Vector3(scale, scale, 1);
+            rules.pivot = Vector2.up;
+            Position(rules, Vector2.up, 225 + rules.rect.width * .5f, -207 - rules.rect.height * .5f, rules.rect.width, rules.rect.height);
+            var empty = (RectTransform)rootTools.Find(NodeLabel.Format("BagSaleEmpty"));
+            empty.localScale = Vector3.one;
+            Position(empty, Vector2.one, -343 * scale, -214 - (root.rect.height - 214) * .5f, 623 * scale, root.rect.height - 214);
         }
 
+        /// <summary>设置多选遮罩。rect 是装备格内的蒙层，返回 void，复用勾号并让卡片的触摸穿透。</summary>
+        internal static void FitCheck(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var tint = rect.GetComponent<Image>();
+            tint.color = new Color(0,0,0,.90f);
+            tint.raycastTarget = false;
+            var check = (RectTransform)rect.GetChild(0);
+            Position(check, Vector2.one * .5f, 0, 0, 51, 51);
+            check.GetComponent<Image>().raycastTarget = false;
+        }
+
+        /// <summary>rect 为控件，anchor 为对齐点，x、y 为中心坐标，width 和 height 为宽高。返回 void，保持预制原有轴心。</summary>
         static void Position(RectTransform rect, Vector2 anchor, float x, float y, float width, float height)
         {
             rect.anchorMin = rect.anchorMax = anchor;

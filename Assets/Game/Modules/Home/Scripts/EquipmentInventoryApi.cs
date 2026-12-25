@@ -119,9 +119,15 @@ namespace AstralOath.Client.Home
 
         internal Task<EquipmentInventorySnapshot> ChangeLoadoutAsync(string requestId, string heroInstanceId,
             EquipmentInventoryItem[] items, long expectedVersion, CancellationToken token) =>
+            ChangePiecesAsync("loadout", requestId, heroInstanceId, items, expectedVersion, token);
+
+        /// <summary>提交同一批装备。action 为服务端动作，requestId 是幂等号，heroInstanceId 仅换装时指定，
+        /// items 是已确认的实例，expectedVersion 是报价版本，token 控制取消。返回 Task&lt;EquipmentInventorySnapshot&gt;，包含权威库存。</summary>
+        internal Task<EquipmentInventorySnapshot> ChangePiecesAsync(string action, string requestId, string heroInstanceId,
+            EquipmentInventoryItem[] items, long expectedVersion, CancellationToken token) =>
             SendAsync(new LoadoutMutation
             {
-                action = "loadout", requestId = requestId, heroInstanceId = heroInstanceId, expectedVersion = expectedVersion,
+                action = action, requestId = requestId, heroInstanceId = heroInstanceId, expectedVersion = expectedVersion,
                 changes = Array.ConvertAll(items, item => new SlotChange { slot = item.slot, instanceId = item.instanceId })
             }, token);
 

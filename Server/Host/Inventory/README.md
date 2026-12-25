@@ -62,6 +62,24 @@
 
 背包每个实例随快照返回 saleGold、salePowder 和 salePowderKind。向 `POST /api/inventory/equipment/actions` 提交 action=sell、requestId、instanceId、slot 和 expectedVersion。金额仅取服务端报价。服务端先锁定库存所有者，核对版本、装备归属、部位、锁定状态和穿戴关系。删除装备、入账、审计和保存回执同事务完成。同请求重试只读取回执。过期报价需重新确认。
 
+手动管理多选后，请把同一次确认的所有装备提交到同一接口。以下示例中的版本和实例号需取自当前背包快照。
+
+```json
+{
+  "requestId": "1742ce8ea0be4e10ada80fdddbe7bdb1",
+  "action": "sellBatch",
+  "expectedVersion": 17,
+  "changes": [
+    { "instanceId": "8add9e061ab446c6ba032dec45aaeccf", "slot": "weapon" },
+    { "instanceId": "a049d34063364e4e9776db01c2cc5fb0", "slot": "ring" }
+  ]
+}
+```
+
+- 批量请求的顶层 `instanceId`、`slot` 和 `heroInstanceId` 留空。每行必须有真实部位和实例号，允许同部位的不同装备。数量从 1 件到该玩家背包容量，请求体最多 128 KiB，足以容纳 900 条标准勾选记录。禁止重复实例和拆成多次单件出售。
+- 预览按 `saleGold` 求和，按 `salePowderKind` 分组汇总 `salePowder`。确认时由服务端重新计算，统一验证总额是否可入账。锁定、穿戴、缺失、部位错误、报价无效、余额溢出或版本过期均整批回滚。
+- 成功后返回完整 `EquipmentInventory` 快照，含新版 `version`、`used`、`items` 和 `materials` 余额。整批只推进一次版本，以请求号为主体记录一条 `inventory.equipment.sell_batch`。同请求重试可重排勾选顺序。更改勾选集合后需重新确认并生成新请求号。
+
 金币取装备等级基础表与品质倍率的乘积并向下取整。武器、头盔、铠甲和鞋子返还 ma_est1e，项链与戒指返还 ma_est1j。[国服更新公告](https://news.zlongame.com/jx/e7Notice/20230912/17558.html)给出等级和累计强化经验两个因素，后续[粉末合并说明](https://www.taptap.cn/moment/795381805812286792)区分装备和饰品。未找到官方逐级粉末表。
 
 当前项目在 OwnedEquipment.QuoteSale 估算粉末。基础值为 (239 + 6 × 装备等级) × 7 / 1000 取整，另加累计经验 × 391 / 82032 取整。依据是[85 级基础实测](https://www.reddit.com/r/EpicSeven/comments/1kesu4n)和[玩家报告的 +15 数量](https://www.reddit.com/r/EpicSeven/comments/1nnfff6)，后者按本项目 85 级传说装备的满强化经验换算。中间档及其他等级待逐项实测。以后取得权威表，应同步更新报价和用例。

@@ -41,13 +41,18 @@ namespace AstralOath.Client.Home
             return true;
         }
 
-        internal void Show(int count)
+        // count 为显示的星数。返回 void，按预制体量出的星宽和中心间距排列。
+        internal void Show(int count) => ShowAtPitch(count, 0f);
+
+        // count 为显示星数，relativePitch 是相邻星心距离占父宽的比例，传 0 使用预制体原样式。
+        // 返回 void。自定义间距时沿用当前布局给出的星宽，不覆盖复用前记录的默认样式。
+        internal void ShowAtPitch(int count, float relativePitch)
         {
             count = Mathf.Clamp(count, 0, stars.Length);
             for (int i = 0; i < stars.Length; ++i) stars[i].enabled = i < count;
             if (count == 0 || !parent || parent.rect.width <= 0f || !MeasureStyle()) return;
-            float actualWidth = width * parent.rect.width;
-            float actualPitch = pitch * parent.rect.width;
+            float actualWidth = relativePitch > 0f ? stars[0].rectTransform.rect.width : width * parent.rect.width;
+            float actualPitch = (relativePitch > 0f ? relativePitch : pitch) * parent.rect.width;
             float center = portrait ? parent.InverseTransformPoint(portrait.TransformPoint(portrait.rect.center)).x : parent.rect.center.x;
             for (int i = 0; i < count; ++i)
             {

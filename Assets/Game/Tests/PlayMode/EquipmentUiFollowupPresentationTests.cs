@@ -261,7 +261,7 @@ namespace AstralOath.Client.Tests
         private sealed class SaleReceipt : HttpMessageHandler
         {
             internal int Calls;
-            internal string Body, Route, Reply;
+            internal string Body, Route, Reply, SuccessMessage;
 
             /// <summary>记录 request 发出的售卖动作，token 控制取消，返回 Task&lt;HttpResponseMessage&gt; 包含剩余的已穿戴装备。</summary>
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
@@ -282,8 +282,8 @@ namespace AstralOath.Client.Tests
             private readonly BindingScope scope = new BindingScope(CancellationToken.None);
             private readonly EquipmentInventoryApi api;
             /// <summary>构建背包测试界面。capture 是渲染环境，transfer 指定候选装备是否已被占用，
-            /// sale 可指定售卖回执。构造完成后得到可释放的 Inventory 实例。</summary>
-            internal Inventory(Capture capture, bool transfer = false, SaleReceipt sale = null)
+            /// sale 可指定售卖回执，batch 为真时提供同部位多选和锁定装备。构造完成后得到可释放的 Inventory 实例。</summary>
+            internal Inventory(Capture capture, bool transfer = false, SaleReceipt sale = null, bool batch = false)
             {
                 Root = capture.Instantiate("HeroInventory");
                 // Keep the fixture focused on the production equipment page and its overlays.
@@ -306,6 +306,22 @@ namespace AstralOath.Client.Tests
                     snapshot.items[1].instanceId = "00000000000000000000000000000002";
                     sale.Reply = JsonUtility.ToJson(new EquipmentInventorySnapshot { capacity = 500, used = 1,
                         version = 2, items = new[] { snapshot.items[0] }, materials = new EquipmentEnhancementBalances { gold = 25525 } });
+                    if (batch)
+                    {
+                        var extra = Item(0, "00000000000000000000000000000003");
+                        extra.grade = "good";
+                        extra.saleGold = 125;
+                        extra.salePowder = 2;
+                        extra.salePowderKind = "ma_est1e";
+                        var locked = Item(0, "00000000000000000000000000000004");
+                        locked.locked = true;
+                        locked.saleGold = locked.salePowder = 1;
+                        locked.salePowderKind = "ma_est1e";
+                        snapshot.items = snapshot.items.Concat(new[] { extra, locked }).ToArray();
+                        snapshot.used = 4;
+                        sale.Reply = JsonUtility.ToJson(new EquipmentInventorySnapshot { capacity = 500, used = 2,
+                            version = 2, items = new[] { snapshot.items[0], locked }, materials = new EquipmentEnhancementBalances { gold = 25650 } });
+                    }
                     api.InventoryChanged += incoming => snapshot = incoming;
                     var http = typeof(EquipmentInventoryApi).GetField("http", Hidden);
                     ((HttpClient)http.GetValue(api)).Dispose();
@@ -321,6 +337,8 @@ namespace AstralOath.Client.Tests
                     (Func<HeroInventoryItem, BattleStats>)(_ => new BattleStats(100, 1000, 100, 100)),
                     (Func<string, (int attack, int health)>)(_ => (0, 0)), (Action<Image,string>)((image,id)=>{image.sprite=id==null?null:global::AstralOath.Editor.TestCharacterArt.Thumb(heroArt.id);image.enabled=image.sprite;}), (Action)(() => { }),
                     homeArt.star, homeArt.awakenedStar }, null);
+                if (sale != null)
+                    type.GetProperty("ShowNotice", Hidden).SetValue(binder, (Action<string>)(message => sale.SuccessMessage = message));
                 Call(binder, "Bind", scope);
                 ((Task)Call(binder, "LoadAsync", snapshot, scope.Token)).GetAwaiter().GetResult();
                 Call(binder, "Show", true, "boots");
@@ -407,13 +425,16 @@ namespace AstralOath.Client.Tests
             yield return Visible(dialog);
             capture.Frame("equipment-sale");
             var prompt = dialog.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
-            Assert.That(prompt.Require<GameText>("title").text, Does.Contain("出售装备"));
-            Assert.That(prompt.Require<GameText>("body").text, Does.Contain("25,525").And.Contain("装备强化粉末").And.Contain("396"));
+            Assert.That(prompt.Require<GameText>("title").text, Is.EqualTo("出售"));
+            Assert.That(prompt.Require<GameText>("body").text, Does.Contain("1件道具"));
+            var values = prompt.GetComponentsInChildren<GameText>().Select(label => label.text).ToArray();
+            Assert.That(values, Does.Contain("25,525").And.Contain("396"));
             prompt.Require<GameButton>("cancel").onClick.Invoke();
             yield return new WaitForSecondsRealtime(.35f);
             Assert.That(dialog.activeSelf, Is.False);
             Assert.That(sell.IsInteractable(), Is.True);
             Assert.That(receipt.Calls, Is.Zero);
+            Assert.That(receipt.SuccessMessage, Is.Null);
             sell.onClick.Invoke();
             yield return Visible(dialog);
             prompt.Require<GameButton>("confirm").onClick.Invoke();
@@ -424,7 +445,71 @@ namespace AstralOath.Client.Tests
             Assert.That(dialog.activeSelf, Is.False);
             Assert.That(bag.Require<GameText>("capacity").text, Is.EqualTo("1/500"));
             Assert.That(sell.IsInteractable(), Is.False);
+            Assert.That(receipt.SuccessMessage, Does.Contain("25,525"));
             capture.Frame("equipment-sold");
+        }
+
+        /// <summary>无参数。验证受保护装备不可加入、默认自动选择、同部位多选以及成交后退出整理。返回 IEnumerator 等待真实界面和模拟 HTTP 回执。</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BagCommitsSameSlotSelectionOnce()
+        {
+            using var capture = new Capture();
+            var receipt = new SaleReceipt();
+            using var inventory = new Inventory(capture, sale: receipt, batch: true);
+            inventory.Bag();
+            var gear = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var bag = gear.Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            var content = bag.Require<ScrollRect>("items").content;
+            var manage = bag.Require<GameButton>("review");
+            manage.onClick.Invoke();
+            yield return null;
+            var tools = bag.transform.Find(NodeLabel.Format("BagSaleTools")).GetComponent<BindingMap>();
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", Hidden).Invoke(view, new object[] { inventory.Root });
+            view.Validate();
+            foreach (int width in new[] { 1400, 2348, 1920 })
+            {
+                capture.Resize(width);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Call(view, "LayoutBagPage");
+                yield return null;
+                capture.Frame("equipment-organizing-" + width);
+                var corners = new Vector3[4];
+                ((RectTransform)tools.Require<GameButton>("reset").transform).GetWorldCorners(corners);
+                float right = corners[2].x;
+                ((RectTransform)bag.Require<GameButton>("sort").transform).GetWorldCorners(corners);
+                Assert.That(right, Is.LessThan(corners[0].x), "重置按钮不能覆盖排序入口");
+            }
+            var available = content.GetComponentsInChildren<BindingMap>().Where(row => row.transform.parent == content).ToArray();
+            Assert.That(available.Length, Is.EqualTo(2));
+            tools.Require<GameButton>("settings").onClick.Invoke();
+            yield return null;
+            capture.Frame("equipment-criteria");
+            tools.Require<GameButton>("dismiss").onClick.Invoke();
+            tools.Require<GameButton>("auto").onClick.Invoke();
+            Assert.That(tools.Require<GameText>("count").text, Is.EqualTo("[ 1 ]"));
+            available.First(row => row.name == NodeLabel.Format("00000000000000000000000000000002"))
+                .Require<GameButton>("select").onClick.Invoke();
+            Assert.That(tools.Require<GameText>("count").text, Is.EqualTo("[ 2 ]"));
+            bag.Require<GameButton>("sort").onClick.Invoke();
+            yield return null;
+            tools.Require<GameButton>("sell").onClick.Invoke();
+            var dialog = gear.Require<GameObject>("dialog");
+            yield return Visible(dialog);
+            var prompt = dialog.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
+            Assert.That(prompt.GetComponentsInChildren<GameText>().Select(text => text.text), Does.Contain("25,650").And.Contain("398"));
+            prompt.Require<GameButton>("confirm").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.55f);
+            Assert.That(receipt.Calls, Is.EqualTo(1));
+            Assert.That(receipt.Body, Does.Contain("\"sellBatch\"").And.Contain("00000000000000000000000000000002")
+                .And.Contain("00000000000000000000000000000003").And.Not.Contain("00000000000000000000000000000004").And.Not.Contain("25650"));
+            Assert.That(receipt.SuccessMessage, Does.Contain("25,650"));
+            Assert.That(tools.gameObject.activeSelf, Is.False);
+            Assert.That(manage.GetComponent<BindingMap>().Require<GameText>("label").text, Is.EqualTo("管理"));
+            Assert.That(bag.Require<GameText>("capacity").text, Is.EqualTo("2/500"));
+            Assert.That(dialog.activeSelf, Is.False);
         }
 
         [UnityTest, Timeout(30000)]
