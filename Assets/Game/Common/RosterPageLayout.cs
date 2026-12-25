@@ -113,11 +113,47 @@ namespace AstralOath.Client.Common
             {
                 if(expanded)Rect(R("rosterSidebar"),root,.012f,.19f,.808f,.81f,Vector2.zero,Vector2.one);
                 else Rect(R("rosterSidebar"),root,.780f,.16f,.22f,transferMode ? .84f : .711f,Vector2.zero,Vector2.one);
+                // unit_detail.csb 的 RIGHT 组以 1280×720 右下角为基准，页脚随卡片等比缩放，宽屏不拉长按钮。
+                float scale=Mathf.Min(root.rect.height/720f,root.rect.width/1152f);
                 var footer=R("rosterCollapsedFooter");
-                Rect(footer,root,.805f,.861f,.19f,.119f,new Vector2(1,0));
-                Area(footer,"Footer divider",0,.015f,1,.095f,new Vector2(0,1),Vector2.one);
-                var reset=Role(footer,"Reset equipment");Rect(reset,footer,0,.22f,.20f,.63f);Area(reset,"Reset icon",.08f,.08f,.84f,.84f);
-                var transfer=Role(footer,"Transfer hero");Rect(transfer,footer,.234f,.22f,.71f,.63f);Area(transfer,"Transfer icon",.05f,.16f,.18f,.68f);Area(transfer,"Transfer caption",.25f,.07f,.69f,.86f);
+                Add(footer);
+                if(write)
+                {
+                    var anchor=new Vector2(1f,0f);
+                    var size=new Vector2(287f,99f)*scale;
+                    Place(footer,root,size,new Vector2(root.rect.xMax-size.x*.5f,root.rect.yMin+size.y*.5f),anchor,anchor);
+                }
+                // parent（RectTransform）为父节点，name（string）为子节点名，x、y（float）为距父节点左下角的中心坐标，
+                // width、height（float）为含透明边的源图尺寸。返回 RectTransform，供子节点定位和调整显示。
+                RectTransform FooterPart(RectTransform parent,string name,float x,float y,float width,float height)
+                {
+                    var part=Role(parent,name);
+                    Add(part);
+                    if(write)Place(part,parent,new Vector2(width,height)*scale,parent.rect.min+new Vector2(x,y)*scale,
+                        Vector2.one*.5f,Vector2.one*.5f);
+                    return part;
+                }
+                var divider=FooterPart(footer,"Footer divider",163.5f,93f,325f,12f);
+                var reset=FooterPart(footer,"Reset equipment",31.5f,49.5f,63f,59f);
+                var undoIcon=FooterPart(reset,"Reset icon",32f,31f,50f,50f);
+                var transfer=FooterPart(footer,"Transfer hero",168.5f,49.5f,205f,59f);
+                var arrows=FooterPart(transfer,"Transfer icon",28f,23f,60f,57f);
+                var caption=FooterPart(transfer,"Transfer caption",122f,32f,145f,32f);
+                if(write)
+                {
+                    // 原图九宫格包括透明边。按 01:33 的可见亮度保留未启用的装备回退和传送入口的层级差。
+                    var undoPlate=reset.GetComponent<UnityEngine.UI.Image>();
+                    var sendPlate=transfer.GetComponent<UnityEngine.UI.Image>();
+                    undoPlate.pixelsPerUnitMultiplier=sendPlate.pixelsPerUnitMultiplier=1f/scale;
+                    undoPlate.color=new Color32(60,60,60,255);
+                    sendPlate.color=new Color32(98,98,98,255);
+                    undoIcon.GetComponent<UnityEngine.UI.Image>().color=new Color32(82,82,82,255);
+                    arrows.GetComponent<UnityEngine.UI.Image>().color=new Color32(128,128,128,255);
+                    divider.GetComponent<UnityEngine.UI.Image>().color=new Color32(100,100,100,76);
+                    var label=caption.GetComponent<GameText>();
+                    label.fontSize=24f*.72f*scale;
+                    label.color=new Color32(128,128,128,255);
+                }
             }
             else if(section==Section.Header)
             {

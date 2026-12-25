@@ -44,6 +44,7 @@ namespace AstralOath.Client.Tests
             Assert.That(art.Find(NodeLabel.Path("token_hero1")).GetComponent<Image>().sprite,Is.Not.Null);
         }
 
+        // 无参数，返回 IEnumerator。等待英雄页布局及立绘切换完成，检查收起列表时底部入口、切换方向和纹理回收。
         [UnityTest,Timeout(30000)]
         public IEnumerator RosterPortraitSlidesByVisibleOrderAndReleasesThePreviousFrame()
         {
@@ -84,6 +85,45 @@ namespace AstralOath.Client.Tests
             }
             yield return new WaitForSecondsRealtime(.4f);
             Record("RosterStart");
+            var footer=page.Require<RectTransform>("rosterCollapsedFooter");
+            // path（string）是相对页脚的节点路径。返回 Rect，表示扣除原图透明边后在录屏左上角坐标系中的可见边界。
+            Rect FooterBounds(string path)
+            {
+                var part=(RectTransform)footer.Find(NodeLabel.Path(path));
+                var corners=render.Corners(part);
+                var bounds=Rect.MinMaxRect(corners[0].x,1320f-corners[2].y,corners[2].x,1320f-corners[0].y);
+                if(path=="Reset equipment"||path=="Transfer hero")
+                {
+                    float pixel=render.Canvas.scaleFactor/part.GetComponent<Image>().pixelsPerUnitMultiplier;
+                    // BtnSmallBlack 的 36×34 源图中可见范围为 x=2..31、y=1..28。
+                    bounds.xMin+=2f*pixel;
+                    bounds.xMax-=4f*pixel;
+                    bounds.yMin+=pixel;
+                    bounds.yMax-=5f*pixel;
+                }
+                return bounds;
+            }
+            var reset=FooterBounds("Reset equipment");
+            var send=FooterBounds("Transfer hero");
+            Assert.That(reset.x,Is.EqualTo(1824f).Within(3f),"01:33 的装备回退按钮应与英雄列表分隔线左端对齐。");
+            Assert.That(reset.width,Is.EqualTo(104f).Within(3f));
+            Assert.That(send.x,Is.EqualTo(1945f).Within(3f));
+            Assert.That(send.width,Is.EqualTo(364f).Within(3f));
+            foreach(var rect in new[]{reset,send})
+            {
+                Assert.That(rect.y,Is.EqualTo(1177f).Within(3f));
+                Assert.That(rect.height,Is.EqualTo(97f).Within(3f));
+            }
+            Assert.That(FooterBounds("Footer divider").center.y,Is.EqualTo(1148f).Within(3f));
+            // 还原图标在完整纹理中的位置，避免仅放大矩形，箭头本身仍然偏小或偏高。
+            var undo=FooterBounds("Reset equipment/Reset icon");
+            var arrows=FooterBounds("Transfer hero/Transfer icon");
+            Assert.That(undo.x+undo.width*.46f,Is.EqualTo(1876f).Within(3f));
+            Assert.That(undo.width*.72f,Is.EqualTo(65f).Within(3f));
+            Assert.That(arrows.x+arrows.width*59f/120f,Is.EqualTo(1991f).Within(3f));
+            Assert.That(arrows.y+arrows.height*42f/114f,Is.EqualTo(1227f).Within(3f));
+            Assert.That(arrows.width*56f/120f,Is.EqualTo(52f).Within(3f));
+            Assert.That(FooterBounds("Transfer hero/Transfer caption").center.x,Is.EqualTo(2165f).Within(3f));
             foreach(var step in new[]{(index:1,sign:-1),(index:2,sign:-1),(index:0,sign:1)})
             {
                 var previous=portrait.texture;
@@ -129,6 +169,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。等待传送页和确认框完成切换，验证选取与撤销保留滚动位置、受保护英雄和取消时不提交。
         [UnityTest,Timeout(30000)]
         public IEnumerator TransferPreviewProtectsMarkedHeroesAndCancelsWithoutPosting()
         {
@@ -188,6 +229,31 @@ namespace AstralOath.Client.Tests
             }
             yield return null;
             Record("TransferEmpty");
+            var focus=scroll.GetComponent<FocusedRosterScroll>();
+            focus.Focus(3);
+            yield return null;
+            var candidates=(HeroInventoryItem[])typeof(HeroInventoryBinder).GetField("visible",flags).GetValue(binder);
+            int choice=System.Array.FindIndex(heroes,h=>h.instanceId==candidates[3].instanceId);
+            float offset=scroll.content.anchoredPosition.y;
+            Assert.That(offset,Is.GreaterThan(0f));
+            Record("TransferScrolled");
+            Click(choice);
+            yield return null;
+            CollectionAssert.AreEqual(new[]{heroes[choice].instanceId},selected);
+            float afterPick=scroll.content.anchoredPosition.y;
+            Record("TransferPicked");
+            // 独立复现取消路径，让选取失败时也能检查取消是否回到首行。
+            focus.Focus(3);
+            yield return null;
+            transfer.Require<RectTransform>("slot0").GetComponentInChildren<GameButton>().onClick.Invoke();
+            yield return null;
+            Assert.That(selected,Is.Empty);
+            float afterCancel=scroll.content.anchoredPosition.y;
+            Record("TransferRemoved");
+            Assert.That(new[]{afterPick,afterCancel},Is.EqualTo(new[]{offset,offset}).Within(.5f),
+                "选入和移出传送槽都应保留当前滚动位置。");
+            focus.Focus(0);
+            yield return null;
             Click(0);
             CollectionAssert.AreEqual(new[]{heroes[0].instanceId},selected);
             Assert.That(transfer.Require<GameText>("count0").text,Is.EqualTo("800"));

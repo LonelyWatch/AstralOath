@@ -18,6 +18,28 @@ class CatalogTests(unittest.TestCase):
         mutate(self.catalog)
         self.assertTrue(validate(self.catalog), "Invalid catalog must be rejected")
 
+    # self 为目录测试实例，返回 None。验证相同体力下材料关保持入门保底、正式档位收益严格递增。
+    def test_material_stages_improve_on_the_starter_without_a_new_tie(self):
+        for kind, unit in [
+            ("equipment_stone", "ma_est2e"),
+            ("accessory_stone", "ma_est2j"),
+            ("penguin", "ma_m8011"),
+            ("spirit_flower", "ma_elemental_1"),
+        ]:
+            stages = sorted((s for s in self.catalog["stages"] if s["typeId"] == kind), key=lambda s: s["difficulty"])
+            self.assertEqual([8] * 8, [s["energyCost"] for s in stages])
+            self.assertEqual([[{"id": unit, "quantity": count}] for count in (1, 2, 3)],
+                             [s["fixedRewards"] for s in stages[:3]], kind)
+            ids = sorted({r["id"] for s in stages for r in s["fixedRewards"]})
+            if kind == "spirit_flower":
+                # 花用于不同星级，按高阶到低阶逐级比较，不假设它们能按固定比例兑换。
+                rewards = [{r["id"]: r["quantity"] for r in s["fixedRewards"]} for s in stages]
+                amounts = [tuple(row.get(key, 0) for key in reversed(ids)) for row in rewards]
+            else:
+                value = dict(zip(ids, (1, 3, 9), strict=True))
+                amounts = [sum(value[r["id"]] * r["quantity"] for r in s["fixedRewards"]) for s in stages]
+            self.assertTrue(all(b > a for a, b in zip(amounts, amounts[1:])), (kind, amounts))
+
     def test_source_accepts_seven_types_each_with_starter_and_seven_tiers(self):
         self.assertEqual([], validate(self.catalog))
         self.assertEqual(7, len(self.catalog["types"]))

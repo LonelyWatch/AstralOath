@@ -210,6 +210,8 @@ namespace AstralOath.Client.Home
                 }
             }
 
+            // info（Information）为详情列，item（EquipmentInventoryItem）为当前装备，setCount（int）为佩戴者的同套件数。
+            // 返回 void，刷新装备详情，在首次布局前也正确解析套装名和激活件数的样式。
             internal void PaintInformation(Information info, EquipmentInventoryItem item, int setCount)
             {
                 var map = info.Column;
@@ -230,7 +232,9 @@ namespace AstralOath.Client.Home
                 var emblem = map.Require<Image>("setIcon");
                 emblem.sprite = SetArt(item);
                 emblem.enabled = emblem.sprite;
-                map.Require<GameText>("set").text = SetProgress(item, setCount, emphasizeName: true);
+                var set = map.Require<GameText>("set");
+                set.richText = true;
+                set.text = SetProgress(item, setCount, emphasizeName: true);
             }
         }
 

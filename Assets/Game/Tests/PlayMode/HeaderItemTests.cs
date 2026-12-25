@@ -70,7 +70,7 @@ namespace AstralOath.Client.Tests
                     Assert.That(pointer.eligibleForClick, Is.False);
                     Assert.That(tip.gameObject.activeSelf, Is.False);
                 }
-                var summon = Hook("Summon", "SummonWindow", binder.BindSummon);
+                var summon = Hook("Summon", "SummonWindow", map => binder.BindSummon(map, () => "epicBookmarks"));
                 foreach (string key in new[] { "transmitBalance", "moonBalance", "mysticBalance", "balance", "skyBalance" })
                     Assert.That(summon.Require<GameText>(key).transform.parent.GetComponent<GameLongPress>(), Is.Not.Null, key);
                 var shop = Hook("Shop", "ShopWindow", binder.BindShop);

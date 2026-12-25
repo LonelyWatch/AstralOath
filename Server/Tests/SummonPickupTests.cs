@@ -11,6 +11,47 @@ public sealed class SummonPickupTests
 {
     private static readonly DateTimeOffset Opens = new(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
+    /// <summary>无参数，返回 void。验证两周双普通 UP 的时间、各池独立保底、誓约排除和旧愿望单保留，光暗排期不变。</summary>
+    [Fact]
+    public void TwoWeekPickupsKeepPolitisOutOfCovenantAndPreserveMystic()
+    {
+        var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        var from = new DateTimeOffset(2026, 12, 25, 16, 0, 0, TimeSpan.Zero);
+        var end = from.AddDays(14);
+        Assert.DoesNotContain("c1112", catalog.WishHeroCandidates);
+        Assert.Contains("c1112", catalog.HeroTicketCandidates());
+        Assert.Contains("c1027", catalog.WishHeroCandidates);
+        var wishes = catalog.DefaultWishlist();
+        var stale = wishes with { Heroes = ["c1112", ..wishes.Heroes!.Skip(1)] };
+        var restored = catalog.RestoreWishlist(stale);
+        Assert.All(stale.Heroes!.Skip(1), id => Assert.Contains(id, restored.Heroes!));
+        Assert.DoesNotContain("c1112", restored.Heroes!);
+        Assert.Equal(7, restored.Heroes!.Length);
+        Assert.Throws<EntryProblem>(() => catalog.ValidateWishlist(stale));
+        Assert.Equal(end, catalog.NextBannerChangeUtc(from));
+        Assert.Contains(catalog.Active(from.AddTicks(-1)), b => b.Id == "ravi");
+        foreach (var time in new[] { from, end.AddTicks(-1) })
+        {
+            var active = catalog.Active(time);
+            var covenant = active.Single(b => b.Id == "covenant");
+            Assert.DoesNotContain(catalog.Entries(covenant, stale), x => x.TemplateId == "c1112");
+            Assert.Equal(new[] { "c2049", "c2036" }, active.Single(b => b.Id == "moonlight").FeaturedHeroes!.Select(h => h.HeroId));
+            var pools = active.Where(b => b.Id is "politis" or "charles").ToArray();
+            Assert.DoesNotContain(active, b => b.Id == "ravi");
+            Assert.Equal(2, pools.Length);
+            Assert.NotEqual(SummonStore.PityKey(pools[0]), SummonStore.PityKey(pools[1]));
+            foreach (var pool in pools)
+            {
+                Assert.Equal(from, pool.StartUtc);
+                Assert.Equal(end, pool.EndUtc);
+                var up = Assert.Single(catalog.Entries(pool, restored), x => x.Featured && x.Kind == "hero");
+                Assert.Equal(pool.Id == "politis" ? "c1112" : "c1027", up.TemplateId);
+            }
+        }
+        Assert.DoesNotContain(catalog.Active(end), b => b.Id is "politis" or "charles");
+        Assert.Contains(catalog.Active(end), b => b.Id == "galaxy");
+    }
+
     private static string Resource(string name)
     {
         using var reader = new StreamReader(typeof(SummonCatalog).Assembly.GetManifestResourceStream(name)!);
@@ -51,7 +92,8 @@ public sealed class SummonPickupTests
         Assert.DoesNotContain(catalog.Active(Opens.AddTicks(-1)), b => b.Id == "mixed");
         Assert.Equal(Opens, catalog.NextBannerChangeUtc(Opens.AddTicks(-1)));
         Assert.Equal(Opens.AddDays(2), catalog.NextBannerChangeUtc(Opens));
-        Assert.Null(catalog.NextBannerChangeUtc(Opens.AddDays(2)));
+        var standard = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        Assert.Equal(standard.NextBannerChangeUtc(Opens.AddDays(2)), catalog.NextBannerChangeUtc(Opens.AddDays(2)));
         var active = catalog.Active(Opens);
         var current = Assert.Single(active, b => b.Id == "mixed");
         Assert.Equal("c2011", current.FeaturedHero);
@@ -79,7 +121,7 @@ public sealed class SummonPickupTests
     [Fact]
     public void GuaranteeUsesOnlyTheCombinedFeaturedHeroWeight()
     {
-        var banner = SummonCatalog.Load(ArtifactCatalogReader.Load()).Active(Opens).Single(b => b.Id == "ravi");
+        var banner = SummonCatalog.Load(ArtifactCatalogReader.Load()).Active(Opens.AddDays(-10)).Single(b => b.Id == "ravi");
         SummonEntry[] entries = [
             new("artifact", "efw01", 5, 200000, 2m, true),
             new("hero", "c2011", 4, 50000, .5m, true),
@@ -109,7 +151,8 @@ public sealed class SummonPickupTests
         Event(config)["featuredHeroes"]![2]!["heroId"] = "c1034";
         var catalog = Catalog(config);
         Assert.DoesNotContain(catalog.Active(Opens), b => b.Id == "mixed");
-        Assert.Null(catalog.NextBannerChangeUtc(Opens.AddTicks(-1)));
+        var standard = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        Assert.Equal(standard.NextBannerChangeUtc(Opens.AddTicks(-1)), catalog.NextBannerChangeUtc(Opens.AddTicks(-1)));
         Assert.Contains(catalog.Active(Opens), b => b.Id == "covenant");
     }
 
@@ -415,7 +458,7 @@ public sealed class SummonPickupTests
         var store = new SummonStore(db, catalog, true, clock);
         var state = await store.Read(player, ct);
         var offer = Assert.Single(state.Banners, b => b.Id == "moonlight");
-        var ordinary = Assert.Single(state.Banners, b => b.Id == "ravi");
+        var ordinary = Assert.Single(state.Banners, b => b.Id == "politis");
         Assert.Equal("mystic_medals", Wire(offer).GetProperty("payment").GetString());
         Assert.Equal("bookmarks", Wire(ordinary).GetProperty("payment").GetString());
         var request = new SummonRequest(SocialFixture.Id(), offer.Id, offer.Revision, 1, "mystic_medals");

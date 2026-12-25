@@ -449,6 +449,90 @@ namespace AstralOath.Client.Tests
             capture.Frame("equipment-sold");
         }
 
+        // 无参数，返回 IEnumerator。等待真实背包重排和离线售卖回执，核对套装行显示及选择、取消、库存更新、成交和末页收缩时的滚动位置。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BagSaleKeepsScrollAndClampsShorterInventory()
+        {
+            using var capture = new Capture();
+            var receipt = new SaleReceipt();
+            using var inventory = new Inventory(capture, sale: receipt);
+            inventory.Bag();
+            var binder = Field(inventory, "binder");
+            var gear = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var bag = gear.Require<BindingMap>("bagPane");
+            var scroll = bag.Require<ScrollRect>("items");
+            yield return Visible(bag.gameObject);
+            var items = Enumerable.Range(1, 80).Select(index => Item(0, index.ToString("D32", CultureInfo.InvariantCulture))).ToArray();
+            foreach (var item in items)
+            {
+                item.saleGold = 125;
+                item.salePowder = 2;
+                item.salePowderKind = "ma_est1e";
+            }
+            // version（int）是模拟库存版本，rows（EquipmentInventoryItem[]）为剩余装备。返回 EquipmentInventorySnapshot，供推送和成交回执共用。
+            EquipmentInventorySnapshot Stock(int version, EquipmentInventoryItem[] rows) => new EquipmentInventorySnapshot
+            {
+                capacity = 500, used = rows.Length, version = version, items = rows, materials = new EquipmentEnhancementBalances()
+            };
+            Call(binder, "OnRemoteInventory", Stock(2, items));
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = .5f;
+            yield return null;
+            float offset = scroll.content.anchoredPosition.y;
+            Assert.That(offset, Is.GreaterThan(200f), "测试库存必须足以滚动。");
+            bag.Require<GameButton>("review").onClick.Invoke();
+            yield return null;
+            var tools = bag.transform.Find(NodeLabel.Format("BagSaleTools")).GetComponent<BindingMap>();
+            var candidates = scroll.content.GetComponentsInChildren<BindingMap>()
+                .Where(row => row.transform.parent == scroll.content && scroll.viewport.rect.Contains(
+                    (Vector2)scroll.viewport.InverseTransformPoint(row.transform.position))).Take(2).ToArray();
+            Assert.That(candidates.Length, Is.EqualTo(2));
+            var first = candidates[0].Require<GameButton>("select");
+            first.onClick.Invoke();
+            yield return null;
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(offset).Within(1f));
+            first.onClick.Invoke();
+            yield return null;
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(offset).Within(1f));
+            first.onClick.Invoke();
+            candidates[1].Require<GameButton>("select").onClick.Invoke();
+            var sold = candidates.Select(row => row.name).ToArray();
+            var remaining = items.Where(item => !sold.Contains(NodeLabel.Format(item.instanceId))).ToArray();
+            Assert.That(remaining.Length, Is.EqualTo(78));
+            capture.Frame("equipment-sale-scrolled");
+            var set = bag.Require<GameText>("set");
+            set.ForceMeshUpdate();
+            Assert.That(set.GetParsedText(), Is.EqualTo("暴击套装 (0/2)"), "整理首次渲染不能显示富文本标签。");
+            Call(binder, "OnRemoteInventory", Stock(3, items));
+            yield return null;
+            float afterUpdate = scroll.content.anchoredPosition.y;
+            Assert.That(tools.Require<GameText>("count").text, Is.EqualTo("[ 2 ]"));
+            // 独立检查回执，即使库存推送已经丢失位置也能复现售卖回顶。
+            scroll.content.anchoredPosition = new Vector2(scroll.content.anchoredPosition.x, offset);
+            receipt.Reply = JsonUtility.ToJson(Stock(4, remaining));
+            tools.Require<GameButton>("sell").onClick.Invoke();
+            var dialog = gear.Require<GameObject>("dialog");
+            yield return Visible(dialog);
+            dialog.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>().Require<GameButton>("confirm").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.55f);
+            Assert.That(receipt.Calls, Is.EqualTo(1));
+            Assert.That(bag.Require<GameText>("capacity").text, Is.EqualTo("78/500"));
+            capture.Frame("equipment-sale-receipt");
+            set.ForceMeshUpdate();
+            Assert.That(set.GetParsedText(), Is.EqualTo("暴击套装 (0/2)"), "出售后仍应显示套装名及实际件数。");
+            float afterSale = scroll.content.anchoredPosition.y;
+            scroll.verticalNormalizedPosition = 0f;
+            yield return null;
+            Call(binder, "OnRemoteInventory", Stock(5, remaining.Take(45).ToArray()));
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            float lastPage = scroll.content.rect.height - scroll.viewport.rect.height;
+            Assert.That(lastPage, Is.GreaterThan(0f));
+            Assert.That(new[] { afterUpdate, afterSale, scroll.content.anchoredPosition.y },
+                Is.EqualTo(new[] { offset, offset, lastPage }).Within(1f), "刷新与售卖应保留原位置，超过末行时只收回到新末页。");
+        }
+
         /// <summary>无参数。验证受保护装备不可加入、默认自动选择、同部位多选以及成交后退出整理。返回 IEnumerator 等待真实界面和模拟 HTTP 回执。</summary>
         [UnityTest, Timeout(30000)]
         public IEnumerator BagCommitsSameSlotSelectionOnce()

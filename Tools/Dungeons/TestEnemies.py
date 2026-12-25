@@ -399,6 +399,20 @@ class SeedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             BuildSeed.render_starter_upgrade(self.catalog, self.enemies)
 
+    # self 为测试实例，返回 None。校验材料迁移仅修改预期低档，旧版与新版均可重建，额外金币修改会被拒绝。
+    def test_reward_upgrade_preserves_historical_migrations(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".artifacts") as folder:
+            for filename, mode in [("092DungeonBoss.sql", {"boss_upgrade": True}),
+                                   ("094DungeonRewards.sql", {"reward_upgrade": True})]:
+                output = Path(folder) / filename
+                write_seed(output, **mode)
+                self.assertEqual((MIGRATIONS / filename).read_text(encoding="ascii"), output.read_text(encoding="ascii"))
+        changes, = migration_documents("094DungeonRewards.sql")
+        self.assertEqual(len(changes), 13)
+        next(s for s in self.catalog["stages"] if s["id"] == "gold_1")["fixedRewards"][0]["quantity"] += 1
+        with self.assertRaises(ValueError):
+            BuildSeed.render_reward_upgrade(self.catalog, self.enemies)
+
     # self 为测试实例，返回 None。核对 080 和 091 可重建，并阻止意外把其他经济参数混入经验调整。
     def test_experience_upgrade_is_reproducible_and_limited_to_account_xp(self):
         base = ROOT / ".artifacts/DungeonValidation"

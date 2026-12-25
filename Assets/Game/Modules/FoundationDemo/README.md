@@ -42,6 +42,8 @@
 
 `HeaderItemBinder` 绑定通用账号栏、商店、召唤、邮件及装备和神器强化页。长按图标或余额显示通用物品信息，实时读取数量并去掉上限，松手关闭。短按保留原跳转，长按消费点击。页面释放时解绑，过期异步结果不会再次打开弹板。邮件窗口内的顶栏只绑定 `MailEntryBinder.BindCounter`，避免再次打开邮件。
 
+召唤页的 `mysticBalance` 格会随卡池切换复用。通用弹板完成加载后，读取召唤 Binder 提供的 `SharedHeaderItemId`，按实际物品区分史诗书签或神秘奖牌，同步更新 `RewardItemText` 说明、`ItemFrames` 品质底图和当下余额。即使史诗书签剩余 0 张、抽卡报价显示誓约书签，长按绿色图标仍显示史诗书签。PlayMode 的 `SummonReadingTests.SharedSummonTokenShowsCurrentItemOnHold` 连续检查两种资源往返切换，使用 `ASTRAL_SUMMON_CAPTURE_DIR` 保存弹板实拍。
+
 ### 模拟战与商店的界面接线
 
 启动导航为房间和目录提供共用的角色美术加载入口。商城直接到账的组合奖励交给通用领奖，附上按物品标识取得的说明，单件的持有量由对应钱包或库存提供。

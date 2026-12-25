@@ -7,6 +7,7 @@ namespace AstralOath.Client.Home
 {
     internal sealed partial class EquipmentInventoryBinder
     {
+        // 无参数，返回 void。循环切换背包排序，普通浏览时定位首行，整理时保持候选列表的原偏移。
         private void CycleBagOrder()
         {
             if (busy) return;
@@ -17,7 +18,7 @@ namespace AstralOath.Client.Home
                 false => true,
                 true => (bool?)null
             };
-            Refresh();
+            Refresh(resetBagScroll:!organizingBag);
         }
 
         private IEnumerable<EquipmentInventoryItem> OrderBagItems(IEnumerable<EquipmentInventoryItem> items)

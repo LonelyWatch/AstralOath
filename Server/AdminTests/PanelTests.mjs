@@ -125,6 +125,46 @@ test('编辑已投递活动保留锁定字段、附件、版本',async()=>{
   assert.deepEqual(calls.at(-1).body.draft,campaign.draft);
 });
 
+// 无参数，返回 Promise<void>。验证新人登录活动的注册下界和重置时间分别显示，编辑锁定的活动不会丢失注册窗口。
+test('新人邮件按注册后服务日数限制，注册下界与每日重置时间独立',async()=>{
+  const gift={...campaign,startUtc:'2026-12-24T19:00:00Z',registrationFromUtc:'2026-12-25T16:00:00Z',registrationDays:3};
+  const {find,calls}=await panel([gift]);
+  await find('编辑').onclick();
+  assert.equal(find('注册起始时间').value,'2026-12-26T00:00:00');
+  assert.equal(find('注册后服务日数').value,'3');
+  assert.equal(find('活动起点').value,'2026-12-25T03:00:00');
+  assert.equal(find('注册后服务日数').disabled,true);
+  await find('form').onsubmit({preventDefault(){}});
+  assert.equal(calls.at(-1).body.registrationDays,3);
+  assert.equal(calls.at(-1).body.registrationFromUtc,gift.registrationFromUtc);
+});
+
+// 无参数，返回 Promise<void>。验证新建每日登录活动的注册条件、北京日界及预览确认。
+test('注册窗口可按活动新建并在预览确认后保存',async()=>{
+  const {find,calls}=await panel();
+  await find('新建活动').onclick();
+  const trigger=find('触发方式'),submit=find('form').onsubmit;
+  trigger.value='periodicLogin';trigger.onchange();
+  find('活动名称').value='新手礼包';
+  find('最多 120 字').value='每日欢迎';
+  find('活动起点').value='2031-01-05T03:00';
+  find('注册起始时间').value='2031-01-06T00:00';
+  find('注册起始时间').oninput();
+  assert.equal(find('注册后服务日数').required,true);
+  await submit({preventDefault(){}});
+  assert.equal(calls.filter(c=>c.body).length,0);
+  find('注册后服务日数').value='3';
+  await submit({preventDefault(){}});
+  const preview=calls.at(-1);
+  assert.equal(preview.body.startUtc,'2031-01-04T19:00:00.000Z');
+  assert.equal(preview.body.registrationFromUtc,'2031-01-05T16:00:00.000Z');
+  assert.equal(preview.body.registrationDays,3);
+  const check=find('核对活动');
+  check.checked=true;check.onchange();
+  await find('确认保存').onclick();
+  assert.deepEqual(calls.find(c=>c.url.endsWith('/save')).body,preview.body);
+});
+
 // 验证停用前必须确认，且只传编号、版本和启用状态。无参数，返回 Promise<void>。
 test('停用需核对并提交当前版本',async()=>{
   const {find,calls}=await panel([campaign]);
@@ -141,6 +181,10 @@ test('其他发放方式可不设截止，首发时间跨 UTC 日期无偏移',a
   for(const trigger of ['once','daily','weekly','periodicLogin']){
     const {find,calls}=await panel();
     await find('新建活动').onclick();
+    if(trigger!=='periodicLogin'){
+      find('触发方式').value='periodicLogin';find('触发方式').onchange();
+      find('注册起始时间').value='2031-01-06T00:00';find('注册后服务日数').value='3';
+    }
     find('触发方式').value=trigger;find('触发方式').onchange();
     assert.equal(find('活动截止').required,false);
     find('活动名称').value='定时发放';
@@ -150,6 +194,8 @@ test('其他发放方式可不设截止，首发时间跨 UTC 日期无偏移',a
     assert.equal(calls.at(-1).body.trigger,trigger);
     assert.equal(calls.at(-1).body.enabled,false);
     assert.equal(calls.at(-1).body.endUtc,null);
+    assert.equal(calls.at(-1).body.registrationDays,null);
+    assert.equal(calls.at(-1).body.registrationFromUtc,null);
     assert.equal(calls.at(-1).body.startUtc,'2031-01-05T16:15:00.000Z');
   }
 });

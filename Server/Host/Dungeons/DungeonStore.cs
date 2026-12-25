@@ -138,6 +138,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await tx.CommitAsync(ct);return result;
     }
 
+    /// <summary>参数 owner 为玩家，stageId 为关卡，input 为请求号和出战阵容，ct 为取消令牌。
+    /// 返回 Task&lt;BattlePreviewInvitation&gt;，新开局在扣费事务内结束未打完的旧局，重复请求仅恢复原局。</summary>
     internal async Task<BattlePreviewInvitation> Start(string owner,string stageId,DungeonStart input,CancellationToken ct)
     {
         input=Canonical(input);byte[] fingerprint=RequestHash(stageId,input);
@@ -180,6 +182,13 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             string operation=Guid.NewGuid().ToString("N");
             await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:start:"+attempt.Id)),ct);
             await energy.Change(-stage.EnergyCost,operation,ct);
+            // 旧服允许同一玩家挂起多局。持有玩家锁时一次读出全部未结算局，避免旧局稍后再次结算。
+            var unfinished=new List<(string Id,string Stage)>();
+            using(var pending=Sql(db,tx,owner,"SELECT id,stage_id FROM dungeon_battle WHERE "+Scope+" AND outcome=0 AND abandoned=0"))
+            await using(var rows=await pending.ExecuteReaderAsync(ct))
+                while(await rows.ReadAsync(ct))unfinished.Add((rows.GetString(0),rows.GetString(1)));
+            foreach(var old in unfinished)
+                await AbandonPending(db,tx,owner,old.Id,old.Stage,ct);
             using var insert=Sql(db,tx,owner,"""
                 INSERT INTO dungeon_battle(id,player_id,realm_id,request_id,request_hash,stage_id,config_revision,seed,rules_hash,frozen,created_at)
                 VALUES(@id,@player,@realm,@request,@requestHash,@stage,@config,@seed,@rules,@frozen,UTC_TIMESTAMP(6))
@@ -292,6 +301,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await tx.CommitAsync(ct);return result;
     }
 
+    /// <summary>参数 owner 为玩家，id 为副本战斗编号，ct 为取消令牌。返回 Task，完成主动放弃或重新挑战前的弃局。</summary>
     internal async Task Abandon(string owner,string id,CancellationToken ct)
     {
         await using var db=await Open(owner,ct);
@@ -299,16 +309,19 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
         var attempt=await Owned(db,tx,owner,id,ct);
         if(!attempt.Abandoned && attempt.Outcome==0)
-        {
-            using var update=Sql(db,tx,owner,"UPDATE dungeon_battle SET abandoned=1,completed_at=UTC_TIMESTAMP(6) WHERE "+
-                Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@id",id));
-            if(await update.ExecuteNonQueryAsync(ct)==1)
-            {
-                await RecordProgress(db,tx,owner,attempt.Frozen.Stage.Id,false,ct);
-                await OperationAudit.Record(db,tx,"dungeon.abandon","arena_player",owner,"dungeon_battle",id,null,ct);
-            }
-        }
+            await AbandonPending(db,tx,owner,id,attempt.Frozen.Stage.Id,ct);
         await tx.CommitAsync(ct);
+    }
+
+    /// <summary>参数 db 为数据库连接，tx 为已锁定玩家的事务，owner 为玩家，id 为旧局编号，stage 为旧局所属关卡，ct 为取消令牌。
+    /// 返回 Task，仅首次中断未结算战斗时清空对应关卡的当前连胜，保留永久扫荡资格。</summary>
+    private static async Task AbandonPending(MySqlConnection db,MySqlTransaction tx,string owner,string id,string stage,CancellationToken ct)
+    {
+        using var update=Sql(db,tx,owner,"UPDATE dungeon_battle SET abandoned=1,completed_at=UTC_TIMESTAMP(6) WHERE "+
+            Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@id",id));
+        if(await update.ExecuteNonQueryAsync(ct)!=1)return;
+        await RecordProgress(db,tx,owner,stage,false,ct);
+        await OperationAudit.Record(db,tx,"dungeon.abandon","arena_player",owner,"dungeon_battle",id,null,ct);
     }
 
     private static async Task Finish(MySqlConnection db,MySqlTransaction tx,string owner,Attempt attempt,BattleOutcome outcome,CancellationToken ct)

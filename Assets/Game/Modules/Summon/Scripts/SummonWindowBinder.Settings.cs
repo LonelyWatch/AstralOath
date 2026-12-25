@@ -16,6 +16,8 @@ namespace AstralOath.Client.Summon
     {
         private Sprite mysticMedalIcon;
         private BindingMap moonSlotHeader, medalSlotHeader;
+        // 顶栏物品跟随当前池，独立于抽卡报价和图集资源。
+        public string SharedHeaderItemId { get; private set; } = nameof(SummonState.mysticMedals);
         public Action<Sprite, int, CancellationToken> StoneGranted { private get; set; }
         private Image stoneRing;
         private GameText stoneCount;
@@ -60,8 +62,10 @@ namespace AstralOath.Client.Summon
         }
 
         // covenantFunds 表示誓约池可使用史诗书签。返回 void，在切池、领取、改设置和重新登录时刷新服务端状态。
+        // covenantFunds 表示是否展示史诗书签，返回 void。同步顶栏身份与图标、金光传承石进度和设置。
         private void RenderSummonUtilities(bool covenantFunds)
         {
+            SharedHeaderItemId = covenantFunds ? nameof(SummonState.epicBookmarks) : nameof(SummonState.mysticMedals);
             moonSlotHeader.gameObject.SetActive(!covenantFunds);
             medalSlotHeader.Require<Image>("icon").sprite = covenantFunds ? view.Coin(true) : mysticMedalIcon;
             medalSlotHeader.Require<GameObject>("plus").SetActive(!covenantFunds);

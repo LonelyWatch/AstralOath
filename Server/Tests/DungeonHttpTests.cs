@@ -117,6 +117,37 @@ public sealed partial class DungeonHttpTests
             (await client.PostAsJsonAsync(Api+"/battles/"+challenge.GetProperty("roomId").GetString()+"/abandon",new{})).StatusCode);
     }
 
+    /// <summary>无参数，返回 Task。验证低档材料迁移仅命中同关旧奖励，保留运营调值、消耗及顺序，反复执行不累加。</summary>
+    [MySqlFact]
+    public async Task StarterRewardMigrationPreservesTunedMaterialsAndStageOrder()
+    {
+        await using var f = await Fixture.Create();
+        var expected = JsonNode.Parse(f.Catalog)!;
+        var stages = expected["stages"]!.AsArray();
+        var custom = stages.Single(s => s!["id"]!.GetValue<string>() == "equipment_stone_1")!;
+        custom["fixedRewards"]![0]!["quantity"] = 7;
+        var moved = stages.Single(s => s!["id"]!.GetValue<string>() == "penguin_1")!;
+        Assert.Equal(2, moved["fixedRewards"]![0]!["quantity"]!.GetValue<int>());
+        moved["energyCost"] = 11;
+        stages.Remove(moved);
+        stages.Insert(0, moved);
+        var prior = expected.DeepClone();
+        prior["stages"]![0]!["fixedRewards"]![0]!["quantity"] = 1;
+        await f.Execute("UPDATE dungeon_config SET catalog=@catalog WHERE realm_id=@realm", ("@catalog", prior.ToJsonString()));
+        using var script = new StreamReader(typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly
+            .GetManifestResourceStream("AstralOath.Server.Foundation.Migrations.094DungeonRewards.sql")!);
+        var sql = await script.ReadToEndAsync();
+        const string revision = "SELECT revision FROM dungeon_config WHERE realm_id=@realm";
+        var before = await f.Count(revision);
+        for (int run = 0; run < 2; run++)
+        {
+            await f.Execute(sql);
+            Assert.Equal(before + 1, await f.Count(revision));
+            var saved = await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm");
+            Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(saved)));
+        }
+    }
+
     /// <summary>参数 f 为隔离的副本配置，expected 为升级后的完整目录。返回 Task，检查两次执行 091 只改一次版本且目录顺序不变。</summary>
     private static async Task AssertXpMigration(Fixture f, JsonNode expected)
     {
@@ -309,6 +340,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync(Api+"/stages/missing_stage")).StatusCode);
     }
 
+    /// <summary>无参数，返回 Task。验证跨进程重启后仅最后一局可按冻结配置继续，被替代局始终保持放弃状态。</summary>
     [MySqlFact]
     public async Task FrozenAttemptsSurviveDeletedOrMalformedCurrentConfigurationAcrossRestart()
     {
@@ -316,9 +348,9 @@ public sealed partial class DungeonHttpTests
         {
             await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
             var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
-            var first=await SocialFixture.Post(client,Api+"/stages/gold_1/start",request);
-            var second=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
-            string id=first.GetProperty("roomId").GetString()!,abandon=second.GetProperty("roomId").GetString()!;
+            var first=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+            var second=await SocialFixture.Post(client,Api+"/stages/gold_1/start",request);
+            string id=second.GetProperty("roomId").GetString()!,abandon=first.GetProperty("roomId").GetString()!;
             long energy=await f.Balance(owner,"energy"),gold=await f.Balance(owner,"gold");
             await f.Execute(delete?"DELETE FROM dungeon_config WHERE realm_id=@realm":"UPDATE dungeon_config SET catalog=JSON_OBJECT(),enemies=JSON_OBJECT(),revision=revision+1 WHERE realm_id=@realm");
             await using var restarted=f.Social.Restart();using var returned=restarted.CreateBattleClient();
@@ -378,8 +410,9 @@ public sealed partial class DungeonHttpTests
         long originalXp=stage["accountExperience"]!.GetValue<long>();
         stage["fixedRewards"]![0]!["quantity"]=12345;stage["accountExperience"]=originalXp+1;
         await f.Execute("UPDATE dungeon_config SET catalog=@catalog,revision=revision+1 WHERE realm_id=@realm",("@catalog",catalog.ToJsonString()));
+        await Win(client,first.GetProperty("roomId").GetString()!,first.GetProperty("contentHash").GetString()!,first.GetProperty("opening").GetProperty("snapshot"));
         var second=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
-        foreach(var invite in new[]{first,second})await Win(client,invite.GetProperty("roomId").GetString()!,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot"));
+        await Win(client,second.GetProperty("roomId").GetString()!,second.GetProperty("contentHash").GetString()!,second.GetProperty("opening").GetProperty("snapshot"));
         Assert.Equal(gold+5000+12345,await f.Balance(owner,"gold"));
         var firstResult=await SocialFixture.Get(client,Api+"/battles/"+first.GetProperty("roomId").GetString()+"/result");
         Assert.Equal(5000,firstResult.GetProperty("rewards").GetProperty("materials")[0].GetProperty("quantity").GetInt32());

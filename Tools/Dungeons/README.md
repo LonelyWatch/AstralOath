@@ -1,5 +1,7 @@
 # 副本校验与仿真
 
+从仓库根目录运行 `python Tools/Dungeons/BuildSeed.py --reward-upgrade --output .artifacts/094DungeonRewards.sql` 可复核 [094](../../Server/Host/Foundation/Migrations/094DungeonRewards.sql)。生成器按关卡 ID 对照旧默认奖励与当前目录的 13 项调整，旧版迁移仍使用当时的奖励。用 `python -m unittest discover -s Tools/Dungeons -p "Test*.py"` 验证新旧迁移、相邻档位收益及基础配置。
+
 在 [BossWaves.json](../../Config/Dungeons/BossWaves.json) 修改首领、二波守卫或逐档强度后，先运行 `AuthorWaves.py`，再用 `BuildSeed.py --boss-upgrade` 重建 [092 迁移](../../Server/Host/Foundation/Migrations/092DungeonBoss.sql)候选。已应用的迁移不得改写。工具从 056、058、066、080 的历史配置恢复 091 前后未变的数值基线，每次都从同一份预算计算。历史导出校验本期敌阵来源后按当期怪物和波次投影，避免把新首领写进旧脚本。
 
 使用 `--xp-upgrade` 生成 [091 迁移](../../Server/Host/Foundation/Migrations/091DungeonXp.sql)。工具按关卡 ID 读取 056 和 080 的原始经验，将当前目录的经验暂时还原后核对 080 的目录摘要，拒绝夹带费用、奖励等改动。生成的 SQL 只更新仍匹配旧值的关卡。导出早期迁移沿用当期经验，完整种子直接使用当前目录。

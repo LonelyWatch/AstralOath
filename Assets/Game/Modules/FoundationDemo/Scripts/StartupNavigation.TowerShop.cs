@@ -31,6 +31,8 @@ namespace AstralOath.Client.FoundationDemo
             readonly CanvasGroup input;
             readonly RectTransform layer;
 
+            /// <summary>创建商店专用的通用装备预览副本。owner 管理预览生命周期，layer 是目录或确认框的挂载层，
+            /// dismiss 关闭点击预览，browser 是背包装备模板，cards 提供装备图，copy 提供文案。构造函数无返回值。</summary>
             internal ShopGearPreview(BindingScope owner, RectTransform layer, Action dismiss,
                 BindingMap browser, GearCardArt cards, ILocaleService copy)
             {
@@ -42,6 +44,12 @@ namespace AstralOath.Client.FoundationDemo
                 view.gameObject.SetActive(false);
                 owner.Add(()=>{ if(view)UnityEngine.Object.Destroy(view.gameObject); });
                 input=view.TryGetComponent<CanvasGroup>(out var group) ? group : view.gameObject.AddComponent<CanvasGroup>();
+                // 同一登录下的背包弹板可能刚淡出。只重置副本，长按穿透和点击关闭仍由外层 input 控制。
+                if(view.Require<GameObject>("popup").TryGetComponent<CanvasGroup>(out var popup))
+                {
+                    popup.alpha=1f;
+                    popup.interactable=true;
+                }
                 var close=view.Require<GameButton>("dismiss");
                 close.image.color=Color.clear;
                 close.BindForWindow(owner,dismiss);

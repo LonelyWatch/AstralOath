@@ -9,6 +9,15 @@ namespace AstralOath.Server.Mail;
 
 internal sealed partial class MailStore
 {
+    // 实际投递、后台列表和预览共用同一资格条件。以活动起点的时分秒为日界，
+    // 同时平移注册与当前时间后比较日历日，注册日计第 1 天，未登录的服务日也占用天数。
+    private const string RegistrationWindowSql = """
+        AND (c.registration_days IS NULL OR
+             (a.created_at<=@instant AND (c.registration_from_utc IS NULL OR a.created_at>=c.registration_from_utc)
+              AND DATEDIFF(SUBTIME(CAST(@instant AS DATETIME(6)),TIME(c.start_utc)),
+                           SUBTIME(a.created_at,TIME(c.start_utc)))<c.registration_days))
+        """;
+
     /// <summary>参数 db、tx 为选服连接及事务，player 为玩家 ID，ct 为取消令牌。返回 Task，进服提交前记录登录资格并投递。</summary>
     internal async Task DeliverOnEntry(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
     {
@@ -28,7 +37,7 @@ internal sealed partial class MailStore
         var instant = clock?.GetUtcNow().UtcDateTime ?? now;
         var grants = new List<(string Id, int Version, string Period, string Frozen)>();
         // 仅查询未登记周期。按起点时间划分完整的 24 小时，默认每日任务以 UTC 19 时为界。
-        using (var q = OwnerSql(db, tx, player, """
+        using (var q = OwnerSql(db, tx, player, $"""
             SELECT c.id,c.version,c.period_key,c.frozen
             FROM (
                 SELECT id,version,frozen,
@@ -40,6 +49,7 @@ internal sealed partial class MailStore
                 JOIN entry_account a ON a.player_id=m.player_id AND a.arena_expires_at>UTC_TIMESTAMP(6)
                 WHERE c.realm_id=@realm AND c.enabled=1 AND c.start_utc<=@instant
                   AND (c.end_utc IS NULL OR @instant<c.end_utc)
+                  {RegistrationWindowSql}
                   AND (c.trigger_kind='periodicLogin' OR
                        (@entering AND c.trigger_kind='registeredLogin' AND a.created_at>c.start_utc
                         AND (c.registered_before_utc IS NULL OR a.created_at<c.registered_before_utc)))

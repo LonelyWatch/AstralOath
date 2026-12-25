@@ -17,7 +17,8 @@ public sealed partial class DungeonHttpTests
         await SweepAttempt(client, heroes);
         Assert.Equal(before + 5000, await f.Balance(account.Id, "gold"));
 
-        var mail = Assert.Single((await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray());
+        var mail = Assert.Single((await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray(),
+            item => item.GetProperty("templateId").GetString() == "dailyQuest");
         await SocialFixture.Post(client, "/api/mail/claim",
             new { requestId = SocialFixture.Id(), deliveryId = mail.GetProperty("deliveryId").GetString() });
         long claimed = before + 5000 + 300000;

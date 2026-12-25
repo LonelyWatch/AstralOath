@@ -7,9 +7,12 @@ using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.FoundationDemo;
 using AstralOath.Client.Home;
+using AstralOath.Client.Summon;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 
 namespace AstralOath.Client.Tests
@@ -36,7 +39,7 @@ namespace AstralOath.Client.Tests
             using (var scope = new BindingScope(page.scope.Token))
             {
                 var binder = new HeaderItemBinder(scope, () => Task.FromResult<GameObject>(null), key => key);
-                binder.BindSummon(page.map);
+                binder.BindSummon(page.map, () => page.binder.SharedHeaderItemId);
                 for (int i = 0; i < labels.Length; ++i)
                 {
                     AssertShadow(labels[i]);
@@ -47,6 +50,61 @@ namespace AstralOath.Client.Tests
             }
             for (int i = 0; i < labels.Length; ++i)
                 Assert.That(labels[i].fontSharedMaterial, Is.SameAs(originals[i]));
+        }
+
+        // 无参数，返回 IEnumerator。等待长按触发和松手关闭，验证同一资源格切换史诗书签与神秘奖牌后完整刷新通用物品提示。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator SharedSummonTokenShowsCurrentItemOnHold()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            var locale=SummonClarityTests.Chinese();
+            SummonState snapshot=null;
+            using var page=new SummonClarityTests.Page(state=>
+            {
+                snapshot=state;
+                state.banners[0].allowsEpicBookmarks=true;
+                state.epicBookmarks=0;
+                state.mysticMedals=530;
+                state.bookmarks=35;
+            },render,locale);
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab");
+            new HeaderItemBinder(page.scope,()=>Task.FromResult(prefab),locale.Resolve)
+                .BindSummon(page.map, () => page.binder.SharedHeaderItemId);
+            var token=page.map.Require<GameText>("mysticBalance").transform.parent.GetComponent<BindingMap>();
+            var hold=token.Require<GameButton>("button").GetComponent<GameLongPress>();
+            var refresh=typeof(SummonWindowBinder).GetMethod("RenderMain",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            var output=Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            foreach(var (id,quantity) in new[]{("epicBookmarks",0),("mysticMedals",530),("epicBookmarks",15)})
+            {
+                bool epic=id=="epicBookmarks";
+                snapshot.banners[0].allowsEpicBookmarks=epic;
+                if(epic)snapshot.epicBookmarks=quantity;
+                refresh.Invoke(page.binder,null);
+                yield return null;
+                var icon=token.Require<Image>("icon").sprite;
+                Assert.That(icon==page.map.Require<Image>("epicCoin").sprite,Is.EqualTo(epic));
+                // 资源栏已绘制后，更换报价用图源不应改变格子的物品身份。
+                if(epic && quantity>0)page.map.Require<Image>("epicCoin").sprite=null;
+                var pointer=new PointerEventData(EventSystem.current){pointerId=2,eligibleForClick=true};
+                hold.OnPointerDown(pointer);
+                yield return new WaitForSecondsRealtime(.25f);
+                var tip=page.canvas.transform.GetChild(page.canvas.transform.childCount-1).GetComponent<BindingMap>();
+                if(!string.IsNullOrEmpty(output))
+                {
+                    render.Layer();
+                    render.Capture(new AnchorRenderScope.Frame{state="Held"+id+quantity,crop=new Rect(0,0,2348,1320)},output,null);
+                }
+                Assert.That(tip.Require<GameText>("tooltipName").text,Is.EqualTo(locale.Resolve("shop.rewardName."+id)));
+                Assert.That(tip.Require<GameText>("tooltipKind").text,Is.EqualTo(RewardItemText.Kind(id)));
+                Assert.That(tip.Require<GameText>("tooltipBody").text,Is.EqualTo(RewardItemText.Description(id)));
+                Assert.That(tip.Require<GameText>("tooltipOwned").text,Is.EqualTo("目前持有"+quantity+"个"));
+                Assert.That(tip.Require<Image>("tooltipIcon").sprite,Is.SameAs(icon));
+                Assert.That(tip.Require<Image>("tooltipItemBackground").sprite,Is.SameAs(ItemFrames.Resolve(tip,id)));
+                hold.OnPointerUp(pointer);
+                Assert.False(tip.gameObject.activeSelf);
+                Assert.False(pointer.eligibleForClick);
+            }
         }
 
         // 无参数，返回 IEnumerator。检查召唤对话框与真实英雄详情，关闭弹板后仍停留在当前卡。

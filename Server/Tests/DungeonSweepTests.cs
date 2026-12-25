@@ -12,6 +12,115 @@ public sealed partial class DungeonHttpTests
     private const string SweepGold=Api+"/stages/gold_1/sweep";
     private const string SweepGear=Api+"/stages/equipment_1/sweep";
 
+    /// <summary>无参数，返回 Task。验证同关重开或换关会中断旧战斗，仅清该关连胜，重复开局和迟到的旧指令不会另发奖励。</summary>
+    [MySqlFact]
+    public async Task SweepNewBattleInterruptsOnlyTheUnfinishedStage()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        foreach(string next in new[]{"gold_1","equipment_1"})
+        {
+            var (client,owner,heroes)=await f.Player();using var account=client;
+            await SweepAttempt(client,heroes,"equipment_1");
+            await SweepAttempt(client,heroes);
+            await SweepAttempt(client,heroes);
+            var oldRequest=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+            var old=await PostWithBody(client,Api+"/stages/gold_1/start",oldRequest);
+            string id=old.GetProperty("roomId").GetString()!,hash=old.GetProperty("contentHash").GetString()!;
+            string path=Api+"/battles/"+id;
+            var wave=await PostWithBody(client,path+"/commands",Command(id,hash,old.GetProperty("opening").GetProperty("snapshot")));
+            var last=Command(id,hash,wave.GetProperty("snapshot"));
+            long energy=await f.Balance(owner,"energy"),gold=await f.Balance(owner,"gold");
+            var request=oldRequest with{requestId=SocialFixture.Id()};
+            string start=Api+"/stages/"+next+"/start";
+            const string setEnergy="UPDATE inventory_artifact_material SET balance=@energy WHERE player_id=@player AND realm_id=@realm AND material_id='energy'";
+            await f.Execute(setEnergy,("@energy",0),("@player",owner));
+            await RejectSweep(client,start,request,"energy_insufficient");
+            Assert.False((await SocialFixture.Get(client,path+"/result")).GetProperty("finished").GetBoolean());
+            AssertProgress(await SocialFixture.Get(client,Api),"gold_1",2,false,true);
+            await f.Execute(setEnergy,("@energy",energy),("@player",owner));
+            var starts=await Task.WhenAll(PostWithBody(client,start,request),PostWithBody(client,start,request));
+            string current=starts[0].GetProperty("roomId").GetString()!;
+            Assert.Equal(current,starts[1].GetProperty("roomId").GetString());
+            var page=await SocialFixture.Get(client,Api);
+            AssertProgress(page,"gold_1",0,false,true);
+            AssertProgress(page,"equipment_1",1,false,true);
+            Assert.Equal(energy-8,await f.Balance(owner,"energy"));
+            var result=await SocialFixture.Get(client,path+"/result");
+            Assert.True(result.GetProperty("abandoned").GetBoolean());
+            Assert.Equal(0,result.GetProperty("outcome").GetInt32());
+            Assert.Empty(result.GetProperty("rewards").GetProperty("materials").EnumerateArray());
+            Assert.Equal(HttpStatusCode.Conflict,(await client.GetAsync(path)).StatusCode);
+            await RejectSweep(client,path+"/commands",last,"dungeon_abandoned");
+            await RejectSweep(client,Api+"/stages/gold_1/start",oldRequest,"dungeon_abandoned");
+            Assert.Equal(gold,await f.Balance(owner,"gold"));
+            await AssertNoReplay(f,id);
+            await Win(client,current,starts[0].GetProperty("contentHash").GetString()!,starts[0].GetProperty("opening").GetProperty("snapshot"));
+            Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
+            AssertProgress(await SocialFixture.Get(client,Api),next,next=="gold_1"?1:2,false,true);
+            Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
+        }
+    }
+
+    /// <summary>无参数，返回 Task。模拟旧版同一玩家同时挂起多个关卡。并发新开两局后仅留最后一局，其他玩家不受影响。</summary>
+    [MySqlFact]
+    public async Task SweepConcurrentNewRequestsCloseAllLegacyAttemptsOfOnlyTheCurrentPlayer()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        var (other,_,otherHeroes)=await f.Player();using var spectator=other;
+        const string start=Api+"/stages/gold_1/start";
+        var foreign=await PostWithBody(other,start,new{requestId=SocialFixture.Id(),heroInstanceIds=otherHeroes});
+        await SweepAttempt(client,heroes,"equipment_1");await SweepAttempt(client,heroes);
+        var previous=await PostWithBody(client,start,new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string legacy=SocialFixture.Id();
+        Assert.Equal(1,await f.Execute("""
+            INSERT INTO dungeon_battle(id,player_id,realm_id,request_id,request_hash,stage_id,config_revision,seed,rules_hash,frozen,created_at)
+            SELECT @legacy,player_id,realm_id,@legacy,request_hash,stage_id,config_revision,seed,rules_hash,frozen,UTC_TIMESTAMP(6)
+            FROM dungeon_battle WHERE player_id=@player AND realm_id=@realm AND stage_id='equipment_1' AND outcome=1
+            """,("@legacy",legacy),("@player",owner)));
+        var starts=await Task.WhenAll(Enumerable.Range(0,2).Select(_=>PostWithBody(client,start,
+            new{requestId=SocialFixture.Id(),heroInstanceIds=heroes})));
+        string active=await f.Text("SELECT id FROM dungeon_battle WHERE player_id=@player AND realm_id=@realm AND outcome=0 AND abandoned=0",("@player",owner));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player AND realm_id=@realm AND outcome=0 AND abandoned=0",("@player",owner)));
+        Assert.Contains(starts,row=>row.GetProperty("roomId").GetString()==active);
+        foreach(var id in new[]{legacy,previous.GetProperty("roomId").GetString()!})
+        {
+            Assert.True((await SocialFixture.Get(client,Api+"/battles/"+id+"/result")).GetProperty("abandoned").GetBoolean());
+            Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
+        }
+        var page=await SocialFixture.Get(client,Api);
+        AssertProgress(page,"gold_1",0,false,true);
+        AssertProgress(page,"equipment_1",0,false,true);
+        var untouched=await SocialFixture.Get(other,Api+"/battles/"+foreign.GetProperty("roomId").GetString()+"/result");
+        Assert.False(untouched.GetProperty("finished").GetBoolean());
+    }
+
+    /// <summary>无参数，返回 Task。断线重连并重发同一开战请求保留两连胜，续打解锁后另开一局仅重置当前进度。</summary>
+    [MySqlFact]
+    public async Task SweepResumePreservesStreakAndLaterInterruptionKeepsPermanentUnlock()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        await SweepAttempt(client,heroes);await SweepAttempt(client,heroes);
+        var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+        string start=Api+"/stages/gold_1/start";
+        var invite=await PostWithBody(client,start,request);
+        string id=invite.GetProperty("roomId").GetString()!,hash=invite.GetProperty("contentHash").GetString()!;
+        await PostWithBody(client,Api+"/battles/"+id+"/commands",Command(id,hash,invite.GetProperty("opening").GetProperty("snapshot")));
+        long energy=await f.Balance(owner,"energy");
+        await using var restarted=f.Social.Restart();using var resumed=restarted.CreateBattleClient();
+        resumed.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
+        var retry=await PostWithBody(resumed,start,request);
+        Assert.Equal(id,retry.GetProperty("roomId").GetString());
+        Assert.Equal(energy,await f.Balance(owner,"energy"));
+        AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",2,false,true);
+        await Win(resumed,id,hash,retry.GetProperty("opening").GetProperty("snapshot"));
+        AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",3,true,true);
+        await PostWithBody(resumed,start,request with{requestId=SocialFixture.Id()});
+        await PostWithBody(resumed,start,request with{requestId=SocialFixture.Id()});
+        AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",0,true,true);
+    }
+
     /// <summary>参数 f（Fixture）为隔离数据库，owner（string）为玩家 ID。返回 Task，完成后玩家处于 10 级，用于验证高等级玩家仍需满足连胜条件及升级奖励。</summary>
     private static async Task SetRankTen(Fixture f,string owner)
     {
@@ -95,7 +204,7 @@ public sealed partial class DungeonHttpTests
         AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true,true);
     }
 
-    /// <summary>无参数，返回 Task。按 065 重建旧进度后重复运行 093，确认三连胜历史保留、两连胜需补一场且旧回执重试不重复发奖。</summary>
+    /// <summary>无参数，返回 Task。按 065 重建旧进度后重复运行 093，确认三连胜历史保留、两连胜可续打原局补足且旧回执重试不重复发奖。</summary>
     [MySqlFact]
     public async Task SweepUpgradeRecomputesFromBattleHistoryWithoutRegrantingOldReceipts()
     {
@@ -110,7 +219,7 @@ public sealed partial class DungeonHttpTests
             if(run<2)await SweepAttempt(client,heroes);
         }
         await SweepAttempt(client,heroes,"equipment_1",abandon:true);
-        await PostWithBody(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        var pending=await PostWithBody(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
         await f.Execute("DELETE FROM dungeon_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner));
         using var previous=new StreamReader(typeof(DatabaseMigrator).Assembly.GetManifestResourceStream(
             "AstralOath.Server.Foundation.Migrations.065DungeonSweep.sql")!);
@@ -139,7 +248,8 @@ public sealed partial class DungeonHttpTests
         await RejectSweep(client,SweepGold,input with {requestId=SocialFixture.Id()},"dungeon_sweep_locked");
         Assert.Equal(energy,await f.Balance(owner,"energy"));
         Assert.Equal(gold,await f.Balance(owner,"gold"));
-        await SweepAttempt(client,heroes);
+        await Win(client,pending.GetProperty("roomId").GetString()!,pending.GetProperty("contentHash").GetString()!,
+            pending.GetProperty("opening").GetProperty("snapshot"));
         AssertProgress(await SocialFixture.Get(client,Api),"gold_1",3,true,true);
     }
 

@@ -136,11 +136,57 @@ WHERE patch.matches_found=JSON_LENGTH(patch.bosses,'$.templates');
 """
 
 
-# 参数 catalog 为副本目录字典。返回独立的 dict，仅还原 056 正式关和 080 入门关当时的账号经验，用于重建历史迁移。
+# catalog 是当前目录，返回独立的 dict。按关卡恢复 094 之前已发布的材料奖励，其他编辑仍交由历史摘要校验。
+def before_rewards(catalog):
+    original = {s["id"]: s["fixedRewards"] for s in migration_documents("056DungeonWaves.sql")[0]["stages"]}
+    result = copy.deepcopy(catalog)
+    for s in result["stages"]:
+        last = {"equipment_stone": 4, "accessory_stone": 4, "penguin": 3, "spirit_flower": 2}.get(s["typeId"], 0)
+        if 1 <= s["difficulty"] <= last:
+            s["fixedRewards"] = original[s["id"]]
+    return result
+
+
+# catalog、enemies 为关卡及敌阵字典，monsters 为可选怪物字典。返回 str，只替换仍用旧默认奖励的材料关。
+def render_reward_upgrade(catalog, enemies, monsters=None):
+    encoded_documents(catalog, enemies, source_monsters(enemies) if monsters is None else monsters)
+    before = before_rewards(catalog)
+    baseline = ROOT / "Server/Host/Foundation/Migrations/092DungeonBoss.sql"
+    if baseline.read_text(encoding="ascii").splitlines()[0] != "-- Catalog SHA256 " + document_digest(before):
+        raise ValueError("Unexpected changes outside initial material rewards.")
+    changes = [[s["id"], old["fixedRewards"], s["fixedRewards"]]
+               for old, s in zip(before["stages"], catalog["stages"], strict=True)
+               if s["fixedRewards"] != old["fixedRewards"]]
+    if not changes:
+        raise ValueError("No material reward changes.")
+    patch = json.dumps(changes, separators=(",", ":")).encode().hex().upper()
+    return f"""UPDATE dungeon_config AS dest
+JOIN (
+    SELECT src.realm_id, src.revision, s.pos,
+        COUNT(x.stage_id) OVER (PARTITION BY src.realm_id) AS changed,
+        JSON_ARRAYAGG(CASE WHEN x.stage_id IS NULL THEN s.stage
+                           ELSE JSON_SET(s.stage,'$.fixedRewards',x.new_rewards) END)
+            OVER (PARTITION BY src.realm_id ORDER BY s.pos
+                  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS stages
+    FROM dungeon_config AS src
+    JOIN JSON_TABLE(src.catalog,'$.stages[*]' COLUMNS(
+        pos FOR ORDINALITY, stage JSON PATH '$', stage_id VARCHAR(128) PATH '$.id')) AS s ON TRUE
+    LEFT JOIN JSON_TABLE(CAST(CONVERT(0x{patch} USING utf8mb4) AS JSON),'$[*]' COLUMNS(
+        stage_id VARCHAR(128) PATH '$[0]', old_rewards JSON PATH '$[1]', new_rewards JSON PATH '$[2]')) AS x
+        ON CAST(s.stage_id AS BINARY)=CAST(x.stage_id AS BINARY)
+           AND JSON_EXTRACT(s.stage,'$.fixedRewards')=x.old_rewards
+    WHERE src.realm_id='undying-memory'
+) AS patch ON dest.realm_id=patch.realm_id AND dest.revision=patch.revision AND patch.pos=1
+SET dest.catalog=JSON_SET(dest.catalog,'$.stages',patch.stages), dest.revision=dest.revision+1
+WHERE patch.changed>0;
+"""
+
+
+# 参数 catalog 为副本目录字典。返回独立的 dict，还原 056 和 080 时的账号经验与材料奖励，用于重建历史迁移。
 def catalog_before_xp(catalog):
     prior = {s["id"]: s["accountExperience"] for name in ("056DungeonWaves.sql", "080DungeonStarter.sql")
              for s in migration_documents(name)[0]["stages"]}
-    result = copy.deepcopy(catalog)
+    result = before_rewards(catalog)
     for stage in result["stages"]:
         if stage["id"] not in prior:
             raise ValueError("Unknown stage in the 080 baseline: " + stage["id"])
@@ -425,8 +471,8 @@ def checked_output(path):
 
 
 # output 为制品输出路径，互斥的 *_upgrade 布尔参数指定增量，默认生成完整种子。返回 dict，含路径、模式和摘要。
-def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False):
-    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade)) > 1:
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False, reward_upgrade=False):
+    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade, reward_upgrade)) > 1:
         raise ValueError("Choose only one upgrade mode.")
     output = checked_output(output)
     documents, pins = [], []
@@ -440,7 +486,10 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
     monster_path=(ROOT/'Config'/documents[1]['monsterCatalog']).resolve()
     if not str(monster_path).isascii() or not monster_path.is_relative_to((ROOT/'Config').resolve()):raise ValueError('Unsafe monster source path')
     monster_raw=monster_path.read_bytes();monsters=json.loads(monster_raw.decode('utf-8-sig'));monster_hash=hashlib.sha256(monster_raw).hexdigest()
-    render = (render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
+    if len(documents[0]["stages"]) == 56 and (xp_upgrade or boss_upgrade):
+        documents[0] = before_rewards(documents[0])
+        pins[0] = document_digest(documents[0])
+    render = (render_reward_upgrade if reward_upgrade else render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
               else render_wave_upgrade if wave_upgrade else render_seed)
     if level_upgrade or set_upgrade or starter_upgrade or xp_upgrade:
         documents[1], monsters = historical_roster(*documents, monsters)
@@ -467,13 +516,15 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
             "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,"setUpgrade":set_upgrade,"starterUpgrade":starter_upgrade,"xpUpgrade":xp_upgrade,
-            "bossUpgrade":boss_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
+            "bossUpgrade":boss_upgrade, "rewardUpgrade":reward_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
+# 无参数，解析命令行指定的导出目标和迁移模式。返回 int，0 为成功，1 为配置或输出异常。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Explicit ASCII .artifacts or absolute D-drive output; never a product migration")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--reward-upgrade',action='store_true',help='Update low-tier material stages still granting original rewards.')
     mode.add_argument('--boss-upgrade',action='store_true',help='Install genuine Spirit bosses and extra guard waves at rank 40 or higher.')
     mode.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
     mode.add_argument('--balance-upgrade',action='store_true',help='Export only the reviewed enemy balance changes since 056 for undying-memory.')
@@ -483,7 +534,7 @@ def main():
     mode.add_argument('--starter-upgrade',action='store_true',help='Append the seven starter stages without replacing the original tiers.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade, reward_upgrade=args.reward_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

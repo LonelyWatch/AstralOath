@@ -29,6 +29,7 @@ namespace AstralOath.Client.Home
         RosterPageLayout TransferHeader => inventoryMap.Require<RectTransform>("rosterHeaderComposition").GetComponent<RosterPageLayout>();
         T Tr<T>(string key) where T:UnityEngine.Object => transfer.Require<T>(key);
 
+        // owner（BindingScope）管理英雄页的事件、按钮文字轻投影与临时卡片。返回 void，绑定传送页面并初始化空槽。
         void BindTransfer(BindingScope owner)
         {
             transfer=Inv<BindingMap>("transfer");
@@ -42,7 +43,9 @@ namespace AstralOath.Client.Home
                 empty.anchorMin=new Vector2(-TransferGutter.x/TransferPlate.x,-TransferGutter.y/TransferPlate.y);
                 empty.anchorMax=Vector2.one+new Vector2(TransferGutter.z/TransferPlate.x,TransferGutter.w/TransferPlate.y);
             }
-            Inv<GameButton>("openTransfer").BindBack(owner,()=>BeginTransfer(owner.Token));
+            var entry=Inv<GameButton>("openTransfer");
+            new SoftTextShadow(owner).Bind(entry.GetComponentInChildren<GameText>(true));
+            entry.BindBack(owner,()=>BeginTransfer(owner.Token));
             Tr<GameButton>("auto").BindForWindow(owner,AutoTransfer);
             Tr<GameButton>("submit").BindForWindow(owner,ConfirmTransfer);
             Tr<GameButton>("options").BindForWindow(owner,()=>
@@ -160,6 +163,7 @@ namespace AstralOath.Client.Home
             Refresh(true,true);
         }
 
+        // 无参数，返回 void。按星级和月光筛选重新分配槽位，在原阅读位置刷新候选与收益。
         void AutoTransfer()
         {
             if(acting)return;
@@ -174,10 +178,11 @@ namespace AstralOath.Client.Home
                 transferSelection.Add(hero.instanceId);
             }
             if(transferSelection.Count==0)HeroNotice("none");
-            Refresh(true);
+            Refresh(resetScroll:false);
             PaintTransfer();
         }
 
+        // hero（HeroInventoryItem）是候选行或已选槽位的英雄。返回 void，切换其选择状态，列表缩短时仅收回超出尾端的偏移。
         void ToggleTransfer(HeroInventoryItem hero)
         {
             if(acting || hero==null || !transferOpen || rosterWindows.IsOverlayOpen(TransferQuestion))return;
@@ -189,7 +194,7 @@ namespace AstralOath.Client.Home
                 if(transferSelection.Count>=snapshot.heroes.Length-1){HeroNotice("last");return;}
                 transferSelection.Add(hero.instanceId);
             }
-            Refresh(true);
+            Refresh(resetScroll:false);
             PaintTransfer();
         }
 
@@ -287,6 +292,7 @@ namespace AstralOath.Client.Home
             });
         }
 
+        // command（HeroActionRequest）为确认的传送名单，token（CancellationToken）随页面关闭取消。返回 Task，服务端处理和奖励展示结束后完成。
         async Task SubmitTransfer(HeroActionRequest command,CancellationToken token)
         {
             if(acting || !transferOpen)return;
@@ -299,7 +305,7 @@ namespace AstralOath.Client.Home
                 transferSelection.Clear();
                 snapshot.heroes=snapshot.heroes.Where(h=>!command.instanceIds.Contains(h.instanceId)).ToArray();
                 snapshot.used=snapshot.heroes.Length;
-                Refresh(true);
+                Refresh(resetScroll:false);
                 PaintTransfer();
                 if(TransferReward!=null)
                     await TransferReward(new RewardNoticeBinder.Presentation

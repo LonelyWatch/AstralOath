@@ -375,8 +375,8 @@ namespace AstralOath.Client.FoundationDemo
                 var summonPresentation = await presentation;
                 await ShowPageWithMail(async scope =>
                 {
-                    HeaderItems(scope).BindSummon(view.Root.GetComponent<BindingMap>());
                     var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ReturnHome, () => chatSession?.Channel ?? 1);
+                    HeaderItems(scope).BindSummon(view.Root.GetComponent<BindingMap>(), () => binder.SharedHeaderItemId);
                     binder.StoneGranted = ShowStoneReward;
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
                     binder.OpenInformation = (hero, id, ct) => OpenCatalogInformationAsync(hero, id, ct, showArtifactMaximum: true);

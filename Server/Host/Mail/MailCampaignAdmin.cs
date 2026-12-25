@@ -8,11 +8,12 @@ using MySqlConnector;
 namespace AstralOath.Server.Mail;
 
 internal sealed record MailCampaignEdit(string Id, int Version, string Name, string Trigger, DateTimeOffset? StartUtc,
-    DateTimeOffset? EndUtc, bool Enabled, MailDraft Draft, DateTimeOffset? RegisteredBeforeUtc = null);
+    DateTimeOffset? EndUtc, bool Enabled, MailDraft Draft, DateTimeOffset? RegisteredBeforeUtc = null,
+    int? RegistrationDays = null, DateTimeOffset? RegistrationFromUtc = null);
 internal sealed record MailCampaignView(string Id, int Version, string Name, string Trigger, DateTimeOffset? StartUtc,
     DateTimeOffset? EndUtc, bool Enabled, MailDraft Draft, DateTimeOffset? RegisteredBeforeUtc, MailFrozen Frozen,
     DateTimeOffset? NextRunUtc, DateTimeOffset UpdatedUtc, long EligibleCount, long DeliveredCount, long PendingCount,
-    bool TriggerLocked);
+    bool TriggerLocked, int? RegistrationDays, DateTimeOffset? RegistrationFromUtc);
 
 internal sealed partial class MailStore
 {
@@ -62,17 +63,19 @@ internal sealed partial class MailStore
     // 返回 Task<MailCampaignView[]>，一次读取名单、冻结内容和统计数据，不向管理端公开收件人身份。
     private async Task<MailCampaignView[]> CampaignRows(MySqlConnection db, MySqlTransaction tx, string? id, CancellationToken ct)
     {
-        using var command = Sql(db, tx, """
+        using var command = Sql(db, tx, $"""
             SELECT c.id,c.version,c.name,c.trigger_kind,c.start_utc,c.end_utc,c.enabled,c.draft,c.registered_before_utc,
                    c.frozen,c.next_run_utc,c.updated_utc,
                    (SELECT COUNT(*) FROM player_realm_membership m JOIN entry_account a ON a.player_id=m.player_id
-                    WHERE m.realm_id=c.realm_id AND m.registered=TRUE AND (c.trigger_kind<>'registeredLogin' OR
+                    WHERE m.realm_id=c.realm_id AND m.registered=TRUE {RegistrationWindowSql}
+                      AND (c.trigger_kind<>'registeredLogin' OR
                        (a.created_at>c.start_utc AND (c.registered_before_utc IS NULL OR a.created_at<c.registered_before_utc)))),
                    (SELECT COUNT(*) FROM mail_campaign_delivery d WHERE d.realm_id=c.realm_id AND d.campaign_id=c.id AND d.delivery_id IS NOT NULL),
-                   (SELECT COUNT(*) FROM mail_campaign_delivery d WHERE d.realm_id=c.realm_id AND d.campaign_id=c.id AND d.delivery_id IS NULL)
+                   (SELECT COUNT(*) FROM mail_campaign_delivery d WHERE d.realm_id=c.realm_id AND d.campaign_id=c.id AND d.delivery_id IS NULL),
+                   c.registration_days,c.registration_from_utc
             FROM mail_campaign c WHERE c.realm_id=@realm AND (@id IS NULL OR c.id=@id)
             ORDER BY c.updated_utc DESC,c.id
-            """, ("@realm", EntryEndpoints.RealmId), ("@id", id));
+            """, ("@realm", EntryEndpoints.RealmId), ("@id", id), ("@instant", clock?.GetUtcNow().UtcDateTime ?? DateTime.UtcNow));
         var rows = new List<MailCampaignView>();
         await using var row = await command.ExecuteReaderAsync(ct);
         while (await row.ReadAsync(ct))
@@ -94,7 +97,8 @@ internal sealed partial class MailStore
             bool locked = key == "dailyQuest" || sent + pending > 0 ||
                 (trigger is "once" or "daily" or "weekly" && next != start);
             rows.Add(new(key, row.GetInt32(1), row.GetString(2), trigger, start == UnboundedRegistration ? null : start,
-                At(5), row.GetBoolean(6), draft, At(8), frozen, next, At(11)!.Value, row.GetInt64(12), sent, pending, locked));
+                At(5), row.GetBoolean(6), draft, At(8), frozen, next, At(11)!.Value, row.GetInt64(12), sent, pending, locked,
+                row.IsDBNull(15) ? null : row.GetInt32(15), At(16)));
         }
         return rows.ToArray();
     }
@@ -156,42 +160,51 @@ internal sealed partial class MailStore
             var start = input.StartUtc?.ToUniversalTime();
             var end = input.EndUtc?.ToUniversalTime();
             var before = input.RegisteredBeforeUtc?.ToUniversalTime();
+            var from = input.RegistrationFromUtc?.ToUniversalTime();
             if (input.Trigger is not ("registeredLogin" or "periodicLogin" or "once" or "daily" or "weekly") ||
                 string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 60 || input.Name.Any(char.IsControl) ||
                 !registration && before != null || start == null && (!registration || before == null) ||
-                start >= end || start >= before ||
-                new[] { start, end, before }.Any(x => x.HasValue && (x <= UnboundedRegistration || x.Value.Year > 9998 || x.Value.Ticks % 10 != 0)))
+                (input.RegistrationDays != null && (input.Trigger != "periodicLogin" || input.RegistrationDays <= 0)) ||
+                (from != null && input.RegistrationDays == null) || from >= end || start >= end || start >= before ||
+                new[] { start, end, before, from }.Any(x => x.HasValue && (x <= UnboundedRegistration || x.Value.Year > 9998 || x.Value.Ticks % 10 != 0)))
                 throw new EntryProblem(400, "invalid_mail_campaign");
-            bool scheduleChanged = old == null || old.Trigger != input.Trigger || old.StartUtc != start || old.RegisteredBeforeUtc != before;
+            bool scheduleChanged = old == null || old.Trigger != input.Trigger || old.StartUtc != start ||
+                old.RegisteredBeforeUtc != before || old.RegistrationDays != input.RegistrationDays || old.RegistrationFromUtc != from;
             if (scheduleChanged && old?.TriggerLocked == true) throw new EntryProblem(409, "mail_campaign_locked");
             var next = scheduleChanged ? (input.Trigger is "once" or "daily" or "weekly" ? start : null) : old!.NextRunUtc;
             var mail = FreezeCampaign(id!, input.Draft);
             if (action == "preview")
             {
-                using var eligible = Sql(db, tx, """
+                using var eligible = Sql(db, tx, $"""
                     SELECT COUNT(*) FROM player_realm_membership m JOIN entry_account a ON a.player_id=m.player_id
+                    CROSS JOIN (SELECT @days AS registration_days,@from AS registration_from_utc,
+                                       CAST(@start AS DATETIME(6)) AS start_utc) c
                     WHERE m.realm_id=@realm AND m.registered=TRUE
+                      {RegistrationWindowSql}
                       AND (@after IS NULL OR a.created_at>@after) AND (@before IS NULL OR a.created_at<@before)
                     """, ("@realm", EntryEndpoints.RealmId), ("@after", registration ? start?.UtcDateTime : null),
-                    ("@before", before?.UtcDateTime));
+                    ("@before", before?.UtcDateTime), ("@days", input.RegistrationDays), ("@from", from?.UtcDateTime),
+                    ("@start", start?.UtcDateTime), ("@instant", clock?.GetUtcNow().UtcDateTime ?? now));
                 long count = Convert.ToInt64(await eligible.ExecuteScalarAsync(ct));
                 return new MailCampaignView(id!, input.Version, input.Name.Trim(), input.Trigger, start, end, input.Enabled,
                     input.Draft, before, mail, next, new DateTimeOffset(now), count,
-                    old?.DeliveredCount ?? 0, old?.PendingCount ?? 0, old?.TriggerLocked ?? false);
+                    old?.DeliveredCount ?? 0, old?.PendingCount ?? 0, old?.TriggerLocked ?? false, input.RegistrationDays, from);
             }
             try
             {
                 await Execute(Sql(db, tx, old == null ? """
                     INSERT INTO mail_campaign (id,realm_id,name,version,enabled,trigger_kind,start_utc,end_utc,
-                        registered_before_utc,next_run_utc,draft,frozen,updated_utc)
-                    VALUES (@id,@realm,@name,1,@enabled,@trigger,@start,@end,@before,@next,@draft,@frozen,@now)
+                        registered_before_utc,next_run_utc,draft,frozen,updated_utc,registration_days,registration_from_utc)
+                    VALUES (@id,@realm,@name,1,@enabled,@trigger,@start,@end,@before,@next,@draft,@frozen,@now,@days,@from)
                     """ : """
                     UPDATE mail_campaign SET name=@name,version=version+1,enabled=@enabled,trigger_kind=@trigger,
                         start_utc=@start,end_utc=@end,registered_before_utc=@before,next_run_utc=@next,
+                        registration_days=@days,registration_from_utc=@from,
                         draft=@draft,frozen=@frozen,updated_utc=@now WHERE id=@id AND realm_id=@realm
                     """, ("@id", id), ("@realm", EntryEndpoints.RealmId), ("@name", input.Name.Trim()),
                     ("@enabled", input.Enabled), ("@trigger", input.Trigger), ("@start", (start ?? UnboundedRegistration).UtcDateTime),
                     ("@end", end?.UtcDateTime), ("@before", before?.UtcDateTime), ("@next", next?.UtcDateTime),
+                    ("@days", input.RegistrationDays), ("@from", from?.UtcDateTime),
                     ("@draft", JsonSerializer.Serialize(input.Draft, MailCatalog.Json)),
                     ("@frozen", JsonSerializer.Serialize(mail, MailCatalog.Json)), ("@now", now)), ct);
             }

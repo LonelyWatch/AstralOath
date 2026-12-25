@@ -536,8 +536,8 @@ function beijingInput(utc){
 function beijingUtc(value){
   return value?new Date(value+'+08:00').toISOString():null;
 }
-// 描述触发条件。参数为 object，含 trigger (string) 和三个 UTC 时间 (string|null)。返回 string，供编辑与确认共用。
-function campaignRule({trigger,startUtc,endUtc,registeredBeforeUtc}){
+// 描述触发条件。参数为活动对象，含触发方式、UTC 时间和注册后服务日数，返回供编辑与确认共用的说明文本。
+function campaignRule({trigger,startUtc,endUtc,registeredBeforeUtc,registrationDays,registrationFromUtc}){
   const start=startUtc?fmt(startUtc):'指定时间';
   if(trigger==='registeredLogin'){
     const limits=[startUtc&&'严格晚于 '+start,registeredBeforeUtc&&'严格早于 '+fmt(registeredBeforeUtc)].filter(Boolean);
@@ -548,7 +548,11 @@ function campaignRule({trigger,startUtc,endUtc,registeredBeforeUtc}){
   const local=beijingInput(startUtc),time=local.slice(11)||'指定时间';
   const weekday=local?'周'+'日一二三四五六'[new Date(local.slice(0,10)+'T00:00:00Z').getUTCDay()]:'首发当天';
   const limit=endUtc?'，到 '+fmt(endUtc)+' 截止（不含）':'，无截止时间';
-  if(trigger==='periodicLogin')return '从 '+start+' 开始，每天 '+time+' 重置。玩家在每个周期首次登录时收到一封邮件'+limit+'。';
+  if(trigger==='periodicLogin'){
+    const audience=registrationFromUtc?'仅限 '+fmt(registrationFromUtc)+' 起（含）注册的玩家。':'';
+    const days=registrationDays?'注册当天为第 1 个服务日，仅前 '+registrationDays+' 个服务日有效，未登录不补发。':'';
+    return '从 '+start+' 开始，每天 '+time+' 重置。'+audience+days+'玩家在每个周期首次登录时收到一封邮件'+limit+'。';
+  }
   if(trigger==='once')return '在 '+start+' 向本区服符合条件的全部玩家投递一次，无需登录。'+(endUtc?'截止于 '+fmt(endUtc)+'（不含）。':'');
   return '从 '+start+' 开始，'+(trigger==='weekly'?'每'+weekday:'每天')+' '+time+' 向本区服符合条件的全部玩家投递，无需登录'+limit+'。';
 }
@@ -584,7 +588,9 @@ function campaignList(catalog,items,signal){
       '每日 '+beijingInput(c.startUtc).slice(11)+' 重置':fmt(c.nextRunUtc);
     const row=node('tr',null,node('td',null,node('strong',null,c.name),hint(c.frozen?.title??c.draft.title)),
       node('td',null,triggerNames[c.trigger],c.startUtc?hint((c.trigger==='registeredLogin'?'注册晚于 ':'开始 ')+fmt(c.startUtc)):null,
-        c.registeredBeforeUtc?hint('注册早于 '+fmt(c.registeredBeforeUtc)):null),
+        c.registeredBeforeUtc?hint('注册早于 '+fmt(c.registeredBeforeUtc)):null,
+        c.registrationFromUtc?hint('注册自 '+fmt(c.registrationFromUtc)+'（含）'):null,
+        c.registrationDays?hint('注册后前 '+c.registrationDays+' 个服务日'):null),
       node('td',null,time,hint(c.endUtc?'截止 '+fmt(c.endUtc):'无截止时间')),
       node('td',null,fmt(c.eligibleCount)),node('td',null,fmt(c.deliveredCount)),node('td',null,fmt(c.pendingCount)),
       node('td',null,status),node('td',null,div('inline',button('编辑',()=>open(c,false),'link'),
@@ -609,7 +615,11 @@ function editCampaign(catalog,source,signal,state){
   trigger.setAttribute('aria-label','触发方式');trigger.value=source?.trigger??'registeredLogin';
   const start=input('活动起点','datetime-local'),end=input('活动截止','datetime-local');
   const before=input('注册时间上界','datetime-local'),beforeField=field('注册时间早于（不含）',before);
-  start.step=end.step=before.step=1;
+  const from=input('注册起始时间','datetime-local'),fromField=field('注册时间起（含，选填）',from);
+  const span=input('注册后服务日数','number'),spanField=field('注册后服务日数（含注册日，留空不限）',span);
+  start.step=end.step=before.step=from.step=span.step=1;
+  span.min=1;span.value=String(source?.registrationDays??'');
+  from.value=beijingInput(source?.registrationFromUtc);
   before.value=beijingInput(source?.registeredBeforeUtc);
   start.value=beijingInput(source?.startUtc);end.value=beijingInput(source?.endUtc);
   start.disabled=trigger.disabled=before.disabled=!!source?.triggerLocked;
@@ -619,19 +629,23 @@ function editCampaign(catalog,source,signal,state){
   const preview=button('预览活动',null,'primary','eye'),error=div('error');error.setAttribute('role','alert');
   // 同步时间字段的说明和必填性。无参数，返回 void。
   function updateRule(){
-    const login=trigger.value==='registeredLogin';
+    const login=trigger.value==='registeredLogin',periodic=trigger.value==='periodicLogin';
     startLabel.textContent=login?'注册时间晚于（不含）':trigger.value==='periodicLogin'?'首次重置时间':'首次投递时间';
     endLabel.textContent=login?'登录截止（选填，不含）':'活动截止（选填，不含）';
     start.required=!login;beforeField.hidden=!login;
+    fromField.hidden=spanField.hidden=!periodic;
+    from.disabled=span.disabled=!periodic||!!source?.triggerLocked;
+    span.required=periodic&&!!from.value;
     rule.textContent=campaignRule({trigger:trigger.value,startUtc:beijingUtc(start.value),endUtc:beijingUtc(end.value),
+      registrationFromUtc:periodic?beijingUtc(from.value):null,registrationDays:periodic?span.value:null,
       registeredBeforeUtc:login?beijingUtc(before.value):null});
   }
-  start.oninput=end.oninput=before.oninput=trigger.onchange=updateRule;updateRule();
+  start.oninput=end.oninput=before.oninput=from.oninput=span.oninput=trigger.onchange=updateRule;updateRule();
   const settings=div('card',div('bar',title('投递规则'),hint('北京时间 UTC+8')),field('活动名称',name),
-    field('触发方式',trigger),field(startLabel,start),beforeField,field(endLabel,end),rule,
+    field('触发方式',trigger),field(startLabel,start),beforeField,fromField,spanField,field(endLabel,end),rule,
     source?.triggerLocked?hint('此活动的触发方式和时间起点已锁定。'):null,
     div('fields',field('邮件有效天数',days),field('保存后状态',enabled)),error,preview);
-  for(const control of [name,trigger,start,before,end,days,enabled,preview])control.setAttribute('form',form.id);
+  for(const control of [name,trigger,start,before,from,span,end,days,enabled,preview])control.setAttribute('form',form.id);
   $('pageTitle').textContent=source?'编辑邮件活动':'新建邮件活动';
   $('tools').replaceChildren(button('返回活动列表',render,'','left'));
   $('view').replaceChildren(div('compose campaign-editor',form,settings));
@@ -643,6 +657,9 @@ function editCampaign(catalog,source,signal,state){
       startUtc:source?.triggerLocked?source.startUtc:beijingUtc(start.value),endUtc:beijingUtc(end.value),
       registeredBeforeUtc:trigger.value==='registeredLogin'?
         (source?.triggerLocked?source.registeredBeforeUtc??null:beijingUtc(before.value)):null,
+      registrationFromUtc:trigger.value==='periodicLogin'?
+        (source?.triggerLocked?source.registrationFromUtc??null:beijingUtc(from.value)):null,
+      registrationDays:trigger.value==='periodicLogin'&&span.value?Number(span.value):null,
       enabled:enabled.value==='true',draft:readDraft()};
     if(!payload.name||!payload.draft.title){error.textContent='请填写活动名称和邮件标题。';return;}
     if(!payload.startUtc&&!payload.registeredBeforeUtc){
@@ -650,6 +667,13 @@ function editCampaign(catalog,source,signal,state){
     }
     if(payload.startUtc&&payload.registeredBeforeUtc&&Date.parse(payload.registeredBeforeUtc)<=Date.parse(payload.startUtc)){
       error.textContent='注册时间上界必须晚于下界。';return;
+    }
+    if((payload.registrationFromUtc||payload.registrationDays!==null)&&
+        (!Number.isInteger(payload.registrationDays)||payload.registrationDays<1)){
+      error.textContent='请填写正整数的注册后服务日数。';return;
+    }
+    if(payload.registrationFromUtc&&payload.endUtc&&Date.parse(payload.registrationFromUtc)>=Date.parse(payload.endUtc)){
+      error.textContent='注册起始时间必须早于活动截止时间。';return;
     }
     if(payload.startUtc&&payload.endUtc&&Date.parse(payload.endUtc)<=Date.parse(payload.startUtc)){error.textContent='截止时间必须晚于起点。';return;}
     state.busy=preview.disabled=true;error.textContent='';

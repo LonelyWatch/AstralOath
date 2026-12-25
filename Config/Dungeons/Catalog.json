@@ -967,7 +967,7 @@
       "fixedRewards": [
         {
           "id": "ma_est2e",
-          "quantity": 1
+          "quantity": 2
         }
       ],
       "equipmentDropTableId": null,
@@ -984,7 +984,7 @@
       "fixedRewards": [
         {
           "id": "ma_est2e",
-          "quantity": 2
+          "quantity": 3
         }
       ],
       "equipmentDropTableId": null,
@@ -999,6 +999,10 @@
       "energyCost": 8,
       "accountExperience": 4200,
       "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 1
+        },
         {
           "id": "ma_est4e",
           "quantity": 1
@@ -1018,7 +1022,7 @@
       "fixedRewards": [
         {
           "id": "ma_est2e",
-          "quantity": 1
+          "quantity": 2
         },
         {
           "id": "ma_est4e",
@@ -1098,7 +1102,7 @@
       "fixedRewards": [
         {
           "id": "ma_est2j",
-          "quantity": 1
+          "quantity": 2
         }
       ],
       "equipmentDropTableId": null,
@@ -1115,7 +1119,7 @@
       "fixedRewards": [
         {
           "id": "ma_est2j",
-          "quantity": 2
+          "quantity": 3
         }
       ],
       "equipmentDropTableId": null,
@@ -1130,6 +1134,10 @@
       "energyCost": 8,
       "accountExperience": 4200,
       "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 1
+        },
         {
           "id": "ma_est4j",
           "quantity": 1
@@ -1149,7 +1157,7 @@
       "fixedRewards": [
         {
           "id": "ma_est2j",
-          "quantity": 1
+          "quantity": 2
         },
         {
           "id": "ma_est4j",
@@ -1348,7 +1356,7 @@
       "fixedRewards": [
         {
           "id": "ma_m8011",
-          "quantity": 1
+          "quantity": 2
         }
       ],
       "equipmentDropTableId": null,
@@ -1365,7 +1373,7 @@
       "fixedRewards": [
         {
           "id": "ma_m8011",
-          "quantity": 2
+          "quantity": 3
         }
       ],
       "equipmentDropTableId": null,
@@ -1380,6 +1388,10 @@
       "energyCost": 8,
       "accountExperience": 4200,
       "fixedRewards": [
+        {
+          "id": "ma_m8011",
+          "quantity": 1
+        },
         {
           "id": "ma_m8021",
           "quantity": 1
@@ -1467,7 +1479,7 @@
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
-          "quantity": 1
+          "quantity": 2
         }
       ],
       "equipmentDropTableId": null,
@@ -1484,7 +1496,7 @@
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
-          "quantity": 2
+          "quantity": 3
         }
       ],
       "equipmentDropTableId": null,

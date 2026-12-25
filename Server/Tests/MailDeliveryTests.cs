@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Mail;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 using Xunit;
@@ -9,6 +10,73 @@ using Xunit;
 [Collection("Daily quest accounts")]
 public sealed class MailDeliveryTests : IAsyncLifetime
 {
+    private const string WelcomeId = "8a43249b43a7404f8e289781593ac163";
+
+    /// <summary>无参数，返回 Task。验证新人礼包以北京时间零点为注册下界，凌晨三点换日，登录、心跳和重复领取均不重复发奖。</summary>
+    [MySqlFact]
+    public async Task WelcomeMailUsesRegistrationBoundaryAndThreeServiceDays()
+    {
+        await using var f = await SocialFixture.Create();
+        var registration = new DateTimeOffset(2026, 12, 25, 16, 0, 0, TimeSpan.Zero);
+        var clock = new Clock(registration);
+        await using var host = f.Factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<TimeProvider>(clock)));
+        using var client = host.CreateClient();
+        await using var account = await DailyQuestTests.Register(host, client);
+        await Query("UPDATE entry_account SET created_at=@created WHERE player_id=@p",
+            ("@created",registration.UtcDateTime),("@p",account.Id));
+        await DailyQuestTests.Enter(client);
+        var store = host.Services.GetRequiredService<MailStore>();
+        await store.ReadSummary(account.Id,default);
+        Assert.Equal(1,await Delivered(account.Id,WelcomeId));
+        var letter = Assert.Single((await store.ReadPage(account.Id,false,null,100,default)).Items,
+            item => item.Title == "新人欢迎礼包");
+        Assert.Equal("standard",letter.LetterType);
+        Assert.True(letter.BulkEligible);
+        Assert.Equal(new[] { ("bookmarks",150), ("epicBookmarks",50) },letter.Attachments.Select(item => (item.Key,item.Quantity)));
+        var before = await SocialFixture.Get(client,"/api/summon");
+        var input = new { requestId=SocialFixture.Id(), deliveryId=letter.DeliveryId };
+        await SocialFixture.Post(client,"/api/mail/claim",input);
+        await SocialFixture.Post(client,"/api/mail/claim",input);
+        var after = await SocialFixture.Get(client,"/api/summon");
+        Assert.Equal(150,after.GetProperty("bookmarks").GetInt32()-before.GetProperty("bookmarks").GetInt32());
+        Assert.Equal(50,after.GetProperty("epicBookmarks").GetInt32()-before.GetProperty("epicBookmarks").GetInt32());
+
+        clock.Now = registration.AddHours(3).AddTicks(-10);
+        await store.ReadSummary(account.Id,default);
+        Assert.Equal(1,await Delivered(account.Id,WelcomeId));
+        for (int day = 0; day < 3; day++)
+        {
+            clock.Now = registration.AddHours(3).AddDays(day);
+            await Task.WhenAll(store.ReadSummary(account.Id,default),store.ReadSummary(account.Id,default));
+            Assert.Equal(Math.Min(day+2,3),await Delivered(account.Id,WelcomeId));
+        }
+    }
+
+    /// <summary>无参数，返回 Task。验证注册下界之前的账号及第四个服务日首次登录的账号不发礼包，跳过的服务日不补寄。</summary>
+    [MySqlFact]
+    public async Task WelcomeMailSkipsOlderAccountsAndMissedServiceDays()
+    {
+        await using var f = await SocialFixture.Create();
+        var registration = new DateTimeOffset(2026, 12, 25, 16, 0, 0, TimeSpan.Zero);
+        var clock = new Clock(registration);
+        await using var host = f.Factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<TimeProvider>(clock)));
+        foreach (var (created,firstEntry,expected) in new[]
+        {
+            (registration.AddTicks(-10),registration,0),
+            (registration,registration.AddDays(2).AddHours(3),0),
+            (registration.AddDays(14),registration.AddDays(15).AddHours(3),1)
+        })
+        {
+            using var client = host.CreateClient();
+            await using var account = await DailyQuestTests.Register(host,client);
+            await Query("UPDATE entry_account SET created_at=@created WHERE player_id=@p",
+                ("@created",created.UtcDateTime),("@p",account.Id));
+            clock.Now=firstEntry;
+            await DailyQuestTests.Enter(client);
+            Assert.Equal(expected,await Delivered(account.Id,WelcomeId));
+        }
+    }
+
     private readonly List<string> campaigns = [];
     private static string Database => Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
 
@@ -171,7 +239,8 @@ public sealed class MailDeliveryTests : IAsyncLifetime
         Assert.Equal(2,await Delivered(account.Id,weekly));
         Assert.Equal(0,await Delivered(account.Id,stopped));
         Assert.Equal(1,await Delivered(account.Id,"dailyQuest"));
-        Assert.Equal(12,await f.Count("SELECT COUNT(*) FROM mail_delivery WHERE player_id=@p",account.Id));
+        Assert.Equal(12+await Delivered(account.Id,WelcomeId),
+            await f.Count("SELECT COUNT(*) FROM mail_delivery WHERE player_id=@p",account.Id));
     }
 
     /// <summary>无参数。返回 Task。活动在测试内按需创建，初始化不触碰数据库。</summary>

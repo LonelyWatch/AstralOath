@@ -1,5 +1,6 @@
 using AstralOath.Server.Entry;
 using AstralOath.Server.Mail;
+using System.Text.Json;
 using MySqlConnector;
 using Xunit;
 
@@ -7,6 +8,59 @@ using Xunit;
 public sealed class MailCampaignAdminTests
 {
     private static string Database => Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+
+    // 无参数，返回 Task。确认内置礼包使用通用活动，编辑、受众预览、投递与实际服务日规则一致。
+    [MySqlFact]
+    public async Task WelcomeMailAndEditableRegistrationWindowMatchEligibleAudience()
+    {
+        await using var fixture = await SocialFixture.Create();
+        using var client = fixture.Factory.CreateBattleClient();
+        await using var account = await DailyQuestTests.Register(fixture.Factory, client);
+        await DailyQuestTests.Enter(client);
+        await using var db = new MySqlConnection(Database);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await db.OpenAsync(ct);
+        var catalog = MailCatalog.Load();
+        var store = new MailStore(Database, catalog);
+        // action 为活动操作，参数 payload 为请求体，返回 Task<MailCampaignView> 对比保存前后字段。
+        async Task<MailCampaignView> Run(string action, object payload) =>
+            Assert.IsType<MailCampaignView>(await store.Campaign(action, JsonSerializer.Serialize(payload, MailCatalog.Json), "test", ct));
+
+        var welcome = await Run("detail", new { id = "8a43249b43a7404f8e289781593ac163" });
+        Assert.True(welcome.Enabled);
+        Assert.Equal("periodicLogin", welcome.Trigger);
+        Assert.Equal(3, welcome.RegistrationDays);
+        Assert.Equal(new DateTimeOffset(2026,12,25,16,0,0,TimeSpan.Zero), welcome.RegistrationFromUtc);
+        Assert.Equal(JsonSerializer.Serialize(catalog.Freeze(welcome.Draft)), JsonSerializer.Serialize(welcome.Frozen));
+        using var read = new MySqlCommand("SELECT created_at FROM entry_account WHERE player_id=@p", db);
+        read.Parameters.AddWithValue("@p", account.Id);
+        var registered = new DateTimeOffset(DateTime.SpecifyKind((DateTime)(await read.ExecuteScalarAsync(ct))!, DateTimeKind.Utc));
+        var id = SocialFixture.Id();
+        var input = new MailCampaignEdit(id, 0, "注册欢迎测试", welcome.Trigger, registered.AddMinutes(-1), null,
+            false, welcome.Draft, RegistrationDays: 3, RegistrationFromUtc: registered);
+        var preview = await Run("preview", input);
+        var excluded = await Run("preview", input with { RegistrationFromUtc = registered.AddTicks(10) });
+        Assert.Equal(excluded.EligibleCount + 1, preview.EligibleCount);
+        foreach (var invalid in new[] { input with { RegistrationDays = null }, input with { RegistrationDays = 0 },
+            input with { Trigger = "daily" }, input with { EndUtc = registered } })
+            Assert.Equal("invalid_mail_campaign", (await Assert.ThrowsAsync<EntryProblem>(() => Run("save", invalid))).Code);
+        try
+        {
+            var created = await Run("save", input);
+            Assert.Equal(preview.EligibleCount, created.EligibleCount);
+            Assert.Equal(registered, created.RegistrationFromUtc);
+            var edited = await Run("save", input with { Version = created.Version, RegistrationDays = 2, RegistrationFromUtc = null });
+            Assert.Equal(2, edited.RegistrationDays);
+            Assert.Null(edited.RegistrationFromUtc);
+        }
+        finally
+        {
+            using var cleanup = new MySqlCommand("DELETE FROM mail_campaign WHERE id=@id", db);
+            cleanup.Parameters.AddWithValue("@id", id);
+            await cleanup.ExecuteNonQueryAsync(ct);
+        }
+    }
 
     // 验证全新数据库已安装内置每日登录活动。无参数，返回 Task，在完成迁移及只读检查后结束。
     [MySqlFact]

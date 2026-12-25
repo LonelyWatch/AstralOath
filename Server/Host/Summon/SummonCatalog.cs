@@ -47,13 +47,16 @@ internal sealed partial class SummonCatalog
         var limited = (config.LimitedHeroes ?? []).ToHashSet(StringComparer.Ordinal);
         if (limited.Count != (config.LimitedHeroes?.Length ?? 0) || !limited.IsSubsetOf(HeroGrades.Keys))
             throw new InvalidDataException("Limited heroes must be unique members of the battle catalog.");
-        // Named pickups resolve separately from HeroGrades. Shared candidates feed normal rolls, tickets and wishes.
+        var excluded = (config.CovenantExcludedHeroes ?? []).ToHashSet(StringComparer.Ordinal);
+        if (excluded.Count != (config.CovenantExcludedHeroes?.Length ?? 0) || !excluded.IsSubsetOf(config.Heroes))
+            throw new InvalidDataException("Covenant exclusions must be unique configured heroes.");
+        // 誓约排除名单只参与愿望单和对应卡池的计算，保留召唤券等共用候选。
         candidates = configuredHeroes.Where(hero => !limited.Contains(hero.Id) && HeroLaunchPolicy.Current.Allows(hero.Id))
             .Select(hero => new SummonCandidate("hero", hero.Id, hero.BaseStars, hero.Element is "light" or "dark"))
             .Concat(artifacts.Templates.Where(item => item.CanSummon)
                 .Select(item => new SummonCandidate("artifact", item.Id, item.Stars, false)))
             .OrderBy(item => item.TemplateId, StringComparer.Ordinal).ToArray();
-        WishHeroCandidates = candidates.Where(x => x.Kind == "hero" && x.Stars == 5 && !x.Moonlight)
+        WishHeroCandidates = candidates.Where(x => x.Kind == "hero" && x.Stars == 5 && !x.Moonlight && !excluded.Contains(x.TemplateId))
             .Select(x => x.TemplateId).ToArray();
         WishArtifactCandidates = candidates.Where(x => x.Kind == "artifact" && x.Stars == 5)
             .Select(x => x.TemplateId).ToArray();
@@ -217,6 +220,7 @@ internal sealed partial class SummonCatalog
             .Where(x => !banner.SelectByStars || x.HeroId == picks.Five || x.HeroId == picks.Four)
             .Select(x => new SummonCandidate("hero", x.HeroId, HeroGrades[x.HeroId], false)).ToArray();
         var ids = banner.FeaturedHeroes!.Select(x => x.HeroId).ToHashSet(StringComparer.Ordinal);
+        if (banner.UsesWishlist) ids.UnionWith(config.CovenantExcludedHeroes ?? []);
         foreach (var group in banner.Groups)
         {
             if (group.BasisPoints is <= 0 or > 10_000)
@@ -304,7 +308,8 @@ internal static class SummonPayment
 }
 
 internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, int DevelopmentBooks, int StorageCapacity,
-    int WishlistSize, string[] Heroes, SummonBanner[] Banners, int DailyFreeCount = 1, string[]? LimitedHeroes = null);
+    int WishlistSize, string[] Heroes, SummonBanner[] Banners, int DailyFreeCount = 1, string[]? LimitedHeroes = null,
+    string[]? CovenantExcludedHeroes = null);
 internal sealed record SummonBanner(string Id, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null,

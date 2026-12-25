@@ -68,6 +68,10 @@
 
 英雄传送的自动选择和确认按钮由 `AlignTransferCaptions` 统一校准。整页生成和 `InstallTransferShade` 使用相同的文字边距。按钮热区和点击动作由原组件维护。
 
+英雄页收起名单时，`RosterPageLayout` 依据 `unit_detail.csb` 的 `RIGHT` 组定位右下角两个入口。以 720 高为基准，装备回退和传送的完整九宫格分别为 63×59、205×59，包含透明边；两个图标按源图一半尺寸绘制。参照 12 月 19 日第二段录屏 01:33 的右下区域。统一生成入口 `AuthorRosterPage` 也执行此布局。装备回退仍为暗色展示，未新增操作。
+
+传送名单首次打开时定位首行。手动选入、从左侧槽位移除、自动选择及成功提交后只刷新剩余候选，`FocusedRosterScroll.LayoutCards` 将原偏移限制在有效范围，避免重置到第一行。返回英雄页继续恢复进入前的英雄。可在 PlayMode 运行 `HeroActionUiTests` 的 `RosterPortraitSlidesByVisibleOrderAndReleasesThePreviousFrame` 和 `TransferPreviewProtectsMarkedHeroesAndCancelsWithoutPosting`，设置 `ASTRAL_RECORD_CAPTURE_DIR` 保存页脚和传送前后实拍。
+
 ## 好友菜单可用状态
 
 主页抽屉把好友图标、文案和锁标分别绑定到 `friendsIcon`、`friendsCaption`、`friendsLock`。打开时根据 `OpenFriends` 的可用状态同步更新，保留骑士团等未开放项的遮罩。目录关闭后回到主页。使用 `HomeNavigationLifetimeTests` 检查反复打开菜单后的显示与事件次数。
@@ -123,6 +127,8 @@
 装备背包选框使用卡片布局预留的外沿，侧栏隐藏佩戴信息文字。锁定、已穿戴或缺少有效报价时不允许出售。点击垃圾桶会打开通用确认弹板，显示所选装备、金币及对应种类的强化粉末。取消不提交，确认后按服务端回执更新容量和列表。
 
 装备背包默认按装备分数排序。点击排序可切换等级降序、等级升序，再回到分数排序。「管理」直接切换多选出售，扫帚仍打开已有的只读预览。背包侧栏与单件弹窗在 `EquipmentInfoStyle` 中共用标题、属性、评分和套装行的排版。
+
+整理时勾选和取消只刷新选中状态与详情。收到出售回执或库存更新后，装备网格保留原滚动位置。剩余行数不足时停在新的末页。重新打开背包、切换部位或在普通浏览时切换排序会从首行显示。详情在写入套装名与件数前开启该行的富文本解析，避免首次布局前露出格式标签。`EquipmentUiFollowupPresentationTests.BagSaleKeepsScrollAndClampsShorterInventory` 用 80 件装备验证勾选、取消、库存同步、批量出售、套装文字及末页缩短。
 
 装备管理点击套装按钮可直接选择套装，点全部清除筛选。英雄列表支持多选，匹配任一已激活的套装即可。套装件数读取 `EquipmentSets.Pieces`，当前与换装后的属性预览均由共享计算器生成。
 

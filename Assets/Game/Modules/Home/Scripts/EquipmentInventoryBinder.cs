@@ -258,6 +258,7 @@ namespace AstralOath.Client.Home
             PaintRosterSets(hero);
         }
 
+        // fromHero（bool）区分英雄换装与背包，slot（string）为初始部位，可为空。返回 void，打开对应页面并从首行展示。
         internal void Show(bool fromHero, string slot)
         {
             if (busy) return;
@@ -278,7 +279,7 @@ namespace AstralOath.Client.Home
             Get<GameButton>("shade").gameObject.SetActive(picker);
             Get<GameButton>("close").gameObject.SetActive(picker);
             CloseDialog();
-            Refresh();
+            Refresh(resetBagScroll:true);
         }
 
         /// <summary>离开装备页时取消长按、清理勾选并关闭子窗口。无参数，返回 void。</summary>
@@ -313,7 +314,8 @@ namespace AstralOath.Client.Home
             return true;
         }
 
-        private void Filter(string key) { if (!busy) { filter = key; selected = null; Refresh(); } }
+        // key（string）为筛选的装备部位，空值表示全部。返回 void，切换筛选时重新从首行浏览。
+        private void Filter(string key) { if (!busy) { filter = key; selected = null; Refresh(resetBagScroll:true); } }
         private Sprite Icon(EquipmentInventoryItem item) => slotDetails.Icon(item);
         private string ItemName(EquipmentInventoryItem item) => slotDetails.ItemName(item);
         private string ItemDescription(EquipmentInventoryItem item) => slotDetails.ItemDescription(item);
@@ -357,9 +359,13 @@ namespace AstralOath.Client.Home
             rows.Clear();
         }
 
-        private void Refresh()
+        // resetBagScroll（bool）指示打开页面或切换筛选时回到首行。返回 void，按最新库存重建卡片，同一背包的回执和推送保留原偏移。
+        private void Refresh(bool resetBagScroll = false)
         {
             if (RefreshSingleSlot()) return;
+            var scroll = Pane.Require<ScrollRect>("items");
+            var content = scroll.content;
+            float offset = picker || resetBagScroll ? 0f : Mathf.Max(0f, content.anchoredPosition.y);
             if (!picker)
             {
                 bagPane.Require<GameText>("capacity").text = snapshot == null ? "" : Num(snapshot.used) + "/" + Num(snapshot.capacity);
@@ -385,7 +391,6 @@ namespace AstralOath.Client.Home
             else selected = visible.FirstOrDefault(row => row.instanceId == selected?.instanceId) ?? visible.FirstOrDefault();
             Clear(cards);
             itemCards.Clear();
-            var content = Pane.Require<ScrollRect>("items").content;
             var caption = picker ? null : bagPane.Require<GameText>("capacity");
             foreach (var item in visible)
             {
@@ -426,7 +431,15 @@ namespace AstralOath.Client.Home
                 itemCards.Add(item.instanceId,card);
                 cards.Add(card.Select.gameObject);
             }
-            Pane.Require<ScrollRect>("items").verticalNormalizedPosition = 1f;
+            scroll.StopMovement();
+            if (offset > 0f)
+            {
+                // 旧格子已失活，重算当前网格即可。按像素保留行位置，删除末行后最多退到新的底部。
+                LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+                float limit = Mathf.Max(0f, content.rect.height - scroll.viewport.rect.height);
+                content.anchoredPosition = new Vector2(content.anchoredPosition.x, Mathf.Min(offset, limit));
+            }
+            else scroll.verticalNormalizedPosition = 1f;
             PaintDetail();
         }
 

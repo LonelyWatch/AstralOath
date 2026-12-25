@@ -24,6 +24,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -304,6 +305,131 @@ namespace AstralOath.Client.Tests
             }
             catch(IOException ex) {Assert.That(ex.Message,Is.EqualTo("equipment_inventory_full"));}
             Assert.That(intents.Pending("s1_speed_w"),Is.Null);
+        }
+
+        /// <summary>无参数。返回 IEnumerator，按实际画布首个射线命中长按商品目录中的装备，验证查看详情不受余额限制且松手不购买。</summary>
+        [UnityTest]
+        public IEnumerator SeasonDirectoryHoldFromVisibleGearShowsCommonPreview()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(1920,1280));
+            using var owner=new BindingScope(default);
+            using var windows=new WindowCoordinator(owner.Token);
+            var registry=new UIViewRegistry();
+            registry.Register<ShopWindow>();
+            var created=registry.CreateAsync<ShopWindow>(new ShopAssets(),render.Root.transform,owner);
+            yield return Wait(created);
+            var view=created.Result;
+            var map=view.Root.GetComponent<BindingMap>();
+            var locale=new Labels();
+            var binder=new ShopWindowBinder(view,locale,windows,new ShopExchangeRequests(),
+                _=>throw new InvalidOperationException(),(_,__,___)=>throw new InvalidOperationException(),()=>Task.CompletedTask);
+            var page=JsonUtility.FromJson<ShopPageDto>("{\"category\":\"arena\",\"balance\":71,\"revision\":\"quoted\",\"offers\":"+
+                File.ReadAllText("Config/Shop/Arena.json")+"}");
+            page.currencies=new[]{new ShopCurrencyDto{id="conquest_point",balance=71}};
+            foreach(var offer in page.offers)
+            {
+                offer.currency="conquest_point";
+                offer.payment="exchange";
+                offer.remaining=offer.limit;
+                offer.maxQuantity=offer.price>page.balance?0:1;
+            }
+            int writes=0,preparations=0;
+            binder.ConfigureCommerce(new ShopIntents(),(_,__)=>Task.FromResult(page),(_,__)=>
+            {
+                writes++;
+                throw new InvalidOperationException("Preview submitted a purchase");
+            },"arena");
+            binder.FadePanel=WindowFade.ForPanels(owner.Token);
+            const string home="Assets/Game/Modules/Home/";
+            var inventory=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(home+"Res/Prefab/HeroInventory.prefab"),
+                render.Root.transform,false);
+            var browser=inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            // 实机复用背包实例。先从已佩戴详情切到换装，通用面板淡出后同一模板仍由登录作用域保留。
+            var source=browser.Require<BindingMap>("singleSlot").Require<GameObject>("popup");
+            var fade=WindowFade.ForPanels(owner.Token);
+            yield return Wait(fade(source,true));
+            yield return Wait(fade(source,false));
+            inventory.SetActive(false);
+            Assert.That(source.GetComponent<CanvasGroup>().alpha,Is.Zero);
+            var cards=AssetDatabase.LoadAssetAtPath<HomeHeroArt>(home+"Configs/HomeHeroArt.asset").gearCards;
+            binder.PrepareEquipment=async (scope,layer,dismiss)=>
+            {
+                preparations++;
+                await Task.Yield();
+                scope.Token.ThrowIfCancellationRequested();
+                return new StartupNavigation.ShopGearPreview(scope,layer,dismiss,browser,cards,locale);
+            };
+            yield return Wait(windows.ShowPageAsync(binder.OpenAsync));
+            var book=map.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf)
+                .Select(t=>t.GetComponent<BindingMap>().Require<GameButton>("directory")).Single(button=>button.gameObject.activeSelf);
+            book.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.30f);
+            var catalog=map.Require<BindingMap>("seasonDirectory");
+            Assert.That(windows.IsOverlayOpen("shop/season-directory"),Is.True);
+            var raycaster=render.Root.AddComponent<GraphicRaycaster>();
+            var hits=new System.Collections.Generic.List<RaycastResult>();
+            foreach(var key in new[]{"piece0","piece1","piece2"})
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                var row=catalog.Require<BindingMap>(key);
+                var icon=row.Require<Image>("icon");
+                Assert.That(row.Require<GameText>("level").text,Is.EqualTo("88"));
+                var pointer=new PointerEventData(EventSystem.current)
+                {
+                    button=PointerEventData.InputButton.Left,eligibleForClick=true,
+                    position=RectTransformUtility.WorldToScreenPoint(render.Camera,icon.transform.position)
+                };
+                pointer.pressPosition=pointer.position;
+                hits.Clear();
+                raycaster.Raycast(pointer,hits);
+                Assert.That(hits,Is.Not.Empty,key);
+                pointer.pointerPressRaycast=pointer.pointerCurrentRaycast=hits[0];
+                var hit=hits[0].gameObject;
+                pointer.pointerEnter=hit;
+                pointer.pointerPress=ExecuteEvents.ExecuteHierarchy(hit,pointer,ExecuteEvents.pointerDownHandler);
+                Assert.That(pointer.pointerPress,Is.SameAs(row.Require<GameButton>("inspect").gameObject),key+" hit "+hit.name);
+                pointer.pointerDrag=ExecuteEvents.GetEventHandler<IDragHandler>(hit);
+                if(pointer.pointerDrag)ExecuteEvents.Execute(pointer.pointerDrag,pointer,ExecuteEvents.initializePotentialDrag);
+                yield return new WaitForSecondsRealtime(.25f);
+                yield return null;
+                Assert.That(preparations,Is.EqualTo(1),key);
+                var preview=catalog.transform.GetChild(catalog.transform.childCount-1).GetComponent<BindingMap>();
+                Assert.That(preview && preview.gameObject.activeInHierarchy,Is.True,key);
+                var popup=preview.Require<GameObject>("popup");
+                Assert.That(popup.activeInHierarchy,Is.True);
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                SaveFrame(render.Camera,render.Target,render.Root,"shop-hold-"+key);
+                if(popup.TryGetComponent<CanvasGroup>(out var ink))
+                    Assert.That(ink.alpha,Is.EqualTo(1f),"Shop inherited a faded inventory popup");
+                Assert.That(source.GetComponent<CanvasGroup>().alpha,Is.Zero,"Preview mutated the shared inventory");
+                var detail=preview.Require<BindingMap>("popupItem");
+                Assert.That(detail.Require<GameText>("name").text,Is.EqualTo(row.Require<GameText>("name").text));
+                Assert.That(detail.Require<GameText>("set").text,Does.Contain("速度套装"));
+                Assert.That(detail.Require<BindingMap>("score").Require<GameText>("value").text,Is.EqualTo("39"));
+                Assert.That(preview.GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
+                hits.Clear();
+                raycaster.Raycast(pointer,hits);
+                Assert.That(hits,Is.Not.Empty);
+                Assert.That(ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits[0].gameObject),Is.SameAs(pointer.pointerPress));
+                ExecuteEvents.Execute(pointer.pointerPress,pointer,ExecuteEvents.pointerUpHandler);
+                Assert.That(pointer.eligibleForClick,Is.False);
+                Assert.That(preview.gameObject.activeSelf,Is.False);
+                if(key!="piece2")continue;
+                pointer.eligibleForClick=true;
+                ExecuteEvents.Execute(pointer.pointerPress,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(pointer.pointerPress,pointer,ExecuteEvents.pointerUpHandler);
+                Assert.That(pointer.eligibleForClick,Is.True);
+                ExecuteEvents.Execute(pointer.pointerPress,pointer,ExecuteEvents.pointerClickHandler);
+                Assert.That(preview.gameObject.activeInHierarchy,Is.True);
+                var dismiss=preview.Require<GameButton>("dismiss");
+                Assert.That(dismiss.IsInteractable(),Is.True,"Click preview inherited an inactive inventory popup");
+                dismiss.onClick.Invoke();
+                Assert.That(preview.gameObject.activeSelf,Is.False);
+            }
+            Assert.That(writes,Is.Zero);
+            Assert.That(windows.IsOverlayOpen("shop/season-directory"),Is.True);
         }
 
         [UnityTest]
