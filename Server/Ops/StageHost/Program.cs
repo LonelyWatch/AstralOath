@@ -20,10 +20,10 @@ internal static partial class Program
     private static readonly string Admin = Path.Combine(Root, "Admin", "AstralOath.Admin.dll");
     private static string step = "读取参数";
 
-    // string[] args 指定启动模式。--live 启动正式服，--check-live 只验正式包。无参预演，--check 和 --verify 验收离线包。返回 Task<int>，0 表示成功。
+    // args（string[]）指定正式启动、只读程序或资源检查、离线预演。返回 Task<int>，完成时 0 表示成功。
     private static async Task<int> Main(string[] args)
     {
-        bool live = args is ["--live"] or ["--check-live"];
+        bool live = args is ["--live"] or ["--check-live"] or ["--check-delivery", _, _];
         using var cancel = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) =>
         {
@@ -35,7 +35,7 @@ internal static partial class Program
         {
             int[] ports = args switch
             {
-                ["--live"] or ["--check-live"] => [13384, 7728, 7729],
+                ["--live"] or ["--check-live"] or ["--check-delivery", _, _] => [13384, 7728, 7729],
                 [] or ["--check"] or ["--verify"] => [13384, 7728, 7729],
                 ["--verify", var db, var game, var admin] => [int.Parse(db), int.Parse(game), int.Parse(admin)],
                 _ => throw new ArgumentException()
@@ -44,6 +44,12 @@ internal static partial class Program
             step = "检查文件和启动锁，已运行时请回到原窗口";
             using var manifest = File.Open(Path.Combine(Root, "Files.sha256"), FileMode.Open, FileAccess.Read, FileShare.None);
             CheckFiles(manifest, live);
+            // 只读演练允许指定测试目录与临时公钥，不接入正式数据库及证书。
+            if (args is ["--check-delivery", var sample, var trust])
+            {
+                await CheckDelivery(sample, trust, cancel.Token);
+                return 0;
+            }
             IPAddress? address = null;
             if (live)
             {
@@ -92,7 +98,8 @@ internal static partial class Program
             if (line.Length < 67 || line[64..66] != "  ") throw new InvalidDataException();
             remaining.Add(line[66..], line[..64]);
         }
-        if (remaining.Count != (live ? 466 : 462)) throw new InvalidDataException();
+        bool withDelivery = live && remaining.ContainsKey("DeliveryKey.json");
+        if (remaining.Count != (withDelivery ? 467 : live ? 466 : 462)) throw new InvalidDataException();
         foreach (var name in new[] { "Start.cmd", "PublicIp.txt", "Game/Acme/lego.exe", "Game/Acme/LICENSE" })
             if (remaining.ContainsKey(name) != live) throw new InvalidDataException();
         var dirs = new Stack<DirectoryInfo>();

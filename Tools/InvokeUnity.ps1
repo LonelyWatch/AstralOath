@@ -90,6 +90,14 @@ if (-not $NoSync) {
         foreach ($file in Get-ChildItem -LiteralPath (Resolve-NamePath -Path $destination) -File -Recurse -Force) {
             $relative = [IO.Path]::GetRelativePath($destination, $file.FullName)
             if (-not $expected.Contains($relative)) { Remove-Item -LiteralPath (Resolve-NamePath -Path $file.FullName -Write -Entry) -Force }
+            elseif ($file.Extension -eq '.meta') {
+                # Git 只保存空目录的元数据。必须在 Unity 导入和母包输入索引前恢复目录，普通资源缺件仍由索引拒绝。
+                $asset = $file.FullName.Substring(0, $file.FullName.Length - 5)
+                if (![IO.File]::Exists($asset) -and ![IO.Directory]::Exists($asset) -and
+                    [IO.File]::ReadAllText($file.FullName) -match '(?m)^folderAsset:[ \t]+yes[ \t]*\r?$') {
+                    [IO.Directory]::CreateDirectory((Resolve-NamePath -Path $asset -Write)) | Out-Null
+                }
+            }
         }
     }
 }

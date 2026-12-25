@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Host/Foundation/CertificateFile.cs" Link="CertificateFile.cs" />
+    <Compile Include="../../../Shared/ComAstraloathShared/Runtime/Updates/ContentPathGuard.cs" Link="ContentPathGuard.cs" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="MySqlConnector" Version="[2.6.2]" />
   </ItemGroup>

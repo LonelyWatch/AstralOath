@@ -1,12 +1,15 @@
 #requires -Version 7.4
 # 参数 Package 为 string 类型，指定专供测试的新预演包目录。输出测试结果，失败时抛出异常。
-param([Parameter(Mandatory)][string]$Package)
+param([Parameter(Mandatory)][string]$Package, [string]$CampaignFile)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath $Package).Path
 $exe=Join-Path $root 'StageHost.exe'
 $state=Join-Path $root 'StageState'
 if (!(Test-Path $exe -PathType Leaf)) {throw '缺少随包启动入口 StageHost.exe'}
 if (Test-Path $state) { throw '只允许在从未初始化的测试包上执行' }
+$source=Join-Path $PSScriptRoot '../../Server/Host'
+$migrations=@(Get-ChildItem -LiteralPath "$source/Foundation/Migrations" -File -Filter '*.sql').Count
+$banners=(Get-Content -LiteralPath "$source/Summon/SummonBanners.json" -Raw | ConvertFrom-Json).banners.Count
 
 # 为本机测试选择空闲回环端口。无参数，输出 TcpListener，调用者负责关闭。
 function New-StageListener {
@@ -29,17 +32,40 @@ try {
         if ($LASTEXITCODE -eq 0) { throw '未拒绝额外的服务器配置' }
     } finally { Remove-Item -LiteralPath $foreign }
 } finally {foreach($s in $ports){$s.Stop()}}
-foreach($pass in 1,2) {
+$passes = if ($CampaignFile) { 4 } else { 2 }
+$pending = Join-Path $state 'Campaigns.Pending'
+$drafts = Join-Path $state 'Campaigns.Fresh.json'
+foreach($pass in 1..$passes) {
+    if ($CampaignFile -and $pass -eq 2) {
+        # 在空库中模拟首次初始化后中断。错误哈希不得留下一项新活动，修正后同一实例可重试。
+        [IO.File]::WriteAllText($pending,$uuid)
+        [IO.File]::WriteAllText($drafts,'[]')
+        & $exe --verify @values
+        if ($LASTEXITCODE -eq 0) {throw '未拒绝非白名单活动配置'}
+        $failed=Get-Content -LiteralPath "$state/Receipt.json" -Raw | ConvertFrom-Json
+        if (!$failed.Stopped -or $failed.Passed -or $failed.Campaigns -ne 2 -or !(Test-Path -LiteralPath $pending)) {
+            throw '活动验证失败后未保留原始空库进度'
+        }
+        Copy-Item -LiteralPath $CampaignFile -Destination $drafts -Force
+    }
+    if ($CampaignFile -and $pass -eq 3) {
+        # 所有保存成功，但完成标记尚未落盘时重试，不能再次保存或修改版本。
+        [IO.File]::WriteAllText($pending,$uuid)
+    }
+    $expectedCampaigns = if ($CampaignFile -and $pass -gt 1) { 7 } else { 2 }
     & $exe --verify @values
     if($LASTEXITCODE -ne 0){throw "第 $pass 次预演失败"}
     $report=Get-Content -LiteralPath "$state/Receipt.json" -Raw | ConvertFrom-Json
-    if (!$report.Passed -or !$report.Stopped -or $report.Migrations -ne 92 -or
-        $report.Banners -ne 6 -or $report.Campaigns -ne 1 -or $report.Players -ne 0 -or
+    if (!$report.Passed -or !$report.Stopped -or $report.Migrations -ne $migrations -or
+        $report.Banners -ne $banners -or $report.Campaigns -ne $expectedCampaigns -or $report.Players -ne 0 -or $report.Accounts -ne 0 -or
+        !$report.UnknownLoginRejected -or
         !$report.AdminLogin -or $report.Database -notlike '8.4.*' -or $report.MinimumVersion -ne '0.4.0') {throw '服务、管理页或独立库检查未通过'}
+    if ($CampaignFile -and $pass -gt 1 -and ((Test-Path -LiteralPath $pending) -or
+        $report.CampaignsAdded -ne $(if ($pass -eq 2) { 5 } else { 0 }))) { throw '活动没有按预期幂等完成' }
     $fingerprint=(Get-FileHash "$state/Access.txt").Hash
     if ($pass -eq 1){$initial=$fingerprint;$uuid=$report.Instance}
     elseif (!$uuid -or $uuid -ne $report.Instance -or $fingerprint -ne $initial){throw '重复启动未保留数据库或管理登录信息'}
     $active=[Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
     if (@($active|Where-Object {$_.Port -in $values}).Count) { throw '预演后端口仍在监听' }
 }
-'预演目录校验、端口冲突、配置隔离、空库迁移、后台登录、复用启动和正常停机均通过'
+'预演目录校验、端口冲突、配置隔离、空库迁移、未注册账号拒绝、后台登录、复用启动和正常停机均通过'

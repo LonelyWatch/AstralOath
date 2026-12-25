@@ -6,7 +6,17 @@ Windows 正式服可通过 `Ops/StagePack.ps1 -LiveIp` 在完整服务目录生�
 
 正式双端准备请先看[发布清单](../Docs/Delivery/ShipPrep.md)。`Ops/Publish.ps1 -IncludeAdmin` 将游戏服务与单机管理页分开输出，游戏服可按[只读资源分发](Host/Content/README.md)同时提供两个平台的签名资源。
 
-Windows x64 隔离预演可用 [StagePack.ps1](Ops/StagePack.ps1) 组装便携运行环境。[StageHost](Ops/StageHost/Program.cs) 仅使用随包运行库和私有数据库，检查游戏服和后台后等待回车停机。迁移增加时同步核对 [StageHost 校验](Ops/StageHost/Stage.cs) 和[预演测试](../Tools/Tests/StageHostTests.ps1) 的脚本总数。验包、复用、测试与生产边界见[离线预演](../Docs/Delivery/ShipPrep.md#离线预演)。
+Windows x64 隔离预演可用 [StagePack.ps1](Ops/StagePack.ps1) 组装便携运行环境。[StageHost](Ops/StageHost/Program.cs) 仅使用随包运行库和私有数据库，检查游戏服和后台后等待回车停机。验包、复用、测试与生产边界见[离线预演](../Docs/Delivery/ShipPrep.md#离线预演)。
+
+[启动检查](Ops/StageHost/Stage.cs) 按游戏程序集内嵌的迁移文件名逐项比对。离线和正式首次启动均核对空库玩家数、内置卡池编号和两项已启用的邮件活动（每日任务、新人欢迎礼包）。已有数据库允许保留运营编辑的活动与排期。新增内置邮件活动时同步调整首次启动的预期编号和[双次预演测试](../Tools/Tests/StageHostTests.ps1)。
+
+### 首次开服邮件配置
+
+在新正式实例初始化数据库前，可将已核准的 `Campaigns.Fresh.json` 原件放入服务器私有目录 `%ProgramData%\AstralOathLive`。启用资源等待时先放该文件和发信配置，最后放 `Delivery.json`。未放入活动文件时维持上述两项内置邮件活动。旧实例日常重启不会因新增或更改此文件而重新导入。
+
+[首次导入](Ops/StageHost/Campaigns.cs) 只接收 SHA-256 为 `C3D087CF4C4EECD6999E1CD1D0F92C882B4029DEDC2A707D4918FC14C8EA4B18` 的五项纯配置，含开服邮箱奖励、新手月光自选和竞技场、骑士团、活动三项每日补偿。启动器先核实空库和内置活动，经回环管理页登录、预览全部配置后按原编号新建缺少项。所有回读结果、零受众及零投递记录通过后才启动游戏端口。邮件后续按玩家登录条件生效。
+
+首次导入中断后保留同一实例的 `Campaigns.Pending`，修复原因后重启即可重试。已有账号、配置冲突、版本改动或文件摘要不符都会阻止待处理导入，不覆盖后台修改。请勿自行创建或复制待处理标记。仅在专用全新离线副本上，可给 `Tools/Tests/StageHostTests.ps1` 增加 `-CampaignFile <已核准原件路径>` 演练文件拒绝、重试和复用。
 
 [本机运营后台](Admin/README.md)以独立进程监听 127.0.0.1 的 7729 端口，查询开发数据库，发奖复用本机游戏服的邮件命令。启动脚本为 [StartAdmin.ps1](../Tools/StartAdmin.ps1)。[边界说明](../Docs/Architecture/Adr/LocalAdmin.md)。
 

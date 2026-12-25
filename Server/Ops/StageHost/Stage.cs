@@ -11,6 +11,22 @@ namespace AstralOath.Ops;
 
 internal static partial class Program
 {
+    // 与本次发布的游戏程序集核对迁移和内置卡池，避免迁移编号跳号或活动排期变化导致误判。
+    private static (HashSet<string> Migrations, HashSet<string> Banners) ReadPackageDefaults()
+    {
+        const string prefix = "AstralOath.Server.Foundation.Migrations.";
+        var assembly = System.Reflection.Assembly.LoadFrom(Game);
+        var migrations = assembly.GetManifestResourceNames()
+            .Where(x => x.StartsWith(prefix, StringComparison.Ordinal) && x.EndsWith(".sql", StringComparison.Ordinal))
+            .Select(x => x[prefix.Length..]).ToHashSet(StringComparer.Ordinal);
+        using var stream = assembly.GetManifestResourceStream("AstralOath.SummonBanners") ?? throw new InvalidDataException();
+        using var catalog = JsonDocument.Parse(stream);
+        var banners = catalog.RootElement.GetProperty("banners").EnumerateArray()
+            .Select(x => x.GetProperty("id").GetString() ?? throw new InvalidDataException()).ToHashSet(StringComparer.Ordinal);
+        if (migrations.Count == 0 || banners.Count == 0) throw new InvalidDataException();
+        return (migrations, banners);
+    }
+
     // 启动服务并在退出时停机。fresh 指示新库，三个 int 参数依次为数据库、游戏和管理端口，hold 控制常驻，ct 控制取消。
     // settings 是正式服的进程级配置，预演传 null。返回 Task，完成表示服务已退出。
     private static async Task Run(bool fresh, int dbPort, int gamePort, int adminPort, bool hold, CancellationToken ct,
@@ -49,14 +65,16 @@ internal static partial class Program
         Process? db = null, game = null, admin = null;
         bool owned = false, passed = false, stopped = false;
         string version = "", uuid = "";
-        int migrations = 0, campaigns = 0, banners = 0, players = 0;
+        int migrations = 0, campaigns = 0, campaignsAdded = 0, banners = 0, players = 0, accounts = 0;
+        bool? unknownLoginRejected = null;
         // 将当前结果写成可交接记录。无参数，返回 void，不记录连接串、认证值和响应正文。
         void Record()
         {
             File.WriteAllBytes(receipt, JsonSerializer.SerializeToUtf8Bytes(new
             {
                 Utc = DateTimeOffset.UtcNow, Passed = passed, Stopped = stopped, Instance = uuid, Database = version,
-                Migrations = migrations, Players = players, Banners = banners, Campaigns = campaigns, AdminLogin = passed,
+                Migrations = migrations, Players = players, Accounts = accounts, UnknownLoginRejected = unknownLoginRejected,
+                Banners = banners, Campaigns = campaigns, CampaignsAdded = campaignsAdded, AdminLogin = passed,
                 MinimumVersion = "0.4.0", LoopbackOnly = !live, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
@@ -100,15 +118,30 @@ internal static partial class Program
                 if (fresh) File.WriteAllText(instance, uuid);
                 File.Delete(init);
             }
+            step = "核对首次开服邮件配置和数据库实例";
+            bool installCampaigns = PrepareCampaigns(live, hold, fresh, uuid);
+            step = "读取本次发布的迁移和卡池清单";
+            var expected = ReadPackageDefaults();
             for (int pass = 1; pass <= (live ? 1 : 2); pass++)
             {
                 step = $"执行第 {pass} 次数据库迁移";
                 Console.WriteLine(step);
                 await Finish(Start(Dotnet, [Game, "migrate"], new() { ["ConnectionStrings__MySql"] = connections["migrator"] }), ct);
-                using var count = new MySqlCommand("SELECT COUNT(*) FROM foundation_migrations", connection);
-                migrations = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
-                if (live ? migrations < 92 : migrations != 92) throw new InvalidDataException();
+                using var versions = new MySqlCommand("SELECT version FROM foundation_migrations", connection);
+                await using var rows = await versions.ExecuteReaderAsync(ct);
+                var applied = new HashSet<string>(StringComparer.Ordinal);
+                while (await rows.ReadAsync(ct)) applied.Add(rows.GetString(0));
+                migrations = applied.Count;
+                if (!expected.Migrations.IsSubsetOf(applied) || ((!live || fresh) && migrations != expected.Migrations.Count))
+                    throw new InvalidDataException();
             }
+            // 正式服对外监听前核对新库，避免把启动期间的正常注册计作随包玩家。
+            step = "核对首次启动的玩家数据";
+            using var playerCount = new MySqlCommand("SELECT COUNT(*) FROM arena_player", connection);
+            players = Convert.ToInt32(await playerCount.ExecuteScalarAsync(ct));
+            using var accountCount = new MySqlCommand("SELECT COUNT(*) FROM entry_account", connection);
+            accounts = Convert.ToInt32(await accountCount.ExecuteScalarAsync(ct));
+            if ((fresh || installCampaigns) && (players != 0 || accounts != 0)) throw new InvalidDataException();
             byte[] pin = [];
             if (settings == null)
             {
@@ -131,7 +164,6 @@ internal static partial class Program
             settings["Server__BindAddress"] = live ? "0.0.0.0" : "127.0.0.1";
             settings["Server__Port"] = gamePort.ToString();
             settings["Entry__MinimumAppVersion"] = "0.4.0";
-            game = Start(Dotnet, [Game], settings);
             var panel = new Dictionary<string, string>
             {
                 ["ASTRAL_ADMIN_PORT"] = adminPort.ToString(), ["ASTRAL_ADMIN_DB"] = connections["panel"],
@@ -150,7 +182,7 @@ internal static partial class Program
             using var web = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
                 { BaseAddress = new Uri(origin), Timeout = TimeSpan.FromSeconds(35) };
             web.DefaultRequestHeaders.Add("Origin", origin);
-            foreach (var (client, child, path) in new[] { (api, game, "/health/live"), (web, admin, "/") })
+            async Task WaitForService(HttpClient client, Process child, string path)
             {
                 step = $"等待服务 {path}";
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -162,27 +194,55 @@ internal static partial class Program
                     catch (HttpRequestException) { await Task.Delay(300, deadline.Token); }
                 }
             }
-            step = "核对游戏健康、版本和开发入口";
-            using var gm = await api.GetAsync("/api/development/gm", ct);
-            var entry = await api.GetFromJsonAsync<JsonElement>("/api/entry/version", ct);
-            if (gm.StatusCode != HttpStatusCode.NotFound || entry.GetProperty("minimumAppVersion").GetString() != "0.4.0" ||
-                await api.GetStringAsync("/health/live", ct) != "Healthy" || await api.GetStringAsync("/health/ready", ct) != "Healthy")
-                throw new InvalidDataException();
+            await WaitForService(web, admin, "/");
             step = "核对管理页资源、匿名拒绝和登录";
             foreach (var path in new[] { "/", "/Panel.js", "/Panel.css", "/Banner.js", "/Banner.css" })
                 if ((await web.GetStringAsync(path, ct)).Length < 64) throw new InvalidDataException();
             using var denied = await web.GetAsync("/api/overview", ct);
             if (denied.StatusCode != HttpStatusCode.Unauthorized) throw new InvalidDataException();
             using var login = await web.PostAsJsonAsync("/api/session", new { password }, ct);
-            if (!(await login.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("authenticated").GetBoolean())
+            var session = await login.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>(ct);
+            if (!session.GetProperty("authenticated").GetBoolean())
                 throw new UnauthorizedAccessException();
-            step = "核对管理数据与初始玩家";
+            step = "核对管理页、内置邮件活动和卡池";
             await web.GetFromJsonAsync<JsonElement>("/api/overview", ct);
-            campaigns = (await web.GetFromJsonAsync<JsonElement>("/api/mail/campaigns", ct)).GetProperty("items").GetArrayLength();
-            banners = (await web.GetFromJsonAsync<JsonElement>("/api/banners", ct)).GetProperty("banners").GetArrayLength();
-            using var playerCount = new MySqlCommand("SELECT COUNT(*) FROM arena_player", connection);
-            players = Convert.ToInt32(await playerCount.ExecuteScalarAsync(ct));
-            if (!live && fresh && (campaigns != 1 || banners != 6 || players != 0)) throw new InvalidDataException();
+            var mail = (await web.GetFromJsonAsync<JsonElement>("/api/mail/campaigns", ct)).GetProperty("items");
+            var schedule = (await web.GetFromJsonAsync<JsonElement>("/api/banners", ct)).GetProperty("banners");
+            campaigns = mail.GetArrayLength();
+            banners = schedule.GetArrayLength();
+            if (fresh)
+            {
+                // 081 每日任务与 095 新人欢迎礼包。已有库可由运营另行编辑和启停。
+                var enabled = mail.EnumerateArray().Where(x => x.GetProperty("enabled").GetBoolean())
+                    .Select(x => x.GetProperty("id").GetString()).ToHashSet(StringComparer.Ordinal);
+                if (campaigns != DefaultCampaignIds.Length || !enabled.SetEquals(DefaultCampaignIds) || banners != expected.Banners.Count ||
+                    !expected.Banners.SetEquals(schedule.EnumerateArray().Select(x => x.GetProperty("id").GetString()!)))
+                    throw new InvalidDataException();
+            }
+            if (installCampaigns)
+            {
+                campaignsAdded = await InstallCampaigns(web, mail, session.GetProperty("csrf").GetString()!, ct);
+                campaigns += campaignsAdded;
+            }
+            // 确认全部活动无误后才启动游戏端口，导入期间不会有新账号进入。
+            step = "启动游戏服务";
+            game = Start(Dotnet, [Game], settings);
+            await WaitForService(api, game, "/health/live");
+            step = "核对游戏健康、版本和开发入口";
+            using var gm = await api.GetAsync("/api/development/gm", ct);
+            var entry = await api.GetFromJsonAsync<JsonElement>("/api/entry/version", ct);
+            if (gm.StatusCode != HttpStatusCode.NotFound || entry.GetProperty("minimumAppVersion").GetString() != "0.4.0" ||
+                await api.GetStringAsync("/health/live", ct) != "Healthy" || await api.GetStringAsync("/health/ready", ct) != "Healthy")
+                throw new InvalidDataException();
+            if (!live && accounts == 0)
+            {
+                step = "核对空库未注册账号拒绝登录";
+                using var probe = await api.PostAsJsonAsync("/api/entry/login",
+                    new { account = "probe_" + Guid.NewGuid().ToString("N")[..12], password = Guid.NewGuid().ToString("N") }, ct);
+                unknownLoginRejected = probe.StatusCode == HttpStatusCode.Unauthorized &&
+                    (await probe.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("code").GetString() == "invalid_credentials";
+                if (unknownLoginRejected != true) throw new InvalidDataException();
+            }
             step = live ? "监控游戏服与独立数据库" : "监控预演进程";
             passed = true;
             Record();

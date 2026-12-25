@@ -13,10 +13,12 @@
 
 ### 开放玩家前
 
-私有目录为 `%ProgramData%\AstralOathLive`，通常在 C 盘。由启动器创建并限制访问。以下配置在停机后放入，下一次启动读取。
+私有目录为 `%ProgramData%\AstralOathLive`，通常在 C 盘。由启动器创建并限制访问。首发包含 `DeliveryKey.json` 时，签发成功后保留窗口，在等待提示期间完成下列交付。等待最长 24 小时，可按 Esc 取消。后续更新在停服后进行。程序目录中不要添加任何文件。
 
 - 注册邮件使用该目录的 `Smtp.json`，格式为 `{"From":"发件人QQ邮箱地址","Password":"QQ邮箱授权码"}`。使用 QQ SMTP 587 和 STARTTLS。授权码只在目标机填写，缺失时无法发送新用户注册验证码。
-- 将同一批签名资源分别放在 `Content\Windows` 与 `Content\AndroidEtc2`，都要包含 `ReplayIdentity.json` 且两端的 `archiveId` 一致。空目录只适合检查服务与后台。资源缺失时仍需补齐下载与战斗内容，半套资源会被拒绝。
+- 若需要导入已核准开服活动，首次初始化前将原件 `Campaigns.Fresh.json` 放在私有目录。不要放入可公开下载的 Content 目录。
+- 将同一批签名资源分别放在 `Content\Windows` 与 `Content\AndroidEtc2`，都要包含 `manifest.json`、`manifest.sig` 和清单内的所有文件。两份 `ReplayIdentity.json` 的 `archiveId` 一致，母包编号各自独立。
+- 含发行公钥的程序最后才放入私有目录下的 `Delivery.json`。回执字段为 `formatVersion`（1）、`contentVersion`（本批正整数资源版本）、`archiveId`（32 位小写十六进制归档号）、`fileCount`（双端清单内文件总数加两份清单和两份签名）。启动器按已签名清单逐个核对文件长度和 SHA-256，校验失败时按提示修复文件并重新双击启动。缺少回执或发信配置时不会开放注册。未携带发行公钥的旧程序允许空资源目录用于检查服务和管理页。
 - 本机检查涵盖游戏健康、版本、开发入口隔离、后台静态资源和登录。正式开放前还须从外网验证证书、下载、注册、双端更新和实战。正常续期无需手动停服。
 
 ## 手工部署时的首次启用

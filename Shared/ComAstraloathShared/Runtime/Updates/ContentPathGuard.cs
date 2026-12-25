@@ -11,13 +11,13 @@ namespace AstralOath.Shared.Updates
         public static string Check(string boundary,string path)
         {
             string root=Path.GetFullPath(boundary),full=Path.GetFullPath(path);
-            string volume=Path.GetPathRoot(root);
+            string volume=Path.GetPathRoot(root) ?? throw new InvalidDataException("Missing content volume.");
             if(root.Length>volume.Length)root=root.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);
             var comparison=Path.DirectorySeparatorChar=='\\'?StringComparison.OrdinalIgnoreCase:StringComparison.Ordinal;
             string prefix=root.EndsWith(Path.DirectorySeparatorChar.ToString(),StringComparison.Ordinal)?root:root+Path.DirectorySeparatorChar;
             if(!string.Equals(full,root,comparison)&&!full.StartsWith(prefix,comparison))
                 throw new InvalidDataException("Content path escaped its owned storage boundary.");
-            for(string current=full;;current=Path.GetDirectoryName(current))
+            for(string current=full;;current=Path.GetDirectoryName(current) ?? throw new InvalidDataException("Missing content ancestor."))
             {
                 RejectLink(current);
                 if(string.Equals(current,root,comparison))break;

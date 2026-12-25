@@ -68,6 +68,11 @@ internal static partial class Program
             using var issued = new CertificateFile(CertificateFile.Read(pfx), account.Password, address);
             Console.WriteLine($"证书已验证，有效期至 {issued.Expires:u}。");
         }
+        var deliveryKey = Path.Combine(Root, "DeliveryKey.json");
+        if (File.Exists(deliveryKey))
+        {
+            await WaitForDelivery(deliveryKey, ct);
+        }
         step = "检查目标机私有目录内的注册邮箱与双端资源";
         var smtpFile = Path.Combine(State, "Smtp.json");
         if (File.Exists(smtpFile))
@@ -81,6 +86,7 @@ internal static partial class Program
             env["Entry__Smtp__Username"] = env["Entry__Smtp__From"] = smtp.From;
             env["Entry__Smtp__Password"] = smtp.Password;
         }
+        else if (File.Exists(deliveryKey)) throw new FileNotFoundException();
         else Console.WriteLine($"未配置 {smtpFile}，新邮箱注册验证码暂不可用。");
         string content = Directory.CreateDirectory(Path.Combine(State, "Content")).FullName;
         if (Directory.EnumerateFileSystemEntries(content).Any())
@@ -97,6 +103,7 @@ internal static partial class Program
             env["Content__Root"] = content;
             env["BattleReplay__PresentationArchiveId"] = id!;
         }
+        else if (File.Exists(deliveryKey)) throw new InvalidDataException();
         else Console.WriteLine($"未放入双端资源 {content}，下载和依赖资源归档的战斗暂不可用。");
         return env;
     }

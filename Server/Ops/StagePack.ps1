@@ -3,6 +3,7 @@
 # RuntimeRoot 含依赖和清单，ServerRoot 含 Game 和 Admin，HostRoot 含启动器，
 # CrtRoot 指向 x64 Microsoft.VC143.CRT，Output 为新建目录。
 # LiveIp 为可选固定公网 IPv4，指定时生成正式启动入口，省略时保持原离线预演包。
+# DeliveryPublicKey 为可选的正式资源公钥 JSON 路径，指定时等待双端资源和发信配置并核对签名。
 # 输出 string 摘要。仅在全部文件复制和复核通过后写入 Files.sha256。
 [CmdletBinding()]
 param(
@@ -11,7 +12,8 @@ param(
     [Parameter(Mandatory)][string]$HostRoot,
     [Parameter(Mandatory)][string]$CrtRoot,
     [Parameter(Mandatory)][string]$Output,
-    [string]$LiveIp
+    [string]$LiveIp,
+    [string]$DeliveryPublicKey
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -42,6 +44,9 @@ $destination = Resolve-StagePath $Output
 if ([IO.Path]::Exists($destination)) { throw "输出路径已存在 $destination" }
 $files = @{}
 $package = '预演包'
+if ($PSBoundParameters.ContainsKey('DeliveryPublicKey') -and !$PSBoundParameters.ContainsKey('LiveIp')) {
+    throw '只有正式包可启用双端交付检查'
+}
 if ($PSBoundParameters.ContainsKey('LiveIp')) {
     # TryParse 接受缩写或非十进制，必须与规范点分十进制表示逐字符相等。
     [Net.IPAddress]$address = $null
@@ -63,6 +68,22 @@ if ($PSBoundParameters.ContainsKey('LiveIp')) {
     Add-StageFile $ServerRoot 'Game/Acme/LICENSE' -Expected 'bf12923e71046c564f4163c00c3aa6b3581b51858f099a035f5baf2216addf6e'
     $start = '@echo off','setlocal DisableDelayedExpansion','"%~dp0StageHost.exe" --live','if errorlevel 1 pause',''
     $generated = @{ 'PublicIp.txt' = $LiveIp; 'Start.cmd' = $start -join "`r`n" }
+    if ($PSBoundParameters.ContainsKey('DeliveryPublicKey')) {
+        $public = Get-Content -Raw -LiteralPath (Resolve-StagePath $DeliveryPublicKey) | ConvertFrom-Json -AsHashtable
+        $rsa = [Security.Cryptography.RSA]::Create()
+        try {
+            $rsa.ImportParameters([Security.Cryptography.RSAParameters]@{
+                Modulus = [Convert]::FromBase64String($public.modulus)
+                Exponent = [Convert]::FromBase64String($public.exponent)
+            })
+            if ($rsa.KeySize -lt 2048) { throw '无效的发行公钥' }
+            $onlyPublic = $rsa.ExportParameters($false)
+            $generated['DeliveryKey.json'] = @{
+                modulus = [Convert]::ToBase64String($onlyPublic.Modulus)
+                exponent = [Convert]::ToBase64String($onlyPublic.Exponent)
+            } | ConvertTo-Json -Compress
+        } finally { $rsa.Dispose() }
+    }
     foreach ($name in $generated.Keys) {
         $content = [Text.Encoding]::ASCII.GetBytes($generated[$name])
         $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($content)).ToLowerInvariant()
