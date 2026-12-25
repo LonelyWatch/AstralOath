@@ -421,6 +421,37 @@ namespace AstralOath.Client.FoundationDemo
             catch (OperationCanceledException) when (!page.IsCancellationRequested && limit.IsCancellationRequested) { }
         }
 
+        // stars 为获得的英雄星级，ct 为背包取消令牌，window 可指定副本浮层内独立的窗口。
+        // 返回 Task<SummonWindowBinder>，在同一加载期限内取得通用选择和揭晓所需资源。
+        private async Task<SummonWindowBinder> TicketPresenter(int stars, CancellationToken ct, Task<SummonWindow> window = null)
+        {
+            window ??= pages.Summon.Get();
+            var effects = pages.Presentation.Get();
+            var art = pages.Heroes.Get();
+            var characters = pages.CharacterArt.Get();
+            var relics = pages.Artifacts.Get();
+            using var loading = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            loading.CancelAfter(TimeSpan.FromSeconds(30));
+            await WaitForPageLoadAsync(Task.WhenAll(window, effects, art, characters, relics), loading.Token);
+            ct.ThrowIfCancellationRequested();
+            return new SummonWindowBinder(window.Result, summon, art.Result, characters.Result, relics.Result,
+                effects.Result, assets, locale, ReturnHome)
+            {
+                OpenInformation = (hero, id, cancel) => OpenCatalogInformationAsync(hero, id, cancel, heroStars: stars, showArtifactMaximum: true)
+            };
+        }
+
+        // choice 包含药剂和可用英雄，ct 随背包关闭取消，portal 指向副本背包所在的画布（大厅为空）。
+        // 返回 Task，等待选择结束，离开时释放临时窗口和预览资源。
+        private async Task ShowPotionChoiceAsync(PotionChoice choice, CancellationToken ct, Transform portal = null)
+        {
+            using var scope = new BindingScope(ct);
+            var presenter = await TicketPresenter(0, ct, portal ? views.CreateAsync<SummonWindow>(assets, portal, scope) : null);
+            choice.Inspect = (hero, cancel) => OpenCatalogInformationAsync(true, hero.templateId, cancel,
+                hero.level, hero.stars, hero.awakenings, heroInstanceId: hero.instanceId, infoRoot: portal);
+            await presenter.OpenPotionAsync(scope, choice);
+        }
+
         private async Task OpenInventory(bool roster, CancellationToken cancellation)
         {
             var view = await pages.Inventory.Get();
@@ -428,20 +459,6 @@ namespace AstralOath.Client.FoundationDemo
             var artifactArt = await pages.Artifacts.Get();
             var characterArt = await pages.CharacterArt.Get();
             cancellation.ThrowIfCancellationRequested();
-            // 参数 stars 是获得英雄的星级，ct 随背包关闭而取消。返回 Task<SummonWindowBinder>，共用演出资源和详情入口。
-            async Task<SummonWindowBinder> TicketPresenter(int stars, CancellationToken ct)
-            {
-                var window = pages.Summon.Get();
-                var effects = pages.Presentation.Get();
-                using var loading = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                loading.CancelAfter(TimeSpan.FromSeconds(30));
-                await WaitForPageLoadAsync(Task.WhenAll(window, effects), loading.Token);
-                return new SummonWindowBinder(window.Result, summon, art, characterArt, artifactArt,
-                    effects.Result, assets, locale, ReturnHome)
-                {
-                    OpenInformation = (hero, id, cancel) => OpenCatalogInformationAsync(hero, id, cancel, heroStars: stars, showArtifactMaximum: true)
-                };
-            }
             using var backdrop = !roster && lobby.Root.activeInHierarchy ? new BindingScope(token) : null;
             if (backdrop != null) home.KeepStage(backdrop);
             Task Present() => ShowPageWithMail(async scope =>
@@ -461,6 +478,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     LevelVoiceAssets = assets,
                     TransferReward = ShowTransferReward,
+                    OpenPotionChoice = (choice, ct) => ShowPotionChoiceAsync(choice, ct),
                     OpenChoice = async (options, owned, confirmationTemplate, redeem, ct) =>
                     {
                         using var book = new BindingScope(ct);

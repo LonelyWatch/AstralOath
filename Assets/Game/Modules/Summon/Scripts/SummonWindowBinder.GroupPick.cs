@@ -83,12 +83,17 @@ namespace AstralOath.Client.Summon
 
         // 绑定共用选择页。stage（RectTransform）为设计画布，entries（GroupCandidate[]）是英雄、神器或配对名单，
         // faces（CharacterThumbLease）为整批头像，owned（string[]）为持有编号，title（string）为本地化标题。
-        // cancel（Action）和 choose（Action<string>）用于关闭或确认一项，两者为空时启用三选草稿。返回 void。
+        // cancel（Action）和 choose（Action<string>）用于关闭或确认一项，两者为空时启用三选草稿。
+        // potion（PotionChoice）为可选的灵药实例信息。返回 void。
         private void BindSelection(RectTransform stage, GroupCandidate[] entries, CharacterThumbLease faces,
-            string[] owned, string title, Action cancel, Action<string> choose)
+            string[] owned, string title, Action cancel, Action<string> choose, PotionChoice potion = null)
         {
             bool trio = choose == null, relicOnly = faces == null, byArtifact = relicOnly, unowned = false;
             var held = new HashSet<string>(owned ?? Array.Empty<string>());
+            // 模板可重复，格子与持有实例一一对应，筛选或滚动后仍以同一对象定位。
+            var instances = potion?.Heroes.Select((hero, index) => (hero, entry: entries[index]))
+                .ToDictionary(pair => pair.entry, pair => pair.hero);
+            BindingScope rankScope = null;
             GroupCandidate previewed = null;
             var selected = trio ? entries.FirstOrDefault(p => p.heroId == groupDraft.FirstOrDefault()) ?? entries[0] : entries[0];
             string element = null, role = null;
@@ -202,7 +207,7 @@ namespace AstralOath.Client.Summon
             name.fontStyle = FontStyles.Bold;
             var row = GroupBox(stage,"Grade",0,0,116,33);
             var avatar = view.MoonAvatar("");
-            for (int i=0;i<5;i++) GroupImage(row,"Star",null,(i-2)*(trio?19:21),0,30,trio?29:30).preserveAspect=true;
+            for (int i=0;i<(potion==null?5:6);i++) GroupImage(row,"Star",null,(i-2)*(trio?19:21),0,30,trio?29:30).preserveAspect=true;
             HeroGradeStars.Show(row,5,0,avatar.Require<Image>("gold").sprite,avatar.Require<Image>("awakened").sprite);
             var tags = new (Image icon,GameText text)[3];
             for (int i=0;i<3;i++)
@@ -228,7 +233,8 @@ namespace AstralOath.Client.Summon
             inspect.color = new Color32(93,109,138,197);
             GroupImage(inspect.transform,"Zoom",presentation.groupZoom,0,0,30,30).color=new Color32(163,169,184,240);
             // 参数 ct（CancellationToken）跟随窗口，返回 Task，显示通用英雄或神器信息。
-            Task Inspect(CancellationToken ct) => OpenInformation?.Invoke(!relicOnly,
+            Task Inspect(CancellationToken ct) => potion?.Inspect != null ? potion.Inspect(instances[selected], ct) :
+                OpenInformation?.Invoke(!relicOnly,
                 relicOnly ? selected.artifactId : selected.heroId,ct) ?? Task.CompletedTask;
             GroupTap(inspect,Inspect);
             GroupTap(imprint,Inspect);
@@ -276,6 +282,10 @@ namespace AstralOath.Client.Summon
             GroupImage(footer.transform,"Line",null,0,trio?62:53,1123,1).color = new Color32(134,173,209,92);
 
             var cells = new Dictionary<GroupCandidate,(RectTransform tile,RectTransform face,RectTransform relic,GameObject focus,GameObject picked,(Graphic graphic,Color original)[] art)>();
+            var visible = new List<GroupCandidate>(entries.Length);
+            float pitch = trio ? 119 : 126;
+            int firstAvatar = -1;
+            var avatarPool = potion == null ? null : new List<BindingMap>();
             var tabs = new GameButton[2];
             float checkX=trio?96:202, checkY=trio?222:239;
             var box=view.Button("wishUnowned").transform.Find("Checkbox").GetComponent<Image>();
@@ -283,7 +293,10 @@ namespace AstralOath.Client.Summon
             check.type = box.type;
             check.color = box.color;
             var tick = GroupImage(stage,"Checked",view.Image("wishUnownedCheck").sprite,checkX,checkY,29,29);
-            GroupLabel(stage,"OnlyUnowned",L("group.unowned"),18,checkX+106,checkY,160,42,left).color=trio?new Color32(166,204,210,255):new Color32(193,212,218,255);
+            var filterLabel = potion == null
+                ? GroupLabel(stage,"OnlyUnowned",L("group.unowned"),18,checkX+106,checkY,160,42,left)
+                : GroupLabel(stage,"Eligible","",18,checkX+82,checkY,193,42,left);
+            filterLabel.color=trio?new Color32(166,204,210,255):new Color32(193,212,218,255);
             Divider("FilterLine",rosterX,trio?194:211,trio?470:rosterWidth);
             var hit = GroupImage(stage,"OnlyNew",null,checkX+84,checkY,206,46);
             hit.color = Color.clear;
@@ -293,7 +306,13 @@ namespace AstralOath.Client.Summon
             var chosen = new (Image root,BindingMap face,BindingMap relic,GameObject ribbon,GameObject emptySlot)[trio?3:0];
             var thumbnails = new List<Image>();
             faces?.BeforeRelease(() => { foreach(var icon in thumbnails) if(icon) icon.sprite=null; });
-            GroupTap(hit,_ => { unowned=!unowned; Filter(); return Task.CompletedTask; });
+            if (potion == null) GroupTap(hit,_ => { unowned=!unowned; Filter(); return Task.CompletedTask; });
+            else
+            {
+                hit.gameObject.SetActive(false);
+                check.gameObject.SetActive(false);
+                tick.gameObject.SetActive(false);
+            }
             if (trio)
             {
                 for(int i=0;i<2;i++)
@@ -339,8 +358,8 @@ namespace AstralOath.Client.Summon
                 GroupButton(stage,"Cancel",L("button.cancel"),false,-147,footerY,242,63,_=>{
                     cancel(); return Task.CompletedTask;
                 }).image.sprite = presentation.groupBrown;
-                confirm=GroupButton(stage,"Choose",L("book.choose"),true,128,footerY,300,63,_=>{
-                    choose(relicOnly ? selected.artifactId : selected.heroId); return Task.CompletedTask;
+                confirm=GroupButton(stage,"Choose",potion == null ? L("book.choose") : locale.Resolve("bag.growth.use"),true,128,footerY,300,63,_=>{
+                    choose(instances?[selected].instanceId ?? (relicOnly ? selected.artifactId : selected.heroId)); return Task.CompletedTask;
                 });
             }
             GroupButton(stage,"GroupClose","×  "+L("button.close"),false,0,trio?-334:-354,220,39,ct=>{
@@ -350,15 +369,17 @@ namespace AstralOath.Client.Summon
             foreach (var pair in entries)
             {
                 var id = relicOnly ? pair.artifactId : pair.heroId;
-                var tile = GroupImage(grid,trio?"Pair"+id:id,null,0,0,trio?154:124,trio?117:123);
+                var instance = instances?[pair];
+                string tileName = instance != null ? "Pair" + instance.instanceId : trio ? "Pair" + id : id;
+                var tile = GroupImage(grid,tileName,null,0,0,trio?154:124,trio?117:123);
                 tile.color = Color.clear;
                 GroupTap(tile,_=>{ selected=pair; Preview(); return Task.CompletedTask; });
                 var focus = GroupImage(tile.transform,"Selection",presentation.selectionFrame,0,trio?-5:0,trio?157:125,trio?107:125);
                 focus.type = Image.Type.Sliced;
                 focus.fillCenter = false;
                 focus.color = new Color32(237,247,235,191);
-                var face = GroupAvatar(tile.transform,"Face",id,relicOnly,faces?.Get(id),0,0,100);
-                if (!relicOnly) thumbnails.Add(face.GetComponent<BindingMap>().Require<Image>("face"));
+                var face = instance == null ? GroupAvatar(tile.transform,"Face",id,relicOnly,faces?.Get(id),0,0,100) : null;
+                if (face && !relicOnly) thumbnails.Add(face.GetComponent<BindingMap>().Require<Image>("face"));
                 RectTransform partner=null;
                 GameObject picked=null;
                 (Graphic graphic,Color original)[] pairArt=null;
@@ -378,6 +399,56 @@ namespace AstralOath.Client.Summon
                 cells.Add(pair,(tile.rectTransform,face,partner,focus.gameObject,picked,pairArt));
             }
 
+            if (potion != null)
+            {
+                scroll.onValueChanged.AddListener(RefreshAvatars);
+                groupScope.Add(() => scroll.onValueChanged.RemoveListener(RefreshAvatars));
+            }
+
+            // 参数 position 为滚动事件的归一化坐标。返回 void，实际位置由内容区换算，槽位复用时只重绑进入视口的行。
+            void RefreshAvatars(Vector2 position)
+            {
+                const int columns = 3;
+                int rows = Mathf.CeilToInt(viewHeight / pitch) + 3;
+                float offset = grid.anchoredPosition.y + (grid.rect.height - viewHeight) * .5f;
+                int capacity = rows * columns;
+                int first = Mathf.Clamp((Mathf.FloorToInt(offset / pitch) - 1) * columns, 0, Mathf.Max(0, visible.Count - capacity));
+                if (first == firstAvatar) return;
+                firstAvatar = first;
+                int end = Mathf.Min(visible.Count, first + capacity);
+                for (int i = first; i < end; i++)
+                {
+                    var pair = visible[i];
+                    var parent = cells[pair].tile;
+                    int slot = i % capacity;
+                    if (slot == avatarPool.Count)
+                    {
+                        var face = GroupAvatar(parent,"Face",pair.heroId,false,faces.Get(pair.heroId),0,0,100);
+                        var created = face.GetComponent<BindingMap>();
+                        thumbnails.Add(created.Require<Image>("face"));
+                        avatarPool.Add(created);
+                    }
+                    else if (avatarPool[slot].transform.parent == parent && avatarPool[slot].gameObject.activeSelf) continue;
+                    var map = avatarPool[slot];
+                    var hero = instances[pair];
+                    var art = heroes[hero.templateId];
+                    map.transform.SetParent(parent, false);
+                    map.gameObject.SetActive(true);
+                    SetImage(map.Require<Image>("face"), faces.Get(hero.templateId));
+                    SetImage(map.Require<Image>("role"), art.role);
+                    HeroAvatarBinder.ShowStars(map, hero.stars, hero.awakenings);
+                    var badge = map.Require<BindingMap>("level");
+                    badge.gameObject.SetActive(true);
+                    SetImage(badge.Require<Image>("element"), potion.LevelBackground(art.elementId));
+                    HeroLevelBadgeBinder.Show(badge, hero.level);
+                }
+                for (int i = end - first; i < avatarPool.Count; i++)
+                {
+                    avatarPool[i].gameObject.SetActive(false);
+                    avatarPool[i].transform.SetParent(viewPort.transform, false);
+                }
+            }
+
             var filters=GroupImage(stage,"Filters",presentation.groupPopup,338,78,400,236);
             filters.type=Image.Type.Sliced;
             filters.raycastTarget=true;
@@ -386,7 +457,7 @@ namespace AstralOath.Client.Summon
             rules.type=Image.Type.Sliced;
             rules.raycastTarget=true;
             var notes=GroupLabel(rules.transform,"Text",trio?string.Join("\n",Enumerable.Range(1,4).Select(i=>L("group.rule"+i))):
-                L("book.rule"),18,0,0,466,trio?178:95,left);
+                potion == null ? L("book.rule") : locale.Resolve("bag.growth." + potion.Item.action),18,0,0,466,trio?178:95,left);
             notes.enableWordWrapping=true;
             rules.gameObject.SetActive(false);
             // 参数 target（GameObject）为帮助或筛选浮层。返回 Task，切换它并优先处理该层的返回事件。
@@ -491,7 +562,7 @@ namespace AstralOath.Client.Summon
                     }
                 }
                 bool preserveScroll=switching;
-                var visible = new List<GroupCandidate>(entries.Length);
+                visible.Clear();
                 foreach(var p in entries)
                 {
                     var hero = relicOnly ? null : heroes[p.heroId];
@@ -513,7 +584,6 @@ namespace AstralOath.Client.Summon
                     small.transform.SetSiblingIndex(1);
                     big.transform.SetSiblingIndex(2);
                 }
-                float pitch=trio?119:126;
                 float height=Mathf.Max(viewHeight,pitch*((visible.Count+2)/3));
                 grid.sizeDelta=new Vector2(rosterWidth,height);
                 scroll.StopMovement();
@@ -526,8 +596,31 @@ namespace AstralOath.Client.Summon
                     if(active<0)selected=visible[0];
                     else if(!preserveScroll && active>=9) grid.anchoredPosition += Vector2.up * Mathf.Min(height-viewHeight,(active/3-1)*pitch);
                 }
+                if (potion != null)
+                {
+                    filterLabel.text = GameText.Format(locale, "bag.growth.eligible", visible.Count);
+                    firstAvatar = -1;
+                    RefreshAvatars(Vector2.zero);
+                }
                 empty.SetActive(visible.Count==0);
                 Preview();
+            }
+
+            // target 为正在预览的持有实例，ct 在换人、筛空或关闭时取消。返回 Task，仅更新当前实例的技能加点。
+            async Task ReadRanksAsync(HeroInventoryItem target, CancellationToken ct)
+            {
+                try
+                {
+                    var state = await potion.Read(target.instanceId, ct);
+                    if (ct.IsCancellationRequested || state?.instanceId != target.instanceId || state.heroId != target.templateId) return;
+                    for (int i = 0; i < abilities.Length; i++)
+                        abilities[i].view.SetRank(state.skills?.ElementAtOrDefault(i)?.rank ?? 0);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+                catch (Exception error)
+                {
+                    if (!ct.IsCancellationRequested) Debug.LogWarning("Potion preview failed: " + error.GetType().Name);
+                }
             }
 
             // 无参数，返回 void。预览只切换当前立绘、技能及标识，三选页仍以英雄为主，切换神器视角不替换配对。
@@ -603,12 +696,24 @@ namespace AstralOath.Client.Summon
                             tag.text.gameObject.SetActive(false);
                         }
                         foreach(var icon in abilities)icon.map.gameObject.SetActive(false);
+                        rankScope?.Dispose();
                         previewed=null;
                         return;
                     }
                 }
                 if(previewed==selected)return;
                 previewed=selected;
+                if (potion != null)
+                {
+                    var target = instances[selected];
+                    HeroGradeStars.Show(row, target.stars, target.awakenings,
+                        avatar.Require<Image>("gold").sprite, avatar.Require<Image>("awakened").sprite);
+                    rankScope?.Dispose();
+                    rankScope = new BindingScope(groupScope.Token);
+                    rankScope.Add(groupScope.Add(rankScope.Dispose));
+                    foreach (var ability in abilities) ability.view.SetRank(0);
+                    _ = ReadRanksAsync(target, rankScope.Token);
+                }
                 var hero=relicOnly?null:heroes[selected.heroId];
                 var relic=selected.artifactId==null?null:artifactArt.Find(selected.artifactId);
                 name.text=relicOnly?relic.template.Name:hero.name;
@@ -664,7 +769,11 @@ namespace AstralOath.Client.Summon
                     bonus.color=max>=0?new Color32(251,70,47,255):new Color32(156,170,188,255);
                     bonus.text=max>=0?hero.imprint.stat.TrimEnd(' ','%')+" "+release.Substring(max+3).Trim()
                         :locale.Resolve("home.catalog.imprint.locked")+"\n"+hero.imprint?.stat+"\n"+locale.Resolve("home.catalog.imprint.bonus");
-                    if(!trio)intro.text=L("reveal."+hero.id+".intro");
+                    if(!trio)
+                    {
+                        try { intro.text=L("reveal."+hero.id+".intro"); }
+                        catch (KeyNotFoundException) when (potion != null) { intro.text=""; }
+                    }
                 }
                 for(int i=0;i<abilities.Length;i++)
                 {
@@ -685,7 +794,8 @@ namespace AstralOath.Client.Summon
                     secondary.rectTransform.anchoredPosition=new Vector2(-249,-201);
                     secondary.rectTransform.sizeDelta=new Vector2(515,36);
                     secondary.color=new Color32(255,214,126,255);
-                    secondary.text=held.Contains(relicOnly?selected.artifactId:selected.heroId)?L("book.warning"):"";
+                    secondary.text = potion != null ? locale.Resolve("bag.growth." + potion.Item.action) :
+                        held.Contains(relicOnly?selected.artifactId:selected.heroId)?L("book.warning"):"";
                 }
             }
         }

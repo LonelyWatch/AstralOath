@@ -6,6 +6,10 @@
 
 [券与自选展示](Scripts/SummonWindowBinder.Tickets.cs) 共用当前揭晓与跳过流程。神器详情使用通用神器信息面板，右侧并列最高等级属性与技能说明。结果卡的文字和星级使用轻描边，神器小星级以徽章为中心。见[服务端规则](../../../../Server/Host/Summon/README.md)。
 
+## 持有英雄选择
+
+[通用选择页](Scripts/SummonWindowBinder.MoonlightBook.cs) 的 `OpenChoiceAsync` 处理自选箱，`OpenPotionAsync` 接收背包传入的 `PotionChoice`。两者共用同一个三列候选区、角色立绘、技能、筛选、选中框及确认弹板。灵药按实例显示等级和觉醒星级，换人即取消上一个实例的技能读取。候选数量替代“仅显示未持有”，头像预制只在视口和预留行内复用。确认使用后把控制权交回背包，跳过召唤演出、历史和保底。
+
 ## 首次展示
 
 召唤 Binder 通过 InitialPortrait 暴露当前展示角色的加载任务。导航层在首次揭开黑幕前等待该任务和首帧布局。无展示角色时直接就绪。切池仍复用预热租约，愿望单有独立的展示任务。

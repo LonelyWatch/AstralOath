@@ -90,6 +90,8 @@
     { "key": "account.header.help.world", "text": "在模拟战列表中选择房间加入，或创建房间邀请其他玩家进行对战。" },
     { "key": "account.header.help.tower", "text": "选择当前或已通关的关卡后点击挑战。选中关卡后可点按防守英雄查看详情，放大镜可查看通关阵容。" },
     { "key": "bag.growth.use", "text": "使用" },
+    { "key": "bag.growth.confirmPotion", "text": "确定对「{0}」（Lv.{1}，{2}★，觉醒{3}）\n使用1个「{4}」吗？" },
+    { "key": "bag.growth.eligible", "text": "可使用的英雄（{0}）" },
     { "key": "bag.growth.ascend", "text": "可将持有的英雄之一升级至6★。" },
     { "key": "bag.growth.awaken", "text": "可一次性将持有的英雄之一觉醒至第6阶段。" },
     { "key": "bag.growth.type", "text": "英雄升级材料" },

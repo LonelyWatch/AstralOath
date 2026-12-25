@@ -32,6 +32,8 @@ namespace AstralOath.Client.FoundationDemo
             }
         }
 
+        // 在专用本地账号上验收英雄培养及两种灵药的背包选人流程。cancellation（CancellationToken）用于中止等待和请求。
+        // 返回 Task，在完成截图、核对服务端英雄状态与物品余额并回到背包后结束，校验失败时抛出异常。
         internal async Task VerifyGrowthAsync(CancellationToken cancellation)
         {
             string name = Environment.GetEnvironmentVariable("ASTRAL_ARENA_PLAYER_NAME");
@@ -95,7 +97,6 @@ namespace AstralOath.Client.FoundationDemo
             growth = page.Require<BindingMap>("growth");
             VerifyClick(page, "tabTools");
             var bag = page.Require<BindingMap>("bagGrowth");
-            var picker = page.Require<BindingMap>("bagPotionPicker");
             foreach (string action in new[] { "ascend", "awaken" })
             {
                 var prior = await heroInventory.FetchGrowthAsync(ras.instanceId, cancellation);
@@ -105,16 +106,42 @@ namespace AstralOath.Client.FoundationDemo
                 VerifyClick(grid.Find(global::AstralOath.Client.Core.NodeLabel.Path(potion)).GetComponent<BindingMap>(), "select");
                 await CaptureEquipmentVerification(action + "-inventory", cancellation);
                 VerifyClick(bag, "use");
-                var candidates = picker.Require<GridLayoutGroup>("grid").transform;
-                await VerifyUntil(() => candidates.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)) && candidates.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)).gameObject.activeInHierarchy, cancellation);
-                VerifyClick(candidates.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)).GetComponent<BindingMap>(), "choose");
+                var window = pages.Summon.Get();
+                using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+                {
+                    deadline.CancelAfter(TimeSpan.FromSeconds(30));
+                    await WaitForPageLoadAsync(window, deadline.Token);
+                }
+                var root = (await window).Root.transform;
+                // 同名英雄可能有多份，按实例定位，并等通用面板的选中框和立绘真正出现再截图。
+                string path = "ChoiceBox/Selection/Candidates/Roster/Pair" + ras.instanceId;
+                GameButton target = null;
+                await VerifyUntil(() =>
+                {
+                    target = root.Find(path)?.GetComponent<GameButton>();
+                    return target && target.isActiveAndEnabled && target.IsInteractable();
+                }, cancellation);
+                target.onClick.Invoke();
+                var picker = root.Find("ChoiceBox");
+                var selection = picker.Find("Selection");
+                var focus = target.transform.Find("Selection");
+                var portrait = selection.Find("ArtClip/Portrait").GetComponent<RawImage>();
+                var fallback = selection.Find("ArtClip/Artwork").GetComponent<Image>();
+                var choose = selection.Find("Choose").GetComponent<GameButton>();
+                await VerifyUntil(() => focus.gameObject.activeInHierarchy && choose.isActiveAndEnabled && choose.IsInteractable() &&
+                    (portrait.isActiveAndEnabled && portrait.texture || fallback.isActiveAndEnabled && fallback.sprite), cancellation);
                 await CaptureEquipmentVerification(action + "-selection", cancellation);
-                await SubmitAndCapture(picker, "confirm", "potionLight", action);
+                choose.onClick.Invoke();
+                var confirmation = picker.Find("Confirmation").GetComponentInChildren<BannerTextLayout>(true).GetComponent<BindingMap>();
+                var confirm = confirmation.Require<GameButton>("confirm");
+                await VerifyUntil(() => confirm.isActiveAndEnabled && confirm.IsInteractable(), cancellation);
+                await CaptureEquipmentVerification(action + "-confirm", cancellation);
+                await SubmitAndCapture(confirmation, "confirm", "potionLight", action);
                 var after = await heroInventory.FetchGrowthAsync(ras.instanceId, cancellation);
                 if ((action == "ascend" ? after.stars : after.awakenings) != 6 ||
                     Balance(after, potion) != Balance(prior, potion) - 1)
                     throw new InvalidDataException("The potion result does not match the server.");
-                await VerifyUntil(() => !picker.gameObject.activeSelf && !growth.Require<GameObject>("potionPrelude").activeSelf &&
+                await VerifyUntil(() => (!picker || !picker.gameObject.activeInHierarchy) && !growth.Require<GameObject>("potionPrelude").activeSelf &&
                     bag.gameObject.activeInHierarchy && bag.Require<GameButton>("use").IsInteractable(), cancellation);
                 await CaptureEquipmentVerification(action + "-return", cancellation);
             }

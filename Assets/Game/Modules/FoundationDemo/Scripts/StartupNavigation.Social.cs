@@ -209,11 +209,12 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         // showHero 选择英雄或神器，id 为模板，owner 负责取消，heroLevel、heroStars、awakenings 是实例面板显示值。
-        // showArtifactMaximum 控制神器最高性能预览，heroInstanceId 非空时按本人实例查询已强化技能。返回 Task 表示页面打开完成。
-        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0,bool showArtifactMaximum=false,string heroInstanceId=null)
+        // showArtifactMaximum 控制神器最高性能预览，heroInstanceId 非空时按本人实例查询已强化技能。
+        // infoRoot 为可选的副本浮层，未指定时沿用大厅画布。返回 Task 表示页面打开完成。
+        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0,bool showArtifactMaximum=false,string heroInstanceId=null, Transform infoRoot=null)
         {
             if(informationPanel?.IsOpen==true) return;
-            var panel=new SocialPanel(parent,185,owner);
+            var panel=new SocialPanel(infoRoot ? infoRoot : parent, infoRoot ? 220 : 185, owner);
             informationPanel=panel;
             await panel.OpenAsync(async scope=>
             {

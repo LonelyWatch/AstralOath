@@ -17,8 +17,8 @@ namespace AstralOath.Client.Summon
             return PlayGrantAsync(grant, isNew);
         }
 
-        /// <summary>参数 scope 为本次演出生命周期。返回 void，共享召唤界面与播放控制，关闭后恢复原层级。</summary>
-        private void BindTicketReveal(BindingScope scope)
+        /// <summary>参数 scope 为本次窗口生命周期，reveal 表示是否需要召唤演出。返回 void，共享召唤界面与播放控制，关闭后恢复原层级。</summary>
+        private void BindTicketReveal(BindingScope scope, bool reveal = true)
         {
             scope.Token.ThrowIfCancellationRequested();
             screen = scope;
@@ -33,12 +33,12 @@ namespace AstralOath.Client.Summon
                 root.SetSiblingIndex(previous);
             });
             view.Show();
-            view.BindCardLayout(scope);
+            if (reveal) view.BindCardLayout(scope);
             var pages = new List<GameObject> { view.Panel("mainPage"), view.Panel("resultPanel"), view.Panel("revealPanel") };
             if (groupLayer) pages.Add(groupLayer);
             layers = new UIPageLayers(pages,
                 new[] { view.Panel("confirmPanel"), view.Panel("infoPanel"), view.Panel("wishPanel"), view.Panel("storagePanel"), view.Panel("settingsPanel") });
-            BindReveal(scope);
+            if (reveal) BindReveal(scope);
         }
 
         /// <summary>参数 grant 为已发放的奖励，isNew 为首次获得标志。返回 Task，等待通用召唤演出完成。</summary>

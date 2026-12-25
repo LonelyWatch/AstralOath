@@ -13,8 +13,21 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Home
 {
+    // 由背包给通用选择页提供可用实例，预览和确认始终传递同一实例编号。
+    public sealed class PotionChoice
+    {
+        public HeroGrowthItem Item;
+        public HeroInventoryItem[] Heroes;
+        public GameObject Confirmation;
+        public Func<string,Sprite> LevelBackground;
+        public Func<string,CancellationToken,Task<HeroGrowthState>> Read;
+        public Func<string,CancellationToken,Task> Apply;
+        public Func<HeroInventoryItem,CancellationToken,Task> Inspect;
+    }
+
     public sealed partial class HeroInventoryBinder
     {
+        public Func<PotionChoice,CancellationToken,Task> OpenPotionChoice { private get; set; }
         private static readonly string[] MaterialFilters = {"all","growth","enhance","craft","currency"};
         private static readonly string[] PotionAffinities = {"dark","light","wind","ice","fire"};
         private static readonly string[] PotionClasses = {"soul_weaver","mage","ranger","thief","knight","warrior"};
@@ -53,14 +66,6 @@ namespace AstralOath.Client.Home
             growthBag=map.Require<BindingMap>("bagGrowth");
             potionPicker=map.Require<BindingMap>("bagPotionPicker");
             bagGrid=growthBag.Require<GridLayoutGroup>("grid");
-            pickerGrid=potionPicker.Require<GridLayoutGroup>("grid");
-            pickerScroll=pickerGrid.GetComponentInParent<ScrollRect>(true);
-            fadePotion=panels.SetVisibleAsync;
-            pickerPortrait=new HeroRosterPortrait(potionPicker.Require<RawImage>("live"),1024,true,38000,1.12f,.14f,matchSurfaceAspect:true);
-            pickerPortrait.Attach(characterArt,owner);
-            // unit_max_level_upgrad: 680×470 clipping stage; portrait origin (469,-200).
-            pickerPortrait.FrameToStage((RectTransform)potionPicker.Require<RawImage>("live").transform.parent.parent,
-                470,Vector2.zero,new Vector2(469,-200));
             bagHeader=view.Bag.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path(AccountHeader.InstancePrefix+AccountHeaderPage.Bag))?.GetComponent<BindingMap>();
             growthHeader=view.Root.GetComponentsInChildren<BindingMap>(true)
                 .FirstOrDefault(header=>header.name==global::AstralOath.Client.Core.NodeLabel.Format(AccountHeader.InstancePrefix+AccountHeaderPage.Growth));
@@ -72,23 +77,34 @@ namespace AstralOath.Client.Home
             growthBag.Require<GameButton>("use").BindBack(owner,()=>
                 bagItem?.action=="choice" ? OpenTicket(bagItem,owner) : OpenPotionPicker());
             growthBag.Require<GameButton>("retry").BindBack(owner,()=>LoadGrowthBag(owner.Token));
-            potionPicker.Require<GameButton>("dismiss").BindBack(owner,ClosePotionPicker);
-            potionPicker.Require<GameButton>("cancel").BindBack(owner,ClosePotionPicker);
-            potionPicker.Require<GameButton>("confirm").BindBack(owner,()=>UsePotion(owner.Token));
-            if(!roster)
+            if (OpenPotionChoice == null)
             {
-                for(int index=0;index<3;index++)
+                pickerGrid=potionPicker.Require<GridLayoutGroup>("grid");
+                pickerScroll=pickerGrid.GetComponentInParent<ScrollRect>(true);
+                fadePotion=panels.SetVisibleAsync;
+                pickerPortrait=new HeroRosterPortrait(potionPicker.Require<RawImage>("live"),1024,true,38000,1.12f,.14f,matchSurfaceAspect:true);
+                pickerPortrait.Attach(characterArt,owner);
+                // unit_max_level_upgrad: 680×470 clipping stage; portrait origin (469,-200).
+                pickerPortrait.FrameToStage((RectTransform)potionPicker.Require<RawImage>("live").transform.parent.parent,
+                    470,Vector2.zero,new Vector2(469,-200));
+                potionPicker.Require<GameButton>("dismiss").BindBack(owner,ClosePotionPicker);
+                potionPicker.Require<GameButton>("cancel").BindBack(owner,ClosePotionPicker);
+                potionPicker.Require<GameButton>("confirm").BindBack(owner,()=>UsePotion(owner.Token));
+                if(!roster)
                 {
-                    potionSkillButtons[index]=new HeroSkillButton(potionPicker.Require<BindingMap>("skillButton"+index));
-                    var icon=potionPicker.Require<Image>("skill"+index);
-                    int slot=index;
-                    GameLongPress hold=null;
-                    hold=HoldTooltipBinding.Bind(icon.gameObject,owner,()=>
+                    for(int index=0;index<3;index++)
                     {
-                        if(potionTarget==null||!artwork.TryGetValue(potionTarget.templateId,out var art)||slot>=art.skills.Length)return;
-                        HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art,slot,
-                            potionTarget.awakenings,locale,hold,potionPicker.Require<Image>("skillIcon"+slot).sprite,potionSkillButtons[slot].Rank);
-                    });
+                        potionSkillButtons[index]=new HeroSkillButton(potionPicker.Require<BindingMap>("skillButton"+index));
+                        var icon=potionPicker.Require<Image>("skill"+index);
+                        int slot=index;
+                        GameLongPress hold=null;
+                        hold=HoldTooltipBinding.Bind(icon.gameObject,owner,()=>
+                        {
+                            if(potionTarget==null||!artwork.TryGetValue(potionTarget.templateId,out var art)||slot>=art.skills.Length)return;
+                            HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art,slot,
+                                potionTarget.awakenings,locale,hold,potionPicker.Require<Image>("skillIcon"+slot).sprite,potionSkillButtons[slot].Rank);
+                        });
+                    }
                 }
             }
             Canvas.willRenderCanvases+=FitGrowthGrids;
@@ -97,7 +113,7 @@ namespace AstralOath.Client.Home
                 Canvas.willRenderCanvases-=FitGrowthGrids;
                 ReleasePotionPicker();
                 bagItemsScope?.Dispose();ClearTiles(itemTiles);ClearTiles(potionTiles);
-                pickerPortrait.Dispose();
+                pickerPortrait?.Dispose();
                 if(potionPicker) potionPicker.gameObject.SetActive(false);
                 if(growthBag) growthBag.gameObject.SetActive(false);
             });
@@ -257,6 +273,7 @@ namespace AstralOath.Client.Home
         private void SelectBagItem(HeroGrowthItem item)
         {
             if (potionWindows != null && !potionPicker.gameObject.activeSelf && item != bagItem) ReleasePotionPicker();
+            if (bagItem != item) growthBag.Require<GameText>("status").text = "";
             bagItem=item;
             growthBag.Require<GameObject>("detail").SetActive(item!=null);
             if(item==null)return;
@@ -270,12 +287,80 @@ namespace AstralOath.Client.Home
             growthBag.Require<GameButton>("use").gameObject.SetActive(item.action is "ascend" or "awaken" or "choice");
         }
 
+        // item 为本次选中的灵药，page 为背包生命周期。返回 Task，取消时不消耗，使用成功后播放成长结果。
+        private async Task SelectPotionHeroAsync(HeroGrowthItem item, BindingScope page)
+        {
+            using var owner = ticketWindow = new BindingScope(page.Token);
+            owner.Add(page.Add(owner.Dispose));
+            owner.Add(() => ticketWindow = null);
+            var token = owner.Token;
+            var status = growthBag.Require<GameText>("status");
+            status.text = "";
+            try
+            {
+                var latest = await DelayedLoadingHint.RunAsync(() => fetch(token),
+                    () => { if (item == bagItem && tab == Tab.Tools) status.text = locale.Resolve(TextPrefix + "loading"); }, token);
+                token.ThrowIfCancellationRequested();
+                if (item != bagItem || tab != Tab.Tools) return;
+                status.text = "";
+                snapshot = latest;
+                var targets = (latest?.heroes ?? Array.Empty<HeroInventoryItem>())
+                    .Where(hero => artwork.ContainsKey(hero.templateId) && CanReceivePotion(hero))
+                    .OrderByDescending(hero => item.action == "ascend" ? hero.stars :
+                        Array.IndexOf(PotionAffinities, artwork[hero.templateId].elementId))
+                    .ThenByDescending(hero => hero.level).ToArray();
+                if (targets.Length == 0)
+                {
+                    status.text = locale.Resolve("bag.growth.noTargets");
+                    return;
+                }
+
+                HeroGrowthState before = null, after = null;
+                Task<HeroGrowthState> preview = null;
+                string previewId = null;
+                await OpenPotionChoice(new PotionChoice
+                {
+                    Item = item, Heroes = targets, Confirmation = Inv<GameObject>("transferPrompt"),
+                    LevelBackground = element => growthBag.Require<Image>("element." + element).sprite,
+                    Read = (id, ct) =>
+                    {
+                        previewId = id;
+                        return preview = growthApi.FetchGrowthAsync(id, ct);
+                    },
+                    Apply = async (id, ct) =>
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var hero = targets.Single(h => h.instanceId == id);
+                        if (bagItem != item || tab != Tab.Tools || !CanReceivePotion(hero) || after != null)
+                            throw new InvalidOperationException("Potion selection changed.");
+                        var read = previewId == id && preview != null && !preview.IsFaulted && !preview.IsCanceled ? preview : null;
+                        (before, after) = await ApplyPotionAsync(hero, item, read, ct);
+                    }
+                }, token);
+                token.ThrowIfCancellationRequested();
+                if (after == null) return;
+                PaintGrowthBag();
+                await PlayPotionGrowthResult(before, after, item.action, page);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception error) when (!token.IsCancellationRequested)
+            {
+                status.text = locale.Resolve("bag.growth.failed");
+                Debug.LogWarning("Potion selection failed: " + error.GetType().Name);
+            }
+        }
+
         /// <summary>无参数。筛选可以使用药剂的已持有英雄。
         /// 返回 Task，头像按资源组读完后一次显示首屏，等待窗口淡入结束。</summary>
         private async Task OpenPotionPicker()
         {
             var item = bagItem;
-            if (item == null || item.quantity < 1 || potionWindows != null) return;
+            if (item == null || item.quantity < 1 || potionWindows != null || ticketWindow != null || potionBusy) return;
+            if (OpenPotionChoice != null)
+            {
+                await SelectPotionHeroAsync(item, screen);
+                return;
+            }
             var token = screen.Token;
             var window = potionWindows = new WindowCoordinator(token);
             var status = growthBag.Require<GameText>("status");
@@ -346,7 +431,7 @@ namespace AstralOath.Client.Home
             window?.Dispose();
             CancelPotionRankRead();
             if (potionPicker) potionPicker.gameObject.SetActive(false);
-            pickerPortrait.SetVisible(false);
+            pickerPortrait?.SetVisible(false);
             potionTarget = null;
             pendingPotion = null;
             pickerCandidates = pickerRows = null;
@@ -523,6 +608,43 @@ namespace AstralOath.Client.Home
             }
         }
 
+        // hero 是持有实例，item 是灵药，read 是所选实例的预览请求（可空），token 随选择页取消。
+        // 返回 Task<(HeroGrowthState before, HeroGrowthState after)>，保留同一笔未确认请求以供断线重试。
+        private async Task<(HeroGrowthState before, HeroGrowthState after)> ApplyPotionAsync(
+            HeroInventoryItem hero, HeroGrowthItem item, Task<HeroGrowthState> read, CancellationToken token)
+        {
+            var key = hero.instanceId + "/" + item.itemId;
+            if (!potionAttempts.TryGetValue(key, out var intent))
+            {
+                var before = await (read ?? growthApi.FetchGrowthAsync(hero.instanceId, token));
+                token.ThrowIfCancellationRequested();
+                if (before?.instanceId != hero.instanceId || before.heroId != hero.templateId)
+                    throw new InvalidOperationException("Potion target changed.");
+                var request = new HeroGrowthCommand { action = item.action, itemId = item.itemId,
+                    quantity = 1, requestId = Guid.NewGuid().ToString("N") };
+                potionAttempts[key] = intent = (request, before);
+            }
+            if (potionWindows != null) pendingPotion = intent.request;
+            HeroGrowthState result;
+            try { result = await growthApi.ApplyGrowthAsync(hero.instanceId, intent.request, token); }
+            catch (HeroGrowthRejectedException)
+            {
+                potionAttempts.Remove(key);
+                pendingPotion = null;
+                throw;
+            }
+            token.ThrowIfCancellationRequested();
+            if (result?.instanceId != hero.instanceId || result.heroId != hero.templateId)
+                throw new InvalidOperationException("Potion response did not match the selected hero.");
+            hero.stars = result.stars;
+            hero.level = result.level;
+            hero.awakenings = result.awakenings;
+            growthBagState = new HeroGrowthBagState { items = result.items, gold = result.gold };
+            potionAttempts.Remove(key);
+            pendingPotion = null;
+            return (intent.before, result);
+        }
+
         private async Task UsePotion(CancellationToken token)
         {
             var lifetime=screen;
@@ -533,26 +655,15 @@ namespace AstralOath.Client.Home
             try
             {
                 var hero=potionTarget;
-                var intentKey=hero.instanceId+"/"+bagItem.itemId;
-                if(!potionAttempts.TryGetValue(intentKey,out var intent))
-                {
-                    var currentRead=potionRankHero==hero.instanceId?potionRankRead:null;
-                    var before=await (currentRead??growthApi.FetchGrowthAsync(hero.instanceId,token));
-                    if(!IsCurrentWindow())return;
-                    var request=new HeroGrowthCommand{action=bagItem.action,itemId=bagItem.itemId,quantity=1,requestId=Guid.NewGuid().ToString("N")};
-                    potionAttempts[intentKey]=intent=(request,before);
-                }
-                pendingPotion=intent.request;
-                var result=await growthApi.ApplyGrowthAsync(hero.instanceId,pendingPotion,token);
+                var item=bagItem;
+                var read=potionRankHero==hero.instanceId?potionRankRead:null;
+                var (before,result)=await ApplyPotionAsync(hero,item,read,token);
                 if(!IsCurrentWindow())return;
-                hero.stars=result.stars;hero.level=result.level;hero.awakenings=result.awakenings;
-                growthBagState=new HeroGrowthBagState{items=result.items,gold=result.gold};
-                potionAttempts.Remove(intentKey);pendingPotion=null;
                 CancelPotionRankRead();
                 if(!await fadePotion(picker.gameObject,false)||!IsCurrentWindow())return;
                 ReleasePotionPicker();
                 PaintGrowthBag();
-                await PlayPotionGrowthResult(intent.before,result,intent.request.action,lifetime);
+                await PlayPotionGrowthResult(before,result,item.action,lifetime);
             }
             catch(OperationCanceledException) when(!IsCurrentWindow()){}
             catch(Exception)

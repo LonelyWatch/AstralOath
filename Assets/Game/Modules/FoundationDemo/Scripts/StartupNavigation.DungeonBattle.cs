@@ -373,7 +373,10 @@ namespace AstralOath.Client.FoundationDemo
                     if (AccountHeader.TryGetPage(header, out _)) items.BindAccount(header);
                 var binder=new HeroInventoryBinder(view,await pages.Heroes.Get(),await pages.CharacterArt.Get(),locale,
                     firstReads.ReadHeroesAsync,()=>{panel.Close();return Task.CompletedTask;},await pages.Artifacts.Get(),
-                    artifacts,firstReads.ReadArtifactsAsync,equipment,firstReads.ReadEquipmentAsync,growthApi:heroInventory);
+                    artifacts,firstReads.ReadArtifactsAsync,equipment,firstReads.ReadEquipmentAsync,growthApi:heroInventory)
+                {
+                    OpenPotionChoice = (choice, ct) => ShowPotionChoiceAsync(choice, ct, panel.Parent)
+                };
                 await binder.OpenAsync(false,scope,firstReads.Heroes,firstReads.Artifacts,firstReads.Equipment);
             });
         }
