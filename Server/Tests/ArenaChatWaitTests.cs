@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AstralOath.Server.Foundation;
@@ -19,6 +18,7 @@ public sealed class ArenaChatWaitTests
 {
     private const string Arena = "/api/arena";
 
+    /// <summary>无参数。返回 Task，异步核对房间、聊天和选禁推送以及重连同步。</summary>
     [MySqlFact]
     public async Task MemberStreamPushesCommittedRoomChatAndDraftChangesAndResynchronizesOnConnect()
     {
@@ -33,7 +33,7 @@ public sealed class ArenaChatWaitTests
                     ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
         using var owner = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
-        await Authorize(owner, "推送房主", token);
+        await ArenaAdmissionTests.Authorize(factory, owner, "推送房主", token);
         var created = await Post(owner, "/rooms", new { name = "房间实时验证", allowChat = true, rule = "basic" }, token);
         string room = "/rooms/" + created.GetProperty("room").GetProperty("id").GetString();
         string events = Arena + room + "/events";
@@ -41,7 +41,7 @@ public sealed class ArenaChatWaitTests
         {
             using var anonymous = await guest.GetAsync(events, HttpCompletionOption.ResponseHeadersRead, token);
             Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
-            await Authorize(guest, "推送客席", token);
+            await ArenaAdmissionTests.Authorize(factory, guest, "推送客席", token);
             using var outsider = await guest.GetAsync(events, HttpCompletionOption.ResponseHeadersRead, token);
             Assert.Equal(HttpStatusCode.Forbidden, outsider.StatusCode);
             using var hostStream = await owner.GetAsync(events, HttpCompletionOption.ResponseHeadersRead, token);
@@ -109,6 +109,7 @@ public sealed class ArenaChatWaitTests
         Assert.Equal("{\"kind\":\"" + kind + "\"}", line);
     }
 
+    /// <summary>无参数。返回 Task，异步核对两位等待者都能收到已提交的聊天消息。</summary>
     [MySqlFact]
     public async Task WaitingForChatReturnsCommittedMessageToBothReaders()
     {
@@ -125,9 +126,9 @@ public sealed class ArenaChatWaitTests
         using var owner = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
         using var outsider = factory.CreateBattleClient();
-        await Authorize(owner, "聊天房主", token);
-        await Authorize(guest, "聊天访客", token);
-        await Authorize(outsider, "未入场观众", token);
+        await ArenaAdmissionTests.Authorize(factory, owner, "聊天房主", token);
+        await ArenaAdmissionTests.Authorize(factory, guest, "聊天访客", token);
+        await ArenaAdmissionTests.Authorize(factory, outsider, "未入场观众", token);
         var created = await Post(owner, "/rooms", new { name = "聊天验证", allowChat = true, rule = "basic" }, token);
         string room = "/rooms/" + created.GetProperty("room").GetProperty("id").GetString();
         string messages = room + "/messages";
@@ -170,12 +171,6 @@ public sealed class ArenaChatWaitTests
             using var guestLeave = await guest.PostAsync(Arena + room + "/leave", null, token);
             using var ownerLeave = await owner.PostAsync(Arena + room + "/leave", null, token);
         }
-    }
-
-    private static async Task Authorize(HttpClient client, string name, CancellationToken token)
-    {
-        var session = await Post(client, "/sessions", new { displayName = name, avatarId = "c1001" }, token);
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.GetProperty("token").GetString());
     }
 
     private static async Task<JsonElement> Post(HttpClient client, string route, object body, CancellationToken token)

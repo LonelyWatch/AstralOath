@@ -120,12 +120,15 @@ namespace AstralOath.Client.Bootstrap
                     {
                         using var replayKey=RSA.Create();
                         var replaySource=ConfigureSource(replayKey,baseline.requiresDownloadedContent,manifest,signature,key);
-                        string cache=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_CACHE");
-                        if(string.IsNullOrWhiteSpace(cache))
-                            cache=Path.Combine(Application.persistentDataPath,"ReplayCache");
+                        string cache = Path.Combine(Application.persistentDataPath, "ReplayCache");
+#if DEVELOPMENT_BUILD
+                        string overrideCache = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_CACHE");
+                        if (!string.IsNullOrWhiteSpace(overrideCache))
+                            cache = overrideCache;
 #if UNITY_STANDALONE_WIN
-                        if(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASTRAL_REPLAY_CACHE")) && Directory.Exists("D:/"))
-                            cache="D:/AstralOathData/ReplayCache";
+                        else if (Directory.Exists("D:/"))
+                            cache = "D:/AstralOathData/ReplayCache";
+#endif
 #endif
                         content.ReplayArchives=new ReplayArchives(content.Assets,content.Presentation,storePath,baseline,
                             replayKey.ExportParameters(false),cache,(int)FoundationProtocol.Version,SchemaVersion,replaySource.Item1,

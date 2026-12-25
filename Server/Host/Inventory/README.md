@@ -1,5 +1,7 @@
 # 服务端背包与养成
 
+仅[本机开发服](../Foundation/README.md#本机开发功能)启用开发材料赠送，训练装备还需显式设置 `Inventory:DevelopmentEquipmentGrant=true`。正式奖励和已有库存不受此开关影响。
+
 [每日任务邮件](../Mail/README.md#每日任务奖励)在领件事务内一次性写入三种材料及两个召唤钱包余额。`GET /api/inventory/growth` 的 `items` 可按 `friendship`、`gold`、`silverTransmitStones`、`skystones`、`bookmarks` 读取当前数量。旧邮件已冻结的声誉与 `buff/dailyGoldBoost` 附件继续按原规则入账，领取新邮件不会改变声誉或增益截止时间。
 
 本模块负责已拥有英雄、装备、材料和养成操作。写入统一使用现有账号所有权、区服、库存版本、请求幂等及事务审计；服务端随机和资源结算不交客户端动画执行。

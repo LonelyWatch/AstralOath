@@ -1,0 +1,25 @@
+# Windows 和 Android 同服上线检查
+
+本轮目标是让两端使用同一台服务器的游戏接口和签名资源，管理页只在服务器本机使用。实际进度见[当前状态](../ProjectStatus.md)。本文件不记录目标机地址、密钥、口令或玩家数据。
+
+## 先核对发布条件
+
+- 对照[素材使用说明](../../Notice.md)核对本次发行范围和资源许可。确认正式 HTTPS 证书覆盖客户端将要访问的主机名或 IP，含完整信任链。若改为指向同一服务器的域名，要在构建两个母包前同时改 API 和资源地址。
+- 核对目标 Windows x64 主机的 ASP.NET Core Runtime 10、MySQL 8.4 和 VC++ x64 运行环境。运行库和服务可分别存放。不要直接替换其他应用现用的 MySQL 8.0。新建独立数据目录、库名、服务身份及回环端口，并区分迁移和运行账号。只向客户端提供游戏服 HTTPS 端口。
+- 统计两端已签名发行目录的实际字节，另计历史归档、切换时新旧版并存、数据库增长、日志、备份和系统余量。旧 Windows R81 的 2,724 份载荷、清单和签名约 8.84 GiB，包含约 4.19 GiB 的回放资源。若 Android ETC2 等大，两端一版约 17.68 GiB，两版约 35.36 GiB。此估算不代表新包实际大小。建议首发预留 30 GiB 可用空间，需整版并行回滚时预留 50 GiB，再按实际容量修正。构建镜像、AOT 存档和私钥不上传下载站。
+- 备份现有库并验证能恢复。干净区服不使用开发账号、测试活动和 GM 数据。运营草稿与私有配置都放在下载根目录以外。
+
+## 制作同批客户端
+
+1. 按[打包配置](../../Tools/Content/README.md)填写本机忽略的 `UserSettings/PackageLocal.json`，关闭 `Development` 和 `DevelopmentHttp`。用 HTTPS 根地址配置 `GameApiUrl`，分别设置 `/Windows/` 与 `/AndroidEtc2/` 下的 `manifest.json` 和 `manifest.sig`。本批涉及 AOT 启动和信任边界，首次上线走 Full。
+2. 从已确认的版本记录选择应用版本、内容序号和递增 Android 版本号。用 `Tools/BuildPackage.cmd -Action Plan -Platform Both -Kind Full -Texture Etc2` 检查目标。Plan 不校验实际设备、网络与签名。准备正式内容私钥、匹配的公钥 JSON、Android 发布 keystore 及其口令。先检查构建盘容量，再用同一配置执行 Build。不要复用开发签名。
+3. 按[热更说明](../Development/HotUpdate.md)验签并保留两端各自的完整母包档案。核对 `Complete.json` 两个目标的 `archiveId` 相同，平台与 `baselineId` 对应各自母包。按[分发说明](../../Server/Host/Content/README.md)复制两份已验签内容至独立、只读的目录，使用最新一批的编号配置游戏服。避免混用两次单端构建。后续 Hot 沿用相同的双端发布方式。
+
+## 部署与验证顺序
+
+1. 用 [Publish.ps1](../../Server/Ops/Publish.ps1) 的 `-IncludeAdmin` 输出到新目录。核验 Game、Admin 与离线运行环境的摘要。区分服务程序、资源、私密设置与数据的路径。指定正式环境 Production，避免继承开发启动参数。
+2. 为游戏服注入 `ConnectionStrings__MySql`，在 Game 目录执行 `dotnet AstralOath.Server.dll migrate`。核对迁移和备份后再切换运行账号。配置 `Server__BindAddress`、`Server__Port`（默认 7728）、`Server__CertificatePath`、`Server__CertificatePassword`、`Content__Root`、`BattleReplay__PresentationArchiveId` 和 `Entry__MinimumAppVersion`。配置 [SMTP](../../Server/README.md) 的主机、端口、发件人、身份和凭据，实际验证注册收信。
+3. 启动游戏服，核对 `/health/live`、`/health/ready`、`/api/entry/version`。检查双端清单、签名、HEAD 和 Range 下载，逐端完成冷启动、验签、安装、重启、注册、登录、战斗、结算与回放，交叉验证历史归档。在正式配置下检查 GM、开发回显和开发邮件不可用，旧游客不能进入。
+4. 按[管理页说明](../../Server/Admin/README.md)单独配置并启动 Admin，默认仅回环 7729。指定同批游戏程序集和 .NET 10 路径。使用受限目录保存单独的管理口令和审计记录。从服务器本机登录，复核卡池排期、UP 名单和活动时间。不要对外转发管理端口。
+5. 本轮空库迁移提供每日任务、两套签到和六个卡池。开服奖励、新手月光自选及竞技场、骑士团、活动三项每日补偿需在正式区单独预览和审批。检查注册上下界、时区、活动编号、邮件有效期、已有发放记录及启用时间。保存已启用的活动会开始发放，避免重复导入。
+6. 若启动、验签、登录或战斗失败，暂停放量。保留日志，恢复同批的服务端、资源根目录、归档编号和兼容版本门槛，复查健康与准入。数据库先核对新旧版本兼容性。发生新写入后应评估数据差异并演练恢复，不直接覆盖生产库。

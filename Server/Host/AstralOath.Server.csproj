@@ -30,6 +30,8 @@
     <EmbeddedResource Include="../../Config/Shop/Powder.json" LogicalName="AstralOath.PowderShop" />
     <EmbeddedResource Include="../../Config/Shop/Packs.json" LogicalName="AstralOath.PacksShop" />
     <EmbeddedResource Include="../../Config/Shop/Skystones.json" LogicalName="AstralOath.SkystonesShop" />
+    <!-- 两张表由程序集直接读取，发布时不在服务目录额外保留可被误改的散表。 -->
+    <Content Update="Inventory/TrainingEquipment.json;Summon/SummonBanners.json" CopyToPublishDirectory="Never" />
     <EmbeddedResource Include="Inventory/TrainingEquipment.json" LogicalName="AstralOath.TrainingEquipment" />
     <EmbeddedResource Include="Arena/ArenaChatStickers.txt" LogicalName="AstralOath.ArenaChatStickers" />
     <EmbeddedResource Include="Summon/SummonBanners.json" LogicalName="AstralOath.SummonBanners" Condition="Exists('Summon/SummonBanners.json')" />

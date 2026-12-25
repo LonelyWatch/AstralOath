@@ -1,5 +1,7 @@
 # AstralOath.Server
 
+正式双端准备请先看[发布清单](../Docs/Delivery/ShipPrep.md)。`Ops/Publish.ps1 -IncludeAdmin` 将游戏服务与单机管理页分开输出，游戏服可按[只读资源分发](Host/Content/README.md)同时提供两个平台的签名资源。
+
 [本机运营后台](Admin/README.md)以独立进程监听 127.0.0.1 的 7729 端口，查询开发数据库，发奖复用本机游戏服的邮件命令。启动脚本为 [StartAdmin.ps1](../Tools/StartAdmin.ps1)。[边界说明](../Docs/Architecture/Adr/LocalAdmin.md)。
 
 ## 2026-12-19 商店、邮箱与神器出售

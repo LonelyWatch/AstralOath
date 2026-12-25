@@ -77,7 +77,7 @@ namespace AstralOath.Client.Bootstrap
                     if (file.name == manifest.entryAssembly)
                         loadedEntry = assembly;
                 }
-                Debug.Log($"ASTRAL_CODE_LOADED baseline={manifest.baselineId} entry={manifest.entryAssembly}");
+                if (Debug.isDebugBuild) Debug.Log($"ASTRAL_CODE_LOADED baseline={manifest.baselineId} entry={manifest.entryAssembly}");
                 return InstantiateEntry<T>(loadedEntry, manifest.entryType);
             }
             finally { Dispose(); }

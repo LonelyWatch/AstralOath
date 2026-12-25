@@ -170,6 +170,8 @@ Server/Tests/SummonTests.cs 的 GuaranteedDrawBroadcastsOnceToSelectedChannelAnd
 
 ## 开发 GM 目录
 
+仅[本机开发服](../Foundation/README.md#本机开发功能)注册 GM 入口，且仅在此环境为旧游客初始化测试书签。正式账号和运营奖励沿用钱包及邮件规则。
+
 GM 状态投影在原资源余额外读取 `hero_growth_item_config` 的名称、图标与品质，保留零余额物品，使企鹅等配置材料可按中文名查找。`towerSkip` 复用原 GM 幂等操作和玩家事务锁，将当前账号目标交给独立 `GmTowerProgress`；它不调用召唤、发奖或库存发放。解锁表需追加迁移 `051GmTowerUnlock.sql`，目标和上限同时返回 GM 快照。
 
 开发 GM 响应追加 owned 数组，以 kind/key/count 表达当前认证账号、当前 realm 的角色、神器和装备实例数量。计数来自三张既有库存表，并在现有 owner 锁与发放/幂等审计同一事务内读取；资源仍使用 resources.value。目录包含某模板不代表拥有数量，也不能把本次请求的发放份数当作当前拥有量。此响应扩展不新增迁移或改变发放。

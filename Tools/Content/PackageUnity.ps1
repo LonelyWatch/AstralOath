@@ -3,6 +3,8 @@
 param(
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][string]$PackageDirectory,
     [Parameter(Mandatory, ParameterSetName = 'BuildOutput')][string]$BuildOutput,
+    # 同批双端共享战斗表现归档编号。单端省略时按原规则使用构建目录的编号。
+    [Parameter(ParameterSetName = 'BuildOutput')][ValidatePattern('\A(?-i:[a-f0-9]{32})\z')][string]$PresentationArchiveId,
     [string]$Key = $env:ASTRAL_SIGNING_KEY,
     [string]$SourceRoot,
     [ValidateSet('Foundation','ReplayArchive')][string]$PackageName = 'Foundation',
@@ -66,7 +68,10 @@ if ($PSCmdlet.ParameterSetName -eq 'BuildOutput') {
         $receipt.baselineId -isnot [string] -or $receipt.baselineId -cnotmatch '\A[a-f0-9]{32}\z') {
         throw 'Completed build requires its immutable build ID and mother baseline for replay identity.'
     }
-    $archiveId = $buildMatch.Groups[1].Value
+    if ($PresentationArchiveId -and $PackageName -cne 'Foundation') {
+        throw 'Only the signed Foundation release owns ReplayIdentity.json.'
+    }
+    $archiveId = if ($PresentationArchiveId) { $PresentationArchiveId } else { $buildMatch.Groups[1].Value }
     $platform = if ($receipt.packageDirectory.StartsWith('bundles/StandaloneWindows64/',[StringComparison]::Ordinal)) { 'StandaloneWindows64' } else { 'Android' }
     $replayIdentity = if ($PackageName -ceq 'Foundation') { @{ archiveId = $archiveId; baselineId = $receipt.baselineId; platform = $platform
         architecture = $(if ($platform -ceq 'Android') { 'ARM64' } else { 'x64' }); presentationContract = 1

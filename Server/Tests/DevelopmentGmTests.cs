@@ -2,10 +2,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using AstralOath.Server.ArenaTower;
+using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
+using AstralOath.Server.Inventory;
+using AstralOath.Server.Summon;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 using Xunit;
@@ -14,6 +19,7 @@ public sealed class DevelopmentGmTests
 {
     private const string Route = "/api/development/gm";
 
+    /// <summary>environment 为运行环境，bindAddress 为监听地址。返回 Task，检查非本机开发服不会暴露开发入口或沿用测试游客开关。</summary>
     [Theory]
     [InlineData("Production", "127.0.0.1")]
     [InlineData("Development", "0.0.0.0")]
@@ -23,11 +29,19 @@ public sealed class DevelopmentGmTests
         using var http = app.CreateClient();
         Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync(Route)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await http.PostAsJsonAsync(Route + "/actions", new {})).StatusCode);
+        using var echo = await http.PostAsync("/api/foundation/echo", null);
+        Assert.Equal(HttpStatusCode.NotFound, echo.StatusCode);
+        using var socket = await http.GetAsync("/ws/foundation");
+        Assert.Equal(HttpStatusCode.NotFound, socket.StatusCode);
+        using var guest = await http.PostAsJsonAsync("/api/arena/sessions", new { displayName = "Release" });
+        Assert.Equal(HttpStatusCode.Forbidden, guest.StatusCode);
+        Assert.Equal("account_required", (await guest.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
     }
 
-    // These values select Kestrel's listener before WebApplication.Build; supply them as host arguments.
-    private sealed class ListenerFactory(string environment, string bindAddress) : WebApplicationFactory<Program>
+    /// <summary>environment 和 bindAddress 指定启动条件，database 可选隔离测试库。创建带有遗留开发开关的测试宿主工厂。</summary>
+    private sealed class ListenerFactory(string environment, string bindAddress, string? database = null) : WebApplicationFactory<Program>
     {
+        /// <summary>builder 为测试宿主构建器。返回 IHost，在监听配置读取前注入本次测试的环境和地址。</summary>
         protected override IHost CreateHost(IHostBuilder builder)
         {
             builder.ConfigureHostConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -35,7 +49,57 @@ public sealed class DevelopmentGmTests
                 ["environment"] = environment,
                 ["Server:BindAddress"] = bindAddress, ["Server:CertificatePath"] = "testserver-only.pfx"
             }));
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:MySql"] = database,
+                ["Entry:AllowLegacyArenaGuests"] = "true",
+                ["Inventory:DevelopmentEquipmentGrant"] = "true"
+            }));
             return base.CreateHost(builder);
+        }
+    }
+
+    /// <summary>无参数，返回 Task。验证生产及非回环开发宿主忽略测试库里的 GM 跳关记录，且不会发训练装备或开发书签。</summary>
+    [MySqlFact]
+    public async Task DevelopmentUnlocksAndStarterGrantsStayOnLoopbackDevelopment()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        await using var local = App(database);
+        using var client = local.CreateClient();
+        await using var db = new MySqlConnection(database);
+        await db.OpenAsync(ct);
+        foreach (var (environment, address) in new[] { ("Production", "127.0.0.1"), ("Development", "0.0.0.0") })
+        {
+            var player = await InventoryTests.OpenGuest(client, "local" + Guid.NewGuid().ToString("N")[..8], ct);
+            try
+            {
+                await using (var tx = await db.BeginTransactionAsync(ct))
+                {
+                    await GmTowerProgress.Unlock(db, tx, player, 37, ct);
+                    await tx.CommitAsync(ct);
+                }
+                await using var remote = new ListenerFactory(environment, address, database);
+                var services = remote.Services;
+                var tower = services.GetRequiredService<TowerStore>();
+                var page = JsonSerializer.SerializeToElement(await tower.List(player, ct));
+                Assert.Equal(1, page.GetProperty("currentStage").GetInt32());
+                Assert.False(page.GetProperty("stages")[36].GetProperty("unlocked").GetBoolean());
+                var request = new TowerChallenge(Guid.NewGuid().ToString("N"), [Guid.NewGuid().ToString("N")]);
+                var error = await Assert.ThrowsAsync<EntryProblem>(() => tower.Challenge(player, 37, request, ct));
+                Assert.Equal("tower_stage_locked", error.Code);
+                Assert.Empty((await services.GetRequiredService<InventoryStore>().ReadEquipment(player, ct)).Items);
+                Assert.Equal(0, (await services.GetRequiredService<SummonStore>().Read(player, ct)).Bookmarks);
+                Assert.Equal(37, await GmTowerProgress.Read(db, null, player, ct));
+            }
+            finally
+            {
+                using var cleanup = new MySqlCommand("DELETE FROM arena_player WHERE id=@player", db);
+                cleanup.Parameters.AddWithValue("@player", player);
+                await cleanup.ExecuteNonQueryAsync();
+            }
         }
     }
 

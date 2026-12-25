@@ -1,5 +1,7 @@
 # 服务端开发与运维
 
+首次双端发布见[发布前检查与演练](../Delivery/ShipPrep.md)。发布时增加 `-IncludeAdmin` 会得到同级的 `Game` 与 `Admin`。服务安装脚本的 `-PublishDirectory` 指向 `Game`。管理端按[本机配置](../../Server/Admin/README.md#随服务端发布)单独启动。资源由游戏 HTTPS 监听器从[独立的发布根目录](../../Server/Host/Content/README.md)按清单分发。
+
 ## 本机试玩与多开
 
 当前使用 Windows 0.1.23 / R22。完整试玩目录为 `.artifacts/ui-nov21/delivery`，首次启动或电脑重启后双击 `启动试玩.cmd`；服务就绪时重复打开 `AstralOath-Play.exe` 可多开。游戏服在 7728，R22 内容在 5295，MySQL 在 5327。本机最低客户端版本已设为 0.1.23，旧 0.1.21 和 0.1.22 的选服请求均返回 426。升级保留同一用户的试玩库。[包路径与实测](../Delivery/WindowsR22.md)
@@ -25,9 +27,9 @@ dotnet run --project Server/Host --no-restore
 
 迁移独立执行。服务启动后访问 `/health/live` 和 `/health/ready`，后者需要成功读取 Echo 表。修改 `Tools/Protocol/Foundation.proto` 后，在 Windows x64 运行 `Tools/Protocol/Generate.ps1` 更新共享 C#。Unity 与服务端使用 Google.Protobuf 3.33.5。
 
-- HTTP `POST /api/foundation/echo` 使用 `application/x-protobuf`，接受版本 1 与最多 8192 字节。成功返回相同媒体类型。请求无效返回 400、媒体类型不匹配返回 415、超限返回 413、ID 与已提交消息冲突返回 409、数据库不可用返回 503。请求处理期限为 10 秒。
-- `/ws/foundation` 仅开发环境开放。发送分片或完整的二进制 Protobuf，每条消息最多 8192 字节。回送版本 1，流水号为 0。错误类型、超限和无效请求按 WebSocket 状态码关闭。连接寿命最多两分钟。
-- 开发 HTTPS/WSS 可设置 `Server__UseHttps=true`，并用 `dotnet dev-certs https --trust` 建立本机信任，随后通过 `localhost` 访问。使用自有 PFX 可设置 `Server__CertificatePath` 和 `Server__CertificatePassword`。非开发环境强制设置 PFX 并启用 HTTPS，且不会注册开发 WebSocket 路径。使用 `Server__BindAddress` 和 `Server__Port` 配置监听。设置 `preferHostingUrls=true` 或 `Kestrel:Endpoints` 时服务拒绝启动。
+- HTTP `POST /api/foundation/echo` 仅在本机回环监听的开发环境开放。使用 `application/x-protobuf`，接受版本 1 与最多 8192 字节。成功返回相同媒体类型。请求无效返回 400、媒体类型不匹配返回 415、超限返回 413、ID 与已提交消息冲突返回 409、数据库不可用返回 503。请求处理期限为 10 秒。
+- `/ws/foundation` 仅在本机回环监听的开发环境开放。发送分片或完整的二进制 Protobuf，每条消息最多 8192 字节。回送版本 1，流水号为 0。错误类型、超限和无效请求按 WebSocket 状态码关闭。连接寿命最多两分钟。
+- 开发 HTTPS/WSS 可设置 `Server__UseHttps=true`，并用 `dotnet dev-certs https --trust` 建立本机信任，随后通过 `localhost` 访问。使用自有 PFX 可设置 `Server__CertificatePath` 和 `Server__CertificatePassword`。非开发环境强制设置 PFX 并启用 HTTPS，且不会注册开发 HTTP 与 WebSocket 回显路径。使用 `Server__BindAddress` 和 `Server__Port` 配置监听。设置 `preferHostingUrls=true` 或 `Kestrel:Endpoints` 时服务拒绝启动。
 
 ## 测试数据库
 

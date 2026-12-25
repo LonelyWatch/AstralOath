@@ -262,8 +262,16 @@ foreach ($project in $mirror,$other) {
         Set-Content -LiteralPath $file -Value "fixture $project/$asset" -NoNewline
     }
 }
-$log = & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -SourceRoot $mirror -Key "$staging/dev/private.key" -Release "$staging/mirror-release" 6>&1
+# 双端发布只共享归档编号，实际签名仍保留本平台的母包和架构。
+$pairId = [Guid]::NewGuid().ToString('N')
+$log = & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -SourceRoot $mirror -PresentationArchiveId $pairId -Key "$staging/dev/private.key" -Release "$staging/mirror-release" 6>&1
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/mirror-release" -SchemaVersion 3
+$paired = Get-Content -LiteralPath "$staging/mirror-release/ReplayIdentity.json" -Raw | ConvertFrom-Json
+if ($paired.archiveId -cne $pairId -or $paired.baselineId -cne $identity.baselineId -or
+    $paired.platform -cne $identity.platform -or $paired.architecture -cne $identity.architecture) {
+    throw 'Signed pair identity does not preserve this player baseline and platform.'
+}
+Write-Host 'Paired archive ID and platform verified after signing.'
 $auditLine = @($log | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('Unity build provenance: ') })
 if ($auditLine.Count -ne 1) { throw 'Expected one Unity build provenance record.' }
 $auditPath = $auditLine[0].Substring('Unity build provenance: '.Length)

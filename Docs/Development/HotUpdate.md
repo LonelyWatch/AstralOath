@@ -4,6 +4,35 @@
 
 Windows Editor 的 [工作区模式](../../Tools/LocalPlay/README.md#工作区联调) 从工程本身读资源，使用同版本的独立开发服务，不挂载旧测试包。没有对应的签名版本或热更下载。下列发行记录不表示当前源码已发布。
 
+## 正式双端共用游戏服
+
+首次发布 Windows x64 和 Android ARM64 ETC2 时，两端都要做 `Full`。在 Unity **Tools → 打包工具** 中填写“正式游戏 API 根地址”，或在本机 `UserSettings/PackageLocal.json` 顶层填写 `GameApiUrl`。正式包将 `Development` 和 `DevelopmentHttp` 都设为 `false`。已有本机配置不会被 `-Action Init` 覆盖，缺少字段时需自行补齐。
+
+同一游戏服同时支持两端时，初次强更和以后热更均用一次 `-Platform Both`。两端的 `Complete.json` 目标条目必须给出同一个 `archiveId`，将它配置到游戏服的 `BattleReplay__PresentationArchiveId`。各自的 `baselineId`、签名和资源目录保持独立。升级时保留各平台的历史资源，参见[归档决策](../Architecture/Adr/PlatformArchives.md)和[双端上线检查](../Delivery/ShipPrep.md)。
+
+下表以同一台游戏服的 HTTPS 7728 端口为例。**`game.example.invalid` 是不可用的占位符**，请统一替换为两端都能访问且与服务证书匹配的域名。
+
+| 本机配置字段 | 地址示例 |
+| --- | --- |
+| `GameApiUrl` | `https://game.example.invalid:7728` |
+| `Windows.ManifestUrl` | `https://game.example.invalid:7728/Windows/manifest.json` |
+| `Windows.SignatureUrl` | `https://game.example.invalid:7728/Windows/manifest.sig` |
+| `AndroidEtc2.ManifestUrl` | `https://game.example.invalid:7728/AndroidEtc2/manifest.json` |
+| `AndroidEtc2.SignatureUrl` | `https://game.example.invalid:7728/AndroidEtc2/manifest.sig` |
+
+正式地址均要求 HTTPS，拒绝回环地址、未指定地址、`.invalid` 占位主机、用户凭据、查询参数和片段。`GameApiUrl` 仅含协议、主机和可选端口，末尾的 `/` 会被规范化，不能附加 `/api` 或资源目录。构建脚本通过 `ASTRAL_GAME_API_URL` 将它传给 Unity，正式强更时写入启动场景的构建副本。下载清单和签名则按平台分别写入母包。
+
+游戏服通过 `Server__Port=7728`、可达的 `Server__BindAddress` 和匹配域名的 `Server__CertificatePath` 配置 HTTPS。将 `Content__Root` 指向独立的只读发布绝对目录，与服务安装目录和应用内容根目录互不包含。按本轮 `Complete.json` 中的 `targets[].release` 复制各端已验签目录的**内容**，保留清单中的相对路径。下例中的 `Windows/` 和 `AndroidEtc2/` 应直接包含清单，不能再套一层构建目录。
+
+```text
+<Content__Root>/
+  Windows/       manifest.json  manifest.sig  ReplayIdentity.json  yooasset/
+  AndroidEtc2/   manifest.json  manifest.sig  ReplayIdentity.json  yooasset/
+  archives/<32 位小写十六进制归档 ID>/    （需要保留的历史回放）
+```
+
+构建变体 `Win64` 对应 `Windows/`，`Android-ETC2` 对应 `AndroidEtc2/`，路径大小写必须一致。游戏服启动时建立下载索引。更新时先准备完整的新目录，切换配置并重启，保留上一份目录以便回滚。未设置 `Content__Root` 时只启动游戏 API 不会开启资源下载。详见[游戏服只读资源分发](../../Server/Host/Content/README.md)和[服务端配置](Server.md)。
+
 ## Windows 测试母包 0.3.1 与资源 80
 
 2026-12-19 基于 `d12cf5935` 构建了新的 Windows x64 母包，签名资源 80 已在独立测试环境完成首次安装和重开。原开发服务与此前的资源 73 保持原样。入口、配对标识和核验记录见[交付说明](../Delivery/Package80.md)。
@@ -43,7 +72,7 @@ Windows 以产品名区分本机设置和缓存。旧版升级后可能需要重
 在 Unity 点击 **Tools → 打包工具**；原 **Tools → 构建设置** 也打开同一个窗口。
 
 1. 选择 Windows、Android 或两端，再选择热更包／强更包，填写版本号。
-2. 首次展开“下载地址与签名设置”，填写资源地址并选择内容签名密钥；Android 正式强更同时选择 APK keystore、填写别名和口令。配置会记住，Unity 路径自动识别，不需要编辑 JSON 或设置环境变量。选择私钥时，若同目录已有 `public.json`，会自动带入。
+2. 首次展开“下载地址与签名设置”，填写正式游戏 API 根地址和各平台的资源地址，选择内容签名密钥。选择私钥时，若同目录已有 `public.json`，窗口会自动带入。Android 正式强更还需选择 APK keystore，填写别名和口令。窗口会记住非秘密参数，并自动识别 Unity 路径。
 3. 点击“开始打包”。窗口显示执行状态与日志，完成后可直接打开客户端输出和签名资源目录。
 
 后台仍使用下方同一 `BuildPackage.ps1`，包含隔离工程、母包兼容、构建、独立签名与验签，不绕过任何检查。成功后重新读取脚本回填的母包及下一资源版本；Windows／Android／纹理变体配置分别保存。错误会显示在窗口，缺失设置可直接展开补齐；工程名、输出路径及母包目录也可在窗口修改。
@@ -54,34 +83,34 @@ Windows 以产品名区分本机设置和缓存。旧版升级后可能需要重
 
 入口为 `Tools/BuildPackage.cmd`，亦可使用项目 PowerShell 7 执行同名 `.ps1`。`Full` 生成最小母包与配套签名资源，`Hot` 只生成同平台、同 Android 纹理变体、同母包的签名更新。它们串联隔离准备、固定 HybridCLR 检查／首次安装、兼容检查、构建、独立签名和验签，不切换服务或部署。
 
-首次在仓库根运行 `Tools/BuildPackage.cmd -Action Init`，编辑不入库的 `UserSettings/PackageLocal.json`：确认 Unity 安装位置、内容私钥及公钥 JSON、应用／资源版本、各端实际清单与签名 HTTPS URL。示例 `.invalid` 域名必须替换；相对文件路径统一从仓库根解析。下载源与游戏 API 是不同配置，登录／选服仍使用所属启动配置。
+首次在仓库根运行 `Tools/BuildPackage.cmd -Action Init`，编辑不入库的 `UserSettings/PackageLocal.json`。确认 Unity 安装位置、内容私钥及公钥 JSON、应用与资源版本，并按[正式双端共用游戏服](#正式双端共用游戏服)填写顶层游戏地址和各端清单、签名地址。相对文件路径统一从仓库根解析。
 
-没有内容密钥时可创建一组开发密钥；已有母包须继续使用原密钥，不能随意重建：
+仅供开发演练时，可以用下列命令创建开发密钥。对已有母包发布热更须继续使用原密钥。
 
 ```powershell
 .tools/powershell/pwsh.exe -NoProfile -File Tools/Content/Release.ps1 `
   -Action NewDevKey -Key .artifacts/Keys/Content
 ```
 
-`SigningKey` 填 `private.key`（PEM）路径，`ContentPublicKey` 填 `public.json`；`public.pem` 供人工验签。私钥、APK keystore、口令和本机配置均不得提交或随客户端分发。
+`SigningKey` 填内容签名私钥 PEM 路径，`ContentPublicKey` 填对应的 `public.json` 路径，`public.pem` 供独立验签。正式发布使用专用且已备份的 RSA 密钥对，至少 2048 位。内容签名、Android APK 签名和服务端 HTTPS 证书分别管理。私钥、APK keystore、证书口令及本机配置均不得提交、装入客户端或放入下载目录。
 
-后续命令：
+先在本机配置中确认新的应用版本、资源版本和 Android versionCode。下列命令按需选择，正式 Android 强更需先准备下方的签名参数。
 
 ```powershell
+Tools/BuildPackage.cmd -Platform Both -Texture Etc2 -Kind Full
+Tools/BuildPackage.cmd -Platform Windows -Kind Full
+Tools/BuildPackage.cmd -Platform Android -Texture Etc2 -Kind Full
 Tools/BuildPackage.cmd -Platform Windows -Kind Hot
-Tools/BuildPackage.cmd -Platform Android -Kind Hot
-Tools/BuildPackage.cmd -Platform Windows -Kind Full -AppVersion 0.2.3
-Tools/BuildPackage.cmd -Platform Android -Kind Full -AppVersion 0.2.3 -AndroidVersionCode 1
-Tools/BuildPackage.cmd -Platform Both -Kind Full -AppVersion 0.2.3
+Tools/BuildPackage.cmd -Platform Android -Texture Etc2 -Kind Hot
 ```
 
 直接双击 CMD 会选择平台和包类型。Android 默认 `-Texture Etc2`，可选 `Astc`；两种纹理变体必须分别保存母包、资源与下载地址，不能交叉热更。`Both` 按 Windows、Android 顺序串行执行。仅查看计划、不启动 Unity、不读私钥、不生成包：
 
 ```powershell
-Tools/BuildPackage.cmd -Action Plan -Platform Both -Kind Full
+Tools/BuildPackage.cmd -Action Plan -Platform Both -Texture Etc2 -Kind Full
 ```
 
-首次须 `Full`；当前窗口、角色美术和语音 AOT 已改变，也须新母包，不能直接对现有 R70 发普通热更。一键母包额外归档 `PlayerInputs.json` 和 `PlayerTrust.json`；旧母包缺少记录时入口会停止并要求先做一次 Full，不伪造历史指纹。底层命令仍供有明确证据的人工流程使用。
+正式母包须完整保留 `BaselinePath` 指向的构建目录。每端 `Full` 都会写入 `PlayerInputs.json`（稳定输入）、`PlayerTrust.json`（内容公钥）和 `PlayerEndpoint.json`（布尔值 `development` 与规范化的 `gameApiUrl`）。正式 `Hot` 在计划阶段核对环境和游戏地址，构建时还会检查稳定输入与受信任公钥。旧正式母包缺少这些记录、切换环境、更换游戏地址或内容公钥、改变稳定 AOT 输入时，必须重新执行 `Full`。不要手填或复制另一端的记录。改变母包内置的清单或签名 URL 也需新母包，`Hot` 不会改写已安装客户端的下载地址。
 
 `ContentVersion` 是资源版本，整轮成功后自动加一；热更保持母包 `AppVersion`。新强更应明确提高应用版本；Android 新 APK 的 `AndroidVersionCode` 必须大于已安装／发布版本，该值不由脚本猜测。失败不推进本机版本或母包，已成功端的产物和进度保留。脚本不查询线上版本，不能据本机计数断言高于全部已发布内容。
 
@@ -117,7 +146,7 @@ Android 上的 `127.0.0.1` 指设备自身。正式 URL 使用设备可达的 HT
 
 脚本构建**当前工作区的隔离副本**，包括未提交改动；正式发包应先整理并确认输入，不能将副本称作纯提交树。完成后按各端执行冷安装、登录、关键玩法、下载热更、退出后下一进程重开。打包不等于分发：本入口不改 `minClientVersion`、不推送内容源、不迁移数据库或安装服务。
 
-命名保留清单：`player-baseline.json`、`baseline.complete.json`、`package.complete.json`、`stripped-aot` 为现有母包归档契约；`Win64`、`Android-ASTC`、`Android-ETC2` 为既有构建变体；带完整 GUID 的 run／版本目录承载隔离执行及来源身份，保留工具输出形式，不作为美术资源节点重命名。新增母包辅助文件使用 `PlayerInputs.json`／`PlayerTrust.json`；所有本机输出路径仍须 ASCII。
+保留母包归档的原始名称，包括 `player-baseline.json`、`baseline.complete.json`、`package.complete.json`、`stripped-aot`、`PlayerInputs.json`、`PlayerTrust.json` 和 `PlayerEndpoint.json`。保留构建变体 `Win64`、`Android-ASTC`、`Android-ETC2` 以及带完整 GUID 的运行和版本目录。所有本机输出路径仍须 ASCII。
 
 ## 服务端：独立生成发布目录
 

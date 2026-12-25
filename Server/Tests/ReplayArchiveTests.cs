@@ -104,7 +104,7 @@ public sealed class ReplayArchiveTests
         {
             Directory.CreateDirectory(Path.Combine(Payload,"yooasset/ReplayArchive"));
             File.WriteAllText(Path.Combine(Root,"active-release"),"9\n7");
-            var identity=new{archiveId=archiveId??Id,baselineId=mother??(change=="baseline"?"other":CurrentMother),platform=change=="platform"?"Android":"StandaloneWindows64",architecture=change=="architecture"?"ARM64":"x64",presentationContract=change=="contract"?2:1,packageVersion=change=="version"?"foundation-8":"foundation-7",presentationPackage=change=="package"?"Foundation":"ReplayArchive"};
+            var identity=new{archiveId=archiveId??Id,baselineId=mother??(change=="baseline"?"other":CurrentMother),platform=change is "platform" or "android"?"Android":"StandaloneWindows64",architecture=change is "architecture" or "android"?"ARM64":"x64",presentationContract=change=="contract"?2:1,packageVersion=change=="version"?"foundation-8":"foundation-7",presentationPackage=change=="package"?"Foundation":"ReplayArchive"};
             var files=new Dictionary<string,byte[]>{["ReplayIdentity.json"]=JsonSerializer.SerializeToUtf8Bytes(identity),["yooasset/ReplayArchive/ReplayArchive.version"]=Encoding.UTF8.GetBytes("foundation-7"),["yooasset/ReplayArchive/sample.bundle"]=new byte[]{1,2,3}};
             if (includeFoundation)
             {

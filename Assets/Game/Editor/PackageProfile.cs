@@ -22,6 +22,7 @@ namespace AstralOath.Editor
         public long ContentVersion;
         public int AndroidVersionCode;
         public bool Development, DevelopmentHttp;
+        public string GameApiUrl = "";
         public string UiPlatform = "Windows", UiKind = "Full", UiTexture = "Etc2";
         public string AndroidKeystore = "", AndroidAlias = "";
         public TargetSettings Windows = new TargetSettings(), AndroidAstc = new TargetSettings(), AndroidEtc2 = new TargetSettings();
@@ -100,10 +101,21 @@ namespace AstralOath.Editor
             return full;
         }
         static bool Child(string path, string parent) => path.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
-        bool Endpoint(string value)
+        // 校验并规范打包地址。value 是输入，development 指开发包，developmentHttp 表示允许开发回环 HTTP，
+        // gameApi 为 true 时只接受服务根地址。返回 string，成功为规范地址，失败为 null。
+        internal static string BuildEndpoint(string value, bool development, bool developmentHttp, bool gameApi)
         {
-            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0) return false;
-            return uri.Scheme == "https" || Development && DevelopmentHttp && uri.Scheme == "http" && uri.IsLoopback;
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || !uri.IsWellFormedOriginalString() ||
+                uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 ||
+                (gameApi && uri.AbsolutePath != "/")) return null;
+            if (uri.Scheme != Uri.UriSchemeHttps &&
+                !(development && developmentHttp && uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)) return null;
+            string host = uri.IdnHost.TrimEnd('.');
+            if (!development && (uri.IsLoopback || host.Length == 0 || host == "0.0.0.0" || host == "::" ||
+                host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+                host.Equals("invalid", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase)))
+                return null;
+            return gameApi ? uri.GetLeftPart(UriPartial.Authority) : uri.AbsoluteUri;
         }
         public string Validate(string root, string platform, string kind, string texture)
         {
@@ -115,6 +127,8 @@ namespace AstralOath.Editor
                 if (ContentVersion < 1 || ContentVersion == long.MaxValue) return "资源版本必须是可继续递增的正整数。";
                 if (AndroidVersionCode < 1) return "Android versionCode 必须是正整数。";
                 if (DevelopmentHttp && !Development) return "使用开发 HTTP 前，请先启用开发构建。";
+                if (!Development && BuildEndpoint(GameApiUrl, false, false, true) == null)
+                    return "正式构建需要游戏 API 的 HTTPS 根地址，不能使用回环、未指定或占位主机，不能带路径、账号、查询或片段。";
                 if (string.IsNullOrWhiteSpace(SigningKey) || !File.Exists(Resolve(root, SigningKey))) return "请选择存在的内容签名私钥文件。";
                 if (string.IsNullOrWhiteSpace(ContentPublicKey) || !File.Exists(Resolve(root, ContentPublicKey))) return "请选择存在的客户端公钥 JSON 文件。";
                 string artifacts = Path.GetFullPath(Path.Combine(root, ".artifacts"));
@@ -129,7 +143,9 @@ namespace AstralOath.Editor
                     if (!mirrors.Add(target.ProjectName)) return "双端必须使用独立的 Unity 工程目录。";
                     if (kind == "Full")
                     {
-                        if (!Endpoint(target.ManifestUrl) || !Endpoint(target.SignatureUrl)) return "内容地址必须使用 HTTPS；显式开发构建仅允许本机 HTTP，且不能含账号、查询或片段。";
+                        if (BuildEndpoint(target.ManifestUrl, Development, DevelopmentHttp, false) == null ||
+                            BuildEndpoint(target.SignatureUrl, Development, DevelopmentHttp, false) == null)
+                            return "内容地址需要 HTTPS，不能含账号、查询或片段。正式包不接受本机、未指定或占位主机。开发包可显式启用本机 HTTP。";
                     }
                     else
                     {

@@ -4,6 +4,7 @@ using AstralOath.Server.ArenaTower;
 using AstralOath.Server.Attendance;
 using AstralOath.Server.Battle;
 using AstralOath.Server.BattleRecords;
+using AstralOath.Server.Content;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Dungeons;
@@ -59,6 +60,8 @@ if (args.FirstOrDefault() == "mail")
 var settings = builder.Configuration.GetSection("Server");
 var isDevelopment = builder.Environment.IsDevelopment();
 var bindAddress = IPAddress.Parse(settings["BindAddress"] ?? "127.0.0.1");
+var developmentAccess = new DevelopmentAccess(isDevelopment && IPAddress.IsLoopback(bindAddress));
+builder.Services.AddSingleton(developmentAccess);
 var port = settings.GetValue("Port", 7728);
 var certificatePath = settings["CertificatePath"];
 var useHttps = !isDevelopment || settings.GetValue<bool>("UseHttps") || !string.IsNullOrWhiteSpace(certificatePath);
@@ -108,7 +111,8 @@ app.UseRequestTimeouts();
 app.UseRateLimiter();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
-app.MapFoundationEcho(isDevelopment);
+app.MapFoundationEcho(developmentAccess.Enabled);
+app.MapContentDelivery();
 app.MapArena();
 app.MapArenaTower();
 app.MapDungeons();
@@ -119,14 +123,14 @@ app.MapAttendance();
 app.MapSummon();
 app.MapMail();
 app.MapSocial();
-if (isDevelopment && IPAddress.IsLoopback(bindAddress))
+if (developmentAccess.Enabled)
 {
     app.MapDevelopmentGm();
     app.MapDevelopmentMail();
 }
 if (app.Configuration.GetValue<bool>("BattlePreview:Enabled"))
 {
-    if (!isDevelopment || !IPAddress.IsLoopback(bindAddress))
+    if (!developmentAccess.Enabled)
         throw new InvalidOperationException("The battle preview room is available only in loopback Development.");
     app.MapBattlePreview();
 }

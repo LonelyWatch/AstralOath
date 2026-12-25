@@ -161,6 +161,8 @@ ContentRelease/ReplayArchiveInfo携带原始存储边界，ReadHint不再接受�
 ## 战斗回放跨母包读取
 
 历史档案用原签名、已记录的 archiveId、平台／架构和表现合同校验。相同回放表现合同允许来自较早母包，当前运行包的安装与启动仍要求匹配其母包。历史只读路径把档案清单绑定到 `ReplayArchive` 目录，复制资源时再次检查字节。详见 [战斗回放 ADR](../../Docs/Architecture/Adr/BattleReplay.md)。
+同批战斗归档 ID 可由 Windows 和 Android 共享。历史回放下载器识别母包固定的 `/Windows/manifest.json`、`/AndroidEtc2/manifest.json` 和 `/AndroidAstc/manifest.json`，从对应平台的 `archives/<归档 ID>/` 目录读取签名内容。其他清单地址沿用站点根目录下的 `archives/<归档 ID>/`。战斗记录不提供下载地址，回放仍校验已签名的归档 ID、平台、架构与表现合同。部署目录见[游戏服资源分发](../../Server/Host/Content/README.md)。
+
 历史回放下载器允许宿主注入可用磁盘空间查询。查询针对当前已创建的归档暂存目录，签名及清单检查仍与启动内容安装共用。空间不足时在传输载荷前拒绝，已验签的缓存命中时无需重新查询空间或下载。
 
 

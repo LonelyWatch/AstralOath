@@ -66,6 +66,8 @@ Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpace
 
 ## 编辑器连接与账号准入
 
+正式游戏母包在构建时把游戏 API 根地址写入启动场景副本。正式 Player 启动时只使用该地址，要求非回环 HTTPS 和正常游戏主页。仅编辑器及开发构建编译本机地址覆盖、启动自检、演示回显与截图参数。登录、地址和回放缓存选择属于 AOT，发布这些变更要重新构建母包。
+
 普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，显式 `ASTRAL_FOUNDATION_URL` 优先。未指定端点时，优先使用本机通过进程身份校验的签名配对地址。没有可用配对时，内置游戏 API 地址为 `http://127.0.0.1:7728`。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均先检查网络和资源，再账号登录、交换默认区服会话并等待轻触进入；区服列表只在主动点击服务器按钮时出现，不根据 debug 构建或缺少测试标志跳过账号。
 
 Editor 使用当前工作区编译的业务代码。切换本机环境时，应同时核对 `.artifacts/BattleCompat/EditorContent.json`、`ServiceStarter.json`、母包基线、签名资源和服务端战斗规则。显式指定 `ASTRAL_EDITOR_CONTENT` 时，使用与该配置一致的 API。换服务地址可能需要重新输入账号。
@@ -114,4 +116,4 @@ YooAssetService实现战斗分包所需的显式清理与卸载失败重试门�
 
 ## 回放缓存位置
 
-`ASTRAL_REPLAY_CACHE` 优先指定回放缓存。未配置时沿用持久数据目录下的默认位置；当前 Windows 开发环境存在 D 盘时，按已确定的本机资料存储政策使用短 ASCII 根 `D:/AstralOathData/ReplayCache`，避免把历史下载和临时挂载放入很长的个人工作目录。该根属于显式的本机存储约束，不是个人项目路径，也不参与资产地址或回放身份。覆盖值应选择合适的短目录，并维持既有缓存、签名、边界和释放检查。
+正式 Player 把回放缓存放在 `Application.persistentDataPath/ReplayCache`。开发 Player 可用 `ASTRAL_REPLAY_CACHE` 指定回放缓存目录。未配置且存在 D 盘时，Windows 开发包使用短 ASCII 路径 `D:/AstralOathData/ReplayCache`，其余情况沿用持久数据目录。目录不参与资产地址或回放身份。

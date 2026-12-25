@@ -19,8 +19,10 @@ internal sealed record TowerReward(int Stage, int BasePoints, int StreakBonus, i
     public int ScoreGain => ScoreAfter - ScoreBefore;
 }
 
+/// <summary>创建竞技场仓库。config 提供数据库配置，tower 为关卡目录，inventory 管理阵容，cache 为战斗目录，
+/// summon 负责钱包入账，developmentAccess 决定能否读取开发跳关记录。</summary>
 internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory,
-    ArenaBattleCatalog cache, SummonStore summon)
+    ArenaBattleCatalog cache, SummonStore summon, DevelopmentAccess developmentAccess)
 {
     private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision);
     private const string Fields = "id,seed,rules_hash,allies,defense,revision";
@@ -95,6 +97,12 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         return Page(owner, rank, ct);
     }
 
+    /// <summary>db 和 tx 为当前连接与事务，owner 为玩家，highest 是最高真实通关关卡，ct 控制取消。
+    /// 返回 Task&lt;int&gt; 表示可挑战的关卡上界，非本机开发服完全跳过 GM 记录。</summary>
+    private async Task<int> UnlockedStage(MySqlConnection db, MySqlTransaction tx, string owner, int highest, CancellationToken ct) =>
+        developmentAccess.Enabled ? Math.Max(highest + 1, await GmTowerProgress.Read(db, tx, owner, ct)) : highest + 1;
+
+    /// <summary>owner 为玩家，claim 是可选段位领奖请求，ct 控制取消。返回 Task&lt;object&gt;，包含玩家进度、段位与关卡列表。</summary>
     private async Task<object> Page(string owner, TowerRank? claim, CancellationToken ct)
     {
         await using var db = await Open(owner, ct);
@@ -115,7 +123,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
                 await OperationAudit.Record(db, tx, "arena.tower.claim_rank", "arena_player", owner, "tower_rank", claim.ClaimKey, null, ct);
             }
         }
-        int unlocked = Math.Max(highest + 1, await GmTowerProgress.Read(db, tx, owner, ct));
+        int unlocked = await UnlockedStage(db, tx, owner, highest, ct);
         var rank = await PlayerRank.Read(db, tx, ct);
         int simulationHeroCount = await Arena.ArenaStore.SimulationHeroCount(db, tx, owner, cache, false, ct);
         using var q = Sql(db,tx,owner,"""
@@ -160,6 +168,8 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             heroes = heroes.Select(h => new { h.InstanceId, h.HeroId, h.Level, h.Stars, h.Awakenings, h.Slot }) };
     }
 
+    /// <summary>owner 为玩家，stage 为目标关卡，input 携带阵容和请求号，ct 控制取消。
+    /// 返回 Task&lt;BattlePreviewInvitation&gt;，新挑战校验关卡开放条件，已受理请求复用原战斗。</summary>
     internal async Task<BattlePreviewInvitation> Challenge(string owner, int stage, TowerChallenge input, CancellationToken ct)
     {
         await using var db = await Open(owner, ct);
@@ -184,7 +194,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         }
         else
         {
-            int unlocked = Math.Max(await Highest(db, tx, owner, ct) + 1, await GmTowerProgress.Read(db, tx, owner, ct));
+            int unlocked = await UnlockedStage(db, tx, owner, await Highest(db, tx, owner, ct), ct);
             if (stage > unlocked) throw new EntryProblem(409, "tower_stage_locked");
             var owned = await inventory.ReadLockedFormation(db, tx, owner, ids, ct);
             if (owned.Any(hero => !HeroLaunchPolicy.Current.Allows(hero.HeroId)))

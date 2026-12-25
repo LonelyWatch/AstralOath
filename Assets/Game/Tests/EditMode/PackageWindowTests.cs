@@ -25,7 +25,7 @@ namespace AstralOath.Client.Tests
             File.WriteAllText(Path.Combine(root, ".artifacts/Keys/Private.key"), "fixture; never signed");
             File.WriteAllText(Path.Combine(root, ".artifacts/Keys/Public.json"), "{}");
             var profile = new PackageProfile {
-                Unity = EditorApplication.applicationPath, AppVersion = "1.2.3", ContentVersion = 90, AndroidVersionCode = 1,
+                Unity = EditorApplication.applicationPath, GameApiUrl = "https://api.astraloath.com/", AppVersion = "1.2.3", ContentVersion = 90, AndroidVersionCode = 1,
                 SigningKey = ".artifacts/Keys/Private.key", ContentPublicKey = ".artifacts/Keys/Public.json",
                 OutputRoot = ".artifacts/b", ReleaseRoot = ".artifacts/Releases",
                 Windows = Target("UnityWindowWin"), AndroidAstc = Target("UnityWindowAstc"), AndroidEtc2 = Target("UnityWindowEtc2")
@@ -36,7 +36,7 @@ namespace AstralOath.Client.Tests
             Environment.SetEnvironmentVariable("ASTRAL_BUILD_TOOL_ROOT", root);
         }
         private static PackageProfile.TargetSettings Target(string name) => new PackageProfile.TargetSettings {
-            ProjectName = name, ManifestUrl = "https://example.invalid/manifest.json", SignatureUrl = "https://example.invalid/manifest.sig"
+            ProjectName = name, ManifestUrl = "https://content.astraloath.com/manifest.json", SignatureUrl = "https://content.astraloath.com/manifest.sig"
         };
         private PackageProfile Profile => (PackageProfile)typeof(PackageWindow).GetField("profile", Fields).GetValue(window);
         private void Set(string name, object value) => typeof(PackageWindow).GetField(name, Fields).SetValue(window, value);
@@ -89,6 +89,17 @@ namespace AstralOath.Client.Tests
             Call("BeginBuild");
             Assert.That(typeof(PackageWindow).GetField("job", Fields).GetValue(window), Is.Null);
         }
+        // 检查正式构建在窗口内拦截空游戏地址。无参数，返回 void，通过断言确认不派发构建。
+        [Test]
+        public void MissingReleaseGameApiStopsBeforeLaunchingPowerShell()
+        {
+            Open();
+            Profile.GameApiUrl = "";
+            StringAssert.Contains("游戏 API", (string)Call("InputError"));
+            Call("BeginBuild");
+            Assert.That(typeof(PackageWindow).GetField("job", Fields).GetValue(window), Is.Null);
+        }
+
         [Test]
         public void InvalidEndpointHasAnInlineActionableError()
         {

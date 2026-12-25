@@ -11,6 +11,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
+using AstralOath.Editor;
+using UnityEditor;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
@@ -20,6 +22,28 @@ namespace AstralOath.Client.Tests
     {
         private static readonly Type ClientType = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryWebClient", true);
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        // 在临时启动对象上验证正式 API 写入和无效地址拒绝，不打开或保存原场景。无参数，返回 void，通过断言报告结果。
+        [Test]
+        public void ReleaseSceneBakesAnOriginAndRefusesLocalFallback()
+        {
+            var root = new UnityEngine.GameObject("API fixture") { hideFlags = UnityEngine.HideFlags.HideAndDontSave };
+            try
+            {
+                var boot = root.AddComponent<FoundationBootstrap>();
+                var properties = new SerializedObject(boot);
+                properties.FindProperty("showGameHome").boolValue = true;
+                properties.ApplyModifiedPropertiesWithoutUndo();
+                FoundationSceneEndpoint.ConfigurePlayer(boot, "https://api.astraloath.com:9443/");
+                properties.Update();
+                Assert.That(properties.FindProperty("baseUrl").stringValue, Is.EqualTo("https://api.astraloath.com:9443"));
+                Assert.Throws<UnityEditor.Build.BuildFailedException>(
+                    () => FoundationSceneEndpoint.ConfigurePlayer(boot, "https://localhost"));
+                properties.Update();
+                Assert.That(properties.FindProperty("baseUrl").stringValue, Is.EqualTo("https://api.astraloath.com:9443"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
 
         [TestCase("http://127.0.0.1:7728")]
         [TestCase("http://localhost:7728")]

@@ -7,6 +7,7 @@
 
 ## 首次运行
 
+- [双端上线检查](Delivery/ShipPrep.md)涵盖签名、服务器、管理页、容量与回退。
 - [根 README](../README.md)：获取资源、初始化工具、启动服务端和运行 Unity。
 - [服务端开发与运维](Development/Server.md)：数据库、监听、HTTPS、备份与 Windows 服务。
 - [角色实验室](Development/CharacterLab.md)：离线角色预览与专用构建。

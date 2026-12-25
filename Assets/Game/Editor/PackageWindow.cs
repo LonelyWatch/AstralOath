@@ -127,6 +127,7 @@ namespace AstralOath.Editor
                     profile.ContentPublicKey = PathField("内容公钥 JSON", profile.ContentPublicKey, false);
                     profile.OutputRoot = PathField("构建输出目录", profile.OutputRoot, true);
                     profile.ReleaseRoot = PathField("签名资源目录", profile.ReleaseRoot, true);
+                    profile.GameApiUrl = EditorGUILayout.TextField("正式游戏 API 根地址", profile.GameApiUrl);
                     if (profile.UiPlatform != "Android") TargetFields("Windows", profile.Windows);
                     if (profile.UiPlatform != "Windows") TargetFields("Android", profile.Target("Android", profile.UiTexture));
                     profile.Development = EditorGUILayout.Toggle("开发构建", profile.Development);

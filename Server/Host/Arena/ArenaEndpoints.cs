@@ -1,5 +1,6 @@
 using System.Text;
 using AstralOath.Server.Battle;
+using AstralOath.Server.Foundation;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
@@ -16,13 +17,15 @@ internal static class ArenaEndpoints
     private static readonly HashSet<string> Rules = new(StringComparer.Ordinal)
         { "basic", "draft", "wild", "round", "no_duplicate_class" };
 
+    /// <summary>services 为宿主服务集合。返回注册竞技场及限流后的 IServiceCollection，仅允许本机开发服显式开启旧游客模式。</summary>
     public static IServiceCollection AddArena(this IServiceCollection services)
     {
         services.AddSingleton(provider =>
         {
             var settings = provider.GetRequiredService<IConfiguration>();
             return new ArenaStore(settings.GetConnectionString("MySql"), provider.GetRequiredService<ArenaRoomEvents>(),
-                provider.GetRequiredService<ArenaBattleCatalog>(), settings.GetValue("Entry:AllowLegacyArenaGuests", false));
+                provider.GetRequiredService<ArenaBattleCatalog>(), provider.GetRequiredService<DevelopmentAccess>().Enabled &&
+                settings.GetValue("Entry:AllowLegacyArenaGuests", false));
         });
         services.AddHostedService<ArenaRoomLeaseWorker>();
         services.AddHostedService<ArenaMatchTick>();

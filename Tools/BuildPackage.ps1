@@ -39,12 +39,22 @@ function Write-Json([string]$Path, $Value) {
     [IO.File]::WriteAllText($temporary, ($Value | ConvertTo-Json -Depth 40), $utf8)
     [IO.File]::Move($temporary, $Path, $true)
 }
-function Check-Endpoint([string]$Value, [bool]$AllowHttp) {
+# Value 为待检查的网址，AllowHttp 仅供本机开发，Production 标记正式包，GameApi 表示游戏根地址。返回规范化的 string，非法时中止。
+function Check-Endpoint([string]$Value, [bool]$AllowHttp, [bool]$Production, [switch]$GameApi) {
     $uri = $null
     if (-not [Uri]::TryCreate($Value, [UriKind]::Absolute, [ref]$uri) -or $uri.UserInfo -or $uri.Query -or $uri.Fragment -or
         ($uri.Scheme -ne 'https' -and -not ($AllowHttp -and $uri.Scheme -eq 'http' -and $uri.IsLoopback))) {
-        throw 'Content endpoints require HTTPS (explicit development may use loopback HTTP), without credentials/query/fragment.'
+        throw 'Endpoints require HTTPS (explicit development may use loopback HTTP), without credentials/query/fragment.'
     }
+    $name = $uri.IdnHost.TrimEnd('.')
+    if ($Production -and ($uri.IsLoopback -or $name -in @('localhost','0.0.0.0','::','invalid') -or $name.EndsWith('.invalid'))) {
+        throw 'Production endpoints cannot use local, unspecified or placeholder hosts.'
+    }
+    if ($GameApi) {
+        if ($uri.AbsolutePath -ne '/') { throw 'GameApiUrl must be an origin without a path prefix.' }
+        return $uri.GetLeftPart([UriPartial]::Authority)
+    }
+    return $uri.AbsoluteUri
 }
 $configPath = Resolve-Local $Config
 if ($Action -eq 'Init') {
@@ -76,6 +86,11 @@ $releaseRoot = Resolve-Local $settings.ReleaseRoot
 Assert-Child $outputRoot $artifactRoot
 Assert-Child $releaseRoot $artifactRoot
 if ($outputRoot -eq $releaseRoot -or $outputRoot.StartsWith($releaseRoot + [IO.Path]::DirectorySeparatorChar) -or $releaseRoot.StartsWith($outputRoot + [IO.Path]::DirectorySeparatorChar)) { throw 'Build and signed release roots must be separate.' }
+$gameApiUrl = ''
+if (-not $settings.Development) {
+    if (-not $settings['GameApiUrl']) { throw 'Production requires GameApiUrl.' }
+    $gameApiUrl = Check-Endpoint $settings.GameApiUrl $false $true -GameApi
+}
 $targets = @()
 $names = if ($Platform -eq 'Both') { @('Windows', ('Android' + $Texture)) } elseif ($Platform -eq 'Android') { @( 'Android' + $Texture ) } else { @('Windows') }
 $mirrors = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -102,13 +117,19 @@ foreach ($name in $names) {
             -not [IO.Directory]::Exists((Join-Path $baseline 'stripped-aot'))) { throw "Incompatible or incomplete mother package for $name." }
         if ($version -le [long]$archive.contentVersion -or $version -le [long]$receipt.contentVersion) { throw 'Hot resource version must be greater than the archived version.' }
         if ($player.appVersion -ne $applicationVersion) { throw 'A hot update must retain the mother application version.' }
+        $endpointPath = Join-Path $baseline 'PlayerEndpoint.json'
+        if (-not $settings.Development -or [IO.File]::Exists($endpointPath)) {
+            $endpoint = Read-Json $endpointPath
+            if ($endpoint.development -isnot [bool] -or $endpoint.development -ne $settings.Development -or
+                $endpoint.gameApiUrl -cne $gameApiUrl) { throw 'Changing the player environment or GameApiUrl requires Full.' }
+        }
     } else {
-        Check-Endpoint $local.ManifestUrl $settings.DevelopmentHttp
-        Check-Endpoint $local.SignatureUrl $settings.DevelopmentHttp
+        $null = Check-Endpoint $local.ManifestUrl $settings.DevelopmentHttp (-not $settings.Development)
+        $null = Check-Endpoint $local.SignatureUrl $settings.DevelopmentHttp (-not $settings.Development)
     }
     $targets += [ordered]@{platform=$nativePlatform;variant=$variant;projectName=$projectName;mode=$(if ($Kind -eq 'Hot') {'Hot' + $name} else {$name});sourceRoot=(Join-Path $artifactRoot $projectName);expectedBaselineId=$expected;baselinePath=$baseline;outputRoot=$outputRoot;releaseRoot=$releaseRoot;manifestUrl=[string]$local.ManifestUrl;signatureUrl=[string]$local.SignatureUrl;minimal=($Kind -eq 'Full');settingsKey=$name}
 }
-$plan = [ordered]@{action=$Action;kind=$Kind;contentVersion=$version;appVersion=$applicationVersion;androidVersionCode=$code;texture=$Texture;compatibilityChecked=$false;targets=$targets}
+$plan = [ordered]@{action=$Action;gameApiUrl=$gameApiUrl;kind=$Kind;contentVersion=$version;appVersion=$applicationVersion;androidVersionCode=$code;texture=$Texture;compatibilityChecked=$false;targets=$targets}
 if ($Action -eq 'Plan') { $plan | ConvertTo-Json -Depth 20; exit 0 }
 $unity = Resolve-Local $settings.Unity
 if (-not [IO.File]::Exists($unity)) { throw "Unity executable not found: $unity" }
@@ -129,7 +150,8 @@ if ($Kind -eq 'Full' -and $Platform -ne 'Windows') {
     if ($provided -eq 4 -and (-not [IO.Path]::IsPathFullyQualified($credentials[0]) -or -not [IO.File]::Exists($credentials[0]))) { throw 'Android keystore must be an existing absolute path.' }
 }
 . (Join-Path $PSScriptRoot 'Content/PlayerInputs.ps1')
-$runRoot = Join-Path $artifactRoot ('QuickPackage/Run' + [Guid]::NewGuid().ToString('N'))
+$runId = [Guid]::NewGuid().ToString('N')
+$runRoot = Join-Path $artifactRoot ('QuickPackage/Run' + $runId)
 [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($runRoot)) | Out-Null
 $lock = $null
 $results = @()
@@ -144,6 +166,7 @@ function Protect-Log([string]$Value) {
 function Run-Tool([string]$Script, [string[]]$Arguments, [string]$Label) {
     $info = [Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'pwsh.exe'))
     $info.UseShellExecute=$false; $info.CreateNoWindow=$true; $info.WorkingDirectory=$repository
+    $info.Environment['ASTRAL_GAME_API_URL'] = $gameApiUrl
     $info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
     foreach ($argument in @('-NoProfile','-NonInteractive','-File',$Script) + $Arguments) { $info.ArgumentList.Add($argument) }
     Write-Host "[$Label] Running..."
@@ -248,18 +271,35 @@ try {
             $archive = Read-Json (Join-Path $buildOutput 'baseline.complete.json')
             if ($player.baselineId -ne $receipt.baselineId -or $player.platform -ne $target.platform -or $archive.variant -ne $target.variant -or $player.appVersion -ne $applicationVersion -or -not $player.requiresDownloadedContent) { throw 'The full build is not the requested minimal mother package.' }
             Write-Json (Join-Path $buildOutput 'PlayerInputs.json') $inputs
+            Write-Json (Join-Path $buildOutput 'PlayerEndpoint.json') @{development=$settings.Development;gameApiUrl=$gameApiUrl}
             Copy-Item -LiteralPath $publicPath -Destination (Join-Path $buildOutput 'PlayerTrust.json')
         }
         $release = Join-Path $releaseRoot ($target.variant + '-v' + $version + '-' + [Guid]::NewGuid().ToString('N'))
-        Run-Tool (Join-Path $PSScriptRoot 'Content/PackageUnity.ps1') @('-BuildOutput',$buildOutput,'-Key',$privatePath,'-SourceRoot',$mirror,'-Release',$release) ($target.variant + 'Sign')
+        $signArgs = @('-BuildOutput',$buildOutput,'-Key',$privatePath,'-SourceRoot',$mirror,'-Release',$release)
+        # 双端的战斗记录使用相同的逻辑归档编号，各平台仍单独生成母包、资源和签名。
+        $expectedArchiveId = ([IO.Path]::GetFileName($buildOutput) -split '-')[-1]
+        if ($Platform -eq 'Both') {
+            $expectedArchiveId = $runId
+            $signArgs += @('-PresentationArchiveId', $runId)
+        }
+        Run-Tool (Join-Path $PSScriptRoot 'Content/PackageUnity.ps1') $signArgs ($target.variant + 'Sign')
         Run-Tool (Join-Path $PSScriptRoot 'Content/Release.ps1') @('-Action','Verify','-Key',$trust,'-SourceRoot',$mirror,'-Release',$release,'-SchemaVersion','3') ($target.variant + 'Verify')
+        $manifest = Read-Json (Join-Path $release 'manifest.json')
+        if ('ReplayIdentity.json' -cnotin $manifest.files.path) {
+            throw 'The verified release does not include ReplayIdentity.json.'
+        }
+        $identity = Read-Json (Join-Path $release 'ReplayIdentity.json')
+        if ($identity.archiveId -cne $expectedArchiveId -or $identity.baselineId -cne $receipt.baselineId -or
+            $identity.platform -cne $target.platform -or $identity.packageVersion -cne "foundation-$version") {
+            throw 'ReplayIdentity.json does not match the requested publication, platform, baseline or version.'
+        }
         $client = ''
         if ($Kind -eq 'Full') {
             $client = Join-Path $runRoot ($target.variant + 'Client')
             Export-Client $target $buildOutput $client
             $settings[$target.settingsKey].BaselinePath = $buildOutput
         }
-        $results += @{variant=$target.variant;buildOutput=$buildOutput;release=$release;client=$client;baselineId=$receipt.baselineId;contentVersion=$version}
+        $results += @{variant=$target.variant;buildOutput=$buildOutput;release=$release;client=$client;baselineId=$receipt.baselineId;archiveId=$identity.archiveId;contentVersion=$version}
         Write-Json (Join-Path $runRoot 'Progress.json') $results
     }
     $settings.ContentVersion = $version + 1

@@ -3,6 +3,7 @@
   "AppVersion": "0.2.3",
   "ContentVersion": 72,
   "AndroidVersionCode": 1,
+  "GameApiUrl": "https://game.example.invalid",
   "Development": false,
   "DevelopmentHttp": false,
   "SigningKey": ".artifacts/Keys/Content/private.key",

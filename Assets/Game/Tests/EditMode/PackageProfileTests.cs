@@ -25,10 +25,10 @@ namespace AstralOath.Client.Tests
             File.WriteAllText(Path.Combine(root, ".artifacts/TestKeys/Public.json"), "{}");
             File.WriteAllText(Path.Combine(root, "Tools/Content/PackageExample.json"), Example().ToString());
         }
-        static JObject TargetData(string name) => new JObject { ["ProjectName"] = name, ["BaselinePath"] = "", ["ManifestUrl"] = "https://example.invalid/manifest.json", ["SignatureUrl"] = "https://example.invalid/manifest.sig" };
+        static JObject TargetData(string name) => new JObject { ["ProjectName"] = name, ["BaselinePath"] = "", ["ManifestUrl"] = "https://content.astraloath.com/manifest.json", ["SignatureUrl"] = "https://content.astraloath.com/manifest.sig" };
         static JObject Example() => new JObject {
             ["Unity"] = "Unused.exe", ["AppVersion"] = "1.2.3", ["ContentVersion"] = 99L, ["AndroidVersionCode"] = 123,
-            ["Development"] = false, ["DevelopmentHttp"] = false, ["SigningKey"] = ".artifacts/TestKeys/Private.key", ["ContentPublicKey"] = ".artifacts/TestKeys/Public.json",
+            ["GameApiUrl"] = "https://api.astraloath.com:9443/", ["Development"] = false, ["DevelopmentHttp"] = false, ["SigningKey"] = ".artifacts/TestKeys/Private.key", ["ContentPublicKey"] = ".artifacts/TestKeys/Public.json",
             ["OutputRoot"] = ".artifacts/b", ["ReleaseRoot"] = ".artifacts/Releases", ["Windows"] = TargetData("UnityProfileWin"), ["AndroidAstc"] = TargetData("UnityProfileAstc"), ["AndroidEtc2"] = TargetData("UnityProfileEtc2") };
         PackageProfile Load() => PackageProfile.Load(root, editor);
         static void ErrorContains(string error, string text) { Assert.That(error, Is.Not.Null.And.Not.Empty); StringAssert.Contains(text, error); }
@@ -87,6 +87,59 @@ namespace AstralOath.Client.Tests
         { var profile = Load(); profile.AndroidVersionCode = 0; ErrorContains(profile.Validate(root, "Android", "Full", "Etc2"), "versionCode"); }
         [Test] public void InvalidApplicationVersionIsRejected()
         { var profile = Load(); profile.AppVersion = "bad"; ErrorContains(profile.Validate(root, "Windows", "Full", "Etc2"), "应用版本"); }
+        // 检查正式强更及热更都拒绝不适合作为 API 根地址的输入。address 为配置值，返回 void，通过断言报告结果。
+        [TestCase("")]
+        [TestCase("api.astraloath.com")]
+        [TestCase("http://api.astraloath.com")]
+        [TestCase("https://localhost")]
+        [TestCase("https://127.0.0.1:7728")]
+        [TestCase("https://[::1]")]
+        [TestCase("https://0.0.0.0")]
+        [TestCase("https://[::]")]
+        [TestCase("https://invalid")]
+        [TestCase("https://api.invalid.")]
+        [TestCase("https://user@api.astraloath.com")]
+        [TestCase("https://api.astraloath.com/game")]
+        [TestCase("https://api.astraloath.com/?v=1")]
+        [TestCase("https://api.astraloath.com/#top")]
+        public void ReleaseRequiresAnAbsoluteGameApiOrigin(string address)
+        {
+            var config = Example();
+            config["GameApiUrl"] = address;
+            File.WriteAllText(Local, config.ToString());
+            var profile = Load();
+            Mother(profile);
+            foreach (var kind in new[] { "Full", "Hot" })
+                ErrorContains(profile.Validate(root, "Windows", kind, "Etc2"), "游戏 API");
+        }
+
+        // 确认正式清单和签名均不能指向本机或示例地址。host 为待检查主机，返回 void，通过断言报告结果。
+        [TestCase("localhost")]
+        [TestCase("127.0.0.1")]
+        [TestCase("[::]")]
+        [TestCase("0.0.0.0")]
+        [TestCase("content.invalid")]
+        public void ReleaseRejectsLocalOrPlaceholderContent(string host)
+        {
+            var profile = Load();
+            profile.Windows.ManifestUrl = $"https://{host}/manifest.json";
+            ErrorContains(profile.Validate(root, "Windows", "Full", "Etc2"), "HTTPS");
+            profile = Load();
+            profile.Windows.SignatureUrl = $"https://{host}/manifest.sig";
+            ErrorContains(profile.Validate(root, "Windows", "Full", "Etc2"), "HTTPS");
+        }
+
+        // 检查未填写 API 的旧开发配置依然可以构建。无参数，返回 void，通过断言报告结果。
+        [Test]
+        public void DevelopmentRetainsAnImplicitLocalServer()
+        {
+            var config = Example();
+            config.Remove("GameApiUrl");
+            config["Development"] = true;
+            File.WriteAllText(Local, config.ToString());
+            Assert.That(Load().Validate(root, "Windows", "Full", "Etc2"), Is.Null);
+        }
+
         [Test] public void ProductionRejectsHttpEndpoints()
         { var profile = Load(); profile.Windows.ManifestUrl = "http://example.invalid/manifest.json"; ErrorContains(profile.Validate(root, "Windows", "Full", "Etc2"), "HTTPS"); }
         [Test] public void ExplicitDevelopmentAllowsLoopbackHttp()

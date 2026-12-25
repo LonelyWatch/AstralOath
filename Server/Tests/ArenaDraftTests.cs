@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AstralOath.Server.Foundation;
@@ -11,6 +10,7 @@ using Xunit;
 
 public sealed class ArenaDraftTests
 {
+    /// <summary>无参数。返回 Task，异步核对两席选禁隐私和重启后的战斗命令恢复。</summary>
     [MySqlFact]
     public async Task TwoSeatsDraftPrivatelyAndBattleRetainsCommandsAcrossRestart()
     {
@@ -23,9 +23,9 @@ public sealed class ArenaDraftTests
         using var host = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
         using var spectator = factory.CreateBattleClient();
-        await Login(host, "测试主办");
-        await Login(guest, "测试对手");
-        await Login(spectator, "测试观众");
+        await ArenaAdmissionTests.Authorize(factory, host, "测试主办", ct);
+        await ArenaAdmissionTests.Authorize(factory, guest, "测试对手", ct);
+        await ArenaAdmissionTests.Authorize(factory, spectator, "测试观众", ct);
 
         var room = await Send(host, "rooms", new { name = "选禁集成测试", rule = "basic", allowChat = true, prebanCount = 2, firstPick = "host" });
         string roomPath = "rooms/" + room.GetProperty("room").GetProperty("id").GetString();
@@ -225,11 +225,6 @@ public sealed class ArenaDraftTests
 
         async Task<JsonElement> Action(HttpClient actor, string draftId, int version, string kind, params string[] heroIds) =>
             await Send(actor, draftPath + "/actions", new { requestId = RequestId(), draftId, version, kind, heroIds });
-        async Task Login(HttpClient client, string label)
-        {
-            var result = await Send(client, "sessions", new { displayName = label });
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", result.GetProperty("token").GetString());
-        }
         async Task<JsonElement> Send(HttpClient client, string route, object body)
         {
             using var response = await client.PostAsJsonAsync(Api(route), body, ct);
@@ -244,6 +239,7 @@ public sealed class ArenaDraftTests
         }
     }
 
+    /// <summary>无参数。返回 Task，异步核对房主在选禁开始前原子修改房间设置。</summary>
     [MySqlFact]
     public async Task HostChangesRoomDraftSettingsAtomicallyBeforeDraftStarts()
     {
@@ -257,9 +253,9 @@ public sealed class ArenaDraftTests
         using var guest = factory.CreateBattleClient();
         using var outsider = factory.CreateBattleClient();
 
-        await Login(host, "设置房主");
-        await Login(guest, "设置对手");
-        await Login(outsider, "房外访客");
+        await ArenaAdmissionTests.Authorize(factory, host, "设置房主", ct);
+        await ArenaAdmissionTests.Authorize(factory, guest, "设置对手", ct);
+        await ArenaAdmissionTests.Authorize(factory, outsider, "房外访客", ct);
         var room = (await Send(host, "rooms", new { name = "房间选禁设置", rule = "basic" })).GetProperty("room");
         string roomPath = "rooms/" + room.GetProperty("id").GetString();
         string settings = roomPath + "/draft/settings";
@@ -338,12 +334,6 @@ public sealed class ArenaDraftTests
             Assert.Equal(count, target.GetProperty("prebanCount").GetInt32());
             Assert.Equal(first, target.GetProperty("firstPick").GetString());
             Assert.Equal(protection, target.GetProperty("banProtection").GetBoolean());
-        }
-
-        async Task Login(HttpClient client, string name)
-        {
-            var session = await Send(client, "sessions", new { displayName = name });
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.GetProperty("token").GetString());
         }
 
         async Task<JsonElement> Send(HttpClient client, string route, object body)

@@ -26,6 +26,7 @@ public sealed class ArenaRoomTests
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
     }
 
+    /// <summary>无参数。返回 Task，异步核对房间操作审计和客户端事件去重。</summary>
     [MySqlFact]
     public async Task AuditRecordsCommittedChangesAndDeduplicatesAuthenticatedClientEvents()
     {
@@ -40,8 +41,8 @@ public sealed class ArenaRoomTests
         var refresh = new { eventId = refreshId, name = "directory_refresh" };
         using var unauthorized = await guest.PostAsJsonAsync(Arena + "/telemetry", refresh);
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
-        await Authorize(host, "留痕房主");
-        await Authorize(guest, "留痕访客");
+        await ArenaAdmissionTests.Authorize(factory, host, "留痕房主", deadline.Token);
+        await ArenaAdmissionTests.Authorize(factory, guest, "留痕访客", deadline.Token);
         using var accepted = await guest.PostAsJsonAsync(Arena + "/telemetry", refresh);
         Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
         using var duplicate = await guest.PostAsJsonAsync(Arena + "/telemetry", refresh);
@@ -91,6 +92,7 @@ public sealed class ArenaRoomTests
         }, actual);
     }
 
+    /// <summary>无参数。返回 Task，异步核对重启前后的房间发现、加入和聊天恢复。</summary>
     [MySqlFact]
     public async Task TwoSessionsCanDiscoverJoinAndChatAcrossRestart()
     {
@@ -106,8 +108,8 @@ public sealed class ArenaRoomTests
         {
             using var owner = factory.CreateBattleClient();
             using var guest = factory.CreateBattleClient();
-            string ownerToken = await Authorize(owner, "房主");
-            guestToken = await Authorize(guest, "访客");
+            string ownerToken = await ArenaAdmissionTests.Authorize(factory, owner, "房主", deadline.Token);
+            guestToken = await ArenaAdmissionTests.Authorize(factory, guest, "访客", deadline.Token);
             Assert.NotEqual(ownerToken, guestToken);
 
             var created = await Post(owner, "/rooms", new { name = roomName, password = "0042", allowChat = true, rule = "basic" });
@@ -157,6 +159,7 @@ public sealed class ArenaRoomTests
         Assert.Empty((await Get(restored, "/rooms?query=" + Uri.EscapeDataString(roomName))).GetProperty("rooms").EnumerateArray());
     }
 
+    /// <summary>无参数。返回 Task，异步核对房间目录按两种排序键的升降序结果。</summary>
     [MySqlFact]
     public async Task DirectorySortsBothKeysInEitherDirectionBeforeReturningRooms()
     {
@@ -167,9 +170,9 @@ public sealed class ArenaRoomTests
         using var firstHost = factory.CreateBattleClient();
         using var secondHost = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
-        await Authorize(firstHost, "较早房主");
-        await Authorize(secondHost, "较晚房主");
-        await Authorize(guest, "排序访客");
+        await ArenaAdmissionTests.Authorize(factory, firstHost, "较早房主");
+        await ArenaAdmissionTests.Authorize(factory, secondHost, "较晚房主");
+        await ArenaAdmissionTests.Authorize(factory, guest, "排序访客");
         string prefix = "排序" + Guid.NewGuid().ToString("N")[..8];
         var first = await Post(firstHost, "/rooms", new { name = prefix + "甲", allowChat = true, rule = "basic" });
         var second = await Post(secondHost, "/rooms", new { name = prefix + "乙", allowChat = true, rule = "basic" });
@@ -196,6 +199,7 @@ public sealed class ArenaRoomTests
             .GetProperty("rooms").EnumerateArray().Select(row => row.GetProperty("id").GetString()).ToArray();
     }
 
+    /// <summary>无参数。返回 Task，异步核对表情和旧版文本的认证及历史记录。</summary>
     [MySqlFact]
     public async Task NativeStickerAndLegacyTextShareAuthenticatedMessageHistory()
     {
@@ -210,8 +214,8 @@ public sealed class ArenaRoomTests
         {
             using var host = factory.CreateBattleClient();
             using var outsider = factory.CreateBattleClient();
-            hostToken = await Authorize(host, "表情房主");
-            await Authorize(outsider, "房间外");
+            hostToken = await ArenaAdmissionTests.Authorize(factory, host, "表情房主");
+            await ArenaAdmissionTests.Authorize(factory, outsider, "房间外");
             var room = await Post(host, "/rooms", new { name = "表情测试", allowChat = true, rule = "basic" });
             roomId = room.GetProperty("room").GetProperty("id").GetString()!;
             string route = $"/rooms/{roomId}/messages";
@@ -229,7 +233,7 @@ public sealed class ArenaRoomTests
             using var tooSoon = await host.PostAsJsonAsync(Arena + route, new { text = "限流" });
             Assert.Equal(HttpStatusCode.TooManyRequests, tooSoon.StatusCode);
             using var secondMember = factory.CreateBattleClient();
-            await Authorize(secondMember, "旧版访客");
+            await ArenaAdmissionTests.Authorize(factory, secondMember, "旧版访客");
             await Post(secondMember, $"/rooms/{roomId}/join", new { });
             var text = await Post(secondMember, route, new { text = "旧文本" });
             Assert.Equal("text", text.GetProperty("kind").GetString());
@@ -252,6 +256,7 @@ public sealed class ArenaRoomTests
         Assert.Equal(HttpStatusCode.NoContent, final.StatusCode);
     }
 
+    /// <summary>无参数。返回 Task，异步核对房主租约到期后的转让与空房回收。</summary>
     [MySqlFact]
     public async Task ExpiredRoomOwnerTransfersToActiveGuestAndEmptyRoomDisappears()
     {
@@ -261,8 +266,8 @@ public sealed class ArenaRoomTests
         await using var factory = WithDatabase(source, connection);
         using var owner = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
-        await Authorize(owner, "断线房主");
-        await Authorize(guest, "活跃访客");
+        await ArenaAdmissionTests.Authorize(factory, owner, "断线房主");
+        await ArenaAdmissionTests.Authorize(factory, guest, "活跃访客");
         string title = "租约" + Guid.NewGuid().ToString("N")[..8];
         var created = await Post(owner, "/rooms", new { name = title, allowChat = true, rule = "basic" });
         var room = created.GetProperty("room");
@@ -333,6 +338,7 @@ public sealed class ArenaRoomTests
         }
     }
 
+    /// <summary>无参数。返回 Task，异步核对服务端禁聊权限和消息校验。</summary>
     [MySqlFact]
     public async Task ChatPermissionAndValidationAreEnforcedOnTheServer()
     {
@@ -341,7 +347,7 @@ public sealed class ArenaRoomTests
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
         using var owner = factory.CreateBattleClient();
-        await Authorize(owner, "房主");
+        await ArenaAdmissionTests.Authorize(factory, owner, "房主");
 
         using var invalid = await owner.PostAsJsonAsync(Arena + "/rooms",
             new { name = new string('房', 29), password = "111", allowChat = false, rule = "no_duplicate_class" });
@@ -360,6 +366,7 @@ public sealed class ArenaRoomTests
         Assert.Equal(HttpStatusCode.NoContent, leave.StatusCode);
     }
 
+    /// <summary>无参数。返回 Task，异步核对同一访客并发加入时仅能进入一个房间。</summary>
     [MySqlFact]
     public async Task ConcurrentJoinsAllowOnlyOneRoomForTheSameGuest()
     {
@@ -370,9 +377,9 @@ public sealed class ArenaRoomTests
         using var firstHost = factory.CreateBattleClient();
         using var secondHost = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
-        await Authorize(firstHost, "房主一");
-        await Authorize(secondHost, "房主二");
-        await Authorize(guest, "访客");
+        await ArenaAdmissionTests.Authorize(factory, firstHost, "房主一");
+        await ArenaAdmissionTests.Authorize(factory, secondHost, "房主二");
+        await ArenaAdmissionTests.Authorize(factory, guest, "访客");
         var first = await Post(firstHost, "/rooms", new { name = "房间一", allowChat = true, rule = "basic" });
         var second = await Post(secondHost, "/rooms", new { name = "房间二", allowChat = true, rule = "draft" });
         string firstId = first.GetProperty("room").GetProperty("id").GetString()!;
@@ -401,6 +408,7 @@ public sealed class ArenaRoomTests
             (await Get(host, $"/rooms/{id}")).GetProperty("room").GetProperty("memberCount").GetInt32();
     }
 
+    /// <summary>无参数。返回 Task，异步核对最后一个席位的并发竞争不会突破房间容量。</summary>
     [MySqlFact]
     public async Task ConcurrentJoinersCannotOverfillTheLastSeat()
     {
@@ -411,9 +419,9 @@ public sealed class ArenaRoomTests
         using var host = factory.CreateBattleClient();
         using var first = factory.CreateBattleClient();
         using var second = factory.CreateBattleClient();
-        await Authorize(host, "容量测试房主");
-        await Authorize(first, "访客甲");
-        await Authorize(second, "访客乙");
+        await ArenaAdmissionTests.Authorize(factory, host, "容量测试房主");
+        await ArenaAdmissionTests.Authorize(factory, first, "访客甲");
+        await ArenaAdmissionTests.Authorize(factory, second, "访客乙");
         var created = await Post(host, "/rooms", new { name = "容量测试", allowChat = true, rule = "basic" });
         string roomId = created.GetProperty("room").GetProperty("id").GetString()!;
         var seededPlayers = Enumerable.Range(0, 48).Select(_ => Guid.NewGuid().ToString("N")).ToArray();
@@ -470,14 +478,6 @@ public sealed class ArenaRoomTests
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive,
                     ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
-
-    private static async Task<string> Authorize(HttpClient client, string name)
-    {
-        var value = await Post(client, "/sessions", new { displayName = name, avatarId = "c1001" });
-        string token = value.GetProperty("token").GetString()!;
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return token;
-    }
 
     private static async Task<JsonElement> Post(HttpClient client, string route, object body)
     {

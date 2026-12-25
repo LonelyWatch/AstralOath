@@ -1,5 +1,11 @@
 # 服务端共享支持
 
+## 本机开发功能
+
+启动时，游戏服仅在环境为 `Development` 且 `Server:BindAddress` 是回环地址时启用 [DevelopmentAccess](DevelopmentAccess.cs)。同一条件控制 GM、开发邮件、HTTP 与 WebSocket 回显、战斗预览、旧游客会话、训练赠送和竞技场开发跳关。切换环境或监听地址后需要重启。正式活动、邮件和战斗奖励沿用各自的业务规则。
+
+生产环境需要配置 HTTPS 证书。开发环境配置 HTTPS 并监听非回环地址时，也不会开启上述开发功能。非本机开发服若显式开启 `BattlePreview:Enabled`，启动会报错。回归见 [DevelopmentGmTests](../../Tests/DevelopmentGmTests.cs)。
+
 迁移 [091DungeonXp.sql](Migrations/091DungeonXp.sql) 按稳定关卡 ID 调整[副本账号经验](../Dungeons/README.md#副本账号经验)。仅替换旧默认经验，重复执行不会再次更改目录版本。迁移后检查关卡数量、运营自定义值及目录版本。
 
 迁移 [087MoonlightBox.sql](Migrations/087MoonlightBox.sql) 将原默认背包名称统一为「5★月光英雄自选箱」。保留物品键、库存、投递记录及冻结附件。旧活动按[邮件目录说明](../../../Config/Mail/README.md#新手月光自选)原位更新。

@@ -35,7 +35,15 @@ namespace AstralOath.Shared.Updates
             this.baseline=new PlayerBaseline{baselineId=baseline.baselineId,platform=baseline.platform,architecture=baseline.architecture};
             this.availableBytes=availableBytes;
             protocol=protocolVersion;schema=schemaVersion;store=Path.GetFullPath(archiveStore);
-            origin=new Uri(trustedManifestSource.GetLeftPart(UriPartial.Authority)+"/");
+            // 同一次双端发布共享战斗归档 ID。只从母包固定的清单地址选择平台，旧地址继续使用站点根目录。
+            string platformRoot = trustedManifestSource.AbsolutePath switch
+            {
+                "/Windows/manifest.json" => "/Windows/",
+                "/AndroidEtc2/manifest.json" => "/AndroidEtc2/",
+                "/AndroidAstc/manifest.json" => "/AndroidAstc/",
+                _ => "/"
+            };
+            origin = new Uri(trustedManifestSource, platformRoot);
             http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=!origin.IsLoopback}){Timeout=TimeSpan.FromSeconds(20)};
         }
 

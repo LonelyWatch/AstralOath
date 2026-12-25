@@ -154,6 +154,8 @@ namespace AstralOath.Editor
             var config = ReadAssemblyConfig(profile);
             string variant = Variant(target, subtarget);
             ValidateOptions(options, full);
+            if (full && !options.development && profile == CharacterLabBuildProfile.Foundation)
+                FoundationSceneEndpoint.RequireGameApi(Environment.GetEnvironmentVariable("ASTRAL_GAME_API_URL"));
             string minimalContent = null;
             if (options.minimal)
             {
@@ -358,7 +360,9 @@ namespace AstralOath.Editor
                     subtarget = target == BuildTarget.StandaloneWindows64 ? (int)StandaloneBuildSubtarget.Player : 0,
                     scenes = scenePaths,
                     locationPathName = playerFile,
-                    options = development ? BuildOptions.Development : BuildOptions.None
+                    // 正式 API 来自构建进程，场景文件本身没有改动，不能复用其他地址的增量场景。
+                    options = development ? BuildOptions.Development :
+                        profile == CharacterLabBuildProfile.Foundation ? BuildOptions.CleanBuildCache : BuildOptions.None
                 });
                 if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded ||
                     !File.Exists(playerFile) || FoundationStreamingAssets.Injected == options.minimal)
@@ -881,8 +885,8 @@ namespace AstralOath.Editor
 
         private static string ReadMinimalContentConfig(HotUpdateBuildSettings options)
         {
-            if (!IsContentEndpoint(options.contentManifestUrl, options.developmentHttp) ||
-                !IsContentEndpoint(options.contentSignatureUrl, options.developmentHttp))
+            if (PackageProfile.BuildEndpoint(options.contentManifestUrl, options.development, options.developmentHttp, false) == null ||
+                PackageProfile.BuildEndpoint(options.contentSignatureUrl, options.development, options.developmentHttp, false) == null)
                 throw new BuildFailedException("最小母包需要 HTTPS 清单和签名 URL。仅显式开启开发 HTTP 时允许回环 HTTP。");
             if (string.IsNullOrWhiteSpace(options.contentPublicKey) || !File.Exists(options.contentPublicKey))
                 throw new BuildFailedException("最小母包需要 RSA 公钥 JSON（modulus 和 exponent）。");
@@ -910,11 +914,6 @@ namespace AstralOath.Editor
                 throw new BuildFailedException("最小母包需要有效的至少 2048 位 RSA 公钥 JSON。");
             }
         }
-
-        private static bool IsContentEndpoint(string value, bool developmentHttp) =>
-            Uri.TryCreate(value, UriKind.Absolute, out var uri) && string.IsNullOrEmpty(uri.UserInfo) &&
-            string.IsNullOrEmpty(uri.Fragment) && (uri.Scheme == Uri.UriSchemeHttps ||
-                (developmentHttp && uri.IsLoopback && uri.Scheme == Uri.UriSchemeHttp));
 
         private static string Variant(BuildTarget target, int subtarget)
         {
@@ -953,6 +952,37 @@ namespace AstralOath.Editor
             int slash = relative.IndexOf('/');
             string name = slash >= 0 ? relative.Substring(0, slash) : Path.GetFileNameWithoutExtension(relative);
             return new PackRuleResult("code_" + name, "bundle");
+        }
+    }
+
+    public sealed class FoundationSceneEndpoint : IProcessSceneWithReport
+    {
+        public int callbackOrder => 0;
+
+        // 校验正式游戏地址。value 是本次构建提供的 API 地址，返回 string 类型的 HTTPS 根地址，缺失或无效时中止构建。
+        internal static string RequireGameApi(string value) =>
+            PackageProfile.BuildEndpoint(value, false, false, true) ??
+            throw new BuildFailedException("请通过 ASTRAL_GAME_API_URL 提供正式游戏 API 的 HTTPS 根地址。");
+
+        // 将游戏 API 写入构建场景副本。boot 是副本的启动组件，value 是本次构建地址。返回 void，不保存源场景。
+        public static void ConfigurePlayer(FoundationBootstrap boot, string value)
+        {
+            string endpoint = RequireGameApi(value);
+            if (!boot) throw new BuildFailedException("正式启动场景缺少 FoundationBootstrap。");
+            using var serialized = new SerializedObject(boot);
+            if (!serialized.FindProperty("showGameHome").boolValue)
+                throw new BuildFailedException("正式启动场景必须进入游戏主页。");
+            serialized.FindProperty("baseUrl").stringValue = endpoint;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 仅处理正式游戏母包。scene 是 Unity 的构建场景副本，report 提供构建选项。返回 void，忽略编辑器预览与开发包。
+        public void OnProcessScene(UnityEngine.SceneManagement.Scene scene, UnityEditor.Build.Reporting.BuildReport report)
+        {
+            if (report == null || (report.summary.options & BuildOptions.Development) != 0 ||
+                scene.path != AssetNamePaths.Resolve(ArenaUiBuilder.StartupScene)) return;
+            var boot = scene.GetRootGameObjects().Select(root => root.GetComponent<FoundationBootstrap>()).SingleOrDefault(item => item);
+            ConfigurePlayer(boot, Environment.GetEnvironmentVariable("ASTRAL_GAME_API_URL"));
         }
     }
 

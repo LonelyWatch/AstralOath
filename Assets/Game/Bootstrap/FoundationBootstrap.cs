@@ -1,7 +1,10 @@
 using System;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
+using UnityEngine.Rendering;
+#endif
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -9,7 +12,6 @@ using AstralOath.Client.Core;
 using AstralOath.Shared.Updates;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace AstralOath.Client.Bootstrap
 {
@@ -20,7 +22,11 @@ namespace AstralOath.Client.Bootstrap
         [SerializeField] private GameText openLabel;
         [SerializeField] private GameText startupStatus;
         [SerializeField] private AudioSource audioOutput;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private string baseUrl = "http://localhost:7728";
+#else
+        [SerializeField] private string baseUrl;
+#endif
         [SerializeField] private string textLocale = "zh-Hans";
         [SerializeField] private string voiceLocale = "ja";
         [SerializeField] private bool showGameHome;
@@ -49,8 +55,13 @@ namespace AstralOath.Client.Bootstrap
 
         private async void Start()
         {
-            bool startupSmoke = Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-astral-startup-smoke");
-            bool automation = startupSmoke || Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-astral-demo-echo");
+            bool home = showGameHome;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string[] arguments = Environment.GetCommandLineArgs();
+            bool startupSmoke = Array.Exists(arguments, arg => arg == "-astral-startup-smoke");
+            bool automation = startupSmoke || Array.Exists(arguments, arg => arg == "-astral-demo-echo");
+            home &= !automation;
+#endif
             var scope = new BindingScope(default);
             var bootLocale = new LocaleService(BootMessages, "zh-Hans", "ja", "ja");
             lifetime = scope;
@@ -63,11 +74,16 @@ namespace AstralOath.Client.Bootstrap
                 scope.Add(services.Dispose);
                 stopLoading = EntryHintDelay.BindLoading(startupStatus, bootLocale, scope, "foundation.loading");
                 bool recovered = false;
+                bool interactive = home;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 string url = Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL");
                 var server = new GameServerEndpoint(string.IsNullOrWhiteSpace(url) ? baseUrl : url);
-                bool arenaSmoke = Debug.isDebugBuild &&
-                    Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-astral-arena-battle-smoke");
-                bool interactive = showGameHome && !automation && !arenaSmoke;
+                interactive &= !(Debug.isDebugBuild && Array.Exists(arguments, arg => arg == "-astral-arena-battle-smoke"));
+#else
+                var server = new GameServerEndpoint(baseUrl);
+                if (!home || server.Address.Scheme != Uri.UriSchemeHttps || server.Address.IsLoopback)
+                    throw new InvalidOperationException("Missing release game configuration.");
+#endif
 #if UNITY_EDITOR
                 // Isolated arena tests may explicitly skip admission; normal Play always authenticates.
                 interactive &= Environment.GetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY") != "1";
@@ -126,10 +142,11 @@ namespace AstralOath.Client.Bootstrap
                 scope.Add(entry.Dispose);
                 stopLoading();
                 await entry.StartAsync(new GameLaunchContext(services, scope, viewRoot, open, openLabel,
-                    startupStatus, textLocale, voiceLocale, recovered, showGameHome && !automation));
+                    startupStatus, textLocale, voiceLocale, recovered, home));
                 scope.Token.ThrowIfCancellationRequested();
                 services.Add<IAudioService>(new VoiceService(audioOutput, content.Assets, services.Get<ILocaleService>()));
                 content.ConfirmStartup();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 Debug.Log($"ASTRAL_CODE_BOOT_OK release={content.ReleaseVersion?.ToString() ?? "builtin"} recovered={recovered}");
                 if (content.ReleaseVersion.HasValue)
                     Debug.Log($"ASTRAL_CONTENT_ACTIVE version={content.ReleaseVersion.Value} recovered={recovered}");
@@ -144,7 +161,6 @@ namespace AstralOath.Client.Bootstrap
                     if (echo == null)
                         throw new InvalidOperationException("Echo request failed.");
                     Debug.Log($"ASTRAL_ECHO_OK sequence={echo.Sequence}");
-                    string[] arguments = Environment.GetCommandLineArgs();
                     int screenshot = Array.IndexOf(arguments, "-astral-demo-screenshot");
                     if (screenshot < 0)
                         Quit(0);
@@ -153,6 +169,7 @@ namespace AstralOath.Client.Bootstrap
                     else
                         throw new ArgumentException("Provide a PNG path after -astral-demo-screenshot.");
                 }
+#endif
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception error)
@@ -163,15 +180,18 @@ namespace AstralOath.Client.Bootstrap
                 startupStatus.gameObject.SetActive(true);
                 startupStatus.Bind(bootLocale, scope, "foundation.load.error");
                 Debug.LogException(error, this);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (automation)
                 {
                     Debug.LogError("ASTRAL_ECHO_FAILED " + error.Message);
                     Quit(1);
                 }
+#endif
             }
             finally { content?.ReleaseStartupLease(); }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private IEnumerator CaptureSmokeScreenshot(string destination)
         {
             float deadline = Time.realtimeSinceStartup + 15;
@@ -211,7 +231,7 @@ namespace AstralOath.Client.Bootstrap
             }
             Quit(exitCode);
         }
-
+#endif
 
 
         private bool WantsToQuit()

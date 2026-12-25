@@ -67,6 +67,29 @@ public sealed class ArchiveFetchTests
         Assert.NotNull(key.ExportParameters(false).Modulus);
         await Assert.ThrowsAsync<ObjectDisposedException>(()=>fetch.GetAsync(f.Id,CancellationToken.None));
     }
+    // 按启动清单而非战斗记录决定归档前缀。manifest 为启动清单路径，prefix 为服务端唯一开放的前缀。
+    // 返回 Task，完成时已通过本地 HTTP 取得并校验完整归档，旧地址仍走根目录。
+    [Theory]
+    [InlineData("/Windows/manifest.json", "/Windows")]
+    [InlineData("/AndroidEtc2/manifest.json", "/AndroidEtc2")]
+    [InlineData("/AndroidAstc/manifest.json", "/AndroidAstc")]
+    [InlineData("/manifest.json", "")]
+    [InlineData("/old/Windows/manifest.json", "")]
+    [InlineData("/Windows/other.json", "")]
+    public async Task ArchivePrefixIsPinnedByThePlatformManifest(string manifest, string prefix)
+    {
+        bool android = prefix.StartsWith("/Android", StringComparison.Ordinal);
+        using var f = new Fixture(android ? "android" : null);
+        if (android) { f.Baseline.platform = "Android"; f.Baseline.architecture = "ARM64"; }
+        using var feed = new Feed(f) { PlatformPrefix = prefix };
+        using var key = RSA.Create();
+        key.ImportParameters(f.PublicKey);
+        using var fetch = new ReplayArchiveFetch(Path.Combine(f.Root, "History"), new Uri(feed.Manifest, manifest),
+            key, f.Baseline, true);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        Assert.Equal(f.Id, (await fetch.GetAsync(f.Id, deadline.Token)).ArchiveId);
+    }
+
     [Fact]
     public async Task DownloadsPinnedArchiveToIndependentStoreAndReusesItWithoutMainActivation()
     {
@@ -226,6 +249,7 @@ public sealed class ArchiveFetchTests
         internal readonly TaskCompletionSource PayloadStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleasePayload=new(TaskCreationOptions.RunContinuationsAsynchronously),
             SignatureStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleaseSignature=new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Hits,TrapHits;internal bool Redirect,BadSignature,BadPayload,DelayPayload,DelaySignature;
+        internal string PlatformPrefix { get; init; } = "";
         internal Uri Manifest{get;}
         internal Uri? RedirectTarget;
         internal Feed(Fixture source)
@@ -248,11 +272,12 @@ public sealed class ArchiveFetchTests
                 while(!string.IsNullOrEmpty(await reader.ReadLineAsync(stop.Token))){}
                 Interlocked.Increment(ref Hits);string path=new Uri(Manifest,first.Split(' ')[1]).AbsolutePath;
                 int status=200;string location="";byte[] data=Array.Empty<byte>();
+                string directory = PlatformPrefix + "/archives/" + source.Id + "/";
                 if(path=="/trap"){Interlocked.Increment(ref TrapHits);status=500;}
-                else if(!path.StartsWith("/archives/"+source.Id+"/",StringComparison.Ordinal))status=404;
+                else if(!path.StartsWith(directory,StringComparison.Ordinal))status=404;
                 else
                 {
-                    string name=path[("/archives/"+source.Id+"/").Length..];
+                    string name=path[directory.Length..];
                     if(Redirect&&name=="manifest.json"){status=302;location="Location: "+(RedirectTarget??new Uri(Manifest,"/trap")).AbsoluteUri+"\r\n";}
                     else
                     {

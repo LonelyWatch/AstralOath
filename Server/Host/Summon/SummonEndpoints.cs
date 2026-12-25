@@ -1,5 +1,6 @@
 using AstralOath.Server.Arena;
 using AstralOath.Server.Entry;
+using AstralOath.Server.Foundation;
 using AstralOath.Shared.Battle;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
@@ -8,13 +9,14 @@ namespace AstralOath.Server.Summon;
 
 internal static class SummonEndpoints
 {
+    /// <summary>services 为宿主服务集合。返回 void，注册召唤目录和业务服务，按本机开发权限启用测试书签及 GM 操作。</summary>
     internal static void AddSummon(this IServiceCollection services)
     {
         services.AddSingleton(provider => SummonCatalog.Load(provider.GetRequiredService<ArtifactCatalog>()));
         services.AddSingleton(provider => new SummonStore(
             provider.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),
             provider.GetRequiredService<SummonCatalog>(),
-            provider.GetRequiredService<IHostEnvironment>().IsDevelopment(), TimeProvider.System,
+            provider.GetRequiredService<DevelopmentAccess>().Enabled, TimeProvider.System,
             provider.GetRequiredService<AstralOath.Server.Social.ChannelChatEvents>()));
     }
 

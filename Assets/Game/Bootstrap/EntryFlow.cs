@@ -94,7 +94,7 @@ namespace AstralOath.Client.Bootstrap
                 screen.Version = FormatVersion(appVersion, actualVersion);
                 if (content.RestartRequired)
                 {
-                    Debug.Log($"ASTRAL_CONTENT_RESTART_REQUIRED version={content.ReleaseVersion}");
+                    if (Debug.isDebugBuild) Debug.Log($"ASTRAL_CONTENT_RESTART_REQUIRED version={content.ReleaseVersion}");
                     await screen.ShowRestartAsync(lifetime);
                     return default;
                 }

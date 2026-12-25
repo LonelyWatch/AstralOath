@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AstralOath.Server.Foundation;
@@ -11,6 +10,7 @@ using Xunit;
 
 public sealed class ArenaBattleClockIntegrationTests
 {
+    /// <summary>无参数。返回 Task，异步核对准备截止、超时竞争和重启恢复使用同一份持久化状态。</summary>
     [MySqlFact]
     public async Task ReadyDeadlineTimeoutRaceAndRestartShareOnePersistedAuthority()
     {
@@ -22,11 +22,8 @@ public sealed class ArenaBattleClockIntegrationTests
         await using var factory = Configure(source, connection);
         using var host = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
-        foreach (var client in new[] { host, guest })
-        {
-            var identity = await Send(client, "sessions", new { displayName = "回合计时测试" });
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", identity.GetProperty("token").GetString());
-        }
+        await ArenaAdmissionTests.Authorize(factory, host, "计时房主", ct);
+        await ArenaAdmissionTests.Authorize(factory, guest, "计时访客", ct);
         var created = await Send(host, "rooms", new { name = "计时事务测试", rule = "basic", prebanCount = 0 });
         string room = "rooms/" + created.GetProperty("room").GetProperty("id").GetString();
         string battle = room + "/battle";

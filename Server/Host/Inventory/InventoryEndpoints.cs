@@ -1,6 +1,7 @@
 using AstralOath.Server.Arena;
 using AstralOath.Server.Battle;
 using AstralOath.Server.Entry;
+using AstralOath.Server.Foundation;
 using AstralOath.Server.Summon;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
@@ -10,6 +11,7 @@ namespace AstralOath.Server.Inventory;
 
 internal static class InventoryEndpoints
 {
+    /// <summary>services 为宿主服务集合。返回 void，注册库存服务并将开发材料和训练装备限定在本机开发服。</summary>
     internal static void AddInventory(this IServiceCollection services)
     {
         services.AddSingleton(_ => ArtifactCatalogReader.Load());
@@ -18,10 +20,10 @@ internal static class InventoryEndpoints
             var heroes = provider.GetRequiredService<ArenaBattleCatalog>();
             SpecialtyCatalog.Validate(heroes.GrowthCatalog);
             var config = provider.GetRequiredService<IConfiguration>();
+            bool development = provider.GetRequiredService<DevelopmentAccess>().Enabled;
             return new InventoryStore(config.GetConnectionString("MySql"),
                 provider.GetRequiredService<AstralOath.Shared.Battle.ArtifactCatalog>(), heroes,
-                provider.GetRequiredService<IHostEnvironment>().IsDevelopment(),
-                config.GetValue<bool>("Inventory:DevelopmentEquipmentGrant"),
+                development, development && config.GetValue<bool>("Inventory:DevelopmentEquipmentGrant"),
                 provider.GetRequiredService<SummonStore>(), provider.GetRequiredService<TimeProvider>(),
                 provider.GetRequiredService<Mail.MailStore>());
         });

@@ -10,12 +10,13 @@ namespace AstralOath.Server.Foundation;
 
 internal static class EchoEndpoints
 {
+    /// <summary>仅向本机开发服注册 HTTP 与 WebSocket 回显。app 为宿主，isDevelopment 表示已满足本机开发条件，返回 void。</summary>
     public static void MapFoundationEcho(this WebApplication app, bool isDevelopment)
     {
-        app.MapPost(FoundationProtocol.EchoPath, PostAsync).WithRequestTimeout(TimeSpan.FromSeconds(10));
         if (!isDevelopment)
             return;
 
+        app.MapPost(FoundationProtocol.EchoPath, PostAsync).WithRequestTimeout(TimeSpan.FromSeconds(10));
         app.UseWebSockets();
         app.Map(FoundationProtocol.WebSocketPath, SocketAsync);
     }

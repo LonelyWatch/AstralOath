@@ -169,7 +169,7 @@ param([string]$Mode,[string]$Unity,[string]$ProjectName,[switch]$NoSync,[switch]
     [string]$AppVersion,[int]$AndroidVersionCode,[long]$ContentVersion,[string]$OutputRoot,
     [string]$SigningKey,[switch]$SkipSigning,[string]$OfflinePath,[string]$BuildTarget,[int]$TimeoutSeconds,[string]$ReportRoot)
 $ErrorActionPreference='Stop'
-$call=@{stage='Unity';mode=$Mode;projectName=$ProjectName;minimal=[bool]$Minimal;noSync=[bool]$NoSync;
+$call=@{stage='Unity';gameApiUrl=$env:ASTRAL_GAME_API_URL;mode=$Mode;projectName=$ProjectName;minimal=[bool]$Minimal;noSync=[bool]$NoSync;
     skipSigning=[bool]$SkipSigning;baselineId=$BaselineId;baselinePath=$BaselinePath;outputRoot=$OutputRoot;
     appVersion=$AppVersion;contentVersion=$ContentVersion;androidVersionCode=$AndroidVersionCode;reportRoot=$ReportRoot;
     androidSigningComplete=([bool]$env:ASTRAL_ANDROID_KEYSTORE -and [bool]$env:ASTRAL_ANDROID_ALIAS -and [bool]$env:ASTRAL_ANDROID_STORE_PASS -and [bool]$env:ASTRAL_ANDROID_ALIAS_PASS)}
@@ -236,12 +236,19 @@ exit 0
 '@)
     [IO.File]::WriteAllText((Join-Path $toolsRoot 'Content/PackageUnity.ps1'), @'
 [CmdletBinding()]
-param([string]$BuildOutput,[string]$SourceRoot,[string]$Key,[string]$Release,[int]$SchemaVersion=3)
+param([string]$BuildOutput,[string]$SourceRoot,[string]$Key,[string]$Release,[int]$SchemaVersion=3,[string]$PresentationArchiveId)
 $ErrorActionPreference='Stop'
-[IO.File]::AppendAllText($env:WRAPPER_TEST_TRACE,(@{stage='Package';buildOutput=$BuildOutput;sourceRoot=$SourceRoot;release=$Release;schemaVersion=$SchemaVersion}|ConvertTo-Json -Compress)+[Environment]::NewLine)
+[IO.File]::AppendAllText($env:WRAPPER_TEST_TRACE,(@{stage='Package';presentationArchiveId=$PresentationArchiveId;buildOutput=$BuildOutput;sourceRoot=$SourceRoot;release=$Release;schemaVersion=$SchemaVersion}|ConvertTo-Json -Compress)+[Environment]::NewLine)
 if($env:WRAPPER_TEST_FAIL_STAGE -eq 'Package'){exit 19}
 if([IO.Directory]::Exists($Release)){throw 'Fixture signer refuses an existing release'}
 [IO.Directory]::CreateDirectory($Release)|Out-Null
+$receipt=Get-Content -LiteralPath (Join-Path $BuildOutput 'package.complete.json') -Raw | ConvertFrom-Json
+$archiveId=if($PresentationArchiveId){$PresentationArchiveId}else{([IO.Path]::GetFileName($BuildOutput) -split '-')[-1]}
+$platform=$receipt.packageDirectory.Split('/')[1]
+if($env:WRAPPER_TEST_FAIL_STAGE -eq 'Archive' -and $platform -eq 'Android'){$archiveId=[guid]::NewGuid().ToString('N')}
+$identity=@{archiveId=$archiveId;baselineId=$receipt.baselineId;platform=$platform;packageVersion='foundation-'+$receipt.contentVersion}
+[IO.File]::WriteAllText((Join-Path $Release 'ReplayIdentity.json'),($identity | ConvertTo-Json -Compress))
+[IO.File]::WriteAllText((Join-Path $Release 'manifest.json'),'{"files":[{"path":"ReplayIdentity.json"}]}')
 [IO.File]::WriteAllText((Join-Path $Release 'FixtureSigned.txt'),'fixture marker; not a real signature')
 exit 0
 '@)
@@ -276,9 +283,10 @@ function Set-BuildProfile([bool]$Production = $false) {
     $profile.OutputRoot = '.artifacts/b' + $results.Count
     $profile.ReleaseRoot = '.artifacts/Releases/Case' + $results.Count
     if ($Production) {
+        $profile.GameApiUrl='https://game.example.org'
         foreach ($name in @('Windows','AndroidAstc','AndroidEtc2')) {
-            $profile[$name].ManifestUrl = 'https://example.invalid/' + $name + '/manifest.json'
-            $profile[$name].SignatureUrl = 'https://example.invalid/' + $name + '/manifest.sig'
+            $profile[$name].ManifestUrl = 'https://assets.example.org/' + $name + '/manifest.json'
+            $profile[$name].SignatureUrl = 'https://assets.example.org/' + $name + '/manifest.sig'
         }
         $profile.DevelopmentHttp = $false
     }
@@ -386,13 +394,49 @@ Test-Case 'ExplicitVersionsOverride' {
     Assert-Equal $plan.androidVersionCode 124 'Explicit Android version code overrides local settings'
 }
 
+Test-Case 'ProductionNeedsRealApi' {
+    $profile = Set-BuildProfile $true
+    foreach ($url in @('', 'http://game.example.org', 'https://127.0.0.1', 'https://localhost:7728',
+                       'https://[::]', 'https://0.0.0.0', 'https://game.example.invalid', 'https://game.example.org/prefix',
+                       'https://game.example.org/?q=test','https://name@game.example.org')) {
+        $profile.GameApiUrl = $url
+        Write-Json $profilePath $profile
+        $null = Assert-Rejected @('-Action','Plan','-Platform','Windows','-Kind','Full') 'A production client needs a real HTTPS game origin'
+    }
+}
+
+Test-Case 'ProductionRejectsLocalContent' {
+    $profile = Set-BuildProfile $true
+    foreach ($url in @('https://content.example.invalid/manifest.json','https://localhost/manifest.json')) {
+        $profile.Windows.ManifestUrl = $url
+        Write-Json $profilePath $profile
+        $null = Assert-Rejected @('-Action','Plan','-Platform','Windows','-Kind','Full') 'A production manifest must be downloadable outside the build host'
+    }
+}
+
+Test-Case 'ProductionHotPinsMotherApi' {
+    $profile = Set-BuildProfile $true
+    $path = Join-Path $fixture '.artifacts/Baselines/Production'
+    Copy-Item -LiteralPath (Join-Path $fixture $profile.Windows.BaselinePath) -Destination $path -Recurse
+    $profile.Windows.BaselinePath=$path
+    Write-Json $profilePath $profile
+    $null = Assert-Rejected @('-Action','Plan','-Platform','Windows','-Kind','Hot') 'Unclassified old players cannot be promoted to production'
+    Write-Json (Join-Path $path 'PlayerEndpoint.json') @{development=$false;gameApiUrl='https://different.example.org'}
+    $null = Assert-Rejected @('-Action','Plan','-Platform','Windows','-Kind','Hot') 'Changing the game origin requires a new player'
+    Write-Json (Join-Path $path 'PlayerEndpoint.json') @{development=$true;gameApiUrl=$profile.GameApiUrl}
+    $null = Assert-Rejected @('-Action','Plan','-Platform','Windows','-Kind','Hot') 'A development baseline cannot be used in production'
+    Write-Json (Join-Path $path 'PlayerEndpoint.json') @{development=$false;gameApiUrl=$profile.GameApiUrl}
+    $plan = Get-Plan 'Windows' 'Hot'
+    Assert-Equal $plan.gameApiUrl $profile.GameApiUrl 'Production plan records the actual API'
+}
+
 Test-Case 'InitCreatesLocalProfile' {
     $local = Join-Path $fixture 'UserSettings/NewPackage.json'
     $result = Invoke-Subject @('-Action','Init','-Profile','UserSettings/NewPackage.json')
     Assert-Equal $result.ExitCode 0 ('Init must work without platform/kind or a key: ' + $result.Stderr)
     Assert-True ([IO.File]::Exists($local)) 'Init writes the local profile relative to the repository'
     $created = [IO.File]::ReadAllText($local) | ConvertFrom-Json -AsHashtable
-    foreach ($name in @('Windows','AndroidAstc','AndroidEtc2','SigningKey','ContentPublicKey')) {
+    foreach ($name in @('Windows','AndroidAstc','AndroidEtc2','GameApiUrl','SigningKey','ContentPublicKey')) {
         Assert-True ($created.ContainsKey($name)) ('The generated local profile must include ' + $name)
     }
     Assert-Equal @((Get-Calls)).Count 0 'Init must not run a build or create a real key'
@@ -507,6 +551,28 @@ if ($IncludeBuildHarness) {
         }
         $updated = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json -AsHashtable
         Assert-Equal $updated.ContentVersion 100 'A successful Both action increments the content version once'
+        $run = Split-Path -Parent $builds[0].reportRoot
+        $batch = [IO.Path]::GetFileName($run).Substring(3)
+        Assert-True ($batch -cmatch '\A[0-9a-f]{32}\z') 'The publication batch must have one immutable lower-case run ID'
+        $packages = @($external | Where-Object stage -eq 'Package')
+        $completed = Get-Content -LiteralPath (Join-Path $run 'Complete.json') -Raw | ConvertFrom-Json
+        foreach ($i in 0,1) {
+            $signed = Get-Content -LiteralPath (Join-Path $packages[$i].release 'ReplayIdentity.json') -Raw | ConvertFrom-Json
+            Assert-Equal $packages[$i].presentationArchiveId $batch 'Send the same batch identity to both signers'
+            Assert-Equal $signed.archiveId $batch 'Both signed packages use the same presentation archive ID'
+            Assert-Equal $signed.baselineId $builds[$i].baselineId 'Independent platform baselines must remain pinned'
+            Assert-Equal $completed.targets[$i].archiveId $batch 'Publish both verified archive IDs in the receipt'
+        }
+        Assert-True ($builds[0].baselineId -cne $builds[1].baselineId) 'Each platform retains its own mother'
+    }
+
+    Test-Case 'BothRejectsMismatchedSignedArchive' {
+        $null = Set-BuildProfile
+        $before = (Get-FileHash -LiteralPath $profilePath).Hash
+        $result = Invoke-Subject @('-Action','Build','-Platform','Both','-Kind','Hot','-Profile',$profilePath) @{WRAPPER_TEST_FAIL_STAGE='Archive'}
+        Assert-True ($result.ExitCode -ne 0) 'A mismatched second archive must invalidate the pair'
+        Assert-True ($result.Stderr.Contains('ReplayIdentity')) 'Identify the mismatched publication identity'
+        Assert-Equal (Get-FileHash -LiteralPath $profilePath).Hash $before 'Do not advance a partially verified dual release'
     }
 
     Test-Case 'FullUsesNewMinimalMother' {
@@ -517,6 +583,11 @@ if ($IncludeBuildHarness) {
         $builds = @($calls | Where-Object { $_.stage -eq 'Unity' -and $_.mode -eq 'Windows' })
         Assert-Equal $builds.Count 1 'Full invokes the Windows player build once'
         Assert-True $builds[0].minimal 'Full Windows must build a minimal player'
+        $package = @($calls | Where-Object stage -eq 'Package')[0]
+        Assert-True ([string]::IsNullOrEmpty($package.presentationArchiveId)) 'Single-platform signing keeps the build identity'
+        $run = Split-Path -Parent $builds[0].reportRoot
+        $completed = Get-Content -LiteralPath (Join-Path $run 'Complete.json') -Raw | ConvertFrom-Json
+        Assert-Equal $completed.targets[0].archiveId (([IO.Path]::GetFileName($package.buildOutput) -split '-')[-1]) 'Single-platform receipt identifies the original build'
         Assert-True ([string]::IsNullOrEmpty($builds[0].baselineId)) 'Full must let the real builder allocate a new mother identity'
         $updated = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json -AsHashtable
         $baselinePath = [IO.Path]::GetFullPath($updated.Windows.BaselinePath, $fixture)
@@ -588,6 +659,7 @@ if ($IncludeBuildHarness) {
         Assert-Equal $builds.Count 1 'Android Full must invoke its selected texture build once'
         Assert-True $builds[0].minimal 'Android Full must use a minimal player'
         Assert-Equal $builds[0].androidVersionCode 123 'The Android player build receives its positive version code'
+        Assert-Equal $builds[0].gameApiUrl 'https://game.example.org' 'Unity receives the production API'
         Assert-True $builds[0].androidSigningComplete 'The inherited signing environment must survive orchestration'
         $updated = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json -AsHashtable
         $baselinePath = [IO.Path]::GetFullPath($updated.AndroidEtc2.BaselinePath, $fixture)
@@ -721,6 +793,25 @@ if ($IncludeBuildHarness) {
         Assert-Equal @($calls | Where-Object { $_.stage -eq 'Unity' -and $_.mode -eq 'InstallHybridCLR' }).Count 1 'The first build must actually exercise fresh runtime installation'
         Assert-Equal @($calls | Where-Object { $_.stage -eq 'Unity' -and $_.mode -eq 'CheckHybridCLR' }).Count 1 'The subsequent Hot must reuse its installed runtime'
         Assert-Equal @($calls | Where-Object { $_.stage -eq 'Unity' -and $_.mode -eq 'HotWindows' }).Count 1 'The same-source Hot must reach its target build'
+    }
+    Test-Case 'BothFullSharesOnlyTheLogicalArchive' {
+        $null = Set-BuildProfile
+        $result = Invoke-Subject @('-Action','Build','-Platform','Both','-Kind','Full','-Texture','Etc2','-Profile',$profilePath)
+        Assert-Equal $result.ExitCode 0 ('Both full players must complete: ' + $result.Stderr)
+        $calls = Get-Calls
+        $builds = @($calls | Where-Object { $_.stage -eq 'Unity' -and $_.mode -in @('Windows','AndroidEtc2') })
+        $run = Split-Path -Parent $builds[0].reportRoot
+        $completed = Get-Content -LiteralPath (Join-Path $run 'Complete.json') -Raw | ConvertFrom-Json
+        $batch = [IO.Path]::GetFileName($run).Substring(3)
+        Assert-Equal $completed.targets.Count 2 'Both full target receipts are available'
+        Assert-True ($completed.targets[0].baselineId -cne $completed.targets[1].baselineId) 'Both full players require independent mother IDs'
+        foreach ($target in $completed.targets) {
+            $signed = Get-Content -LiteralPath (Join-Path $target.release 'ReplayIdentity.json') -Raw | ConvertFrom-Json
+            $mother = Get-Content -LiteralPath (Join-Path $target.client 'player-baseline.json') -Raw | ConvertFrom-Json
+            Assert-Equal $signed.archiveId $batch 'Share one full release archive ID'
+            Assert-Equal $signed.baselineId $mother.baselineId 'Keep each native baseline ID'
+            Assert-Equal $signed.platform $mother.platform 'Keep each native platform'
+        }
     }
 }
 

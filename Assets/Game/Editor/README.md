@@ -1,5 +1,11 @@
 # Unity 资产作者
 
+正式游戏构建在打包工具中设置顶层 `GameApiUrl`，填写 HTTPS 根地址，可带端口。游戏请求从根路径解析。正式资源清单、签名和游戏 API 都拒绝回环、未指定及 `.invalid` 主机。通过脚本调起时，构建进程用 `ASTRAL_GAME_API_URL` 传入游戏地址。直接执行 Unity 强更入口时，也需要给该进程设置这个变量。
+
+正式强更由 `FoundationSceneEndpoint` 在 Unity 处理启动场景副本时写入地址，保留开发场景源文件。地址属于母包，变更须重新强更。编辑器、开发 Player 与独立角色试验场保持各自入口。
+
+打包专项包含 `PackageWindowTests` 时，调用 `Tools/InvokeUnity.ps1` 请使用 `-Mode EditMode -Graphics`。这些测试实际打开和关闭 Unity 窗口，默认的 `-nographics` 会使窗口初始化失败。隔离镜像已同步待测源码时，可加 `-NoSync` 复用镜像。
+
 召唤选择面板使用 `SummonPresentationBuilder.BindSelectionArt` 更新通用技能预制、选中框、刻印、组合选择背景、限定徽章、配对空槽及推荐图标。远征推荐的角色编号随该步骤写入展示资源，须按已确认的角色画面维护。完整生成也执行此步骤，缺少依赖时停止。
 
 使用 `SummonPresentationBuilder.BindConversionArt` 绑定自动传送的银光传承石和两档精灵之花，沿用现有金币与粉末资源。`ArenaUiBuilder.RefreshRankMeter` 只更新竞技场段位进度显示。

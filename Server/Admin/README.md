@@ -28,3 +28,13 @@
 ## 验证
 
 `node --test Server/AdminTests/PanelTests.mjs` 验证页面的编辑、时间转换和预览确认。`dotnet test Server/AdminTests` 验证会话、接口入参和邮件约束。实际查询回归需设置只指向隔离库的 `ASTRAL_ADMIN_QA_DB`，并准备相应的游戏数据。缺少测试库时该用例会明确跳过。不要将真实玩家凭据填入测试或日志。
+
+## 随服务端发布
+
+用 [Publish.ps1](../Ops/Publish.ps1) 的 `-IncludeAdmin` 开关产出 `Admin` 和 `Game`。在受信任的服务器桌面上使用独立进程，不将管理页面映射到游戏端口或公网。管理进程单独设置以下变量。
+
+- `ASTRAL_ADMIN_DB` 指向同机的专用 MySQL 库，地址必须写 `127.0.0.1`，按实际实例填写端口和账号。确认库名与游戏服一致。
+- `ASTRAL_ADMIN_PRIVATE` 是下载目录以外的受限绝对路径，保存独立的 `Access.txt`，口令至少 24 个字符。目录还需允许当前管理账户写入操作记录。
+- `ASTRAL_ADMIN_SERVER_DLL` 指向同批 `Game/AstralOath.Server.dll`，`ASTRAL_ADMIN_DOTNET` 指向 .NET 10 的 `dotnet.exe`，均用绝对路径。端口可用 `ASTRAL_ADMIN_PORT` 设置，默认 7729。
+
+从发布目录启动 `AstralOath.Admin.exe`，在服务器本机浏览器登录。先核对卡池与活动列表，再预览写入范围。完整操作顺序见[上线检查](../../Docs/Delivery/ShipPrep.md)。
