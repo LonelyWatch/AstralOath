@@ -1,5 +1,7 @@
 # 服务端开发与运维
 
+正式 IP 证书的开关和发布方式见[签发与热加载](../Delivery/IpTls.md)。保留单一监听器，避免为日常续期重启服务。[决策记录](../Architecture/Adr/IpTls.md)说明了连接与证书的生命周期。
+
 首次双端发布见[发布前检查与演练](../Delivery/ShipPrep.md)。发布时增加 `-IncludeAdmin` 会得到同级的 `Game` 与 `Admin`。服务安装脚本的 `-PublishDirectory` 指向 `Game`。管理端按[本机配置](../../Server/Admin/README.md#随服务端发布)单独启动。资源由游戏 HTTPS 监听器从[独立的发布根目录](../../Server/Host/Content/README.md)按清单分发。
 
 ## 本机试玩与多开

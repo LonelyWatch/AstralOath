@@ -1,5 +1,9 @@
 # 服务端共享支持
 
+## HTTPS 证书
+
+公网 IP 模式下，[IpRenewal](IpRenewal.cs) 管理独立签发进程，[CertificateFile](CertificateFile.cs) 校验并发布 PFX，[LiveCertificate](LiveCertificate.cs) 为新连接选择证书并追踪在用版本。参见[部署步骤](../../../Docs/Delivery/IpTls.md)和[架构决策](../../../Docs/Architecture/Adr/IpTls.md)。[文件与生产入口回归](../../Tests/LiveCertTests.cs)及[战斗连接回归](../../Tests/BattleTlsTests.cs)仅使用本机临时证书。
+
 ## 本机开发功能
 
 启动时，游戏服仅在环境为 `Development` 且 `Server:BindAddress` 是回环地址时启用 [DevelopmentAccess](DevelopmentAccess.cs)。同一条件控制 GM、开发邮件、HTTP 与 WebSocket 回显、战斗预览、旧游客会话、训练赠送和竞技场开发跳关。切换环境或监听地址后需要重启。正式活动、邮件和战斗奖励沿用各自的业务规则。

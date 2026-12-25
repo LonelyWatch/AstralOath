@@ -69,6 +69,58 @@ if (!isDevelopment && string.IsNullOrWhiteSpace(certificatePath))
     throw new InvalidOperationException("Server:CertificatePath is required outside Development.");
 if (!useHttps && !IPAddress.IsLoopback(bindAddress))
     throw new InvalidOperationException("Cleartext development endpoints require a loopback address.");
+var certificatePassword = settings["CertificatePassword"];
+var address = settings["CertificateIp"];
+var directory = settings["AcmeDirectory"];
+bool issueOnly = args is ["renew-ip"];
+if (issueOnly && string.IsNullOrWhiteSpace(directory))
+    throw new InvalidOperationException("renew-ip 需要 Server:AcmeDirectory。");
+if (!string.IsNullOrWhiteSpace(address) || !string.IsNullOrWhiteSpace(directory))
+{
+    if (!IPAddress.TryParse(address, out var ip) || ip.ToString() != address ||
+        string.IsNullOrWhiteSpace(certificatePath) || !Path.IsPathFullyQualified(certificatePath))
+        throw new InvalidOperationException("请为 IP 证书配置标准 IP 地址和绝对证书路径。");
+    if (!string.IsNullOrWhiteSpace(directory))
+    {
+        if (port == 80) throw new InvalidOperationException("TCP 80 必须留给 IP 验证。");
+        var accepted = settings.GetValue<bool>("AcceptAcmeTerms");
+        var publicRoot = builder.Configuration["Content:Root"];
+        var hostRoot = builder.Environment.ContentRootPath;
+        // log 接收脱敏日志，返回使用同一固定 IP 和独立状态路径的 IpRenewal 任务。
+        IpRenewal CreateIssuer(ILogger<IpRenewal> log) =>
+            new(directory, certificatePath, certificatePassword ?? "", ip, accepted, hostRoot, publicRoot, log);
+        bool bootstrap = issueOnly;
+        if (!bootstrap)
+        {
+            try
+            {
+                using var existing = new CertificateFile(CertificateFile.Read(certificatePath), certificatePassword, ip);
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or System.Security.Cryptography.CryptographicException)
+            {
+                bootstrap = true;
+            }
+        }
+        if (bootstrap)
+        {
+            using var logs = LoggerFactory.Create(logging => logging.AddJsonConsole());
+            using var issuer = CreateIssuer(logs.CreateLogger<IpRenewal>());
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(16));
+            ConsoleCancelEventHandler cancel = (_, signal) => { signal.Cancel = true; deadline.Cancel(); };
+            Console.CancelKeyPress += cancel;
+            try
+            {
+                if (!await issuer.RenewAsync(deadline.Token)) Environment.ExitCode = 1;
+            }
+            finally { Console.CancelKeyPress -= cancel; }
+            if (issueOnly || Environment.ExitCode != 0) return;
+        }
+        builder.Services.AddHostedService(services => CreateIssuer(services.GetRequiredService<ILogger<IpRenewal>>()));
+    }
+    builder.Services.AddSingleton(services => new LiveCertificate(certificatePath, certificatePassword, ip,
+        services.GetRequiredService<ILogger<LiveCertificate>>()));
+    builder.Services.AddHostedService(services => services.GetRequiredService<LiveCertificate>());
+}
 builder.WebHost.ConfigureKestrel(kestrel =>
 {
     // The fixed listener below owns the address and TLS settings. Ignore
@@ -76,8 +128,10 @@ builder.WebHost.ConfigureKestrel(kestrel =>
     kestrel.Configure(new ConfigurationBuilder().Build(), reloadOnChange: false);
     kestrel.Listen(bindAddress, port, listener =>
     {
-        if (!string.IsNullOrWhiteSpace(certificatePath))
-            listener.UseHttps(certificatePath, settings["CertificatePassword"]);
+        if (!string.IsNullOrWhiteSpace(address))
+            listener.UseHttps(kestrel.ApplicationServices.GetRequiredService<LiveCertificate>().Configure);
+        else if (!string.IsNullOrWhiteSpace(certificatePath))
+            listener.UseHttps(certificatePath, certificatePassword);
         else if (useHttps)
             listener.UseHttps();
     });
