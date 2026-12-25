@@ -185,14 +185,29 @@ class SimulationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog = read_json(CATALOG)
 
+    # self 为测试实例，返回 None。校验各档七类副本经验一致、体力不变，模拟开服三天的领体与额外购体。
+    def test_launch_energy_and_skystone_purchases(self):
+        stages = self.catalog["stages"]
+        for difficulty, xp in enumerate([450, 900, 1000, 4200, 11500, 15500, 20000, 25000]):
+            self.assertEqual([(8, xp)] * 7, [(s["energyCost"], s["accountExperience"])
+                                            for s in stages if s["difficulty"] == difficulty])
+        # 开服一次性 888，每日 4 片叶子、免费及友情体力，可再用 120 天空石买四次。
+        for daily, expected in [(400, [27, 32, 38]), (640, [28, 37, 43])]:
+            for days, rank in enumerate(expected, 1):
+                with self.subTest(daily=daily, days=days):
+                    catalog = copy.deepcopy(self.catalog)
+                    catalog["accountModel"]["initialEnergy"] += 888 + daily * days
+                    progress = rank_progress(catalog, days=days, battle_seconds=0)
+                    self.assertEqual(rank, progress["snapshots"][-1]["rank"])
+
     def test_real_24h_half_refund_target_ranks(self):
         result = rank_progress(self.catalog)
-        self.assertEqual([27,36,41,45], [s["rank"] for s in result["snapshots"]])
+        self.assertEqual([18,19,21,25], [s["rank"] for s in result["snapshots"]])
 
     def test_finite_duration_and_no_future_recovery(self):
         result = rank_progress(self.catalog, battle_seconds=60)
-        self.assertEqual([27,35,40,44], [s["rank"] for s in result["snapshots"]])
-        self.assertEqual(315, result["snapshots"][0]["naturalReceived"])
+        self.assertEqual([17,19,21,25], [s["rank"] for s in result["snapshots"]])
+        self.assertEqual(324, result["snapshots"][0]["naturalReceived"])
 
     def test_changed_cost_never_spends_unavailable_energy_at_any_duration(self):
         catalog = copy.deepcopy(self.catalog)

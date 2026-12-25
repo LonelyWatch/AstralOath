@@ -331,6 +331,21 @@ class SeedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             BuildSeed.render_starter_upgrade(self.catalog, self.enemies)
 
+    # self 为测试实例，返回 None。核对 080 和 091 可重建，并阻止意外把其他经济参数混入经验调整。
+    def test_experience_upgrade_is_reproducible_and_limited_to_account_xp(self):
+        base = ROOT / ".artifacts/DungeonValidation"
+        base.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="Xp", dir=base) as temporary:
+            for filename, mode in [("080DungeonStarter.sql", {"starter_upgrade": True}),
+                                   ("091DungeonXp.sql", {"xp_upgrade": True})]:
+                output = Path(temporary) / filename
+                write_seed(output, **mode)
+                self.assertEqual((MIGRATIONS / filename).read_text(encoding="ascii"),
+                                 output.read_text(encoding="ascii"))
+        next(s for s in self.catalog["stages"] if s["id"] == "gold_1")["fixedRewards"][0]["quantity"] += 1
+        with self.assertRaises(ValueError):
+            BuildSeed.render_xp_upgrade(self.catalog, self.enemies)
+
     def test_level_migration_reproduces_only_level_edits_and_rejects_other_scope(self):
         sql = BuildSeed.render_level_upgrade(self.catalog, self.enemies)
         self.assertEqual(98, sql.count("].level',"))

@@ -795,7 +795,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_1",
       "enemyRef": "equipment_1"
@@ -807,7 +807,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_10",
       "enemyRef": "equipment_10"
@@ -819,7 +819,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_20",
       "enemyRef": "equipment_20"
@@ -831,7 +831,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_30",
       "enemyRef": "equipment_30"
@@ -843,7 +843,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_40",
       "enemyRef": "equipment_40"
@@ -855,7 +855,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_50",
       "enemyRef": "equipment_50"
@@ -867,7 +867,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_60",
       "enemyRef": "equipment_60"
@@ -879,7 +879,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_1",
       "enemyRef": "accessory_1"
@@ -891,7 +891,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_10",
       "enemyRef": "accessory_10"
@@ -903,7 +903,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_20",
       "enemyRef": "accessory_20"
@@ -915,7 +915,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_30",
       "enemyRef": "accessory_30"
@@ -927,7 +927,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_40",
       "enemyRef": "accessory_40"
@@ -939,7 +939,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_50",
       "enemyRef": "accessory_50"
@@ -951,7 +951,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_60",
       "enemyRef": "accessory_60"
@@ -963,7 +963,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [
         {
           "id": "ma_est2e",
@@ -980,7 +980,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [
         {
           "id": "ma_est2e",
@@ -997,7 +997,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [
         {
           "id": "ma_est4e",
@@ -1014,7 +1014,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [
         {
           "id": "ma_est2e",
@@ -1035,7 +1035,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [
         {
           "id": "ma_est4e",
@@ -1052,7 +1052,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [
         {
           "id": "ma_est2e",
@@ -1073,7 +1073,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [
         {
           "id": "ma_est2e",
@@ -1094,7 +1094,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [
         {
           "id": "ma_est2j",
@@ -1111,7 +1111,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [
         {
           "id": "ma_est2j",
@@ -1128,7 +1128,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [
         {
           "id": "ma_est4j",
@@ -1145,7 +1145,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [
         {
           "id": "ma_est2j",
@@ -1166,7 +1166,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [
         {
           "id": "ma_est4j",
@@ -1183,7 +1183,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [
         {
           "id": "ma_est2j",
@@ -1204,7 +1204,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [
         {
           "id": "ma_est2j",
@@ -1225,7 +1225,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1242,7 +1242,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1259,7 +1259,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1276,7 +1276,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1293,7 +1293,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1310,7 +1310,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1327,7 +1327,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1344,7 +1344,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [
         {
           "id": "ma_m8011",
@@ -1361,7 +1361,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [
         {
           "id": "ma_m8011",
@@ -1378,7 +1378,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [
         {
           "id": "ma_m8021",
@@ -1395,7 +1395,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [
         {
           "id": "ma_m8021",
@@ -1412,7 +1412,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [
         {
           "id": "ma_m8031",
@@ -1429,7 +1429,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [
         {
           "id": "ma_m8031",
@@ -1446,7 +1446,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [
         {
           "id": "ma_m8031",
@@ -1463,7 +1463,7 @@
       "displayName": "难度1",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 1400,
+      "accountExperience": 900,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1480,7 +1480,7 @@
       "displayName": "难度2",
       "unlockRank": 10,
       "energyCost": 8,
-      "accountExperience": 1500,
+      "accountExperience": 1000,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1497,7 +1497,7 @@
       "displayName": "难度3",
       "unlockRank": 20,
       "energyCost": 8,
-      "accountExperience": 6500,
+      "accountExperience": 4200,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1518,7 +1518,7 @@
       "displayName": "难度4",
       "unlockRank": 30,
       "energyCost": 8,
-      "accountExperience": 17000,
+      "accountExperience": 11500,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1539,7 +1539,7 @@
       "displayName": "难度5",
       "unlockRank": 40,
       "energyCost": 8,
-      "accountExperience": 21000,
+      "accountExperience": 15500,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1564,7 +1564,7 @@
       "displayName": "难度6",
       "unlockRank": 50,
       "energyCost": 8,
-      "accountExperience": 25000,
+      "accountExperience": 20000,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1589,7 +1589,7 @@
       "displayName": "难度7",
       "unlockRank": 60,
       "energyCost": 8,
-      "accountExperience": 29000,
+      "accountExperience": 25000,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",
@@ -1614,7 +1614,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_starter",
       "enemyRef": "equipment_starter"
@@ -1626,7 +1626,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_starter",
       "enemyRef": "accessory_starter"
@@ -1638,7 +1638,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [
         {
           "id": "ma_est2e",
@@ -1655,7 +1655,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [
         {
           "id": "ma_est2j",
@@ -1672,7 +1672,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [
         {
           "id": "gold",
@@ -1689,7 +1689,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [
         {
           "id": "ma_m8011",
@@ -1706,7 +1706,7 @@
       "displayName": "入门",
       "unlockRank": 1,
       "energyCost": 8,
-      "accountExperience": 700,
+      "accountExperience": 450,
       "fixedRewards": [
         {
           "id": "ma_elemental_1",

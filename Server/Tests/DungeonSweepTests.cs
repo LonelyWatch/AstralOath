@@ -123,6 +123,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(2,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player",("@player",owner)));
     }
 
+    /// <summary>无参数，返回 Task。验证装备扫荡逐场发奖、背包满时不扣体力和不加经验，重试只按本次扫荡场数结算一次。</summary>
     [MySqlFact]
     public async Task SweepEquipmentRollsPerRunAndFullInventoryRollsBackEntireOperation()
     {
@@ -134,21 +135,27 @@ public sealed partial class DungeonHttpTests
         var input=new{requestId=SocialFixture.Id(),count=3,revision=page.GetProperty("revision").GetUInt64()};
         const string capacity="UPDATE inventory_equipment_capacity SET capacity=@size WHERE player_id=@player AND realm_id=@realm";
         const string items="SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND realm_id=@realm";
+        const string xp="SELECT experience FROM player_rank_progress WHERE player_id=@player AND realm_id=@realm";
+        long beforeXp=await f.Count(xp,("@player",owner));
+        long perRun=JsonNode.Parse(f.Catalog)!["stages"]!.AsArray().Single(s=>s!["id"]!.GetValue<string>()=="equipment_1")!["accountExperience"]!.GetValue<long>();
         long before=await f.Count(items,("@player",owner)),energy=await f.Balance(owner,"energy");
         await f.Execute(capacity,("@size",before+2*input.count-1),("@player",owner));
         await RejectSweep(client,SweepGear,input,"equipment_inventory_full");
         Assert.Equal(energy,await f.Balance(owner,"energy"));
         Assert.Equal(before,await f.Count(items,("@player",owner)));
+        Assert.Equal(beforeXp,await f.Count(xp,("@player",owner)));
         await f.Execute(capacity,("@size",before+3*input.count),("@player",owner));
         var attempts=await Task.WhenAll(PostWithBody(client,SweepGear,input),PostWithBody(client,SweepGear,input));
         var result=attempts[0];
         Assert.True(JsonElement.DeepEquals(result,attempts[1]));
+        Assert.Equal(perRun*input.count,result.GetProperty("accountExperience").GetInt64());
         var drops=result.GetProperty("rewards").GetProperty("equipment");
         AssertGearDrops(drops,input.count);
         Assert.Equal(drops.GetArrayLength(),drops.EnumerateArray().Select(d=>d.GetProperty("instanceId").GetString()).Distinct().Count());
         Assert.True(JsonElement.DeepEquals(result,await PostWithBody(client,SweepGear,input)));
         Assert.Equal(before+drops.GetArrayLength(),await f.Count(items,("@player",owner)));
         Assert.Equal(energy-24,await f.Balance(owner,"energy"));
+        Assert.Equal(beforeXp+perRun*input.count,await f.Count(xp,("@player",owner)));
     }
 
     [MySqlFact]

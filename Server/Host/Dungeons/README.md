@@ -1,5 +1,9 @@
 # 副本服务端
 
+## 副本账号经验
+
+[091 迁移](../Foundation/Migrations/091DungeonXp.sql) 仅调整 `undying-memory` 的关卡账号经验。按关卡 ID 和旧默认经验匹配，保留自定义值与关卡顺序。实际发生变化时，目录版本递增一次。已开战的尝试沿用开场快照，新开场与新扫荡使用更新后的[单场经验](../../../Config/Dungeons/README.md)。列表版本过期时请重新获取目录。已有账号等级与经验不回算。
+
 ## 入门副本
 
 应用 [080 迁移](../Foundation/Migrations/080DungeonStarter.sql) 后，七类目录各自从账号 1 级开放「入门」。服务端按类别及难度排序，`difficulty=0` 的独立 ID 排在原难度 1 之前。首通和扫荡仍以关卡 ID 为键，回放及旧奖励读取原快照。

@@ -52,9 +52,64 @@ def migration_documents(name):
     return [json.loads(bytes.fromhex(value).decode("utf-8")) for value in values]
 
 
-# 从目录 catalog 和敌人配置 enemies 两个字典中分离出 080 入门增量。
+# 参数 document 为配置字典。返回 str，按作者文件的 UTF-8、缩进与末尾换行计算历史迁移头使用的摘要。
+def document_digest(document):
+    return hashlib.sha256((json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode()).hexdigest()
+
+
+# 参数 catalog 为副本目录字典。返回独立的 dict，仅还原 056 正式关和 080 入门关当时的账号经验，用于重建历史迁移。
+def catalog_before_xp(catalog):
+    prior = {s["id"]: s["accountExperience"] for name in ("056DungeonWaves.sql", "080DungeonStarter.sql")
+             for s in migration_documents(name)[0]["stages"]}
+    result = copy.deepcopy(catalog)
+    for stage in result["stages"]:
+        if stage["id"] not in prior:
+            raise ValueError("Unknown stage in the 080 baseline: " + stage["id"])
+        stage["accountExperience"] = prior[stage["id"]]
+    return result
+
+
+# catalog、enemies 为当前关卡和敌阵字典，monsters 为可选怪物字典。返回 str，仅按关卡 ID 和旧默认值调整账号经验。
+def render_xp_upgrade(catalog, enemies, monsters=None):
+    encoded_documents(catalog, enemies, source_monsters(enemies) if monsters is None else monsters)
+    before = catalog_before_xp(catalog)
+    baseline = ROOT / "Server/Host/Foundation/Migrations/080DungeonStarter.sql"
+    digest = document_digest(before)
+    if baseline.read_text(encoding="ascii").splitlines()[0] != "-- Catalog SHA256 " + digest:
+        raise ValueError("An XP upgrade cannot change other dungeon economy values.")
+    changes = [[s["id"], old["accountExperience"], s["accountExperience"]]
+               for old, s in zip(before["stages"], catalog["stages"], strict=True)
+               if s["accountExperience"] != old["accountExperience"]]
+    if not changes:
+        raise ValueError("No dungeon account experience changes.")
+    patch = json.dumps(changes, separators=(",", ":")).encode().hex().upper()
+    # 按运营库中的原顺序聚合，整行一次提交。未命中或重复执行时不改变版本号。
+    return f"""UPDATE dungeon_config AS dest
+JOIN (
+    SELECT src.realm_id, src.revision, s.pos,
+        COUNT(x.stage_id) OVER (PARTITION BY src.realm_id) AS changed,
+        JSON_ARRAYAGG(CASE WHEN x.stage_id IS NULL THEN s.stage
+                           ELSE JSON_SET(s.stage,'$.accountExperience',x.new_xp) END)
+            OVER (PARTITION BY src.realm_id ORDER BY s.pos
+                  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS stages
+    FROM dungeon_config AS src
+    JOIN JSON_TABLE(src.catalog,'$.stages[*]' COLUMNS(
+        pos FOR ORDINALITY, stage JSON PATH '$', stage_id VARCHAR(128) PATH '$.id',
+        old_xp BIGINT PATH '$.accountExperience')) AS s ON TRUE
+    LEFT JOIN JSON_TABLE(CAST(CONVERT(0x{patch} USING utf8mb4) AS JSON),'$[*]' COLUMNS(
+        stage_id VARCHAR(128) PATH '$[0]', old_xp BIGINT PATH '$[1]', new_xp BIGINT PATH '$[2]')) AS x
+        ON CAST(s.stage_id AS BINARY)=CAST(x.stage_id AS BINARY) AND s.old_xp=x.old_xp
+    WHERE src.realm_id='undying-memory'
+) AS patch ON dest.realm_id=patch.realm_id AND dest.revision=patch.revision AND patch.pos=1
+SET dest.catalog=JSON_SET(dest.catalog,'$.stages',patch.stages), dest.revision=dest.revision+1
+WHERE patch.changed>0;
+"""
+
+
+# 按 080 发布时的经验，从目录 catalog 和敌人配置 enemies 两个字典中分离出入门增量。
 # 返回二元组，分别含旧版、入门版的 (目录字典, 敌人字典)，不修改入参。
 def split_starters(catalog, enemies):
+    catalog = catalog_before_xp(catalog)
     original, patch = [], []
     for data, keys in ((catalog, ("stages", "equipmentDropTables")), (enemies, ("formations", "templates"))):
         base, added = dict(data), {}
@@ -104,7 +159,7 @@ def installed_economy(catalog, original):
         return True
     # Historical 058 and 066 also accept the exact economy shipped with 067.
     migration = ROOT / "Server/Host/Foundation/Migrations/067DungeonSets.sql"
-    digest = hashlib.sha256((json.dumps(legacy_pins(catalog), ensure_ascii=False, indent=2) + "\n").encode()).hexdigest()
+    digest = document_digest(legacy_pins(catalog))
     return migration.is_file() and migration.read_text(encoding="ascii").splitlines()[0] == "-- Catalog SHA256 " + digest
 
 
@@ -276,8 +331,9 @@ def checked_output(path):
     return resolved
 
 
-def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False):
-    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade)) > 1:
+# output 为制品输出路径，互斥的 *_upgrade 布尔参数指定增量，默认生成完整种子。返回 dict，含路径、模式和摘要。
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False):
+    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade)) > 1:
         raise ValueError("Choose only one upgrade mode.")
     output = checked_output(output)
     documents, pins = [], []
@@ -291,12 +347,13 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
     monster_path=(ROOT/'Config'/documents[1]['monsterCatalog']).resolve()
     if not str(monster_path).isascii() or not monster_path.is_relative_to((ROOT/'Config').resolve()):raise ValueError('Unsafe monster source path')
     monster_raw=monster_path.read_bytes();monsters=json.loads(monster_raw.decode('utf-8-sig'));monster_hash=hashlib.sha256(monster_raw).hexdigest()
-    render = (render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
+    render = (render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
               else render_wave_upgrade if wave_upgrade else render_seed)
+    if starter_upgrade:
+        pins[0] = document_digest(catalog_before_xp(documents[0]))
     if level_upgrade or set_upgrade:
         (base_catalog, base_enemies), _ = split_starters(*documents)
-        pins = [hashlib.sha256((json.dumps(value, ensure_ascii=False, indent=2)+"\n").encode()).hexdigest()
-                for value in (legacy_pins(base_catalog), base_enemies)]
+        pins = [document_digest(legacy_pins(base_catalog)), document_digest(base_enemies)]
     sql = "-- Catalog SHA256 " + pins[0] + "\n-- Enemies SHA256 " + pins[1] + "\n-- Monsters SHA256 "+monster_hash+"\n" + render(*documents,monsters)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name("SeedTmp" + uuid.uuid4().hex[:12] + ".sql")
@@ -312,7 +369,7 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
         if created:
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
-            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,"setUpgrade":set_upgrade,"starterUpgrade":starter_upgrade,
+            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,"setUpgrade":set_upgrade,"starterUpgrade":starter_upgrade,"xpUpgrade":xp_upgrade,
             "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
@@ -324,10 +381,11 @@ def main():
     mode.add_argument('--balance-upgrade',action='store_true',help='Export only the reviewed enemy balance changes since 056 for undying-memory.')
     mode.add_argument('--level-upgrade',action='store_true',help='Export only the 98 reviewed enemy template level changes since 058.')
     mode.add_argument('--set-upgrade',action='store_true',help='Replace the two legacy equipment set pools, preserving other dungeon tuning.')
+    mode.add_argument('--xp-upgrade',action='store_true',help='Update only stage account XP still at pre-091 defaults.')
     mode.add_argument('--starter-upgrade',action='store_true',help='Append the seven starter stages without replacing the original tiers.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

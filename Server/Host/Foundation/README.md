@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+迁移 [091DungeonXp.sql](Migrations/091DungeonXp.sql) 按稳定关卡 ID 调整[副本账号经验](../Dungeons/README.md#副本账号经验)。仅替换旧默认经验，重复执行不会再次更改目录版本。迁移后检查关卡数量、运营自定义值及目录版本。
+
 迁移 [087MoonlightBox.sql](Migrations/087MoonlightBox.sql) 将原默认背包名称统一为「5★月光英雄自选箱」。保留物品键、库存、投递记录及冻结附件。旧活动按[邮件目录说明](../../../Config/Mail/README.md#新手月光自选)原位更新。
 
 迁移 [086MoonlightChoice.sql](Migrations/086MoonlightChoice.sql) 登记[月光英雄自选道具](../Inventory/README.md#5月光英雄自选箱)，沿用背包物品表和自选事务。需同步更新 Host 与 Admin 内嵌目录，实际发放由管理员在邮件活动中配置。

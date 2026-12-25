@@ -1,5 +1,7 @@
 # 副本校验与仿真
 
+使用 `--xp-upgrade` 生成 [091 迁移](../../Server/Host/Foundation/Migrations/091DungeonXp.sql)。工具按关卡 ID 读取 056 和 080 的原始经验，将当前目录的经验暂时还原后核对 080 的目录摘要，拒绝夹带费用、奖励等改动。生成的 SQL 只更新仍匹配旧值的关卡。导出早期迁移沿用当期经验，完整种子直接使用当前目录。
+
 `--starter-upgrade` 按 `_starter` 和 `tier_0_` 标识分离出新增目录与阵容，校验原有数据并生成 080 迁移。导出历史 066、067 时，工具仅投影当期的 49 个正式关卡，同时还原竞技场 88 级扩表前的两个装备来源摘要。当前配置使用扩表后的来源摘要做审计。常规校验要求每类都有独立的账号 1 级入门关。
 
 `Simulate.py --mode stages` 的单场奖励区分装备副本（2–3 件，至少一件速度套）与饰品副本（1 件）。每件使用关卡引用的等级与品质表。初始词条和保底的实际验证由服务端 `DungeonLootTests` 与 `DungeonHttpTests` 覆盖。
@@ -20,6 +22,7 @@ python -B Tools/Dungeons/BuildSeed.py --wave-upgrade --output .artifacts/Dungeon
 python -B Tools/Dungeons/BuildSeed.py --level-upgrade --output .artifacts/DungeonBalance/DungeonLevels.sql
 python -B Tools/Dungeons/BuildSeed.py --set-upgrade --output .artifacts/DungeonBalance/DungeonSets.sql
 python -B Tools/Dungeons/BuildSeed.py --starter-upgrade --output .artifacts/DungeonBalance/080DungeonStarter.sql
+python -B Tools/Dungeons/BuildSeed.py --xp-upgrade --output .artifacts/DungeonBalance/091DungeonXp.sql
 ```
 
 `Validate.py` 读取Catalog、Schema和Enemies；成功exit0，结构/关系/身份/敌阵非法exit1，输出Catalog SHA。默认允许合法门槛、XP、费用、奖励与概率编辑；`--verify-sources` 才核历史来源SHA和原始概率。`--catalog` 可检查同schema候选，其引用仍从所属仓库根解析。Schema只使用本地支持的词汇，扩词汇须同步读取器。
