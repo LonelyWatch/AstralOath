@@ -1,5 +1,9 @@
 # 竞技场资源作者
 
+## 组合召唤选人素材
+
+在仓库根运行 `python -B Tools/Arena/ImportSummoningArt.py --source <原包根> --pair-only --check`，仅校验选择页背景、配对槽、限定徽章、推荐底板和远征图标，以及 PairSources.json 中的布局摘要。初次导入去掉 `--check`，随后在 Unity 中执行 `SummonPresentationBuilder.BindSelectionArt`。暗角和紫色缎带沿用项目已有素材。缎带中文取自本地化，取样需扣除图集裁掉的透明边距。
+
 ## 月光召唤界面
 
 `ImportSummoningArt.py` 按 `banner/gacha_bg_moonlight.png` 和 `banner/banner_moonlight_summon.png` 的来源记录生成独立星云大图和面板页签。用 `--source` 传入只读素材总目录，加 `--check` 只核验。Unity 中执行 `AstralOath.Editor.SummonMoonAuthor.Generate` 为已有召唤窗口补齐绑定。底部沿用既有渐变图与通用透明度校正材质，剩余次数下方使用 `_grow_c`。简中美术字默认核对已归档字图的 SHA-256。需要重新生成时增加 `--moon-recording` 并指定[简中录屏](../Summon/README.md#月光召唤美术字)。同一份录屏也用于誓约页签的选中和未选中标题。先核验 `BannerGachaWish` 底图，分离文字时需要该图作为背景参考。

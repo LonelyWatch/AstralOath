@@ -115,12 +115,19 @@ namespace AstralOath.Editor
             asset.selectionSkill = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroSkillButton.prefab")
                 .GetComponent<BindingMap>();
             asset.selectionFrame = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Popup/Select.png");
-            asset.selectionRibbon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Shop/Res/Textures/Commerce/CashRibbon.png");
-            asset.selectionHeroSlot = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"GachaWishSlotCir.png");
-            asset.selectionArtifactSlot = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"GachaWishSlotArti.png");
+            asset.selectionRibbon = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"GachaTitleFlag.png");
+            asset.pairSlot = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"PairSlot.png");
+            asset.pairBackdrop = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"ChoiceBackdrop.png");
+            asset.pairVignette = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Vignetting.png");
+            asset.limitedBadge = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"LimitedBadge.png");
+            asset.contentTag = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"ContentTag.png");
+            asset.expeditionTag = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"ExpeditionTag.png");
+            // 目前仅能从组合预览截图核实露娜的远征推荐标记。此名单不参与卡池投放或筛选。
+            asset.expeditionHeroes = new[] { "c1066" };
             asset.selectionSss = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediASss.png");
             if (!asset.selectionSkill || !asset.selectionFrame || !asset.selectionRibbon ||
-                !asset.selectionHeroSlot || !asset.selectionArtifactSlot || !asset.selectionSss)
+                !asset.pairSlot || !asset.pairBackdrop || !asset.pairVignette || !asset.limitedBadge ||
+                !asset.contentTag || !asset.expeditionTag || !asset.selectionSss)
                 throw new FileNotFoundException("Missing summon selection art.");
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);

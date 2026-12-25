@@ -1,6 +1,6 @@
 # Unity 资产作者
 
-召唤选择面板使用 `SummonPresentationBuilder.BindSelectionArt` 单独更新通用技能预制及五项美术引用。完整生成也执行此步骤，缺少依赖时停止。
+召唤选择面板使用 `SummonPresentationBuilder.BindSelectionArt` 更新通用技能预制、选中框、刻印、组合选择背景、限定徽章、配对空槽及推荐图标。远征推荐的角色编号随该步骤写入展示资源，须按已确认的角色画面维护。完整生成也执行此步骤，缺少依赖时停止。
 
 使用 `SummonPresentationBuilder.BindConversionArt` 绑定自动传送的银光传承石和两档精灵之花，沿用现有金币与粉末资源。`ArenaUiBuilder.RefreshRankMeter` 只更新竞技场段位进度显示。
 

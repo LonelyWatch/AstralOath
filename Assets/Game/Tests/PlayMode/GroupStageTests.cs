@@ -31,7 +31,9 @@ namespace AstralOath.Client.Tests
                 }
             };
             using var render = new AnchorRenderScope(size);
+            SummonState snapshot=null;
             using var page = new Page(state => {
+                snapshot=state;
                 state.serverTimeUtc = "2026-12-24T03:00:00Z";
                 state.bookmarks = 155;
                 state.banners = state.banners.Append(pool).ToArray();
@@ -47,9 +49,12 @@ namespace AstralOath.Client.Tests
             string output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
             if (!string.IsNullOrEmpty(output))
                 render.Capture(new AnchorRenderScope.Frame {state="GroupBeforeDraw",crop=new Rect(0,0,size.x,size.y)},output,null);
-            Assert.That(tab.text, Is.EqualTo("自选\n组合召唤"));
+            Assert.That(tab.text, Is.EqualTo("自选"));
+            Assert.That(tab.transform.Find("Subtitle").GetComponent<GameText>().text,Is.EqualTo("组合召唤"));
+            Assert.AreEqual("LimitedBadge",tab.GetComponentInParent<GameButton>().transform.Find("GroupLimited").GetComponent<Image>()?.sprite?.name);
             var sky = stage.Find("Shore").GetComponent<Image>();
             Assert.AreEqual("GroupBeach",sky.sprite.name);
+            Assert.AreEqual(2,stage.Cast<Transform>().Count(item=>item.name=="DividerShadow"));
             var gold = page.map.Require<BindingMap>("moonAvatar").Require<Image>("gold").sprite;
             for (int i=0;i<3;i++)
             {
@@ -77,9 +82,10 @@ namespace AstralOath.Client.Tests
             Assert.Less(icon.rectTransform.anchoredPosition.x,clock.rectTransform.anchoredPosition.x-clock.preferredWidth*.5f);
             Assert.That(stage.Find("GroupChoose").GetComponent<GameButton>().interactable, Is.True);
             Assert.That(stage.Find("GroupChoose").localPosition.y, Is.InRange(-174f,-164f));
+            Assert.AreEqual(21,stage.Find("GroupChoose/Caption").GetComponent<GameText>().fontSizeMax);
             Assert.That(stage.Find("PairInfo0/Role").localPosition.x, Is.LessThan(stage.Find("PairInfo0/Element").localPosition.x));
             Assert.That(stage.GetComponentsInChildren<RawImage>().Count(image=>image.name=="Portrait" && image.texture),Is.EqualTo(3));
-            Assert.Greater(stage.Find("Slice1/Portrait").localPosition.y,stage.Find("Slice0/Portrait").localPosition.y);
+            float lift=stage.Find("Slice1/Portrait").localPosition.y-stage.Find("Slice0/Portrait").localPosition.y;
 
             // 同一三人组合的首抽回执只改变锁定状态，不能因缓存命中而保留改选行。
             pool.group.locked=true;
@@ -99,6 +105,29 @@ namespace AstralOath.Client.Tests
             Canvas.ForceUpdateCanvases();
             if (!string.IsNullOrEmpty(output))
                 render.Capture(new AnchorRenderScope.Frame {state="GroupLocked",crop=new Rect(0,0,size.x,size.y)},output,null);
+
+            // 对照图中同列的迪埃妮与兰蒂，右栏保留项目内已有英雄，不改活动配表。
+            if (size.x==1920)
+            {
+                pool.group.locked=false;
+                pool.group.candidates[2].heroId="c1109";
+                pool.group.heroIds=new[]{"c1076","c1109","c5071"};
+                snapshot.acquiredWishIds=pool.group.heroIds;
+                renderMain.Invoke(page.binder,null);
+                yield return page.WaitForBanner();
+                yield return new WaitForSecondsRealtime(.45f);
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                if (!string.IsNullOrEmpty(output))
+                    render.Capture(new AnchorRenderScope.Frame {state="GroupReference",crop=new Rect(0,0,size.x,size.y)},output,null);
+                var previous=page.canvas.GetComponentsInChildren<RectTransform>().Single(node=>node.name=="GroupStage");
+                var oldName=previous.Find("PairInfo0/ArtifactName").GetComponent<GameText>().text;
+                pool.group.candidates[1].artifactId="efr02";
+                renderMain.Invoke(page.binder,null);
+                var updated=page.canvas.GetComponentsInChildren<RectTransform>().Single(node=>node.name=="GroupStage");
+                Assert.AreNotEqual(oldName,updated.Find("PairInfo0/ArtifactName").GetComponent<GameText>().text,"重新配对后应显示新的神器");
+            }
+            Assert.That(lift, Is.InRange(37f,39f),"立绘抬升与信息栏抬升不能共用同一距离");
         }
     }
 }

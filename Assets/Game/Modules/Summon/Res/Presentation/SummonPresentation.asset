@@ -42,10 +42,16 @@ MonoBehaviour:
   groupShadow: {fileID: 21300000, guid: 3a12d02c88405533944a6a7efc8e0a4b, type: 3}
   selectionSkill: {fileID: 7656701484150739707, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
   selectionFrame: {fileID: 21300000, guid: 5d69441a9aea43a488c14b0bb526fe8d, type: 3}
-  selectionRibbon: {fileID: 21300000, guid: b159e4860045575ebba3a34bf33ceb6c, type: 3}
-  selectionHeroSlot: {fileID: 21300000, guid: 840a6ad00c6d5321b1ad4ab43403b206, type: 3}
-  selectionArtifactSlot: {fileID: 21300000, guid: 18d5af46cbd9544aa0b2d80a29078ec0, type: 3}
+  selectionRibbon: {fileID: 21300000, guid: 70da4f119b7e59d2ace1dffc0281dc45, type: 3}
   selectionSss: {fileID: 21300000, guid: 7a44e608d4ed5cf08e40f298c16e8c11, type: 3}
+  pairSlot: {fileID: 21300000, guid: 716920f5eeb55b128f1c0c3cd416c13e, type: 3}
+  pairBackdrop: {fileID: 21300000, guid: 387a0ddb97fa5132b08cda45c05d0fe4, type: 3}
+  pairVignette: {fileID: 21300000, guid: 333c8a2abb7f5311b9c9f6c3f000c752, type: 3}
+  limitedBadge: {fileID: 21300000, guid: 3d79ff769ba056328274ef51728150ed, type: 3}
+  contentTag: {fileID: 21300000, guid: f7563d4f9b0a5632982f7f3cb9221d19, type: 3}
+  expeditionTag: {fileID: 21300000, guid: f403598c5d2f5b4d80365dc27dab8e2a, type: 3}
+  expeditionHeroes:
+  - c1066
   phases:
   - id: 1_blue
     parts:

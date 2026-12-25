@@ -1,0 +1,70 @@
+{
+  "assets": [
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/ChoiceBackdrop.png",
+      "source": "img/base_choose_gacha.png",
+      "sourceSha256": "9a68cc182dc71dd323b2948225605039fe77a867a719b115e4c98d3a634e6508",
+      "outputSha256": "9a68cc182dc71dd323b2948225605039fe77a867a719b115e4c98d3a634e6508",
+      "width": 581,
+      "height": 440
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/PairSlot.png",
+      "source": "img/cm_item_slot_hero_arti.png",
+      "sourceSha256": "f8a3dc21a138ce0c8e995e52eabba774d48fd9fb358bec1ac017e3dbc1631ac5",
+      "outputSha256": "f8a3dc21a138ce0c8e995e52eabba774d48fd9fb358bec1ac017e3dbc1631ac5",
+      "width": 137,
+      "height": 88
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/LimitedBadge.png",
+      "source": "img/shop_icon_limited.png",
+      "sourceSha256": "a9c8913c94847d1883889e15dfa50dca3dbdd44fd3d1efbb60cfac0c933f75ff",
+      "outputSha256": "a9c8913c94847d1883889e15dfa50dca3dbdd44fd3d1efbb60cfac0c933f75ff",
+      "width": 76,
+      "height": 76
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/ContentTag.png",
+      "source": "img/hero_tag_contents.png",
+      "sourceSha256": "1b30c5b01520bd97b032c33c18b3913e4587c9cd40892bfd1441a6888104b83e",
+      "outputSha256": "1b30c5b01520bd97b032c33c18b3913e4587c9cd40892bfd1441a6888104b83e",
+      "width": 59,
+      "height": 60
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/ExpeditionTag.png",
+      "source": "img/icon_menu_expedition.png",
+      "sourceSha256": "131999a1c79266d747f3662c9f29c49047fc3542dca3182019dea69b82d7b9db",
+      "outputSha256": "131999a1c79266d747f3662c9f29c49047fc3542dca3182019dea69b82d7b9db",
+      "width": 100,
+      "height": 100
+    }
+  ],
+  "referenceLayouts": [
+    {
+      "source": "wnd/choose_gacha.csb",
+      "sha256": "1781dc591b299e2a9cced0831ac2aff07dc87ff515f82c8d214ab29bd71e0f43"
+    },
+    {
+      "source": "wnd/choose_gacha_card.csb",
+      "sha256": "5ab3ac9b5cbed5ed8f34b735bfcdbe714507790f954481037814c74aa44cb60d"
+    },
+    {
+      "source": "wnd/choose_gacha_info_hero.csb",
+      "sha256": "16560a7f3c10cd93a55966f657bbc928685e61303a9867c0469b175efe5f87f1"
+    },
+    {
+      "source": "wnd/hero_tag_icon.csb",
+      "sha256": "fd7e921997e4a407dcd885880979ecd137df2c8debd08dfcfa75c3ac1c1bcbce"
+    },
+    {
+      "source": "wnd/gacha_renew_bar_banner.csb",
+      "sha256": "bdaab9e00454d251aac4cee9c7c011c3bd6454cc731e5fe3ca37c8f2b488fb1a"
+    },
+    {
+      "source": "wnd/gacha_renew_pickup_group.csb",
+      "sha256": "2cea9be6ffc70c6de6e78c34752f5cebcf7b5c91e954ba815756db1cbebcd626"
+    }
+  ]
+}

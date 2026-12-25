@@ -237,8 +237,23 @@ def main():
     parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--moon-recording", type=Path, help="Original Simplified Chinese capture for rebuilding the moonlight lettering")
+    parser.add_argument("--pair-only", action="store_true", help="Process group selection sprites only")
     opts = parser.parse_args()
     root = (opts.source / SOURCE_FOLDER).resolve(strict=True)
+    # 只处理组合选择所需的独立小图。与通用召唤的整批导入隔离，保留原始字节和布局来源。
+    panels = SUMMON / "Res/Textures/Panels"
+    pair_art = [import_sprite(root, f"img/{source}.png", panels / f"{name}.png", opts.check)
+                for name, source in (("ChoiceBackdrop", "base_choose_gacha"),
+                                     ("PairSlot", "cm_item_slot_hero_arti"),
+                                     ("LimitedBadge", "shop_icon_limited"),
+                                     ("ContentTag", "hero_tag_contents"),
+                                     ("ExpeditionTag", "icon_menu_expedition"))]
+    manifest(panels / "PairSources.json", root,
+             ("choose_gacha", "choose_gacha_card", "choose_gacha_info_hero", "hero_tag_icon",
+              "gacha_renew_bar_banner", "gacha_renew_pickup_group"), pair_art, opts.check)
+    if opts.pair_only:
+        print(f"{'Verified' if opts.check else 'Imported'} {len(pair_art)} group selection images.")
+        return
     rows = csv.DictReader((__name_paths.read_path(REPO / "Config/Tables/artifact_templates.csv")).open(encoding="utf-8"))
     portraits = [import_sprite(root, f"item_arti/{row['icon']}_l.jpg",
                  HOME / "Res/Textures/Artifacts" / (row["id"] + ".jpg"), opts.check) for row in rows]

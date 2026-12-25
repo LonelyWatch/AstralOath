@@ -66,6 +66,128 @@ namespace AstralOath.Client.Tests
         }
         private static readonly int[] Widths={1600,2348};
 
+        // 无参数。返回 IEnumerator，先按本期八组名单核对两种视角，再用四行名单验证切换与底栏撤销。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator ConfiguredPairsKeepScrollAndPreview()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            var group = new SummonGroup
+            {
+                candidates=new[]
+                {
+                    new GroupCandidate { heroId="c5071", artifactId="efr01", limited=true },
+                    new GroupCandidate { heroId="c1076", artifactId="efh01", limited=true },
+                    new GroupCandidate { heroId="c5050", artifactId="efm01", limited=true },
+                    new GroupCandidate { heroId="c1024", artifactId="efr02" },
+                    new GroupCandidate { heroId="c1019", artifactId="efw01" },
+                    new GroupCandidate { heroId="c1027", artifactId="efk02" },
+                    new GroupCandidate { heroId="c1023", artifactId="efa07" },
+                    new GroupCandidate { heroId="c1007", artifactId="efa01" }
+                },
+                heroIds=Array.Empty<string>(), offers=Array.Empty<GroupOffer>(), drawEndUtc="2027-01-14T00:00:00Z"
+            };
+            var pool = new SummonBanner { id="group", payment="bookmarks", bookmarksPerDraw=5,
+                revision="v1", endUtc=group.drawEndUtc, entries=Array.Empty<SummonEntry>(), group=group };
+            using var page = new Page(state=>{
+                state.serverTimeUtc="2026-12-24T03:00:00Z";
+                state.banners=state.banners.Append(pool).ToArray();
+            },render,SummonClarityTests.Chinese());
+
+            // name 为节点名，返回当前可见的唯一 GameButton。
+            GameButton Find(string name)=>page.canvas.GetComponentsInChildren<GameButton>().Single(b=>b.name==name);
+            yield return null;
+            page.map.Require<GameButton>("iseria").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Find("GroupChoose").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            var panel=Find("GroupToggle").transform.parent;
+            var roster=panel.Find("Candidates/Roster");
+            Assert.AreEqual(8,roster.childCount);
+            foreach(var pair in group.candidates)
+                Assert.AreEqual(pair.limited,Find("Pair"+pair.heroId).transform.Find("LimitedFlag")!=null,pair.heroId);
+            var output=Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            foreach(bool artifact in new[]{false,true})
+            {
+                if(artifact)
+                {
+                    Find("GroupArtifacts").onClick.Invoke();
+                    yield return page.WaitForBanner();
+                }
+                var slot=Find("Pairc1019").transform;
+                slot.GetComponent<GameButton>().onClick.Invoke();
+                yield return page.WaitForBanner();
+                Assert.AreEqual(artifact,slot.Find("Artifact").localScale.x>slot.Find("Face").localScale.x);
+                var portrait=panel.Find("ArtClip/Portrait").GetComponent<RawImage>();
+                double until=Time.realtimeSinceStartupAsDouble+8;
+                while ((!portrait.enabled || !portrait.texture) && Time.realtimeSinceStartupAsDouble<until) yield return null;
+                Assert.IsTrue(portrait.enabled && portrait.texture,"预览未就绪");
+                yield return new WaitForSecondsRealtime(.25f);
+                if(!string.IsNullOrEmpty(output))
+                {
+                    render.Layer();
+                    Canvas.ForceUpdateCanvases();
+                    var frame=new AnchorRenderScope.Frame { state=artifact?"GroupConfiguredArtifact":"GroupConfiguredHero",
+                        crop=new Rect(0,0,1920,1080) };
+                    render.Capture(frame,output,null);
+                }
+            }
+            Find("GroupClose").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+
+            // 仅在客户端测试中复用已有神器，补足第四行以产生滚动范围，不作为真实配对提交。
+            group.candidates=group.candidates.Concat(new[]
+            {
+                new GroupCandidate { heroId="c1066", artifactId="efw01" },
+                new GroupCandidate { heroId="c1089", artifactId="efk02" },
+                new GroupCandidate { heroId="c1040", artifactId="efr01" },
+                new GroupCandidate { heroId="c1105", artifactId="efm01" }
+            }).ToArray();
+            Find("GroupChoose").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            panel=Find("GroupToggle").transform.parent;
+            var scroll=panel.Find("Candidates").GetComponent<ScrollRect>();
+            Assert.AreEqual(12,scroll.content.childCount);
+            if (!string.IsNullOrEmpty(output))
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                render.Capture(new AnchorRenderScope.Frame{state="GroupScrollable",crop=new Rect(0,0,1920,1080)},output,null);
+            }
+            Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height);
+            Find("Pairc5071").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Find("GroupToggle").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Find("Pairc1019").onClick.Invoke();
+            yield return page.WaitForBanner();
+            var nameLabel=panel.Find("Name").GetComponent<GameText>();
+            string preview=nameLabel.text;
+            Assert.IsNotEmpty(preview);
+            Canvas.ForceUpdateCanvases();
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition=.30f;
+            yield return null;
+            float top=scroll.content.anchoredPosition.y;
+            Assert.That(scroll.verticalNormalizedPosition,Is.EqualTo(.30f).Within(.01f));
+            Find("GroupArtifacts").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            float byArtifact=scroll.content.anchoredPosition.y;
+            Find("GroupHeroes").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            float byHero=scroll.content.anchoredPosition.y;
+            Find("Removec5071").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Assert.IsFalse(Find("Pairc5071").transform.Find("Picked").gameObject.activeSelf);
+            Assert.AreEqual(preview,nameLabel.text,"从底栏移除其他组合不应切换预览");
+            Assert.AreEqual(top,byArtifact,.5f,"切换神器视角后滚动偏移应保留");
+            Assert.AreEqual(top,byHero,.5f,"切回英雄视角后滚动偏移应保留");
+        }
+
         // 绑定真实预制和模拟的未开池、选定及锁定快照，验证入口、三席限制和商店。无参数，返回 IEnumerator 供逐帧运行。
         [UnityTest]
         public IEnumerator ChooseThreeAndLockAfterFirstReceipt()
@@ -112,13 +234,33 @@ namespace AstralOath.Client.Tests
             yield return page.WaitForBanner();
             yield return new WaitForSecondsRealtime(.25f);
             Capture("GroupByArtifact");
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR")))
+            {
+                yield return new WaitForSecondsRealtime(2.58f);
+                Capture("GroupIdle");
+            }
+            var panel=Find("GroupToggle").transform.parent;
+            var frame=(RectTransform)panel.Find("Frame");
+            Assert.AreEqual("ChoiceBackdrop",panel.Find("ArtClip/Background").GetComponent<Image>().sprite.name);
+            Assert.IsTrue(panel.Find("ContentTag").gameObject.activeInHierarchy);
+            Assert.AreEqual("ExpeditionTag",panel.Find("ContentTag/Icon").GetComponent<Image>().sprite.name);
+            var previewOnly=Find("Pairc1066").transform.Find("Selection").gameObject.activeSelf;
             var firstPair=Find("Pairc5071").transform;
             Assert.IsNotNull(firstPair.Find("Face").GetComponent<BindingMap>());
             Assert.IsNotNull(firstPair.Find("Artifact").GetComponent<BindingMap>());
-            Assert.IsNotNull(firstPair.Find("LimitedFlag").GetComponent<Image>().sprite);
+            var flag=firstPair.Find("LimitedFlag");
+            var ribbon=flag.GetComponent<Image>().sprite;
+            Assert.AreEqual("GachaTitleFlag",ribbon.name);
+            var silk=flag.Find("Silk").GetComponent<RawImage>().uvRect;
+            var bounds=UnityEngine.Sprites.DataUtility.GetOuterUV(ribbon);
+            var padding=UnityEngine.Sprites.DataUtility.GetPadding(ribbon);
+            float sourceWidth=ribbon.rect.width-padding.x-padding.z;
+            float start=padding.x+(silk.xMin-bounds.x)*sourceWidth/(bounds.z-bounds.x);
+            float end=padding.x+(silk.xMax-bounds.x)*sourceWidth/(bounds.z-bounds.x);
+            Assert.That(start,Is.InRange(82f,100f),"缎带取样必须落在图集内无字的紫色区域");
+            Assert.That(end,Is.InRange(95f,106f));
             var footer=Find("GroupConfirm").transform.parent;
-            Assert.IsNotNull(footer.Find("Slot/Hero").GetComponent<Image>().sprite);
-            Assert.IsNotNull(footer.Find("Slot/Artifact").GetComponent<Image>().sprite);
+            Assert.AreEqual("PairSlot",footer.Find("Slot/Empty").GetComponent<Image>().sprite.name);
             Find("GroupHeroes").onClick.Invoke();
             yield return page.WaitForBanner();
             foreach(string id in new[]{"c5071","c1076","c5050"})
@@ -130,6 +272,11 @@ namespace AstralOath.Client.Tests
             }
             Assert.IsTrue(Find("GroupConfirm").interactable);
             Capture("GroupSelect");
+            Assert.AreEqual(new Vector2(1140,650),frame.sizeDelta);
+            Assert.IsFalse(previewOnly,"仅查看候选不应出现已选框");
+            Assert.IsTrue(Find("Pairc5050").transform.Find("Selection").gameObject.activeSelf);
+            Assert.IsFalse(footer.Find("Slot/Empty").gameObject.activeSelf);
+            Assert.IsFalse(panel.Find("ContentTag").gameObject.activeSelf);
             Assert.IsTrue(firstPair.Find("Picked").gameObject.activeInHierarchy);
             Assert.IsNotNull(Find("Removec5071").transform.Find("LimitedFlag"));
             Find("Pairc1024").onClick.Invoke();
