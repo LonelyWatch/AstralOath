@@ -867,10 +867,26 @@ namespace AstralOath.Client.BattleScene
                 key.EndsWith(".cfx", StringComparison.Ordinal) ? key : key + ".cfx";
         }
 
+        // key（string）是规范化资源地址。返回 JArray，供时长预算和播放共用。无文档时返回 null。
         private JArray EffectPrimitives(string key)
         {
             const string extension = ".scsp";
-            if (!key.EndsWith(extension, StringComparison.Ordinal)) return Document(key)?["primitive"] as JArray;
+            if (!key.EndsWith(extension, StringComparison.Ordinal))
+            {
+                var parts = Document(key)?["primitive"] as JArray;
+                // 这两份原表只写了裸 root。仅在第一项为已核对的唯一骨骼、第二项为对应粒子时补父名，
+                // 让时长估算和实际绑定都遵守同一父节点的寿命，保留原始缓存和其他资源的歧义告警。
+                if (parts?.Count == 2 && parts[0] is JObject rig && parts[1] is JObject particle &&
+                    (string)rig["format"] == "spine" && (string)particle["format"] == "particle" &&
+                    (string)particle["attach"] == "root" && (key, (string)rig["source"], (string)particle["source"]) is
+                        ("effect/twohanded_skill_04.cfx", "twohanded_sk4", "yellow_splash") or
+                        ("effect/onehanded_eff_skill_05.cfx", "onehanded_a_dark_sk5", "blue_wide_pati"))
+                {
+                    parts = (JArray)parts.DeepClone();
+                    parts[1]["attach"] = (string)rig["source"] + "/root";
+                }
+                return parts;
+            }
             if (!assets.TryGetValue(key, out var asset) || !asset.document)
             {
                 Warn("Missing skill presentation asset " + key);
@@ -1010,11 +1026,14 @@ namespace AstralOath.Client.BattleScene
         private bool HasSpineAction(string key, BattleSkeletonMetadata skeleton, string name)
         {
             if (name != null && skeleton.Durations.ContainsKey(name)) return true;
-            // These rigs use Fire as a strike marker while STG HIT already drives
-            // the impacts. Never rewind their playing animation at the marker.
+            // 这些骨骼的 Fire 对应技能图独立的 HIT。保留正在播放的动画，避免重复命中时从头播放。
             if (name == "Fire" && key is "effect/aming_skill_02_pillar.scsp" or "effect/wildred_sk1_target.scsp"
                 or "effect/cecilia_skill_02_new.scsp" or "effect/undead_candle_eff.scsp"
-                or "effect/eff_magic_dark_01.scsp" or "effect/sez_gaien_sk3eff_target.scsp") return false;
+                or "effect/eff_magic_dark_01.scsp" or "effect/sez_gaien_sk3eff_target.scsp"
+                or "effect/kartua_m_sk3eff.scsp" or "effect/onehanded_a_dark_sk5.scsp"
+                or "effect/archer3_hit.scsp" or "effect/axe_sk3eff.scsp" or "effect/twohanded_sk4.scsp"
+                or "effect/spear3_sk1eff_f.scsp" or "effect/spear3_sk3eff_f.scsp" or "effect/spear3_sk6eff.scsp"
+                or "effect/eff_magic_fire.scsp") return false;
             WarnSource($"Unmapped CFX action '{name}' in '{key}'.");
             return false;
         }
@@ -1303,6 +1322,8 @@ namespace AstralOath.Client.BattleScene
         private static Vector3 TargetCenter(BattlePreviewActor[] targets) =>
             targets.Aggregate(Vector3.zero, (sum, target) => sum + target.transform.position) / targets.Length;
 
+        // node（JObject）是弹道节点，target（BattlePreviewActor）是受击者，duration（float）为飞行秒数。
+        // 返回 void。沿演出时钟从发射骨骼移动到受击者，伤害仍由战斗事件结算。
         private void PlayShot(JObject node, BattlePreviewActor target, float duration)
         {
             string source = (string)node["source"];
@@ -1323,7 +1344,13 @@ namespace AstralOath.Client.BattleScene
             // The native graph provides a launch bone and travel time. The target's visual center is
             // the preview convention until the default target bone and SHOT y semantics are verified.
             Vector3 arrival = target.Bounds.center + Vector3.up * (Number(node, "y") * SourcePixel);
-            WarnSource($"SHOT {node["guid"]} uses the target bounds and authored y offset; original landing anchor is unverified.");
+            // 已逐帧验证的 300 毫秒弹道仍在预览诊断中注明落点推断，其他配置继续告警。
+            string landing = $"SHOT {node["guid"]} uses the target bounds and authored y offset; original landing anchor is unverified.";
+            if (currentPresentationId == "c_iterre_skill_01" && (int?)node["guid"] == 13 &&
+                key == "effect/i_terre_skill_01_ball.cfx" && bone == "hit" && Number(node,"time") == 300f &&
+                Number(node,"y") == -60f && (int?)node["rotate"] == 0)
+                diagnostics.Add(currentPresentationId + ": " + landing);
+            else WarnSource(landing);
             float started = time;
             Vector3 Position() => Vector3.Lerp(launch, arrival, Mathf.Clamp01((time - started) / duration));
             float side = caster.FacingDirection;
@@ -1357,6 +1384,9 @@ namespace AstralOath.Client.BattleScene
             if (string.IsNullOrEmpty(source)) return;
             int? location = (int?)node["location"];
             string anchorName = (string)node["locationParam"];
+            // 该节点的位置 42 指向对方整队，参数 0 为占位值。保留阵型中心和原表 25 像素纵向偏移。
+            if (currentPresentationId == "c_baal_m_skill_02" && (int?)node["guid"] == 10 &&
+                source == "baalcezanne_skill2.cfx" && location == 42 && anchorName == "0") anchorName = null;
             var offset = new Vector2(Number(node, "x"), Number(node, "y"));
             bool disableAutoFlipX = (bool?)node["disableAutoFlipX"] == true;
             if (!location.HasValue && string.IsNullOrEmpty(anchorName) &&
@@ -1416,6 +1446,9 @@ namespace AstralOath.Client.BattleScene
             bool fullSky = !location.HasValue && string.IsNullOrEmpty(anchorName) && source == "lunabianca_skill_03_sky.cfx";
             // The gem replaces Schniel at his own position before the party-wide burst.
             if (!location.HasValue && source == "schniel_skeff_sk2_2.cfx") location = 11;
+            // 兰蒂终击与镜头 19 同时指向敌方阵型，爆炸应保持在整队中心，不能跟随首个目标移动。
+            if (!location.HasValue && string.IsNullOrEmpty(anchorName) && currentPresentationId == "c_landy_skill_03" &&
+                (int?)node["guid"] == 23 && source == "landy_skill_03_final.cfx") location = 42;
             // Confirmed screen cues use the authored 216-unit vertical offset without an actor location.
             // Violet's closing petals cover the screen after LAYOUT resets, even
             // as the target moves. Keep their own (280,390) screen offset.
@@ -1425,7 +1458,9 @@ namespace AstralOath.Client.BattleScene
             bool screenLayer = string.IsNullOrEmpty(anchorName) && (currentPresentationId, source) is
                 ("c_celine_skill_02" or "c_celine_skill_03", "celine_skill2_bg.cfx") or
                 ("c_celine_skill_03", "celine_skill3_3_bg.cfx") or
-                ("c_politis_skill_03", "politis_skeff_sk3_2_f.cfx");
+                ("c_politis_skill_03", "politis_skeff_sk3_2_f.cfx") or
+                ("c_surin_m_skill_03", "surin_m_skill_03_final.cfx") or
+                ("c_baal_m_skill_03", "baal_sezan_m_skill_03_cusion.cfx");
             // The S3 star is on the center line in V16 (31:13.973 + frame 63).
             // Only the individual blasts (eff_05) use each target's location.
             bool starfield = currentPresentationId == "c_elena_skill_03" && string.IsNullOrEmpty(anchorName)
@@ -1601,7 +1636,8 @@ namespace AstralOath.Client.BattleScene
                 var links = new CfxLinkGroup(parts, WarnSource); cfxLinks.Add((effectId, links));
                 // 已识别的屏幕背景和前景在独立域内排序，不与角色相对位置的刀光、主特效混排。
                 bool absolute = key is "effect/celine_skill3_3_bg.cfx" or "effect/celine_skill2_bg.cfx"
-                    or "effect/politis_skeff_sk3_2_f.cfx" or "effect/haste_m_sk3_bg_b.cfx";
+                    or "effect/politis_skeff_sk3_2_f.cfx" or "effect/haste_m_sk3_bg_b.cfx"
+                    or "effect/surin_m_skill_03_final.cfx" or "effect/baal_sezan_m_skill_03_cusion.cfx";
                 var domain = absolute ? (cache.ScreenLayers ??= new SourceLayerOrder()) : cache.Layers;
                 links.EnableLayersWithSourcePlanes(domain,domain.CreateOwner(root,null,new SourceLayerAnchor(0,65,3000),WarnSource),
                     layerContext,true,cinematic==null?null:new Func<float,Renderer,Func<Material,bool>,SourceLayerAnchor?>(ResolveEffectPlane));

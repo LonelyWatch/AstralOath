@@ -18,6 +18,7 @@ namespace AstralOath.Client.Home
         GameToastBinder actionToast;
         bool acting;
 
+        // 参数 owner（BindingScope）管理本页事件与取消令牌。返回 void，绑定英雄标记和传送，锁音在操作成功后播放。
         void BindHeroActions(BindingScope owner)
         {
             actionToast = new GameToastBinder(GameToast.ForInstance(Inv<GameObject>("heroToast")));
@@ -34,20 +35,20 @@ namespace AstralOath.Client.Home
                 {
                     button.FeedbackSound=GameUiFeedback.Sound.Silent;
                     button.KeepBrightnessWhenDisabled=true;
-                    Inv<Image>("heroOn2").color=Color.white;
                 }
                 button.BindBack(owner,()=>MarkHero(which,owner.Token));
             }
             BindTransfer(owner);
         }
 
+        // 无参数。返回 void，按选中英雄的代表、收藏、锁定状态同步显示预制中的白底和黑色图标。
         void PaintHeroActions()
         {
             if(actionToast==null) return;
             for(int i=0;i<3;++i)
             {
                 bool on=selected!=null && (i==0?selected.representative:i==1?selected.favorite:selected.locked);
-                Inv<Image>("heroPlate"+i).enabled=on && i!=2;
+                Inv<Image>("heroPlate"+i).enabled=on;
                 Inv<Image>("heroOn"+i).enabled=on;
                 Inv<Image>("heroIcon"+i).enabled=!on;
                 Inv<GameButton>("heroMark"+i).interactable=growthApi!=null && selected!=null;

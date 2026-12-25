@@ -1,5 +1,5 @@
 {
-  "cost": 1000,
+  "cost": 120,
   "pairs": [
     { "hero": "c3001", "specialty": "c4001" },
     { "hero": "c3003", "specialty": "c4003" },

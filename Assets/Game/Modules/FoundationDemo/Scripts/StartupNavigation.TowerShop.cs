@@ -96,6 +96,7 @@ namespace AstralOath.Client.FoundationDemo
         private bool returnToTower => !string.IsNullOrEmpty(towerBattleToReturn);
         private bool startingTower;
 
+        // 无参数，返回 void。注册竞技场和商店的页面、资源及模拟战目录的导航回调。
         private void InstallTowerShop()
         {
             views.Register<ArenaTower>();
@@ -114,7 +115,7 @@ namespace AstralOath.Client.FoundationDemo
             lifetime.Add(exchangeHttp.Dispose);
             home.OpenShop = ct => OpenArenaShop(ct,ReturnHome,"normal");
             directory.OpenTower = OpenTower;
-            directory.OpenRecords = OpenBattleRecords;
+            directory.OpenRecords = ct => OpenBattleRecords(ct, fromSimulation: true);
         }
 
         private Task OpenTower(CancellationToken request) =>
@@ -134,7 +135,7 @@ namespace AstralOath.Client.FoundationDemo
             catch (OperationCanceledException) when (!request.IsCancellationRequested) { return null; }
         }
 
-        // request 控制切页，waitForReadyFrame 决定是否等待首帧，lastBattleId 用于查上一战奖励。
+        // request（CancellationToken）控制切页，waitForReadyFrame（bool）决定是否等待首帧，lastBattleId（string）用于查上一战奖励。
         // 返回 Task，绑定竞技场和出战页，预测预热与正式开战共用场景租约。
         private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame, string lastBattleId = null)
         {
@@ -200,7 +201,8 @@ namespace AstralOath.Client.FoundationDemo
                         await BattleOnlineLaunch.WaitForRetiredPreloadAsync(ct);
                         await StartTowerBattle(stage,heroes,ct,TakePreparation);
                     }, characterArt,
-                    ReturnHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => OpenTower(token)),
+                    ReturnHome, () => ReturnToArenaAsync(true, api, () => OpenTower(token), OpenSimulationAsync, scope.Token),
+                    () => OpenArenaShop(scope.Token, () => OpenTower(token)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
                     (s,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/"+s.number,JsonUtility.ToJson(s),ct,HttpMethod.Put),
@@ -216,7 +218,7 @@ namespace AstralOath.Client.FoundationDemo
                 binder.ConfigureFormationFilter = ConfigureFormationSets;
                 binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
-                binder.OpenRecords = OpenBattleRecords;
+                binder.OpenRecords = ct => OpenBattleRecords(ct, fromSimulation: false);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
                 binder.ShowOwnedHero = (id, level, stars, awakenings, instanceId, ct) =>

@@ -138,6 +138,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数。返回 IEnumerator，逐帧验证标记成功、重新打开和取消标记时的英雄页及列表。
         [UnityTest,Timeout(30000)]
         public IEnumerator HeroMarksAndSkillTotalSurviveReopeningTheBoundRoster()
         {
@@ -179,25 +180,39 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.25f);
                 var row=root.Require<ScrollRect>("rosterScroll").content.GetComponentsInChildren<BindingMap>()
                     .Single(m=>m.name==NodeLabel.Format("preview"));
+                // 参数 crown、star、locked 均为 bool，分别表示预期代表、收藏与锁定状态。返回 void，校验各标记。
                 void AssertMarks(bool crown,bool star,bool locked)
                 {
                     Assert.That(root.Require<Image>("heroOn0").enabled,Is.EqualTo(crown));
                     Assert.That(root.Require<Image>("heroOn1").enabled,Is.EqualTo(star));
-                    Assert.That(root.Require<Image>("heroOn2").enabled,Is.EqualTo(locked));
+                    Assert.That(root.Require<Image>("heroOn2").isActiveAndEnabled,Is.EqualTo(locked));
+                    Assert.That(root.Require<Image>("heroPlate2").isActiveAndEnabled,Is.EqualTo(locked));
+                    Assert.That(root.Require<Image>("heroIcon2").isActiveAndEnabled,Is.EqualTo(!locked));
+                    if(locked)
+                    {
+                        Assert.That(root.Require<Image>("heroPlate2").sprite,Is.SameAs(root.Require<Image>("heroPlate1").sprite));
+                        Assert.That(root.Require<Image>("heroOn2").color,Is.EqualTo(Color.black));
+                        Assert.That(SourceAssetKey.Of(root.Require<Image>("heroOn2").sprite),Is.EqualTo("cm_icon_etclocked"));
+                        var symbol=root.Require<Image>("heroOn2").rectTransform;
+                        var plate=root.Require<Image>("heroPlate2").rectTransform;
+                        Assert.That(symbol.rect.height*symbol.localScale.y,Is.LessThanOrEqualTo(plate.rect.height*.75f));
+                    }
                     Assert.That(row.Require<Image>("representative").enabled,Is.EqualTo(crown));
                     Assert.That(row.Require<Image>("favorite").enabled,Is.EqualTo(star));
                     Assert.That(row.Require<BindingMap>("skillPlus").Require<GameText>("label").text,Is.EqualTo("+2"));
                 }
-                AssertMarks(pass==1,pass==1,pass==1);
-                if(pass==1)
+                // 参数 state（string）为截图状态名。返回 void，仅在配置验收目录时记录当前界面。
+                void Record(string state)
                 {
                     var folder=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
                     if(!string.IsNullOrEmpty(folder))
                     {
                         render.Layer();
-                        render.Capture(new AnchorRenderScope.Frame{state="MarkedReopen",crop=new Rect(0,0,2348,1320)},folder,null);
+                        render.Capture(new AnchorRenderScope.Frame{state=state,crop=new Rect(0,0,2348,1320)},folder,null);
                     }
                 }
+                Record(pass==1?"MarkedReopen":"BeforeMarks");
+                AssertMarks(pass==1,pass==1,pass==1);
                 for(int i=0;i<3;i++)
                 {
                     var button=root.Require<GameButton>("heroMark"+i);
@@ -211,6 +226,7 @@ namespace AstralOath.Client.Tests
                         yield return null;
                     }
                 }
+                Record(pass==0?"AfterLock":"AfterUnlock");
                 AssertMarks(true,pass==0,pass==0);
                 Assert.That(profileRefreshes,Is.EqualTo(1),"A repeated crown click must not write again.");
             }

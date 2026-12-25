@@ -10,7 +10,11 @@
     },
     {
       "key": "dungeon.sweep.requirements",
-      "text": "账号等级达到 {0} 级，并连续通关本关卡 2 次后解锁扫荡。"
+      "text": "连续通关本关 {1} 次后解锁扫荡。当前连胜 {0}/{1}"
+    },
+    {
+      "key": "dungeon.sweep.locked",
+      "text": "连续通关本关 {0} 次后解锁扫荡。请重新进入关卡查看进度。"
     },
     {
       "key": "dungeon.sweep.energy",

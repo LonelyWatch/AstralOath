@@ -28,14 +28,24 @@ namespace AstralOath.Editor
             }
         }
 
+        // active（Image）为已上锁标记。返回 void，使用成套的实心锁，并在白底的上下留出与收藏星相当的间隙。
+        static void SetHeroLockMark(Image active)
+        {
+            active.sprite = BagArt("cm_icon_etclocked");
+            active.rectTransform.localScale = new Vector3(.8f, .8f, 1f);
+        }
+
+        // overview（RectTransform）为英雄概览，outer（List<(string Key,Object Target)>）接收控件，i（int）依次为代表、收藏和锁定，
+        // art（Sprite）是未选中图。返回 void，选中图与共用白底分层，闭锁使用与开锁配套的留白图。
         static void BuildHeroMark(RectTransform overview, List<(string Key,Object Target)> outer, int i, Sprite art)
         {
             var root = Area(overview,"HeroAction"+i,.075f+i*.057f,.908f,.039f,.065f);
             var button = Button(root,null,Color.clear);
             var back = Paint(Area(root,"Active",.075f,.12f,.85f,.76f),CommonArt("_btn_small_white"),Color.white,sliced:true);
             var glyph = Picture(root,"Symbol",art,.20f,.17f,.60f,.66f,true);
-            var active = Picture(root,"ActiveSymbol",i==2?Art("cm_icon_etclock"):i==1?GrowthArt("IconMenuFavorite2"):art,
+            var active = Picture(root,"ActiveSymbol",i==1?GrowthArt("IconMenuFavorite2"):art,
                 .20f,.17f,.60f,.66f,true);
+            if(i==2) SetHeroLockMark(active);
             active.color = Color.black;
             active.enabled = back.enabled = false;
             outer.Add(("heroMark"+i,button)); outer.Add(("heroIcon"+i,glyph));

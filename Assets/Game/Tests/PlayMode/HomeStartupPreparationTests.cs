@@ -58,6 +58,8 @@ namespace AstralOath.Client.Tests
                 ["arena/room"]="Arena/Res/Prefab/ArenaRoom.prefab", ["home/more-menu"]="Home/Res/Prefab/HomeMoreMenu.prefab",
                 ["arena/draft"]="Arena/Res/Prefab/ArenaDraft.prefab", ["arena/draft-art"]="Arena/Configs/ArenaDraftArt.asset",
                 ["arena/tower"]="Arena/Res/Prefab/ArenaTower.prefab",
+                [BattleRecords.Address]="Arena/Res/Prefab/BattleRecords.prefab",
+                [BattleRecordLabels.Address]="Arena/Configs/BattleRecordText.json",
                 ["home/hero-inventory"]="Home/Res/Prefab/HeroInventory.prefab", ["summon/window"]="Summon/Res/Prefab/SummonWindow.prefab",
                 ["home/hero-art"]="Home/Configs/HomeHeroArt.asset", ["home/artifact-art"]="Home/Configs/ArtifactArtCatalog.asset",
                 ["summon/presentation"]="Summon/Res/Presentation/SummonPresentation.asset", ["summon/iseria-skill"]="Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset"
@@ -94,6 +96,7 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<bool> AllowFriendRead = new TaskCompletionSource<bool>();
             internal bool CrossOpening, CrossFreeReset, FailFirstArtifact, KeepArenaRoom, SlowDirectory;
             internal bool HoldTowerRead, WithRoster;
+            internal volatile bool SimulationLocked;
             internal int InventoryVersion;
             internal int EquipmentVersion = 1;
             internal bool RejectEquipment;
@@ -276,8 +279,11 @@ namespace AstralOath.Client.Tests
                     if (line[1] == "/api/arena/tower")
                     {
                         if (HoldTowerRead) await AllowTowerRead.Task.ConfigureAwait(false);
-                        body = "{\"rankId\":\"bronze\",\"currentStage\":1,\"stages\":[{\"stage\":1,\"level\":1,\"heroIds\":[],\"unlocked\":true}]}";
+                        body = "{\"rankId\":\"bronze\",\"playerRank\":40,\"simulationHeroCount\":" + (SimulationLocked ? 9 : 10) +
+                            ",\"currentStage\":1,\"stages\":[{\"stage\":1,\"level\":1,\"heroIds\":[],\"unlocked\":true}]}";
                     }
+                    if (line[1] == "/api/arena/tower/squads")
+                        body = "{\"selectedSquad\":1,\"squads\":[{\"number\":1,\"heroInstanceIds\":[\"\",\"\",\"\",\"\"]}]}";
                     if (line[1].StartsWith("/api/development/gm"))
                     {
                         var otherBalances = new[] { "epicBookmarks", "goldTransmitStones", "galaxyBookmarks", "mysticMedals",
@@ -312,6 +318,12 @@ namespace AstralOath.Client.Tests
                     if (line[1] == "/api/summon/storage") body = StoredRewards;
                     if (line[1] == "/api/summon/storage/claim") body = "{\"items\":[]}";
                     if (line[1] == "/api/arena/rooms/current") { status = "204 No Content"; body = ""; }
+                    if (line[1].StartsWith("/api/battle-records?", StringComparison.Ordinal)) body = "{\"records\":[]}";
+                    if (SimulationLocked && line[1] == "/api/arena/rooms/current")
+                    {
+                        status = "403 Forbidden";
+                        body = "{\"code\":\"simulation_locked\"}";
+                    }
                     if (line[1].StartsWith("/api/arena/rooms?", StringComparison.Ordinal)) body = "{\"rooms\":[]}";
                     if ((KeepArenaRoom || SlowDirectory) && line[1].StartsWith("/api/arena/rooms", StringComparison.Ordinal))
                     {
@@ -739,6 +751,8 @@ namespace AstralOath.Client.Tests
             Check(false, false, coverBag: true);
         [UnityTest] public IEnumerator HomeReusesLoginResourcesForBagHeroesAndSummon() => Check(false, false);
         [UnityTest, Timeout(30000)] public IEnumerator TowerFirstReadIsCoveredUntilReadyFrame() => Check(false, false, coverTower: true);
+        // 无参数，返回 IEnumerator。从两个真实入口进入战报，模拟回放结束后沿原路返回，并复核失去资格的情况。
+        [UnityTest, Timeout(60000)] public IEnumerator BattleRecordsBackTracksEntryAcrossReplay() => Check(false, false, records: true);
         [UnityTest, Timeout(30000)] public IEnumerator FriendEntryCoversFirstReadAndReopens() => Check(false, false, coverFriends: true);
         [UnityTest, Timeout(120000)] public IEnumerator GmActionsRetryAndRefreshTheAccount() => Check(false, false, gm: true);
         [UnityTest] public IEnumerator CancellingLoginRemovesTheBlackScreen() => Check(true, false);
@@ -1023,7 +1037,11 @@ namespace AstralOath.Client.Tests
             Assert.That(condition(), Is.True, message);
         }
 
-        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false, bool coverFriends = false, bool coverBag = false)
+        // 参数均为 bool。cancel 取消登录，fail 模拟主页加载失败，crossFreeReset 跨免费重置，failFirstArtifact 让神器首读失败，
+        // recoverRoom 恢复原房间，slowDirectory 延迟目录，waitInArena 验证缓存，sampleFade 采样过场，gm 验证管理操作，
+        // coverTower 检查竞技场遮罩，crossOpening 跨卡池开放，coverFriends 和 coverBag 检查好友及背包遮罩，
+        // records 检查战报入口、回放与模拟战资格。返回 IEnumerator，在登录后的真实页面上执行所选场景。
+        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false, bool coverFriends = false, bool coverBag = false, bool records = false)
         {
             using var server = new ReadServer { CrossOpening = crossOpening, CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower, WithRoster = coverBag };
             using var owner = new BindingScope(default);
@@ -1094,6 +1112,74 @@ namespace AstralOath.Client.Tests
                 start.GetAwaiter().GetResult();
                 var home = Page("HomeWindow");
                 Assert.That(home.gameObject.activeInHierarchy, Is.True);
+                if (records)
+                {
+                    var navigation = services.Get<IAppShutdown>();
+                    const BindingFlags privateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+                    var type = navigation.GetType();
+                    yield return ClickReady(home, "arena");
+                    yield return WaitForState(() => Page("ArenaTower") && Page("ArenaTower").gameObject.activeInHierarchy &&
+                        !cover.activeInHierarchy, "竞技场未打开。");
+                    var tower = Page("ArenaTower");
+                    var directory = Page("ArenaDirectory");
+                    foreach (bool simulation in new[] { false, true, true })
+                    {
+                        bool revoked = simulation && directory.gameObject.activeInHierarchy;
+                        if (simulation && !revoked)
+                        {
+                            yield return ClickReady(tower, "simulation");
+                            yield return WaitForState(() => directory.gameObject.activeInHierarchy &&
+                                directory.Require<GameButton>("create").IsInteractable(), "模拟战未打开。");
+                        }
+                        yield return ClickReady(simulation ? directory : tower, simulation ? "records" : "record");
+                        yield return WaitForState(() => Page("BattleRecords") && Page("BattleRecords").gameObject.activeInHierarchy &&
+                            !cover.activeInHierarchy, "记录页未打开。");
+                        if (!revoked)
+                        {
+                            // 走原生场景发出的两个通知，跳过测试服务器没有提供的回放带和演出资源。
+                            var previous = Page("BattleRecords");
+                            type.GetField("returnToRecords", privateInstance).SetValue(navigation, true);
+                            var returning = (Task)type.GetMethod("ReturnFromBattleAsync", privateInstance).Invoke(navigation, null);
+                            yield return WaitForState(() => returning.IsCompleted, "回放未返回记录页。");
+                            returning.GetAwaiter().GetResult();
+                            type.GetMethod("ReplayExited", privateInstance).Invoke(navigation, null);
+                            yield return null;
+                            Assert.That(Page("BattleRecords"), Is.Not.SameAs(previous));
+                        }
+                        server.SimulationLocked = revoked;
+                        int checks = server.Calls.Count(x => x == "GET /api/arena/rooms/current");
+                        yield return ClickReady(Page("BattleRecords"), "back");
+                        yield return WaitForState(() => (tower.gameObject.activeInHierarchy || directory.gameObject.activeInHierarchy)
+                            && !cover.activeInHierarchy, "战报没有返回竞技场或模拟战。");
+                        Assert.That(directory.gameObject.activeInHierarchy, Is.EqualTo(simulation && !revoked));
+                        Assert.That(tower.gameObject.activeInHierarchy, Is.EqualTo(!simulation || revoked));
+                        if (!simulation) Assert.That(server.Calls.Any(x => x.Contains("/api/arena/rooms")), Is.False);
+                        Assert.That(server.Calls.Count(x => x == "GET /api/arena/rooms/current"),
+                            Is.EqualTo(checks + (simulation ? 1 : 0)), "返回时只有模拟战入口应读一次当前房间。");
+                    }
+                    // 目录已拒绝资格且刷新到 9 名英雄，点击塔页模拟战不得发请求。
+                    int prior = server.Calls.Count(x => x == "GET /api/arena/rooms/current");
+                    yield return ClickReady(tower, "simulation");
+                    yield return null;
+                    Assert.That(server.Calls.Count(x => x == "GET /api/arena/rooms/current"), Is.EqualTo(prior));
+                    // 通过普通战报返回，刷新到合格状态。再次点击之前失去资格，不能让旧快照打开目录。
+                    server.SimulationLocked = false;
+                    yield return ClickReady(tower, "record");
+                    yield return WaitForState(() => Page("BattleRecords") && Page("BattleRecords").gameObject.activeInHierarchy &&
+                        !cover.activeInHierarchy, "未能重新打开普通战报。");
+                    yield return ClickReady(Page("BattleRecords"), "back");
+                    yield return WaitForState(() => tower.gameObject.activeInHierarchy && !cover.activeInHierarchy, "未能刷新竞技场资格。");
+                    server.SimulationLocked = true;
+                    int reads = server.Calls.Count(x => x == "GET /api/arena/tower");
+                    yield return ClickReady(tower, "simulation");
+                    yield return WaitForState(() => directory.gameObject.activeInHierarchy ||
+                        (server.Calls.Count(x => x == "GET /api/arena/tower") > reads && !cover.activeInHierarchy),
+                        "资格失效后没有刷新竞技场。");
+                    Assert.That(directory.gameObject.activeInHierarchy, Is.False, "资格失效后不能先展示空目录再处理拒绝。");
+                    Assert.That(tower.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(server.Calls.Count(x => x == "GET /api/arena/rooms/current"), Is.EqualTo(prior + 1));
+                    yield break;
+                }
                 if (coverFriends)
                 {
                     const string read = "GET /api/friends?page=0";

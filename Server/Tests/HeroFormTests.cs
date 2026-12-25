@@ -97,6 +97,7 @@ public sealed class HeroFormTests
         Assert.Equal(2, after.EnumerateArray().Count(h => h.GetProperty("templateId").GetString() == Specialty));
     }
 
+    // 无参数。返回 Task，确认余额不足、旧报价或越权请求均不改变英雄和余额。
     [MySqlFact]
     public async Task UnderfundedStaleUnpricedOrForeignRequestsCannotChangeShapeOrDebit()
     {
@@ -106,9 +107,11 @@ public sealed class HeroFormTests
         using var player = session;
         using var other = foreign;
         var ids = InventoryTests.AssertStarters(await InventoryTests.Read(player, default));
-        await Grant(player, "skystones", Price - 1);
+        await Grant(player, "skystones", 119);
+        Check(await SocialFixture.Get(player, Path(ids[0])), ids[0], Base, Specialty, false, 119);
         await Rejected(player, ids[0], Switch(), HttpStatusCode.Conflict);
-        await Grant(player, "skystones", Price + 500);
+        await Grant(player, "skystones", 1000);
+        await Rejected(player, ids[0], Switch(cost: 1000), HttpStatusCode.Conflict);
         await Rejected(other, ids[0], Switch(), HttpStatusCode.NotFound);
         await Rejected(player, ids[0], Switch(cost: 0), HttpStatusCode.Conflict);
         await Rejected(player, ids[0], new { requestId = SocialFixture.Id(), action = "specialty", expectedHeroId = Base, targetHeroId = Specialty }, HttpStatusCode.Conflict);
@@ -117,7 +120,7 @@ public sealed class HeroFormTests
         var ordinary = await SocialFixture.Get(player, Path(ids[1]));
         Assert.False(ordinary.TryGetProperty("specialty", out var quote) && quote.ValueKind != JsonValueKind.Null);
         await Rejected(player, ids[1], Switch("c1005"), HttpStatusCode.Conflict);
-        Check(await SocialFixture.Get(player, Path(ids[0])), ids[0], Base, Specialty, false, Price + 500);
+        Check(await SocialFixture.Get(player, Path(ids[0])), ids[0], Base, Specialty, false, 1000);
         Assert.Equal(0, await f.Count("SELECT COUNT(*) FROM summon_wallet_entry WHERE player_id=@p AND currency='skystones' AND amount<0", owner));
         Assert.Equal(0, await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='inventory.hero.specialty'", owner));
     }

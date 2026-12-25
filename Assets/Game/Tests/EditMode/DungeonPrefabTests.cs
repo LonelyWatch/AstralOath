@@ -155,7 +155,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(profile, Is.EqualTo(AstralOath.Client.Home.AccountHeaderPage.Hero));
             }
         }
-        // 无参数，返回 void。核对原布局的背包比例、两个掉落预览的通用数量样式和结算装备标记。
+        // 无参数，返回 void。核对背包比例、备战与结算通用奖励格的内容边距、数量样式和装备专属标记。
         [Test]
         public void ReadyRewardsUseSharedItemsAndSourceBagProportions()
         {
@@ -168,10 +168,18 @@ namespace AstralOath.Client.Tests
                 Is.EqualTo(25.5f).Within(.01f));
             var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/RewardItem.prefab")
                 .GetComponent<BindingMap>().Require<GameText>("quantity");
-            foreach (var panel in new[] { ready, ready.Require<BindingMap>("bossPanel") })
+            var settlement = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReward.prefab").GetComponent<BindingMap>();
+            foreach (var row in new[] { ready.Require<BindingMap>("rewardTemplate"),
+                ready.Require<BindingMap>("bossPanel").Require<BindingMap>("rewardTemplate"),
+                settlement.Require<BindingMap>("itemTemplate") })
             {
-                var row = panel.Require<BindingMap>("rewardTemplate");
                 var tile = row.Require<BindingMap>("item");
+                var frame = tile.Require<Image>("frame").rectTransform;
+                var icon = tile.Require<Image>("icon").rectTransform;
+                Assert.That(icon.parent, Is.SameAs(frame));
+                Assert.That(icon.anchoredPosition, Is.EqualTo(Vector2.zero));
+                Assert.That(icon.rect.width, Is.EqualTo(frame.rect.width * 80f / 96f).Within(.01f));
+                Assert.That(icon.rect.height, Is.EqualTo(frame.rect.height * 80f / 96f).Within(.01f));
                 var count = tile.Require<GameText>("quantity");
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(count), Is.SameAs(source));
                 Assert.That(count.font, Is.SameAs(source.font));
@@ -183,8 +191,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(row.Require<GameButton>("button").targetGraphic.raycastTarget, Is.True);
                 Assert.That(row.GetComponentInChildren<EquipmentCardLayout>(true), Is.Null);
             }
-            var result = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReward.prefab")
-                .GetComponent<BindingMap>().Require<BindingMap>("rewardTemplate");
+            var result = settlement.Require<BindingMap>("rewardTemplate");
             result.Require<GameText>("level");
             result.Require<Image>("setIcon");
         }

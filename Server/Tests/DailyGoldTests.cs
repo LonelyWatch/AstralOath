@@ -3,6 +3,7 @@ using Xunit;
 
 public sealed partial class DungeonHttpTests
 {
+    /// <summary>无参数，返回 Task。验证三胜解锁后每日任务只发固定金币，存量加成只影响有效期内的新结算。</summary>
     [MySqlFact]
     public async Task DailyMailPaysFlatGoldAndOnlyAnExistingBoostAffectsLaterSettlements()
     {
@@ -11,7 +12,7 @@ public sealed partial class DungeonHttpTests
         await using var account = await DailyQuestTests.Register(f.Social.Factory, client);
         await DailyQuestTests.Enter(client);
         var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
-        await SetSweepRank(f, account.Id);
+        await SetRankTen(f, account.Id);
         long before = await f.Balance(account.Id, "gold");
         await SweepAttempt(client, heroes);
         Assert.Equal(before + 5000, await f.Balance(account.Id, "gold"));
@@ -23,6 +24,8 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(claimed, await f.Balance(account.Id, "gold"));
         await SweepAttempt(client, heroes);
         Assert.Equal(claimed + 5000, await f.Balance(account.Id, "gold"));
+        await SweepAttempt(client, heroes);
+        Assert.Equal(claimed + 10000, await f.Balance(account.Id, "gold"));
 
         // Previously activated boosts still apply to new settlements until they expire.
         await f.Execute("""
@@ -38,7 +41,7 @@ public sealed partial class DungeonHttpTests
             ("@player", account.Id));
         Assert.Equal(11000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
         Assert.Equal(5000, Quantity(await SocialFixture.Post(client, SweepGold, new { requestId = SocialFixture.Id(), count = 1, revision })));
-        Assert.Equal(claimed + 5000 + 11000 + 5000, await f.Balance(account.Id, "gold"));
+        Assert.Equal(claimed + 10000 + 11000 + 5000, await f.Balance(account.Id, "gold"));
 
         static int Quantity(JsonElement receipt) => receipt.GetProperty("rewards").GetProperty("materials")
             .EnumerateArray().Single(r => r.GetProperty("id").GetString() == "gold").GetProperty("quantity").GetInt32();

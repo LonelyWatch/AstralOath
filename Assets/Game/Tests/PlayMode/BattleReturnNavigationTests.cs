@@ -1,10 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.Arena;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Core;
+using AstralOath.Client.FoundationDemo;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -27,6 +32,62 @@ namespace AstralOath.Client.Tests
 
         [UnityTest] public IEnumerator ReturningHostNeverExposesDraftWhileLeavingTheRoom() => Return(false);
         [UnityTest] public IEnumerator ReturningGuestCanRestoreAnExistingRoomWithoutDraftFlash() => Return(true);
+
+        private sealed class Admission : HttpMessageHandler
+        {
+            internal HttpStatusCode Reply;
+            internal readonly List<string> Requests = new();
+
+            // request（HttpRequestMessage）是模拟战请求，token（CancellationToken）控制网络超时与页面取消。
+            // 返回 Task<HttpResponseMessage>，模拟没有在场房间或资格不足的响应。
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                Requests.Add(request.Method + " " + request.RequestUri.AbsolutePath);
+                return Task.FromResult(new HttpResponseMessage(Reply)
+                {
+                    Content = new StringContent(Reply == HttpStatusCode.Forbidden ? "{\"code\":\"simulation_locked\"}" : "")
+                });
+            }
+        }
+
+        // 无参数，返回 IEnumerator。按真实导航选择返回页，复验来源与服务端资格，不能先打开目录再处理 403。
+        [UnityTest, Timeout(10000)]
+        public IEnumerator BattleRecordsReturnToTheirEntryAndRecheckSimulationAdmission()
+        {
+            var route = typeof(StartupNavigation).GetMethod("ReturnToArenaAsync", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.That(route, Is.Not.Null, "战斗记录需要区分普通竞技场和模拟战入口。");
+            using var owner = new CancellationTokenSource();
+            var server = new Admission();
+            using var api = new ArenaApi(new Uri("http://localhost/"), owner.Token,
+                new GameAccountSession("test", "local", "Local", "c1001"), server);
+            var pages = new List<string>();
+            Func<Task> tower = () => { pages.Add("tower"); return Task.CompletedTask; };
+            Func<ArenaRoomState, Task> directory = state => { pages.Add(state == null ? "simulation" : "room"); return Task.CompletedTask; };
+            foreach (var step in new[]
+            {
+                (simulation: false, reply: HttpStatusCode.NoContent, expected: "tower"),
+                (simulation: true, reply: HttpStatusCode.NoContent, expected: "simulation"),
+                (simulation: true, reply: HttpStatusCode.Forbidden, expected: "tower"),
+                (simulation: false, reply: HttpStatusCode.Forbidden, expected: "tower")
+            })
+            {
+                pages.Clear();
+                server.Requests.Clear();
+                server.Reply = step.reply;
+                var task = (Task)route.Invoke(null, new object[] { step.simulation, api, tower, directory, owner.Token });
+                yield return new WaitUntil(() => task.IsCompleted);
+                task.GetAwaiter().GetResult();
+                Assert.That(pages, Is.EqualTo(new[] { step.expected }));
+                Assert.That(server.Requests, Is.EqualTo(step.simulation ? new[] { "GET /api/arena/rooms/current" } : Array.Empty<string>()));
+            }
+            pages.Clear();
+            owner.Cancel();
+            var canceled = (Task)route.Invoke(null, new object[] { true, api, tower, directory, owner.Token });
+            yield return new WaitUntil(() => canceled.IsCompleted);
+            Assert.That(canceled.IsCanceled, Is.True);
+            Assert.That(pages, Is.Empty);
+        }
 
         private static IEnumerator Return(bool recoverRoom)
         {

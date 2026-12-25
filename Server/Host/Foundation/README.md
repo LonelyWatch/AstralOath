@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+[093 迁移](Migrations/093DungeonSweep.sql) 替换 `dungeon_progress` 的连胜约束，按同关实战历史重算三连胜资格，保留已结算的扫荡回执。执行前停旧服写入，规则及复验见[扫荡解锁](../Dungeons/README.md#扫荡解锁)。
+
 副本首领的 [092 迁移](Migrations/092DungeonBoss.sql) 随标准迁移链执行。同步更新怪物定义与关卡敌阵，保持关卡奖励及经验表不变。升级前后核对方式见[副本配置](../Dungeons/README.md#精灵首领与高阶副本)。
 
 ## HTTPS 证书

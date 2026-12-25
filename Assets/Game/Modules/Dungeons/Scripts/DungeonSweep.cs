@@ -17,6 +17,7 @@ namespace AstralOath.Client.Dungeons
         readonly DungeonStageDto stage;
         readonly BindingScope owner;
         readonly Action refresh, close;
+        bool unlockRejected;
         public bool Busy { get; private set; }
 
         internal DungeonSweep(DungeonUiServices services, ILocaleService locale, DungeonPageDto page,
@@ -37,11 +38,13 @@ namespace AstralOath.Client.Dungeons
         // A pending receipt stays reachable even after the original spend depleted the wallet.
         internal bool Available => services.PendingSweeps.ContainsKey(stage.id) || BlockedReason() == null;
 
+        // 检查关卡本身是否开放、服务端永久资格及体力。无参数，返回 string 提示或 null 表示可扫荡。
         string BlockedReason()
         {
-            if (page.sweepRank <= 0 || page.sweepLimit <= 0 || page.revision == 0 || stage.energyCost <= 0 ||
+            if (page.sweepRequiredWins <= 0 || page.sweepLimit <= 0 || page.revision == 0 || stage.energyCost <= 0 ||
                 !DungeonSelection.CanEnter(stage, page.rank)) return Text("unavailable");
-            if (page.rank < page.sweepRank || !stage.sweepUnlocked) return Text("requirements", page.sweepRank);
+            if (unlockRejected) return Text("locked", page.sweepRequiredWins);
+            if (!stage.sweepUnlocked) return Text("requirements", stage.sweepStreak, page.sweepRequiredWins);
             if (page.energy < stage.energyCost) return Text("energy");
             return null;
         }
@@ -51,6 +54,8 @@ namespace AstralOath.Client.Dungeons
         internal void OpenInventoryWarning(BindingMap panel, BindingScope scope) =>
             BindPanel(panel, scope, Text("inventory"));
 
+        // 绑定扫荡提示、选量和回执重试。panel（BindingMap）为弹板，scope（BindingScope）为本次打开的作用域，
+        // startWarning（string）为开战时的可选警告。返回 void，关闭后解绑并取消尚未完成的等待。
         void BindPanel(BindingMap panel, BindingScope scope, string startWarning)
         {
             var summary = panel.Require<GameText>("summary");
@@ -153,7 +158,7 @@ namespace AstralOath.Client.Dungeons
                 {
                     string message = error.Message switch
                     {
-                        "dungeon_sweep_rank" or "dungeon_sweep_locked" => Text("requirements", page.sweepRank),
+                        "dungeon_sweep_locked" => Text("locked", page.sweepRequiredWins),
                         "energy_insufficient" => Text("energy"),
                         "equipment_inventory_full" => Text("inventory"),
                         "resource_overflow" => Text("overflow"),
@@ -166,7 +171,9 @@ namespace AstralOath.Client.Dungeons
                     {
                         Resolve();
                         summary.text = message;
-                        if (retry)
+                        // 目录快照已失效，服务端未返回最新进度，留在当前页时不再用旧资格发起购买。
+                        if (error.Message == "dungeon_sweep_locked") unlockRejected = true;
+                        if (retry || unlockRejected)
                         {
                             // A rejected retry ends the old order. Never turn the retry button
                             // into a new purchase using an obsolete quantity range.

@@ -80,8 +80,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         return rules.Level(Convert.ToInt64(await q.ExecuteScalarAsync(ct)));
     }
 
-    // A single win remains a clear even if a later loss or abandonment resets
-    // the streak before the second win. Include victories predating sweep progress.
+    /// <summary>取得所有已首通关卡，连胜中断不会撤销首通。参数 db（MySqlConnection）为连接，tx（MySqlTransaction）为读取事务，
+    /// owner（string）为玩家 ID，ct（CancellationToken）用于取消。返回 Task&lt;HashSet&lt;string&gt;&gt;，完成后取得关卡 ID 集合。</summary>
     private static async Task<HashSet<string>> ClearedStages(MySqlConnection db,MySqlTransaction tx,string owner,CancellationToken ct)
     {
         using var query=Sql(db,tx,owner,
@@ -93,6 +93,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         return cleared;
     }
 
+    /// <summary>读取玩家副本目录、关卡开放条件及扫荡进度。参数 owner（string）为玩家 ID，ct（CancellationToken）用于取消。
+    /// 返回 Task&lt;object&gt;，完成后取得同一事务中的副本列表和资源快照。</summary>
     internal async Task<object> List(string owner,CancellationToken ct)
     {
         await using var db=await Open(owner,ct);
@@ -104,7 +106,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         var progress=await Progress(db,tx,owner,ct);
         var clearedStages=await ClearedStages(db,tx,owner,ct);
         var result=new{current.Revision,rank,energy=energy.Balance,naturalEnergyCap=energy.NaturalCap,
-            sweepRank=SweepRank,sweepLimit=SweepLimit,
+            // 旧客户端仍会比较 sweepRank，最低账号等级代表无额外门槛。
+            sweepRank=1,sweepRequiredWins=SweepRequiredWins,sweepLimit=SweepLimit,
             types=current.Catalog.Types,stages=current.Catalog.Stages.Select(s=>new{s.Id,s.TypeId,s.Difficulty,s.DisplayName,
                 s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.EquipmentDropTableId,
                 unlocked=s.UnlockRank<=rank,battleAvailable=s.EnemyRef!=null && current.Enemies.Any(e=>e.Id==s.EnemyRef),

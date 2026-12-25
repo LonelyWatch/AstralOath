@@ -1,5 +1,11 @@
 # 副本服务端
 
+## 扫荡解锁
+
+扫荡没有单独的等级门槛。账号能进入该关后，在同一区服、同一关卡连续获得三场胜利即可永久解锁扫荡。每次副本以整场的最终结算为准，清掉一波不计一次。失败、平局或主动放弃会把当前连胜归零，已解锁的资格保留。其他关卡、进行中的战斗、重发指令、重读奖励和扫荡均不影响该关进度。
+
+[093 迁移](../Foundation/Migrations/093DungeonSweep.sql) 替换 065 的两胜约束，按 `completed_at`、`created_at`、`id` 顺序读取实战历史。曾三连胜的关卡保留资格，当前只有两连胜且从未三连胜的关卡显示 2/3，再赢一场即可扫荡。旧扫荡回执仍可按原请求号读取，无重复扣费或发奖。迁移前停止旧服写入，迁移后使用新服。[扫荡回归](../../Tests/DungeonSweepTests.cs) 覆盖低等级解锁、高等级仍须三胜、升级重跑及并发重试。
+
 ## 精灵首领与高阶副本
 
 [092 迁移](../Foundation/Migrations/092DungeonBoss.sql) 在同一条语句中升级 `undying-memory` 的怪物目录和敌阵。仅升级旧目录和旧编排一致的实例。按模板 ID 连接并逐属性比较旧默认值，保留运营调过的属性值和模板顺序。目录版本首次命中时递增一次，重试无变化。自定义编排或怪物目录需要单独核对。迁移后检查 16 个怪物定义、56 关合计 133 波，末波五类精灵。切换时需同步发布能表现四个新首领的资源。旧战斗沿用冻结快照。
@@ -52,10 +58,10 @@
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
-- `GET /api/dungeons`：56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRank` 为扫荡所需账号等级（10），`sweepLimit` 为单次上限（100）。每关返回当前连胜 `sweepStreak`（最多 2）及永久资格 `sweepUnlocked`。
+- `GET /api/dungeons` 返回 56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为解锁所需连胜数（3），`sweepLimit` 为单次上限（100）。每关返回当前连胜 `sweepStreak`（最多 3）及永久资格 `sweepUnlocked`。旧客户端读取的 `sweepRank` 固定为 1。
 - `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
-- `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。账号等级达标、关卡开放且该关曾连续通关两次才可扫荡。返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。
+- `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。关卡未开放时返回 `409 dungeon_stage_locked`，已开放但未取得扫荡资格时返回 `409 dungeon_sweep_locked`。成功返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。
 - `POST /api/dungeons/stages/{stageId}/start`：`{requestId,heroInstanceIds}`；requestId 为非零 N 格式 UUID，数组 1–4 位，空字符串保留站位。不存在的库存、重复实例／同角色、未开放英雄和未解锁难度均在扣费前拒绝。
 - `GET /api/dungeons/battles/{id}?after=0`：复用 BattlePreviewUpdate 与事件游标。
 - `POST /api/dungeons/battles/{id}/commands`：复用 BattlePreviewCommand，只允许己方合法行动；不接受客户端胜利、领取金额或随机种子。
@@ -66,7 +72,7 @@ Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `
 
 ## 事务与记录
 
-迁移 `065DungeonSweep.sql` 按玩家、区服、关卡和结算顺序回填历史连胜。失败、平局或主动放弃中断连胜，已取得的资格保留。进行中的战斗、其他关卡和扫荡不改变该关连胜。迁移 `066DungeonLevels.sql` 只调整新敌阵模板等级，生成与应用条件见[副本工具说明](../../../Tools/Dungeons/README.md)。
+迁移 `066DungeonLevels.sql` 只调整新敌阵模板等级，生成与应用条件见[副本工具说明](../../../Tools/Dungeons/README.md)。
 
 扫荡与战斗共用玩家锁和奖励写入。扫荡要求当前体力能支付全部次数，固定材料和经验合并入账，装备每次独立抽取并保存实例。扣费、入库、升级、审计和回执一次提交，遇到背包满、余额溢出等错误整批回滚。扫荡不会生成虚构战斗或回放。
 

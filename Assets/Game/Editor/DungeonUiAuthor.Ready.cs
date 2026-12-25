@@ -197,12 +197,22 @@ namespace AstralOath.Editor
             var assist=Text(body,"AssistUnavailable",new Vector2(255,-186),new Vector2(265,70),29);assist.color=new Color32(155,155,160,255);assist.enableWordWrapping=true;keys.Add(("assistUnavailable",assist));
             BuildReadyGuide(body,keys);BuildReadyEffects(body,keys);BuildSweep(body,keys);Bind(root,keys.ToArray());return root;
         }
+        // tile（BindingMap）是副本嵌套的通用物品格。返回 void，96 像素底图的每边留 6 像素阴影和 2 像素边线，
+        // 让满幅头像落在 80 像素内框中。外层网格、点击范围和数量不参与缩放。
+        static void FitRewardIcon(BindingMap tile)
+        {
+            var icon = tile.Require<Image>("icon").rectTransform;
+            icon.sizeDelta = -tile.Require<Image>("frame").rectTransform.sizeDelta * (16f / 96f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(icon);
+        }
+
         // parent（RectTransform）是奖励网格，edge（float）是实际方格边长。返回 BindingMap，外层接管长按，内层沿用通用物品的图标、数量和描边。
         static BindingMap ReadyRewardItem(RectTransform parent, float edge = 100f)
         {
             var wrapper = Box(parent, "ItemTemplate", Vector2.zero, Vector2.one * edge);
             var tile = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(Common + "Prefab/RewardItem.prefab"), wrapper);
             var item = tile.GetComponent<BindingMap>();
+            FitRewardIcon(item);
             var frame = item.Require<Image>("frame");
             var rect = (RectTransform)tile.transform;
             // 通用格底部预留说明行。以实际底框为中心缩放，避免将说明行算入图标或点击区域。

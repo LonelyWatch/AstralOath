@@ -281,6 +281,7 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameButton>("confirm").gameObject.activeInHierarchy, Is.True);
         }
 
+        // 无参数，返回 IEnumerator。逐帧检查结算混合掉落、三档企鹅内框、千分位和装备专属显示。
         [UnityTest]
         public IEnumerator ResultHidesOnlySingleEquipmentCounts()
         {
@@ -292,6 +293,8 @@ namespace AstralOath.Client.Tests
                 new DungeonItemDto { id = "ring", itemLevel = 30, quantity = 1 },
                 new DungeonItemDto { id = "armor", instanceId = "armor", quantity = 1 },
                 new DungeonItemDto { id = "ma_m8011", quantity = 1 },
+                new DungeonItemDto { id = "ma_m8021", quantity = 2 },
+                new DungeonItemDto { id = "ma_m8031", quantity = 3 },
                 new DungeonItemDto { id = "gold", quantity = 5000 }
             };
             var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
@@ -313,20 +316,31 @@ namespace AstralOath.Client.Tests
             var content = fixture.View.Root.GetComponent<BindingMap>().Require<ScrollRect>("rewardScroll").content;
             var rows = content.Cast<Transform>().Where(child => child.gameObject.activeSelf)
                 .Select(child => child.GetComponent<BindingMap>()).ToArray();
-            Assert.That(rows.Select(row => row.Require<GameText>("quantity").text), Is.EqualTo(new[] { "", "2", "", "", "1", "5000" }));
+            yield return MailPresentationTests.Frame(fixture.View.Root.transform.root.gameObject,"Grid",2348,1320,"ASTRAL_DUNGEON_GEAR_CAPTURE");
+            Assert.That(rows.Select(row => row.Require<GameText>("quantity").text), Is.EqualTo(new[] { "", "2", "", "", "1", "2", "3", "5,000" }));
             Assert.That(rows[0].Require<GameText>("level").text, Is.EqualTo("30"));
-            Assert.That(rows.All(row => row.Require<Image>("icon").sprite), Is.True);
-            yield return MailPresentationTests.Frame(fixture.View.Root.transform.root.gameObject,"grid",1920,1080,"ASTRAL_DUNGEON_GEAR_CAPTURE");
             var layout=content.GetComponent<GridLayoutGroup>();
             Assert.That(layout.cellSize.x,Is.GreaterThanOrEqualTo(120));
             Assert.That(layout.spacing.x,Is.LessThanOrEqualTo(6));
-            foreach(var row in rows)
+            foreach(var row in rows.Take(4))
             {
                 var card=row.GetComponentInChildren<EquipmentCardLayout>(true);
+                Assert.That(row.Require<Image>("icon").sprite, Is.Not.Null);
                 var shade=(RectTransform)row.Require<GameObject>("unsellable").transform;
                 Assert.That(((RectTransform)card.transform).rect.size, Is.EqualTo(layout.cellSize));
                 Assert.That(shade.rect.size, Is.EqualTo(layout.cellSize));
                 Assert.That(row.Require<Image>("icon").rectTransform.rect.width, Is.GreaterThan(110f));
+            }
+            for(int i=4;i<rows.Length;i++)
+            {
+                var tile=rows[i].Require<BindingMap>("item");
+                var icon=tile.Require<Image>("icon");
+                var frame=tile.Require<Image>("frame").rectTransform;
+                Assert.That(icon.sprite,Is.SameAs(art.Material(items[i].id)));
+                Assert.That(icon.isActiveAndEnabled,Is.True);
+                Assert.That(icon.rectTransform.rect.width,Is.EqualTo(frame.rect.width*80f/96f).Within(.01f));
+                Assert.That(icon.rectTransform.rect.height,Is.EqualTo(frame.rect.height*80f/96f).Within(.01f));
+                Assert.That(rows[i].Require<GameText>("quantity"),Is.SameAs(tile.Require<GameText>("quantity")));
             }
             Assert.That(layout.padding.horizontal+4*layout.cellSize.x+3*layout.spacing.x,Is.LessThanOrEqualTo(content.rect.width));
             Assert.That(items[0].quantity, Is.EqualTo(1), "Rendering must not mutate the reward.");

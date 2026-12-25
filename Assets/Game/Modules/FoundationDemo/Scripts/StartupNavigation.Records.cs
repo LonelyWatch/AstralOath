@@ -20,6 +20,8 @@ namespace AstralOath.Client.FoundationDemo
         BindingScope replayScope;
         Task replayLaunch=Task.CompletedTask, replayCleanup=Task.CompletedTask, appShutdown;
         bool returnToRecords, replayStopping, replayInstalled;
+        // 回放重建记录页时沿用入口，不能从所选战报的战斗模式反推玩家从哪里来。
+        private bool recordsFromSimulation;
 
         void InstallReplayLifecycle()
         {
@@ -38,10 +40,13 @@ namespace AstralOath.Client.FoundationDemo
             lifetime.Add(cancelled.Dispose);
         }
 
-        private Task OpenBattleRecords(CancellationToken request) =>
-            fade.RunAsync(() => ShowBattleRecordsAsync(request, waitForReadyFrame: true), request);
+        // request（CancellationToken）控制入口页取消，fromSimulation（bool）标明从模拟战目录进入。返回 Task，完成战报切页与淡入。
+        private Task OpenBattleRecords(CancellationToken request, bool fromSimulation) =>
+            fade.RunAsync(() => ShowBattleRecordsAsync(request, waitForReadyFrame: true, fromSimulation: fromSimulation), request);
 
-        private async Task ShowBattleRecordsAsync(CancellationToken request, bool waitForReadyFrame)
+        // request（CancellationToken）控制准备阶段，waitForReadyFrame（bool）决定是否等待首帧，fromSimulation（bool）保留原入口。
+        // 返回 Task，加载并绑定记录页。
+        private async Task ShowBattleRecordsAsync(CancellationToken request, bool waitForReadyFrame, bool fromSimulation)
         {
             await WaitForPageLoadAsync(replayCleanup ?? Task.CompletedTask, request);
             if(replayStopping)throw new OperationCanceledException(token);
@@ -87,7 +92,9 @@ namespace AstralOath.Client.FoundationDemo
                     var client = new BattleRecordApi(endpoint, bearer);
                     scope.Add(client.Dispose);
                     bool Available(string id) => !string.IsNullOrEmpty(id) && (id == currentPresentation?.ArchiveId || replayArchives?.CanOpen(id) == true);
-                    var binder = new BattleRecordsBinder(page, client, labels, null, ShowStatistics, ReturnToDirectory,
+                    recordsFromSimulation = fromSimulation;
+                    var binder = new BattleRecordsBinder(page, client, labels, null, ShowStatistics,
+                        () => ReturnToArenaAsync(fromSimulation, api, () => OpenTower(token), OpenSimulationAsync, scope.Token),
                         (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt, art);
                     await binder.OpenAsync(scope);
                 }, waitForReadyFrame);

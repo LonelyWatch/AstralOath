@@ -107,18 +107,37 @@ namespace AstralOath.Client.BattleScene
             var values=candidates.Select(layer=>Number(layer.Node,"globalZ")).ToArray();
             if(values.Any(value=>!float.IsFinite(value)||value<=0f))throw new InvalidOperationException("Unverified source DARK depth.");
             if(global<values.Min())return null;
-            // int? id 为当前 DARK 节点编号，返回 bool，表示该转场白幕应盖住同深度特效且允许更高层单独排序。
-            bool ClosingCut(int? id) => skill switch
+            if(global<=values.Max())
             {
-                "c_violetto_m_skill_03" => id is 24 or 38,
-                "c_celine_skill_03" => id == 29,
-                "c_celine_skill_02" => id == 32,
-                "c_politis_skill_03" => id == 12,
-                _ => false
-            };
-            if(global==1f && candidates.All(layer => Number(layer.Node,"globalZ")==1f &&
-                Number(layer.Node,"localZ")==-1f && ClosingCut((int?)layer.Node["guid"])))return null;
-            if(global<=values.Max())throw new InvalidOperationException("Equal/between source DARK planes have no proven external mapping.");
+                const string white="255,255,255,255", black="0,0,0,255";
+                // Layer layer 为当前遮幕，int id、float depth、string color 为源节点编号、全局层和颜色。
+                // 返回 bool，只接受对应技能图中已核对的前景遮幕，新增遮幕或层级变化仍需诊断。
+                static bool Matches(Layer layer,int id,float depth,string color) =>
+                    (int?)layer.Node["guid"]==id && Number(layer.Node,"localZ")==-1f &&
+                    Number(layer.Node,"globalZ")==depth && (string)layer.Node["color"]==color;
+
+                if(candidates.Length==1 && global==values[0])
+                {
+                    var layer=candidates[0];
+                    bool covered=skill switch
+                    {
+                        "c_violetto_m_skill_03" => Matches(layer,24,1f,black) || Matches(layer,38,1f,white),
+                        "c_celine_skill_03" => Matches(layer,29,1f,white),
+                        "c_celine_skill_02" => Matches(layer,32,1f,white),
+                        "c_politis_skill_03" => Matches(layer,12,1f,white),
+                        "c_tywin_m_skill_03" => Matches(layer,28,1f,white),
+                        "c_roenna_skill_03" => Matches(layer,18,1f,white),
+                        "c_bellona_a01_skill_03" => Matches(layer,29,999f,black),
+                        _ => false
+                    };
+                    if(covered)return null;
+                }
+                // 苏琳的第 46 号尾粒子在双幕重叠时保留原层。黑幕退场后，按已有规则投影到红幕上方。
+                if(skill=="c_surin_m_skill_03" && global==900f && candidates.Length==2 &&
+                    candidates.Any(layer=>Matches(layer,27,999f,black)) &&
+                    candidates.Any(layer=>Matches(layer,47,800f,"209,56,0,255")))return null;
+                throw new InvalidOperationException("Equal/between source DARK planes have no proven external mapping.");
+            }
             if(!effect||owns==null)throw new InvalidOperationException("Missing owned effect renderer for source plane.");
             var effects=effect.sharedMaterials;
             if(effects.Length==0||effects.Any(material=>!material||!owns(material)||!VerifiedPlaneShader(material,false)))

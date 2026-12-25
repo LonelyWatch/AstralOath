@@ -67,23 +67,31 @@ namespace AstralOath.Client.Arena
             create = new ArenaCreateRoomBinder(createView, locale, CreateAsync, () => windows.CloseOverlay(CreateWindow), toast);
         }
 
-        public Task OpenAsync(BindingScope owner) => OpenAsync(owner, null);
+        // owner（BindingScope）管理页面和请求的生命周期。返回 Task，打开独立目录时先检查当前房间。
+        public Task OpenAsync(BindingScope owner) => OpenAsync(owner, recoverRoom: true);
 
-        public async Task OpenAfterBattleAsync(BindingScope owner)
+        // owner（BindingScope）是已确认无房间的目录作用域。返回 Task，直接读取列表，避免重复请求当前房间。
+        public Task OpenConfirmedAsync(BindingScope owner) => OpenAsync(owner, recoverRoom: false);
+
+        // owner（BindingScope）在退出时取消列表读取。返回 Task，战斗归来已确认无房间时不让列表延迟阻挡退出。
+        public Task OpenAfterBattleAsync(BindingScope owner)
         {
-            var directoryConfirmed = new TaskCompletionSource<bool>();
-            var opening = OpenAsync(owner, directoryConfirmed);
-            if (await Task.WhenAny(opening, directoryConfirmed.Task) == opening) await opening;
-            else _ = FinishListingAsync(opening);
+            var opening = OpenConfirmedAsync(owner);
+            if (opening.IsCompleted) return opening;
+            _ = FinishListingAsync(opening);
+            return Task.CompletedTask;
         }
 
+        // opening（Task）为后台加载的列表。返回 Task，观察加载结果，页面关闭导致的取消不记为异常。
         private static async Task FinishListingAsync(Task opening)
         {
             try { await opening; }
+            catch (OperationCanceledException) when (opening.IsCanceled) { }
             catch (Exception error) { Debug.LogException(error); }
         }
 
-        private async Task OpenAsync(BindingScope owner, TaskCompletionSource<bool> directoryConfirmed)
+        // owner（BindingScope）为目录作用域，recoverRoom（bool）决定是否仍需检查房间。返回 Task，绑定界面并首读列表。
+        private async Task OpenAsync(BindingScope owner, bool recoverRoom)
         {
             screen = owner;
             panels = new UIPanelBase.Panels(owner.Token);
@@ -111,7 +119,7 @@ namespace AstralOath.Client.Arena
             view.Search.Bind(owner, ToggleSearch);
             UpdateFilterLabel();
             UpdateSearchLabel();
-            await RefreshAsync(owner.Token, recoverRoom: true, directoryConfirmed: directoryConfirmed);
+            await RefreshAsync(owner.Token, recoverRoom);
         }
 
         private void BindScrollHint(BindingScope owner)
@@ -261,8 +269,10 @@ namespace AstralOath.Client.Arena
             return RefreshAsync(token, operation: "directory_search", resetPosition: true);
         }
 
+        // token（CancellationToken）随页面取消，recoverRoom（bool）控制成员查询，operation（string）为操作记录名，
+        // resetPosition（bool）决定是否回到列表顶部。返回 Task，恢复房间或更新房间列表。
         private async Task RefreshAsync(CancellationToken token, bool recoverRoom = false, string operation = null,
-            TaskCompletionSource<bool> directoryConfirmed = null, bool resetPosition = false)
+            bool resetPosition = false)
         {
             if (busy) return;
             busy = true;
@@ -287,7 +297,6 @@ namespace AstralOath.Client.Arena
                     var current = await membership;
                     token.ThrowIfCancellationRequested();
                     if (current != null) { await enter(current, token); return; }
-                    directoryConfirmed?.TrySetResult(true);
                 }
                 var listing = pendingList ?? api.ListAsync(visibility, sort, ascending, query, token);
                 pendingList = null;

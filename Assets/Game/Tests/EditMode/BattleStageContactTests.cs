@@ -78,6 +78,13 @@ namespace AstralOath.Tests
         [TestCase("c1112", "c_politis_skill_03", "EFFECT 26")]
         [TestCase("c1103", "c_celine_skill_02", "EFFECT 45")]
         [TestCase("c1091", "c_elena_skill_03", "NODE_ANI 11")]
+        [TestCase("c1109", "c_landy_skill_03", "EFFECT 23")]
+        [TestCase("c2065", "c_surin_m_skill_03", "EFFECT 46")]
+        [TestCase("c1018", "c_iterre_skill_01", "SHOT 13")]
+        [TestCase("c2015", "c_baal_m_skill_02", "EFFECT 10")]
+        [TestCase("c2015", "c_baal_m_skill_03", "EFFECT 33")]
+        [TestCase("c3013", "c_doublesword_wind_skill_02", "Fire")]
+        [TestCase("c3003", "c_onehanded_wind_skill_03", "Fire")]
         public void CoveredStageCuesKeepTheConsoleClear(string id, string graph, string note)
         {
             var warnings = new System.Collections.Generic.List<string>();
@@ -90,8 +97,11 @@ namespace AstralOath.Tests
             Application.logMessageReceived += Watch;
             try
             {
-                using var shot = new Shot(id, graph, false, 960, id != "c1103");
+                using var shot = new Shot(id, graph, false, 960, id is "c1112" or "c1091" or "c1109" or "c2065" || graph == "c_baal_m_skill_02");
+                if (id is "c1109" or "c2065" or "c1018" or "c2015" or "c3013" or "c3003") shot.Capture(graph);
                 shot.SeekStage(shot.MainEnd - .01f);
+                if (id == "c1018")
+                    Assert.That(shot.Notes.Any(message => message.Contains("SHOT 13 uses the target bounds")), Is.True);
                 if (id == "c1091")
                     Assert.That(shot.Notes.Any(message => message.Contains("reconstructed screen-center pivot")), Is.True);
                 Assert.That(warnings, Is.Empty);
@@ -99,6 +109,19 @@ namespace AstralOath.Tests
                     message.Contains("Mixed screen/actor") || message.Contains(note + " has no confirmed default location")), Is.Empty);
             }
             finally { Application.logMessageReceived -= Watch; }
+        }
+
+        // string id 为施法模板，string graph 为原始技能图。返回 void，逐段执行并确认已核对的遮幕关系不再触发整个域的回退。
+        [TestCase("c5071", "c_bellona_a01_skill_03")]
+        [TestCase("c2042", "c_tywin_m_skill_03")]
+        [TestCase("c2065", "c_surin_m_skill_03")]
+        [TestCase("c1102", "c_roenna_skill_03")]
+        public void KnownClosingPlanesKeepTheirSourceLayers(string id, string graph)
+        {
+            using var shot = new Shot(id, graph, false, 960, true);
+            if (id != "c2065") shot.Capture(id);
+            shot.SeekStage(shot.MainEnd - .01f);
+            Assert.That(shot.Notes.Where(message => message.Contains("External source plane rejected")), Is.Empty);
         }
 
         // string targetId 是受击模板，string reaction 是期望使用的原生动作。返回 void，验证首选片段、回退及收尾释放。

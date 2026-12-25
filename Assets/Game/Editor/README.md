@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+英雄操作区用 `ArenaUiBuilder.InstallHeroActions` 同步既有锁图，新增与已安装实例共用 `SetHeroLockMark`。副本奖励在 `DungeonUiAuthor` 中复用 `RewardItem`，通过 `FitRewardIcon` 为备战、攻略、结算的图案留边，保持通用预制和装备卡原尺寸。
+
 召唤舞台及配对确认使用 `SummonPresentationBuilder.BindGroupArt` 引用 `Styles/Green/ConfirmButton.prefab` 根节点的 BindingMap。重新生成后运行 `SummonBannerAndFooterTests.GroupSelectionUsesCommonGreenButton` 核对引用和按压配置。
 
 装备背包工具栏通过 `ArenaUiBuilder.RefreshBagEquipment` 和运行时共用 `EquipmentBagLayout`。七个筛选页签采用与英雄页相同的基准宽度。神器详情的技能标签字号和闪电图标随详情栏宽度调整，生成入口见 `ArenaUiBuilder.ArtifactBagDetail.cs`。

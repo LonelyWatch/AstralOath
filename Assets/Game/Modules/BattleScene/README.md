@@ -1,5 +1,11 @@
 # BattleScene
 
+## 演出资源与诊断
+
+`BattleSkillPresentation` 先匹配骨骼中的真实动作。已有独立命中节点的指定资源将缺失的 `Fire` 视作命中标记，继续当前动画。绑定粒子前仅对已核实的两组骨骼与粒子补全根路径，播放与寿命计算使用同一规则。兰蒂终击取敌阵中心，苏琳和巴尔的收尾粒子按屏幕定位。`c_iterre_skill_01` 的 13 号弹道沿用目标包围盒和原纵向偏移，落点推断保留在演出诊断中。
+
+`BattleCinematicStage` 按技能、节点、颜色和深度识别前景遮幕。未知层叠、动作或挂点仍输出诊断。修改规则后运行 `BattleCfxAnimationSelectionTests`、`BattleStageContactTests` 和 `SourceGlobalPlaneStageTests`。
+
 ## 速攻值与神器提示
 
 普通回合按服务端保留的实际速攻值排序。多人同时满条时，超出最多的先行动，下一人已满条就不再推进时钟。详情和头像位置只显示到 100%，详情的先后顺序仍使用实际值。明确授予的额外回合保持优先。

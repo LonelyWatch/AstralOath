@@ -100,6 +100,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(11, DungeonCatalog.Parse(actual).Stage("equipment_1").EnergyCost);
     }
 
+    /// <summary>无参数，返回 Task。验证装备和饰品分别三胜解锁扫荡，重新登录后逐件比对实战和扫荡的掉落。</summary>
     [MySqlFact]
     public async Task BattleAndSweepCardKeysMatchEachGrantedInstanceAfterLogin()
     {
@@ -117,12 +118,12 @@ public sealed partial class DungeonHttpTests
         try
         {
             var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
-            await SetSweepRank(f, owner);
+            await SetRankTen(f, owner);
             var grants = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             foreach (string stage in new[] { "equipment_1", "accessory_1" })
             {
                 string path = Api + "/stages/" + stage;
-                for (int run = 0; run < 2; run++)
+                for (int run = 0; run < 3; run++)
                 {
                     var invite = await SocialFixture.Post(client, path + "/start",
                         new { requestId = SocialFixture.Id(), heroInstanceIds = heroes });
@@ -160,7 +161,7 @@ public sealed partial class DungeonHttpTests
             Assert.Equal(owner, await Enter(returned, login));
             var inventory = await SocialFixture.Get(returned, "/api/inventory/equipment");
             var items = inventory.GetProperty("items").EnumerateArray().ToDictionary(row => row.GetProperty("instanceId").GetString()!);
-            Assert.InRange(grants.Count, 15, 20);
+            Assert.InRange(grants.Count, 18, 24);
             foreach (var (id, receipt) in grants)
                 AssertSameGear(receipt, items[id]);
 

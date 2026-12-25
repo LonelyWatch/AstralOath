@@ -700,6 +700,7 @@ namespace AstralOath.Client.FoundationDemo
             catch (ArenaRequestException) { await ReturnToDirectory(); }
         }
 
+        // 无参数，返回 Task。在卸载战斗前恢复副本、回放记录、竞技场塔或仍有权限访问的模拟战页面。
         private async Task ReturnFromBattleAsync()
         {
             if(suppressDungeonReturning)return;
@@ -721,7 +722,7 @@ namespace AstralOath.Client.FoundationDemo
             if (replayStopping || replayLaunch != null && !replayLaunch.IsCompleted) return;
             if (returnToRecords && !token.IsCancellationRequested)
             {
-                await ShowBattleRecordsAsync(token, waitForReadyFrame: false);
+                await ShowBattleRecordsAsync(token, waitForReadyFrame: false, fromSimulation: recordsFromSimulation);
                 return;
             }
             if (returnToTower && !token.IsCancellationRequested)
@@ -751,20 +752,56 @@ namespace AstralOath.Client.FoundationDemo
             }
             catch (ArenaRequestException) when (!token.IsCancellationRequested)
             {
-                await ShowDirectory(directory.OpenAfterBattleAsync);
+                // 恢复失败可能是模拟战资格已失效，不要在旧战斗场景后面先展示目录。
+                ClearRoomNavigation();
+                await ShowTowerAsync(token, waitForReadyFrame: false);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         }
 
-        private Task ReturnToDirectory() => ShowDirectory(directory.OpenAsync);
+        // fromSimulation（bool）标记模拟战入口，api（ArenaApi）按服务端资格查询当前房间，tower（Func<Task>）打开普通竞技场。
+        // simulation（Func<ArenaRoomState, Task>）接收已有房间或空值，request（CancellationToken）随页面或会话取消。
+        // 返回 Task，确认资格后只进入一处。普通竞技场的战报返回不触发模拟战请求。
+        private static async Task ReturnToArenaAsync(bool fromSimulation, ArenaApi api, Func<Task> tower,
+            Func<ArenaRoomState, Task> simulation, CancellationToken request)
+        {
+            request.ThrowIfCancellationRequested();
+            ArenaRoomState membership = null;
+            if (fromSimulation)
+            {
+                try { membership = await api.CurrentAsync(request); }
+                catch (ArenaRequestException) { fromSimulation = false; }
+                request.ThrowIfCancellationRequested();
+            }
+            await (fromSimulation ? simulation(membership) : tower());
+        }
 
+        // membership（ArenaRoomState）为服务端确认的房间，空值表示没有房间。返回 Task，直接恢复房间或读取目录列表。
+        private Task OpenSimulationAsync(ArenaRoomState membership) => membership == null
+            ? ShowDirectory(directory.OpenConfirmedAsync)
+            : EnterRoomAsync(membership, token);
+
+        // 无参数，返回 Task。离开房间或恢复失败时先解除旧房间监听，再按当前资格决定是否恢复目录。
+        private Task ReturnToDirectory()
+        {
+            ClearRoomNavigation();
+            return ReturnToArenaAsync(true, api, () => OpenTower(token), OpenSimulationAsync, token);
+        }
+
+        // open（Func<BindingScope, Task>）是已通过资格检查的目录打开回调。返回 Task，在新页面作用域内初始化目录。
         private Task ShowDirectory(Func<BindingScope, Task> open)
+        {
+            ClearRoomNavigation();
+            return ShowPageWithMail(open);
+        }
+
+        // 无参数，返回 void。取消旧观战请求及房间消息，避免迟到的响应重新打开已退出的选禁页。
+        private void ClearRoomNavigation()
         {
             CancelPendingSpectator();
             roomId = null;
             StartRoomNotices(null);
             activeDraftId = null;
-            return ShowPageWithMail(open);
         }
 
         private Task ReturnHome() =>

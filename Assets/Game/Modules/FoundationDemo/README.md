@@ -120,6 +120,10 @@
 
 `StartupNavigation.Records` 将已加载的选人资源与角色图像服务传给战斗记录页。页面复用选人卡和头像，关闭时由页面作用域释放。查看详情无需下载旧演出，点击回放仍会检查对应演出归档能否打开。
 
+战斗记录记住打开它的页面。普通竞技场打开的记录返回竞技场塔，不请求模拟战房间。模拟战目录打开的记录返回模拟战，服务端确认仍有房间时直接恢复房间。查看哪一类战报都不会改变入口，退出回放重新绑定记录页时也保留原入口。
+
+进入或恢复模拟战前先通过 `GET /api/arena/rooms/current` 复核资格。服务端拒绝或无法确认时返回普通竞技场，原页面已经关闭时取消导航。回归用例见 `HomeStartupPreparationTests.BattleRecordsBackTracksEntryAcrossReplay` 与 `BattleReturnNavigationTests`。
+
 ## 资源副本组合
 
 `StartupNavigation.SweepDungeon` 向 `POST /api/dungeons/stages/{stageId}/sweep` 提交目录版本、次数和请求 ID。同一账号和区服的登录会话按关卡保留未确认请求。切页返回后仍显示原次数和体力，玩家手动重试时发送原请求 ID 和原目录版本。服务端优先返回已有回执，未结算的请求才按原条件尝试执行。校验回执后刷新背包、装备和账号余额，使用 `RewardNotice` 显示服务端给出的材料总量及逐件装备。普通副本战败的体力返还以结算回执中的 `energyRefund` 为准。

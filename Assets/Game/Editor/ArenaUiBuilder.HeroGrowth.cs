@@ -15,7 +15,7 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
-        // Preserve the migrated bag and equipment anchors when upgrading an existing inventory.
+        // 无参数，返回 void。升级英雄标记与传送入口，刷新已有锁图，保留背包和装备锚点。
         public static void InstallHeroActions()
         {
             PrepareTransferArt();
@@ -61,6 +61,7 @@ namespace AstralOath.Editor
                 }
                 growth.Require<BindingMap>("currentRank");
                 map.Require<BindingMap>("transfer");
+                SetHeroLockMark(map.Require<Image>("heroOn2"));
                 if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))throw new System.IO.IOException(HeroInventoryPrefabPath);
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}

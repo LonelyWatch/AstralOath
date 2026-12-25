@@ -116,7 +116,7 @@
 
 ## 切换英雄转职形态
 
-通过 [Specialty.json](../../../Config/HeroRelease/Specialty.json) 的 `pairs` 配置普通形态与转职形态，`cost` 指定首次解锁所需天空石。先执行[迁移 064](../Foundation/Migrations/064HeroSpecialty.sql)。`inventory_hero_specialty` 以英雄实例 ID 为主键，记录首次实付金额和时间。已经发放的转职形态可免费退回，退回时补记零费用解锁。其他同名实例仍各自解锁。
+通过 [Specialty.json](../../../Config/HeroRelease/Specialty.json) 的 `pairs` 配置普通形态与转职形态，`cost` 指定首次解锁所需天空石，当前为 120。同一实例解锁后免费往返。先执行[迁移 064](../Foundation/Migrations/064HeroSpecialty.sql)。`inventory_hero_specialty` 以英雄实例 ID 为主键，记录首次实付金额和时间。已经发放的转职形态可免费退回，退回时补记零费用解锁。其他同名实例仍各自解锁。
 
 - `GET /api/inventory/heroes/{instanceId}/growth` 在两种形态均已开放时返回 `specialty`。其中 `specialized` 标记当前是否为转职形态，`targetHeroId` 给出另一形态，`unlocked` 标记本实例是否已解锁，`cost` 与 `skyStones` 分别给出本次价格和钱包余额。
 - 向同一路径 `POST`，传 `action=specialty`、新的 `requestId`、当前 `expectedHeroId`、目标 `targetHeroId` 和报价 `expectedCost`（免费也须传 0）。重试使用原请求及原请求号。服务端在玩家锁内重读报价，原实例保留等级、经验、星级、觉醒和穿戴，技能强化按公开技能槽迁移。扣款、钱包流水、解锁、模板切换和审计同事务提交。

@@ -83,8 +83,7 @@ namespace AstralOath.Client.Tests
                         var ready = Page("DungeonReady");
                         var readyServices = Services(task => firstFrame = task);
                         await new DungeonReadyBinder(new DungeonReady(ready), new Locale(), readyServices, () => Task.CompletedTask).OpenAsync(scope, catalog.stages[0]);
-                        if (firstFrame == null || !await firstFrame)
-                            throw new InvalidOperationException("No formation to verify the prepared health bars.");
+                        await WaitForFormation(firstFrame);
                         await Save("Heads" + size.x);
                         continue;
                     }
@@ -109,15 +108,7 @@ namespace AstralOath.Client.Tests
                     if (!rewardOnly)
                     {
                     var ready = Page("DungeonReady"); await new DungeonReadyBinder(new DungeonReady(ready), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, catalog.stages[0]);
-                    // 编辑模式不会持续跑游戏帧。驱动分帧创建的模型，等同一组首帧任务完成再拍摄。
-                    int before = Time.frameCount;
-                    while (readyFrame != null && !readyFrame.IsCompleted)
-                    {
-                        EditorApplication.QueuePlayerLoopUpdate();
-                        await Task.Delay(16, scope.Token);
-                    }
-                    if (readyFrame == null || !await readyFrame)
-                        throw new InvalidOperationException($"Missing rendered team for dungeon reward comparison ({before} to {Time.frameCount}).");
+                    await WaitForFormation(readyFrame);
                     await Save("Ready" + size.x);
                     if (!originalOnly)
                     {
@@ -170,13 +161,29 @@ namespace AstralOath.Client.Tests
             }
             catch (Exception error) { Debug.LogException(error); Cleanup(); EditorApplication.Exit(1); }
         }
+
+        // firstFrame（Task<bool>）由编队渲染器提供并负责超时。返回 Task，在编辑模式推进帧直到模型就绪，失败时停止截图。
+        static async Task WaitForFormation(Task<bool> firstFrame)
+        {
+            int before = Time.frameCount;
+            while (firstFrame != null && !firstFrame.IsCompleted)
+            {
+                EditorApplication.QueuePlayerLoopUpdate();
+                await Task.Delay(16, scope.Token);
+            }
+            if (firstFrame == null || !await firstFrame)
+                throw new InvalidOperationException($"Missing rendered dungeon team ({before} to {Time.frameCount}).");
+        }
+
+        // 拍摄本关从两连胜至第三胜解锁的扫荡入口及结算。width（int）为画面像素宽，返回 Task 表示截图完成。
         static async Task CaptureSweep(int width)
         {
             Task<bool> firstFrame = null;
             var services = Services(task => firstFrame = task);
             var stage = catalog.stages[0];
             catalog.energy = 96;
-            catalog.rank = catalog.sweepRank = 10;
+            catalog.rank = stage.unlockRank;
+            catalog.sweepRequiredWins = 3;
             catalog.sweepLimit = 100;
             foreach (var candidate in catalog.stages) candidate.unlocked = candidate.unlockRank <= catalog.rank;
             var menu = Page("DungeonMenu");
@@ -190,6 +197,7 @@ namespace AstralOath.Client.Tests
             await Save("SweepLocks" + width);
             var ready = Page("DungeonReady");
             stage.sweepUnlocked = false;
+            stage.sweepStreak = 2;
             Task notice = null;
             services.Sweep = (selected, request, ct) =>
             {
@@ -199,13 +207,12 @@ namespace AstralOath.Client.Tests
                 AccountHeader.Amount(ready.Require<BindingMap>("header"), "gold", 57500);
                 return Task.FromResult(new DungeonSweepResult
                 {
-                    energy = 76, rank = 10, naturalEnergyCap = 120,
+                    energy = 76, rank = catalog.rank, naturalEnergyCap = 120,
                     ShowRewards = owner => notice = CaptureSweepReceipt(copy, owner)
                 });
             };
             await new DungeonReadyBinder(new DungeonReady(ready), copy, services, () => Task.CompletedTask).OpenAsync(scope, stage);
-            if (firstFrame == null || !await firstFrame)
-                throw new InvalidOperationException("The common formation failed to render its first frame.");
+            await WaitForFormation(firstFrame);
             await Save("SweepDim" + width);
             var panel = ready.Require<BindingMap>("sweepPanel");
             ready.Require<GameButton>("sweep").onClick.Invoke();
@@ -214,6 +221,7 @@ namespace AstralOath.Client.Tests
             panel.Require<GameButton>("cancel").FeedbackSound = GameUiFeedback.Sound.Silent;
             panel.Require<GameButton>("confirm").FeedbackSound = GameUiFeedback.Sound.Silent;
             stage.sweepUnlocked = true;
+            stage.sweepStreak = catalog.sweepRequiredWins;
             panel.Require<GameButton>("cancel").onClick.Invoke();
             await Save("SweepEntry" + width);
             ready.Require<GameButton>("rosterToggle").onClick.Invoke();

@@ -6,7 +6,7 @@ namespace AstralOath.Client.Dungeons
     [Serializable] public sealed class DungeonPageDto
     {
         public ulong revision;
-        public int rank, naturalEnergyCap, sweepRank, sweepLimit;
+        public int rank, naturalEnergyCap, sweepRequiredWins, sweepLimit;
         public long energy;
         public DungeonStageDto[] stages = Array.Empty<DungeonStageDto>();
     }

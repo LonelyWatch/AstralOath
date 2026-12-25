@@ -11991,6 +11991,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: RewardItem
       objectReference: {fileID: 0}
+    - target: {fileID: 5445846884175810893, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -21.280003
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445846884175810893, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -21.280003
+      objectReference: {fileID: 0}
     - target: {fileID: 5597400767777234027, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -13060,6 +13068,14 @@ PrefabInstance:
     - target: {fileID: 4066394835502012480, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
       propertyPath: m_Name
       value: RewardItem
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445846884175810893, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -21.280003
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445846884175810893, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -21.280003
       objectReference: {fileID: 0}
     - target: {fileID: 5597400767777234027, guid: e0cc7ee819fe40140a4eb4098711bada, type: 3}
       propertyPath: m_Pivot.x

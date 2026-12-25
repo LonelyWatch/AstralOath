@@ -6,7 +6,7 @@ Windows 正式服可通过 `Ops/StagePack.ps1 -LiveIp` 在完整服务目录生�
 
 正式双端准备请先看[发布清单](../Docs/Delivery/ShipPrep.md)。`Ops/Publish.ps1 -IncludeAdmin` 将游戏服务与单机管理页分开输出，游戏服可按[只读资源分发](Host/Content/README.md)同时提供两个平台的签名资源。
 
-Windows x64 隔离预演可用 [StagePack.ps1](Ops/StagePack.ps1) 组装便携运行环境。[StageHost](Ops/StageHost/Program.cs) 仅使用随包运行库和私有数据库，检查游戏服和后台后等待回车停机。验包、复用、测试与生产边界见[离线预演](../Docs/Delivery/ShipPrep.md#离线预演)。
+Windows x64 隔离预演可用 [StagePack.ps1](Ops/StagePack.ps1) 组装便携运行环境。[StageHost](Ops/StageHost/Program.cs) 仅使用随包运行库和私有数据库，检查游戏服和后台后等待回车停机。迁移增加时同步核对 [StageHost 校验](Ops/StageHost/Stage.cs) 和[预演测试](../Tools/Tests/StageHostTests.ps1) 的脚本总数。验包、复用、测试与生产边界见[离线预演](../Docs/Delivery/ShipPrep.md#离线预演)。
 
 [本机运营后台](Admin/README.md)以独立进程监听 127.0.0.1 的 7729 端口，查询开发数据库，发奖复用本机游戏服的邮件命令。启动脚本为 [StartAdmin.ps1](../Tools/StartAdmin.ps1)。[边界说明](../Docs/Architecture/Adr/LocalAdmin.md)。
 
@@ -26,7 +26,7 @@ Windows x64 隔离预演可用 [StagePack.ps1](Ops/StagePack.ps1) 组装便携�
 
 ## 资源副本
 
-账号会话下的 `/api/dungeons` 提供七类各七档、敌情、独立编队、开场、命令、扫荡、只读结果与放弃。数值入口为 Config/Dungeons；区服当前配置在数据库内读取，开场后按冻结记录恢复，不能以改表修改历史战斗。装备按 Config/Equipment 的原表／明确推算规则生成。存储、接口及迁移说明见 Host/Dungeons/README.md。源码交付与现用服务部署分开，本轮不自动改玩家库或切换服务。
+账号会话下的 `/api/dungeons` 提供七类各八档、敌情、独立编队、开场、命令、扫荡、只读结果与放弃。每关连续通关 3 次后永久解锁扫荡，无额外等级要求。数值入口为 Config/Dungeons。区服当前配置在数据库内读取，开场后按冻结记录恢复，不能以改表修改历史战斗。装备按 Config/Equipment 的原表或明确推算规则生成。存储、接口及升级方式见[副本服务端](Host/Dungeons/README.md)。
 
 
 ## 2026-12-05 兑换与公开观战的合并核验

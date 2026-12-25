@@ -43,6 +43,7 @@ namespace AstralOath.Client.Tests
             Assert.That(button.spriteState.pressedSprite, Is.Not.Null);
         }
 
+        // 无参数，返回 void。核对转职确认覆盖主操作区，且上层的传送弹窗与提示不会抢占点击。
         [Test]
         public void UnlockPromptUsesTheOriginalConfirmationAboveAClosedFullScreenBlocker()
         {
@@ -52,7 +53,12 @@ namespace AstralOath.Client.Tests
             var blocker = modal.GetComponent<Image>();
             Assert.That(modal.activeSelf, Is.False);
             Assert.That(modal.transform.parent, Is.SameAs(map.transform));
-            Assert.That(modal.transform.GetSiblingIndex(), Is.EqualTo(map.transform.childCount - 1));
+            var transfer = map.Require<GameObject>("transferPrompt");
+            var toast = map.Require<GameObject>("heroToast");
+            Assert.That(transfer.activeSelf, Is.False);
+            Assert.That(toast.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+            for (int i = modal.transform.GetSiblingIndex() + 1; i < map.transform.childCount; i++)
+                Assert.That(map.transform.GetChild(i).gameObject, Is.SameAs(transfer).Or.SameAs(toast));
             Assert.That(blocker.raycastTarget, Is.True);
             Assert.That(blocker.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
             Assert.That(blocker.rectTransform.anchorMax, Is.EqualTo(Vector2.one));

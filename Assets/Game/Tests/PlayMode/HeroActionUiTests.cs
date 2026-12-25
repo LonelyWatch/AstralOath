@@ -404,6 +404,7 @@ namespace AstralOath.Client.Tests
             Assert.That(sky.raycastTarget,Is.False);
         }
 
+        // 无参数。返回 void，验证切换实例时三种英雄标记的白底黑图同步切换，关闭后筛选事件解绑。
         [Test]
         public void HeroPreferencesFollowTheSelectedInstanceAndFilterCheckboxIsScoped()
         {
@@ -429,16 +430,16 @@ namespace AstralOath.Client.Tests
                 Run("PaintHeroActions");
                 for(int j=0;j<3;j++)
                 {
-                    Assert.That(page.Require<Image>("heroPlate"+j).enabled,Is.EqualTo(i==j && j!=2));
+                    Assert.That(page.Require<Image>("heroPlate"+j).enabled,Is.EqualTo(i==j),"标记底板 "+j);
                     Assert.That(page.Require<Image>("heroOn"+j).enabled,Is.EqualTo(i==j));
                     var icon=page.Require<Image>("heroIcon"+j);
                     Assert.That(icon.enabled,Is.EqualTo(i!=j));
-                    // The locked state uses a full-white padlock on the dark page.
+                    // 未选中时显示半亮图标，已选中时使用预制中的黑色图标。
                     var brightness=QualitySettings.activeColorSpace==ColorSpace.Linear
                         ?Mathf.LinearToGammaSpace(icon.color.a):icon.color.a;
                     Assert.That(brightness,Is.EqualTo(.50f).Within(.01f));
                     Assert.That(page.Require<Image>("heroPlate"+j).color,Is.EqualTo(Color.white));
-                    Assert.That(page.Require<Image>("heroOn"+j).color,Is.EqualTo(j==2?Color.white:Color.black));
+                    Assert.That(page.Require<Image>("heroOn"+j).color,Is.EqualTo(Color.black));
                 }
             }
             var transfer=page.Require<BindingMap>("transfer");

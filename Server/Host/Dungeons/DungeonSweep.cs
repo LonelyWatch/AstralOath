@@ -13,7 +13,7 @@ internal sealed record DungeonSweep(string RequestId,int Count,ulong Revision);
 
 internal sealed partial class DungeonStore
 {
-    private const int SweepRank=10;
+    private const int SweepRequiredWins=3;
     private const int SweepLimit=100;
     private sealed record SweepReceipt(string RequestId,string StageId,ulong Revision,int Count,int EnergyCost,
         int Energy,int NaturalEnergyCap,int Rank,long AccountExperience,RankEnergy.RankUpReceipt? RankUp,DungeonLoot Rewards);
@@ -28,19 +28,24 @@ internal sealed partial class DungeonStore
         return result;
     }
 
-    // Called exactly once by a successful terminal transition under the owner lock.
+    /// <summary>仅在实战首次结算或放弃时更新该关连胜，达到门槛后永久解锁。
+    /// 参数 db（MySqlConnection）为连接，tx（MySqlTransaction）为已锁定玩家的结算事务，owner（string）为玩家 ID，
+    /// stage（string）为关卡 ID，won（bool）表示胜利，ct（CancellationToken）用于取消。返回 Task，完成后进度已写入当前事务。</summary>
     private static async Task RecordProgress(MySqlConnection db,MySqlTransaction tx,string owner,string stage,
         bool won,CancellationToken ct)
     {
         using var update=Sql(db,tx,owner,"""
             INSERT INTO dungeon_progress(player_id,realm_id,stage_id,streak,unlocked)
             VALUES(@player,@realm,@stage,@won,0)
-            ON DUPLICATE KEY UPDATE unlocked=unlocked OR (@won AND streak>=1),
-                streak=IF(@won,LEAST(2,streak+1),0)
-            """,("@stage",stage),("@won",won));
+            ON DUPLICATE KEY UPDATE unlocked=unlocked OR (@won AND streak+1>=@required),
+                streak=IF(@won,LEAST(@required,streak+1),0)
+            """,("@stage",stage),("@won",won),("@required",SweepRequiredWins));
         await update.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>校验关卡、扫荡资格和资源后结算，重复请求重放原收据。
+    /// 参数 owner（string）为玩家 ID，stageId（string）为关卡 ID，input（DungeonSweep）含请求号、次数和配置版本，
+    /// ct（CancellationToken）用于取消。返回 Task&lt;object&gt;，完成后取得扣费、奖励与等级收据。</summary>
     internal async Task<object> Sweep(string owner,string stageId,DungeonSweep input,CancellationToken ct)
     {
         if(!DungeonCatalog.Key(stageId))throw new EntryProblem(400,"invalid_dungeon_stage");
@@ -65,7 +70,6 @@ internal sealed partial class DungeonStore
         var stage=current.Catalog.Stage(stageId);
         int rank=await Rank(db,tx,owner,ct);
         if(rank<stage.UnlockRank)throw new EntryProblem(409,"dungeon_stage_locked");
-        if(rank<SweepRank)throw new EntryProblem(409,"dungeon_sweep_rank");
         if(!(await Progress(db,tx,owner,ct)).GetValueOrDefault(stageId).Unlocked)
             throw new EntryProblem(409,"dungeon_sweep_locked");
         if(!current.Enemies.Any(e=>e.Id==stage.EnemyRef))throw new EntryProblem(503,"dungeon_battle_unavailable");

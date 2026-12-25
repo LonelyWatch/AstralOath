@@ -239,6 +239,43 @@ namespace AstralOath.Tests
             Assert.That(block.GetFloat("_PresentationOpacity"), Is.EqualTo(.5f).Within(.001f));
         }
 
+        // stage 为技能图相对路径，folder 为特效目录，effect 和 rig 为 CFX 与骨骼文件名，rigFolder 为跨目录骨骼位置，均为 string。
+        // 返回 void，核对源图独立 HIT、原动画时长及 Fire 标记诊断，其他未知动作仍须告警。
+        [TestCase("C2013/Configs/Stagept/CCartujMSki03Gra0229", "Characters/C2013", "KartuaMSkill0302Cfx", "KartuaMSk3EffSpine")]
+        [TestCase("C2013/Configs/Stagept/CCartujMSki03Gra0229", "Characters/C2013", "KartuaMSkill0303Cfx", "KartuaMSk3EffSpine")]
+        [TestCase("C3003/Configs/Stagept/COnehandWiSk03GrEAFB", "Characters/C3003", "OnehandeEfSki05C6322", "OnehandeADaS5Spi1CA8")]
+        [TestCase("C3063/Configs/Stagept/CBowWindSkill01Graph", "Shared", "Archer3HitCfx", "Archer3HitSpine")]
+        [TestCase("C3063/Configs/Stagept/CBowWindSkill02Graph", "Shared", "Archer3HitCfx", "Archer3HitSpine")]
+        [TestCase("C3022/Configs/Stagept/CAxeIceSkill03Graph", "Shared", "Axe3Skill03Cfx", "AxeSk3EffSpine")]
+        [TestCase("C3023/Configs/Stagept/CAxeWindSkill03Graph", "Shared", "Axe3Skill03Cfx", "AxeSk3EffSpine")]
+        [TestCase("C3013/Configs/Stagept/CDoubleswWSk02GrEAAC", "Shared", "TwohandedSkill04Cfx", "TwohandedSk4Spine")]
+        [TestCase("C3034/Configs/Stagept/CSpeaLigSki01Gra6848", "Shared", "Spear3Skill01Cfx", "Spear3Sk1EffFSpine")]
+        [TestCase("C3034/Configs/Stagept/CSpeaLigSki02GraF341", "Shared", "Spear3Skill03FCfx", "Spear3Sk3EffFSpine")]
+        [TestCase("C3034/Configs/Stagept/CSpeaLigSki03Gra02B0", "Characters/C3034", "Spear3Skill06BlueCfx", "Spear3Sk6EffSpine", "Shared")]
+        [TestCase("C3051/Configs/Stagept/CStafFirSki03Gra3C78", "Characters/C3051", "EffMagicFire1Cfx", "EffMagicFireSpine", "Characters/C1029")]
+        public void AuthoredHitMarkersKeepSpineClip(string stage, string folder, string effect, string rig, string rigFolder = null)
+        {
+            const string rootPath = "Assets/Game/Modules/CharacterPresentation/Res/";
+            var graph = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(rootPath + "Characters/" + stage + ".json").text);
+            var cfx = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(rootPath + folder + "/Effects/Effect/" + effect + ".json").text);
+            var document = AssetDatabase.LoadAssetAtPath<TextAsset>(rootPath + (rigFolder ?? folder) + "/Animations/Effect/" + rig + ".json");
+            var part = cfx["primitive"].OfType<JObject>().Single(item => (string)item["format"] == "spine"
+                && item["actions"]?.Any(action => (string)action["action"] == "Fire") == true);
+            var source = (string)part["source"];
+            Assert.That(graph["source"]["entities"].Any(node => (string)node["etty"] == "HIT"), Is.True);
+            Assert.That(JObject.Parse(document.text)["animations"]["Fire"], Is.Null);
+            Create(source, document);
+            var initial = (JObject)part.DeepClone();
+            initial.Remove("actions");
+            float seconds = Duration(initial);
+            Assert.That(seconds, Is.Positive);
+            Assert.That(Duration(part), Is.EqualTo(seconds));
+            Assert.That((IReadOnlyCollection<string>)runtime.GetProperty("EditorDiagnostics", Private).GetValue(playback), Is.Empty);
+            initial["actions"] = new JArray(new JObject { ["action"] = "Unexpected", ["delay"] = 10000 });
+            LogAssert.Expect(LogType.Warning, $"fixture_skill: Unmapped CFX action 'Unexpected' in 'effect/{source}.scsp'.");
+            Assert.That(Duration(initial), Is.EqualTo(seconds));
+        }
+
         [Test]
         public void UnmappedActionDoesNotInventAnAnimationOrExtendDuration()
         {
