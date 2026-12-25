@@ -1,11 +1,46 @@
 """Original-monster rule compilation rejects unsupported source semantics."""
 import importlib.util
+import copy
+import json
+import sys
 from pathlib import Path
 import unittest
 
 HERE=Path(__file__).resolve().parent
 
 class MonsterRuleTests(unittest.TestCase):
+    # 参数 self 是测试上下文。返回 None，验证所有副本召唤物共用提升 20% 后的八项属性，等级和零值不变。
+    def test_dungeon_summons_use_one_twenty_percent_increase(self):
+        root=HERE.parents[1]
+        base=[(1,18,180,30,70),(15,100,1300,140,90),(25,250,3500,300,108),
+              (35,450,6000,450,120),(45,650,9000,600,132),(55,850,12000,750,144),(60,1100,15000,900,154)]
+        fields=['attack','maxHealth','defense','speed','critChanceBp','critDamageBp','effectivenessBp','effectResistanceBp']
+        expected=[dict(level=level,**{k:(v*12+5)//10 for k,v in zip(fields,[*stats,0,15000,0,0],strict=True)})
+                  for level,*stats in base]
+        data=json.loads((root/'Config/Monsters/Catalog.json').read_text(encoding='utf-8'))
+        self.assertEqual([dict(id='normal',levelPolicy='clamp',anchors=expected)],data['statProfiles'])
+        self.assertEqual({'normal'},{s['statProfileId'] for s in data['summons']})
+        self.assertEqual({'skeleton_d_c','skeleton_d_c_mon','skeleton_i_c','skeleton_w_c','skeleton_f_e'},
+                         {s['definitionId'] for s in data['summons']})
+
+    # 参数 self 是测试上下文。返回 None，确认无效首领数值、召唤引用和技能身份在生成阶段被拒绝。
+    def test_project_spirit_rejects_invalid_sources_and_out_of_range_rules(self):
+        sys.path.insert(0,str(HERE))
+        try:
+            import SpiritBosses as bosses
+        finally:
+            sys.path.remove(str(HERE))
+        proof=bosses.read(bosses.CONFIG/'SourceRules.json')
+        spec=bosses.read(bosses.SPEC)
+        art={m['id']:m for m in bosses.read(bosses.ART/'MonsterArt.json')['monsters']}
+        for index,setting in [(0,{'summon':'spirit_d_b_mon1'}),(0,{'skills':['unknown']}),
+                              (1,{'readinessHits':-1}),(1,{'readinessDropBp':10001}),
+                              (2,{'attackRateBp':[0.7,10000]}),(3,{'penetrationBp':[5000,15000]})]:
+            with self.subTest(setting=setting),self.assertRaises(ValueError):
+                invalid=copy.deepcopy(spec)
+                invalid['bosses'][index].update(setting)
+                bosses.catalog(proof,invalid,art)
+
     def api(self):
         p=HERE/'CompileMonsters.py'
         self.assertTrue(p.is_file(),'A checked source compiler is required; imported models are not playable rules.')

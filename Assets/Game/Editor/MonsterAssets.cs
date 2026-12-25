@@ -21,6 +21,7 @@ namespace AstralOath.Editor
         public const string Root="Assets/Game/Modules/CharacterPresentation/Res/Monsters/";
         public const string IndexPath=Root+"Prepared/MonsterArtIndex.asset";
 
+        // 无参数，返回 void。先核对可战斗怪物白名单和客户端规则，再生成怪物展示索引、图集及技能依赖。
         public static void Build()
         {
             var manifest=JObject.Parse(File.ReadAllText(Root+"MonsterArt.json"));
@@ -31,7 +32,14 @@ namespace AstralOath.Editor
             foreach(var row in rows)paths[(string)row["address"]]=(string)row["path"];
             var sources=rows.Where(r=>(bool?)r["derivedJson"]!=true).ToDictionary(r=>(string)r["source"],StringComparer.Ordinal);
             var records=manifest["monsters"].Where(r=>(bool?)r["playable"]==true).ToArray();
-            if(records.Length!=12)throw new InvalidDataException("The reviewed original monster selection must contain twelve playable definitions.");
+            var catalog=JObject.Parse(File.ReadAllText("Config/Monsters/Catalog.json"));
+            var ids=catalog["definitions"].Select(row=>(string)row["id"]).ToArray();
+            var playable=new HashSet<string>(ids,StringComparer.Ordinal);
+            if(ids.Length==0 || ids.Any(string.IsNullOrWhiteSpace) || playable.Count!=ids.Length ||
+                records.Length!=ids.Length || !playable.SetEquals(records.Select(row=>(string)row["id"])))
+                throw new InvalidDataException("MonsterArt.json 可战斗怪物必须与 Config/Monsters/Catalog.json 一一对应。");
+            if(!JToken.DeepEquals(catalog,JObject.Parse(File.ReadAllText(Root+"MonsterRules.json"))))
+                throw new InvalidDataException("客户端怪物规则与独立规则表不一致，请重新生成。");
             Directory.CreateDirectory(Root+"Prepared");
             Directory.CreateDirectory("Assets/Game/Modules/CharacterPresentation/Res/Atlas");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);

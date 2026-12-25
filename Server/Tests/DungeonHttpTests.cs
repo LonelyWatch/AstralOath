@@ -12,22 +12,31 @@ public sealed partial class DungeonHttpTests
     private const string Api="/api/dungeons";
     private const string Realm="undying-memory";
 
-    /// <summary>无参数，返回 Task。用首发英雄和正式怪物表检查 080、091 顺序升级、独立进度、首饰与装备掉落及强化闭环。</summary>
+    /// <summary>无参数，返回 Task。用首发英雄和正式怪物表检查 080、091、092 顺序升级、独立进度和培养闭环。</summary>
     [MySqlFact]
     public async Task StarterDataSurvivesRetryAndFreshPlayersCanEarnAndEnhanceGear()
     {
         await using var f = await Fixture.Create();
         var catalog = JsonNode.Parse(f.Catalog)!;
         var enemies = JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        using var bossScript = new StreamReader(typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly
+            .GetManifestResourceStream("AstralOath.Server.Foundation.Migrations.092DungeonBoss.sql")!);
+        var bossSql = await bossScript.ReadToEndAsync();
+        // 升级从真实的旧敌阵和怪物定义开始，保留运营调过的费用、防御和首领攻击力。
+        var baseline = System.Text.RegularExpressions.Regex.Matches(bossSql, @"CONVERT\(0x([0-9A-F]+) USING utf8mb4\)")
+            .Take(2).Select(m=>JsonNode.Parse(Convert.FromHexString(m.Groups[1].Value))!).ToArray();
         catalog["stages"]![0]!["energyCost"] = 11;
         enemies["templates"]![0]!["stats"]!["defense"] = 197;
+        enemies["templates"]![1]!["stats"]!["attack"] = 1900;
         // 080 只追加七个旧入门关。先按当时的八档默认经验还原完整目录，再移除尚未安装的入门数据。
         int[] oldExperience = [700, 1400, 1500, 6500, 17000, 21000, 25000, 29000];
         var legacy = catalog.DeepClone();
         foreach (var stage in legacy["stages"]!.AsArray())
             stage!["accountExperience"] = oldExperience[stage!["difficulty"]!.GetValue<int>()];
         var previous = legacy.DeepClone();
-        var waves = enemies.DeepClone();
+        var waves = baseline[0];
+        waves["templates"]![0]!["stats"]!["defense"] = 197;
+        waves["templates"]![1]!["stats"]!["attack"] = 1900;
         foreach (var rows in new[] {previous["stages"], previous["equipmentDropTables"], waves["formations"], waves["templates"]})
         {
             var array = rows!.AsArray();
@@ -39,7 +48,7 @@ public sealed partial class DungeonHttpTests
             }
         }
         await f.Execute("UPDATE dungeon_config SET catalog=@catalog,enemies=@enemies,monsters=@monsters WHERE realm_id=@realm",
-            ("@catalog",previous.ToJsonString()), ("@enemies",waves.ToJsonString()), ("@monsters",Fixture.Source("../Monsters/Catalog.json")));
+            ("@catalog",previous.ToJsonString()), ("@enemies",waves.ToJsonString()), ("@monsters",baseline[1].ToJsonString()));
         using var script = new StreamReader(typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly
             .GetManifestResourceStream("AstralOath.Server.Foundation.Migrations.080DungeonStarter.sql")!);
         string sql = await script.ReadToEndAsync();
@@ -47,6 +56,14 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(0, await f.Execute(sql));
         Assert.True(JsonNode.DeepEquals(legacy, JsonNode.Parse(await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
         await AssertXpMigration(f, catalog);
+        const string revision = "SELECT revision FROM dungeon_config WHERE realm_id=@realm";
+        long before = await f.Count(revision);
+        Assert.Equal(1, await f.Execute(bossSql));
+        Assert.Equal(0, await f.Execute(bossSql));
+        Assert.Equal(before+1, await f.Count(revision));
+        Assert.True(JsonNode.DeepEquals(catalog, JsonNode.Parse(await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Fixture.Source("../Monsters/Catalog.json")),
+            JsonNode.Parse(await f.Text("SELECT CAST(monsters AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
         Assert.True(JsonNode.DeepEquals(enemies, JsonNode.Parse(await f.Text("SELECT CAST(enemies AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
 
         var (client,owner) = await f.Social.Guest();

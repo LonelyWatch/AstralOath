@@ -37,7 +37,8 @@ namespace AstralOath.Editor.Tests
             const string address = AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address;
             var index = AssetDatabase.LoadAssetAtPath<AstralOath.Client.CharacterPresentation.MonsterArtIndex>(path);
             Assert.That(index, Is.Not.Null);
-            Assert.That(index.entries.Length, Is.EqualTo(12));
+            var ids = Newtonsoft.Json.Linq.JObject.Parse(index.catalog.text)["definitions"].Select(row => (string)row["id"]);
+            Assert.That(index.entries.Select(row => row.id), Is.EquivalentTo(ids));
             var package = AssetBundleCollectorSettingData.Setting.Packages.Single(p => p.PackageName == "Foundation");
             var owner = package.Groups.SelectMany(g => g.Collectors).Where(c => c.CollectPath == path).ToArray();
             Assert.That(owner.Length, Is.EqualTo(1), "The generated monster index needs one explicit runtime address, not just an Editor fixture.");

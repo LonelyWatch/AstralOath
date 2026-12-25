@@ -19,6 +19,10 @@ MonoBehaviour:
   bankAddresses:
   - characterlab/source/sound/sfx1.bank
   entries:
+  - {fileID: 11400000, guid: 14c05c617f6dbfe4bbcd4dd2d3d24ef8, type: 2}
+  - {fileID: 11400000, guid: fddc45038204f6746862e5a0a61a4f7a, type: 2}
+  - {fileID: 11400000, guid: 21802dfbfc299e04c8bbe1dcfbaef860, type: 2}
+  - {fileID: 11400000, guid: 4f5c02766f6d02e48a38bbd9409fdf56, type: 2}
   - {fileID: 11400000, guid: 92f424e188d3e7e4d9eb972d83642749, type: 2}
   - {fileID: 11400000, guid: 5686041e5573c744490a6e954e53a3a3, type: 2}
   - {fileID: 11400000, guid: 73650d08d1ff1474594fa03f7169f5ce, type: 2}
@@ -32,6 +36,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5449cbf4060e3da429fb304030ba8d8e, type: 2}
   - {fileID: 11400000, guid: dd6cbf3fff4b7ff46834ee5d108586a2, type: 2}
   graphs:
+  - {fileID: 4900000, guid: 95e8896476b550a698c1a0c1b6368686, type: 3}
+  - {fileID: 4900000, guid: 476aa043567c59909675593198440074, type: 3}
+  - {fileID: 4900000, guid: e74f5abd552e531ba9a4dde7c03b03e9, type: 3}
+  - {fileID: 4900000, guid: 0fb3f66955595ed2a7bfc0c8ee0df364, type: 3}
+  - {fileID: 4900000, guid: b5e71c48cccf5a61a00d98a4b5528913, type: 3}
+  - {fileID: 4900000, guid: 79a0b2066bc45d509d87eef8bee53f04, type: 3}
+  - {fileID: 4900000, guid: 7655c3e0ec945762a906fec8aef5d8af, type: 3}
+  - {fileID: 4900000, guid: 54a29c9da287508b87b4606736bb6df2, type: 3}
   - {fileID: 4900000, guid: 5044c97cc2ef5366a20e73a79b4afcd5, type: 3}
   - {fileID: 4900000, guid: b02d0b195f065f0e8dec6c26d789e65a, type: 3}
   - {fileID: 4900000, guid: 5036264df36650328e190bd6280044f8, type: 3}
@@ -129,6 +141,78 @@ MonoBehaviour:
     scale: 0.01
   - source: camera/spirit_dark_cm_sk2.scsp
     document: {fileID: 4900000, guid: 59b909d4902d5cc7978ac7562314c519, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_fire_cm_sk1.scsp
+    document: {fileID: 4900000, guid: cb67c34c44fa57babf8d166708f38c4c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_fire_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 748f538ee1e9525cb282be100a15e578, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_ice_cm_sk1.scsp
+    document: {fileID: 4900000, guid: eb05e6c85a715f5587962410d79420f5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_ice_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 3559ef74403b5297a5269f65a08d9cc2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_light_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 554577e495d05dab81c95327306ec2d1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_light_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 993f5eed2ae35aa39315efeb141f9ac5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_wind_cm_sk1.scsp
+    document: {fileID: 4900000, guid: eb6d2ca7c20f544b8780be22f75cd034, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_wind_cm_sk3.scsp
+    document: {fileID: 4900000, guid: bbe26505abe75b6194f816e291022384, type: 3}
     atlas: {fileID: 0}
     pageNames: []
     pages: []
@@ -355,6 +439,35 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
+  - source: effect/hiteff_wind.cfx
+    document: {fileID: 4900000, guid: 9336457726cd51eb8bf4f5c530602301, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hiteff_wind.scsp
+    document: {fileID: 4900000, guid: 038796f1d81e56c7a72e671a5f497923, type: 3}
+    atlas: {fileID: 4900000, guid: d56741a542b05f528b8f5809349ca877, type: 3}
+    pageNames:
+    - hiteff_wind.sct
+    pages:
+    - {fileID: 2800000, guid: 197a5e0c500d55c0a4069d0a911f8b71, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hiteff_wind.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 197a5e0c500d55c0a4069d0a911f8b71, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: effect/spirit_dark_aura.cfx
     document: {fileID: 4900000, guid: dbea0b2845145a099aa2400ca401d413, type: 3}
     atlas: {fileID: 0}
@@ -496,6 +609,956 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
+  - source: effect/spirit_fire_idle_fire1.cfx
+    document: {fileID: 4900000, guid: 77759f1ddcbc54a5b1a5ba8722c0c50b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_fire1.scsp
+    document: {fileID: 4900000, guid: 964aa9769f4a5dcc915ef7c15d61da63, type: 3}
+    atlas: {fileID: 4900000, guid: 36d3a1d98d735d059339bb1b004089a2, type: 3}
+    pageNames:
+    - spirit_fire_idle_fire1.sct
+    pages:
+    - {fileID: 2800000, guid: 85ae9c01299d5946bbb0e2297a6f1c24, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_idle_fire1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 85ae9c01299d5946bbb0e2297a6f1c24, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_fire2.cfx
+    document: {fileID: 4900000, guid: 436d9bcf65c85791a3fac4199efc2d30, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_fire2.scsp
+    document: {fileID: 4900000, guid: c8bf12e0037c5316a8de2d2810fc9d27, type: 3}
+    atlas: {fileID: 4900000, guid: 178c45fcffba5a8eb1dac87a0162a271, type: 3}
+    pageNames:
+    - spirit_fire_idle_fire2.sct
+    pages:
+    - {fileID: 2800000, guid: d1421fae05ce59d49c2209d0cf186392, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_idle_fire2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d1421fae05ce59d49c2209d0cf186392, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_fire3.cfx
+    document: {fileID: 4900000, guid: 2aa14f4634005fdba9d205d2b7bf652c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_fire3.scsp
+    document: {fileID: 4900000, guid: 2a478a30313c5fd396e5cf40cf015181, type: 3}
+    atlas: {fileID: 4900000, guid: 886f2dc38a115f3d8af78cbc9098ca23, type: 3}
+    pageNames:
+    - spirit_fire_idle_fire3.sct
+    pages:
+    - {fileID: 2800000, guid: dd3ce93fad345ba7844cafbf42c5d58a, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_idle_fire3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: dd3ce93fad345ba7844cafbf42c5d58a, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_pat.particle
+    document: {fileID: 4900000, guid: ea1148dd9e785561af64fcb234275d3c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_throne.cfx
+    document: {fileID: 4900000, guid: 44775e80ccdf5a2db7804e8747f34aa0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_idle_throne.scsp
+    document: {fileID: 4900000, guid: 08d509d7ecf75eaaa5fb729648a4eb33, type: 3}
+    atlas: {fileID: 4900000, guid: b9e9429af14b5677bcba582ed62f8cdb, type: 3}
+    pageNames:
+    - spirit_fire_idle_throne.sct
+    pages:
+    - {fileID: 2800000, guid: edf98d00b57751fab769febc3a8f8806, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_idle_throne.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: edf98d00b57751fab769febc3a8f8806, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_sk3_pat.particle
+    document: {fileID: 4900000, guid: 05905a4173df54c0b77cbaf0fe15772e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk1_self.cfx
+    document: {fileID: 4900000, guid: 19e9b37cae925cd599c94397afee9bcd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: 4e432ececfe1552cb0a94d5dc37c0808, type: 3}
+    atlas: {fileID: 4900000, guid: ecc98967aecf5642ab5c00f688056320, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 6549830daf255bc69f0883a83d8f2f7e, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk1_self.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 6549830daf255bc69f0883a83d8f2f7e, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk1_target.cfx
+    document: {fileID: 4900000, guid: 98fff407accf5d4288b855a15f9817ad, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk1_target.scsp
+    document: {fileID: 4900000, guid: 5b6b715d6b4b5abf92121f829b42fbf2, type: 3}
+    atlas: {fileID: 4900000, guid: 79d6dab5d91f5c138dbcd36403f16620, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk1_target.sct
+    pages:
+    - {fileID: 2800000, guid: 1c17e1f4a2a45de8a66e6e668ee5c917, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk1_target.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1c17e1f4a2a45de8a66e6e668ee5c917, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_lizard.cfx
+    document: {fileID: 4900000, guid: dd18b1c738c45d5f81b468df37e0d8b6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_lizard.scsp
+    document: {fileID: 4900000, guid: bd2f869d21675753a8cf6c06fea72940, type: 3}
+    atlas: {fileID: 4900000, guid: 92e82149a901557ba9a5552e426c5831, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk3_lizard.sct
+    pages:
+    - {fileID: 2800000, guid: 9847deaf4b705b799f310eceb886d6d1, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk3_lizard.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 9847deaf4b705b799f310eceb886d6d1, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_lizardeff.scsp
+    document: {fileID: 4900000, guid: 74497a046da15b2f96cb0b566b164d15, type: 3}
+    atlas: {fileID: 4900000, guid: 62eeccbee72952158384ea74d705f24e, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk3_lizardeff.sct
+    pages:
+    - {fileID: 2800000, guid: 30068859295c59c887da0ed08dda45e3, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk3_lizardeff.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 30068859295c59c887da0ed08dda45e3, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_self.cfx
+    document: {fileID: 4900000, guid: 63902e2d46a557e3b54d5ac1de02fdc9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_self.scsp
+    document: {fileID: 4900000, guid: 5c55ba7cd77d5d5aae1b9110b613eac8, type: 3}
+    atlas: {fileID: 4900000, guid: f5e189e593bf525d8cfbebdf415965f1, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk3_self.sct
+    pages:
+    - {fileID: 2800000, guid: 84fc88b623da5d6ba8ede5d79f0b0c86, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk3_self.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 84fc88b623da5d6ba8ede5d79f0b0c86, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_target_b.scsp
+    document: {fileID: 4900000, guid: 58098a8b2f5c5b569023baf66d8392f3, type: 3}
+    atlas: {fileID: 4900000, guid: a70baa3b15cf54afb08e16cc5e9bdfbe, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk3_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 5d9ab6f1f23251afb2f90bd9ae57ed94, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk3_target_b.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5d9ab6f1f23251afb2f90bd9ae57ed94, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_fire_skeff_sk3_target_f.scsp
+    document: {fileID: 4900000, guid: 9af104ebc8c1574fa7a8d2aad4a0c074, type: 3}
+    atlas: {fileID: 4900000, guid: b8d05356b4ac51229595ecaf3bac59fc, type: 3}
+    pageNames:
+    - spirit_fire_skeff_sk3_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: ce954c2a46d858589e50acbd4451fef2, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_fire_skeff_sk3_target_f.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ce954c2a46d858589e50acbd4451fef2, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_idle.cfx
+    document: {fileID: 4900000, guid: 316a8ee590c3598fbb1b59e0277d9177, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk1.cfx
+    document: {fileID: 4900000, guid: d02e1a1c8980541f9861755579fcd6a3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk1.scsp
+    document: {fileID: 4900000, guid: 8a4a114dc1705b70876ac1d6cb5c34a7, type: 3}
+    atlas: {fileID: 4900000, guid: a50d7a6cdd475199b238ee5644df7378, type: 3}
+    pageNames:
+    - spirit_ice_eff_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 018e287a69f85306915b61b568be27a5, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_ice_eff_sk1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 018e287a69f85306915b61b568be27a5, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk1_self.cfx
+    document: {fileID: 4900000, guid: db2df06531755de382e5e544d5189289, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk1_self.scsp
+    document: {fileID: 4900000, guid: e6fbb454395550f5829ec8530da47172, type: 3}
+    atlas: {fileID: 4900000, guid: 35a574bb206e58dd8104a8dfe9bc2fc1, type: 3}
+    pageNames:
+    - spirit_ice_eff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: b1a2e5758e745e74939b9bcf2c230a58, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_ice_eff_sk1_self.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b1a2e5758e745e74939b9bcf2c230a58, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk3.cfx
+    document: {fileID: 4900000, guid: e92a5576328351e9b7a31e549e766d0f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk3_b.scsp
+    document: {fileID: 4900000, guid: 12cc6325940d5bd8917769e2b9113183, type: 3}
+    atlas: {fileID: 4900000, guid: 8a72cdafff875c5f9274edc873382322, type: 3}
+    pageNames:
+    - spirit_ice_eff_sk3_b.sct
+    pages:
+    - {fileID: 2800000, guid: 3a9bea28870d567ab67ec824705b4f5b, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_ice_eff_sk3_b.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3a9bea28870d567ab67ec824705b4f5b, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk3_f.scsp
+    document: {fileID: 4900000, guid: bdec9db7712b5642b1de217e00457c74, type: 3}
+    atlas: {fileID: 4900000, guid: 7fdfa0c03cd455fba4aaf05c0eb63aea, type: 3}
+    pageNames:
+    - spirit_ice_eff_sk3_f.sct
+    pages:
+    - {fileID: 2800000, guid: 3e0f497809d259ec904ec415d6e1651a, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_ice_eff_sk3_f.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3e0f497809d259ec904ec415d6e1651a, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk3_self.cfx
+    document: {fileID: 4900000, guid: 14406450065d5314abbe28f0bdbab343, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_eff_sk3_self.scsp
+    document: {fileID: 4900000, guid: 9e8043cdee885f1bbe288cb733aeb9cd, type: 3}
+    atlas: {fileID: 4900000, guid: c7eb3f903643504683dc3d71063d630f, type: 3}
+    pageNames:
+    - spirit_ice_eff_sk3_self.sct
+    pages:
+    - {fileID: 2800000, guid: d22b14b82eda5ccba0d7c256c5382b5b, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_ice_eff_sk3_self.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d22b14b82eda5ccba0d7c256c5382b5b, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_ice_pat.particle
+    document: {fileID: 4900000, guid: 1a395f6794925f3f87218c1d55c17bac, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_pat_idle.particle
+    document: {fileID: 4900000, guid: 1377d8f89eb05574bfa96ae2ac2fa561, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_sk1_target_pat.particle
+    document: {fileID: 4900000, guid: ae3821a7060050bf86d600ecea606481, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_idle.cfx
+    document: {fileID: 4900000, guid: f72f0b92bd6e5c5382eeb01f9ccf11a9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_idle.scsp
+    document: {fileID: 4900000, guid: 54e6449ba99c538386f80bc613bdfbf4, type: 3}
+    atlas: {fileID: 4900000, guid: bd471d2204c358fbaeb21fc523a220ce, type: 3}
+    pageNames:
+    - spirit_light_skeff_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 066a2e8dda68546a9f2d3f4f806c1ccf, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_idle.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 066a2e8dda68546a9f2d3f4f806c1ccf, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk1_self.cfx
+    document: {fileID: 4900000, guid: 3da19b3ec11d5103ae89668cf4f0f062, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: a5f8e94a72ce5b4a93434d0b1bd445b6, type: 3}
+    atlas: {fileID: 4900000, guid: 768ffc7bc0ee54eead9392204de48440, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 73cf9fc00a005d3ea4b71fc8526a2c7f, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk1_self.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 73cf9fc00a005d3ea4b71fc8526a2c7f, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk1_target.cfx
+    document: {fileID: 4900000, guid: 27e00c900123593c9388d3694439504d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk1_target.scsp
+    document: {fileID: 4900000, guid: d9506799f8695708bdfc618cf91d1ee2, type: 3}
+    atlas: {fileID: 4900000, guid: 46e56bccea1f525d918041b46ea36722, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk1_target.sct
+    pages:
+    - {fileID: 2800000, guid: 083e2997df7d5431997f1558ce5deff2, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk1_target.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 083e2997df7d5431997f1558ce5deff2, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3.cfx
+    document: {fileID: 4900000, guid: d26dbc39e0df562cbd4031f7b17fb84a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_dust_b.scsp
+    document: {fileID: 4900000, guid: 8c72e3185d9450edbea4021268abb971, type: 3}
+    atlas: {fileID: 4900000, guid: 1ecdee4518d45a648cc39abe9dc8331e, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_dust_b.sct
+    pages:
+    - {fileID: 2800000, guid: ca9c1216d07354439de89a4e62839f6c, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_dust_b.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ca9c1216d07354439de89a4e62839f6c, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_dust_f.scsp
+    document: {fileID: 4900000, guid: 715cdfec49665337bed89f4a9d13c202, type: 3}
+    atlas: {fileID: 4900000, guid: 892c220bb1ff54b49fd203ff21b95038, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_dust_f.sct
+    pages:
+    - {fileID: 2800000, guid: 598968878d3855289dacba636a0abc5c, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_dust_f.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 598968878d3855289dacba636a0abc5c, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_ground_b.scsp
+    document: {fileID: 4900000, guid: e8e6bc3eb1eb5775b8b618e49ef32d53, type: 3}
+    atlas: {fileID: 4900000, guid: 3e15627ce8bc50e1a0d3696c9e9dbef7, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_ground_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7f8384ca2c855d918d56f3b5e8b8aeeb, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_ground_b.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 7f8384ca2c855d918d56f3b5e8b8aeeb, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_ground_f.scsp
+    document: {fileID: 4900000, guid: fae877adff7e50d5ad9e5ee4e125c911, type: 3}
+    atlas: {fileID: 4900000, guid: 65ba5dd3cf2a5175a55b9263243d128e, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_ground_f.sct
+    pages:
+    - {fileID: 2800000, guid: ddc1a5f9f63a5cf996296b7bca6d6b32, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_ground_f.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ddc1a5f9f63a5cf996296b7bca6d6b32, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_ground_m.scsp
+    document: {fileID: 4900000, guid: e6a1bd6fedfe5cb389eb71f8afe9e4d1, type: 3}
+    atlas: {fileID: 4900000, guid: 93d7325f9e2b555b92573d8aad2e5693, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_ground_m.sct
+    pages:
+    - {fileID: 2800000, guid: 14233d2e501257f9b975239ef11f6740, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_ground_m.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 14233d2e501257f9b975239ef11f6740, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_lay_b.scsp
+    document: {fileID: 4900000, guid: 54929444a6f459b0ba235d9624a2a1b6, type: 3}
+    atlas: {fileID: 4900000, guid: bff1a35e8cd653858f86523477d89d72, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_lay_b.sct
+    pages:
+    - {fileID: 2800000, guid: 8d1f77fcbc825855a3beb92328250299, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_lay_b.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 8d1f77fcbc825855a3beb92328250299, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_lay_f.scsp
+    document: {fileID: 4900000, guid: 61f26d1a9a585dc4a55f894d907ea41b, type: 3}
+    atlas: {fileID: 4900000, guid: 70d26901ce715ad0bda24fef5ed83ea8, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_lay_f.sct
+    pages:
+    - {fileID: 2800000, guid: a3ec3f679d9d5132b27f9ef9bd279003, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_lay_f.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: a3ec3f679d9d5132b27f9ef9bd279003, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_lay_m.scsp
+    document: {fileID: 4900000, guid: 2be540314ad35f859d43a1151e1e6c4f, type: 3}
+    atlas: {fileID: 4900000, guid: a0049c92f45c5f08bda50e9b2e30ca98, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_lay_m.sct
+    pages:
+    - {fileID: 2800000, guid: e6ed5d73c2475adf9ab52f6d3727d98a, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_lay_m.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e6ed5d73c2475adf9ab52f6d3727d98a, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_sword.cfx
+    document: {fileID: 4900000, guid: 2728080fcb8a5eb0a5a28e831cbafeea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_light_skeff_sk3_sword.scsp
+    document: {fileID: 4900000, guid: 7937499665ec5897aa26b038d030b024, type: 3}
+    atlas: {fileID: 4900000, guid: a0f6a5d28e6b585ea39d855e8a240c9e, type: 3}
+    pageNames:
+    - spirit_light_skeff_sk3_sword.sct
+    pages:
+    - {fileID: 2800000, guid: ce07d4aad9dd5dc1936d413d2693f40c, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_light_skeff_sk3_sword.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ce07d4aad9dd5dc1936d413d2693f40c, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_1.cfx
+    document: {fileID: 4900000, guid: 03bfd62dd1265fb7b72c6450aab8d4ea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_1.scsp
+    document: {fileID: 4900000, guid: a49d7495ea695c739d5d438b7793183f, type: 3}
+    atlas: {fileID: 4900000, guid: 731320b1fc985cf6beaad9b40da154e5, type: 3}
+    pageNames:
+    - spirit_wind_idle_1.sct
+    pages:
+    - {fileID: 2800000, guid: 05029cffe4fa54fb93bc27b62ed8f2e1, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_wind_idle_1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 05029cffe4fa54fb93bc27b62ed8f2e1, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_2.cfx
+    document: {fileID: 4900000, guid: 0b3d12632def5661b3fde760aee32919, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_2.scsp
+    document: {fileID: 4900000, guid: 86ec6a9007c75006abbe69190fc647ab, type: 3}
+    atlas: {fileID: 4900000, guid: 83b26ac105505535b3f5875552c30f59, type: 3}
+    pageNames:
+    - spirit_wind_idle_2.sct
+    pages:
+    - {fileID: 2800000, guid: 61490618823a5d599098b917a2a92ac7, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_wind_idle_2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 61490618823a5d599098b917a2a92ac7, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_3.cfx
+    document: {fileID: 4900000, guid: 860f4f480a2b50bab80a273581236403, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_3.scsp
+    document: {fileID: 4900000, guid: c78845575117561193da451705b0bbab, type: 3}
+    atlas: {fileID: 4900000, guid: 8fbf8353d2185564bb8d4d447718345a, type: 3}
+    pageNames:
+    - spirit_wind_idle_3.sct
+    pages:
+    - {fileID: 2800000, guid: 778ef999e14c5a04b9a3a4a880f92470, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_wind_idle_3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 778ef999e14c5a04b9a3a4a880f92470, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_pat.cfx
+    document: {fileID: 4900000, guid: ec1ffaee8627597db445dc471a0af703, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_idle_pat.particle
+    document: {fileID: 4900000, guid: 70a695e61bd35cd1accaeb58904ce92b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_sk1.cfx
+    document: {fileID: 4900000, guid: dac9cc0d82775225bb01076dd998ae15, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_sk1_b.scsp
+    document: {fileID: 4900000, guid: 700f927adef6562d840c68e64405d2ff, type: 3}
+    atlas: {fileID: 4900000, guid: 8bb42253d21153e4a66ba43ccf99daaa, type: 3}
+    pageNames:
+    - spirit_wind_sk1_b.sct
+    pages:
+    - {fileID: 2800000, guid: ee9a234ec9ca55379232629ded1a767d, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_wind_sk1_b.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ee9a234ec9ca55379232629ded1a767d, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_sk1_f.scsp
+    document: {fileID: 4900000, guid: a0c8ed6dee3a5a61911588e2d3f1d962, type: 3}
+    atlas: {fileID: 4900000, guid: d42ea80cde2255ca8ad3d01678fe4508, type: 3}
+    pageNames:
+    - spirit_wind_sk1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 5ef71196d17b53aeaba9c9e72fe7d4e2, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_wind_sk1_f.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5ef71196d17b53aeaba9c9e72fe7d4e2, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_sk3.cfx
+    document: {fileID: 4900000, guid: 6ae3fcf6258d52dc8248c4c16b2f8355, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_wind_sk3.scsp
+    document: {fileID: 4900000, guid: fab940f97b835113a0ee8cddb5339def, type: 3}
+    atlas: {fileID: 4900000, guid: c73de809611c5f3ca1b8a515ec9f669f, type: 3}
+    pageNames:
+    - spirit_wind_sk3.sct
+    pages:
+    - {fileID: 2800000, guid: b9512ec3c8dc57409ffedec2e8f0941f, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_wind_sk3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b9512ec3c8dc57409ffedec2e8f0941f, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: effect/undead_candle.sct
     document: {fileID: 0}
     atlas: {fileID: 0}
@@ -621,6 +1684,42 @@ MonoBehaviour:
     pageNames: []
     pages: []
     texture: {fileID: 2800000, guid: e1254d5a89785dbc89e337da147bf874, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m9181_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: abedcb42b46e5802befbb1a2abdf312b, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m9182_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1a1024a89991514c8b53953de14c9f65, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m9183_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b4e00472b30a5419b7446346a4329ffb, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m9184_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 23d602d858fe5f92bc3ad07e64b33332, type: 3}
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
@@ -769,6 +1868,122 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
+  - source: model/spirit_fire.scsp
+    document: {fileID: 4900000, guid: 66d2250bf5355b8aa8dd99109c644231, type: 3}
+    atlas: {fileID: 4900000, guid: 1b82c6eb2e775da9a226ae3c1be13a39, type: 3}
+    pageNames:
+    - spirit_fire.sct
+    pages:
+    - {fileID: 2800000, guid: 63d7dba8c34b5c1f80cd7cdd9bc122d7, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/spirit_fire.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 63d7dba8c34b5c1f80cd7cdd9bc122d7, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_fire.timeline
+    document: {fileID: 4900000, guid: 9d07b3f7090f52e78d5e17b633d734a8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_ice.scsp
+    document: {fileID: 4900000, guid: 30554a7720b4592397fc4350695192eb, type: 3}
+    atlas: {fileID: 4900000, guid: 7da1c27520455b59ba721c008420d592, type: 3}
+    pageNames:
+    - spirit_ice.sct
+    pages:
+    - {fileID: 2800000, guid: 98682495d2c25feeb2d70379e777fe28, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/spirit_ice.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 98682495d2c25feeb2d70379e777fe28, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_ice.timeline
+    document: {fileID: 4900000, guid: f2dfecd849f75882a755cbee217fc7e5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_light.scsp
+    document: {fileID: 4900000, guid: f1883fdd05a35d1ebed3938fb3bd1822, type: 3}
+    atlas: {fileID: 4900000, guid: 6ee9791b072e5125b2fc6dfa25eb80b9, type: 3}
+    pageNames:
+    - spirit_light.sct
+    pages:
+    - {fileID: 2800000, guid: dc0e4f5d96d1598d8616f8127ff6a3a6, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/spirit_light.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: dc0e4f5d96d1598d8616f8127ff6a3a6, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_light.timeline
+    document: {fileID: 4900000, guid: b68d9e52778353c3bddfa046337cd2b8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_wind.scsp
+    document: {fileID: 4900000, guid: 1be60b81231457c6aed0a72918a2f8ae, type: 3}
+    atlas: {fileID: 4900000, guid: 7977809a181951f584e479b01b47fc74, type: 3}
+    pageNames:
+    - spirit_wind.sct
+    pages:
+    - {fileID: 2800000, guid: 1f9ffe81ad585734a25450bace436582, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/spirit_wind.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f9ffe81ad585734a25450bace436582, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_wind.timeline
+    document: {fileID: 4900000, guid: bb0b66179a64592d94de61040954df6d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: model/undead_candle.scsp
     document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
     atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
@@ -825,6 +2040,15 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
+  - source: particle/cross_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 92acd30f81cc8ee4d9a3f2707e1063c5, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: particle/orb_02.sct
     document: {fileID: 0}
     atlas: {fileID: 0}
@@ -843,6 +2067,15 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
+  - source: particle/pati_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e42112fe9a7aa364b80601c41eac7ec7, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: particle/soft_smoke.sct
     document: {fileID: 0}
     atlas: {fileID: 0}
@@ -858,6 +2091,95 @@ MonoBehaviour:
     pageNames: []
     pages: []
     texture: {fileID: 2800000, guid: 2df7e5700b9d1f540a4f247c024ca21e, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: portrait/m9181.scsp
+    document: {fileID: 4900000, guid: 97bb8ba5ab6c55469bd0b57a2351f57d, type: 3}
+    atlas: {fileID: 4900000, guid: f9e1216e1926511a8989acb0792c4e99, type: 3}
+    pageNames:
+    - m9181.sct
+    pages:
+    - {fileID: 2800000, guid: a8f0e82ea32259d3904e6b3d3e6a99d4, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: portrait/m9181.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: a8f0e82ea32259d3904e6b3d3e6a99d4, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: portrait/m9182.scsp
+    document: {fileID: 4900000, guid: 0ebd005fe9fc5cd1958098492da4733f, type: 3}
+    atlas: {fileID: 4900000, guid: f8d865a13ed9579e9c188f8786e0860e, type: 3}
+    pageNames:
+    - m9182.sct
+    pages:
+    - {fileID: 2800000, guid: c04306494cc258a2bbaba8815da292ec, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: portrait/m9182.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: c04306494cc258a2bbaba8815da292ec, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: portrait/m9183.scsp
+    document: {fileID: 4900000, guid: 7f0991b9ba155f6ea3602b0901a3e495, type: 3}
+    atlas: {fileID: 4900000, guid: 03498c3e10385a048d42988c8f601eee, type: 3}
+    pageNames:
+    - m9183.sct
+    pages:
+    - {fileID: 2800000, guid: cd403aac9a075dc6bc1eed5142b94f91, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: portrait/m9183.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: cd403aac9a075dc6bc1eed5142b94f91, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: portrait/m9184.scsp
+    document: {fileID: 4900000, guid: 637373610ba651b99b0e795a67688587, type: 3}
+    atlas: {fileID: 4900000, guid: bbce3a495ab8506fa91bdf8d6449c5c1, type: 3}
+    pageNames:
+    - m9184.sct
+    pages:
+    - {fileID: 2800000, guid: cb8c06dbbc6d5ccd9eba4ad6bdef2869, type: 3}
+    texture: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: portrait/m9184.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: cb8c06dbbc6d5ccd9eba4ad6bdef2869, type: 3}
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
@@ -881,6 +2203,15 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
+  - source: skill/pa_light.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 7bee4ccada6a52d79907a6bd68e05ace, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: skill/pa_soul.png
     document: {fileID: 0}
     atlas: {fileID: 0}
@@ -896,6 +2227,15 @@ MonoBehaviour:
     pageNames: []
     pages: []
     texture: {fileID: 2800000, guid: 3c4b4ebf507256409f9b4bc19b7ced8e, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_c1048_3.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1a541aaa5d8e5279af2edbb091fac9f9, type: 3}
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0
@@ -1031,6 +2371,69 @@ MonoBehaviour:
     pageNames: []
     pages: []
     texture: {fileID: 2800000, guid: 321edbc136ef5a23ad94eb72bb9efcda, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9051_2.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f18c2b9f79fc5246807d7ed29c848520, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9052_1.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3fef92ffbd3254cc8bdff8f5e4b4e7fe, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9052_2.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: dcced52125cf5aff97653d861ec682e1, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9053_1.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 747d811af90b5010a554bd2af9a7ed18, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9053_2.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 2af082eb6b94500ba75e9e98c6b04c95, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9054_1.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 6d11eda130fb599b99874e5547a4d04e, type: 3}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9054_2.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 489b2148018858619af2df56a58dbaf9, type: 3}
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 0
     scale: 0

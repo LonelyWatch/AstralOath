@@ -174,8 +174,9 @@ namespace AstralOath.Editor
             var enemyScroll=Scroll(info,"Enemies",new Vector2(0,-3),new Vector2(510,145),true,out var enemies);keys.Add(("enemyScroll",enemyScroll));var horizontal=enemies.gameObject.AddComponent<HorizontalLayoutGroup>();enemies.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;horizontal.spacing=10;horizontal.childControlWidth=horizontal.childControlHeight=false;horizontal.childForceExpandWidth=horizontal.childForceExpandHeight=false;
             var enemy=ReadyAvatar(enemies,"EnemyTemplate",Vector2.zero,new Vector2(130,130));keys.Add(("enemyTemplate",enemy));enemy.gameObject.SetActive(false);
             ReadyRule(info,"EnemyRule",new Vector2(0,-125),510);
-            Picture(info,"RewardIcon",ReadyIcon("BagIcon"),new Vector2(-229,-165),new Vector2(38,38));
-            keys.Add(("rewardTitle",Text(info,"RewardTitle",new Vector2(28,-165),new Vector2(440,45),30,TextAlignmentOptions.MidlineLeft)));
+            // battle_ready 的 getitem/icon 使用 36×33 原图，横纵缩放分别为 0.75 和 0.65。
+            Picture(info,"RewardIcon",ReadyIcon("BagIcon"),new Vector2(-221,-170),new Vector2(40.5f,32.175f));
+            keys.Add(("rewardTitle",Text(info,"RewardTitle",new Vector2(24.5f,-168.5f),new Vector2(440,45),30,TextAlignmentOptions.MidlineLeft)));
             var rewards=Box(info,"Rewards",new Vector2(0,-278),new Vector2(510,160));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,100);grid.spacing=new Vector2(12,5);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;keys.Add(("rewardTemplate",ReadyRewardItem(rewards)));
             ReadyRule(info,"RewardRule",new Vector2(0,-390),510);
             var footerRule=Picture(body,"FooterRule",ReadyIcon("Bar2"),new Vector2(-166.5f,-371.5f),new Vector2(1087,15));footerRule.type=Image.Type.Sliced;footerRule.pixelsPerUnitMultiplier=1/1.5f;footerRule.color=new Color32(146,109,62,127);
@@ -196,7 +197,39 @@ namespace AstralOath.Editor
             var assist=Text(body,"AssistUnavailable",new Vector2(255,-186),new Vector2(265,70),29);assist.color=new Color32(155,155,160,255);assist.enableWordWrapping=true;keys.Add(("assistUnavailable",assist));
             BuildReadyGuide(body,keys);BuildReadyEffects(body,keys);BuildSweep(body,keys);Bind(root,keys.ToArray());return root;
         }
-        static BindingMap ReadyRewardItem(RectTransform parent)
+        // parent（RectTransform）是奖励网格，edge（float）是实际方格边长。返回 BindingMap，外层接管长按，内层沿用通用物品的图标、数量和描边。
+        static BindingMap ReadyRewardItem(RectTransform parent, float edge = 100f)
+        {
+            var wrapper = Box(parent, "ItemTemplate", Vector2.zero, Vector2.one * edge);
+            var tile = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(Common + "Prefab/RewardItem.prefab"), wrapper);
+            var item = tile.GetComponent<BindingMap>();
+            var frame = item.Require<Image>("frame");
+            var rect = (RectTransform)tile.transform;
+            // 通用格底部预留说明行。以实际底框为中心缩放，避免将说明行算入图标或点击区域。
+            float scale = edge / frame.rectTransform.sizeDelta.x;
+            rect.localScale = Vector3.one * scale;
+            rect.anchoredPosition = -frame.rectTransform.anchoredPosition * scale;
+            var caption = item.Require<GameText>("caption").gameObject;
+            caption.SetActive(false);
+            var quantity = item.Require<GameText>("quantity");
+            quantity.rectTransform.sizeDelta = new Vector2(frame.rectTransform.sizeDelta.x - 4f, 43f);
+            quantity.enableAutoSizing = true;
+            quantity.fontSizeMax = quantity.fontSize;
+            quantity.fontSizeMin = 12f;
+            quantity.enableWordWrapping = false;
+            frame.raycastTarget = true;
+            foreach (var part in new Object[] { rect, caption, quantity, quantity.rectTransform, frame })
+                PrefabUtility.RecordPrefabInstancePropertyModifications(part);
+            var button = wrapper.gameObject.AddComponent<GameButton>();
+            button.targetGraphic = frame;
+            button.transition = Selectable.Transition.None;
+            Bind(wrapper.gameObject, ("item", item), ("quantity", quantity), ("button", button));
+            wrapper.gameObject.SetActive(false);
+            return wrapper.GetComponent<BindingMap>();
+        }
+
+        // parent（RectTransform）是战斗结算网格。返回 BindingMap，保留装备专属的等级、套装、选中框与整理入口。
+        static BindingMap EquipmentRewardItem(RectTransform parent)
         {
             var size = new Vector2(100, 100);
             var wrapper = Box(parent, "RewardTemplate", Vector2.zero, size);

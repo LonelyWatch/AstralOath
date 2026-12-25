@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceM7B9EC7
+  m_EditorClassIdentifier:
+  skeleton: {fileID: 4900000, guid: 66d2250bf5355b8aa8dd99109c644231, type: 3}
+  atlas: {fileID: 4900000, guid: 1b82c6eb2e775da9a226ae3c1be13a39, type: 3}
+  pageNames:
+  - spirit_fire.sct
+  pages:
+  - {fileID: 2800000, guid: 63d7dba8c34b5c1f80cd7cdd9bc122d7, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

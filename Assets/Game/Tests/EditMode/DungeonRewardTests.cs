@@ -49,6 +49,42 @@ namespace AstralOath.Client.Tests
             }
             finally{owner.Dispose();Object.DestroyImmediate(root);}
         }
+        // 无参数，返回 IEnumerator。验证混合结算的普通物品走通用格、装备保留角标，整理仅能选择可出售装备。
+        [UnityTest]
+        public IEnumerator MixedDropsUseSharedQuantityAndOnlyGearCanBeSelected()
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Path));
+            var owner = new BindingScope(default);
+            var map = root.GetComponent<BindingMap>();
+            try
+            {
+                var result = new DungeonRewardDto { battleId = "mixed", outcome = "ally_win", rank = 8, items = new[]
+                {
+                    new DungeonItemDto { id = "gold", quantity = 300000 },
+                    new DungeonItemDto { id = "equipment", instanceId = "gear", quantity = 1, itemLevel = 85 },
+                    new DungeonItemDto { id = "ma_est2e", quantity = 1 }
+                }};
+                var services = new DungeonUiServices { CanSellReward = _ => true, SellRewards = (_, __) => Task.FromResult(true) };
+                var opening = new DungeonRewardBinder(new DungeonReward(map), new Locale(), services, () => Task.CompletedTask)
+                    .OpenAsync(owner, result);
+                while (!opening.IsCompleted) yield return null;
+                opening.GetAwaiter().GetResult();
+                var rows = map.Require<ScrollRect>("rewardScroll").content.Cast<Transform>()
+                    .Where(t => t.gameObject.activeSelf).Select(t => t.GetComponent<BindingMap>()).ToArray();
+                Assert.That(rows.Length, Is.EqualTo(3));
+                Assert.That(rows[0].Require<BindingMap>("item").Require<GameText>("quantity").text, Is.EqualTo("300,000"));
+                Assert.That(rows[2].Require<BindingMap>("item").Require<GameText>("quantity").text, Is.EqualTo("1"));
+                Assert.That(rows[1].Require<GameText>("level").text, Is.EqualTo("85"));
+                Assert.That(rows[1].Require<GameText>("quantity").text, Is.Empty);
+                map.Require<GameButton>("arrange").onClick.Invoke();
+                Assert.That(rows[0].Require<GameObject>("unsellable").activeSelf, Is.True);
+                rows[1].Require<GameButton>("button").onClick.Invoke();
+                Assert.That(rows[1].Require<GameObject>("chosen").activeSelf, Is.True);
+                Assert.That(rows[2].Require<GameObject>("unsellable").activeSelf, Is.True);
+            }
+            finally { owner.Dispose(); Object.DestroyImmediate(root); }
+        }
+
         [UnityTest]
         public IEnumerator SaleCancelKeepsSelectionAndOnlyConfirmedAuthorityHidesTheCell()
         {

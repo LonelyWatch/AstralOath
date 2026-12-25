@@ -41,7 +41,13 @@ namespace AstralOath.Editor
             var rewards=Scroll(sidebar,"Rewards",new Vector2(0,-9),new Vector2(525,735),false,out var list);
             var grid=list.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(110,110);grid.spacing=new Vector2(18,14);grid.padding=new RectOffset(16,6,8,8);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;
             list.gameObject.AddComponent<ContentSizeFitter>().verticalFit=ContentSizeFitter.FitMode.PreferredSize;
-            keys.Add(("rewardScroll",rewards));var item=ReadyRewardItem(list);RewardItemExtras(item);keys.Add(("rewardTemplate",item));
+            keys.Add(("rewardScroll",rewards));
+            var gear = EquipmentRewardItem(list);
+            RewardItemExtras(gear, true);
+            keys.Add(("rewardTemplate", gear));
+            var item = ReadyRewardItem(list, 128f);
+            RewardItemExtras(item, false);
+            keys.Add(("itemTemplate", item));
             RewardRule(sidebar,"BottomRule",new Vector2(2.25f,-384),513,false);
             var normal=Box(body,"NormalActions",Vector2.zero,new Vector2(1920,1080));keys.Add(("normalActions",normal.gameObject));
             var details=Button(normal,"Details","Gold",new Vector2(550.5f,-456),new Vector2(228,108));keys.Add(("details",details.Require<GameButton>("button")));keys.Add(("detailsLabel",details.Require<GameText>("label")));
@@ -114,14 +120,21 @@ namespace AstralOath.Editor
             var text=Text(smallMvp.rectTransform,"Label",Vector2.zero,new Vector2(58,30),23);text.text="MVP";text.color=Color.black;smallMvp.gameObject.SetActive(false);
             Bind(row.gameObject,("avatar",avatar),("name",name),("level",level),("experience",experience),("mvp",smallMvp.gameObject));return row.GetComponent<BindingMap>();
         }
-        static void RewardItemExtras(BindingMap row)
+        // row（BindingMap）是结算格，equipment（bool）表示是否可展示装备选中态。返回 void，遮罩同时用于入场扫光和整理禁用。
+        static void RewardItemExtras(BindingMap row, bool equipment)
         {
-            var shade=Picture((RectTransform)row.transform,"UnsellableShade",null,Vector2.zero,new Vector2(100,100));shade.color=new Color(0,0,0,.64f);shade.gameObject.SetActive(false);
-            var card=row.transform.GetChild(0).GetComponent<BindingMap>();
-            var selected=card.Require<Image>("selectedPlate").gameObject;var highlight=card.Require<Image>("highlight").gameObject;
-            var serialized=new SerializedObject(row);var entries=serialized.FindProperty("entries");int offset=entries.arraySize;entries.arraySize+=3;
-            void Add(int index,string key,Object value){var entry=entries.GetArrayElementAtIndex(index);entry.FindPropertyRelative("key").stringValue=key;entry.FindPropertyRelative("component").objectReferenceValue=value;}
-            Add(offset,"unsellable",shade.gameObject);Add(offset+1,"chosen",selected);Add(offset+2,"chosenHighlight",highlight);serialized.ApplyModifiedPropertiesWithoutUndo();
+            var shade = Picture((RectTransform)row.transform, "UnsellableShade", null, Vector2.zero, Vector2.zero);
+            Fill(shade.rectTransform);
+            shade.color = new Color(0,0,0,.64f);
+            shade.gameObject.SetActive(false);
+            var bindings = new List<(string, Object)> { ("unsellable", shade.gameObject) };
+            if (equipment)
+            {
+                var card = row.transform.GetChild(0).GetComponent<BindingMap>();
+                bindings.Add(("chosen", card.Require<Image>("selectedPlate").gameObject));
+                bindings.Add(("chosenHighlight", card.Require<Image>("highlight").gameObject));
+            }
+            MergeReadyBindings(row, bindings);
         }
         static GameText LevelNumber(RectTransform parent,string name,Vector2 position,Vector2 size,int pixels)
         {

@@ -262,6 +262,7 @@ namespace AstralOath.Client.Tests
             Assert.That(next.GetComponent<AudioSource>().clip,Is.SameAs(expected));
         }
 
+        // 无参数，返回 IEnumerator。连续走过三波中的两个交界，普通波不触发警告，只有末波播放一次首领演出。
         [UnityTest]
         public IEnumerator BossIntroUsesOneCompositeClipFromWarningThroughReveal()
         {
@@ -276,6 +277,10 @@ namespace AstralOath.Client.Tests
             // Drive the presentation clock within a frame so even short-lived sources are observable.
             var shots=(IList)Field(Field(transition,"sounds"),"playing");
             int completed=0;
+            Call(transition,"Begin",Array.Empty<BattlePreviewActor>(),false,(Action)(()=>completed++));
+            Call(transition,"Tick",art.runSeconds);
+            Assert.That(completed,Is.EqualTo(1),"第二波普通怪在跑动完成后直接入场。");
+            Assert.That(shots.Count,Is.Zero,"中间波不能播放首领警报。");
             Call(transition,"Begin",Array.Empty<BattlePreviewActor>(),true,(Action)(()=>completed++));
             Call(transition,"Tick",art.runSeconds);
             Assert.That((int)Field(transition,"phase"),Is.EqualTo(1));
@@ -290,7 +295,7 @@ namespace AstralOath.Client.Tests
             Assert.That(shots[0],Is.SameAs(first));
             Call(transition,"Tick",art.bossEncounter.length);
             Assert.That(shots.Count,Is.EqualTo(1));
-            Assert.That(completed,Is.EqualTo(1));
+            Assert.That(completed,Is.EqualTo(2));
         }
 
         [UnityTest,Timeout(150000)]

@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+副本备战、首领攻略和结算的普通物品通过 `DungeonUiAuthor.ReadyRewardItem` 嵌套通用奖励预制，结算装备单独使用 `EquipmentRewardItem`。更新怪物时，`MonsterAssets.Build` 按规则目录校验可玩身份及其表现资源，不依赖写死的怪物总数。后续索引生成与依赖见 [CharacterPresentation](../Modules/CharacterPresentation/README.md)。
+
 正式游戏构建在打包工具中设置顶层 `GameApiUrl`，填写 HTTPS 根地址，可带端口。游戏请求从根路径解析。正式资源清单、签名和游戏 API 都拒绝回环、未指定及 `.invalid` 主机。通过脚本调起时，构建进程用 `ASTRAL_GAME_API_URL` 传入游戏地址。直接执行 Unity 强更入口时，也需要给该进程设置这个变量。
 
 正式强更由 `FoundationSceneEndpoint` 在 Unity 处理启动场景副本时写入地址，保留开发场景源文件。地址属于母包，变更须重新强更。编辑器、开发 Player 与独立角色试验场保持各自入口。

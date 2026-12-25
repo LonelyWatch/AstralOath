@@ -1,10 +1,10 @@
 {
   "schema": 2,
   "provenance": {
-    "balance": "Project-authored per-stage budgets for four accessible heroes with six enhanced +15 pieces each, including substats and set effects. Boss rank is a project role, not a change to monster identity.",
-    "presentation": "Original dark altar and selected skeleton/candle models, skins, skills and dependencies. Other Spirit candidate art is not playable.",
-    "waveReference": "Supplied 2026-12-10 21-55-49 video, 12:00-13:30: three guards followed by a single dark boss. Other seven-type compositions are project-authored.",
-    "summoning": "Dark candle requires a defeated active ally slot; the dark Spirit and ice/wind candles may use vacant slots. No wave grants intermediate rewards."
+    "balance": "Project budgets based on the dark Spirit per-tier baseline. Later guard waves share a reduced budget.",
+    "presentation": "Five Spirit bosses and the selected skeleton/candle guards use independent monster definitions.",
+    "waveReference": "Video 2026-12-10 21-55-49 at 12:00-13:30 shows one guard wave and a dark boss. The project adds a guard wave for stages unlocked at rank 40 and above.",
+    "summoning": "Summons follow the monster catalog. No wave grants intermediate rewards."
   },
   "monsterCatalog": "Monsters/Catalog.json",
   "definitions": [
@@ -153,6 +153,58 @@
         "ms_undead_c_w_1",
         "ms_undead_c_w_2"
       ]
+    },
+    {
+      "id": "spirit_f_b_tue1",
+      "definitionId": "spirit_f_b_tue1",
+      "nameKey": "chrn_spirit_f_b_tue1",
+      "formId": "ordinary",
+      "presentationId": "spirit_fire",
+      "element": "Fire",
+      "skillIds": [
+        "sk_m9051_1_1",
+        "sk_m9051_2_1",
+        "sk_m9051_3"
+      ]
+    },
+    {
+      "id": "spirit_i_b_web1",
+      "definitionId": "spirit_i_b_web1",
+      "nameKey": "chrn_spirit_i_b_web1",
+      "formId": "ordinary",
+      "presentationId": "spirit_ice",
+      "element": "Ice",
+      "skillIds": [
+        "sk_m9052_1_1",
+        "sk_m9052_2_1",
+        "sk_m9052_3"
+      ]
+    },
+    {
+      "id": "spirit_w_b_thu1",
+      "definitionId": "spirit_w_b_thu1",
+      "nameKey": "chrn_spirit_w_b_thu1",
+      "formId": "ordinary",
+      "presentationId": "spirit_wind",
+      "element": "Wind",
+      "skillIds": [
+        "sk_m9053_1",
+        "sk_m9053_2_1",
+        "sk_m9053_3"
+      ]
+    },
+    {
+      "id": "spirit_l_b_fri1",
+      "definitionId": "spirit_l_b_fri1",
+      "nameKey": "chrn_spirit_l_b_fri1",
+      "formId": "ordinary",
+      "presentationId": "spirit_light",
+      "element": "Light",
+      "skillIds": [
+        "sk_m9054_1_1",
+        "sk_m9054_2",
+        "sk_m9054_3_1"
+      ]
     }
   ],
   "templates": [
@@ -161,14 +213,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 1690,
-        "maxHealth": 2941,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 2028,
+        "maxHealth": 3529,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -176,14 +228,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 3516,
-        "maxHealth": 15126,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1115,
+        "maxHealth": 12229,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -191,14 +243,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 1787,
-        "maxHealth": 3484,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2144,
+        "maxHealth": 4181,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -206,14 +258,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 5897,
-        "maxHealth": 28992,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2554,
+        "maxHealth": 21791,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -221,14 +273,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 2753,
-        "maxHealth": 4973,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3304,
+        "maxHealth": 5968,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -236,14 +288,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 8803,
-        "maxHealth": 43139,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3434,
+        "maxHealth": 25403,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -251,14 +303,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 4473,
-        "maxHealth": 8726,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 5368,
+        "maxHealth": 10471,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -266,14 +318,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 11502,
-        "maxHealth": 69241,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 4052,
+        "maxHealth": 31660,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -281,14 +333,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 7008,
-        "maxHealth": 9020,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 6054,
+        "maxHealth": 7036,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -296,14 +348,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 20619,
-        "maxHealth": 71135,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 7228,
+        "maxHealth": 45583,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -311,14 +363,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 9365,
-        "maxHealth": 12578,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 8090,
+        "maxHealth": 9810,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -326,14 +378,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 22807,
-        "maxHealth": 99403,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 6612,
+        "maxHealth": 65764,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -341,14 +393,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 10425,
-        "maxHealth": 12772,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 9007,
+        "maxHealth": 9961,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -356,14 +408,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 24926,
-        "maxHealth": 91204,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 6086,
+        "maxHealth": 68864,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -371,14 +423,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 866,
-        "maxHealth": 2802,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1039,
+        "maxHealth": 3362,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -386,14 +438,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 1167,
-        "maxHealth": 14869,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1531,
+        "maxHealth": 14302,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -401,14 +453,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 1444,
-        "maxHealth": 3801,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 1733,
+        "maxHealth": 4561,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -416,14 +468,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 2151,
-        "maxHealth": 24196,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2854,
+        "maxHealth": 22968,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -431,14 +483,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 1677,
-        "maxHealth": 4715,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 2012,
+        "maxHealth": 5658,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -446,14 +498,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 3873,
-        "maxHealth": 25093,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 4828,
+        "maxHealth": 29783,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -461,14 +513,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 3348,
-        "maxHealth": 8065,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 4018,
+        "maxHealth": 9678,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -476,14 +528,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 4904,
-        "maxHealth": 36536,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 6012,
+        "maxHealth": 37522,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -491,14 +543,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 4577,
-        "maxHealth": 9545,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 3954,
+        "maxHealth": 7445,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -506,14 +558,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 7820,
-        "maxHealth": 41410,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 9174,
+        "maxHealth": 50962,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -521,14 +573,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 6067,
-        "maxHealth": 11338,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 5242,
+        "maxHealth": 8843,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -536,14 +588,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 10207,
-        "maxHealth": 41524,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 8659,
+        "maxHealth": 75055,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -551,14 +603,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 4480,
-        "maxHealth": 10472,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 3870,
+        "maxHealth": 8167,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -566,14 +618,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 10508,
-        "maxHealth": 59565,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 8508,
+        "maxHealth": 81685,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -581,14 +633,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 1208,
-        "maxHealth": 2721,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1450,
+        "maxHealth": 3265,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -596,14 +648,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 1119,
-        "maxHealth": 11138,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1169,
+        "maxHealth": 12497,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -611,14 +663,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 1478,
-        "maxHealth": 4034,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 1774,
+        "maxHealth": 4841,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -626,14 +678,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 2503,
-        "maxHealth": 19631,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2042,
+        "maxHealth": 19788,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -641,14 +693,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 2139,
-        "maxHealth": 5515,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 2567,
+        "maxHealth": 6618,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -656,14 +708,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 3868,
-        "maxHealth": 24332,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3064,
+        "maxHealth": 24235,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -671,14 +723,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 3322,
-        "maxHealth": 7075,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 3986,
+        "maxHealth": 8490,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -686,14 +738,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 5446,
-        "maxHealth": 32571,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 4771,
+        "maxHealth": 33809,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -701,14 +753,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 4268,
-        "maxHealth": 8487,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 3686,
+        "maxHealth": 6619,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -716,14 +768,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 7722,
-        "maxHealth": 42681,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 7969,
+        "maxHealth": 47632,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -731,14 +783,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 5458,
-        "maxHealth": 9216,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 4715,
+        "maxHealth": 7188,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -746,14 +798,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 6560,
-        "maxHealth": 59568,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 7636,
+        "maxHealth": 70409,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -761,14 +813,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 7190,
-        "maxHealth": 11506,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 6211,
+        "maxHealth": 8974,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -776,14 +828,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 5764,
-        "maxHealth": 61050,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 5533,
+        "maxHealth": 65934,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -791,14 +843,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 1309,
-        "maxHealth": 2451,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1571,
+        "maxHealth": 2941,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -806,14 +858,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 2941,
-        "maxHealth": 14515,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1679,
+        "maxHealth": 15036,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -821,14 +873,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 1798,
-        "maxHealth": 3695,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2158,
+        "maxHealth": 4434,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -836,14 +888,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 3021,
-        "maxHealth": 36210,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 3334,
+        "maxHealth": 24853,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -851,14 +903,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 3245,
-        "maxHealth": 5377,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3894,
+        "maxHealth": 6452,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -866,14 +918,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 5630,
-        "maxHealth": 36547,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 4316,
+        "maxHealth": 28176,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -881,14 +933,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 5355,
-        "maxHealth": 8105,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 6426,
+        "maxHealth": 9726,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -896,14 +948,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 7294,
-        "maxHealth": 67122,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 5228,
+        "maxHealth": 35177,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -911,14 +963,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 7228,
-        "maxHealth": 9643,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 6245,
+        "maxHealth": 7520,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -926,14 +978,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 12897,
-        "maxHealth": 67732,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 9266,
+        "maxHealth": 51217,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -941,14 +993,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 8336,
-        "maxHealth": 9888,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 7201,
+        "maxHealth": 7712,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -956,14 +1008,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 16394,
-        "maxHealth": 78336,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 8266,
+        "maxHealth": 73268,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -971,14 +1023,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 9677,
-        "maxHealth": 11891,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 8360,
+        "maxHealth": 9275,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -986,14 +1038,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 16458,
-        "maxHealth": 78210,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 7540,
+        "maxHealth": 76556,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1001,14 +1053,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 934,
-        "maxHealth": 2613,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1121,
+        "maxHealth": 3136,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -1016,14 +1068,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 2205,
-        "maxHealth": 23534,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1651,
+        "maxHealth": 14903,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -1031,14 +1083,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 1927,
-        "maxHealth": 4180,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2312,
+        "maxHealth": 5016,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -1046,14 +1098,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 4360,
-        "maxHealth": 28749,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2644,
+        "maxHealth": 22144,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -1061,14 +1113,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 2325,
-        "maxHealth": 5014,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 2790,
+        "maxHealth": 6017,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -1076,14 +1128,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 8896,
-        "maxHealth": 30038,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3899,
+        "maxHealth": 26862,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -1091,14 +1143,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 3241,
-        "maxHealth": 7003,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 3889,
+        "maxHealth": 8404,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -1106,14 +1158,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 11529,
-        "maxHealth": 45375,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 5359,
+        "maxHealth": 35568,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -1121,14 +1173,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 5586,
-        "maxHealth": 9643,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 4825,
+        "maxHealth": 7520,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -1136,14 +1188,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 12309,
-        "maxHealth": 67732,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 6857,
+        "maxHealth": 44558,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -1151,14 +1203,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 6230,
-        "maxHealth": 9888,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 5382,
+        "maxHealth": 7712,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -1166,14 +1218,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 19813,
-        "maxHealth": 66720,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 5668,
+        "maxHealth": 61474,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -1181,14 +1233,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 5311,
-        "maxHealth": 10263,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 4588,
+        "maxHealth": 8004,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1196,14 +1248,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 24353,
-        "maxHealth": 62095,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 5671,
+        "maxHealth": 66667,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1211,14 +1263,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 1351,
-        "maxHealth": 2451,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1621,
+        "maxHealth": 2941,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -1226,14 +1278,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 2654,
-        "maxHealth": 16582,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1423,
+        "maxHealth": 13766,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -1241,14 +1293,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 2328,
-        "maxHealth": 4067,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2794,
+        "maxHealth": 4880,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -1256,14 +1308,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 3129,
-        "maxHealth": 30892,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2102,
+        "maxHealth": 20023,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -1271,14 +1323,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 3101,
-        "maxHealth": 5014,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3721,
+        "maxHealth": 6017,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -1286,14 +1338,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 7581,
-        "maxHealth": 32683,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 3574,
+        "maxHealth": 25841,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -1301,14 +1353,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 4179,
-        "maxHealth": 7075,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 5015,
+        "maxHealth": 8490,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -1316,14 +1368,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 10380,
-        "maxHealth": 50061,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 5228,
+        "maxHealth": 35177,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -1331,14 +1383,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 7228,
-        "maxHealth": 9257,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 6245,
+        "maxHealth": 7220,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -1346,14 +1398,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 16881,
-        "maxHealth": 55018,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 9451,
+        "maxHealth": 51730,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -1361,14 +1413,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 9365,
-        "maxHealth": 10570,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 8090,
+        "maxHealth": 8244,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -1376,14 +1428,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 14784,
-        "maxHealth": 72624,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 9053,
+        "maxHealth": 76843,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -1391,14 +1443,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 8147,
-        "maxHealth": 12675,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 7038,
+        "maxHealth": 9886,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1406,14 +1458,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 14100,
-        "maxHealth": 88682,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 6779,
+        "maxHealth": 72528,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1421,14 +1473,14 @@
       "level": 20,
       "rank": "Normal",
       "stats": {
-        "attack": 1099,
-        "maxHealth": 2439,
-        "defense": 160,
-        "speed": 115,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1319,
+        "maxHealth": 2927,
+        "defense": 192,
+        "speed": 138,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -1436,14 +1488,14 @@
       "level": 30,
       "rank": "Boss",
       "stats": {
-        "attack": 2071,
-        "maxHealth": 12398,
-        "defense": 225,
-        "speed": 130,
-        "critChanceBp": 500,
-        "critDamageBp": 15000,
-        "effectivenessBp": 800,
-        "effectResistanceBp": 200
+        "attack": 1692,
+        "maxHealth": 15103,
+        "defense": 270,
+        "speed": 156,
+        "critChanceBp": 600,
+        "critDamageBp": 18000,
+        "effectivenessBp": 960,
+        "effectResistanceBp": 240
       }
     },
     {
@@ -1451,14 +1503,14 @@
       "level": 35,
       "rank": "Normal",
       "stats": {
-        "attack": 1948,
-        "maxHealth": 3904,
-        "defense": 225,
-        "speed": 121,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2338,
+        "maxHealth": 4685,
+        "defense": 270,
+        "speed": 145,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -1466,14 +1518,14 @@
       "level": 45,
       "rank": "Boss",
       "stats": {
-        "attack": 3193,
-        "maxHealth": 16824,
-        "defense": 308,
-        "speed": 136,
-        "critChanceBp": 600,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1200,
-        "effectResistanceBp": 500
+        "attack": 2884,
+        "maxHealth": 23086,
+        "defense": 370,
+        "speed": 163,
+        "critChanceBp": 720,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1440,
+        "effectResistanceBp": 600
       }
     },
     {
@@ -1481,14 +1533,14 @@
       "level": 50,
       "rank": "Normal",
       "stats": {
-        "attack": 2287,
-        "maxHealth": 5718,
-        "defense": 305,
-        "speed": 127,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 2744,
+        "maxHealth": 6862,
+        "defense": 366,
+        "speed": 152,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -1496,14 +1548,14 @@
       "level": 60,
       "rank": "Boss",
       "stats": {
-        "attack": 3837,
-        "maxHealth": 31884,
-        "defense": 406,
-        "speed": 142,
-        "critChanceBp": 700,
-        "critDamageBp": 15000,
-        "effectivenessBp": 1600,
-        "effectResistanceBp": 800
+        "attack": 5106,
+        "maxHealth": 30659,
+        "defense": 487,
+        "speed": 170,
+        "critChanceBp": 840,
+        "critDamageBp": 18000,
+        "effectivenessBp": 1920,
+        "effectResistanceBp": 960
       }
     },
     {
@@ -1511,14 +1563,14 @@
       "level": 65,
       "rank": "Normal",
       "stats": {
-        "attack": 3986,
-        "maxHealth": 7623,
-        "defense": 380,
-        "speed": 132,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 4783,
+        "maxHealth": 9148,
+        "defense": 456,
+        "speed": 158,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -1526,14 +1578,14 @@
       "level": 75,
       "rank": "Boss",
       "stats": {
-        "attack": 4922,
-        "maxHealth": 39072,
-        "defense": 499,
-        "speed": 147,
-        "critChanceBp": 800,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2000,
-        "effectResistanceBp": 1100
+        "attack": 6404,
+        "maxHealth": 38694,
+        "defense": 599,
+        "speed": 176,
+        "critChanceBp": 960,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1320
       }
     },
     {
@@ -1541,14 +1593,14 @@
       "level": 80,
       "rank": "Normal",
       "stats": {
-        "attack": 6089,
-        "maxHealth": 9643,
-        "defense": 465,
-        "speed": 138,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 5261,
+        "maxHealth": 7520,
+        "defense": 558,
+        "speed": 166,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -1556,14 +1608,14 @@
       "level": 90,
       "rank": "Boss",
       "stats": {
-        "attack": 6797,
-        "maxHealth": 52603,
-        "defense": 602,
-        "speed": 153,
-        "critChanceBp": 900,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2400,
-        "effectResistanceBp": 1400
+        "attack": 9545,
+        "maxHealth": 51985,
+        "defense": 722,
+        "speed": 184,
+        "critChanceBp": 1080,
+        "critDamageBp": 18000,
+        "effectivenessBp": 2880,
+        "effectResistanceBp": 1680
       }
     },
     {
@@ -1571,14 +1623,14 @@
       "level": 95,
       "rank": "Normal",
       "stats": {
-        "attack": 4686,
-        "maxHealth": 8678,
-        "defense": 540,
-        "speed": 148,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 4048,
+        "maxHealth": 6768,
+        "defense": 648,
+        "speed": 178,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -1586,14 +1638,14 @@
       "level": 105,
       "rank": "Boss",
       "stats": {
-        "attack": 10362,
-        "maxHealth": 59376,
-        "defense": 695,
-        "speed": 163,
-        "critChanceBp": 1000,
-        "critDamageBp": 15000,
-        "effectivenessBp": 2800,
-        "effectResistanceBp": 1700
+        "attack": 9840,
+        "maxHealth": 80417,
+        "defense": 834,
+        "speed": 196,
+        "critChanceBp": 1200,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3360,
+        "effectResistanceBp": 2040
       }
     },
     {
@@ -1601,14 +1653,14 @@
       "level": 110,
       "rank": "Normal",
       "stats": {
-        "attack": 5010,
-        "maxHealth": 11398,
-        "defense": 600,
-        "speed": 153,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 4328,
+        "maxHealth": 8890,
+        "defense": 720,
+        "speed": 184,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1616,14 +1668,14 @@
       "level": 120,
       "rank": "Boss",
       "stats": {
-        "attack": 10335,
-        "maxHealth": 65459,
-        "defense": 773,
-        "speed": 168,
-        "critChanceBp": 1100,
-        "critDamageBp": 15000,
-        "effectivenessBp": 3200,
-        "effectResistanceBp": 2000
+        "attack": 8716,
+        "maxHealth": 82784,
+        "defense": 928,
+        "speed": 202,
+        "critChanceBp": 1320,
+        "critDamageBp": 18000,
+        "effectivenessBp": 3840,
+        "effectResistanceBp": 2400
       }
     },
     {
@@ -1631,12 +1683,12 @@
       "level": 1,
       "rank": "Normal",
       "stats": {
-        "attack": 8,
-        "maxHealth": 35,
-        "defense": 5,
-        "speed": 25,
+        "attack": 10,
+        "maxHealth": 42,
+        "defense": 6,
+        "speed": 30,
         "critChanceBp": 0,
-        "critDamageBp": 15000,
+        "critDamageBp": 18000,
         "effectivenessBp": 0,
         "effectResistanceBp": 0
       }
@@ -1646,12 +1698,12 @@
       "level": 1,
       "rank": "Boss",
       "stats": {
-        "attack": 12,
-        "maxHealth": 80,
-        "defense": 10,
-        "speed": 30,
+        "attack": 14,
+        "maxHealth": 96,
+        "defense": 12,
+        "speed": 36,
         "critChanceBp": 0,
-        "critDamageBp": 15000,
+        "critDamageBp": 18000,
         "effectivenessBp": 0,
         "effectResistanceBp": 0
       }
@@ -1688,7 +1740,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_1_boss"
             }
           ]
@@ -1725,7 +1777,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_2_boss"
             }
           ]
@@ -1762,7 +1814,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_3_boss"
             }
           ]
@@ -1799,7 +1851,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_4_boss"
             }
           ]
@@ -1831,12 +1883,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_5_boss"
             }
           ]
@@ -1868,12 +1941,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_6_boss"
             }
           ]
@@ -1905,12 +1999,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_7_boss"
             }
           ]
@@ -1947,7 +2062,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_1_boss_2"
             }
           ]
@@ -1984,7 +2099,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_2_boss_2"
             }
           ]
@@ -2021,7 +2136,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_3_boss_2"
             }
           ]
@@ -2058,7 +2173,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_4_boss_2"
             }
           ]
@@ -2090,12 +2205,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_5_normal_2"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal_2"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_5_normal_2"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_5_boss_2"
             }
           ]
@@ -2127,12 +2263,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_6_normal_2"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal_2"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_6_normal_2"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_6_boss_2"
             }
           ]
@@ -2164,12 +2321,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_7_normal_2"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal_2"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_7_normal_2"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_7_boss_2"
             }
           ]
@@ -2349,6 +2527,27 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_5_normal_3"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_5_normal_3"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_5_normal_3"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
@@ -2386,6 +2585,27 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_6_normal_3"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_6_normal_3"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_6_normal_3"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
@@ -2418,6 +2638,27 @@
             {
               "slot": 3,
               "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_normal_3"
+            }
+          ]
+        },
+        {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_7_normal_3"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_normal_3"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
               "templateRef": "tier_7_normal_3"
             }
           ]
@@ -2465,7 +2706,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_1_boss_4"
             }
           ]
@@ -2502,7 +2743,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_2_boss_4"
             }
           ]
@@ -2539,7 +2780,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_3_boss_4"
             }
           ]
@@ -2576,7 +2817,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_4_boss_4"
             }
           ]
@@ -2608,12 +2849,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal_4"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal_4"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal_4"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_5_boss_4"
             }
           ]
@@ -2645,12 +2907,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal_4"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal_4"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal_4"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_6_boss_4"
             }
           ]
@@ -2682,12 +2965,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal_4"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal_4"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal_4"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_7_boss_4"
             }
           ]
@@ -2724,7 +3028,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_1_boss_5"
             }
           ]
@@ -2761,7 +3065,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_2_boss_5"
             }
           ]
@@ -2798,7 +3102,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_3_boss_5"
             }
           ]
@@ -2835,7 +3139,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_4_boss_5"
             }
           ]
@@ -2867,12 +3171,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal_5"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal_5"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal_5"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_5_boss_5"
             }
           ]
@@ -2904,12 +3229,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal_5"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal_5"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal_5"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_6_boss_5"
             }
           ]
@@ -2941,12 +3287,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal_5"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal_5"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal_5"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_7_boss_5"
             }
           ]
@@ -2983,7 +3350,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_1_boss_6"
             }
           ]
@@ -3020,7 +3387,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_2_boss_6"
             }
           ]
@@ -3057,7 +3424,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_3_boss_6"
             }
           ]
@@ -3094,7 +3461,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_4_boss_6"
             }
           ]
@@ -3126,12 +3493,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal_6"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_5_normal_6"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal_6"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_5_boss_6"
             }
           ]
@@ -3163,12 +3551,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal_6"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_6_normal_6"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal_6"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_6_boss_6"
             }
           ]
@@ -3200,12 +3609,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal_6"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_normal_6"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal_6"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_7_boss_6"
             }
           ]
@@ -3242,7 +3672,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_1_boss_7"
             }
           ]
@@ -3279,7 +3709,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_2_boss_7"
             }
           ]
@@ -3316,7 +3746,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_3_boss_7"
             }
           ]
@@ -3353,7 +3783,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_4_boss_7"
             }
           ]
@@ -3385,12 +3815,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal_7"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal_7"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal_7"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_5_boss_7"
             }
           ]
@@ -3422,12 +3873,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal_7"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal_7"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal_7"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_6_boss_7"
             }
           ]
@@ -3459,12 +3931,33 @@
           ]
         },
         {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal_7"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal_7"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal_7"
+            }
+          ]
+        },
+        {
           "id": "boss",
           "isBoss": true,
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_7_boss_7"
             }
           ]
@@ -3501,7 +3994,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_f_e",
+              "definitionRef": "spirit_f_b_tue1",
               "templateRef": "tier_0_boss"
             }
           ]
@@ -3538,7 +4031,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_i_e",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_0_boss"
             }
           ]
@@ -3612,7 +4105,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_i_e",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_0_boss"
             }
           ]
@@ -3649,7 +4142,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "skeleton_w_n",
+              "definitionRef": "spirit_l_b_fri1",
               "templateRef": "tier_0_boss"
             }
           ]
@@ -3686,7 +4179,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_d_n_mon1",
+              "definitionRef": "spirit_i_b_web1",
               "templateRef": "tier_0_boss"
             }
           ]
@@ -3723,7 +4216,7 @@
           "units": [
             {
               "slot": 1,
-              "definitionRef": "undeadcd_w_n",
+              "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_0_boss"
             }
           ]

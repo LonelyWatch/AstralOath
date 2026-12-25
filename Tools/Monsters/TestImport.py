@@ -89,7 +89,33 @@ class MonsterImportTests(unittest.TestCase):
             self.assertNotEqual(record['faceAddress'],row['address'])
             self.assertEqual(row['sourceSha256'],hashlib.sha256((root/row['path']).read_bytes()).hexdigest())
             portraits.add(row['path'])
-        self.assertEqual(8,len(portraits),'The twelve playable definitions share eight source faces.')
+        self.assertEqual(12,len(portraits),'The sixteen playable definitions share twelve source faces.')
+
+    # 参数 self 是测试上下文。返回 None，逐项检验精灵首领的战斗程序、素材地址和中文文案。
+    def test_all_spirit_bosses_have_matching_actions_and_display_data(self):
+        root=HERE.parents[1]
+        art=root/'Assets/Game/Modules/CharacterPresentation/Res/Monsters'
+        data=json.loads((art/'MonsterArt.json').read_text(encoding='utf-8'))
+        rules=json.loads((root/'Config/Monsters/Catalog.json').read_text(encoding='utf-8'))
+        self.assertEqual(rules,json.loads((art/'MonsterRules.json').read_text(encoding='utf-8')))
+        texts={e['key']:e['zhCn'] for e in json.loads((art/'MonsterText.json').read_text(encoding='utf-8'))['messages']}
+        programs={s['id']:s for s in rules['skills']}
+        models={m['id']:m for m in data['monsters'] if m['playable']}
+        spirits={d['id']:d for d in rules['definitions'] if d['id'].startswith('spirit_')}
+        self.assertEqual({'fire','ice','wind','light','dark'},{d['element'] for d in spirits.values()})
+        for key,d in spirits.items():
+            m=models[key]
+            self.assertEqual(d['presentationId'],m['sourceCharacter']['model_id'])
+            self.assertTrue(m['idleEffects'])
+            self.assertTrue(texts[d['nameKey']])
+            self.assertEqual([False,False,True],[s['passive'] for s in m['skills']])
+            self.assertEqual(d['skillIds'],[s['id'] for s in m['skills']])
+            self.assertEqual(d['immuneStatusIds'],[s['id'] for s in m['immunities']])
+            for s in m['skills']:
+                p=programs[s['id']]
+                self.assertEqual((key,s['slot'],s['presentationId']),(p['heroId'],p['slot'],p['presentationId']))
+                self.assertTrue(texts[s['nameKey']] and texts[s['descriptionKey']])
+                self.assertTrue(any(e['skillId']==s['id'] for e in rules['effects']))
 
     def test_original_boss_keeps_its_opt_material_and_four_idle_effect_sources(self):
         root=HERE.parents[1];path=root/'Assets/Game/Modules/CharacterPresentation/Res/Monsters/MonsterArt.json'

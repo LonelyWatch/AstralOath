@@ -89,7 +89,8 @@ namespace AstralOath.Client.Tests
                         continue;
                     }
                     if (sweepOnly) { await CaptureSweep(size.x); continue; }
-                    var services = Services();
+                    Task<bool> readyFrame = null;
+                    var services = Services(task => readyFrame = task);
                     if (!readyOnly && !rewardOnly)
                     {
                     var menu = Page("DungeonMenu"); await new DungeonMenuBinder(new DungeonMenu(menu), new Locale(), services, (_, __) => Task.CompletedTask, () => Task.CompletedTask).OpenAsync(scope);
@@ -108,6 +109,15 @@ namespace AstralOath.Client.Tests
                     if (!rewardOnly)
                     {
                     var ready = Page("DungeonReady"); await new DungeonReadyBinder(new DungeonReady(ready), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, catalog.stages[0]);
+                    // 编辑模式不会持续跑游戏帧。驱动分帧创建的模型，等同一组首帧任务完成再拍摄。
+                    int before = Time.frameCount;
+                    while (readyFrame != null && !readyFrame.IsCompleted)
+                    {
+                        EditorApplication.QueuePlayerLoopUpdate();
+                        await Task.Delay(16, scope.Token);
+                    }
+                    if (readyFrame == null || !await readyFrame)
+                        throw new InvalidOperationException($"Missing rendered team for dungeon reward comparison ({before} to {Time.frameCount}).");
                     await Save("Ready" + size.x);
                     if (!originalOnly)
                     {
@@ -273,7 +283,8 @@ namespace AstralOath.Client.Tests
                 Start=(_,__,___)=>Task.CompletedTask,
                 InspectHero=(_,__)=>Task.CompletedTask,
                 ReadEnemies=(_,__)=>Task.FromResult(CaptureEnemies()),
-                RewardIcon=art.Material,RewardFrame=art.FrameForItem,
+                // 真实入口已绑定物品长按，静态截图也保持可交互状态，避免整格进入禁用灰态。
+                RewardIcon=art.Material,RewardFrame=art.FrameForItem,InspectItem=(_,__,___)=>Task.CompletedTask,
                 CreateFormationRendering=(map,owned,owner)=>
                 {
                     characters=global::AstralOath.Editor.TestCharacterArt.Open(owner);

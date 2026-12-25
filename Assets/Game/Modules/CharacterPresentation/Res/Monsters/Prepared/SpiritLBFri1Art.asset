@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: SpiritLBFri1Art
+  m_EditorClassIdentifier:
+  id: spirit_l_b_fri1
+  nameKey: chrn_spirit_l_b_fri1
+  skin: default
+  modelSource: model/spirit_light.scsp
+  portraitSource: portrait/m9184.scsp
+  role: mage
+  zodiac: archer
+  introKey: m9184_2line
+  storyKey: m9184_de_story
+  sourceGrade: 5
+  model: {fileID: 11400000, guid: 09abadf3e0dfb644ba3760274d5fb715, type: 2}
+  portrait: {fileID: 11400000, guid: 1adcb7e02b520d845b03fbf14273ea06, type: 2}
+  face: {fileID: 21300000, guid: 23d602d858fe5f92bc3ad07e64b33332, type: 3}
+  displayScale: 1.1
+  skills:
+  - id: sk_m9054_1_1
+    nameKey: sk_m9054_1_1_sknm
+    descriptionKey: sk_m9054_1_1_de
+    effectEvent:
+    effectBank:
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: 7655c3e0ec945762a906fec8aef5d8af, type: 3}
+    icon: {fileID: 21300000, guid: 6d11eda130fb599b99874e5547a4d04e, type: 3}
+  - id: sk_m9054_2
+    nameKey: sk_m9054_2_sknm
+    descriptionKey: sk_m9054_2_de
+    effectEvent:
+    effectBank:
+    slot: 2
+    cooldownTurns: 3
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: 54a29c9da287508b87b4606736bb6df2, type: 3}
+    icon: {fileID: 21300000, guid: 489b2148018858619af2df56a58dbaf9, type: 3}
+  - id: sk_m9054_3_1
+    nameKey: sk_m9054_3_1_sknm
+    descriptionKey: sk_m9054_3_1_de
+    effectEvent:
+    effectBank:
+    slot: 3
+    cooldownTurns: 0
+    passive: 1
+    relatedStatusIds: []
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7bee4ccada6a52d79907a6bd68e05ace, type: 3}
+  animationSounds:
+  - animation: skill1
+    eventPath: event:/model/spirit_light/ani/skill1
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill1_spd
+    eventPath: event:/model/spirit_light/ani/skill1_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3
+    eventPath: event:/model/spirit_light/ani/skill3
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3_spd
+    eventPath: event:/model/spirit_light/ani/skill3_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  immunities:
+  - sourceId: 205
+    nameKey: monster.immune.205.name
+    descriptionKey: monster.immune.205.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: fbf9ee864dc85f4dbba9602808cd1266, type: 3}
+  - sourceId: 243
+    nameKey: monster.immune.243.name
+    descriptionKey: monster.immune.243.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: 4a6a5ef44b7e5a2ca062f0d7dab43e13, type: 3}
+  - sourceId: 1406
+    nameKey: monster.immune.1406.name
+    descriptionKey: monster.immune.1406.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: a8eada5750bc53c4a4a779d72446c9e1, type: 3}
+  relatedStatuses: []
+  idleAnimations:
+  - idle
+  idleEffects:
+  - source: effect/spirit_light_skeff_idle.cfx
+    bone: staff_ball
+    offset: {x: 0, y: 0}
+    scale: 1
+    sortingOrder: 0
+    loop: 1

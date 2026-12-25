@@ -23,7 +23,8 @@ namespace AstralOath.Client.Tests
                 "Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
             var field=typeof(BattleMonsterArt).GetField("turnPortrait");
             Assert.That(field,Is.Not.Null,"An idle skeleton is not a HUD portrait.");
-            Assert.That(asset.entries,Has.Length.EqualTo(12));
+            var ids=Newtonsoft.Json.Linq.JObject.Parse(asset.catalog.text)["definitions"].Select(row=>(string)row["id"]);
+            Assert.That(asset.entries.Select(row=>row.id),Is.EquivalentTo(ids));
             foreach(var row in asset.entries)
             {
                 var sprite=(Sprite)field.GetValue(row);
@@ -76,7 +77,7 @@ namespace AstralOath.Client.Tests
                 var keeper=keeperRoot.AddComponent<BattlePreviewActor>();
                 try
                 {
-                    Call(keeper,"ConfigureOffscreenPreview",original,"default","TemplateKeeper","fixture.keeper");
+                    Call(keeper,"ConfigureOffscreenPreview",original,"default","TemplateKeeper","fixture.keeper",null);
                     Call(keeper,"EnableEditorPreview");
                     var model=new BattleSkillPresentationAsset{source=original.source,document=original.document,atlas=original.atlas,
                         pageNames=original.pageNames,pages=original.pages,premultipliedAlpha=original.premultipliedAlpha,scale=original.scale};
@@ -97,23 +98,45 @@ namespace AstralOath.Client.Tests
         static MeshFilter[] Fires(GameObject world)=>world.GetComponentsInChildren<MeshFilter>(true)
             .Where(filter=>filter.name==NodeLabel.Format("spirit_dark_eff_idle") && filter.sharedMesh && filter.sharedMesh.vertexCount>0).ToArray();
 
-        static void WithBoss(Action<BattlePreviewActor,object,GameObject> inspect)
+        // id（string）为首领定义编号。返回 void，实际准备原生骨骼、待机与两个主动技能的播放依赖。
+        [TestCase("spirit_f_b_tue1")]
+        [TestCase("spirit_i_b_web1")]
+        [TestCase("spirit_w_b_thu1")]
+        [TestCase("spirit_l_b_fri1")]
+        [TestCase("spirit_d_b_mon1")]
+        public void BossModelAndSkillsCanPrepare(string id)
+        {
+            WithBoss((actor,stage,world) =>
+            {
+                var body = (ISkeletonPlayer)Field(actor, "player");
+                Assert.That(body.CurrentAnimation, Is.EqualTo("idle"), id);
+            }, id, true);
+        }
+
+        // inspect（Action<BattlePreviewActor, object, GameObject>）接收角色、演出器和场景，id（string）为怪物编号，prepareSkills（bool）决定是否预热主动技。返回 void，结束释放场景资源。
+        static void WithBoss(Action<BattlePreviewActor,object,GameObject> inspect, string id="spirit_d_b_mon1", bool prepareSkills=false)
         {
             var art=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>("Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
             Assert.That(art,Is.Not.Null,"Generate the original monster source payload first.");
-            var boss=art.entries.Single(row=>row.id=="spirit_d_b_mon1");
+            var boss=art.entries.Single(row=>row.id==id);
             var world=new GameObject("DungeonIdleTest");world.SetActive(false);IDisposable stage=null;BattlePreviewActor actor=null;
             try
             {
                 var actorRoot=new GameObject("OriginalBoss");actorRoot.transform.SetParent(world.transform,false);
                 actor=actorRoot.AddComponent<BattlePreviewActor>();
-                // This versioned fixture presents the source hint to the new explicit hook;
-                // the old client has no hook and is tested with its actual legacy selection.
-                actor.GetType().GetMethod("ConfigureIdleAnimations",Members)?.Invoke(actor,new object[]{new[]{"idle"}});
-                Call(actor,"ConfigureOffscreenPreview",boss.model,boss.skin,boss.id,boss.id);
+                Call(actor,"ConfigureIdleAnimations",(object)boss.idleAnimations);
+                Call(actor,"ConfigureOffscreenPreview",boss.model,boss.skin,boss.id,boss.id,null);
                 Call(actor,"EnableEditorPreview");
                 var type=typeof(BattlePreviewActor).Assembly.GetType("AstralOath.Client.BattleScene.BattleSkillPresentation",true);
-                stage=(IDisposable)Activator.CreateInstance(type,world.transform,Array.Empty<TextAsset>(),art.assets,null,null,null);
+                var graphs = prepareSkills ? boss.skills.Where(s=>!s.passive).Select(s=>s.graph).ToArray() : Array.Empty<TextAsset>();
+                stage=(IDisposable)Activator.CreateInstance(type,world.transform,graphs,art.assets,null,null,null);
+                if (prepareSkills) Assert.That(graphs.Length, Is.EqualTo(2), id);
+                foreach (var graph in graphs)
+                {
+                    var key = (string)Newtonsoft.Json.Linq.JObject.Parse(graph.text)["id"];
+                    Assert.That(key, Is.Not.Null.And.Not.Empty, id);
+                    Call(stage, "Prepare", actor, key);
+                }
                 Call(stage,"Prepare",actor,"fixture.no_graph");inspect(actor,stage,world);
             }
             finally{if(actor)Call(actor,"DisableEditorPreview");stage?.Dispose();Object.DestroyImmediate(world);}

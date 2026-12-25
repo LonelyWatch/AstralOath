@@ -39,6 +39,22 @@
       "zhCn": "暗之雷切尔"
     },
     {
+      "key": "chrn_spirit_f_b_tue1",
+      "zhCn": "火焰精灵王"
+    },
+    {
+      "key": "chrn_spirit_i_b_web1",
+      "zhCn": "寒气精灵王"
+    },
+    {
+      "key": "chrn_spirit_l_b_fri1",
+      "zhCn": "光明精灵王"
+    },
+    {
+      "key": "chrn_spirit_w_b_thu1",
+      "zhCn": "自然精灵王"
+    },
+    {
       "key": "chrn_undeadcd_d_n_mon1",
       "zhCn": "阴影骸骨术士"
     },
@@ -105,6 +121,38 @@
     {
       "key": "m0285_de_story",
       "zhCn": "身心都已腐败的魔术师。据说它们曾是祭司，尝试黑魔法失败后成为凯隆的仆从，时刻被恐惧折磨。"
+    },
+    {
+      "key": "m9181_2line",
+      "zhCn": "盘踞火焰祭坛的\n灼热守卫"
+    },
+    {
+      "key": "m9181_de_story",
+      "zhCn": "守护火焰祭坛的精灵王。席卷全场的烈火会唤来红血骸骨士兵。"
+    },
+    {
+      "key": "m9182_2line",
+      "zhCn": "守护寒气祭坛的\n冰霜之主"
+    },
+    {
+      "key": "m9182_de_story",
+      "zhCn": "寒气精灵王以冰霜阻挡闯入者。寒潮会拖慢整支队伍的行动。"
+    },
+    {
+      "key": "m9183_2line",
+      "zhCn": "守护自然祭坛的\n翠风骑士"
+    },
+    {
+      "key": "m9183_de_story",
+      "zhCn": "自然精灵王在祭坛前迎击挑战者。随着战斗持续，风暴的威力会不断增强。"
+    },
+    {
+      "key": "m9184_2line",
+      "zhCn": "守护光明祭坛的\n辉光法师"
+    },
+    {
+      "key": "m9184_de_story",
+      "zhCn": "光明精灵王凝聚耀眼的光芒。即使身披厚重铠甲，也无法抵挡它的强光。"
     },
     {
       "key": "m9185_2line",
@@ -313,6 +361,102 @@
     {
       "key": "ms_undead_c_w_2_sknm",
       "zhCn": "亡者之光"
+    },
+    {
+      "key": "sk_m9051_1_1_de",
+      "zhCn": "攻击单体敌人。"
+    },
+    {
+      "key": "sk_m9051_1_1_sknm",
+      "zhCn": "炎弹"
+    },
+    {
+      "key": "sk_m9051_2_1_de",
+      "zhCn": "攻击全体敌人，并召唤至多2只【红血骸骨士兵】。"
+    },
+    {
+      "key": "sk_m9051_2_1_sknm",
+      "zhCn": "烈火召集"
+    },
+    {
+      "key": "sk_m9051_3_de",
+      "zhCn": "回合开始时，攻击力提升。此效果会叠加。"
+    },
+    {
+      "key": "sk_m9051_3_sknm",
+      "zhCn": "魔力强化"
+    },
+    {
+      "key": "sk_m9052_1_1_de",
+      "zhCn": "攻击单体敌人，在2回合内造成速度降低。"
+    },
+    {
+      "key": "sk_m9052_1_1_sknm",
+      "zhCn": "霜冻"
+    },
+    {
+      "key": "sk_m9052_2_1_de",
+      "zhCn": "攻击全体敌人，使其速攻值降低8%，此效果判定5次。"
+    },
+    {
+      "key": "sk_m9052_2_1_sknm",
+      "zhCn": "寒潮"
+    },
+    {
+      "key": "sk_m9052_3_de",
+      "zhCn": "回合开始时，攻击力提升。此效果会叠加。"
+    },
+    {
+      "key": "sk_m9052_3_sknm",
+      "zhCn": "魔力强化"
+    },
+    {
+      "key": "sk_m9053_1_de",
+      "zhCn": "攻击单体敌人。"
+    },
+    {
+      "key": "sk_m9053_1_sknm",
+      "zhCn": "风刃"
+    },
+    {
+      "key": "sk_m9053_2_1_de",
+      "zhCn": "攻击全体敌人。"
+    },
+    {
+      "key": "sk_m9053_2_1_sknm",
+      "zhCn": "风暴"
+    },
+    {
+      "key": "sk_m9053_3_de",
+      "zhCn": "回合开始时，攻击力提升。此效果会叠加。"
+    },
+    {
+      "key": "sk_m9053_3_sknm",
+      "zhCn": "魔力强化"
+    },
+    {
+      "key": "sk_m9054_1_1_de",
+      "zhCn": "攻击单体敌人，穿透目标50%的防御力。"
+    },
+    {
+      "key": "sk_m9054_1_1_sknm",
+      "zhCn": "光束"
+    },
+    {
+      "key": "sk_m9054_2_de",
+      "zhCn": "攻击全体敌人，穿透目标100%的防御力。"
+    },
+    {
+      "key": "sk_m9054_2_sknm",
+      "zhCn": "辉光"
+    },
+    {
+      "key": "sk_m9054_3_1_de",
+      "zhCn": "回合开始时，攻击力提升。此效果会叠加。"
+    },
+    {
+      "key": "sk_m9054_3_1_sknm",
+      "zhCn": "魔力强化"
     },
     {
       "key": "sk_m9055_1_1_de",
@@ -843,6 +987,222 @@
       "sourceId": "SevenEpicRaw/text/ja/text.db#stic_blind_de",
       "text": "攻撃の命中率が50%DOWNする。",
       "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "chrn_spirit_f_b_tue1",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "火焰精灵王",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9181_2line",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "盘踞火焰祭坛的\n灼热守卫",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9181_de_story",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "守护火焰祭坛的精灵王。席卷全场的烈火会唤来红血骸骨士兵。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9051_1_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "炎弹",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9051_1_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "攻击单体敌人。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9051_2_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "烈火召集",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9051_2_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "攻击全体敌人，并召唤至多2只【红血骸骨士兵】。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9051_3_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "魔力强化",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9051_3_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_f_b_tue1",
+      "text": "回合开始时，攻击力提升。此效果会叠加。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "chrn_spirit_i_b_web1",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "寒气精灵王",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9182_2line",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "守护寒气祭坛的\n冰霜之主",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9182_de_story",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "寒气精灵王以冰霜阻挡闯入者。寒潮会拖慢整支队伍的行动。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9052_1_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "霜冻",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9052_1_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "攻击单体敌人，在2回合内造成速度降低。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9052_2_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "寒潮",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9052_2_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "攻击全体敌人，使其速攻值降低8%，此效果判定5次。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9052_3_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "魔力强化",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9052_3_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_i_b_web1",
+      "text": "回合开始时，攻击力提升。此效果会叠加。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "chrn_spirit_w_b_thu1",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "自然精灵王",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9183_2line",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "守护自然祭坛的\n翠风骑士",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9183_de_story",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "自然精灵王在祭坛前迎击挑战者。随着战斗持续，风暴的威力会不断增强。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9053_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "风刃",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9053_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "攻击单体敌人。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9053_2_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "风暴",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9053_2_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "攻击全体敌人。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9053_3_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "魔力强化",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9053_3_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_w_b_thu1",
+      "text": "回合开始时，攻击力提升。此效果会叠加。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "chrn_spirit_l_b_fri1",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "光明精灵王",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9184_2line",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "守护光明祭坛的\n辉光法师",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "m9184_de_story",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "光明精灵王凝聚耀眼的光芒。即使身披厚重铠甲，也无法抵挡它的强光。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9054_1_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "光束",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9054_1_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "攻击单体敌人，穿透目标50%的防御力。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9054_2_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "辉光",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9054_2_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "攻击全体敌人，穿透目标100%的防御力。",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9054_3_1_sknm",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "魔力强化",
+      "displayOrigin": "project-spirit-boss"
+    },
+    {
+      "key": "sk_m9054_3_1_de",
+      "sourceId": "Config/Monsters/SpiritBosses.json#spirit_l_b_fri1",
+      "text": "回合开始时，攻击力提升。此效果会叠加。",
+      "displayOrigin": "project-spirit-boss"
     }
   ],
   "sourceSha256": "1e8c3d71bf6dae8e07c97602b9a83a768a350078a4a088be0c37b78c4c7aecc3",

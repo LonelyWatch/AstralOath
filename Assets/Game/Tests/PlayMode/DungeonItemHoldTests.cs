@@ -18,7 +18,7 @@ namespace AstralOath.Client.Tests
     public sealed class DungeonItemHoldTests
     {
         const string ReadyPath = "Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab";
-        const string CardPath = "Assets/Game/Common/Res/Prefab/EquipmentItemCard.prefab";
+        const string CardPath = "Assets/Game/Common/Res/Prefab/RewardItem.prefab";
 
         static readonly string[] Popups = { "Home/Res/Prefab/HeroInformation.prefab", "BattleScene/Res/Prefab/BattleResult.prefab" };
 
@@ -75,6 +75,7 @@ namespace AstralOath.Client.Tests
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
+        // 无参数，返回 void。验证备战与首领攻略共用物品预制且框的实际中心和方格一致。
         [Test]
         public void ReadyAndBossRewardsReuseTheSameSquareCard()
         {
@@ -84,10 +85,10 @@ namespace AstralOath.Client.Tests
                 var template = map.Require<BindingMap>("rewardTemplate");
                 var rect = (RectTransform)template.transform;
                 Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(100, 100)), "Preparation rewards are square, not the inventory's 100x129 profile.");
-                var card = template.GetComponentInChildren<EquipmentCardLayout>(true);
-                Assert.That(card, Is.Not.Null);
-                Assert.That(card.SquareArtwork, Is.True);
-                Assert.That(card.ItemProfile, Is.False);
+                var card = template.Require<BindingMap>("item");
+                var frame = card.Require<Image>("frame").rectTransform;
+                Assert.That(frame.rect.width * frame.localScale.x * card.transform.localScale.x, Is.EqualTo(100f).Within(.01f));
+                Assert.That(rect.InverseTransformPoint(frame.position).magnitude, Is.LessThan(.01f));
                 Assert.That(UnityEditor.PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(card.gameObject), Is.EqualTo(CardPath));
                 Assert.That(template.transform.parent.GetComponent<GridLayoutGroup>().cellSize, Is.EqualTo(new Vector2(100, 100)));
             }
@@ -128,6 +129,9 @@ namespace AstralOath.Client.Tests
                 ExecuteEvents.Execute(row.Require<GameButton>("button").gameObject, pointer, ExecuteEvents.pointerUpHandler);
                 ExecuteEvents.Execute(row.Require<GameButton>("button").gameObject, pointer, ExecuteEvents.pointerClickHandler);
                 Assert.That(fixture.Inspections, Is.Zero, "A reward tap must not open the long-press tooltip.");
+                var tile = row.Require<BindingMap>("item");
+                Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo("5,000"));
+                Assert.That(tile.Require<Image>("frame").sprite, Is.Not.Null);
             }
         }
 

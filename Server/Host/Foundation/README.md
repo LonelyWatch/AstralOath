@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+副本首领的 [092 迁移](Migrations/092DungeonBoss.sql) 随标准迁移链执行。同步更新怪物定义与关卡敌阵，保持关卡奖励及经验表不变。升级前后核对方式见[副本配置](../Dungeons/README.md#精灵首领与高阶副本)。
+
 ## HTTPS 证书
 
 公网 IP 模式下，[IpRenewal](IpRenewal.cs) 管理独立签发进程，[CertificateFile](CertificateFile.cs) 校验并发布 PFX，[LiveCertificate](LiveCertificate.cs) 为新连接选择证书并追踪在用版本。参见[部署步骤](../../../Docs/Delivery/IpTls.md)和[架构决策](../../../Docs/Architecture/Adr/IpTls.md)。[文件与生产入口回归](../../Tests/LiveCertTests.cs)及[战斗连接回归](../../Tests/BattleTlsTests.cs)仅使用本机临时证书。

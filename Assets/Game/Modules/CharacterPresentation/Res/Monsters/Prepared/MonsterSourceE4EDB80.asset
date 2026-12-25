@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceE4EDB80
+  m_EditorClassIdentifier:
+  skeleton: {fileID: 4900000, guid: 700f927adef6562d840c68e64405d2ff, type: 3}
+  atlas: {fileID: 4900000, guid: 8bb42253d21153e4a66ba43ccf99daaa, type: 3}
+  pageNames:
+  - spirit_wind_sk1_b.sct
+  pages:
+  - {fileID: 2800000, guid: ee9a234ec9ca55379232629ded1a767d, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

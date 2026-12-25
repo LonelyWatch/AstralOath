@@ -114,6 +114,10 @@ BattleDualAttackTimingTests 用瑟琳 S3 验证一名目标入镜、两名角色
 
 ## 副本在线入口
 
+副本按服务端逐波下发的 `Wave.Index`、`Count` 和 `IsBoss` 展示进度。当前配置中解锁等级低于 40 的关卡有两波，其余有三波。进入三波关的第二波时只播放行进过场，第三波才播放首领警告。备战检查涵盖全部波次的敌人与召唤物，换波不结算奖励。战斗资源按 `Config/Monsters/Catalog.json` 的真实定义清单核对，`MonsterAssets.Build` 检查客户端规则和可战斗身份后再由 `MonsterBattleAuthor.Generate` 生成独立的战斗索引。
+
+回归检查用 `DungeonWaveWireTests.ConfiguredWavesHavePlayableFinalBosses` 逐关核对首领原表 `monster_tier`、波数、模型、头像和技能，`DungeonWavePlayTests.BossIntroUsesOneCompositeClipFromWarningThroughReveal` 在同一个过场实例上连续检查普通波次和首领波次。隔离测试工程需同步 `Config/Dungeons` 和 `Config/Monsters` 下的当前配置。
+
 灵魂槽的外圈、底衬、轨道和蓝色填充由 `BattleSceneBuilder.ConfigureSoulFrame` 统一设置。完整生成、更新 HUD 细节、单独补圆框共用这一入口。原始布局取 `inbattle_hud.csb/base/n_soul`，`sbg1` 用 `_game_hud_soulbg1.png` 和原节点透明度 153/255，`sbg2` 与 `soul_gauge` 使用同一布局的坐标。仅更新这组节点时使用菜单中的“补齐灵魂槽圆框”，保留预制、图集和场景实例标识。
 
 `BattleCatalog.json` 的多行技能文案由配置读取器在JSON转义前规范为逻辑LF，源文案键、中文内容与数值规则保持各自身份；更新后通过正式Generate入口同步。资源归档仍按实际快照字节固定身份，不以“仅换行”冒用旧归档或旧构建来源。

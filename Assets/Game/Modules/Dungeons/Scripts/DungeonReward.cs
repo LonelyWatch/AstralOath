@@ -15,6 +15,7 @@ namespace AstralOath.Client.Dungeons
         {
             Get<RectTransform>("layout"); Get<RawImage>("mvpImage"); Get<BindingMap>("rewardTemplate");
             Get<ScrollRect>("rewardScroll");
+            Get<BindingMap>("itemTemplate").Require<BindingMap>("item");
             foreach (string key in new[] { "status", "mvpLabel", "mvpName", "rewardTitle", "rank", "accountExp", "title", "detailsLabel", "confirmLabel" }) Get<GameText>(key);
             Get<GameButton>("details"); Get<GameButton>("confirm");
             var account=Get<BindingMap>("account");account.Require<Image>("face");account.Require<Image>("progress");account.Require<GameObject>("progressRoot");account.Require<GameText>("percent");

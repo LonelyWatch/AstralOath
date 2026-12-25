@@ -1,5 +1,7 @@
 # 副本校验与仿真
 
+在 [BossWaves.json](../../Config/Dungeons/BossWaves.json) 修改首领、二波守卫或逐档强度后，先运行 `AuthorWaves.py`，再用 `BuildSeed.py --boss-upgrade` 重建 [092 迁移](../../Server/Host/Foundation/Migrations/092DungeonBoss.sql)候选。已应用的迁移不得改写。工具从 056、058、066、080 的历史配置恢复 091 前后未变的数值基线，每次都从同一份预算计算。历史导出校验本期敌阵来源后按当期怪物和波次投影，避免把新首领写进旧脚本。
+
 使用 `--xp-upgrade` 生成 [091 迁移](../../Server/Host/Foundation/Migrations/091DungeonXp.sql)。工具按关卡 ID 读取 056 和 080 的原始经验，将当前目录的经验暂时还原后核对 080 的目录摘要，拒绝夹带费用、奖励等改动。生成的 SQL 只更新仍匹配旧值的关卡。导出早期迁移沿用当期经验，完整种子直接使用当前目录。
 
 `--starter-upgrade` 按 `_starter` 和 `tier_0_` 标识分离出新增目录与阵容，校验原有数据并生成 080 迁移。导出历史 066、067 时，工具仅投影当期的 49 个正式关卡，同时还原竞技场 88 级扩表前的两个装备来源摘要。当前配置使用扩表后的来源摘要做审计。常规校验要求每类都有独立的账号 1 级入门关。
@@ -9,6 +11,7 @@
 Python3.12标准库工具。路径从所属仓库根或明确资源根解析，不依赖当前目录。运行前初始化 `Tools/ProjectEnvironment.ps1`；不下载依赖、不启动Unity/SDK/服务、不读取密钥或写数据库。
 
 ```powershell
+python -B Tools/Dungeons/AuthorWaves.py
 python -B Tools/Dungeons/TestCatalog.py
 python -B Tools/Dungeons/TestEnemies.py
 python -B Tools/Dungeons/TestSquads.py
@@ -23,6 +26,7 @@ python -B Tools/Dungeons/BuildSeed.py --level-upgrade --output .artifacts/Dungeo
 python -B Tools/Dungeons/BuildSeed.py --set-upgrade --output .artifacts/DungeonBalance/DungeonSets.sql
 python -B Tools/Dungeons/BuildSeed.py --starter-upgrade --output .artifacts/DungeonBalance/080DungeonStarter.sql
 python -B Tools/Dungeons/BuildSeed.py --xp-upgrade --output .artifacts/DungeonBalance/091DungeonXp.sql
+python -B Tools/Dungeons/BuildSeed.py --boss-upgrade --output .artifacts/DungeonBalance/092DungeonBoss.sql
 ```
 
 `Validate.py` 读取Catalog、Schema和Enemies；成功exit0，结构/关系/身份/敌阵非法exit1，输出Catalog SHA。默认允许合法门槛、XP、费用、奖励与概率编辑；`--verify-sources` 才核历史来源SHA和原始概率。`--catalog` 可检查同schema候选，其引用仍从所属仓库根解析。Schema只使用本地支持的词汇，扩词汇须同步读取器。
@@ -35,7 +39,9 @@ python -B Tools/Dungeons/BuildSeed.py --xp-upgrade --output .artifacts/DungeonBa
 
 `BuildSeed.py` 校验 Catalog、schema2 Enemies 与其引用的独立 MonsterCatalog 后，向显式路径写确定性 `dungeon_config` INSERT，三个 UTF-8 JSON 以十六进制写入 ASCII SQL，并记录三份输入哈希。`--wave-upgrade` 输出新增 monsters 列和原子更新 catalog/enemies/monsters/revision 的升级候选；MySQL DDL 不能冒称可事务回滚。工具不连库、不应用迁移，输出只允许项目 .artifacts 或显式 D 盘路径。054/055已应用迁移不重写。`Squads.json` 为独立队伍单源，不混入目录种子。
 
-`AuthorWaves.py` 是当前七类两波编排作者，读取实际 MonsterCatalog 定义并保留表中逐关的数值模板以及相同波次和站位的模板引用；只改 Catalog 的 enemyRef，深比较其余经济字段必须完全相同。`EnemyConfig.py` 逐行校验所有定义、原身份、波次、槽位及配置路径，未知内容不能回退为其他单位。改变编排策略时同时维护作者、消费者与实际波次验收。
+`AuthorWaves.py` 按关卡开放等级生成两波或三波，40 级及以上加入第二波守卫，末波固定一名已登记的精灵首领。各档预算生成后按 `statPercent` 统一缩放八项属性，按模板处理一次。修改倍率时同时核对怪物目录的独立召唤物属性。脚本只输出敌阵和本地校验收据，不写关卡经济字段。`EnemyConfig.py` 逐行校验所有定义、原身份、波次、槽位及配置路径，未知内容不能回退为其他单位。改变编排策略时同时维护作者、消费者与实际波次验收。
+
+`TestEnemies.py` 用 100% 配置重建上调前的 100 个模板并核对原始摘要，再逐项检查 120% 后的属性和跨波共享。测试不读取本地快照。两项旧养成标定保留原断言及默认运行行为，可通过 `Category=DungeonBalance` 单独筛选。
 
 回归覆盖56关完整性、整万概率、可调门槛与稳定ID、合法资源/家族、可选历史审计、路径边界、布尔冒充整数、全部敌阵定义与引用、半返体、有限战斗时长和低档持续可选。默认校验、来源审计与数据库/客户端验收分开；纯Python通过不能替代权威发奖、回放或Native验证。职责见[配置模块](../../Config/Dungeons/README.md)。
 

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceECDD123
+  m_EditorClassIdentifier:
+  skeleton: {fileID: 4900000, guid: 58098a8b2f5c5b569023baf66d8392f3, type: 3}
+  atlas: {fileID: 4900000, guid: a70baa3b15cf54afb08e16cc5e9bdfbe, type: 3}
+  pageNames:
+  - spirit_fire_skeff_sk3_target_b.sct
+  pages:
+  - {fileID: 2800000, guid: 5d9ab6f1f23251afb2f90bd9ae57ed94, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

@@ -368,8 +368,9 @@ public sealed class DungeonTests
         Assert.Throws<InvalidDataException>(()=>new DungeonBattle().ParseEnemies(node.ToJsonString()));
     }
 
+    /// <summary>无参数，返回 void。逐关核验开放等级、真实首领、波次和冻结后重新创建的单位。</summary>
     [Fact]
-    public void FortyNineActualAuthorFormationsCreateBothConfiguredMonsterWavesWithoutHeroFallback()
+    public void AuthorFormationsUseUnlockRankForWavesAndRealFinalBosses()
     {
         var battle=new DungeonBattle();var source=Source("Enemies.json");var formations=battle.ParseEnemies(source);
         var catalog=DungeonCatalog.Parse(Source());
@@ -383,25 +384,31 @@ public sealed class DungeonTests
         var frozenMonsters=battle.FreezeMonsters();
         foreach(var formation in formations)
         {
-            Assert.NotNull(formation.Waves);Assert.Equal(2,formation.Waves.Length);
+            var stage=catalog.Stages.Single(s=>s.EnemyRef==formation.Id);
+            int waveCount=stage.UnlockRank>=40?3:2;
+            Assert.NotNull(formation.Waves);Assert.Equal(waveCount,formation.Waves.Length);
             Assert.Equal(3,formation.Units.Length);
             var frozen=JsonSerializer.Serialize(formation,DungeonCatalog.Json);
             var restored=JsonSerializer.Deserialize<DungeonFormation>(frozen,DungeonCatalog.Json)!;
             Assert.Equal(frozen,JsonSerializer.Serialize(restored,DungeonCatalog.Json));
             var opening=battle.Create("author-"+formation.Id,139,allies,restored,frozenMonsters).Read(0);
             var first=opening.OpeningSnapshot??opening.Snapshot;
-            Assert.Equal(1,first.Wave!.Index);Assert.Equal(2,first.Wave.Count);
+            Assert.Equal(1,first.Wave!.Index);Assert.Equal(waveCount,first.Wave.Count);
             Assert.False(first.Wave.IsBoss);
-            int difficulty=catalog.Stages.Single(s=>s.EnemyRef==formation.Id).Difficulty;
+            int difficulty=stage.Difficulty;
             int[] levels=[20,35,50,65,80,95,110];
             var sourceWaves=plans[formation.Id].GetProperty("waves").EnumerateArray().ToArray();
             for(int waveIndex=0;waveIndex<restored.Waves!.Length;waveIndex++)
             {
                 var wave=restored.Waves[waveIndex];var sourceWave=sourceWaves[waveIndex];
                 Assert.Equal(sourceWave.GetProperty("id").GetString(),wave.Id);
-                Assert.Equal(waveIndex==1,wave.IsBoss);Assert.Equal(waveIndex==0?3:1,wave.Units.Length);
-                // Exercise both wave definitions through the same real monster
-                // factory, including the boss which is not in the opening snapshot.
+                Assert.Equal(waveIndex==waveCount-1,wave.IsBoss);Assert.Equal(wave.IsBoss?1:3,wave.Units.Length);
+                if(wave.IsBoss)
+                {
+                    var boss=Assert.Single(wave.Units).Monster!;
+                    Assert.Equal("Boss",boss.Rank);
+                    Assert.Contains(boss.DefinitionId,new[]{"spirit_d_b_mon1","spirit_f_b_tue1","spirit_i_b_web1","spirit_w_b_thu1","spirit_l_b_fri1"});
+                }
                 var update=waveIndex==0?opening:battle.Create("author-"+formation.Id+"-boss",139,allies,
                     new DungeonFormation(formation.Id+"-boss",wave.Units),frozenMonsters).Read(0);
                 var snapshot=update.OpeningSnapshot??update.Snapshot;

@@ -57,6 +57,47 @@ namespace AstralOath.Client.Tests
             Assert.That(fixture.Snapshot.Units.All(unit=>unit.SkillRanks==null),Is.True);
         }
 
+        // 无参数，返回 void。逐关检查两波与三波分界、末波原生首领及从预热到战斗的模型、头像和技能资源。
+        [Test]
+        public void ConfiguredWavesHavePlayableFinalBosses()
+        {
+            var stages=JObject.Parse(System.IO.File.ReadAllText("Config/Dungeons/Catalog.json"))["stages"];
+            var enemies=JObject.Parse(System.IO.File.ReadAllText("Config/Dungeons/Enemies.json"));
+            var formations=enemies["formations"].ToDictionary(row=>(string)row["id"],row=>row["waves"]);
+            var definitions=enemies["definitions"].ToDictionary(row=>(string)row["id"],row=>(string)row["definitionId"]);
+            var bosses=enemies["templates"].Where(row=>(string)row["rank"]=="Boss").Select(row=>(string)row["id"]).ToArray();
+            var source=JObject.Parse(System.IO.File.ReadAllText("Assets/Game/Modules/CharacterPresentation/Res/Monsters/MonsterArt.json"));
+            var tiers=source["monsters"].Where(row=>(bool)row["playable"]).ToDictionary(row=>(string)row["id"],row=>(string)row["sourceCharacter"]["monster_tier"]);
+            var assets=UnityEditor.AssetDatabase.LoadAssetAtPath<global::AstralOath.Client.BattleScene.BattleMonsterAssets>(
+                "Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+            var available=assets.entries.ToDictionary(entry=>entry.id);
+            foreach(var stage in stages)
+            {
+                var id=(string)stage["id"];
+                var waves=formations[(string)stage["enemyRef"]].ToArray();
+                Assert.That(waves.Length,Is.EqualTo((int)stage["unlockRank"]>=40?3:2),id);
+                for(int i=0;i<waves.Length;i++)
+                {
+                    bool final=i==waves.Length-1;
+                    Assert.That((bool)waves[i]["isBoss"],Is.EqualTo(final),id);
+                    int count=0;
+                    foreach(var unit in waves[i]["units"])
+                    {
+                        var key=definitions[(string)unit["definitionRef"]];
+                        bool boss=bosses.Contains((string)unit["templateRef"]);
+                        Assert.That(tiers[key]=="boss",Is.EqualTo(boss),id+" / "+key);
+                        Assert.That(available.ContainsKey(key),Is.True,id+" / "+key);
+                        if(!boss)continue;
+                        count++;
+                        var art=available[key];
+                        Assert.That(art.face && art.turnPortrait && art.model.document,Is.True,key);
+                        Assert.That(art.skills.All(skill=>skill.icon && (skill.passive || skill.graph)),Is.True,key);
+                    }
+                    Assert.That(count,Is.EqualTo(final?1:0),id);
+                }
+            }
+        }
+
         [Test]
         public void SnapshotRetainsCurrentWaveCountIdentityAndBossMarker()
         {

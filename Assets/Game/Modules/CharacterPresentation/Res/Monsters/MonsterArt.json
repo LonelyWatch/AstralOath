@@ -4,7 +4,7 @@
   "monsters": [
     {
       "id": "spirit_f_b_tue1",
-      "playable": false,
+      "playable": true,
       "nameKey": "chrn_spirit_f_b_tue1",
       "model": "model/spirit_fire.scsp",
       "timeline": "model/spirit_fire.timeline",
@@ -26,9 +26,7 @@
           "nameKey": "sk_m9051_1_1_sknm",
           "descriptionKey": "sk_m9051_1_1_de",
           "cooldownTurns": 0,
-          "relatedStatusIds": [
-            "224"
-          ],
+          "relatedStatusIds": [],
           "effectEvent": "",
           "effectBank": "",
           "graphAddress": "monster/source/stagept/m_spirit_fire_skill_1.stg",
@@ -67,7 +65,50 @@
           "iconAddress": "monster/source/skill/pa_soul.png"
         }
       ],
-      "immunities": [],
+      "immunities": [
+        {
+          "id": "205",
+          "nameKey": "monster.immune.205.name",
+          "descriptionKey": "monster.immune.205.description",
+          "icon": "buff/stic_stun.png",
+          "sourceIconSequence": [
+            "stic_stun"
+          ],
+          "iconAddress": "monster/source/buff/stic_stun.png"
+        },
+        {
+          "id": "243",
+          "nameKey": "monster.immune.243.name",
+          "descriptionKey": "monster.immune.243.description",
+          "icon": "buff/stic_fear.png",
+          "sourceIconSequence": [
+            "stic_fear"
+          ],
+          "iconAddress": "monster/source/buff/stic_fear.png"
+        },
+        {
+          "id": "1406",
+          "nameKey": "monster.immune.1406.name",
+          "descriptionKey": "monster.immune.1406.description",
+          "icon": "buff/stic_death_0_keep.png",
+          "sourceIconSequence": [
+            "stic_death_0_keep",
+            "stic_death_1_keep",
+            "stic_death_2_keep",
+            "stic_death_3_keep",
+            "stic_death_4_keep",
+            "stic_death_5_keep",
+            "stic_death_6_keep",
+            "stic_death_7_keep",
+            "stic_death_8_keep",
+            "stic_death_9_keep",
+            "stic_death_10_keep",
+            "stic_death_11_keep",
+            "stic_death_12_keep"
+          ],
+          "iconAddress": "monster/source/buff/stic_death_0_keep.png"
+        }
+      ],
       "sourceCharacter": {
         "id": "spirit_f_b_tue1",
         "export_id": "",
@@ -168,8 +209,55 @@
         "desc_category": "",
         "priority_skill": ""
       },
-      "idleAnimations": [],
-      "idleEffects": [],
+      "idleAnimations": [
+        "idle"
+      ],
+      "idleEffects": [
+        {
+          "source": "effect/spirit_fire_idle_throne.cfx",
+          "bone": "center_base",
+          "offset": {
+            "x": 0,
+            "y": -300
+          },
+          "scale": 1.0,
+          "sortingOrder": 0,
+          "loop": true
+        },
+        {
+          "source": "effect/spirit_fire_idle_fire1.cfx",
+          "bone": "eff_pos1",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1.0,
+          "sortingOrder": 0,
+          "loop": true
+        },
+        {
+          "source": "effect/spirit_fire_idle_fire2.cfx",
+          "bone": "eff_pos2",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1.0,
+          "sortingOrder": 0,
+          "loop": true
+        },
+        {
+          "source": "effect/spirit_fire_idle_fire3.cfx",
+          "bone": "eff_pos3",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1.0,
+          "sortingOrder": 0,
+          "loop": true
+        }
+      ],
       "animationAudio": {
         "event:/model/spirit_fire/ani/skill1": {
           "bank": "characterlab/source/sound/sfx1.bank",
@@ -201,11 +289,65 @@
       "modelAddress": "monster/source/model/spirit_fire.scsp",
       "timelineAddress": "monster/source/model/spirit_fire.timeline",
       "portraitAddress": "monster/source/portrait/m9181.scsp",
-      "faceAddress": "monster/source/face/m9181_s.png"
+      "faceAddress": "monster/source/face/m9181_s.png",
+      "turnPortrait": "face/m9181_su.png",
+      "turnPortraitAddress": "monster/source/face/m9181_su.png",
+      "sourceSkills": [
+        {
+          "id": "sk_m9051_1_1",
+          "slot": 1,
+          "graph": "stagept/m_spirit_fire_skill_1.stg",
+          "icon": "skill/sk_c1048_3.png",
+          "presentationId": "m_spirit_fire_skill_1",
+          "passive": false,
+          "nameKey": "sk_m9051_1_1_sknm",
+          "descriptionKey": "sk_m9051_1_1_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [
+            "224"
+          ],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_fire_skill_1.stg",
+          "iconAddress": "monster/source/skill/sk_c1048_3.png"
+        },
+        {
+          "id": "sk_m9051_2_1",
+          "slot": 2,
+          "graph": "stagept/m_spirit_fire_skill_2.stg",
+          "icon": "skill/sk_m9051_2.png",
+          "presentationId": "m_spirit_fire_skill_2",
+          "passive": false,
+          "nameKey": "sk_m9051_2_1_sknm",
+          "descriptionKey": "sk_m9051_2_1_de",
+          "cooldownTurns": 3,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_fire_skill_2.stg",
+          "iconAddress": "monster/source/skill/sk_m9051_2.png"
+        },
+        {
+          "id": "sk_m9051_3",
+          "slot": 3,
+          "graph": "",
+          "icon": "skill/pa_soul.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9051_3_sknm",
+          "descriptionKey": "sk_m9051_3_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_soul.png"
+        }
+      ]
     },
     {
       "id": "spirit_i_b_web1",
-      "playable": false,
+      "playable": true,
       "nameKey": "chrn_spirit_i_b_web1",
       "model": "model/spirit_ice.scsp",
       "timeline": "model/spirit_ice.timeline",
@@ -228,8 +370,7 @@
           "descriptionKey": "sk_m9052_1_1_de",
           "cooldownTurns": 0,
           "relatedStatusIds": [
-            "204",
-            "coop"
+            "204"
           ],
           "effectEvent": "",
           "effectBank": "",
@@ -267,43 +408,52 @@
           "effectBank": "",
           "graphAddress": "",
           "iconAddress": "monster/source/skill/pa_soul.png"
-        },
-        {
-          "id": "sk_m9052_4",
-          "slot": 4,
-          "graph": "",
-          "icon": "skill/pa_heal.png",
-          "presentationId": "",
-          "passive": true,
-          "nameKey": "sk_m9052_4_sknm",
-          "descriptionKey": "sk_m9052_4_de",
-          "cooldownTurns": 0,
-          "relatedStatusIds": [],
-          "effectEvent": "",
-          "effectBank": "",
-          "graphAddress": "",
-          "iconAddress": "monster/source/skill/pa_heal.png"
-        },
-        {
-          "id": "sk_m9052_6",
-          "slot": 6,
-          "graph": "",
-          "icon": "skill/pa_speed.png",
-          "presentationId": "",
-          "passive": true,
-          "nameKey": "sk_m9052_6_sknm",
-          "descriptionKey": "sk_m9052_6_de",
-          "cooldownTurns": 0,
-          "relatedStatusIds": [
-            "coop"
-          ],
-          "effectEvent": "",
-          "effectBank": "",
-          "graphAddress": "",
-          "iconAddress": "monster/source/skill/pa_speed.png"
         }
       ],
-      "immunities": [],
+      "immunities": [
+        {
+          "id": "205",
+          "nameKey": "monster.immune.205.name",
+          "descriptionKey": "monster.immune.205.description",
+          "icon": "buff/stic_stun.png",
+          "sourceIconSequence": [
+            "stic_stun"
+          ],
+          "iconAddress": "monster/source/buff/stic_stun.png"
+        },
+        {
+          "id": "243",
+          "nameKey": "monster.immune.243.name",
+          "descriptionKey": "monster.immune.243.description",
+          "icon": "buff/stic_fear.png",
+          "sourceIconSequence": [
+            "stic_fear"
+          ],
+          "iconAddress": "monster/source/buff/stic_fear.png"
+        },
+        {
+          "id": "1406",
+          "nameKey": "monster.immune.1406.name",
+          "descriptionKey": "monster.immune.1406.description",
+          "icon": "buff/stic_death_0_keep.png",
+          "sourceIconSequence": [
+            "stic_death_0_keep",
+            "stic_death_1_keep",
+            "stic_death_2_keep",
+            "stic_death_3_keep",
+            "stic_death_4_keep",
+            "stic_death_5_keep",
+            "stic_death_6_keep",
+            "stic_death_7_keep",
+            "stic_death_8_keep",
+            "stic_death_9_keep",
+            "stic_death_10_keep",
+            "stic_death_11_keep",
+            "stic_death_12_keep"
+          ],
+          "iconAddress": "monster/source/buff/stic_death_0_keep.png"
+        }
+      ],
       "sourceCharacter": {
         "id": "spirit_i_b_web1",
         "export_id": "",
@@ -404,8 +554,22 @@
         "desc_category": "",
         "priority_skill": ""
       },
-      "idleAnimations": [],
-      "idleEffects": [],
+      "idleAnimations": [
+        "idle"
+      ],
+      "idleEffects": [
+        {
+          "source": "effect/spirit_ice_eff_idle.cfx",
+          "bone": "root",
+          "offset": {
+            "x": 0,
+            "y": 300
+          },
+          "scale": 1.0,
+          "sortingOrder": 0,
+          "loop": true
+        }
+      ],
       "animationAudio": {
         "event:/model/spirit_ice/ani/skill1": {
           "bank": "characterlab/source/sound/sfx1.bank",
@@ -437,11 +601,100 @@
       "modelAddress": "monster/source/model/spirit_ice.scsp",
       "timelineAddress": "monster/source/model/spirit_ice.timeline",
       "portraitAddress": "monster/source/portrait/m9182.scsp",
-      "faceAddress": "monster/source/face/m9182_s.png"
+      "faceAddress": "monster/source/face/m9182_s.png",
+      "turnPortrait": "face/m9182_su.png",
+      "turnPortraitAddress": "monster/source/face/m9182_su.png",
+      "sourceSkills": [
+        {
+          "id": "sk_m9052_1_1",
+          "slot": 1,
+          "graph": "stagept/m_spirit_ice_skill_1.stg",
+          "icon": "skill/sk_m9052_1.png",
+          "presentationId": "m_spirit_ice_skill_1",
+          "passive": false,
+          "nameKey": "sk_m9052_1_1_sknm",
+          "descriptionKey": "sk_m9052_1_1_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [
+            "204",
+            "coop"
+          ],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_ice_skill_1.stg",
+          "iconAddress": "monster/source/skill/sk_m9052_1.png"
+        },
+        {
+          "id": "sk_m9052_2_1",
+          "slot": 2,
+          "graph": "stagept/m_spirit_ice_skill_2.stg",
+          "icon": "skill/sk_m9052_2.png",
+          "presentationId": "m_spirit_ice_skill_2",
+          "passive": false,
+          "nameKey": "sk_m9052_2_1_sknm",
+          "descriptionKey": "sk_m9052_2_1_de",
+          "cooldownTurns": 3,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_ice_skill_2.stg",
+          "iconAddress": "monster/source/skill/sk_m9052_2.png"
+        },
+        {
+          "id": "sk_m9052_3",
+          "slot": 3,
+          "graph": "",
+          "icon": "skill/pa_soul.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9052_3_sknm",
+          "descriptionKey": "sk_m9052_3_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_soul.png"
+        },
+        {
+          "id": "sk_m9052_4",
+          "slot": 4,
+          "graph": "",
+          "icon": "skill/pa_heal.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9052_4_sknm",
+          "descriptionKey": "sk_m9052_4_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_heal.png"
+        },
+        {
+          "id": "sk_m9052_6",
+          "slot": 6,
+          "graph": "",
+          "icon": "skill/pa_speed.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9052_6_sknm",
+          "descriptionKey": "sk_m9052_6_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [
+            "coop"
+          ],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_speed.png"
+        }
+      ]
     },
     {
       "id": "spirit_w_b_thu1",
-      "playable": false,
+      "playable": true,
       "nameKey": "chrn_spirit_w_b_thu1",
       "model": "model/spirit_wind.scsp",
       "timeline": "model/spirit_wind.timeline",
@@ -502,7 +755,50 @@
           "iconAddress": "monster/source/skill/pa_soul.png"
         }
       ],
-      "immunities": [],
+      "immunities": [
+        {
+          "id": "205",
+          "nameKey": "monster.immune.205.name",
+          "descriptionKey": "monster.immune.205.description",
+          "icon": "buff/stic_stun.png",
+          "sourceIconSequence": [
+            "stic_stun"
+          ],
+          "iconAddress": "monster/source/buff/stic_stun.png"
+        },
+        {
+          "id": "243",
+          "nameKey": "monster.immune.243.name",
+          "descriptionKey": "monster.immune.243.description",
+          "icon": "buff/stic_fear.png",
+          "sourceIconSequence": [
+            "stic_fear"
+          ],
+          "iconAddress": "monster/source/buff/stic_fear.png"
+        },
+        {
+          "id": "1406",
+          "nameKey": "monster.immune.1406.name",
+          "descriptionKey": "monster.immune.1406.description",
+          "icon": "buff/stic_death_0_keep.png",
+          "sourceIconSequence": [
+            "stic_death_0_keep",
+            "stic_death_1_keep",
+            "stic_death_2_keep",
+            "stic_death_3_keep",
+            "stic_death_4_keep",
+            "stic_death_5_keep",
+            "stic_death_6_keep",
+            "stic_death_7_keep",
+            "stic_death_8_keep",
+            "stic_death_9_keep",
+            "stic_death_10_keep",
+            "stic_death_11_keep",
+            "stic_death_12_keep"
+          ],
+          "iconAddress": "monster/source/buff/stic_death_0_keep.png"
+        }
+      ],
       "sourceCharacter": {
         "id": "spirit_w_b_thu1",
         "export_id": "",
@@ -603,8 +899,55 @@
         "desc_category": "",
         "priority_skill": ""
       },
-      "idleAnimations": [],
-      "idleEffects": [],
+      "idleAnimations": [
+        "idle"
+      ],
+      "idleEffects": [
+        {
+          "source": "effect/spirit_wind_idle_1.cfx",
+          "bone": "eff_pos1",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 0.8,
+          "sortingOrder": 30,
+          "loop": true
+        },
+        {
+          "source": "effect/spirit_wind_idle_2.cfx",
+          "bone": "eff_pos3",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1.0,
+          "sortingOrder": 30,
+          "loop": true
+        },
+        {
+          "source": "effect/spirit_wind_idle_3.cfx",
+          "bone": "eff_pos2",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 0.9,
+          "sortingOrder": 30,
+          "loop": true
+        },
+        {
+          "source": "effect/spirit_wind_idle_pat.cfx",
+          "bone": "root",
+          "offset": {
+            "x": 0,
+            "y": 450
+          },
+          "scale": 0.9,
+          "sortingOrder": 0,
+          "loop": true
+        }
+      ],
       "animationAudio": {
         "event:/model/spirit_wind/ani/skill1": {
           "bank": "characterlab/source/sound/sfx1.bank",
@@ -634,11 +977,63 @@
       "modelAddress": "monster/source/model/spirit_wind.scsp",
       "timelineAddress": "monster/source/model/spirit_wind.timeline",
       "portraitAddress": "monster/source/portrait/m9183.scsp",
-      "faceAddress": "monster/source/face/m9183_s.png"
+      "faceAddress": "monster/source/face/m9183_s.png",
+      "turnPortrait": "face/m9183_su.png",
+      "turnPortraitAddress": "monster/source/face/m9183_su.png",
+      "sourceSkills": [
+        {
+          "id": "sk_m9053_1",
+          "slot": 1,
+          "graph": "stagept/m_spirit_wind_skill_1.stg",
+          "icon": "skill/sk_m9053_1.png",
+          "presentationId": "m_spirit_wind_skill_1",
+          "passive": false,
+          "nameKey": "sk_m9053_1_sknm",
+          "descriptionKey": "sk_m9053_1_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_wind_skill_1.stg",
+          "iconAddress": "monster/source/skill/sk_m9053_1.png"
+        },
+        {
+          "id": "sk_m9053_2_1",
+          "slot": 2,
+          "graph": "stagept/m_spirit_wind_skill_2.stg",
+          "icon": "skill/sk_m9053_2.png",
+          "presentationId": "m_spirit_wind_skill_2",
+          "passive": false,
+          "nameKey": "sk_m9053_2_1_sknm",
+          "descriptionKey": "sk_m9053_2_1_de",
+          "cooldownTurns": 3,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_wind_skill_2.stg",
+          "iconAddress": "monster/source/skill/sk_m9053_2.png"
+        },
+        {
+          "id": "sk_m9053_3",
+          "slot": 3,
+          "graph": "",
+          "icon": "skill/pa_soul.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9053_3_sknm",
+          "descriptionKey": "sk_m9053_3_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_soul.png"
+        }
+      ]
     },
     {
       "id": "spirit_l_b_fri1",
-      "playable": false,
+      "playable": true,
       "nameKey": "chrn_spirit_l_b_fri1",
       "model": "model/spirit_light.scsp",
       "timeline": "model/spirit_light.timeline",
@@ -660,9 +1055,7 @@
           "nameKey": "sk_m9054_1_1_sknm",
           "descriptionKey": "sk_m9054_1_1_de",
           "cooldownTurns": 0,
-          "relatedStatusIds": [
-            "pierce"
-          ],
+          "relatedStatusIds": [],
           "effectEvent": "",
           "effectBank": "",
           "graphAddress": "monster/source/stagept/m_spirit_light_skill_1.stg",
@@ -678,9 +1071,7 @@
           "nameKey": "sk_m9054_2_sknm",
           "descriptionKey": "sk_m9054_2_de",
           "cooldownTurns": 3,
-          "relatedStatusIds": [
-            "pierce"
-          ],
+          "relatedStatusIds": [],
           "effectEvent": "",
           "effectBank": "",
           "graphAddress": "monster/source/stagept/m_spirit_light_skill_2.stg",
@@ -701,57 +1092,52 @@
           "effectBank": "",
           "graphAddress": "",
           "iconAddress": "monster/source/skill/pa_light.png"
-        },
-        {
-          "id": "sk_m9054_4",
-          "slot": 4,
-          "graph": "",
-          "icon": "skill/pa_critical.png",
-          "presentationId": "",
-          "passive": true,
-          "nameKey": "sk_m9054_4_sknm",
-          "descriptionKey": "sk_m9054_4_de",
-          "cooldownTurns": 0,
-          "relatedStatusIds": [],
-          "effectEvent": "",
-          "effectBank": "",
-          "graphAddress": "",
-          "iconAddress": "monster/source/skill/pa_critical.png"
-        },
-        {
-          "id": "sk_m9054_7",
-          "slot": 5,
-          "graph": "",
-          "icon": "skill/pa_heal.png",
-          "presentationId": "",
-          "passive": true,
-          "nameKey": "sk_m9054_7_sknm",
-          "descriptionKey": "sk_m9054_7_de",
-          "cooldownTurns": 0,
-          "relatedStatusIds": [],
-          "effectEvent": "",
-          "effectBank": "",
-          "graphAddress": "",
-          "iconAddress": "monster/source/skill/pa_heal.png"
-        },
-        {
-          "id": "sk_m9054_6",
-          "slot": 6,
-          "graph": "",
-          "icon": "skill/pa_m0019_d.png",
-          "presentationId": "",
-          "passive": true,
-          "nameKey": "sk_m9054_6_sknm",
-          "descriptionKey": "sk_m9054_6_de",
-          "cooldownTurns": 0,
-          "relatedStatusIds": [],
-          "effectEvent": "",
-          "effectBank": "",
-          "graphAddress": "",
-          "iconAddress": "monster/source/skill/pa_m0019_d.png"
         }
       ],
-      "immunities": [],
+      "immunities": [
+        {
+          "id": "205",
+          "nameKey": "monster.immune.205.name",
+          "descriptionKey": "monster.immune.205.description",
+          "icon": "buff/stic_stun.png",
+          "sourceIconSequence": [
+            "stic_stun"
+          ],
+          "iconAddress": "monster/source/buff/stic_stun.png"
+        },
+        {
+          "id": "243",
+          "nameKey": "monster.immune.243.name",
+          "descriptionKey": "monster.immune.243.description",
+          "icon": "buff/stic_fear.png",
+          "sourceIconSequence": [
+            "stic_fear"
+          ],
+          "iconAddress": "monster/source/buff/stic_fear.png"
+        },
+        {
+          "id": "1406",
+          "nameKey": "monster.immune.1406.name",
+          "descriptionKey": "monster.immune.1406.description",
+          "icon": "buff/stic_death_0_keep.png",
+          "sourceIconSequence": [
+            "stic_death_0_keep",
+            "stic_death_1_keep",
+            "stic_death_2_keep",
+            "stic_death_3_keep",
+            "stic_death_4_keep",
+            "stic_death_5_keep",
+            "stic_death_6_keep",
+            "stic_death_7_keep",
+            "stic_death_8_keep",
+            "stic_death_9_keep",
+            "stic_death_10_keep",
+            "stic_death_11_keep",
+            "stic_death_12_keep"
+          ],
+          "iconAddress": "monster/source/buff/stic_death_0_keep.png"
+        }
+      ],
       "sourceCharacter": {
         "id": "spirit_l_b_fri1",
         "export_id": "",
@@ -852,8 +1238,22 @@
         "desc_category": "",
         "priority_skill": ""
       },
-      "idleAnimations": [],
-      "idleEffects": [],
+      "idleAnimations": [
+        "idle"
+      ],
+      "idleEffects": [
+        {
+          "source": "effect/spirit_light_skeff_idle.cfx",
+          "bone": "staff_ball",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1.0,
+          "sortingOrder": 0,
+          "loop": true
+        }
+      ],
       "animationAudio": {
         "event:/model/spirit_light/ani/skill1": {
           "bank": "characterlab/source/sound/sfx1.bank",
@@ -883,7 +1283,111 @@
       "modelAddress": "monster/source/model/spirit_light.scsp",
       "timelineAddress": "monster/source/model/spirit_light.timeline",
       "portraitAddress": "monster/source/portrait/m9184.scsp",
-      "faceAddress": "monster/source/face/m9184_s.png"
+      "faceAddress": "monster/source/face/m9184_s.png",
+      "turnPortrait": "face/m9184_su.png",
+      "turnPortraitAddress": "monster/source/face/m9184_su.png",
+      "sourceSkills": [
+        {
+          "id": "sk_m9054_1_1",
+          "slot": 1,
+          "graph": "stagept/m_spirit_light_skill_1.stg",
+          "icon": "skill/sk_m9054_1.png",
+          "presentationId": "m_spirit_light_skill_1",
+          "passive": false,
+          "nameKey": "sk_m9054_1_1_sknm",
+          "descriptionKey": "sk_m9054_1_1_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [
+            "pierce"
+          ],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_light_skill_1.stg",
+          "iconAddress": "monster/source/skill/sk_m9054_1.png"
+        },
+        {
+          "id": "sk_m9054_2",
+          "slot": 2,
+          "graph": "stagept/m_spirit_light_skill_2.stg",
+          "icon": "skill/sk_m9054_2.png",
+          "presentationId": "m_spirit_light_skill_2",
+          "passive": false,
+          "nameKey": "sk_m9054_2_sknm",
+          "descriptionKey": "sk_m9054_2_de",
+          "cooldownTurns": 3,
+          "relatedStatusIds": [
+            "pierce"
+          ],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "monster/source/stagept/m_spirit_light_skill_2.stg",
+          "iconAddress": "monster/source/skill/sk_m9054_2.png"
+        },
+        {
+          "id": "sk_m9054_3_1",
+          "slot": 3,
+          "graph": "",
+          "icon": "skill/pa_light.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9054_3_1_sknm",
+          "descriptionKey": "sk_m9054_3_1_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_light.png"
+        },
+        {
+          "id": "sk_m9054_4",
+          "slot": 4,
+          "graph": "",
+          "icon": "skill/pa_critical.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9054_4_sknm",
+          "descriptionKey": "sk_m9054_4_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_critical.png"
+        },
+        {
+          "id": "sk_m9054_7",
+          "slot": 5,
+          "graph": "",
+          "icon": "skill/pa_heal.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9054_7_sknm",
+          "descriptionKey": "sk_m9054_7_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_heal.png"
+        },
+        {
+          "id": "sk_m9054_6",
+          "slot": 6,
+          "graph": "",
+          "icon": "skill/pa_m0019_d.png",
+          "presentationId": "",
+          "passive": true,
+          "nameKey": "sk_m9054_6_sknm",
+          "descriptionKey": "sk_m9054_6_de",
+          "cooldownTurns": 0,
+          "relatedStatusIds": [],
+          "effectEvent": "",
+          "effectBank": "",
+          "graphAddress": "",
+          "iconAddress": "monster/source/skill/pa_m0019_d.png"
+        }
+      ]
     },
     {
       "id": "spirit_d_b_mon1",
@@ -22601,6 +23105,17 @@
       "outputSha256": "47497eb26d53047497754ebbc13e27172cc783e7ed026fa5dcf9d499cfa83f67"
     },
     {
+      "source": "face/m9181_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9181Su.png",
+      "address": "monster/source/face/m9181_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m9181_su.png",
+      "sourceSha256": "fa9d62ff0d895133d941ae153529e8e2ad3983e5cf59620e123799fd4c08f964",
+      "sourceBytes": 27018,
+      "dependencies": [],
+      "outputSha256": "fa9d62ff0d895133d941ae153529e8e2ad3983e5cf59620e123799fd4c08f964"
+    },
+    {
       "source": "face/m9182_s.png",
       "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9182S.png",
       "address": "monster/source/face/m9182_s.png",
@@ -22610,6 +23125,17 @@
       "sourceBytes": 7584,
       "dependencies": [],
       "outputSha256": "8f9d22c4afffd28bcf8653b74c72ccb9ad7fd12d8803f69e3fd95885e37622e8"
+    },
+    {
+      "source": "face/m9182_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9182Su.png",
+      "address": "monster/source/face/m9182_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m9182_su.png",
+      "sourceSha256": "c4355c9d7425e40aeb30d534c757937ec942854e9c00f575c1d120c012e406a0",
+      "sourceBytes": 30771,
+      "dependencies": [],
+      "outputSha256": "c4355c9d7425e40aeb30d534c757937ec942854e9c00f575c1d120c012e406a0"
     },
     {
       "source": "face/m9183_s.png",
@@ -22623,6 +23149,17 @@
       "outputSha256": "f5a3f1c797930ce1468dc720c3b3cea90d80e483d90103ed85c146a8149e44a6"
     },
     {
+      "source": "face/m9183_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9183Su.png",
+      "address": "monster/source/face/m9183_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m9183_su.png",
+      "sourceSha256": "ab01b15d3324d5edd495b7615bce789ffbb36c1df9969241e19cab400963e677",
+      "sourceBytes": 28132,
+      "dependencies": [],
+      "outputSha256": "ab01b15d3324d5edd495b7615bce789ffbb36c1df9969241e19cab400963e677"
+    },
+    {
       "source": "face/m9184_s.png",
       "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9184S.png",
       "address": "monster/source/face/m9184_s.png",
@@ -22632,6 +23169,17 @@
       "sourceBytes": 9196,
       "dependencies": [],
       "outputSha256": "d6d1035108d7e24ff6274c63a521008f70970cf939b8cd2ac0632920bda746d7"
+    },
+    {
+      "source": "face/m9184_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9184Su.png",
+      "address": "monster/source/face/m9184_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m9184_su.png",
+      "sourceSha256": "d136c14ae248a7b7b0f0ed7b5039971f7fabd2d2178a71319d363c7feb1ec72d",
+      "sourceBytes": 45717,
+      "dependencies": [],
+      "outputSha256": "d136c14ae248a7b7b0f0ed7b5039971f7fabd2d2178a71319d363c7feb1ec72d"
     },
     {
       "source": "face/m9185_s.png",

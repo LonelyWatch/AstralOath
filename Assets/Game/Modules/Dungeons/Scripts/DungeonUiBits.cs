@@ -33,12 +33,21 @@ namespace AstralOath.Client.Dungeons
         }
         internal static void Sprite(Image image, Sprite sprite)
         { image.sprite = sprite; image.enabled = sprite; }
-        internal static void Item(BindingMap row, DungeonItemDto item, DungeonUiServices services)
+        // row（BindingMap）为新克隆的普通奖励格，item（DungeonItemDto）为服务端物品，services（DungeonUiServices）提供副本图标与品质框。返回 void，金币沿用预制的中性底图。
+        internal static void Reward(BindingMap row, DungeonItemDto item, DungeonUiServices services)
+        {
+            var tile = row.Require<BindingMap>("item");
+            var frame = services.RewardFrame?.Invoke(item.id) ?? tile.Require<Image>("frame").sprite;
+            RewardItemBinder.Show(tile, null, item.id, services.RewardIcon?.Invoke(item.id),
+                item.quantity.ToString("N0", CultureInfo.InvariantCulture), frame: frame);
+        }
+
+        // row（BindingMap）为装备格，item（DungeonItemDto）为结算装备，services（DungeonUiServices）为副本图集服务。返回 void，单件装备仅显示等级和套装角标。
+        internal static void Equipment(BindingMap row, DungeonItemDto item, DungeonUiServices services)
         {
             Sprite(row.Require<Image>("icon"), services.RewardIcon?.Invoke(item.id));
             Sprite(row.Require<Image>("frame"), services.RewardFrame?.Invoke(item.id));
-            bool singleEquipment = item.quantity == 1 && (item.itemLevel > 0 || !string.IsNullOrEmpty(item.instanceId));
-            row.Require<GameText>("quantity").text = singleEquipment ? string.Empty : Number(item.quantity);
+            row.Require<GameText>("quantity").text = item.quantity == 1 ? string.Empty : Number(item.quantity);
             var level = row.Require<GameText>("level"); level.gameObject.SetActive(item.itemLevel > 0);
             level.text = item.itemLevel > 0 ? Number(item.itemLevel) : "";
             var set = row.Require<Image>("setIcon");

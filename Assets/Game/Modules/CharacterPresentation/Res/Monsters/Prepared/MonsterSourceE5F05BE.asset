@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceE5F05BE
+  m_EditorClassIdentifier:
+  skeleton: {fileID: 4900000, guid: e8e6bc3eb1eb5775b8b618e49ef32d53, type: 3}
+  atlas: {fileID: 4900000, guid: 3e15627ce8bc50e1a0d3696c9e9dbef7, type: 3}
+  pageNames:
+  - spirit_light_skeff_sk3_ground_b.sct
+  pages:
+  - {fileID: 2800000, guid: 7f8384ca2c855d918d56f3b5e8b8aeeb, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

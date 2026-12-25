@@ -1,6 +1,6 @@
 # 副本配置
 
-`Catalog.json` 是副本产出的唯一作者入口，`schema=1`。`Enemies.json` 独立维护敌方定义、数值模板和阵容；`Squads.json` 是队伍数量与名称模板的单源。`Schema.json` 与 `Tools/Dungeons/Validate.py` 负责结构、跨字段关系、合法资源和敌阵引用校验。
+`Catalog.json` 是副本产出的唯一作者入口，`schema=1`。在 [BossWaves.json](BossWaves.json) 编辑末波首领、第二批守卫和逐档强度，再运行 [AuthorWaves.py](../../Tools/Dungeons/AuthorWaves.py) 生成 `Enemies.json`。`Squads.json` 管理队伍数量与名称模板。`Schema.json` 与 `Tools/Dungeons/Validate.py` 负责结构、跨字段关系、合法资源和敌阵引用校验。
 
 七类各有入门和七档正式难度，共 56 关。`typeId` 表示类别，`difficulty` 表示类内难度，`unlockRank` 是可调账号等级门槛；当日解锁，低难度持续可选。`id` 为独立稳定ASCII身份，不从门槛动态生成：初始 `equipment_20` 改成18级解锁也不重命名。
 
@@ -16,7 +16,7 @@
 
 服务端已接独立MySQL目录的逐请求读取、权威HTTP、Start冻结/扣体幂等、终局同事务发奖和云回放；五队持久化与规则独立于关卡目录，见[服务端说明](../../Server/Host/Dungeons/README.md)。`enemyRef` 必须解析到有效阵容才可开战，不能用空引用冒充玩法。已开场使用冻结值，不因新目录误配而无法继续。
 
-普通装备现支持30/44/58/70/75/78/85五品质；白绿时点、未公开低档随机及75/78普通模板借用仍明确区分原值与推算，见[装备配置](../Equipment/README.md)。`Enemies.json` 的 schema2 使用独立原怪物目录和逐关两波，`monsterCatalog` 相对明确的 Config 根解析。每类选用不同真实敌阵，普通怪可承担本项目 Boss rank；该定位与数值预算不冒称原作首领。完整UI Native、音效和发行包验收独立记录。觉醒药剂不掉落；不含符文、催化剂、魔罗或活动加成。
+普通装备现支持30/44/58/70/75/78/85五品质；白绿时点、未公开低档随机及75/78普通模板借用仍明确区分原值与推算，见[装备配置](../Equipment/README.md)。`Enemies.json` 的 schema2 通过 `monsterCatalog` 从 Config 根解析独立怪物目录。普通卫兵与首领采用不同怪物定义。关卡搭配与数值预算为项目设计。完整UI Native、音效和发行包验收独立记录。觉醒药剂不掉落；不含符文、催化剂、魔罗或活动加成。
 
 从仓库根初始化 `Tools/ProjectEnvironment.ps1` 后，用已配置的Python3.12执行：
 
@@ -46,4 +46,10 @@ python -B Tools/Dungeons/Simulate.py --mode stages --format csv
 
 ### 逐关怪物强度
 
-Enemies.json 的 formations 按关卡 ID 关联两波。每波单位通过 templateRef 取模板，按关卡分别调小怪和首领的 stats。基础 ID 末尾附加的 2 至 7 区分同档不同副本，不能用后缀判断难度。难度 1 至 7 的普通怪等级依次为 20、35、50、65、80、95、110，首领分别高 10 级。新模板等级上限为 120。等级与战斗属性独立，调整 `level` 不会重算 `stats`。改表后按 [数值基准](../../Docs/Delivery/DungeonTuning.md) 复测，不改变已开始的战斗。
+按关卡的 `unlockRank` 生成波次。35 个低于 40 级开放的关卡为三名守卫接一名首领。21 个从 40 级起开放的关卡有两波各三名守卫，然后进入首领波。高等级玩家回刷低级关时仍是两波。变更门槛后须重新生成敌阵，并同步更新运营库的关卡及敌阵。
+
+装备、饰品、装备强化石、饰品强化石、金币、企鹅、精灵之花依次使用火、冰、暗、风、光、冰、风精灵。暗精灵保留原身份。冰和风分别出现在两类副本中，各自采用不同守卫搭配。[首领定义](../Monsters/SpiritBosses.json)提供首领白名单，独立怪物目录提供技能、形态与属性身份。
+
+`rosters` 各项的 `strengthPct` 对应难度 1 至 7。基线取 091 时各档暗精灵属性，攻击按该百分比调整，生命按该百分比与 100 的均值调整，四舍五入。第三波出现时，两批守卫各自使用此前本关普通怪物模板的 72% 攻击和 65% 生命，向下取整。入门以 1 级无装备预算为基线。难度 1 至 7 的普通怪等级依次为 20、35、50、65、80、95、110，首领分别高 10 级。
+
+最后统一使用 `statPercent=120`，包含入门、所有守卫和首领。每个模板的攻击、生命、防御、速度、暴击率、暴击伤害、效果命中、效果抗性各乘一次 1.2，四舍五入并应用字段范围。零值仍为零，等级和技能倍率不变。召唤物使用[独立属性表](../Monsters/SpiritBosses.json)中的 `summonBudget`，已同步上调，不叠加关卡倍率。旧[数值基准](../../Docs/Delivery/DungeonTuning.md)只记录调整前的队伍难度。

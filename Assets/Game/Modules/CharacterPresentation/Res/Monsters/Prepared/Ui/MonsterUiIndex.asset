@@ -17,6 +17,10 @@ MonoBehaviour:
   banks: []
   bankAddresses: []
   entries:
+  - {fileID: 11400000, guid: 8c82773c9eacdda4d9d127912f941d85, type: 2}
+  - {fileID: 11400000, guid: 7ac59894b6bc6a74391f5ff80f9c57d8, type: 2}
+  - {fileID: 11400000, guid: 6dc754ba48d65c3429959b76dc781b06, type: 2}
+  - {fileID: 11400000, guid: 77fc9cd2afead73468c2ec7c0c23ea5b, type: 2}
   - {fileID: 11400000, guid: d2ccc90ad64093241bda566944d7f93c, type: 2}
   - {fileID: 11400000, guid: 8c02408a7901ef64bbbf75a4eaf16590, type: 2}
   - {fileID: 11400000, guid: e79880f51365bae4580ef1c96b394538, type: 2}

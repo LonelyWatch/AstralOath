@@ -107,7 +107,7 @@ internal static partial class Program
                 await Finish(Start(Dotnet, [Game, "migrate"], new() { ["ConnectionStrings__MySql"] = connections["migrator"] }), ct);
                 using var count = new MySqlCommand("SELECT COUNT(*) FROM foundation_migrations", connection);
                 migrations = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
-                if (live ? migrations < 90 : migrations != 90) throw new InvalidDataException();
+                if (live ? migrations < 91 : migrations != 91) throw new InvalidDataException();
             }
             byte[] pin = [];
             if (settings == null)

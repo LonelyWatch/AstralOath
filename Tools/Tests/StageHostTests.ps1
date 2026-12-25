@@ -33,7 +33,7 @@ foreach($pass in 1,2) {
     & $exe --verify @values
     if($LASTEXITCODE -ne 0){throw "第 $pass 次预演失败"}
     $report=Get-Content -LiteralPath "$state/Receipt.json" -Raw | ConvertFrom-Json
-    if (!$report.Passed -or !$report.Stopped -or $report.Migrations -ne 90 -or
+    if (!$report.Passed -or !$report.Stopped -or $report.Migrations -ne 91 -or
         $report.Banners -ne 6 -or $report.Campaigns -ne 1 -or $report.Players -ne 0 -or
         !$report.AdminLogin -or $report.Database -notlike '8.4.*' -or $report.MinimumVersion -ne '0.4.0') {throw '服务、管理页或独立库检查未通过'}
     $fingerprint=(Get-FileHash "$state/Access.txt").Hash

@@ -57,6 +57,85 @@ def document_digest(document):
     return hashlib.sha256((json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode()).hexdigest()
 
 
+# 无参数。返回二元组 (dict 敌阵, dict 怪物目录)，由已发布迁移恢复 091 时的属性、顺序和注册表，避免对当前数值重复乘倍率。
+def before_bosses():
+    economy, _, monsters = migration_documents("056DungeonWaves.sql")
+    previous, = migration_documents("058DungeonBalance.sql")
+    levels = stage_levels(economy, previous)
+    for row in previous["templates"]:
+        row["level"] = levels[row["id"]]
+    _, starter = migration_documents("080DungeonStarter.sql")
+    for field, rows in starter.items():
+        previous[field].extend(rows)
+    # 迁移中的 JSON 对象键按字母排序，重建作者文件时按当时的字段顺序输出，便于复核原摘要。
+    keys = ("schema provenance balance presentation waveReference summoning monsterCatalog definitions templates formations "
+            "id definitionId nameKey formId presentationId element skillIds level rank stats attack maxHealth defense speed "
+            "critChanceBp critDamageBp effectivenessBp effectResistanceBp waves isBoss units slot definitionRef templateRef").split()
+    # value 为任意 JSON 节点。返回同结构的字典、数组或原子值，仅调整对象键顺序。
+    def ordered(value):
+        if isinstance(value, dict):
+            return {key: ordered(value[key]) for key in sorted(value, key=keys.index)}
+        if isinstance(value, list):
+            return [ordered(entry) for entry in value]
+        return value
+    previous = ordered(previous)
+    if document_digest(previous) != "d423134fe183cc1612422054ae8a516768fd223aee20332b1c05678334ff9300":
+        raise ValueError("Historical dungeon roster does not match migration 091.")
+    return previous, monsters
+
+
+# catalog、enemies 和 monsters 是本期三个配置字典。返回 (dict, dict)，将本期完整敌阵投影回原始版本，仅供历史导出。
+def historical_roster(catalog, enemies, monsters):
+    if len(catalog["stages"]) == 56 and any(len(row["waves"]) == 3 for row in enemies["formations"]):
+        from AuthorWaves import compose
+        if enemies != compose(catalog, monsters):
+            raise ValueError("Unexpected dungeon changes outside reviewed boss and guard waves.")
+        return before_bosses()
+    return enemies, monsters
+
+
+# 参数 catalog、enemies 是最新关卡与敌阵字典，monsters 是可选独立怪物目录字典。返回 str，仅原子升级受支持旧配置。
+def render_boss_upgrade(catalog, enemies, monsters=None):
+    monsters = source_monsters(enemies) if monsters is None else monsters
+    _, updated, registry = encoded_documents(catalog, enemies, monsters)
+    old, prior_registry = historical_roster(catalog, enemies, monsters)
+    if old == enemies or prior_registry == monsters:
+        raise ValueError("No reviewed boss upgrade found.")
+    _, baseline, prior = encoded_documents(catalog, old, prior_registry)
+    # 按模板 ID 连接并保留运营人员调过的数值，即使是同一模板内的另一属性也分别判断。
+    updates = []
+    for field in old["templates"][0]["stats"]:
+        path = f"'$.stats.{field}'"
+        updates.append(f"{path},IF(JSON_EXTRACT(t.item,{path})=JSON_EXTRACT(o.item,{path}),"
+                       f"JSON_EXTRACT(n.item,{path}),JSON_EXTRACT(t.item,{path}))")
+    changes = ",\n                      ".join(updates)
+    return f"""UPDATE dungeon_config AS dest
+JOIN (
+    SELECT src.realm_id, src.revision, t.pos, cfg.bosses, cfg.registry,
+           COUNT(*) OVER (PARTITION BY src.realm_id) AS matches_found,
+           JSON_ARRAYAGG(JSON_SET(t.item,
+                      {changes}))
+               OVER (PARTITION BY src.realm_id ORDER BY t.pos
+                     ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS templates
+    FROM dungeon_config AS src
+    JOIN (SELECT {baseline} AS original, {prior} AS previous_registry,
+                 {updated} AS bosses, {registry} AS registry) AS cfg ON TRUE
+    JOIN JSON_TABLE(src.enemies,'$.templates[*]' COLUMNS(
+        pos FOR ORDINALITY, item JSON PATH '$', name VARCHAR(80) PATH '$.id')) AS t ON TRUE
+    JOIN JSON_TABLE(cfg.original,'$.templates[*]' COLUMNS(
+        item JSON PATH '$', name VARCHAR(80) PATH '$.id')) AS o ON BINARY t.name=BINARY o.name
+    JOIN JSON_TABLE(cfg.bosses,'$.templates[*]' COLUMNS(
+        item JSON PATH '$', name VARCHAR(80) PATH '$.id')) AS n ON BINARY t.name=BINARY n.name
+    WHERE src.realm_id='undying-memory' AND src.monsters=cfg.previous_registry
+      AND JSON_REMOVE(src.enemies,'$.templates')=JSON_REMOVE(cfg.original,'$.templates')
+      AND JSON_LENGTH(src.enemies,'$.templates')=JSON_LENGTH(cfg.original,'$.templates')
+) AS patch ON dest.realm_id=patch.realm_id AND dest.revision=patch.revision AND patch.pos=1
+SET dest.enemies=JSON_SET(patch.bosses,'$.templates',patch.templates),
+    dest.monsters=patch.registry, dest.revision=dest.revision+1
+WHERE patch.matches_found=JSON_LENGTH(patch.bosses,'$.templates');
+"""
+
+
 # 参数 catalog 为副本目录字典。返回独立的 dict，仅还原 056 正式关和 080 入门关当时的账号经验，用于重建历史迁移。
 def catalog_before_xp(catalog):
     prior = {s["id"]: s["accountExperience"] for name in ("056DungeonWaves.sql", "080DungeonStarter.sql")
@@ -127,6 +206,7 @@ def split_starters(catalog, enemies):
 def render_starter_upgrade(catalog, enemies, monsters=None):
     monsters = source_monsters(enemies) if monsters is None else monsters
     encoded_documents(catalog, enemies, monsters)
+    enemies, monsters = historical_roster(catalog, enemies, monsters)
     (old_catalog, old_enemies), changes = split_starters(catalog, enemies)
     render_set_upgrade(old_catalog, old_enemies, monsters)
     if [len(rows) for change in changes for rows in change.values()] != [7, 1, 7, 2]:
@@ -178,6 +258,7 @@ def render_level_upgrade(catalog, enemies, monsters=None):
     monsters = source_monsters(enemies) if monsters is None else monsters
     economy, _, registry = migration_documents("056DungeonWaves.sql")
     encoded_documents(catalog, enemies, monsters, historical_sets=catalog == economy)
+    enemies, monsters = historical_roster(catalog, enemies, monsters)
     (catalog, enemies), _ = split_starters(catalog, enemies)
     previous, = migration_documents("058DungeonBalance.sql")
     if not installed_economy(catalog, economy) or monsters != registry:
@@ -242,10 +323,21 @@ def render_balance_upgrade(catalog, enemies, monsters=None):
     monsters = source_monsters(enemies) if monsters is None else monsters
     economy, previous, registry = migration_documents("056DungeonWaves.sql")
     (base_catalog, base_enemies), _ = split_starters(catalog, enemies)
-    if not installed_economy(base_catalog, economy) or monsters != registry:
+    expanded = len(catalog["stages"]) == 56 and monsters != registry
+    if not installed_economy(base_catalog, economy) or (expanded and monsters != source_monsters(enemies)) or (not expanded and monsters != registry):
         raise ValueError("A balance upgrade cannot change the dungeon economy or monster catalog.")
     encoded = encoded_documents(catalog, enemies, monsters, historical_sets=catalog == economy)[1]
-    validate_balance_scope(base_catalog, base_enemies, previous)
+    if expanded:
+        from AuthorWaves import compose
+        baseline = compose(catalog, monsters)
+        candidate = copy.deepcopy(enemies)
+        for obj in (candidate, baseline):
+            for row in obj["templates"]:
+                row.pop("stats", None)
+        if candidate != baseline:
+            raise ValueError("A balance upgrade cannot change the installed wave or template layout.")
+    else:
+        validate_balance_scope(base_catalog, base_enemies, previous)
     # DatabaseMigrator records its checksum after applying SQL. A retry in
     # between must not increment the revision a second time.
     return ("UPDATE dungeon_config JOIN (SELECT " + encoded + " AS next_enemies) AS patch ON TRUE\n"
@@ -261,6 +353,7 @@ def render_set_upgrade(catalog, enemies, monsters=None):
             raise ValueError("Invalid pre-starter catalog: " + "; ".join(errors))
     else:
         encoded_documents(catalog, enemies, monsters)
+        enemies, monsters = historical_roster(catalog, enemies, monsters)
         (catalog, enemies), _ = split_starters(catalog, enemies)
     original, _, _ = migration_documents("056DungeonWaves.sql")
     render_level_upgrade(original, enemies, monsters)
@@ -332,8 +425,8 @@ def checked_output(path):
 
 
 # output 为制品输出路径，互斥的 *_upgrade 布尔参数指定增量，默认生成完整种子。返回 dict，含路径、模式和摘要。
-def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False):
-    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade)) > 1:
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False):
+    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade)) > 1:
         raise ValueError("Choose only one upgrade mode.")
     output = checked_output(output)
     documents, pins = [], []
@@ -347,8 +440,12 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
     monster_path=(ROOT/'Config'/documents[1]['monsterCatalog']).resolve()
     if not str(monster_path).isascii() or not monster_path.is_relative_to((ROOT/'Config').resolve()):raise ValueError('Unsafe monster source path')
     monster_raw=monster_path.read_bytes();monsters=json.loads(monster_raw.decode('utf-8-sig'));monster_hash=hashlib.sha256(monster_raw).hexdigest()
-    render = (render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
+    render = (render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
               else render_wave_upgrade if wave_upgrade else render_seed)
+    if level_upgrade or set_upgrade or starter_upgrade or xp_upgrade:
+        documents[1], monsters = historical_roster(*documents, monsters)
+        pins[1] = document_digest(documents[1])
+        monster_hash = (ROOT/'Server/Host/Foundation/Migrations/056DungeonWaves.sql').read_text(encoding='ascii').splitlines()[2].split()[-1]
     if starter_upgrade:
         pins[0] = document_digest(catalog_before_xp(documents[0]))
     if level_upgrade or set_upgrade:
@@ -370,13 +467,14 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
             "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,"setUpgrade":set_upgrade,"starterUpgrade":starter_upgrade,"xpUpgrade":xp_upgrade,
-            "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
+            "bossUpgrade":boss_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Explicit ASCII .artifacts or absolute D-drive output; never a product migration")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--boss-upgrade',action='store_true',help='Install genuine Spirit bosses and extra guard waves at rank 40 or higher.')
     mode.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
     mode.add_argument('--balance-upgrade',action='store_true',help='Export only the reviewed enemy balance changes since 056 for undying-memory.')
     mode.add_argument('--level-upgrade',action='store_true',help='Export only the 98 reviewed enemy template level changes since 058.')
@@ -385,7 +483,7 @@ def main():
     mode.add_argument('--starter-upgrade',action='store_true',help='Append the seven starter stages without replacing the original tiers.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

@@ -74,8 +74,11 @@ namespace AstralOath.Client.Dungeons
                 foreach(var pair in cells)
                 {
                     pair.Value.gameObject.SetActive(!sold.Contains(pair.Key));pair.Value.Require<GameObject>("unsellable").SetActive(arranging&&!CanSell(pair.Key));
-                    pair.Value.Require<GameObject>("chosen").SetActive(arranging&&chosen.Contains(pair.Key));pair.Value.Require<GameButton>("button").interactable=!selling;
-                    pair.Value.Require<GameObject>("chosenHighlight").SetActive(arranging&&chosen.Contains(pair.Key));
+                    pair.Value.Require<GameButton>("button").interactable=!selling;
+                    if (!pair.Key.IsEquipment) continue;
+                    bool selected = arranging && chosen.Contains(pair.Key);
+                    pair.Value.Require<GameObject>("chosen").SetActive(selected);
+                    pair.Value.Require<GameObject>("chosenHighlight").SetActive(selected);
                 }
             }
             arrange.Bind(scope,_=>{if(!selling){arranging=!arranging;chosen.Clear();PaintActions();}return Task.CompletedTask;});
@@ -111,15 +114,18 @@ namespace AstralOath.Client.Dungeons
             for(int i=0;i<result.items.Length;i++)
             {
                 var item=result.items[i];
-                var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);
-                // Only result cells expand. Keep the shared ready-page template at its authored size.
-                foreach(RectTransform layer in row.transform)
+                var row = DungeonUiBits.Clone(view.Get<BindingMap>(item.IsEquipment ? "rewardTemplate" : "itemTemplate"), scope, "Reward"+i);
+                if (item.IsEquipment)
                 {
-                    layer.anchorMin=Vector2.zero;
-                    layer.anchorMax=Vector2.one;
-                    layer.offsetMin=layer.offsetMax=Vector2.zero;
+                    foreach (RectTransform layer in row.transform)
+                    {
+                        layer.anchorMin = Vector2.zero;
+                        layer.anchorMax = Vector2.one;
+                        layer.offsetMin = layer.offsetMax = Vector2.zero;
+                    }
+                    DungeonUiBits.Equipment(row,item,services);
                 }
-                DungeonUiBits.Item(row,item,services);
+                else DungeonUiBits.Reward(row,item,services);
                 cells.Add(item,row);
                 row.Require<GameButton>("button").Bind(scope,_=>
                 {

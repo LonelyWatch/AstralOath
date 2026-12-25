@@ -1,9 +1,23 @@
 # 独立怪物配置
 
-`Selection.json` 的 `playableMonsterIds` 是可玩原定义白名单，`monsterIds` 可额外列未开放的素材候选。选中身份必须来自原 monster 表，不使用英雄 ID 或重命名预览 Slime。
+`Selection.json` 的 `playableMonsterIds` 是原版程序的基础白名单，`monsterIds` 还包含四个精灵素材候选。项目的副本版本在 [SpiritBosses.json](SpiritBosses.json) 中单独选用这些候选。终态的 `Catalog.json` 由基础 12 个定义和 4 个项目变体组成。所有怪物均保留原 monster 表身份。
 
-`Catalog.json` 由 `Tools/Monsters/CompileMonsters.py` 从只读原表生成，包含原身份、技能原语、召唤和静态免疫；`SourceRules.json` 保留对应原行、来源哈希及明确边界。两者不能手改生成结果。`TextZh.json` 是独立可编辑中文翻译，原日文出处随生成文本保存，未取得的原 ZHS 文案不能声称已复原。
+`SourceRules.json` 保留基础怪物的已核验明文记录、来源摘要及边界。其中的关卡摘要对应原始导入批次。`TextZh.json` 是基础怪物的可编辑中文翻译。四个项目首领的技能槽、攻击倍率、防御穿透、召唤对象、简中名称及技能说明在 `SpiritBosses.json` 维护，生成方式见[工具说明](../../Tools/Monsters/README.md)。禁止手改生成结果。
 
-召唤数值的作者入口仍是 `Config/Dungeons/Enemies.json` 的七个普通怪等级模板。生成器抽取为单份 `statProfiles.normal`，召唤只引用 profile；等级之间使用确定性整数插值，超出作者端点按显式 `clamp` 规则处理。修改模板后重跑生成器，配置事务应同时更新 realm 的 `catalog`、`enemies`、`monsters`、`revision`。已经开场的波次、怪物程序和召唤数值随战斗冻结，不读后续现表。
+## 精灵首领与召唤
+
+| 身份 | 项目版本 | 实际生效的主动技能 |
+| --- | --- | --- |
+| `spirit_f_b_tue1` | 火焰精灵王 | 单体攻击，全体攻击并召唤至多两名红血骸骨士兵 |
+| `spirit_i_b_web1` | 寒气精灵王 | 单体降低速度两回合，全体攻击后分别判定五次 8% 速攻值降低 |
+| `spirit_w_b_thu1` | 自然精灵王 | 单体和全体攻击 |
+| `spirit_l_b_fri1` | 光明精灵王 | 单体穿透 50% 防御，全体穿透 100% 防御 |
+| `spirit_d_b_mon1` | 暗之雷切尔 | 沿用已验证的暗精灵技能与两名阴影骸骨士兵 |
+
+四个项目版本保留对应首领模型、技能演出、图标、主动攻击倍率、穿透率及冷却。通用被动复用暗祭坛的回合开始攻击成长，静态免疫也沿用暗祭坛。火系由同属性已验证骸骨士兵替代未导入的火龟。项目版本未接入原版的额外被动、无克制、协击、前置增伤、部分目标选择和特殊状态规则，详情只展示实际生效内容。四个项目名称及文案采用简中项目命名。
+
+`SpiritBosses.json` 的 `summonBudget` 保存七档召唤物等级预算，生成一份 `statProfiles.normal`，由火、冰、自然和两种暗系召唤物共用。攻击、生命、防御、速度、暴击率、暴击伤害、效果命中和效果抗性均按原锚点提升 20%，四舍五入到整数，零值不变。配置已包含增幅，运行时无需再乘。等级之间使用确定性整数插值，超出端点按 `clamp` 规则处理。主阵容的八档模板由 `Dungeons/Enemies.json` 独立维护，防止主阵容和召唤物重复叠加增幅。
+
+配置事务应同时更新 realm 的 `catalog`、`enemies`、`monsters`、`revision`。已开场的波次、怪物程序和召唤数值随战斗冻结，不读后续现表。
 
 完整程序读取器为纯 C# `BattleMonsterCatalog`，客户端展示使用 CharacterPresentation 的 `MonsterArtIndex`。怪物不进入英雄背包、英雄养成或 `HeroRows`；战斗生成、详情、AI、回放均引用相同原定义和冻结配置。

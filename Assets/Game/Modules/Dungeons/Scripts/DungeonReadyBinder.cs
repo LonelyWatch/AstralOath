@@ -117,7 +117,8 @@ namespace AstralOath.Client.Dungeons
             RefreshSweep();
             sweepButton.gameObject.SetActive(true);
             sweepButton.Bind(scope,_=>{if(!sweep.Busy)OpenPanel("sweep",sweep.Open);return Task.CompletedTask;});
-            PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);PaintRewards(stage,scope);
+            PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);
+            PaintRewards(view.Get<BindingMap>("rewardTemplate"), stage, scope, "Reward");
             var guide=view.Get<GameButton>("bossGuide");guide.interactable=loaded.Enemies?.Length>0;guide.Bind(scope,_=>{ShowBossGuide(stage,loaded.Enemies);return Task.CompletedTask;});
             // GameButton restores the availability observed at Bind after each click.
             toggle.interactable=true;
@@ -281,15 +282,16 @@ namespace AstralOath.Client.Dungeons
                 {
                     var row=DungeonUiBits.Clone(map.Require<BindingMap>("enemyTemplate"),scope,"OtherEnemy"+enemyIndex++);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);var badge=row.Require<BindingMap>("badge");DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);HeroLevelBadgeBinder.Show(badge,enemy.level);BindEnemy(row,enemy,scope);
                 }
-                int rewardIndex=0;foreach(var reward in stage.fixedRewards){var row=DungeonUiBits.Clone(map.Require<BindingMap>("rewardTemplate"),scope,"GuideReward"+rewardIndex++);DungeonUiBits.Item(row,reward,services);DungeonItemHold.Bind(row,reward,services,scope);}
+                PaintRewards(map.Require<BindingMap>("rewardTemplate"), stage, scope, "GuideReward");
             });
         }
-        void PaintRewards(DungeonStageDto stage,BindingScope scope)
+        // template（BindingMap）为普通物品模板，stage（DungeonStageDto）提供固定掉落，scope（BindingScope）管理长按生命周期，prefix（string）区分页面行名。返回 void。
+        void PaintRewards(BindingMap template, DungeonStageDto stage, BindingScope scope, string prefix)
         {
             for(int i=0;i<stage.fixedRewards.Length;i++)
             {
-                var item=stage.fixedRewards[i];var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);
-                DungeonUiBits.Item(row,item,services);
+                var item=stage.fixedRewards[i];var row=DungeonUiBits.Clone(template,scope,prefix+i);
+                DungeonUiBits.Reward(row,item,services);
                 DungeonItemHold.Bind(row,item,services,scope);
             }
         }

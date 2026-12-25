@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "source": "SevenEpicRaw/db/skill_monster_daily.db",
+  "sourceSha256": "8decfec0749af05f131346745dfbb8d258eef052f93c76a95bf311ec5486e531",
+  "ruleTemplate": "spirit_d_b_mon1",
+  "summonBudget": {
+    "id": "normal",
+    "levelPolicy": "clamp",
+    "anchors": [
+      {"level":1,"attack":22,"maxHealth":216,"defense":36,"speed":84,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0},
+      {"level":15,"attack":120,"maxHealth":1560,"defense":168,"speed":108,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0},
+      {"level":25,"attack":300,"maxHealth":4200,"defense":360,"speed":130,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0},
+      {"level":35,"attack":540,"maxHealth":7200,"defense":540,"speed":144,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0},
+      {"level":45,"attack":780,"maxHealth":10800,"defense":720,"speed":158,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0},
+      {"level":55,"attack":1020,"maxHealth":14400,"defense":900,"speed":173,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0},
+      {"level":60,"attack":1320,"maxHealth":18000,"defense":1080,"speed":185,"critChanceBp":0,"critDamageBp":18000,"effectivenessBp":0,"effectResistanceBp":0}
+    ]
+  },
+  "provenance": "Project dungeon variants. Reviewed skill identities, animations, icons, cooldowns, active attack rates and penetration come from the selected daily records. Names, introductions, target selection, common immunity and passive are project rules. No element override, extra passives, cooperative attack, before-effects or unsupported statuses.",
+  "bosses": [
+    {
+      "id": "spirit_f_b_tue1",
+      "skills": ["sk_m9051_1_1", "sk_m9051_2_1", "sk_m9051_3"],
+      "attackRateBp": [10000, 15000],
+      "penetrationBp": [0, 0],
+      "summon": "skeleton_f_e",
+      "name": "火焰精灵王",
+      "intro": "盘踞火焰祭坛的\n灼热守卫",
+      "story": "守护火焰祭坛的精灵王。席卷全场的烈火会唤来红血骸骨士兵。",
+      "actions": [["炎弹", "攻击单体敌人。"], ["烈火召集", "攻击全体敌人，并召唤至多2只【红血骸骨士兵】。"]]
+    },
+    {
+      "id": "spirit_i_b_web1",
+      "skills": ["sk_m9052_1_1", "sk_m9052_2_1", "sk_m9052_3"],
+      "attackRateBp": [7000, 8000],
+      "penetrationBp": [0, 0],
+      "slow": true,
+      "readinessHits": 5,
+      "readinessDropBp": 800,
+      "name": "寒气精灵王",
+      "intro": "守护寒气祭坛的\n冰霜之主",
+      "story": "寒气精灵王以冰霜阻挡闯入者。寒潮会拖慢整支队伍的行动。",
+      "actions": [["霜冻", "攻击单体敌人，在2回合内造成速度降低。"], ["寒潮", "攻击全体敌人，使其速攻值降低8%，此效果判定5次。"]]
+    },
+    {
+      "id": "spirit_w_b_thu1",
+      "skills": ["sk_m9053_1", "sk_m9053_2_1", "sk_m9053_3"],
+      "attackRateBp": [10000, 10000],
+      "penetrationBp": [0, 0],
+      "name": "自然精灵王",
+      "intro": "守护自然祭坛的\n翠风骑士",
+      "story": "自然精灵王在祭坛前迎击挑战者。随着战斗持续，风暴的威力会不断增强。",
+      "actions": [["风刃", "攻击单体敌人。"], ["风暴", "攻击全体敌人。"]]
+    },
+    {
+      "id": "spirit_l_b_fri1",
+      "skills": ["sk_m9054_1_1", "sk_m9054_2", "sk_m9054_3_1"],
+      "attackRateBp": [8000, 4000],
+      "penetrationBp": [5000, 10000],
+      "name": "光明精灵王",
+      "intro": "守护光明祭坛的\n辉光法师",
+      "story": "光明精灵王凝聚耀眼的光芒。即使身披厚重铠甲，也无法抵挡它的强光。",
+      "actions": [["光束", "攻击单体敌人，穿透目标50%的防御力。"], ["辉光", "攻击全体敌人，穿透目标100%的防御力。"]]
+    }
+  ]
+}

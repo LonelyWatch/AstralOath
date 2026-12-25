@@ -155,15 +155,38 @@ namespace AstralOath.Client.Tests
                 Assert.That(profile, Is.EqualTo(AstralOath.Client.Home.AccountHeaderPage.Hero));
             }
         }
+        // 无参数，返回 void。核对原布局的背包比例、两个掉落预览的通用数量样式和结算装备标记。
         [Test]
-        public void RewardCellsReuseTheExistingEquipmentLevelAndSetBindings()
+        public void ReadyRewardsUseSharedItemsAndSourceBagProportions()
         {
-            foreach (string page in new[] { "DungeonReady", "DungeonReward" })
+            var ready = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReady.prefab").GetComponent<BindingMap>();
+            var title = ready.Require<GameText>("rewardTitle").rectTransform;
+            var bag = title.parent.Find("RewardIcon").GetComponent<Image>();
+            Assert.That(bag.rectTransform.sizeDelta.x, Is.EqualTo(36 * .75f * 1.5f).Within(.01f));
+            Assert.That(bag.rectTransform.sizeDelta.y, Is.EqualTo(33 * .65f * 1.5f).Within(.01f));
+            Assert.That(title.anchoredPosition.x - title.rect.width / 2 - bag.rectTransform.anchoredPosition.x,
+                Is.EqualTo(25.5f).Within(.01f));
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/RewardItem.prefab")
+                .GetComponent<BindingMap>().Require<GameText>("quantity");
+            foreach (var panel in new[] { ready, ready.Require<BindingMap>("bossPanel") })
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Path + page + ".prefab");
-                var row = prefab.GetComponent<BindingMap>().Require<BindingMap>("rewardTemplate");
-                row.Require<GameText>("level"); row.Require<Image>("setIcon");
+                var row = panel.Require<BindingMap>("rewardTemplate");
+                var tile = row.Require<BindingMap>("item");
+                var count = tile.Require<GameText>("quantity");
+                Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(count), Is.SameAs(source));
+                Assert.That(count.font, Is.SameAs(source.font));
+                Assert.That(count.fontSharedMaterial, Is.SameAs(source.fontSharedMaterial));
+                Assert.That(count.fontSizeMax, Is.EqualTo(source.fontSize));
+                Assert.That(count.enableAutoSizing, Is.True);
+                Assert.That(count.enableWordWrapping, Is.False);
+                Assert.That(tile.Require<GameText>("caption").gameObject.activeSelf, Is.False);
+                Assert.That(row.Require<GameButton>("button").targetGraphic.raycastTarget, Is.True);
+                Assert.That(row.GetComponentInChildren<EquipmentCardLayout>(true), Is.Null);
             }
+            var result = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReward.prefab")
+                .GetComponent<BindingMap>().Require<BindingMap>("rewardTemplate");
+            result.Require<GameText>("level");
+            result.Require<Image>("setIcon");
         }
         [Test]
         public void MaterialFramesFollowTheActualSourceGrades()

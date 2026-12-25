@@ -38,6 +38,7 @@ namespace AstralOath.Client.Dungeons
         public long quantity;
         public int itemLevel;
         public Sprite setIcon;
+        internal bool IsEquipment => itemLevel > 0 || !string.IsNullOrEmpty(instanceId);
     }
     [Serializable] public sealed class DungeonHeroDto
     {

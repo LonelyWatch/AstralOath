@@ -1,0 +1,40 @@
+{
+  "statPercent": 120,
+  "rosters": {
+    "equipment": {
+      "boss": "spirit_f_b_tue1",
+      "guards": ["skeleton_w_n", "skeleton_f_e", "skeleton_w_n"],
+      "strengthPct": [83, 85, 74, 62, 78, 84, 88]
+    },
+    "accessory": {
+      "boss": "spirit_i_b_web1",
+      "guards": ["undeadcd_i_e", "skeleton_i_e", "undeadcd_i_e"],
+      "strengthPct": [114, 95, 104, 92, 99, 110, 123]
+    },
+    "equipment_stone": {
+      "boss": "spirit_d_b_mon1",
+      "guards": ["skeleton_d_n_mon1", "undeadcd_d_n_mon1", "skeleton_d_n_mon1"],
+      "strengthPct": [87, 68, 66, 73, 86, 97, 80]
+    },
+    "accessory_stone": {
+      "boss": "spirit_w_b_thu1",
+      "guards": ["skeleton_w_n", "skeleton_i_e", "skeleton_w_n"],
+      "strengthPct": [125, 111, 93, 80, 100, 105, 109]
+    },
+    "gold": {
+      "boss": "spirit_l_b_fri1",
+      "guards": ["skeleton_f_e", "undeadcd_w_n", "skeleton_f_e"],
+      "strengthPct": [123, 88, 84, 82, 74, 72, 82]
+    },
+    "penguin": {
+      "boss": "spirit_i_b_web1",
+      "guards": ["skeleton_i_e", "undeadcd_d_n_mon1", "skeleton_i_e"],
+      "strengthPct": [106, 70, 77, 80, 102, 115, 98]
+    },
+    "spirit_flower": {
+      "boss": "spirit_w_b_thu1",
+      "guards": ["undeadcd_w_n", "skeleton_w_n", "undeadcd_w_n"],
+      "strengthPct": [126, 96, 110, 98, 103, 125, 126]
+    }
+  }
+}

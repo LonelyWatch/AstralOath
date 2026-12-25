@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: SpiritWBThu1Art
+  m_EditorClassIdentifier:
+  id: spirit_w_b_thu1
+  nameKey: chrn_spirit_w_b_thu1
+  skin: default
+  modelSource: model/spirit_wind.scsp
+  portraitSource: portrait/m9183.scsp
+  role: knight
+  zodiac: bull
+  introKey: m9183_2line
+  storyKey: m9183_de_story
+  sourceGrade: 5
+  model: {fileID: 11400000, guid: 6fa597f755a36d949924d3cbaed86f09, type: 2}
+  portrait: {fileID: 11400000, guid: 0bd7460b737caef4f866ca586d9470a3, type: 2}
+  face: {fileID: 21300000, guid: b4e00472b30a5419b7446346a4329ffb, type: 3}
+  displayScale: 1.1
+  skills:
+  - id: sk_m9053_1
+    nameKey: sk_m9053_1_sknm
+    descriptionKey: sk_m9053_1_de
+    effectEvent:
+    effectBank:
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: b5e71c48cccf5a61a00d98a4b5528913, type: 3}
+    icon: {fileID: 21300000, guid: 747d811af90b5010a554bd2af9a7ed18, type: 3}
+  - id: sk_m9053_2_1
+    nameKey: sk_m9053_2_1_sknm
+    descriptionKey: sk_m9053_2_1_de
+    effectEvent:
+    effectBank:
+    slot: 2
+    cooldownTurns: 3
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: 79a0b2066bc45d509d87eef8bee53f04, type: 3}
+    icon: {fileID: 21300000, guid: 2af082eb6b94500ba75e9e98c6b04c95, type: 3}
+  - id: sk_m9053_3
+    nameKey: sk_m9053_3_sknm
+    descriptionKey: sk_m9053_3_de
+    effectEvent:
+    effectBank:
+    slot: 3
+    cooldownTurns: 0
+    passive: 1
+    relatedStatusIds: []
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: fbe2dd39d2fb5ce3a010bdcac95a3614, type: 3}
+  animationSounds:
+  - animation: skill1
+    eventPath: event:/model/spirit_wind/ani/skill1
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill1_spd
+    eventPath: event:/model/spirit_wind/ani/skill1_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3
+    eventPath: event:/model/spirit_wind/ani/skill3
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3_spd
+    eventPath: event:/model/spirit_wind/ani/skill3_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  immunities:
+  - sourceId: 205
+    nameKey: monster.immune.205.name
+    descriptionKey: monster.immune.205.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: fbf9ee864dc85f4dbba9602808cd1266, type: 3}
+  - sourceId: 243
+    nameKey: monster.immune.243.name
+    descriptionKey: monster.immune.243.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: 4a6a5ef44b7e5a2ca062f0d7dab43e13, type: 3}
+  - sourceId: 1406
+    nameKey: monster.immune.1406.name
+    descriptionKey: monster.immune.1406.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: a8eada5750bc53c4a4a779d72446c9e1, type: 3}
+  relatedStatuses: []
+  idleAnimations:
+  - idle
+  idleEffects:
+  - source: effect/spirit_wind_idle_1.cfx
+    bone: eff_pos1
+    offset: {x: 0, y: 0}
+    scale: 0.8
+    sortingOrder: 30
+    loop: 1
+  - source: effect/spirit_wind_idle_2.cfx
+    bone: eff_pos3
+    offset: {x: 0, y: 0}
+    scale: 1
+    sortingOrder: 30
+    loop: 1
+  - source: effect/spirit_wind_idle_3.cfx
+    bone: eff_pos2
+    offset: {x: 0, y: 0}
+    scale: 0.9
+    sortingOrder: 30
+    loop: 1
+  - source: effect/spirit_wind_idle_pat.cfx
+    bone: root
+    offset: {x: 0, y: 450}
+    scale: 0.9
+    sortingOrder: 0
+    loop: 1

@@ -29,6 +29,7 @@ public sealed class DungeonBalanceTests
 
     /// <summary>无参数，返回 void。用首发三人和三星输出、真实入门掉落及每件三颗基础强化石，实战通过原装备难度 1。</summary>
     [Fact]
+    [Trait("Category", "DungeonBalance")]
     public void EnhancedStarterDropsCanClearOriginalEquipmentOne()
     {
         var battle = new DungeonBattle();
@@ -58,7 +59,9 @@ public sealed class DungeonBalanceTests
         Assert.True(Fight(battle, ai, party, formation, 43, true).Won);
     }
 
+    /// <summary>无参数，返回 void。以原普通装备队伍和两条固定种子序列检验历史难度区间。</summary>
     [Fact]
+    [Trait("Category", "DungeonBalance")]
     public void FullyEnhancedOrdinaryPartyNeedsTacticsAcrossTheUnlockCurve()
     {
         var battle = new DungeonBattle();
@@ -141,7 +144,7 @@ public sealed class DungeonBalanceTests
             return false;
         }
         var weak = friends[0];
-        bool boss = snapshot.Wave?.Index == 2;
+        bool boss = snapshot.Wave?.IsBoss == true;
         switch (actor.DefinitionId)
         {
             case "c1062": // Emergency heal first. Save immunity for the boss if the party is healthy.
@@ -150,7 +153,7 @@ public sealed class DungeonBalanceTests
                 if (weak.CurrentHealth * 4 < weak.MaximumHealth * 3 && Pick(2, friends)) break;
                 Pick(1, enemies);
                 break;
-            case "c3012": // Reserve poison and finisher for the second wave.
+            case "c3012": // 中间守卫波保留毒与终结技，真正的首领波再放。
                 if (boss && (Pick(2, enemies) || Pick(3, enemies))) break;
                 Pick(1, enemies);
                 break;
