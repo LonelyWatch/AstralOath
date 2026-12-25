@@ -11,9 +11,13 @@ namespace AstralOath.Ops;
 
 internal static partial class Program
 {
-    // 执行预演和停机。bool fresh 指示新库，三个 int 参数依次是数据库、游戏和管理端口，bool hold 控制常驻，ct 控制取消。Task 完成表示验收并退出。
-    private static async Task Run(bool fresh, int dbPort, int gamePort, int adminPort, bool hold, CancellationToken ct)
+    // 启动服务并在退出时停机。fresh 指示新库，三个 int 参数依次为数据库、游戏和管理端口，hold 控制常驻，ct 控制取消。
+    // settings 是正式服的进程级配置，预演传 null。返回 Task，完成表示服务已退出。
+    private static async Task Run(bool fresh, int dbPort, int gamePort, int adminPort, bool hold, CancellationToken ct,
+        Dictionary<string, string>? settings)
     {
+        bool live = settings != null;
+        string schema = live ? "astraloath" : "astralstage";
         string data = Path.Combine(State, "Data"), init = Path.Combine(State, "Bootstrap.sql");
         string instance = Path.Combine(State, "Instance.txt"), access = Path.Combine(State, "Access.txt");
         string secrets = Path.Combine(State, "Secrets.json"), pfx = Path.Combine(State, "Local.pfx");
@@ -28,7 +32,7 @@ internal static partial class Program
             : JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllBytes(secrets)) ?? throw new InvalidDataException();
         var connections = users.ToDictionary(u => u, u => new MySqlConnectionStringBuilder
         {
-            Server = "127.0.0.1", Port = (uint)dbPort, Database = "astralstage", UserID = u, Password = keys[u],
+            Server = "127.0.0.1", Port = (uint)dbPort, Database = schema, UserID = u, Password = keys[u],
             ConnectionTimeout = 4, DefaultCommandTimeout = 75, SslMode = MySqlSslMode.Required
         }.ConnectionString);
         if (fresh)
@@ -53,7 +57,7 @@ internal static partial class Program
             {
                 Utc = DateTimeOffset.UtcNow, Passed = passed, Stopped = stopped, Instance = uuid, Database = version,
                 Migrations = migrations, Players = players, Banners = banners, Campaigns = campaigns, AdminLogin = passed,
-                MinimumVersion = "0.4.0", LoopbackOnly = true, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
+                MinimumVersion = "0.4.0", LoopbackOnly = !live, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         try
@@ -64,11 +68,11 @@ internal static partial class Program
             {
                 File.WriteAllLines(init, [
                     $"ALTER USER 'root'@'localhost' IDENTIFIED BY '{keys["root"]}';",
-                    "CREATE DATABASE astralstage CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;",
+                    $"CREATE DATABASE {schema} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;",
                     .. users.Select(u => $"CREATE USER '{u}'@'127.0.0.1' IDENTIFIED BY '{keys[u]}';"),
-                    "GRANT ALL ON astralstage.* TO 'migrator'@'127.0.0.1';",
+                    $"GRANT ALL ON {schema}.* TO 'migrator'@'127.0.0.1';",
                     "GRANT SHUTDOWN ON *.* TO 'migrator'@'127.0.0.1';",
-                    .. users.Skip(1).Select(u => $"GRANT SELECT,INSERT,UPDATE,DELETE ON astralstage.* TO '{u}'@'127.0.0.1';")
+                    .. users.Skip(1).Select(u => $"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.* TO '{u}'@'127.0.0.1';")
                 ]);
                 flags = [.. flags, $"--init-file={init}"];
             }
@@ -96,40 +100,45 @@ internal static partial class Program
                 if (fresh) File.WriteAllText(instance, uuid);
                 File.Delete(init);
             }
-            for (int pass = 1; pass <= 2; pass++)
+            for (int pass = 1; pass <= (live ? 1 : 2); pass++)
             {
                 step = $"执行第 {pass} 次数据库迁移";
                 Console.WriteLine(step);
                 await Finish(Start(Dotnet, [Game, "migrate"], new() { ["ConnectionStrings__MySql"] = connections["migrator"] }), ct);
                 using var count = new MySqlCommand("SELECT COUNT(*) FROM foundation_migrations", connection);
                 migrations = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
-                if (migrations != 90) throw new InvalidDataException();
+                if (live ? migrations < 90 : migrations != 90) throw new InvalidDataException();
             }
-            step = "创建仅用于回环检查的短期证书";
-            using var rsa = RSA.Create(2048);
-            var request = new CertificateRequest("CN=127.0.0.1", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-            var alt = new SubjectAlternativeNameBuilder();
-            alt.AddIpAddress(IPAddress.Loopback);
-            request.CertificateExtensions.Add(alt.Build());
-            request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, false));
-            var now = DateTimeOffset.UtcNow;
-            using var cert = request.CreateSelfSigned(now.AddMinutes(-5), now.AddDays(1));
-            var pin = cert.GetCertHash(HashAlgorithmName.SHA256);
-            string secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            File.WriteAllBytes(pfx, cert.Export(X509ContentType.Pfx, secret));
-            step = "启动游戏和管理页";
-            game = Start(Dotnet, [Game], new()
+            byte[] pin = [];
+            if (settings == null)
             {
-                ["ConnectionStrings__MySql"] = connections["game"], ["Server__BindAddress"] = "127.0.0.1",
-                ["Server__Port"] = gamePort.ToString(), ["Server__CertificatePath"] = pfx,
-                ["Server__CertificatePassword"] = secret, ["Entry__MinimumAppVersion"] = "0.4.0"
-            });
-            admin = Start(Dotnet, [Admin], new()
+                step = "创建仅用于回环检查的短期证书";
+                using var rsa = RSA.Create(2048);
+                var request = new CertificateRequest("CN=127.0.0.1", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                var alt = new SubjectAlternativeNameBuilder();
+                alt.AddIpAddress(IPAddress.Loopback);
+                request.CertificateExtensions.Add(alt.Build());
+                request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, false));
+                var now = DateTimeOffset.UtcNow;
+                using var cert = request.CreateSelfSigned(now.AddMinutes(-5), now.AddDays(1));
+                pin = cert.GetCertHash(HashAlgorithmName.SHA256);
+                string secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+                File.WriteAllBytes(pfx, cert.Export(X509ContentType.Pfx, secret));
+                settings = new() { ["Server__CertificatePath"] = pfx, ["Server__CertificatePassword"] = secret };
+            }
+            step = "启动游戏和管理页";
+            settings["ConnectionStrings__MySql"] = connections["game"];
+            settings["Server__BindAddress"] = live ? "0.0.0.0" : "127.0.0.1";
+            settings["Server__Port"] = gamePort.ToString();
+            settings["Entry__MinimumAppVersion"] = "0.4.0";
+            game = Start(Dotnet, [Game], settings);
+            var panel = new Dictionary<string, string>
             {
                 ["ASTRAL_ADMIN_PORT"] = adminPort.ToString(), ["ASTRAL_ADMIN_DB"] = connections["panel"],
                 ["ASTRAL_ADMIN_PRIVATE"] = State, ["ASTRAL_ADMIN_DOTNET"] = Dotnet, ["ASTRAL_ADMIN_SERVER_DLL"] = Game
-            });
-            using var api = new HttpClient(new HttpClientHandler
+            };
+            admin = Start(Dotnet, [Admin], panel);
+            using var api = live ? LocalProbe(settings["Server__CertificateIp"], gamePort) : new HttpClient(new HttpClientHandler
             {
                 UseProxy = false, AllowAutoRedirect = false,
                 ServerCertificateCustomValidationCallback = (req, peer, _, errors) =>
@@ -173,12 +182,60 @@ internal static partial class Program
             banners = (await web.GetFromJsonAsync<JsonElement>("/api/banners", ct)).GetProperty("banners").GetArrayLength();
             using var playerCount = new MySqlCommand("SELECT COUNT(*) FROM arena_player", connection);
             players = Convert.ToInt32(await playerCount.ExecuteScalarAsync(ct));
-            if (fresh && (campaigns != 1 || banners != 6 || players != 0)) throw new InvalidDataException();
-            step = "监控预演进程";
+            if (!live && fresh && (campaigns != 1 || banners != 6 || players != 0)) throw new InvalidDataException();
+            step = live ? "监控游戏服与独立数据库" : "监控预演进程";
             passed = true;
             Record();
-            Console.WriteLine($"预演通过。管理页 {origin} ，密码见 StageState\\Access.txt，仅本机可用。");
-            if (hold)
+            if (live)
+            {
+                Console.WriteLine($"正式服务本机检查通过。游戏 {api.BaseAddress}，管理页 {origin} 仅本机可用。");
+                Console.WriteLine($"后台密码文件 {access}。请勿分享该目录。");
+                Console.WriteLine("请保留本窗口。可断开远程桌面，请勿注销。确认无人对局后输入 STOP 并回车停服。");
+                try { Process.Start(new ProcessStartInfo(origin) { UseShellExecute = true })?.Dispose(); }
+                catch (Exception) { Console.WriteLine($"请在本机浏览器打开 {origin}。"); }
+                // 后台进程异常只重启后台，避免打断正在进行的战斗。
+                var retryAt = DateTime.MinValue;
+                string command = "";
+                while (!db.HasExited && !game.HasExited)
+                {
+                    if (admin.HasExited && DateTime.UtcNow >= retryAt)
+                    {
+                        retryAt = DateTime.UtcNow.AddSeconds(30);
+                        Console.WriteLine("管理页异常退出，尝试单独恢复。游戏继续运行。");
+                        try
+                        {
+                            var replacement = Start(Dotnet, [Admin], panel);
+                            admin.Dispose();
+                            admin = replacement;
+                        }
+                        catch (Exception) { Console.WriteLine("后台启动失败，30 秒后重试。"); }
+                    }
+                    if (!Console.IsInputRedirected && Console.KeyAvailable)
+                    {
+                        var input = Console.ReadKey(true);
+                        if (input.Key == ConsoleKey.Enter)
+                        {
+                            Console.WriteLine();
+                            if (command == "STOP") break;
+                            command = "";
+                        }
+                        else if (input.Key == ConsoleKey.Backspace && command.Length > 0)
+                        {
+                            command = command[..^1];
+                            Console.Write("\b \b");
+                        }
+                        else if (!char.IsControl(input.KeyChar) && command.Length < 12)
+                        {
+                            command += input.KeyChar;
+                            Console.Write(input.KeyChar);
+                        }
+                        continue;
+                    }
+                    await Task.Delay(350);
+                }
+                if (db.HasExited || game.HasExited) throw new IOException();
+            }
+            else if (hold)
             {
                 Console.WriteLine("按回车键结束预演，请勿直接关闭窗口。");
                 while (!ct.IsCancellationRequested && !game.HasExited && !admin.HasExited && !db.HasExited)
@@ -202,8 +259,14 @@ internal static partial class Program
                     {
                         if (owned && db is { HasExited: false })
                         {
-                            using var shutdown = new MySqlCommand("SHUTDOWN", connection) { CommandTimeout = 8 };
-                            await shutdown.ExecuteNonQueryAsync(CancellationToken.None);
+                            // 正式服可能已运行数天，旧迁移连接会因空闲超时被断开，停机时重新连接本实例。
+                            using var stopConnection = new MySqlConnection(connections["migrator"] + ";Pooling=false");
+                            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                            await stopConnection.OpenAsync(deadline.Token);
+                            using var check = new MySqlCommand("SELECT @@server_uuid", stopConnection);
+                            if ((string?)await check.ExecuteScalarAsync(deadline.Token) != uuid || db.HasExited) throw new IOException();
+                            using var shutdown = new MySqlCommand("SHUTDOWN", stopConnection) { CommandTimeout = 8 };
+                            await shutdown.ExecuteNonQueryAsync(deadline.Token);
                             if (!db.WaitForExit(30000) || db.ExitCode != 0) throw new IOException();
                         }
                         stopped = true;
@@ -212,7 +275,7 @@ internal static partial class Program
                     {
                         Stop(db);
                         File.Delete(init);
-                        File.Delete(pfx);
+                        if (!live) File.Delete(pfx);
                         Record();
                     }
                 }

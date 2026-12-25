@@ -1,7 +1,8 @@
 #requires -Version 7.4
-# 组装 Windows x64 离线预演包，不构建、启动服务或写入配置。
-# 参数均为 string 目录。RuntimeRoot 含依赖和清单，ServerRoot 含 Game 和 Admin，
-# HostRoot 含启动器，CrtRoot 指向 x64 Microsoft.VC143.CRT，Output 为新建目录。
+# 组装 Windows x64 服务包，不启动程序或申请证书。参数均为 string。
+# RuntimeRoot 含依赖和清单，ServerRoot 含 Game 和 Admin，HostRoot 含启动器，
+# CrtRoot 指向 x64 Microsoft.VC143.CRT，Output 为新建目录。
+# LiveIp 为可选固定公网 IPv4，指定时生成正式启动入口，省略时保持原离线预演包。
 # 输出 string 摘要。仅在全部文件复制和复核通过后写入 Files.sha256。
 [CmdletBinding()]
 param(
@@ -9,7 +10,8 @@ param(
     [Parameter(Mandatory)][string]$ServerRoot,
     [Parameter(Mandatory)][string]$HostRoot,
     [Parameter(Mandatory)][string]$CrtRoot,
-    [Parameter(Mandatory)][string]$Output
+    [Parameter(Mandatory)][string]$Output,
+    [string]$LiveIp
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -39,6 +41,35 @@ function Add-StageFile([string]$Root, [string]$File, [string]$Target = $File, [s
 $destination = Resolve-StagePath $Output
 if ([IO.Path]::Exists($destination)) { throw "输出路径已存在 $destination" }
 $files = @{}
+$package = '预演包'
+if ($PSBoundParameters.ContainsKey('LiveIp')) {
+    # TryParse 接受缩写或非十进制，必须与规范点分十进制表示逐字符相等。
+    [Net.IPAddress]$address = $null
+    if (![Net.IPAddress]::TryParse($LiveIp, [ref]$address) -or
+        $address.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork -or
+        ![string]::Equals($address.ToString(), $LiveIp, [StringComparison]::Ordinal)) {
+        throw 'LiveIp 必须为单个规范公网 IPv4 地址'
+    }
+    # 排除私网、共享地址、保留段、文档示例、测试段和多播，不探测公网目标。
+    # https://www.iana.org/assignments/iana-ipv4-special-registry/
+    foreach ($block in '0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8','169.254.0.0/16',
+                       '172.16.0.0/12','192.0.0.0/24','192.0.2.0/24','192.88.99.0/24','192.168.0.0/16',
+                       '198.18.0.0/15','198.51.100.0/24','203.0.113.0/24','224.0.0.0/4','240.0.0.0/4') {
+        if ([Net.IPNetwork]::Parse($block).Contains($address)) { throw 'LiveIp 不是可用的公网 IPv4 地址' }
+    }
+
+    # 与 Publish.ps1 固定的 go-acme/lego v5.10.3 Windows x64 文件分别核验。
+    Add-StageFile $ServerRoot 'Game/Acme/lego.exe' -Expected '73029398d87a666f6a3f1632d033a6ba720ff6a540e40e5950294ed24a9c9eb9'
+    Add-StageFile $ServerRoot 'Game/Acme/LICENSE' -Expected 'bf12923e71046c564f4163c00c3aa6b3581b51858f099a035f5baf2216addf6e'
+    $start = '@echo off','setlocal DisableDelayedExpansion','"%~dp0StageHost.exe" --live','if errorlevel 1 pause',''
+    $generated = @{ 'PublicIp.txt' = $LiveIp; 'Start.cmd' = $start -join "`r`n" }
+    foreach ($name in $generated.Keys) {
+        $content = [Text.Encoding]::ASCII.GetBytes($generated[$name])
+        $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($content)).ToLowerInvariant()
+        $files.Add($name, @{ Bytes = $content; Hash = $hash })
+    }
+    $package = '正式包'
+}
 foreach ($file in 'StageHost.exe','StageHost.dll','StageHost.runtimeconfig.json','StageHost.deps.json','MySqlConnector.dll') {
     Add-StageFile $HostRoot $file
 }
@@ -80,7 +111,8 @@ $checksums = foreach ($name in $names) {
     $target = [IO.Path]::Combine($destination, $name)
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
     # 只写入已计算摘要的主数据流。File.Copy 还会携带不参与摘要的 NTFS 附加数据流。
-    $sourceStream = [IO.File]::OpenRead($file.Source)
+    $sourceStream = if ($file.ContainsKey('Bytes')) { [IO.MemoryStream]::new($file.Bytes, $false) }
+                    else { [IO.File]::OpenRead($file.Source) }
     try {
         $targetStream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
         try { $sourceStream.CopyTo($targetStream) } finally { $targetStream.Dispose() }
@@ -89,4 +121,4 @@ $checksums = foreach ($name in $names) {
     "$($file.Hash)  $name"
 }
 [IO.File]::WriteAllLines([IO.Path]::Combine($destination,'Files.sha256'), [string[]]$checksums, [Text.UTF8Encoding]::new($false))
-"已校验 $($files.Count) 份文件并生成预演包 $destination"
+"已校验 $($files.Count) 份文件并生成$package $destination"

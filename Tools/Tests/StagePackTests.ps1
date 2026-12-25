@@ -1,11 +1,13 @@
 #requires -Version 7.4
-# 以真实依赖和服务发布物验证预演打包。RuntimeRoot、ServerRoot、CrtRoot 为 string 输入目录。
+# 以真实依赖和服务发布物验证打包。RuntimeRoot、ServerRoot、CrtRoot 为 string 输入目录。
+# LiveIp 为可选 string 公网 IPv4，指定时额外验证正式包与预演包的内容差异。
 # 输出 string 验收摘要。测试使用占位启动程序，不启动服务，失败抛出异常。
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$RuntimeRoot,
     [Parameter(Mandatory)][string]$ServerRoot,
-    [Parameter(Mandatory)][string]$CrtRoot
+    [Parameter(Mandatory)][string]$CrtRoot,
+    [string]$LiveIp
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -53,6 +55,26 @@ Assert-StageRejection $bad 'MySql/LICENSE'
 Add-Content -LiteralPath "$work/Modified/Dependencies.sha256" -Value (('0' * 64) + '  Runtime/../Access.txt')
 Assert-StageRejection $bad 'Dependencies.sha256'
 
+if ($PSBoundParameters.ContainsKey('LiveIp')) {
+    $bad = $arguments.Clone()
+    foreach ($invalid in '', 'localhost', '::1', '::ffff:127.0.0.1', '127.1', '0.0.0.0', '127.0.0.1',
+                      '10.0.0.1', '100.64.0.1', '169.254.2.1', '172.31.0.1', '192.168.1.2', '192.0.2.1',
+                      '198.18.0.1', '198.51.100.1', '203.0.113.1', '224.0.0.1', '255.255.255.255',
+                      " $LiveIp", "${LiveIp}:80", "$LiveIp`r`n$LiveIp", "$LiveIp & echo test") {
+        $bad.LiveIp = $invalid
+        Assert-StageRejection $bad 'IPv4'
+    }
+    $bad.LiveIp = $LiveIp
+    $bad.ServerRoot = "$work/Modified"
+    $acme = [IO.Directory]::CreateDirectory("$work/Modified/Game/Acme").FullName
+    foreach ($name in 'lego.exe','LICENSE') {
+        Assert-StageRejection $bad "Game/Acme/$name"
+        [IO.File]::WriteAllText("$acme/$name", 'tampered')
+        Assert-StageRejection $bad "摘要不匹配 Game/Acme/$name"
+        Copy-Item -LiteralPath "$ServerRoot/Game/Acme/$name" -Destination "$acme/$name" -Force
+    }
+}
+
 & $pack @arguments
 $destination = $arguments.Output
 $entries = Get-Content -LiteralPath "$destination/Files.sha256"
@@ -76,6 +98,30 @@ foreach ($path in 'Access.txt','appsettings.Production.json','server.pfx','Stage
 foreach ($path in 'Admin/wwwroot/Index.html','Admin/wwwroot/Panel.js.br','Admin/wwwroot/Banner.css.gz',
                    'Game/AstralOath.Server.dll','StageHost.exe','MySql/bin/msvcp140.dll','MySql/bin/vcruntime140_1.dll') {
     if (!$seen.ContainsKey($path)) { throw "漏打包 $path" }
+}
+if ($PSBoundParameters.ContainsKey('LiveIp')) {
+    $live = $arguments.Clone()
+    $live.Output = "$work/Live"
+    $live.LiveIp = $LiveIp
+    & $pack @live
+    $root = $live.Output
+    $liveEntries = Get-Content -LiteralPath "$root/Files.sha256"
+    if ($liveEntries.Count -ne 466 -or @(Get-ChildItem -LiteralPath $root -File -Recurse -Force).Count -ne 467) {
+        throw '正式包文件数量不符'
+    }
+    $expected = @($entries)
+    foreach ($name in 'PublicIp.txt','Start.cmd','Game/Acme/lego.exe','Game/Acme/LICENSE') {
+        $hash = (Get-FileHash -LiteralPath "$root/$name").Hash.ToLowerInvariant()
+        $expected += "$hash  $name"
+    }
+    if (Compare-Object $expected $liveEntries -CaseSensitive) { throw '正式包与预演包存在额外差异' }
+    if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$root/PublicIp.txt")) -cne $LiveIp) {
+        throw '正式地址不是单个规范 IPv4'
+    }
+    $cmd = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$root/Start.cmd"))
+    $expectedCmd = '@echo off','setlocal DisableDelayedExpansion','"%~dp0StageHost.exe" --live','if errorlevel 1 pause',''
+    if ($cmd -cne ($expectedCmd -join "`r`n")) { throw '正式入口的路径定位、启动参数或错误停留行为不符' }
+    '正式包通过，466 份文件摘要、地址格式、启动入口、工具完整性与预演包差异已检查。'
 }
 try { & $pack @arguments } catch {
     if (!$_.Exception.Message.Contains('已存在')) { throw }

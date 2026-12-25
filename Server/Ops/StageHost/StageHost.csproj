@@ -9,6 +9,7 @@
     <AppHostRelativeDotNet>Runtime</AppHostRelativeDotNet>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Host/Foundation/CertificateFile.cs" Link="CertificateFile.cs" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="MySqlConnector" Version="[2.6.2]" />
   </ItemGroup>

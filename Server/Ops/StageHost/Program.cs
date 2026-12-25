@@ -14,46 +14,65 @@ namespace AstralOath.Ops;
 internal static partial class Program
 {
     private static readonly string Root = AppContext.BaseDirectory;
-    private static readonly string State = Path.Combine(Root, "StageState");
+    private static string State = Path.Combine(Root, "StageState");
     private static readonly string Dotnet = Path.Combine(Root, "Runtime", "dotnet.exe");
     private static readonly string Game = Path.Combine(Root, "Game", "AstralOath.Server.dll");
     private static readonly string Admin = Path.Combine(Root, "Admin", "AstralOath.Admin.dll");
     private static string step = "读取参数";
 
-    // 运行独立回环预演。string[] args 为空时常驻，--check 仅验包，--verify 可追加库、游戏、管理端口。返回 Task<int>，0 表示通过。
+    // string[] args 指定启动模式。--live 启动正式服，--check-live 只验正式包。无参预演，--check 和 --verify 验收离线包。返回 Task<int>，0 表示成功。
     private static async Task<int> Main(string[] args)
     {
+        bool live = args is ["--live"] or ["--check-live"];
         using var cancel = new CancellationTokenSource();
-        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancel.Cancel(); };
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;
+            if (!live) cancel.Cancel();
+            else Console.WriteLine("正式服防误停。请按窗口提示正常退出。");
+        };
         try
         {
             int[] ports = args switch
             {
+                ["--live"] or ["--check-live"] => [13384, 7728, 7729],
                 [] or ["--check"] or ["--verify"] => [13384, 7728, 7729],
                 ["--verify", var db, var game, var admin] => [int.Parse(db), int.Parse(game), int.Parse(admin)],
                 _ => throw new ArgumentException()
             };
             if (ports.Distinct().Count() != 3 || ports.Any(p => p is < 1024 or > 65535)) throw new ArgumentException();
-            step = "校验离线包并检查是否已启动";
+            step = "检查文件和启动锁，已运行时请回到原窗口";
             using var manifest = File.Open(Path.Combine(Root, "Files.sha256"), FileMode.Open, FileAccess.Read, FileShare.None);
-            CheckFiles(manifest);
-            Console.WriteLine("离线包校验通过。");
-            if (args is ["--check"]) return 0;
+            CheckFiles(manifest, live);
+            IPAddress? address = null;
+            if (live)
+            {
+                State = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "AstralOathLive");
+                var value = File.ReadAllText(Path.Combine(Root, "PublicIp.txt")).Trim();
+                address = IPAddress.Parse(value);
+                if (address.AddressFamily != AddressFamily.InterNetwork || address.ToString() != value ||
+                    IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any)) throw new InvalidDataException();
+            }
+            Console.WriteLine(live ? $"星轮誓约正式包校验通过。目标 IP {address}" : "离线包校验通过。");
+            if (args is ["--check"] or ["--check-live"]) return 0;
             foreach (int port in ports)
             {
-                step = $"检查本机端口 {port}";
-                using var listener = new TcpListener(IPAddress.Loopback, port) { ExclusiveAddressUse = true };
+                step = $"检查端口 {port}，请确认是否已有服务或预演在运行";
+                using var listener = new TcpListener(live && port == ports[1] ? IPAddress.Any : IPAddress.Loopback, port) { ExclusiveAddressUse = true };
                 listener.Start();
             }
             step = "核对私有目录与账号权限";
-            var fresh = PrepareState();
-            await Run(fresh, ports[0], ports[1], ports[2], args.Length == 0, cancel.Token);
+            PrepareState(live);
+            using var instanceLock = live ? File.Open(Path.Combine(State, "Run.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None) : null;
+            var fresh = !Directory.Exists(Path.Combine(State, "Data"));
+            var settings = address == null ? null : await PrepareLive(address, fresh, cancel.Token);
+            await Run(fresh, ports[0], ports[1], ports[2], live || args.Length == 0, cancel.Token, settings);
             return 0;
         }
         catch (Exception ex)
         {
             string code = ex is MySqlException sql ? $" MySQL {sql.Number}" : ex.GetType().Name;
-            Console.Error.WriteLine($"预演未通过。阶段「{step}」 {code}。请检查目录、端口及运行环境。");
+            Console.Error.WriteLine($"{(live ? "正式服未能启动或已停止" : "预演未通过")}。阶段「{step}」 {code}。");
             if (args.Length == 0 && !Console.IsInputRedirected)
             {
                 Console.WriteLine("按回车键退出。");
@@ -63,8 +82,8 @@ internal static partial class Program
         }
     }
 
-    // 从磁盘反向核对清单并拒绝重解析点。Stream manifest 是持有独占锁的摘要文件。返回 void，发现污染或缺件时抛错。
-    private static void CheckFiles(Stream manifest)
+    // 从磁盘反向核对清单并拒绝重解析点。Stream manifest 是持有独占锁的摘要文件，bool live 指示正式包。返回 void，发现污染或缺件时抛错。
+    private static void CheckFiles(Stream manifest, bool live)
     {
         using var reader = new StreamReader(manifest, leaveOpen: true);
         var remaining = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -73,7 +92,9 @@ internal static partial class Program
             if (line.Length < 67 || line[64..66] != "  ") throw new InvalidDataException();
             remaining.Add(line[66..], line[..64]);
         }
-        if (remaining.Count != 462) throw new InvalidDataException();
+        if (remaining.Count != (live ? 466 : 462)) throw new InvalidDataException();
+        foreach (var name in new[] { "Start.cmd", "PublicIp.txt", "Game/Acme/lego.exe", "Game/Acme/LICENSE" })
+            if (remaining.ContainsKey(name) != live) throw new InvalidDataException();
         var dirs = new Stack<DirectoryInfo>();
         dirs.Push(new DirectoryInfo(Root));
         while (dirs.TryPop(out var dir))
@@ -85,7 +106,7 @@ internal static partial class Program
                 var key = Path.GetRelativePath(Root, entry.FullName).Replace('\\', '/');
                 if (entry is DirectoryInfo child)
                 {
-                    if (key != "StageState") dirs.Push(child);
+                    if (live || key != "StageState") dirs.Push(child);
                     continue;
                 }
                 if (key == "Files.sha256") continue;
@@ -97,13 +118,14 @@ internal static partial class Program
         if (remaining.Count != 0) throw new InvalidDataException();
     }
 
-    // 首次创建仅当前账户和 SYSTEM 可读写的目录，复用前核对权限和实例标记。无参数，返回 bool 表示首次初始化。
-    private static bool PrepareState()
+    // bool live 表示正式服。返回 void，首次创建只对当前账户和 SYSTEM 开放的目录，复用时核对权限和实例标记。
+    private static void PrepareState(bool live)
     {
         var dir = new DirectoryInfo(State);
         using var identity = WindowsIdentity.GetCurrent();
         var user = identity.User ?? throw new UnauthorizedAccessException();
         var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+        if (dir.Exists && dir.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new IOException();
         bool fresh = !dir.Exists;
         if (fresh)
         {
@@ -123,10 +145,15 @@ internal static partial class Program
         {
             foreach (var entry in dir.EnumerateFileSystemInfos("*", SearchOption.AllDirectories))
                 if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new IOException();
+            if (live && !Directory.Exists(Path.Combine(State, "Data")))
+            {
+                if (new[] { "Instance.txt", "Secrets.json", "Access.txt", "Receipt.json" }.Any(name => File.Exists(Path.Combine(State, name))))
+                    throw new InvalidDataException("已有实例缺少数据目录。");
+                return;
+            }
             if (!File.Exists(Path.Combine(State, "Instance.txt")) || !File.Exists(Path.Combine(State, "Data", "auto.cnf")))
                 throw new InvalidDataException();
         }
-        return fresh;
     }
 
     // 参数 exe 为程序绝对路径，args 为非敏感参数，env 为进程级私有设置。返回 Process，由调用者负责等待和清理。
@@ -147,6 +174,17 @@ internal static partial class Program
         if (env != null) foreach (var pair in env) info.Environment[pair.Key] = pair.Value;
         foreach (string arg in args) info.ArgumentList.Add(arg);
         var child = Process.Start(info) ?? throw new IOException();
+        if (env?.ContainsKey("Server__AcmeDirectory") == true)
+            child.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data == null || (!e.Data.Contains("Foundation.IpRenewal") && !e.Data.Contains("Foundation.LiveCertificate"))) return;
+                try
+                {
+                    using var message = JsonDocument.Parse(e.Data);
+                    if (message.RootElement.TryGetProperty("Message", out var text)) Console.WriteLine(text.GetString());
+                }
+                catch (JsonException) { /* 忽略非结构化输出，避免暴露子进程环境。 */ }
+            };
         child.BeginOutputReadLine();
         child.BeginErrorReadLine();
         return child;
@@ -163,12 +201,12 @@ internal static partial class Program
         }
     }
 
-    // 等待初始化或迁移。Process child 为已启动的任务，CancellationToken ct 用于取消。Task 完成表示进程按时成功返回。
-    private static async Task Finish(Process child, CancellationToken ct)
+    // 等待初始化、迁移或签发。child 为已启动的进程，ct 用于取消，minutes 为最长等待分钟数。Task 完成表示进程按时成功返回。
+    private static async Task Finish(Process child, CancellationToken ct, int minutes = 3)
     {
         try
         {
-            await child.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(3), ct);
+            await child.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(minutes), ct);
             if (child.ExitCode != 0) throw new InvalidOperationException();
         }
         finally { Stop(child); }
