@@ -275,7 +275,7 @@ namespace AstralOath.Client.Summon
             footer.color = trio ? Color.clear : new Color32(24,61,105,255);
             GroupImage(footer.transform,"Line",null,0,trio?62:53,1123,1).color = new Color32(134,173,209,92);
 
-            var cells = new Dictionary<GroupCandidate,(RectTransform tile,RectTransform face,RectTransform relic,GameObject focus,Image picked)>();
+            var cells = new Dictionary<GroupCandidate,(RectTransform tile,RectTransform face,RectTransform relic,GameObject focus,GameObject picked,(Graphic graphic,Color original)[] art)>();
             var tabs = new GameButton[2];
             float checkX=trio?96:202, checkY=trio?222:239;
             var box=view.Button("wishUnowned").transform.Find("Checkbox").GetComponent<Image>();
@@ -304,6 +304,8 @@ namespace AstralOath.Client.Summon
                 }
                 GroupImage(stage,"ActionBase",presentation.groupBlack,-54,-146,194,62).type=Image.Type.Sliced;
                 toggle = GroupButton(stage,"GroupToggle","",false,-54,-146,196,64,_=>Toggle(selected));
+                // 满员时使用专门的灰蓝底色，避免通用按钮再次压暗提示文字。
+                toggle.KeepBrightnessWhenDisabled=true;
                 action = GroupLabel(toggle.transform,"Action","",22,0,1,169,52);
                 action.fontStyle = FontStyles.Bold;
                 GroupLabel(footer.transform,"SelectionTitle",L("group.select"),17,-507,21,70,28).color=new Color32(203,217,222,255);
@@ -358,18 +360,22 @@ namespace AstralOath.Client.Summon
                 var face = GroupAvatar(tile.transform,"Face",id,relicOnly,faces?.Get(id),0,0,100);
                 if (!relicOnly) thumbnails.Add(face.GetComponent<BindingMap>().Require<Image>("face"));
                 RectTransform partner=null;
-                Image picked=null;
+                GameObject picked=null;
+                (Graphic graphic,Color original)[] pairArt=null;
                 if (trio)
                 {
                     partner = GroupAvatar(tile.transform,"Artifact",pair.artifactId,true,null,0,0,100);
                     if (pair.limited) GroupRibbon(tile.transform);
-                    picked = GroupImage(tile.transform,"Picked",presentation.groupBlack,0,-5,149,101);
-                    picked.type=Image.Type.Sliced;
-                    picked.color=new Color32(0,0,0,166);
-                    GroupImage(picked.transform,"Tick",tick.sprite,-28,0,34,34);
-                    GroupLabel(picked.transform,"Chosen",L("group.select"),22,17,0,72,32).color=new Color32(100,203,0,255);
+                    // 只记录组合画面，保留通用头像、星级及限定缎带各自的原色。预览框与勾选提示独立显示。
+                    pairArt=tile.GetComponentsInChildren<Graphic>(true)
+                        .Where(g=>g!=tile && g!=focus).Select(g=>(g,g.color)).ToArray();
+                    var mark=GroupBox(tile.transform,"Picked",0,-5,86,34);
+                    GroupImage(mark,"Tick",tick.sprite,-18,0,29,29);
+                    GroupLabel(mark,"Chosen",L("group.select"),18,17,0,47,30).color=new Color32(124,203,35,255);
+                    picked=mark.gameObject;
+                    picked.SetActive(false);
                 }
-                cells.Add(pair,(tile.rectTransform,face,partner,focus.gameObject,picked));
+                cells.Add(pair,(tile.rectTransform,face,partner,focus.gameObject,picked,pairArt));
             }
 
             var filters=GroupImage(stage,"Filters",presentation.groupPopup,338,78,400,236);
@@ -530,9 +536,15 @@ namespace AstralOath.Client.Summon
                 foreach(var p in entries)
                 {
                     var cell=cells[p];
-                    cell.focus.SetActive(p==selected && (!trio || groupDraft.Count==3 || groupDraft.Contains(p.heroId)));
+                    cell.focus.SetActive(p==selected);
                     if(!trio) continue;
-                    cell.picked.gameObject.SetActive(groupDraft.Contains(p.heroId));
+                    bool chosenPair=groupDraft.Contains(p.heroId);
+                    if(cell.picked.activeSelf==chosenPair) continue;
+                    // 直接调整图形顶点色，不在组合外沿叠加黑色方板。撤选恢复原色，反复切换不会累积变暗。
+                    var shade=new Color32(79,79,79,255);
+                    foreach(var (graphic,original) in cell.art)
+                        graphic.color=chosenPair ? original*(Color)shade : original;
+                    cell.picked.SetActive(chosenPair);
                 }
                 if(trio)
                 {
@@ -560,10 +572,12 @@ namespace AstralOath.Client.Summon
                     hint.gameObject.SetActive(!ready);
                     bool added=groupDraft.Contains(selected.heroId);
                     action.text=L(added?"group.remove":"group.select");
-                    toggle.image.sprite=presentation.groupBrown;
-                    toggle.image.color=added?new Color32(255,76,61,255):Color.white;
-                    action.color=!added && ready?Color.gray:Color.white;
-                    toggle.interactable=!empty.activeSelf && (added || !ready);
+                    bool available=!empty.activeSelf && (added || !ready);
+                    toggle.image.sprite=available ? presentation.groupBrown : presentation.groupWhite;
+                    toggle.image.color=!available ? new Color32(93,115,148,165) :
+                        added ? new Color32(207,68,70,255) : Color.white;
+                    action.color=available ? Color.white : new Color32(225,230,233,255);
+                    toggle.interactable=available;
                 }
                 else confirm.interactable=!empty.activeSelf;
                 // 空名单保留查看区域的背景，但不能继续选择或查看被过滤掉的对象。
