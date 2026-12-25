@@ -2,6 +2,8 @@
 
 正式双端准备请先看[发布清单](../Docs/Delivery/ShipPrep.md)。`Ops/Publish.ps1 -IncludeAdmin` 将游戏服务与单机管理页分开输出，游戏服可按[只读资源分发](Host/Content/README.md)同时提供两个平台的签名资源。
 
+Windows x64 隔离预演可用 [StagePack.ps1](Ops/StagePack.ps1) 组装便携运行环境。[StageHost](Ops/StageHost/Program.cs) 仅使用随包运行库和私有数据库，检查游戏服和后台后等待回车停机。验包、复用、测试与生产边界见[离线预演](../Docs/Delivery/ShipPrep.md#离线预演)。
+
 [本机运营后台](Admin/README.md)以独立进程监听 127.0.0.1 的 7729 端口，查询开发数据库，发奖复用本机游戏服的邮件命令。启动脚本为 [StartAdmin.ps1](../Tools/StartAdmin.ps1)。[边界说明](../Docs/Architecture/Adr/LocalAdmin.md)。
 
 ## 2026-12-19 商店、邮箱与神器出售

@@ -9,6 +9,26 @@
 - 统计两端已签名发行目录的实际字节，另计历史归档、切换时新旧版并存、数据库增长、日志、备份和系统余量。旧 Windows R81 的 2,724 份载荷、清单和签名约 8.84 GiB，包含约 4.19 GiB 的回放资源。若 Android ETC2 等大，两端一版约 17.68 GiB，两版约 35.36 GiB。此估算不代表新包实际大小。建议首发预留 30 GiB 可用空间，需整版并行回滚时预留 50 GiB，再按实际容量修正。构建镜像、AOT 存档和私钥不上传下载站。
 - 备份现有库并验证能恢复。干净区服不使用开发账号、测试活动和 GM 数据。运营草稿与私有配置都放在下载根目录以外。
 
+## 离线预演
+
+此包用于在 Windows x64 上核实本机运行环境。它不注册系统服务，不写防火墙或系统证书库，不使用生产库、外发邮箱或公开下载目录。
+
+1. 在开发机使用项目 .NET 10 环境，在仓库根目录对 `Server/Ops/StageHost/StageHost.csproj` 执行 `dotnet restore` 并指定 `--locked-mode`。以 `dotnet publish Server/Ops/StageHost/StageHost.csproj -c Release --no-restore --self-contained false -p:DebugType=None -p:DebugSymbols=false -o .artifacts/Stage/Host` 导出启动程序。
+2. 使用 PowerShell 7.4 或更高版本运行 [StagePack.ps1](../../Server/Ops/StagePack.ps1)。`-RuntimeRoot` 指向含已审核的 `Dependencies.sha256`、`Runtime` 与 `MySql` 的依赖目录，`-CrtRoot` 指向 x64 的 `Microsoft.VC143.CRT`，`-ServerRoot` 指向同批 Release 的 Game 与 Admin 父目录，`-HostRoot` 指向上一步的导出目录，`-Output` 指向全新目录。更换依赖时重新审核清单、摘要与许可。当前锁定 .NET 和 ASP.NET Core 10.0.14、MySQL 8.4.13。
+3. 仅压缩未启动过的输出目录。通过独立渠道核对压缩包 SHA-256，再完整解压到当前用户可写且其他普通用户不可修改的本机 NTFS 目录。`Files.sha256` 检查包内文件完整性，不能代替来源核验。启动后不要打包该目录，尤其不要外发 `StageState`。
+4. 双击 `StageHost.exe`，运行时保留窗口。默认回环端口分别是 MySQL 13384、游戏 HTTPS 7728 和管理 HTTP 7729。端口被占用时退出，不接管现有服务。首次运行会在受限的 `StageState` 下初始化数据库、账号与临时回环证书，迁移两次并测试登录。出现“预演通过”后在同一台机器访问 `http://127.0.0.1:7729`，密码见 `StageState/Access.txt`。勿上传口令或数据库。
+5. 在启动窗口按回车结束，检查 `StageState/Receipt.json` 中的 `Passed` 和 `Stopped`。再次启动复用数据库和管理口令。若异常中断，请先检查遗留进程和端口，保留原目录，勿覆盖解压或手动复制其他实例的数据文件。尚未完成初始化时可在新的独立目录重新预演。
+
+仅检查文件可运行 `StageHost.exe --check`，不写入数据。自动验收用 `StageHost.exe --verify`，可附加三个互异的回环端口，顺序为数据库、游戏和后台，检查结束后自动停机。完整回归见 [StagePackTests.ps1](../../Tools/Tests/StagePackTests.ps1) 和 [StageHostTests.ps1](../../Tools/Tests/StageHostTests.ps1)，后者只对专门保留的全新测试副本运行。预演成功不代表生产地址可用。
+
+## 正式 HTTPS 与邮件
+
+两端可沿用同一个公网 IP 和 7728 端口，所用证书的使用者备用名称必须覆盖该 IP。选择域名时先把它指向同一台主机并同步修改两端地址。确认提供商支持对应地址，完成控制权验证，在服务器本机保管私钥与含证书链的 PFX。IP 验证方式和端口取决于签发机构，例如 [Let's Encrypt 验证说明](https://letsencrypt.org/docs/challenge-types/)和 [ZeroSSL 的 IP 说明](https://zerossl.com/help/is-it-possible-to-generate-a-ssl-certificate-for-an-ip-address)。验证所用的端口与玩家端口分开，不对外开放管理页或数据库。
+
+续期流程须包含证书签发、替换和服务重新加载。先在预发布环境演练，使用双端的实际访问地址核对证书链、目标名称和新到期日，验证下载可用后再撤回旧证书。禁止用预演自签证书、跳过校验或打开开发 HTTP 替代正式证书。
+
+沿用已验收的 SMTP 账号时，开发机的 Windows 用户加密凭据不能直接复制到其他主机使用。通过受保护渠道在目标机重新绑定凭据，检查 STARTTLS、登录和授权测试邮箱收件。不要把授权码放进启动参数、仓库、客户端、预演包、资源目录或验收回执。
+
 ## 制作同批客户端
 
 1. 按[打包配置](../../Tools/Content/README.md)填写本机忽略的 `UserSettings/PackageLocal.json`，关闭 `Development` 和 `DevelopmentHttp`。用 HTTPS 根地址配置 `GameApiUrl`，分别设置 `/Windows/` 与 `/AndroidEtc2/` 下的 `manifest.json` 和 `manifest.sig`。本批涉及 AOT 启动和信任边界，首次上线走 Full。

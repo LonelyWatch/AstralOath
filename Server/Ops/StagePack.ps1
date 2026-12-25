@@ -1,0 +1,92 @@
+#requires -Version 7.4
+# 组装 Windows x64 离线预演包，不构建、启动服务或写入配置。
+# 参数均为 string 目录。RuntimeRoot 含依赖和清单，ServerRoot 含 Game 和 Admin，
+# HostRoot 含启动器，CrtRoot 指向 x64 Microsoft.VC143.CRT，Output 为新建目录。
+# 输出 string 摘要。仅在全部文件复制和复核通过后写入 Files.sha256。
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$RuntimeRoot,
+    [Parameter(Mandatory)][string]$ServerRoot,
+    [Parameter(Mandatory)][string]$HostRoot,
+    [Parameter(Mandatory)][string]$CrtRoot,
+    [Parameter(Mandatory)][string]$Output
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+# 逐级检查源文件或目标目录路径，禁止通过链接跳转。Path 为 string 本地路径，
+# 输出 string 规范绝对路径。缺少文件和目录由调用方按用途检查。
+function Resolve-StagePath([string]$Path) {
+    $absolute = [IO.Path]::GetFullPath($Path, $PWD.ProviderPath)
+    for ($part = $absolute; $part; $part = [IO.Path]::GetDirectoryName($part)) {
+        if ([IO.Path]::Exists($part) -and ([IO.File]::GetAttributes($part) -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "禁止使用重解析点 $part"
+        }
+    }
+    return $absolute
+}
+
+# 将明确允许的非空文件加入清单并记录源摘要。Root 为 string 源目录，File 为 string 相对路径，
+# Target 为 string 包内路径，Expected 为 string 依赖预期摘要。输出 void，缺失、重复或损坏时抛出异常。
+function Add-StageFile([string]$Root, [string]$File, [string]$Target = $File, [string]$Expected = '') {
+    $path = Resolve-StagePath ([IO.Path]::Combine($Root, $File))
+    if (![IO.File]::Exists($path) -or [IO.FileInfo]::new($path).Length -eq 0) { throw "缺失或为空 $File" }
+    $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($Expected -and $Expected -cne $hash) { throw "依赖摘要不匹配 $File" }
+    $files.Add($Target, @{ Source = $path; Hash = $hash })
+}
+
+$destination = Resolve-StagePath $Output
+if ([IO.Path]::Exists($destination)) { throw "输出路径已存在 $destination" }
+$files = @{}
+foreach ($file in 'StageHost.exe','StageHost.dll','StageHost.runtimeconfig.json','StageHost.deps.json','MySqlConnector.dll') {
+    Add-StageFile $HostRoot $file
+}
+foreach ($file in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+    Add-StageFile $CrtRoot $file "MySql/bin/$file"
+}
+foreach ($app in 'Game/AstralOath.Server','Admin/AstralOath.Admin') {
+    foreach ($suffix in '.exe','.dll','.runtimeconfig.json','.deps.json','.staticwebassets.endpoints.json') {
+        Add-StageFile $ServerRoot "$app$suffix"
+    }
+}
+foreach ($file in 'Game/AstralOath.Battle.dll','Game/AstralOath.Shared.dll','Game/Google.Protobuf.dll',
+                   'Game/MySqlConnector.dll','Admin/MySqlConnector.dll','Game/Microsoft.Extensions.Hosting.WindowsServices.dll',
+                   'Game/System.ServiceProcess.ServiceController.dll','Game/runtimes/win/lib/net10.0/System.ServiceProcess.ServiceController.dll') {
+    Add-StageFile $ServerRoot $file
+}
+foreach ($asset in 'Index.html','Panel.css','Panel.js','Banner.css','Banner.js') {
+    foreach ($suffix in '','.gz','.br') { Add-StageFile $ServerRoot "Admin/wwwroot/$asset$suffix" }
+}
+
+# 本批 .NET / ASP.NET Core 10.0.14 与 MySQL 8.4.13 的 421 条已审核路径和摘要。
+# 统一为 UTF-8 无 BOM、LF 分隔、末尾无换行。更换依赖时需复核文件列表后主动更新此摘要。
+$manifest = Resolve-StagePath ([IO.Path]::Combine($RuntimeRoot, 'Dependencies.sha256'))
+$lines = [IO.File]::ReadAllLines($manifest)
+$bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join [char]10))
+$identity = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+if ($identity -cne 'D1F67535EAF49DC4FFDEA9680420EDC70FD16B3B4E8684796AF4A8922FF11954') {
+    throw 'Dependencies.sha256 与审核过的依赖清单不一致'
+}
+foreach ($line in $lines) {
+    $hash, $relative = $line -split '  ', 2
+    Add-StageFile $RuntimeRoot $relative -Expected $hash
+}
+
+$names = [string[]]$files.Keys
+[Array]::Sort($names, [StringComparer]::Ordinal)
+$checksums = foreach ($name in $names) {
+    $file = $files[$name]
+    $target = [IO.Path]::Combine($destination, $name)
+    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+    # 只写入已计算摘要的主数据流。File.Copy 还会携带不参与摘要的 NTFS 附加数据流。
+    $sourceStream = [IO.File]::OpenRead($file.Source)
+    try {
+        $targetStream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+        try { $sourceStream.CopyTo($targetStream) } finally { $targetStream.Dispose() }
+    } finally { $sourceStream.Dispose() }
+    if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $file.Hash) { throw "复制后摘要不匹配 $name" }
+    "$($file.Hash)  $name"
+}
+[IO.File]::WriteAllLines([IO.Path]::Combine($destination,'Files.sha256'), [string[]]$checksums, [Text.UTF8Encoding]::new($false))
+"已校验 $($files.Count) 份文件并生成预演包 $destination"
