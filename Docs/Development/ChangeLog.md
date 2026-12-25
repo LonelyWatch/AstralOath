@@ -1,5 +1,11 @@
 # 变更与交接日志
 
+## 2026-12-26 Android 资源构建保留已选纹理格式
+
+R82 的 Android ETC2 完整构建在 HybridCLR 中间步骤之后读取编辑器子目标，未能识别有效变体，因而中止。批处理在 Unity 导入前指定纹理格式，完整包与热更包共用入口已校验的变体，Foundation 与 ReplayArchive 缓存都按该值隔离。
+
+构建参数回归用例 `Tools/Tests/BundleVariantTests.ps1` 已复现并通过。Windows 原始签名已复验，保留原始母包和输入索引。两端编辑器脚本有差异，后续热更必须通过原始输入检查，不能直接改写索引。Android 构建及线上验收单独记录。
+
 ## 2026-12-26 双端首发校验与空库开服
 
 修复构建镜像只复制空目录元数据的问题。原先 `Arena/Resources` 和 Shared 下的 `Runtime/Arena` 先后阻止母包输入索引。同步保留原 GUID，普通文件缺失仍然报错。Windows 镜像 6,007 个资源目录已核对，母包输入回归 30 项通过。

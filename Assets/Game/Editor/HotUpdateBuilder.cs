@@ -198,7 +198,7 @@ namespace AstralOath.Editor
                 if (full)
                     receipt = BuildPlayer(profile, target, variant, options, config, output, development, minimalContent);
                 else
-                    receipt = BuildHotPackage(profile, target, options, config, output, archive);
+                    receipt = BuildHotPackage(profile, target, variant, options, config, output, archive);
 
                 WriteJson(Path.Combine(output, BuildReceiptName), receipt);
                 if (full)
@@ -222,7 +222,7 @@ namespace AstralOath.Editor
             }
         }
 
-        private static PackageReceipt BuildHotPackage(CharacterLabBuildProfile profile, BuildTarget target, HotUpdateBuildSettings options,
+        private static PackageReceipt BuildHotPackage(CharacterLabBuildProfile profile, BuildTarget target, string variant, HotUpdateBuildSettings options,
             AssemblyConfig config, string output, BaselineArchive archive)
         {
             CheckBundleScriptAssemblies(profile, target, options.baselinePath);
@@ -230,7 +230,7 @@ namespace AstralOath.Editor
             CompileHotAssemblies(compiled, target, archive.development);
             string aot = AotDirectory(options.baselinePath);
             var assemblies = CheckAssemblies(profile, config, compiled, aot);
-            return BuildPackage(profile, output, target, options.contentVersion, archive.player, config, assemblies,
+            return BuildPackage(profile, output, target, variant, options.contentVersion, archive.player, config, assemblies,
                 compiled, aot, RequiredHotMetadata(compiled, config, aot, archive), false);
         }
 
@@ -346,7 +346,7 @@ namespace AstralOath.Editor
                 var metadataNames = HotUpdateAotMetadata.GetRequiredNames(compiled, config.assemblies, generatedAot,
                     Directory.EnumerateFiles(generatedAot, "*.dll").Select(Path.GetFileNameWithoutExtension), new[] { "mscorlib" });
                 var metadata = ReadMetadata(generatedAot, metadataNames);
-                var receipt = BuildPackage(profile, output, target, options.contentVersion, player, config, assemblies,
+                var receipt = BuildPackage(profile, output, target, variant, options.contentVersion, player, config, assemblies,
                     compiled, generatedAot, metadataNames, embed: !options.minimal);
                 var playerFile = Path.Combine(output, profile.ExecutableName + (target == BuildTarget.Android ? ".apk" : ".exe"));
                 FoundationStreamingAssets.PlayerPath = playerFile;
@@ -578,7 +578,7 @@ namespace AstralOath.Editor
             return archive;
         }
 
-        private static PackageReceipt BuildPackage(CharacterLabBuildProfile profile, string output, BuildTarget target, long contentVersion,
+        private static PackageReceipt BuildPackage(CharacterLabBuildProfile profile, string output, BuildTarget target, string variant, long contentVersion,
             PlayerBaseline player, AssemblyConfig config, HotUpdateAssembly[] assemblies,
             string compiled, string aot, IEnumerable<string> metadataNames, bool embed)
         {
@@ -641,7 +641,7 @@ namespace AstralOath.Editor
             {
                 // Keep Unity's incremental output under the same project between releases.
                 BuiltinBuildParameters build = foundation
-                    ? new FoundationBundleBuildParameters(player.baselineId, target)
+                    ? new FoundationBundleBuildParameters(player.baselineId, variant)
                     : new BuiltinBuildParameters();
                 build.BuildOutputRoot = bundleRoot;
                 build.BuildinFileRoot = embeddedRoot;
@@ -660,7 +660,7 @@ namespace AstralOath.Editor
                     throw new BuildFailedException(result.ErrorInfo);
                 if (profile == CharacterLabBuildProfile.Foundation)
                     ArchivePackageSources(result.OutputPackageDirectory, packageVersion, Path.Combine(output, "sources"));
-                string replayDirectory=foundation?ReplayArchiveBuild.Build(bundleRoot,target,packageVersion,output,player.baselineId):null;
+                string replayDirectory=foundation?ReplayArchiveBuild.Build(bundleRoot,target,packageVersion,output,player.baselineId,variant):null;
                 Debug.Log("ASTRAL_YOOASSET_PACKAGE " + result.OutputPackageDirectory);
                 return new PackageReceipt
                 {
@@ -707,10 +707,9 @@ namespace AstralOath.Editor
         {
             private readonly string pipelineDirectory;
 
-            internal FoundationBundleBuildParameters(string baselineId, BuildTarget target)
+            // HybridCLR 的中间构建可能改变当前子目标，缓存必须沿用入口已校验的母包变体。
+            internal FoundationBundleBuildParameters(string baselineId, string variant)
             {
-                string variant = Variant(target, target == BuildTarget.Android
-                    ? (int)EditorUserBuildSettings.androidBuildSubtarget : 0);
                 pipelineDirectory = Path.GetFullPath(Path.Combine(".artifacts", "fb", variant,
                     baselineId, BundleCacheDirectoryName));
                 if (Application.platform == RuntimePlatform.WindowsEditor &&
