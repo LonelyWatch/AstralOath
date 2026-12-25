@@ -546,6 +546,190 @@ namespace AstralOath.Tests
             Create("fixture", document);
         }
 
+        // hero、stage、guid 读取正式演出节点，count 为实际受击者数，perRecipient 区分逐人特效与施法或全景。
+        // 返回 void，检查最终生成的每个特效实例及其位置，避免误复制施法层。
+        [TestCase("c1050", "c_tenebria_skill_01", 8, 2, true)]
+        [TestCase("c1050", "c_tenebria_skill_01", 8, 1, true)]
+        [TestCase("c2050", "c_tenebria_m_skill_01", 8, 2, true)]
+        [TestCase("c2050", "c_tenebria_m_skill_01", 8, 1, true)]
+        [TestCase("c1007", "c_wilderd_skill_01", 5, 2, true)]
+        [TestCase("c2007", "c_wilderd_m_skill_01", 11, 2, true)]
+        [TestCase("c1007", "c_wilderd_skill_01", 4, 2, false)]
+        [TestCase("c2007", "c_wilderd_m_skill_01", 8, 2, false)]
+        [TestCase("c1005", "c_mercedes_skill_01", 3, 2, true)]
+        [TestCase("c2005", "c_mercedes_m_skill_01", 11, 2, true)]
+        [TestCase("c1015", "c_baal_skill_01", 6, 2, true)]
+        [TestCase("c2010", "c_jerato_m_skill_01", 5, 2, true)]
+        [TestCase("c1082", "c_luluka_skill_03", 30, 3, true)]
+        [TestCase("c1110", "c_flan_skill_03", 25, 4, true)]
+        [TestCase("c1110", "c_flan_skill_03", 4, 4, false)]
+        [TestCase("c1050", "c_tenebria_skill_02", 11, 3, false)]
+        public void TargetEffectsMatchDirectRecipientsAndCasterEffectsStaySingle(string hero, string stage, int guid,
+            int count, bool perRecipient)
+        {
+            string path = $"Assets/Game/Modules/CharacterPresentation/Res/Characters/{hero}/Configs/stagept/{stage}.graph.json";
+            var graph = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(path).text);
+            var node = graph["source"]["entities"].OfType<JObject>().Single(row => (int)row["guid"] == guid);
+            Assert.That((string)node["etty"], Is.EqualTo("EFFECT"));
+            // 固定骨骼和材质，只测试该节点的接收者分发。无骨骼的演员以自身原点代替挂点。
+            node.Remove("locationParam");
+            CreateSynthetic("3.8.99");
+            runtime.GetField("currentPresentationId", Private).SetValue(playback, stage);
+            var documents = (Dictionary<string, JObject>)runtime.GetProperty("documents", Private).GetValue(playback);
+            documents.Add("effect/" + (string)node["source"],
+                JObject.Parse(@"{'primitive':[{'format':'spine','source':'fixture','ani':'animation'}]}"));
+            var actorType = Type.GetType(Module + ".BattlePreviewActor, " + Module, true);
+            Component Actor(float x)
+            {
+                var go = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor"));
+                go.transform.SetParent(root.transform, false);
+                go.transform.position = Vector3.right * x;
+                return go.AddComponent(actorType);
+            }
+            runtime.GetField("caster", Private).SetValue(playback, Actor(-4));
+            var recipients = Array.CreateInstance(actorType, count);
+            for (int i = 0; i < count; i++) recipients.SetValue(Actor(2 + i), i);
+            runtime.GetMethod("Effect", Private).Invoke(playback, new object[] { node, recipients.GetValue(0), recipients });
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .1f });
+            var positions = root.GetComponentsInChildren<MeshFilter>()
+                .Where(mesh => mesh.name == global::AstralOath.Client.Core.NodeLabel.Format("fixture"))
+                .Select(mesh => mesh.transform.parent.position.x).ToArray();
+            float singleX = (int?)node["location"] == 42 ? 3f : -4f;
+            var expected = perRecipient ? Enumerable.Range(2, count).Select(x => (float)x).ToArray() : new[] { singleX };
+            Assert.That(positions, Is.EquivalentTo(expected));
+        }
+
+        // 对照组仅在内存中将目标节点设为主目标挂点 5，重现修正前位置 12 的单人行为。正式组保留原图和全部受术者。
+        [TestCase("c1050", "c_tenebria_skill_01", 8, "tenebria_skill_01_target_front", 2)]
+        [TestCase("c1007", "c_wilderd_skill_01", 5, "wildred_sk1_target", 2)]
+        [TestCase("c1110", "c_flan_skill_03", 25, "flan_skill_03_target_pil", 4)]
+        public void RecipientLayersRenderOnTheSelectedActors(string hero, string stage, int guid, string layer, int count)
+        {
+            string path = $"Assets/Game/Modules/CharacterPresentation/Res/Characters/{hero}/Configs/stagept/{stage}.graph.json";
+            var graph = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(path).text);
+            var node = graph["source"]["entities"].OfType<JObject>().Single(row => (int)row["guid"] == guid);
+            Assert.That((int)node["location"], Is.EqualTo(12));
+            foreach (bool control in new[] { true, false })
+            {
+                node["location"] = control ? 5 : 12;
+                using var shot = new BattleStageContactTests.Shot(hero, stage, false, 960, count == 4,
+                    targetTwo: count == 2, graphJson: graph.ToString());
+                Assert.That(shot.Targets.Length, Is.EqualTo(count));
+                int seen = 0;
+                for (int i = 0; i < 100 && seen < 14; i++)
+                {
+                    shot.SeekStage(i * .1f);
+                    var copies = shot.World.GetComponentsInChildren<MeshRenderer>()
+                        .Where(r => r.enabled && r.name == global::AstralOath.Client.Core.NodeLabel.Format(layer)).ToArray();
+                    if (copies.Length == 0)
+                    {
+                        if (seen > 0) break;
+                        continue;
+                    }
+                    Assert.That(copies.Length, Is.EqualTo(control ? 1 : count));
+                    Assert.That(copies.Select(r => r.transform.position).Distinct().Count(), Is.EqualTo(copies.Length));
+                    shot.Capture(hero + (control ? "Primary" : "Recipients"), i);
+                    seen++;
+                }
+                Assert.That(seen, Is.Positive, "未检测到目标特效 " + layer);
+            }
+        }
+
+        // right 指定镜像阵营，width 指定 540 高度的视窗宽度。返回 void，逐帧检查天空图块，排除前景火花和光效的包围盒。
+        [TestCase(false, 960), TestCase(true, 960)]
+        [TestCase(false, 1260), TestCase(true, 1260)]
+        public void AlenciaSkyCoversTheLateThirdSkillShot(bool right, int width)
+        {
+            using var shot = new BattleStageContactTests.Shot("c1100", "c_alensia_skill_03", right, width, true);
+            var atlas = new Vector2(255, 1436);
+            var sky = new Rect(2, 2, 238, 515); // bg_sky_alen 在图集中旋转了 90 度。
+            int samples = 0;
+            float margin = float.PositiveInfinity;
+            float cloudMargin = float.PositiveInfinity;
+            var cloudAtlas = new Vector2(983, 1393);
+            var clouds = new[] { new Rect(2, 2, 341, 239), new Rect(666, 2, 288, 239),
+                new Rect(345, 2, 319, 239), new Rect(104, 1023, 199, 239) };
+            for (int i = 0; i <= 66; i++)
+            {
+                float t = 3.4f + i / 60f;
+                shot.SeekStage(t);
+                var layer = shot.World.GetComponentsInChildren<MeshRenderer>()
+                    .FirstOrDefault(r => r.enabled && r.name == global::AstralOath.Client.Core.NodeLabel.Format("alencia_sk3_2eff_b"));
+                if (!layer) continue;
+                var corners = shot.AtlasCorners(layer.transform, atlas, sky);
+                if (corners.Length == 0) continue;
+                Assert.That(corners.Length, Is.EqualTo(4));
+                float left = corners.Min(p => p.x), rightEdge = corners.Max(p => p.x);
+                float bottom = corners.Min(p => p.y), top = corners.Max(p => p.y);
+                margin = Mathf.Min(margin, Mathf.Min(-left, rightEdge - 1), Mathf.Min(-bottom, top - 1));
+                var foreground = shot.Effect("alencia_sk3_2eff_f").transform;
+                for (int j = 0; j < clouds.Length; j++)
+                {
+                    // 前层 4、5 组各两块变形云，逐块检查朝向视窗外部的边界。第 5 组在 2.1 秒已透明。
+                    if (j >= 2 && samples >= 12) break;
+                    var part = shot.AtlasCorners(foreground, cloudAtlas, clouds[j]);
+                    Assert.That(part, Is.Not.Empty);
+                    float xMin = part.Min(p => p.x), xMax = part.Max(p => p.x);
+                    float yMin = part.Min(p => p.y), yMax = part.Max(p => p.y);
+                    if (samples % 6 == 0)
+                        TestContext.WriteLine($"Cloud {j} {t:F3}s [{xMin:F3},{xMax:F3}] [{yMin:F3},{yMax:F3}]");
+                    bool onLeft = (j % 2 == 0) != right;
+                    cloudMargin = Mathf.Min(cloudMargin, onLeft ? -xMin : xMax - 1f, -yMin);
+                    if (j == 0)
+                    {
+                        // 左半层向右下旋转至 0.81°，只看最上方顶点会遗漏斜边露出的细缝。
+                        var seam = shot.AtlasCorners(foreground, cloudAtlas, new Rect(2, 2, 341, .1f));
+                        cloudMargin = Mathf.Min(cloudMargin, seam.Min(p => p.y) - 1f);
+                    }
+                }
+                if (samples % 6 == 0)
+                {
+                    TestContext.WriteLine($"Sky {t:F3}s bounds [{left:F3},{rightEdge:F3}] [{bottom:F3},{top:F3}]");
+                    if (!right) shot.Capture("AlenciaSky" + width, i);
+                }
+                samples++;
+            }
+            Assert.That(samples, Is.GreaterThanOrEqualTo(25), "未采集到完整天空段");
+            Assert.That(margin, Is.GreaterThanOrEqualTo(-.001f), "天空贴图边缘进入画面");
+            Assert.That(cloudMargin, Is.GreaterThanOrEqualTo(-.001f), "云层贴图边缘进入画面");
+        }
+
+        // right 指定镜像方向，width 为 540 高视窗的宽度。返回 void，分别断言龙首、龙爪段的可见底图覆盖范围。
+        [TestCase(false, 960), TestCase(true, 960)]
+        [TestCase(false, 1260), TestCase(true, 1260)]
+        public void MortBackgroundCoversBothDragonShots(bool right, int width)
+        {
+            using var shot = new BattleStageContactTests.Shot("c1104", "c_mort_skill_03", right, width, true);
+            var names = new[] { "mort_skeff_sk3_1_bg", "mort_skeff_sk3_2_bg" };
+            var atlas = new[] { new Vector2(1700, 483), new Vector2(1034, 566) };
+            var region = new[] { new Rect(2, 2, 1029, 475), new Rect(2, 2, 1030, 562) };
+            var samples = new int[2];
+            float margin = float.PositiveInfinity;
+            for (int i = 0; i <= 110; i++)
+            {
+                float t = 3f + i / 20f;
+                shot.Seek(t);
+                var layers = shot.World.GetComponentsInChildren<MeshRenderer>();
+                for (int j = 0; j < names.Length; j++)
+                {
+                    var layer = layers.FirstOrDefault(r => r.enabled &&
+                        r.name == global::AstralOath.Client.Core.NodeLabel.Format(names[j]));
+                    if (!layer) continue;
+                    var corners = shot.AtlasCorners(layer.transform, atlas[j], region[j]);
+                    if (corners.Length == 0) continue;
+                    Assert.That(corners.Length, Is.EqualTo(j == 0 ? 12 : 4), "第一段为沿两侧分片的变形网格");
+                    float left = corners.Min(p => p.x), rightEdge = corners.Max(p => p.x);
+                    float bottom = corners.Min(p => p.y), top = corners.Max(p => p.y);
+                    margin = Mathf.Min(margin, Mathf.Min(-left, rightEdge - 1), Mathf.Min(-bottom, top - 1));
+                    if (samples[j]++ % 8 != 0) continue;
+                    TestContext.WriteLine($"{names[j]} {t:F3}s [{left:F3},{rightEdge:F3}] [{bottom:F3},{top:F3}]");
+                    if (!right) shot.Capture("MortSky" + width, i);
+                }
+            }
+            Assert.That(samples, Has.All.GreaterThan(5), "两个分镜均需采集到底图");
+            Assert.That(margin, Is.GreaterThanOrEqualTo(-.001f), "魔勒龙形演出背景露边");
+        }
+
         [TestCase(false, true, 1)]
         [TestCase(true, true, 1)]
         [TestCase(true, false, -1)]

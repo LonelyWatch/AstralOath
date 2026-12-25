@@ -8,30 +8,33 @@ using Xunit;
 
 public sealed class BattleB14GrowthTests
 {
-    private static readonly string[] Covenant = ["c1104", "c5004", "c1112"];
-    private static readonly string[] OutsideCovenant = ["c5050", "c4071"];
+    private static readonly string[] Configured = ["c1104", "c5004", "c1112"];
+    private static readonly string[] OutsideSummon = ["c5050", "c4071"];
 
     [Fact]
-    public void OnlyTheThreeOrdinaryAndMoonlightTemplatesJoinCovenant()
+    public void CovenantExcludesPolitisButKeepsHerInTheSharedSummonCatalog()
     {
         var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
         using var stream = typeof(SummonCatalog).Assembly.GetManifestResourceStream("AstralOath.SummonBanners")!;
         var config = JsonSerializer.Deserialize<SummonConfiguration>(stream, SummonCatalog.JsonOptions)!;
-        Assert.Equal(Covenant, config.Heroes.SkipWhile(id => id != Covenant[0]).Take(Covenant.Length));
+        Assert.Equal(Configured, config.Heroes.SkipWhile(id => id != Configured[0]).Take(Configured.Length));
+        Assert.Contains("c1112", config.CovenantExcludedHeroes!);
+        Assert.DoesNotContain("c1112", catalog.WishHeroCandidates);
         var wish = catalog.DefaultWishlist();
-        string[] standard = ["c1104", "c1112"];
+        string[] standard = ["c1104"];
         wish = catalog.ValidateWishlist(wish with {
             Heroes = standard.Concat(wish.Heroes!).Distinct().Take(config.WishlistSize).ToArray()
         });
         var banner = Assert.Single(catalog.Active(DateTimeOffset.UtcNow), b => b.Id == "covenant");
         var entries = catalog.Entries(banner, wish);
-        foreach (string id in Covenant)
+        Assert.DoesNotContain(entries, row => row.Kind == "hero" && row.TemplateId == "c1112");
+        foreach (string id in new[] { "c1104", "c5004" })
         {
             var entry = Assert.Single(entries, row => row.Kind == "hero" && row.TemplateId == id);
             Assert.True(entry.Weight > 0);
             Assert.Equal(standard.Contains(id), catalog.WishHeroCandidates.Contains(id));
         }
-        foreach (string id in OutsideCovenant)
+        foreach (string id in OutsideSummon)
         {
             Assert.True(HeroLaunchPolicy.Current.Allows(id));
             Assert.Equal(id == "c4071" ? 3 : 5, catalog.HeroGrades[id]);
@@ -73,7 +76,7 @@ public sealed class BattleB14GrowthTests
         Assert.Equal(75, fees.Length);
         Assert.Equal(30, steps.Length);
         var data = BattleBatch02Tests.Catalog();
-        foreach (var id in Covenant.Concat(OutsideCovenant))
+        foreach (var id in Configured.Concat(OutsideSummon))
         {
             int slot = id switch
             {

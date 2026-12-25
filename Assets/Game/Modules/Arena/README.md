@@ -247,9 +247,9 @@ R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `Ac
 
 左侧原有的赛季标题按录像 00:34 的金色标题、白色副行排版。项目采用「逐风赛季」「第1期」，不显示起止日期。修改时更新 `Configs/ArenaZhHans.json` 的 `tower.season`。关卡奖励和备战连胜栏参考同一录像 03:26 的位置。
 
-备战连胜栏由 `ArenaTower` 配队页管理，副本编队不展示。上排显示已取得的连胜次数，下排优先显示本关可得的首通积分，已首通的关卡改为显示连胜加成，征服点图标后始终标出获胜合计。已连胜两场时，下场胜利可得 8 点基础奖励和 2 点连胜加成，图标后显示 +10。段位积分仅限首通。双加号、向下箭头和征服点均使用现有图标，不拦截点击。图标和文字由 `ArenaUiBuilder.ConfigureTowerStreak` 统一制作，单独刷新现有预制使用 `ArenaUiBuilder.RefreshTowerStreak`。
+备战连胜栏由 `ArenaTower` 配队页管理，副本编队不展示。上排显示已取得的连胜次数，下排优先显示本关可得的首通积分，已首通的关卡改为显示连胜加成，征服点图标后始终标出获胜合计。已连胜两场时，下场胜利可得 20 点基础奖励和 2 点连胜加成，图标后显示 +22。段位积分仅限首通。双加号、向下箭头和征服点均使用现有图标，不拦截点击。图标和文字由 `ArenaUiBuilder.ConfigureTowerStreak` 统一制作，单独刷新现有预制使用 `ArenaUiBuilder.RefreshTowerStreak`。
 
-首通与重打获胜均发放征服点。全部关卡每胜基础奖励均为 8 点。第 2、3、4 场及以上连胜分别额外获得 1、2、3 点，失败清空连胜。选关和备战共用 `GET /api/arena/tower` 的 `stages[].reward` 与 `nextWinBonus` 预览下一场胜利的奖励，`winStreak` 表示已经取得的连胜次数。
+首通与重打获胜均发放征服点。全部关卡每胜基础奖励均为 20 点。第 2 至第 5 胜分别额外获得 1 至 4 点，第 6 胜起固定额外获得 5 点，失败清空连胜。选关和备战共用 `GET /api/arena/tower` 的 `stages[].reward` 与 `nextWinBonus` 预览下一场胜利的奖励，`winStreak` 表示已经取得的连胜次数。
 
 返回关卡页时，组合层将 `GET /api/arena/tower/battles/{id}/reward` 的收据传给 `ArenaTowerBinder.LastBattleReward`。状态行按该场实际到账额和连胜加成显示，选择关卡后恢复选关提示。缺少收据时只显示选关提示。钱包、连胜和首通队伍均由服务端维护。
 

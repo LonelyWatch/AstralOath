@@ -110,10 +110,10 @@ namespace AstralOath.Client.BattleScene
             if(global<=values.Max())
             {
                 const string white="255,255,255,255", black="0,0,0,255";
-                // Layer layer 为当前遮幕，int id、float depth、string color 为源节点编号、全局层和颜色。
+                // Layer layer 为当前遮幕，int id、float depth、string color、float? localDepth 为源节点编号、全局层、颜色和局部层。
                 // 返回 bool，只接受对应技能图中已核对的前景遮幕，新增遮幕或层级变化仍需诊断。
-                static bool Matches(Layer layer,int id,float depth,string color) =>
-                    (int?)layer.Node["guid"]==id && Number(layer.Node,"localZ")==-1f &&
+                static bool Matches(Layer layer,int id,float depth,string color,float? localDepth=-1f) =>
+                    (int?)layer.Node["guid"]==id && (localDepth.HasValue ? Number(layer.Node,"localZ")==localDepth.Value : layer.Node["localZ"]==null) &&
                     Number(layer.Node,"globalZ")==depth && (string)layer.Node["color"]==color;
 
                 if(candidates.Length==1 && global==values[0])
@@ -128,6 +128,9 @@ namespace AstralOath.Client.BattleScene
                         "c_tywin_m_skill_03" => Matches(layer,28,1f,white),
                         "c_roenna_skill_03" => Matches(layer,18,1f,white),
                         "c_bellona_a01_skill_03" => Matches(layer,29,999f,black),
+                        // 冲锋收尾的白幕盖住同层尾粒子。两版演出的遮幕均未指定局部层。
+                        "c_krau_skill_03" => Matches(layer,44,1f,white,null),
+                        "c_krau_skill_03_2" => Matches(layer,53,1f,white,null),
                         _ => false
                     };
                     if(covered)return null;
@@ -242,6 +245,7 @@ namespace AstralOath.Client.BattleScene
                     ApplyLayout(node);
                     break;
                 case "BGSHOW":
+                    if ((bool?)node["show"] == true) FrameConcert = false;
                     // Ordinary summon banners retain their configured stage behind the action.
                     // The combat, replay and cut-in curtains keep their source behavior.
                     float brightness = (bool?)node["show"] == true ? 1f : KeepDimStage ? .34f : 0f;
@@ -285,6 +289,7 @@ namespace AstralOath.Client.BattleScene
             if (mode == 1)
             {
                 FrameSourceCast = false;
+                FrameConcert = false;
                 objectShotCrop = 1f;
                 RestoreLayout();
                 return;

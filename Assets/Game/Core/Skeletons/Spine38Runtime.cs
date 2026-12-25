@@ -115,6 +115,7 @@ namespace AstralOath.Client.Skeletons
                     }
                     else { clipping.ClipEnd(slot); continue; } // Paths, points and bounding boxes are non-rendering.
                     var light = attachmentColor * new Color(slot.R * skeleton.R, slot.G * skeleton.G, slot.B * skeleton.B, slot.A * skeleton.A);
+                    if (AdjustRegion != null && light.a > 0f) AdjustRegion(slot.Data.Name, vertices, length);
                     var dark = slot.HasSecondColor ? new Color(slot.R2, slot.G2, slot.B2) : Color.black;
                     var texture = (Texture2D)atlasRegion.page.rendererObject;
                     var blend = Blend(slot.Data.BlendMode);

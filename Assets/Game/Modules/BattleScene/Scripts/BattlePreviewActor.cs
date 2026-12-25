@@ -588,7 +588,10 @@ namespace AstralOath.Client.BattleScene
                 PlaySourceClip(animation, true, mixSeconds);
         }
 
-        internal void PlayBattleIdle()
+        internal void PlayBattleIdle() => BlendBattleIdle(IdleRecoveryMixSeconds);
+
+        // seconds 为待机混合秒数，全屏遮罩期间允许直接切换。保留失能和回合准备分支，无返回值。
+        internal void BlendBattleIdle(float seconds)
         {
             if (player == null || defeatPose || !playingBattleAnimation) return;
             playingBattleAnimation = false;
@@ -598,7 +601,7 @@ namespace AstralOath.Client.BattleScene
             else
             {
                 var body = PresentationRenderer;
-                PlayIdleLoop(body && body.forceRenderingOff ? 0f : IdleRecoveryMixSeconds);
+                PlayIdleLoop(body && body.forceRenderingOff ? 0f : seconds);
             }
         }
 

@@ -51,7 +51,12 @@ namespace AstralOath.Client.Bootstrap
         private int requestedExitCode;
         private Task shutdownTask;
 
-        private void Awake() => Application.wantsToQuit += WantsToQuit;
+        // 无参数和返回值。登录画面显示前恢复设备帧率，持有退出事件至当前启动对象销毁。
+        private void Awake()
+        {
+            ClientPreferences.ApplyFrameRate();
+            Application.wantsToQuit += WantsToQuit;
+        }
 
         private async void Start()
         {

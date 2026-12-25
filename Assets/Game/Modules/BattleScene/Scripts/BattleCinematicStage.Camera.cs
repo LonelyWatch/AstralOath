@@ -102,6 +102,10 @@ namespace AstralOath.Client.BattleScene
         private const float CastHeight = 960f;
         internal const float CastCrop = CastHeight / 1080f;
         internal bool FrameSourceCast { get; set; }
+        // 演唱会舞台的地平线按镜头高度固定，不能跟随施法者在阵型中的行高。
+        // 观众席的最短下沿只有约 0.38 屏，高度取 84% 给横移与镜像构图留出余量。
+        internal bool FrameConcert { get; set; }
+        private const float ConcertCrop = .84f;
         private float objectShotCrop = 1f;
         internal Func<Vector2> OpeningPlateRange { get; set; }
         private BattlePreviewActor[] horizonFormation;
@@ -153,6 +157,8 @@ namespace AstralOath.Client.BattleScene
         private Vector3 FocusPoint(int location, Vector3 offset)
         {
             if (FrameSourceCast) offset *= CastHeight / 720f;
+            // 偶像近景 CAM 13 以 720 高的演出画面为基准上移 100，镜头裁切后同步换算以保留头饰。
+            if (FrameConcert && location == 11) offset *= ConcertCrop * 1080f / 720f;
             var point = Anchor(location) + offset;
             point.z = originalPosition.z;
             return point;
@@ -175,6 +181,7 @@ namespace AstralOath.Client.BattleScene
         private float GroundOffset(int location)
         {
             if (location == 0) return 0f;
+            if (FrameConcert) return originalSize * .5f;
             if (FrameSourceCast) return originalSize * CastCrop * .6f;
             if (location == 32 && SharedFormationOrigin != null)
             {
@@ -222,7 +229,8 @@ namespace AstralOath.Client.BattleScene
             if (!running || !camera) return;
             camera.orthographicSize = EffectiveSize();
             if (hasFocus && !pan.HasValue)
-                basePosition = Framed(FocusPoint(activeFocusLocation, activeFocusOffset), activeGroundOffset);
+                basePosition = Framed(FocusPoint(activeFocusLocation, activeFocusOffset),
+                    FrameConcert ? GroundOffset(activeFocusLocation) : activeGroundOffset);
             Vector3 requested = basePosition + shakeOffset;
             if (activeFocusLocation == 42 && hasFocus && horizonFormation?.Length > 0)
             {
@@ -255,8 +263,8 @@ namespace AstralOath.Client.BattleScene
             }
             // The narrower of the two sky plates covers 1202 px at 540 px high.
             // Crop only beyond that width, keeping the artwork and actors in one space.
-            camera.orthographicSize *= FrameSourceCast
-                ? CastCrop * Mathf.Min(1f, (20f / 9f) / camera.aspect)
+            camera.orthographicSize *= FrameSourceCast || FrameConcert
+                ? (FrameConcert ? ConcertCrop : CastCrop) * Mathf.Min(1f, (20f / 9f) / camera.aspect)
                 : objectShotCrop;
             if (OpeningPlateRange != null)
             {
@@ -309,6 +317,7 @@ namespace AstralOath.Client.BattleScene
             foreach (var shake in cameraShakes) shake.Player.Dispose();
             cameraShakes.Clear(); shakeOffset = Vector3.zero; hasFocus = false;
             FrameSourceCast = false;
+            FrameConcert = false;
             objectShotCrop = 1f;
             OpeningPlateRange = null;
             horizonFormation = null;

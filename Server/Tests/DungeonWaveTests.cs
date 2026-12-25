@@ -36,22 +36,23 @@ public sealed class DungeonWaveTests
         Assert.NotEqual(PreviousRulesHash(battle), battle.RulesHash);
     }
 
-    /// <summary>参数 battle 为载入正式目录的副本战斗服务。返回 string，按上个版本的格式独立生成旧局摘要。</summary>
-    private static string PreviousRulesHash(DungeonBattle battle)
+    /// <summary>用正式目录 battle、选敌版本 targeting 独立重算规则 39 的旧局摘要，返回 string。</summary>
+    private static string PreviousRulesHash(DungeonBattle battle, string targeting = "targeting.v3")
     {
         using var artifacts = typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
         using var monsters = typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.MonsterCatalog")!;
-        var rules = string.Join("|", "dungeon.v2.waves", battle.BattleHash, BattlePreviewFactory.RulesVersion,
-            "targeting.v3", EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifacts)),
+        var rules = string.Join("|", "dungeon.v2.waves", battle.BattleHash, 39u,
+            targeting, EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifacts)),
             Convert.ToHexString(SHA256.HashData(monsters)));
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
     }
 
-    /// <summary>参数 legacy 指示是否恢复旧局。返回 void，断言新局按站位抽取，旧局仍选克制目标，角色传入次序变化时可续战。</summary>
+    /// <summary>参数 restored39 指示旧战斗规则，legacy 指示旧选敌策略。返回 void，断言还原规则和选敌，角色传入次序变化时可续战。</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(bool legacy)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(bool restored39, bool legacy)
     {
         var battle = new DungeonBattle();
         var source = Source();
@@ -62,13 +63,14 @@ public sealed class DungeonWaveTests
             new BattleOwnedHero(slot == 1 ? "c1001" : "c1004", 60, 6, 6))).ToArray();
         var ordered = allies.OrderBy(hero => hero.Slot).ToArray();
         var frozen = battle.FreezeMonsters();
-        var hash = legacy ? PreviousRulesHash(battle) : battle.RulesHash;
+        var hash = restored39 ? PreviousRulesHash(battle, legacy ? BattleAiPolicy.TargetingVersion : BattleAiPolicy.DungeonTargetingVersion) : battle.RulesHash;
         var ai = new BattleAiPolicy(battle.Catalog);
         var slots = new HashSet<int>();
         for (ulong seed = 0; seed < 12; seed++)
         {
-            var room = battle.Create("tie", seed, allies, formation, frozen, legacy ? hash : null);
+            var room = battle.Create("tie", seed, allies, formation, frozen, restored39 ? hash : null);
             var opening = room.Read(0);
+            Assert.Equal(restored39 ? 39u : 40u, opening.Snapshot.RulesVersion);
             Assert.Equal(hash, opening.ContentHash);
             var target = opening.Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId;
             slots.Add(opening.Snapshot.GetUnit(target).Slot.Position);

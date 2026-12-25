@@ -152,7 +152,13 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 39;
+        public const uint RulesVersion = 40;
+        public const uint PreviousRulesVersion = 39;
+
+        /// <summary>校验服务端保存的战斗能否按原规则继续。</summary>
+        /// <param name="version">uint，已保存的规则版本。</param>
+        /// <returns>bool，当前版本和仍可恢复的上一版本返回 true。</returns>
+        public static bool SupportsRules(uint version) => version == RulesVersion || version == PreviousRulesVersion;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 
@@ -162,8 +168,8 @@ namespace AstralOath.Shared.Battle
 
         public static BattleMatch Create(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel = false,
-            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve) =>
-            CreateMatch(battleId, seed, data, allyHeroIds, enemyHeroIds, duel, null, frenzy: frenzy, mode: mode);
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve, uint rulesVersion = RulesVersion) =>
+            CreateMatch(battleId, seed, data, allyHeroIds, enemyHeroIds, duel, null, frenzy: frenzy, mode: mode, rulesVersion: rulesVersion);
 
         public static BattleMatch CreateOwned(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<BattleOwnedHero> allyHeroes, BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
@@ -176,7 +182,7 @@ namespace AstralOath.Shared.Battle
 
         public static BattleMatch CreateOwnedDuel(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleOwnedHero> defenders, IReadOnlyList<int> allySlots = null,
-            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve, uint rulesVersion = RulesVersion)
         {
             if (allies == null || defenders == null || allies.Count < 1 || allies.Count > 4 ||
                 defenders.Count < 1 || defenders.Count > 4 || allies.Any(hero => hero == null) || defenders.Any(hero => hero == null))
@@ -184,12 +190,12 @@ namespace AstralOath.Shared.Battle
             if (allySlots != null && (allySlots.Count != allies.Count || allySlots.Any(i => i < 1 || i > 4) ||
                 allySlots.Distinct().Count() != allies.Count)) throw new ArgumentException("Invalid ally formation positions.");
             return CreateMatch(battleId, seed, data, allies.Select(hero => hero.HeroId).ToArray(),
-                defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders, allySlots, frenzy: frenzy, mode: mode);
+                defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders, allySlots, frenzy: frenzy, mode: mode, rulesVersion: rulesVersion);
         }
 
         public static BattleMatch CreateOwnedEncounter(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleUnit> enemies, IReadOnlyList<int> allySlots = null,
-            BattleMonsterCatalog monsters = null, IReadOnlyList<BattleWaveDefinition> waves = null)
+            BattleMonsterCatalog monsters = null, IReadOnlyList<BattleWaveDefinition> waves = null, uint rulesVersion = RulesVersion)
         {
             if (allies == null || allies.Count < 1 || allies.Count > BattleSlot.PositionsPerSide ||
                 allies.Any(hero => hero == null))
@@ -210,15 +216,16 @@ namespace AstralOath.Shared.Battle
                 waves!=null && waves.Any(wave=>wave==null || wave.Enemies.Any(unit=>!Supported(unit))))
                 throw new ArgumentException("Select one to four supported enemy monsters in unique positions.", nameof(enemies));
             return CreateMatch(battleId, seed, data, allies.Select(hero => hero.HeroId).ToArray(), null,
-                false, allies, allySlots: allySlots, mode: BattleMode.Pve, encounterEnemies: enemyUnits, monsters:monsters,waves:waves);
+                false, allies, allySlots: allySlots, mode: BattleMode.Pve, encounterEnemies: enemyUnits, monsters:monsters,waves:waves, rulesVersion: rulesVersion);
         }
 
         private static BattleMatch CreateMatch(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel,
             IReadOnlyList<BattleOwnedHero> owned, IReadOnlyList<BattleOwnedHero> defenders = null, IReadOnlyList<int> allySlots = null,
             BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve, IReadOnlyList<BattleUnit> encounterEnemies = null,
-            BattleMonsterCatalog monsters = null, IReadOnlyList<BattleWaveDefinition> waves = null)
+            BattleMonsterCatalog monsters = null, IReadOnlyList<BattleWaveDefinition> waves = null, uint rulesVersion = RulesVersion)
         {
+            if (!SupportsRules(rulesVersion)) throw new ArgumentOutOfRangeException(nameof(rulesVersion));
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (data.schemaVersion != 2) throw new ArgumentException("Unsupported battle catalog schema.", nameof(data));
             var heroes = data.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
@@ -254,7 +261,7 @@ namespace AstralOath.Shared.Battle
 
             // The local exercise starts with souls to make all three heroes' Soul Burns testable.
             var rules = new BattleFlowRules(openingReadinessMaxBp: 500, initialAllySoul: duel || owned != null ? 0 : 20, frenzy: frenzy, mode: mode);
-            return new BattleMatch(battleId, RulesVersion, seed, new BattleFormation(roster), programs, rules,waves);
+            return new BattleMatch(battleId, rulesVersion, seed, new BattleFormation(roster), programs, rules,waves);
 
             void ValidateRoster(IReadOnlyList<string> selection, string parameter)
             {

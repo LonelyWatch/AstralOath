@@ -12,14 +12,14 @@ public sealed class ArenaTowerTests
 {
     private const string Tower = "/api/arena/tower";
 
-    // 无参数，返回 void。校验全部关卡每胜固定发放八点基础征服点。
+    // 无参数，返回 void。校验全部关卡每胜固定发放二十点基础征服点。
     [Fact]
-    public void EveryStageAwardsEightBaseConquestPoints()
+    public void EveryStageAwardsTwentyBaseConquestPoints()
     {
         var stages = new TowerCatalog().Stages;
         Assert.Equal(100, stages.Length);
         foreach (var stage in stages)
-            Assert.Equal(8, stage.Reward);
+            Assert.Equal(20, stage.Reward);
     }
 
     [Theory]
@@ -235,13 +235,15 @@ public sealed class ArenaTowerTests
             new { requestId = SocialFixture.Id(), heroInstanceIds = team })));
         await Task.WhenAll(invitations.Select(invite => Win(player, invite)));
         long points = await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId);
-        Assert.Equal(17, points);
-        Assert.Equal(8, initial.GetProperty("stages")[0].GetProperty("reward").GetInt32());
+        Assert.Equal(41, points);
+        Assert.Equal(20, initial.GetProperty("stages")[0].GetProperty("reward").GetInt32());
         Assert.Equal(0, initial.GetProperty("nextWinBonus").GetInt32());
         var receipts = await Task.WhenAll(invitations.Select(i => SocialFixture.Get(player, RewardPath(i))));
+        using var surrender = await player.PostAsJsonAsync(Tower + "/battles/" + invitations[0].GetProperty("roomId").GetString() + "/surrender", new { });
+        Assert.Equal(HttpStatusCode.Conflict, surrender.StatusCode);
         var ordered = receipts.OrderBy(r => r.GetProperty("winStreak").GetInt32()).ToArray();
-        AssertReward(ordered[0], 1, 8, 0, 1);
-        AssertReward(ordered[1], 1, 8, 1, 2);
+        AssertReward(ordered[0], 1, 20, 0, 1);
+        AssertReward(ordered[1], 1, 20, 1, 2);
         var state = await SocialFixture.Get(player, Tower);
         int start = initial.GetProperty("score").GetInt32();
         Assert.Equal(10, initial.GetProperty("scorePerClear").GetInt32());
@@ -265,23 +267,58 @@ public sealed class ArenaTowerTests
             var repeat = await SocialFixture.Post(player, Tower + "/stages/1/challenge",
                 new { requestId = SocialFixture.Id(), heroInstanceIds = formations.First(v => !frozen.SequenceEqual(v)) });
             await Win(player, repeat);
-            AssertReward(await SocialFixture.Get(player, RewardPath(repeat)), 1, 8, streak == 3 ? 2 : 3, streak);
+            AssertReward(await SocialFixture.Get(player, RewardPath(repeat)), 1, 20, streak - 1, streak);
         }
         var final = await SocialFixture.Get(player, Tower);
         Assert.Equal(start + 10, final.GetProperty("score").GetInt32());
-        Assert.Equal(49, final.GetProperty("conquestPoints").GetInt64());
-        Assert.Equal(3, final.GetProperty("nextWinBonus").GetInt32());
+        Assert.Equal(110, final.GetProperty("conquestPoints").GetInt64());
+        Assert.Equal(5, final.GetProperty("nextWinBonus").GetInt32());
         Assert.Equal(50, await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p", playerId));
-        Assert.Equal(8, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p", playerId));
+        Assert.Equal(20, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p", playerId));
         Assert.True(JsonElement.DeepEquals(receipts[0], await SocialFixture.Get(player, RewardPath(invitations[0]))));
         var (second, _) = await f.Guest(); using var other = second;
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(RewardPath(invitations[0]))).StatusCode);
         Assert.Equal(record.GetRawText(), (await SocialFixture.Get(player, Tower + "/stages/1/clear-team")).GetRawText());
     }
 
-    // 无参数，返回 Task。满连胜时末关发放八点基础及三点加成，终局重试不重复入账。
+    /// <summary>旧战局重启后沿用开战时的基础点数，连胜加成按终局计算，新战局使用新的基础点数。</summary>
     [MySqlFact]
-    public async Task FourthVictoryAtStage100CreditsElevenPointsExactlyOnce()
+    public async Task PendingBattlePreservesFrozenBaseAndUsesCurrentStreakBonusAtSettlement()
+    {
+        await using var f = await SocialFixture.Create();
+        var (account, playerId) = await f.Guest(); using var player = account;
+        string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var boost = new MySqlCommand("UPDATE inventory_hero SET stars=6,level=60 WHERE player_id=@p", db);
+        boost.Parameters.AddWithValue("@p", playerId);
+        await boost.ExecuteNonQueryAsync();
+        Task<JsonElement> Challenge(HttpClient http) => SocialFixture.Post(http, Tower + "/stages/1/challenge",
+            new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { hero } });
+        var pending = await Challenge(player);
+        using var setup = new MySqlCommand("""
+            UPDATE arena_tower_battle SET defense=JSON_SET(defense,'$.reward',8)
+              WHERE player_id=@p AND id=@id AND outcome=0;
+            UPDATE arena_tower_player SET win_streak=5 WHERE player_id=@p;
+            """, db);
+        setup.Parameters.AddWithValue("@p", playerId);
+        setup.Parameters.AddWithValue("@id", pending.GetProperty("roomId").GetString());
+        Assert.Equal(2, await setup.ExecuteNonQueryAsync());
+
+        await using var restart = f.Restart();
+        using var client = restart.CreateBattleClient();
+        client.DefaultRequestHeaders.Authorization = player.DefaultRequestHeaders.Authorization;
+        await Win(client, pending);
+        AssertReward(await SocialFixture.Get(client, RewardPath(pending)), 1, 8, 5, 6);
+        var next = await Challenge(client);
+        await Win(client, next);
+        AssertReward(await SocialFixture.Get(client, RewardPath(next)), 1, 20, 5, 7);
+        Assert.Equal(38, (await SocialFixture.Get(client, Tower)).GetProperty("conquestPoints").GetInt64());
+    }
+
+    // 无参数，返回 Task。满连胜时末关发放二十点基础及五点加成，终局重试不重复入账。
+    [MySqlFact]
+    public async Task SeventhVictoryAtStage100CreditsTwentyFivePointsExactlyOnce()
     {
         await using var f = await SocialFixture.Create();
         var (account, playerId) = await f.Guest(); using var player = account;
@@ -303,7 +340,7 @@ public sealed class ArenaTowerTests
                 SELECT player_id,realm_id,acquisition_order,'weapon',@weapon FROM inventory_hero
                 WHERE player_id=@player AND instance_id=@hero;
                 INSERT INTO arena_tower_player(player_id,realm_id,flag_clock,win_streak)
-                VALUES(@player,'undying-memory',UTC_TIMESTAMP(6),3) ON DUPLICATE KEY UPDATE win_streak=3;
+                VALUES(@player,'undying-memory',UTC_TIMESTAMP(6),6) ON DUPLICATE KEY UPDATE win_streak=6;
                 """, db, tx);
             setup.Parameters.AddWithValue("@weapon", id);
             setup.Parameters.AddWithValue("@player", playerId);
@@ -312,22 +349,22 @@ public sealed class ArenaTowerTests
             await tx.CommitAsync();
         }
         var before = await SocialFixture.Get(player, Tower);
-        Assert.Equal(3, before.GetProperty("winStreak").GetInt32());
-        Assert.Equal(3, before.GetProperty("nextWinBonus").GetInt32());
-        Assert.Equal(8, before.GetProperty("stages")[99].GetProperty("reward").GetInt32());
+        Assert.Equal(6, before.GetProperty("winStreak").GetInt32());
+        Assert.Equal(5, before.GetProperty("nextWinBonus").GetInt32());
+        Assert.Equal(20, before.GetProperty("stages")[99].GetProperty("reward").GetInt32());
         Assert.Equal(0, before.GetProperty("conquestPoints").GetInt64());
         var invite = await SocialFixture.Post(player, Tower + "/stages/100/challenge",
             new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { hero } });
         await Win(player, invite);
-        AssertReward(await SocialFixture.Get(player, RewardPath(invite)), 100, 8, 3, 4);
+        AssertReward(await SocialFixture.Get(player, RewardPath(invite)), 100, 20, 5, 7);
         var after = await SocialFixture.Get(player, Tower);
         Assert.Equal(before.GetProperty("score").GetInt32() + 10, after.GetProperty("score").GetInt32());
         Assert.False(after.GetProperty("stages")[98].GetProperty("cleared").GetBoolean());
         Assert.True(after.GetProperty("stages")[99].GetProperty("cleared").GetBoolean());
-        Assert.Equal(4, after.GetProperty("winStreak").GetInt32());
-        Assert.Equal(11, after.GetProperty("conquestPoints").GetInt64());
-        Assert.Equal(11, await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId));
-        Assert.Equal(11, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p AND stage=100", playerId));
+        Assert.Equal(7, after.GetProperty("winStreak").GetInt32());
+        Assert.Equal(25, after.GetProperty("conquestPoints").GetInt64());
+        Assert.Equal(25, await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId));
+        Assert.Equal(25, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p AND stage=100", playerId));
         Assert.Equal(10, await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p", playerId));
         await using var restart = f.Restart();
         using var client = restart.CreateBattleClient();
@@ -341,7 +378,120 @@ public sealed class ArenaTowerTests
         Assert.True(JsonElement.DeepEquals(record.GetProperty("result"), restored.GetProperty("snapshot")));
     }
 
+    /// <summary>无参数，返回 Task。核对并发投降、迟到出招、战报终帧、重启重读和跨账号隔离。</summary>
+    [MySqlFact]
+    public async Task TowerSurrenderEndsOnceAndPersistsThroughRestart()
+    {
+        await using var f = await SocialFixture.Create();
+        var (account, playerId) = await f.Guest(); using var player = account;
+        var (second, _) = await f.Guest(); using var other = second;
+        var ids = InventoryTests.AssertStarters(await InventoryTests.Read(player, default));
+        var before = await SocialFixture.Get(player, Tower);
+        var request = new { requestId = SocialFixture.Id(), heroInstanceIds = ids.Take(3).ToArray() };
+        var invite = await SocialFixture.Post(player, Tower + "/stages/1/challenge", request);
+        var id = invite.GetProperty("roomId").GetString()!;
+        string path = Tower + "/battles/" + id;
+        var command = BasicAttack(invite, invite.GetProperty("opening").GetProperty("snapshot"));
+        var reply = await SocialFixture.Post(player, path + "/commands", command);
+        var snapshot = reply.GetProperty("snapshot");
+        Assert.Equal(0, snapshot.GetProperty("outcome").GetInt32());
+        ulong cursor = snapshot.GetProperty("lastEventSequence").GetUInt64();
+        var late = BasicAttack(invite, snapshot);
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var streak = new MySqlCommand("UPDATE arena_tower_player SET win_streak=@wins WHERE player_id=@player", db);
+        streak.Parameters.AddWithValue("@player", playerId);
+        streak.Parameters.AddWithValue("@wins", 4);
+        Assert.Equal(1, await streak.ExecuteNonQueryAsync());
+        Assert.Equal(HttpStatusCode.NotFound, (await other.PostAsJsonAsync(path + "/surrender", new { })).StatusCode);
+        var results = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => SocialFixture.Post(player, path + "/surrender", new { })));
+        Assert.All(results, r => Assert.True(r.GetProperty("surrendered").GetBoolean()));
+        var receipt = await SocialFixture.Get(player, path + "/reward");
+        AssertReward(receipt, 1, 0, 0, 0);
+        AssertScore(receipt, before.GetProperty("score").GetInt32(), 0);
+        Assert.True(receipt.GetProperty("surrendered").GetBoolean());
+        var page = await SocialFixture.Get(player, Tower);
+        Assert.Equal(0, page.GetProperty("winStreak").GetInt32());
+        Assert.Equal(0, page.GetProperty("conquestPoints").GetInt32());
+        Assert.Equal(0, page.GetProperty("highestCleared").GetInt32());
+        Assert.Equal(before.GetProperty("flags").GetInt32() - 1, page.GetProperty("flags").GetInt32());
+        Assert.Equal(0, await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p", playerId));
+        var delta = await SocialFixture.Get(player, path + "?after=" + cursor);
+        var end = Assert.Single(delta.GetProperty("events").EnumerateArray());
+        Assert.Equal((int)BattleFlowEventKind.BattleEnded, end.GetProperty("kind").GetInt32());
+        Assert.Equal(cursor + 1, end.GetProperty("sequence").GetUInt64());
+        Assert.Equal((int)BattleOutcome.EnemyVictory, end.GetProperty("outcome").GetInt32());
+        var terminal = delta.GetProperty("snapshot");
+        Assert.Equal((int)BattleOutcome.EnemyVictory, terminal.GetProperty("outcome").GetInt32());
+        Assert.Equal(cursor + 1, terminal.GetProperty("lastEventSequence").GetUInt64());
+        Assert.True(JsonElement.DeepEquals(snapshot.GetProperty("units"), terminal.GetProperty("units")));
+        await using var restart = f.Restart();
+        using var client = restart.CreateBattleClient();
+        client.DefaultRequestHeaders.Authorization = player.DefaultRequestHeaders.Authorization;
+        var last = await SocialFixture.Get(client, path + "?after=" + (cursor + 1));
+        Assert.False(last.GetProperty("snapshotReset").GetBoolean());
+        Assert.Empty(last.GetProperty("events").EnumerateArray());
+        Assert.True(JsonElement.DeepEquals(terminal, last.GetProperty("snapshot")));
+        var repeated = await SocialFixture.Post(client, Tower + "/stages/1/challenge", request);
+        Assert.True(JsonElement.DeepEquals(terminal, repeated.GetProperty("opening").GetProperty("snapshot")));
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(path + "/commands", late)).StatusCode);
+        streak.Parameters["@wins"].Value = 2;
+        await streak.ExecuteNonQueryAsync();
+        await SocialFixture.Post(client, path + "/surrender", new { });
+        Assert.Equal(2, (await SocialFixture.Get(client, Tower)).GetProperty("winStreak").GetInt32());
+        var recordId = await f.Count("SELECT id FROM battle_record WHERE source_id=@p AND completed_at IS NOT NULL", id);
+        var recordPath = "/api/battle-records/" + recordId;
+        var details = await SocialFixture.Get(client, recordPath);
+        Assert.True(JsonElement.DeepEquals(terminal, details.GetProperty("result")));
+        var tape = (await SocialFixture.Get(client, recordPath + "/replay")).GetProperty("steps");
+        Assert.Equal(3, tape.GetArrayLength());
+        var final = tape[2].GetProperty("update");
+        Assert.True(JsonElement.DeepEquals(terminal, final.GetProperty("snapshot")));
+        Assert.True(JsonElement.DeepEquals(end, Assert.Single(final.GetProperty("events").EnumerateArray())));
+        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE subject_id=@p AND operation='arena.tower.surrender'", id));
+        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE subject_id=@p AND operation='arena.tower.finish'", id));
+    }
+
+    /// <summary>无参数，返回 Task。投降和第一条出招消息同时到达，只有先于投降生效的操作可以进入战报。</summary>
+    [MySqlFact]
+    public async Task TowerSurrenderSerializesWithFirstCommand()
+    {
+        await using var f = await SocialFixture.Create();
+        var (account, _) = await f.Guest(); using var player = account;
+        var ids = InventoryTests.AssertStarters(await InventoryTests.Read(player, default));
+        var invite = await SocialFixture.Post(player, Tower + "/stages/1/challenge",
+            new { requestId = SocialFixture.Id(), heroInstanceIds = ids.Take(3).ToArray() });
+        string id = invite.GetProperty("roomId").GetString()!;
+        string path = Tower + "/battles/" + id;
+        var snapshot = invite.GetProperty("opening").GetProperty("snapshot");
+        var command = player.PostAsJsonAsync(path + "/commands", BasicAttack(invite, snapshot));
+        var surrender = SocialFixture.Post(player, path + "/surrender", new { });
+        await Task.WhenAll(command, surrender);
+        using var response = await command;
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict });
+        bool accepted = response.StatusCode == HttpStatusCode.OK;
+        if (accepted) snapshot = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("snapshot");
+        var delta = await SocialFixture.Get(player, path + "?after=" + snapshot.GetProperty("lastEventSequence").GetUInt64());
+        Assert.Equal((int)BattleOutcome.EnemyVictory, delta.GetProperty("snapshot").GetProperty("outcome").GetInt32());
+        Assert.Equal((int)BattleFlowEventKind.BattleEnded, Assert.Single(delta.GetProperty("events").EnumerateArray()).GetProperty("kind").GetInt32());
+        Assert.Equal(accepted ? 1 : 0, await f.Count("SELECT COUNT(*) FROM arena_tower_command WHERE battle_id=@p", id));
+        Assert.Equal(accepted ? 3 : 2, await f.Count("SELECT COUNT(*) FROM battle_replay_step WHERE record_id=(SELECT id FROM battle_record WHERE source_id=@p)", id));
+    }
+
     private static string RewardPath(JsonElement invite) => Tower + "/battles/" + invite.GetProperty("roomId").GetString() + "/reward";
+
+    /// <summary>invite 提供战斗 ID 及规则摘要，snapshot 为本次操作前的快照。返回 object，表示有效的首技能指令。</summary>
+    private static object BasicAttack(JsonElement invite, JsonElement snapshot)
+    {
+        string actor = snapshot.GetProperty("currentActorId").GetString()!;
+        var units = snapshot.GetProperty("units").EnumerateArray().ToArray();
+        var actorRow = units.Single(u => u.GetProperty("instanceId").GetString() == actor);
+        return new { battleId = invite.GetProperty("roomId").GetString(), rulesVersion = BattlePreviewFactory.RulesVersion,
+            sequence = 1 + snapshot.GetProperty("lastCommandSequence").GetUInt64(), commandId = SocialFixture.Id(), actorId = actor,
+            skillId = actorRow.GetProperty("form").GetProperty("skillIds")[0].GetString(),
+            targetId = units.First(u => u.GetProperty("isAlive").GetBoolean() && u.GetProperty("slot").GetProperty("side").GetInt32() == 1).GetProperty("instanceId").GetString(),
+            contentHash = invite.GetProperty("contentHash").GetString() };
+    }
 
     private static async Task Win(HttpClient player, JsonElement invite)
     {
@@ -349,14 +499,7 @@ public sealed class ArenaTowerTests
         string room = invite.GetProperty("roomId").GetString()!;
         for (int turn = 0; turn < 40 && snapshot.GetProperty("outcome").GetInt32() == 0; turn++)
         {
-            string actor = snapshot.GetProperty("currentActorId").GetString()!;
-            var units = snapshot.GetProperty("units").EnumerateArray().ToArray();
-            var actorRow = units.Single(u => u.GetProperty("instanceId").GetString() == actor);
-            var command = new { battleId = room, rulesVersion = BattlePreviewFactory.RulesVersion,
-                sequence = 1 + snapshot.GetProperty("lastCommandSequence").GetUInt64(), commandId = SocialFixture.Id(), actorId = actor,
-                skillId = actorRow.GetProperty("form").GetProperty("skillIds")[0].GetString(),
-                targetId = units.First(u => u.GetProperty("isAlive").GetBoolean() && u.GetProperty("slot").GetProperty("side").GetInt32() == 1).GetProperty("instanceId").GetString(),
-                contentHash = invite.GetProperty("contentHash").GetString() };
+            var command = BasicAttack(invite, snapshot);
             var result = await SocialFixture.Post(player, Tower + "/battles/" + room + "/commands", command);
             Assert.Equal((int)BattleCommandStatus.Accepted, result.GetProperty("status").GetInt32());
             snapshot = result.GetProperty("snapshot");
@@ -390,6 +533,9 @@ public sealed class ArenaTowerTests
         Assert.Equal((int)BattleOutcome.EnemyVictory, invite.GetProperty("opening").GetProperty("snapshot").GetProperty("outcome").GetInt32());
         var receipt = await SocialFixture.Get(player, Tower + "/battles/" + invite.GetProperty("roomId").GetString() + "/reward");
         AssertReward(receipt, 100, 0, 0, 0);
+        using var surrender = await player.PostAsJsonAsync(Tower + "/battles/" + invite.GetProperty("roomId").GetString() + "/surrender", new { });
+        Assert.Equal(HttpStatusCode.Conflict, surrender.StatusCode);
+        Assert.True(JsonElement.DeepEquals(receipt, await SocialFixture.Get(player, RewardPath(invite))));
         var page = await SocialFixture.Get(player, Tower);
         AssertScore(receipt, page.GetProperty("score").GetInt32(), 0);
         Assert.Equal(0, page.GetProperty("winStreak").GetInt32());

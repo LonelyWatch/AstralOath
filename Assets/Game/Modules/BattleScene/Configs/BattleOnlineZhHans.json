@@ -1,6 +1,10 @@
 {
   "arenaTitle": "决斗场",
   "arenaMode": "竞技场",
+  "towerExit": "退出对局",
+  "towerConfirmExit": "确定要退出对局吗？",
+  "towerExitDetail": "退出将判为失败并中断连胜，本次挑战消耗的旗帜不会返还。",
+  "towerExitRetry": "暂未确认退出，请重试。",
   "yourTurn": "你的回合",
   "opponentTurn": "对手回合",
   "observerTurn": "{0}的回合",

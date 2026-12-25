@@ -113,11 +113,13 @@ namespace AstralOath.Client.Summon
                 string art = feature?.poster ?? (hero == RaviHero ? "ravi" : hero == IseriaHero ? "iseria" : "hero");
                 bool moon = art == "hero" && pool.payment == SummonBanner.MysticMedals;
                 var acquired = state.acquiredWishIds ?? state.ownedWishIds;
+                bool portrait = art == "hero" && pool.group == null;
+                Sprite scene = moon ? mysticBanner : portrait ? PickupScene(hero) : null;
                 var image = view.PickupPoster(button, selected, acquired != null &&
-                    state.wishHeroCandidates?.Contains(hero) == true && !acquired.Contains(hero), moon);
+                    state.wishHeroCandidates?.Contains(hero) == true && !acquired.Contains(hero), moon, scene, pickupOrigin);
                 image.color = Tint(selected);
                 if (PaintGroupTab(pool, image, selected)) continue;
-                if (art == "hero") images.Sprite(image, hero, CharacterSpriteUse.Wide);
+                if (portrait) images.Sprite(image, hero, moon ? CharacterSpriteUse.Wide : CharacterSpriteUse.Card);
                 else
                 {
                     images.Clear(image);
@@ -135,6 +137,16 @@ namespace AstralOath.Client.Summon
             for (int i = Mathf.Max(0, pickups.Length - 1); i < extraTabs.Count; i++)
                 extraTabs[i].gameObject.SetActive(false);
             RenderMoon();
+        }
+
+        // hero 为当前普通 UP 的英雄编号。返回现有场景图，未指定主题时按属性复用结果卡底图。
+        private Sprite PickupScene(string hero)
+        {
+            if (hero == "c1112" && presentation.pairBackdrop) return presentation.pairBackdrop;
+            var element = hero == "c1027" ? "light" :
+                hero != null && heroes.TryGetValue(hero, out var art) ? art.elementId : "ice";
+            if (element is not ("fire" or "ice" or "wind" or "light" or "dark")) element = "ice";
+            return view.Panel("resultCardTemplate").GetComponent<BindingMap>().Require<Image>("background_" + element).sprite;
         }
 
         private int moonFirst;

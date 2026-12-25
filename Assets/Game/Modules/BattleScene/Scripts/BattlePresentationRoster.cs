@@ -12,6 +12,13 @@ namespace AstralOath.Client.BattleScene
         readonly Dictionary<string,BattleUnitSnapshot> known=new Dictionary<string,BattleUnitSnapshot>(StringComparer.Ordinal);
         BattleUnitSnapshot[] active;
         internal IReadOnlyList<BattleUnitSnapshot> ActiveUnits=>active;
+        // source 为施法方，present 查询当前演出中的存活状态。返回当前波次敌方编号，包含抵抗和免疫者。
+        internal IEnumerable<string> AreaDebuffTargets(BattleSide source, Func<string, bool> present)
+        {
+            foreach (var unit in active)
+                if (unit.Slot.Side != source && present(unit.InstanceId))
+                    yield return unit.InstanceId;
+        }
         internal BattlePresentationRoster(BattleSnapshot opening)=>Reset(opening);
         internal void Observe(BattleSnapshot snapshot)
         {

@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using AstralOath.Server.Battle;
 using AstralOath.Server.BattleRecords;
 using AstralOath.Server.Entry;
@@ -17,6 +18,8 @@ internal sealed record TowerReward(int Stage, int BasePoints, int StreakBonus, i
 {
     public int CreditedPoints => BasePoints + StreakBonus;
     public int ScoreGain => ScoreAfter - ScoreBefore;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Surrendered { get; init; }
 }
 
 /// <summary>创建竞技场仓库。config 提供数据库配置，tower 为关卡目录，inventory 管理阵容，cache 为战斗目录，
@@ -24,11 +27,13 @@ internal sealed record TowerReward(int Stage, int BasePoints, int StreakBonus, i
 internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory,
     ArenaBattleCatalog cache, SummonStore summon, DevelopmentAccess developmentAccess)
 {
-    private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision);
-    private const string Fields = "id,seed,rules_hash,allies,defense,revision";
+    private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision,
+        BattleOutcome Outcome = BattleOutcome.InProgress, bool Surrendered = false);
+    private const string Fields = "id,seed,rules_hash,allies,defense,revision,outcome," +
+        "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(reward_receipt,'$.surrendered'))='true',0)";
     private const string Owner = "player_id=@player AND realm_id=@realm";
 
-    private static int NextWinBonus(int streak) => Math.Min(streak, 3);
+    private static int NextWinBonus(int streak) => Math.Min(streak, 5);
 
     private async Task<MySqlConnection> Open(string owner, CancellationToken ct)
     {
@@ -216,10 +221,11 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         }
         await tx.CommitAsync(ct);
         cache.RememberBattle(attempt.Id, attempt.Revision, room);
-        return new BattlePreviewInvitation(attempt.Id, "", "", DateTimeOffset.MaxValue, tower.RulesHash, room.Read(0))
+        return new BattlePreviewInvitation(attempt.Id, "", "", DateTimeOffset.MaxValue, attempt.Hash, ReadUpdate(room, attempt, 0))
             { BattleContentHash = tower.BattleHash };
     }
 
+    /// <summary>owner 为玩家，id 为战斗编号，after 为客户端事件游标，ct 控制取消。返回含投降终局在内的已提交战斗更新。</summary>
     internal async Task<BattlePreviewUpdate> Read(string owner, string id, ulong after, CancellationToken ct)
     {
         await using var db = await Open(owner, ct);
@@ -234,18 +240,62 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             cache.RememberBattle(id, attempt.Revision, room);
         }
         await tx.CommitAsync(ct);
-        return room.Read(after);
+        return ReadUpdate(room, attempt, after);
     }
 
+    /// <summary>owner 为玩家，id 为战斗编号，ct 控制取消。返回 Task，按战斗编号幂等记录投降并在同一事务内结算败局。</summary>
+    internal async Task Surrender(string owner, string id, CancellationToken ct)
+    {
+        await using var db = await Open(owner, ct);
+        await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await Lock(db, tx, owner, ct);
+        var attempt = await Owned(db, tx, owner, id, ct);
+        await RequirePresentation(db, tx, id, ct);
+        if (!attempt.Surrendered)
+        {
+            if (attempt.Outcome != BattleOutcome.InProgress) throw new EntryProblem(409, "tower_battle_finished");
+            var room = await Restore(db, tx, owner, attempt, ct);
+            var snapshot = room.Read(0).Snapshot;
+            if (snapshot.Outcome != BattleOutcome.InProgress) throw new EntryProblem(409, "tower_battle_finished");
+            // 投降是服务端终局，没有技能、伤害或额外行动。私有出招历史和已缓存的模拟房均保持原样。
+            var surrendered = attempt with { Surrendered = true };
+            var update = ReadUpdate(room, surrendered, snapshot.LastEventSequence);
+            await BattleRecordStore.Append(db, tx, id, BattleSide.Ally, null, 0, 0, false, update, ct);
+            await Finish(db, tx, owner, surrendered, update.Snapshot.Outcome, ct);
+            await OperationAudit.Record(db, tx, "arena.tower.surrender", "arena_player", owner, "tower_battle", id, null, ct);
+        }
+        await tx.CommitAsync(ct);
+    }
+
+    /// <summary>room 为按技能指令重建的房间，attempt 带有已结算投降标记，after 为事件游标。返回与战报一致的战斗更新。</summary>
+    private static BattlePreviewUpdate ReadUpdate(BattlePreviewRoom room, Attempt attempt, ulong after)
+    {
+        var previous = room.Read(after);
+        if (!attempt.Surrendered) return previous;
+        var original = previous.Snapshot;
+        ulong end = checked(original.LastEventSequence + 1);
+        var snapshot = BattlePresentationWire.Snapshot(original.BattleId, original.RulesVersion, original.LastCommandSequence,
+            end, original.TurnNumber, null!, BattleOutcome.EnemyVictory, original.AllySoul, original.EnemySoul,
+            original.Units.ToArray(), original.Frenzy, original.Mode, original.Wave);
+        if (after >= end) return new BattlePreviewUpdate(attempt.Hash, snapshot, after > end, []);
+        var terminal = BattlePresentationWire.Event(end, original.TurnNumber, BattleFlowEventKind.BattleEnded,
+            null!, null!, 0, null!, null!, BattleActionOrigin.Primary, null, null!, BattleSide.Ally,
+            BattleOutcome.EnemyVictory, BattleHitKind.None, null, false, null, null);
+        return previous with { Snapshot = snapshot, Events = previous.SnapshotReset ? [] : [.. previous.Events, terminal] };
+    }
+
+    /// <summary>owner 为玩家，id 为战斗编号，command 为出招请求，ct 控制取消。返回权威指令回执，已投降战斗拒绝后续出招。</summary>
     internal async Task<BattlePreviewCommandReply> Submit(string owner, string id, BattlePreviewCommand command, CancellationToken ct)
     {
-        if (!command.IsValid() || command.BattleId != id || command.ContentHash != tower.RulesHash)
+        if (!command.IsValid() || command.BattleId != id)
             throw new EntryProblem(400, "invalid_tower_command");
         await using var db = await Open(owner, ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await Lock(db, tx, owner, ct);
         var attempt = await Owned(db, tx, owner, id, ct);
         await RequirePresentation(db,tx,id,ct);
+        if (command.ContentHash != attempt.Hash) throw new EntryProblem(400, "invalid_tower_command");
+        if (attempt.Surrendered) throw new EntryProblem(409, "tower_surrendered");
         // Never mutate the shared read cache before our command transaction commits.
         var room = await Restore(db, tx, owner, attempt, ct);
         if(attempt.Revision==0)await BeginRecord(db,tx,owner,attempt,room,ct);
@@ -283,11 +333,12 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         return await query.ExecuteScalarAsync(ct) is string json ? Decode<TowerReward>(json) : null;
     }
 
+    /// <summary>db 和 tx 为玩家锁所属事务，owner 为玩家，a 为对局，outcome 为结局，ct 控制取消。返回 Task，写入唯一结算与连胜变更。</summary>
     private async Task Finish(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, BattleOutcome outcome, CancellationToken ct)
     {
         if (outcome == BattleOutcome.InProgress) return;
         bool won = outcome == BattleOutcome.AllyVictory;
-        // Challenge and Submit hold the player's lock. Concurrent victories count in settlement order.
+        // 所有结算入口都持有同一玩家锁，连胜按结算顺序计算。
         using var read = Sql(db, tx, owner, "SELECT win_streak FROM arena_tower_player WHERE " + Owner);
         int previous = won ? Convert.ToInt32(await read.ExecuteScalarAsync(ct)) : 0;
         var clears = await Clears(db, tx, owner, ct);
@@ -296,7 +347,8 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         int after = first ? before + TowerCatalog.ScorePerClear : before;
         var rank = tower.RankAt(after);
         var payout = new TowerReward(a.Stage.Stage, won ? a.Stage.Reward : 0, NextWinBonus(previous), won ? checked(previous + 1) : 0,
-            before, after, rank.RankId, rank.Division, rank.RequiredScore > before ? rank.Skystones : 0);
+            before, after, rank.RankId, rank.Division, rank.RequiredScore > before ? rank.Skystones : 0)
+            { Surrendered = a.Surrendered };
         using var finish = Sql(db, tx, owner, """
             UPDATE arena_tower_battle SET outcome=@outcome,reward_receipt=@receipt WHERE id=@id AND outcome=0
             """, ("@outcome", (int)outcome), ("@receipt", Encode(payout)), ("@id", a.Id));
@@ -340,10 +392,11 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         RecordSeat ally;
         await using(var row=await q.ExecuteReaderAsync(ct))
         {if(!await row.ReadAsync(ct))throw new EntryProblem(401,"unauthorized");ally=new RecordSeat(row.GetString(0),row.GetString(1));}
-        var meta=BattleRecordStore.Metadata(a.Seed,a.Hash,BattlePreviewFactory.RulesVersion,ally,
+        var initial=room.Read(0);
+        var meta=BattleRecordStore.Metadata(a.Seed,a.Hash,initial.Snapshot.RulesVersion,ally,
             new RecordSeat("第 "+a.Stage.Stage+" 关",a.Stage.HeroIds[0]),
             new{allies=a.Heroes,defense=a.Stage},cache.PresentationArchiveId);
-        await BattleRecordStore.Begin(db,tx,a.Id,EntryEndpoints.RealmId,"tower",owner,null,meta,room.Read(0),ct);
+        await BattleRecordStore.Begin(db,tx,a.Id,EntryEndpoints.RealmId,"tower",owner,null,meta,initial,ct);
     }
 
     private async Task<Attempt> Owned(MySqlConnection db, MySqlTransaction tx, string owner, string id, CancellationToken ct)
@@ -352,19 +405,20 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         return await ReadAttempt(q, ct) ?? throw new EntryProblem(404, "tower_battle_not_found");
     }
 
+    /// <summary>query 为按玩家筛选的对局查询，ct 控制取消。返回已验证摘要及终局状态的战斗记录，查无记录时返回空。</summary>
     private async Task<Attempt?> ReadAttempt(MySqlCommand query, CancellationToken ct)
     {
         await using var r = await query.ExecuteReaderAsync(ct);
         if (!await r.ReadAsync(ct)) return null;
         string hash = r.GetString(2);
-        if (hash != tower.RulesHash) throw new EntryProblem(409, "battle_content_mismatch");
+        if (!tower.SupportsRules(hash)) throw new EntryProblem(409, "battle_content_mismatch");
         return new Attempt(r.GetString(0), r.GetUInt64(1), hash, Decode<TowerHero[]>(r.GetString(3)),
-            Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5));
+            Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5), (BattleOutcome)r.GetInt32(6), r.GetBoolean(7));
     }
 
     private async Task<BattlePreviewRoom> Restore(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, CancellationToken ct)
     {
-        var room = tower.CreateRoom(a.Id, a.Seed, a.Heroes, a.Stage);
+        var room = tower.CreateRoom(a.Id, a.Seed, a.Heroes, a.Stage, a.Hash);
         using var q = Sql(db, tx, owner, "SELECT payload FROM arena_tower_command WHERE battle_id=@id ORDER BY sequence", ("@id", a.Id));
         await using var rows = await q.ExecuteReaderAsync(ct);
         while (await rows.ReadAsync(ct))

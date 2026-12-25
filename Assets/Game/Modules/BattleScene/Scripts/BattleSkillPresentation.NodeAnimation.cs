@@ -49,7 +49,8 @@ namespace AstralOath.Client.BattleScene
         {
             // The army's final dash ends inside the enemy formation. Return both visual
             // transforms during the white LAYOUT cover, before the closing shards drain.
-            if (currentPresentationId == "c_charles_skill_03" && caster)
+            // 风云苏林的突进停在敌阵。仅在收尾黑场的布局重置时同步归位，避免落叶散去后再次跳回。
+            if (caster && currentPresentationId is "c_charles_skill_03" or "c_surin_m_skill_03")
             {
                 motion = null;
                 caster.transform.localPosition = home;
@@ -141,10 +142,18 @@ namespace AstralOath.Client.BattleScene
             }
             // These tracks displace bodies in the local units of their corresponding sea rigs.
             // The parasol at y=74.25 lands on the reflection only after the same actor fit.
+            // 岩台与蓝焰也按角色的场景缩放播放，第一段起跳轨迹必须与它们使用相同的单位。
             float rigScale = source is "spani/bellona_a01_3_2eff_node.scsp" or "spani/bellona_a01_sk3_4eff_node.scsp"
+                or "spani/ras_c_sk3_1eff_node.scsp"
                 ? Mathf.Abs(caster.transform.lossyScale.x) : 1f;
+            // 科尔布思的横移和击飞均按锤击特效使用的角色单位换算，阵型位置不能参与偏移。
+            bool corvusStrike = currentPresentationId == "c_corvus_m_skill_03" && source == "spani/corvus_m_sk3_node.scsp";
+            if (corvusStrike) rigScale = Mathf.Abs(caster.transform.lossyScale.x);
+            bool raviStrike = currentPresentationId == "c_ravi_m_skill_03" && source == "spani/ravi_m_skill_03_node.scsp";
+            bool raviTarget = screenPivot && affectedActors && source == "spani/ravi_m_skill_03_node2.scsp";
+            if (raviStrike) rigScale = Mathf.Abs(caster.transform.lossyScale.x);
             bool dorisFlight = screenPivot && !affectedActors && source == "spani/magicbook_light_c_skill3_2_node.scsp";
-            if (screenPivot && !dorisFlight)
+            if (screenPivot && !dorisFlight && !raviTarget)
                 diagnostics.Add($"{currentPresentationId}: NODE_ANI {node["guid"]} uses a reconstructed screen-center pivot.");
 
             ISkeletonPlayer sampler = skeletonFactory.Create(Skeleton(source, asset), root);
@@ -180,6 +189,9 @@ namespace AstralOath.Client.BattleScene
             bool trampleTarget = trampleLaunch || source == "spani/alencia_sk2_2eff_node_target.scsp";
             bool holdPose = violetWalk || trampleLaunch || ((bool?)node["disable_restore"] ?? false);
             Vector2 offset = new Vector2(Number(node, "offset_x"), Number(node, "offset_y")) * SourcePixel;
+            // 受击者从右侧画布外移至爆心。末帧横轴 -1978.3 加节点偏移 -430 接近 -2400，
+            // 这里把画布原点还原到与爆炸一致的底线，保留骨骼本身的击飞弧线和镜像方向。
+            if (raviTarget) offset.x += 2400f * SourcePixel;
             bool released = false;
             var bindings = new NodeActorBinding[actors.Length];
             // Both rigs use a root at the bottom of the moon shot. The node holds its
@@ -306,8 +318,8 @@ namespace AstralOath.Client.BattleScene
                 var rotation = Quaternion.Euler(0f, 0f, pose.LocalRotation * facing);
                 var scale = new Vector3(pose.LocalScale.x, pose.LocalScale.y, 1f);
                 // The field model already carries its unit scale. Convert the flight path only.
-                if (dorisFlight)
-                    translation = translation * DorisStageScale + (Vector3)(DorisStageOrigin * SourcePixel);
+                if (dorisFlight || raviTarget)
+                    translation = translation * Stage720Scale + (Vector3)(Stage720Origin * SourcePixel);
                 for (int index = 0; index < bindings.Length; index++)
                 {
                     var binding = bindings[index];
@@ -330,6 +342,14 @@ namespace AstralOath.Client.BattleScene
                     }
                     var parent = binding.Body.parent;
                     Vector3 origin = parent.TransformPoint(binding.Position);
+                    // 1280 的入场原点加骨骼位移 -897，落在 4.10 秒 flash_ground 的 x=383.17。
+                    // 用原位移曲线混合真实站位与演出原点，起手、归位时不让敌人瞬移。
+                    if (corvusStrike)
+                    {
+                        float approach = -position.x / (897f * SourcePixel);
+                        var stageOrigin = caster.transform.position + Vector3.right * (1280f * SourcePixel * rigScale * facing);
+                        origin = Vector3.Lerp(origin, stageOrigin, approach);
+                    }
                     // Both Trample paths use one distant target origin. The second rig
                     // holds x = -2207 px at the impact. Align that key with the caster's
                     // slot on both sides and leave the actual formation untouched.

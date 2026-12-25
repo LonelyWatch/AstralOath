@@ -37,17 +37,27 @@ namespace AstralOath.Client.Summon
         internal CanvasGroup Group(string key) => Bindings.Require<CanvasGroup>(key);
         internal RawImage Raw(string key) => Bindings.Require<RawImage>(key);
         internal RawImage Effects => Raw("effectCanvas");
-        internal Image PickupPoster(GameButton button, bool selected, bool unowned, bool moon)
+        // button 是页签，selected、unowned、moon 为选中、尚未获得和神秘池状态。
+        // scene 为人物下方的场景（完整横幅传空），origin 为预制原点。返回待绑定的海报图层。
+        internal Image PickupPoster(GameButton button, bool selected, bool unowned, bool moon, Sprite scene, Vector2 origin)
         {
             button.transform.localScale = Vector3.one * (selected ? 1.1f : 1f);
             var mask = button.transform.GetChild(1);
             button.transform.GetChild(0).gameObject.SetActive(selected);
             var background = mask.GetChild(0).GetComponent<Image>();
-            background.gameObject.SetActive(moon);
+            bool ordinary = scene && !moon;
+            background.gameObject.SetActive(scene);
+            if (scene) background.sprite = scene;
+            background.raycastTarget = false;
+            background.rectTransform.localScale = ordinary
+                ? new Vector3(1.05f, Mathf.Max(1f, 2.15f * scene.rect.height / scene.rect.width), 1f)
+                : Vector3.one;
             background.color = selected ? Color.white : new Color32(160, 160, 160, 255);
             var portrait = mask.GetChild(1).GetComponent<Image>();
-            portrait.preserveAspect = moon;
-            portrait.rectTransform.localScale = Vector3.one * (moon ? 1.32f : 1f);
+            portrait.preserveAspect = scene;
+            portrait.rectTransform.anchoredPosition = origin + (ordinary
+                ? Vector2.right * (((RectTransform)mask).rect.width * .155f) : Vector2.zero);
+            portrait.rectTransform.localScale = Vector3.one * (moon ? 1.32f : ordinary ? .94f : 1f);
             mask.GetChild(2).gameObject.SetActive(unowned);
             return portrait;
         }

@@ -435,7 +435,7 @@ namespace AstralOath.Client.BattleScene
         public static async Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null,
-            Preparation prepared = null)
+            Preparation prepared = null, Func<Transform, CancellationToken, Task> openChat = null)
         {
             try
             {
@@ -449,7 +449,8 @@ namespace AstralOath.Client.BattleScene
                     prepared = null;
                 }
                 await LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
-                    cancellationToken, players, prepared, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup, presentation: presentation);
+                    cancellationToken, players, prepared, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup,
+                    presentation: presentation, openChat: openChat);
             }
             finally
             {
@@ -500,7 +501,8 @@ namespace AstralOath.Client.BattleScene
             CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, OnlineBattleMode mode, string battleContentHash,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup,BattleReplayData replay=null,
             GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null,
-            SpectatorSession spectator=null,DungeonBattleUi dungeonUi=null,DungeonCurtain curtain=null)
+            SpectatorSession spectator=null,DungeonBattleUi dungeonUi=null,DungeonCurtain curtain=null,
+            Func<Transform, CancellationToken, Task> openChat=null)
         {
             // Validation can reject this offer while a different battle remains active.
             using var offeredPlayers = players;
@@ -571,6 +573,7 @@ namespace AstralOath.Client.BattleScene
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
                 staged.Host.SetDungeonUi(dungeonUi);
+                staged.Host.SetTowerChat(openChat);
                 staged.Host.PrepareOnline(session, transition, catalog);
                 if (spectator != null) staged.Host.FinishOnlineEntry();
                 if(session.IsReplay)staged.Host.InstallReplayControls(replayControls,session.Replay,replayLabel);

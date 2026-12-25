@@ -371,6 +371,7 @@ namespace AstralOath.Client.Skeletons
                 }
                 else continue; // Bounding boxes have no visible geometry.
                 var light = attachmentColor * new Color(slot.R * skeleton.R, slot.G * skeleton.G, slot.B * skeleton.B, slot.A * skeleton.A);
+                if (AdjustRegion != null && light.a > 0f) AdjustRegion(slot.Data.Name, vertices, length);
                 var blend = slot.Data.AdditiveBlending ? SkeletonBlend.Additive : SkeletonBlend.Normal;
                 if (extendedBlends != null && extendedBlends.TryGetValue(slot.Data, out var extended)) blend = extended;
                 target.Add((Texture2D)atlasRegion.page.rendererObject, blend, vertices, length, uv,

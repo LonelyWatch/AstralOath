@@ -32,7 +32,7 @@ internal sealed partial class ArenaStore
         {
             if (viewer.Id == draft.Host.Player.Id || viewer.Id == draft.Guest.Player.Id)
                 throw new ArenaProblem(403, "spectator_seated");
-            if (draft.ContentHash != catalog.ContentHash || draft.BattleRulesVersion != BattlePreviewFactory.RulesVersion)
+            if (draft.ContentHash != catalog.ContentHash || !BattlePreviewFactory.SupportsRules(draft.BattleRulesVersion))
                 throw new ArenaProblem(409, "battle_content_mismatch");
             publicDraft = draft.SpectatorView(catalog);
             if (draft.Phase == "battle")
@@ -66,7 +66,7 @@ internal sealed partial class ArenaStore
         var cached = catalog.FindBattle(draft.Id, revision);
         if (cached is not null) return cached;
         // LoadBattle also repairs missing record metadata. A read-only observer must never do that write.
-        var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation);
+        var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation, draft.BattleRulesVersion);
         using var query = Command(db, tx, "SELECT side,payload FROM arena_battle_command WHERE draft_id=@draft ORDER BY sequence;",
             ("@draft", draft.Id));
         await using var reader = await query.ExecuteReaderAsync(token);

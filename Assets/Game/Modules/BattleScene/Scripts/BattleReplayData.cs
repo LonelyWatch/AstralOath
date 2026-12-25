@@ -27,7 +27,8 @@ namespace AstralOath.Client.BattleScene
         {
             var detail = JObject.Parse(detailJson);
             var rules = (uint?)detail["record"]?["rulesVersion"];
-            if ((rules != AstralOath.Shared.Battle.BattlePreviewFactory.RulesVersion && rules != 38u && rules != 37u && rules != 36u) ||
+            if ((!AstralOath.Shared.Battle.BattlePreviewFactory.SupportsRules(rules.GetValueOrDefault()) &&
+                rules != 38u && rules != 37u && rules != 36u) ||
                 detail["configuration"]?["catalog"] is not JObject)
                 throw new InvalidDataException("record.replay.archiveMismatch");
             return new BattleReplayData(detail, JArray.Parse(framesJson), (string)detail["presentation"]?["archiveId"])

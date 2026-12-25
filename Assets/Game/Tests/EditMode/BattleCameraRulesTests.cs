@@ -12,6 +12,115 @@ namespace AstralOath.Tests
 {
     public sealed class BattleCameraRulesTests
     {
+        // 参数 right 指定镜头朝向，width 为 540 高的视口宽度，all 表示预览中包含整队。返回 void。
+        // V31 的 446 至 452 秒中，单个敌人从锤前被击飞。镜头切换时角色的逻辑站位不动。
+        [TestCase(false, 960, false), TestCase(true, 1200, false), TestCase(false, 960, true)]
+        public void DarkCorvusKeepsOneVictimInFrontThroughTheGroundStrikeAndLaunch(bool right, int width, bool all)
+        {
+            using var shot = new BattleStageContactTests.Shot("c2012", "c_corvus_m_skill_03", right, width, all);
+            var target = shot.Targets[0];
+            var home = target.transform.position;
+            Renderer Body(Component actor) => (Renderer)actor.GetType().GetProperty("PresentationRenderer",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(actor);
+            var body = Body(target);
+            var others = shot.Targets.Skip(1).Select(Body).ToDictionary(r => r, r => r.transform.position);
+            Assert.That((body.transform.position - home).magnitude, Is.LessThan(.001f), "开场不能从实际站位跳到演出的入场原点");
+            var errors = new List<string>();
+            foreach (float t in new[] { 1.26f, 2.45f, 3.30f, 4.10f, 5.84f, 6.37f, 7.16f })
+            {
+                shot.SeekStage(t);
+                var caster = shot.View(shot.Caster.transform.position);
+                var victim = shot.View(body.transform.position);
+                float x = right ? 1f - victim.x : victim.x;
+                float dx = (victim.x - caster.x) * (right ? -1 : 1);
+                string frame = $"{t:F2} victim={victim:F3} caster={caster:F3} dx={dx:F3} scale={shot.Caster.transform.lossyScale.x:F2}";
+                TestContext.WriteLine(frame);
+                if (dx < .095f || dx > .38f || x < .53f || x > .88f ||
+                    (t < 5 ? Mathf.Abs(victim.y - caster.y) > .05f : victim.y < .48f || victim.y > .90f))
+                    errors.Add(frame);
+                Assert.That((target.transform.position - home).magnitude, Is.LessThan(.001f));
+                foreach (var other in others)
+                    Assert.That((other.Key.transform.position - other.Value).magnitude, Is.LessThan(.001f));
+                if (t == 5.84f)
+                    Assert.That(shot.World.GetComponentsInChildren<MeshRenderer>().Any(r =>
+                        r.name == global::AstralOath.Client.Core.NodeLabel.Format("corvus_m_sk3eff_hit") &&
+                        Mathf.Abs(r.transform.position.x - body.transform.position.x) < .35f), Is.True);
+            }
+            shot.SeekStage(shot.MainEnd - .01f);
+            Assert.That((body.transform.position - home).magnitude, Is.LessThan(.05f));
+            if (!right && !all) shot.Capture("DarkCorvus");
+            Assert.That(shot.Notes.Where(n => n.Contains("Unmapped CFX action 'Fire'")), Is.Empty);
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
+        // 参数 graph 为普通、偶像或变身演出，right 指定镜像施法，width 是 540 高画面的宽度。
+        // 返回 void，按实际图执行镜头，在背景进出场和缩放关键帧检查图集中的底图，排除前景粒子对范围的干扰。
+        [TestCase("c_tamarinne_skill_02", false, 960)]
+        [TestCase("c_tamarinne_skill_02", true, 1200)]
+        [TestCase("c_tamarinne_skill_02_2", false, 960)]
+        [TestCase("c_tamarinne_skill_02_2", true, 1200)]
+        [TestCase("c_tamarinne_skill_03", false, 960)]
+        [TestCase("c_tamarinne_skill_03", true, 1200)]
+        public void TamarinneStagePlatesCoverTheCamera(string graph, bool right, int width)
+        {
+            using var shot = new BattleStageContactTests.Shot("c1067", graph, right, width, true);
+            if (!right) shot.Capture(graph);
+            TestContext.WriteLine($"{graph} end={shot.MainEnd:F3}");
+            if (graph == "c_tamarinne_skill_03")
+            {
+                // 变身立绘下缘不可在画内横截。白闪消退时必须已经回到队伍，不能等待星屑余辉结束。
+                shot.SeekPlayback(4.30f);
+                var portrait = shot.Effect("tamarinne_sk3eff_f3").transform;
+                var body = shot.AtlasCorners(portrait, new Vector2(1302, 613), new Rect(2, 2, 634, 609));
+                var plate = shot.AtlasCorners(portrait, new Vector2(1302, 613), new Rect(1063, 2, 237, 422));
+                TestContext.WriteLine($"portrait y={body.Min(p => p.y):F3}…{body.Max(p => p.y):F3}, backdrop x={plate.Min(p => p.x):F3}…{plate.Max(p => p.x):F3} y={plate.Min(p => p.y):F3}…{plate.Max(p => p.y):F3}");
+                shot.SeekPlayback(5.05f);
+                float revealedSize = shot.Camera.orthographicSize;
+                Assert.That(body.Min(p => p.y), Is.LessThanOrEqualTo(0f));
+                Assert.That(plate.Min(p => p.y), Is.LessThanOrEqualTo(0f));
+                Assert.That(plate.Max(p => p.y), Is.GreaterThanOrEqualTo(1f));
+                Assert.That(plate.Min(p => p.x), Is.LessThanOrEqualTo(0f));
+                Assert.That(plate.Max(p => p.x), Is.GreaterThanOrEqualTo(1f));
+                Assert.That(shot.Notes.Where(n => n.Contains("Mixed screen/actor") || n.Contains("EFFECT 20 ")), Is.Empty);
+                shot.ReleaseStage();
+                Assert.That(revealedSize, Is.EqualTo(shot.Camera.orthographicSize).Within(.005f), "仍在黑底待机");
+                return;
+            }
+
+            var gaps = new List<string>();
+            void Check(float t, string rig, int w, int h, Rect region)
+            {
+                shot.SeekStage(t);
+                var plate = shot.Effect(rig);
+                var points = shot.AtlasCorners(plate.transform, new Vector2(w, h), region);
+                Assert.That(points.Length, Is.GreaterThanOrEqualTo(4), $"No backdrop at {t}");
+                float left = points.Min(p => p.x), rightEdge = points.Max(p => p.x);
+                float low = points.Min(p => p.y), high = points.Max(p => p.y);
+                string frame = $"{rig} {t:F3} x={left:F3}…{rightEdge:F3} y={low:F3}…{high:F3}";
+                TestContext.WriteLine(frame);
+                if (left > .001f || low > .001f || rightEdge < .999f || high < .999f) gaps.Add(frame);
+            }
+            if (graph == "c_tamarinne_skill_02")
+            {
+                foreach (float t in new[] { .55f, 1.70f, 2.77f, 3.28f, 3.50f })
+                    Check(t, "tamarinne_sk2eff_b", 1512, 537, new Rect(2, 2, 1109, 533));
+            }
+            else
+            {
+                foreach (float t in new[] { 1f / 60f, .05f, .18f, .97f, 1.77f, 2.00f })
+                    Check(t, "tamarinne_t_skill_02_bg1", 683, 360, new Rect(2, 2, 679, 356));
+                foreach (float t in new[] { 2.54f, 2.71f, 3.45f, 3.79f })
+                    Check(t, "tamarinne_t_skill_02_bg2_back", 960, 971, new Rect(2, 403, 238, 528));
+            }
+            Assert.That(gaps, Is.Empty, string.Join("\n", gaps));
+            shot.SeekStage(shot.MainEnd - .01f);
+            float returnedSize = shot.Camera.orthographicSize;
+            Assert.That(shot.Notes.Where(n => n.Contains("Mixed screen/actor") || n.Contains("EFFECT 21 ")), Is.Empty);
+            // 预览加载时已执行零秒镜头。用释放演出后恢复的战场视野作基准。
+            shot.ReleaseStage();
+            Assert.That(returnedSize, Is.EqualTo(shot.Camera.orthographicSize).Within(.005f), "回场后未恢复战场镜头");
+        }
+
         private GameObject root;
         private Camera camera;
         private object stage;

@@ -638,9 +638,11 @@ namespace AstralOath.Client.BattleScene
         public bool IsCinematicVisible => cinematicVisible;
         public bool IsPaused { get; private set; }
 
+        // value 为是否暂停本地演出和操作。仅单人关卡与录像可停，实时对战和观战不冻结。返回 void。
         public void SetPaused(bool value)
         {
-            if ((online != null && !online.IsReplay && online.Mode!=OnlineBattleMode.Dungeon) || IsPaused == value) return;
+            if ((online != null && !online.IsReplay && online.Mode!=OnlineBattleMode.Dungeon &&
+                online.Mode!=OnlineBattleMode.Tower) || IsPaused == value) return;
             IsPaused = value;
             if (value) CloseInspection();
             lastClickedSkill = -1;
@@ -1334,7 +1336,9 @@ namespace AstralOath.Client.BattleScene
                         targetEvents = targetEvents.Where(next => next.HitKind != BattleHitKind.None).ToArray();
                     bool supportPassive = actionSkill?.target == "passive" && primary &&
                         PresentationUnit(item.TargetId).Slot.Side == sourceSide;
-                    if ((targetEvents.Length == 0 || supportPassive) && actionSkill != null &&
+                    // 非攻击的全体弱化可能被抵抗、免疫或未触发，成功事件无法反推出原始作用范围。
+                    bool areaDebuff = actionSkill?.target == "all_enemies" && !actionSkill.attackRateBp.HasValue;
+                    if (!areaDebuff && (targetEvents.Length == 0 || supportPassive) && actionSkill != null &&
                         (supportPassive || actionSkill.target is "all_allies" or "all_enemies" or "self"))
                     {
                         bool allies = supportPassive || actionSkill.target is "all_allies" or "self";
@@ -1345,8 +1349,10 @@ namespace AstralOath.Client.BattleScene
                                 (next.Kind == BattleFlowEventKind.StatusRemoved && next.TargetId != item.SourceId)) &&
                             (PresentationUnit(next.TargetId).Slot.Side == sourceSide) == allies).ToArray();
                     }
-                    var targets = targetEvents.Select(next => next.TargetId).Where(id => id != null)
-                        .Distinct(StringComparer.Ordinal).Select(id => views[id].Actor).ToArray();
+                    var recipients = areaDebuff
+                        ? presentationRoster.AreaDebuffTargets(sourceSide, id => views[id].IsPresent)
+                        : targetEvents.Select(next => next.TargetId).Where(id => id != null).Distinct(StringComparer.Ordinal);
+                    var targets = recipients.Select(id => views[id].Actor).ToArray();
                     if (item.TargetId != null && views[item.TargetId].DeathStarted &&
                         skills.TryGetValue(item.SkillId, out var resurrection) && resurrection.target == "one_ally_including_dead")
                         views[item.TargetId].PrepareRevivalTarget();
@@ -1752,12 +1758,18 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        /// <summary>按当前技能的效果阶段选择反馈时点。多段数字只拆分一次伤害，普通命中效果随首段出现。</summary>
-        /// <param name="item">BattleFlowEvent，当前权威反馈事件。施法者以外的被动触发不继承该技能的攻击后规则。</param>
-        /// <returns>float，当前动作内的演出秒数。仅明确配置为攻击后的同类效果取末击时间。</returns>
+        /// <summary>按权威事件顺序选择反馈时点。伤害后附加的状态与对应抵抗在本动作末击显示。</summary>
+        /// <param name="item">BattleFlowEvent，当前事件。攻击前增益由起手逻辑单独处理。</param>
+        /// <returns>float，当前动作内的演出秒数。尚未排入伤害时保留原时点。</returns>
         private float EffectTriggerAt(BattleFlowEvent item)
         {
-            if (lastDamageImpact <= impactSeconds || item.SourceId != presentedCasterId || string.IsNullOrEmpty(presentedSkillId))
+            if (lastDamageImpact <= impactSeconds) return impactSeconds;
+            // 伤害拆段时已经先排入末段扣血。同一时刻按事件顺序挂状态，包含神器和受击方的被动。
+            if (item.Kind == BattleFlowEventKind.StatusApplied ||
+                (item.Kind == BattleFlowEventKind.EffectRejected && item.StatusKind.HasValue &&
+                 item.EffectRejection != BattleEffectRejection.HealingPrevented))
+                return lastDamageImpact;
+            if (item.SourceId != presentedCasterId || string.IsNullOrEmpty(presentedSkillId))
                 return impactSeconds;
 
             // 普通状态事件本身不携带技能标识。同一招可以命中时压低敌方速攻值，攻击后再推进己方。
@@ -1779,13 +1791,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     BattleFlowEventKind.EffectRejected when item.EffectRejection == BattleEffectRejection.HealingPrevented =>
                         op.StartsWith("heal", StringComparison.Ordinal) || op.EndsWith("lifesteal", StringComparison.Ordinal),
-                    BattleFlowEventKind.EffectRejected when !item.StatusKind.HasValue => op is "reduce_readiness" or "dispel_all",
-                    BattleFlowEventKind.StatusApplied or BattleFlowEventKind.EffectRejected =>
-                        ((op is "apply_status" or "apply_status_team_roll" or "random_status_option" or "stack_skill_damage")
-                            && rule.status == item.StatusKind?.ToString()) ||
-                        (item.StatusKind == BattleStatusKind.Barrier && op.Contains("barrier")) ||
-                        (item.StatusKind == BattleStatusKind.AttackGrowth && op == "stack_attack") ||
-                        op.StartsWith("transfer_debuff", StringComparison.Ordinal),
+                    BattleFlowEventKind.EffectRejected => op is "reduce_readiness" or "dispel_all",
                     BattleFlowEventKind.StatusRemoved => op is "cleanse" or "cleanse_all" or "dispel_all" or "remove_status" ||
                         op.StartsWith("transfer_debuff", StringComparison.Ordinal),
                     BattleFlowEventKind.ReadinessChanged => op.Contains("readiness"),
@@ -2381,6 +2387,7 @@ namespace AstralOath.Client.BattleScene
 
             public bool IsDying => death?.IsRunning == true;
             public bool DeathStarted => deathStarted;
+            internal bool IsPresent => shown && !deathStarted;
             public bool BlocksNextAction => deathStarted && death != null && !death.BodyComplete;
             public bool BlocksResult => deathStarted && death != null && !death.ReadyForResult;
             internal void SetBossMarkerHidden(bool value)

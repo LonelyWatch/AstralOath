@@ -33,14 +33,14 @@ namespace AstralOath.Shared.Battle
 
             // Torrent is spent by an attack even if it is not a single-target basic.
             // Spend before the after-attack phase so a kill can grant a fresh instance.
-            private int ResolveTorrent(Unit caster, Unit target, bool basic, int damage, bool defeated,
+            private (int Damage, int HealthLost, int LifestealBasis) ResolveTorrent(Unit caster, Unit target, bool basic, int damage, bool defeated,
                 AttackAuras auras, Dictionary<string, int> limitedDamage)
             {
                 var previous = caster.Status(BattleStatusKind.Torrent);
-                if (previous == null || caster.Side == target.Side) return 0;
+                if (previous == null || caster.Side == target.Side) return default;
                 RemoveAttackStatus(caster, BattleStatusKind.Torrent);
-                if (!basic || defeated || !target.Alive || damage <= 0) return 0;
-                return ProjectAdditionalDamage(caster, target, ScaleHealth(damage, previous.Strength), auras, limitedDamage);
+                if (!basic || defeated || !target.Alive || damage <= 0) return default;
+                return ProjectAdditionalImpact(caster, target, ScaleHealth(damage, previous.Strength), auras, limitedDamage);
             }
 
             private static int PenetrationFromSpeedAdvantage(Unit caster, Unit target, int rate) =>

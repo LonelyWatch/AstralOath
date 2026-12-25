@@ -257,7 +257,7 @@ namespace AstralOath.Client.Tests
             Assert.That(player.GetValue(actor), Is.Null);
             for (int i = 0; i < 2; i++)
             {
-                simulation.GetType().GetMethod("ReconcileRoster", Private).Invoke(simulation, new object[] { roster });
+                simulation.GetType().GetMethod("ReconcileRoster", Private).Invoke(simulation, new object[] { roster, false });
                 Assert.That(player.GetValue(actor), Is.Null, "A retained dead slot must not parse its skeleton for each new turn.");
             }
             Call("Show", true);
@@ -448,7 +448,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        // 无参数。返回 IEnumerator，依次验证首击增益、护盾承伤、逐段掉血及末击自然到期。
+        // 无参数。返回 IEnumerator，依次验证护盾承伤、逐段掉血、末击增益及自然到期。
         [UnityTest] public IEnumerator StatusIconsFollowTheBarAndBarrierUsesAcceptedHitEvents()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
@@ -570,8 +570,7 @@ namespace AstralOath.Client.Tests
             Assert.That(aura.gameObject.activeSelf, Is.True, "The first hit only spends part of the shield.");
             Assert.That(RedWidth(), Is.Zero, "A shield-only hit cannot start the HP damage trail.");
             Assert.That(healthValue.GetValue(view), Is.EqualTo(previousHealth));
-            Assert.That(friendlyIcons.childCount, Is.EqualTo(1), "普通增益随首击出现且不重复。");
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(friendlyIcons.GetChild(0).GetComponent<Image>().sprite), Is.EqualTo("stic_def_up"));
+            Assert.That(friendlyIcons.childCount, Is.Zero, "仅消耗护盾的首击不应提前挂增益。");
             CollectionAssert.Contains(VisibleIcons(), "stic_att_up");
             ShowAt(2f);
             AssertReactionRestart("The second hit restarts the reaction even while the first animation is playing.");
@@ -585,11 +584,11 @@ namespace AstralOath.Client.Tests
             Assert.That(RedWidth(), Is.EqualTo(redAtFirstHpHit).Within(.001f), "The red range holds until the last hit.");
             Capture("damage-trail-first-hit-settled", new Vector2Int(1920, 1080));
 
-            Assert.That(friendlyIcons.childCount, Is.EqualTo(1), "普通增益随首击出现且不重复。");
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(friendlyIcons.GetChild(0).GetComponent<Image>().sprite), Is.EqualTo("stic_def_up"));
+            Assert.That(friendlyIcons.childCount, Is.Zero, "击穿护盾的中间段也不应提前挂增益。");
             CollectionAssert.Contains(VisibleIcons(), "stic_att_up");
             ShowAt(3f);
             AssertReactionRestart("The third hit restarts the reaction at its own cue.");
+            Assert.That(friendlyIcons.childCount, Is.EqualTo(1), "末击挂一次增益。");
             float redAtLastHpHit = RedWidth();
             Assert.That(redAtLastHpHit, Is.GreaterThan(redAtFirstHpHit), "The last hit extends the red range.");
             Capture("damage-trail-last-hit", new Vector2Int(1920, 1080));

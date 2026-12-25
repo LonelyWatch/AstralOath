@@ -294,7 +294,7 @@ internal sealed partial class ArenaStore
         {
             if (previousPhase != "battle" && draft.Phase == "battle")
             {
-                var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation);
+                var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation,draft.BattleRulesVersion);
                 SynchronizeClock(draft, opening.Read(0).Snapshot,
                     catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
                 await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);
@@ -386,9 +386,9 @@ internal sealed partial class ArenaStore
     private static async Task<BattlePreviewRoom> LoadBattle(MySqlConnection connection, MySqlTransaction transaction, ArenaDraft draft,
         ArenaBattleCatalog catalog, CancellationToken token)
     {
-        if (draft.ContentHash != catalog.ContentHash || draft.BattleRulesVersion != BattlePreviewFactory.RulesVersion)
+        if (draft.ContentHash != catalog.ContentHash || !BattlePreviewFactory.SupportsRules(draft.BattleRulesVersion))
             throw new ArenaProblem(409, "battle_content_mismatch");
-        var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation);
+        var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation, draft.BattleRulesVersion);
         await EnsureBattleRecord(connection, transaction, draft, catalog, room, token);
         using var command = Command(connection, transaction, """
             SELECT side, payload FROM arena_battle_command WHERE draft_id = @draft ORDER BY sequence;
@@ -468,7 +468,7 @@ internal sealed partial class ArenaStore
         if (draft.AdvanceExpired(catalog, DateTimeOffset.UtcNow) == 0) return;
         if (draft.Phase == "battle")
         {
-            var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation);
+            var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation,draft.BattleRulesVersion);
             SynchronizeClock(draft, opening.Read(0).Snapshot,
                 catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);

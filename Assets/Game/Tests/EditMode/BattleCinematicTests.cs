@@ -16,6 +16,82 @@ namespace AstralOath.Tests
         private object stage;
         [TearDown] public void Cleanup() { (stage as IDisposable)?.Dispose(); if(root) UnityEngine.Object.DestroyImmediate(root); }
 
+        // graph 为普通或灵魂燃烧的技能演出，right 为镜像阵营。返回 void，核对冲锋后镜头持续对准受击者。
+        [TestCase("c_krau_skill_03", false)]
+        [TestCase("c_krau_skill_03_2", true)]
+        public void KrauChargePresentsTheFullHorseImpact(string graph, bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot("c1070", graph, right, right ? 1200 : 960);
+            float drift = 0f;
+            float edge = 0f;
+            for (int i = 28; i <= 42; i++)
+            {
+                shot.SeekPlayback(i / 5f);
+                shot.Capture(right ? "KrauBurn" : "Krau", i);
+                if (i == 36) edge = WhiteEdge(shot.Camera, right);
+                if (i <= 40)
+                    drift = Mathf.Max(drift, Mathf.Abs(shot.View(shot.Targets[0].transform.position).x - .5f));
+            }
+            Assert.That(drift, Is.LessThan(.18f), "冲锋远离目标时镜头须留在冲击点，否则白幕右侧露出竖直断边。");
+            Assert.That(edge, Is.GreaterThan(.93f), "冲击白幕应覆盖宽屏外沿。");
+            Assert.That(shot.Notes.Where(note => note.Contains("External source plane rejected")), Is.Empty);
+        }
+
+        // Camera camera 为技能预览相机，bool right 为镜像阵营。返回 float，读取退场一侧的白幕亮度。
+        private static float WhiteEdge(Camera camera, bool right)
+        {
+            var original = RenderTexture.active;
+            var pixel = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            try
+            {
+                camera.Render();
+                var target = camera.targetTexture;
+                RenderTexture.active = target;
+                pixel.ReadPixels(new Rect(right ? 2 : target.width - 3, target.height / 2, 1, 1), 0, 0, false);
+                return pixel.GetPixel(0, 0).grayscale;
+            }
+            finally
+            {
+                RenderTexture.active = original;
+                UnityEngine.Object.DestroyImmediate(pixel);
+            }
+        }
+
+        // right 为镜像阵营。返回 void，核对法阵、交锋、冲击和收尾碎石，各层不能跟随敌人槽位。
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ApocalypseRaviImpactAlignsWithTarget(bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot("c2019", "c_ravi_m_skill_03", right, right ? 1200 : 960);
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var target = shot.Targets[0];
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", members).GetValue(target);
+            float rune = 0f, blast = 0f, victim = 0f, contact = 0f;
+            float peak = 0f;
+            bool visible = false;
+            for (int i = 10; i <= 26; i++)
+            {
+                shot.SeekPlayback(i / 5f);
+                shot.Capture(right ? "ApocalypseRight" : "Apocalypse", i);
+                if (i == 12) rune = shot.View(shot.Effect("ravi_m_skill_03_3_rune").transform.position).x;
+                if (i == 16)
+                {
+                    visible = body.enabled && !body.forceRenderingOff;
+                    blast = shot.View(shot.Effect("ravi_m_skill_03_4_exp_back").transform.position).x;
+                    victim = shot.View(body.bounds.center).x;
+                }
+                if (i == 20) contact = shot.View(body.bounds.center).x;
+                if (i is 19 or 20) peak = Mathf.Max(peak, shot.View(body.bounds.center).y);
+            }
+            Assert.That(rune, Is.EqualTo(.5f).Within(.02f), "符文中心");
+            Assert.That(blast, Is.EqualTo(.5f).Within(.05f), "爆炸中心");
+            Assert.That(visible, Is.True, "空中交锋时受击者须可见");
+            Assert.That((victim - .5f) * (right ? -1f : 1f), Is.InRange(.008f, .15f), "与施法者相对的受击者");
+            Assert.That(contact, Is.EqualTo(.5f).Within(.08f), "击飞后受击者保持在命中点");
+            Assert.That(peak, Is.InRange(.58f, .86f), "震屏时击飞目标需留在上方爆炸范围内，不能撞到屏幕顶边。");
+            Assert.That(shot.Notes.Where(note => note.Contains("no confirmed default location")), Is.Empty);
+        }
+
         [Test] public void CollectionIncludesOriginalCutinDescriptorAndEveryFrame()
         {
             root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cutin collection test")); root.SetActive(false);

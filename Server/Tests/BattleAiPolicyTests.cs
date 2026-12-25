@@ -123,6 +123,33 @@ public sealed class BattleAiPolicyTests
         Assert.Equal(("hero.s1", "rear"), (choice.SkillId, choice.TargetId));
     }
 
+    /// <summary>side 为行动方，monster 为怪物身份。返回 void，验证敌方英雄、我方自动英雄、我方怪物即使传入副本种子也不参与前排加权。</summary>
+    [Theory]
+    [InlineData(Enemy, false)]
+    [InlineData(Ally, false)]
+    [InlineData(Ally, true)]
+    public void HeroesAndAlliedMonstersIgnoreDungeonWeights(BattleSide side, bool monster)
+    {
+        var catalog = Catalog(s3: "one_enemy");
+        var opposing = side == Ally ? Enemy : Ally;
+        var actor = monster ? Unit("actor", "hero", side, 1, Fire, speed: 1000) :
+            BattleUnit.CreateHero("actor", new HeroDefinition("hero", "hero", Fire, "knight", "leo",
+                new BattleUnitForm("normal", "hero", ["hero.s1", "hero.s2", "hero.s3"]),
+                new HeroGrowthPreset("test", 5, 60000, 60000, 60000, 1000000),
+                Enumerable.Range(1, 6).Select(n => new HeroAwakeningStep(n, 0, 0))), new BattleSlot(side, 1), 60, 6, 0);
+        var snapshot = Match(catalog, actor, Unit("front", "target", opposing, 1, Ice),
+            Unit("rear", "target", opposing, 4, Wind, health: 1)).Snapshot;
+        Assert.Equal("actor", snapshot.CurrentActorId);
+        Assert.Equal(monster, snapshot.GetUnit("actor").MonsterRank.HasValue);
+        Assert.Equal("rear", new BattleAiPolicy(catalog).ChooseAction(snapshot).TargetId);
+        for (ulong seed = 0; seed < 64; seed++)
+        {
+            var ai = new BattleAiPolicy(catalog, dungeonSeed: seed);
+            Assert.Equal("rear", ai.ChooseAction(snapshot).TargetId);
+            Assert.Equal("rear", ai.ChooseTarget(snapshot, "hero.s1").TargetId);
+        }
+    }
+
     /// <summary>参数 invincibleFront 表示前排无敌，invincibleOthers 表示其余目标无敌。返回 void，断言副本怪物单攻不受属性和残血干扰，前排双倍权重且可复算。</summary>
     [Theory]
     [InlineData(false, false)]

@@ -62,6 +62,11 @@ internal static class TowerEndpoints
             await store.Reward(Owner(http), id, ct) is { } receipt ? Results.Ok(receipt) : Error(404, "tower_reward_not_found"));
         group.MapPost("/battles/{id}/commands", async (string id, BattlePreviewCommand command, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.Submit(Owner(http), id, command, ct)));
+        group.MapPost("/battles/{id}/surrender", async (string id, HttpContext http, TowerStore store, CancellationToken ct) =>
+        {
+            await store.Surrender(Owner(http), id, ct);
+            return Results.Ok(new { surrendered = true });
+        });
     }
 
     private static string Owner(HttpContext http) => ((ArenaPlayer)http.Items[typeof(ArenaPlayer)]!).Id;

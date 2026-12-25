@@ -192,7 +192,8 @@ namespace AstralOath.Client.BattleScene
             if ((Mode == OnlineBattleMode.Tower || Mode == OnlineBattleMode.Dungeon) && !update.Reset && response.Payload["openingSnapshot"] is JObject initial)
             {
                 var opening = ReadSnapshot(initial);
-                if (opening.Outcome != BattleOutcome.InProgress || opening.LastCommandSequence != 0 ||
+                if (opening.RulesVersion != update.Snapshot.RulesVersion ||
+                    opening.Outcome != BattleOutcome.InProgress || opening.LastCommandSequence != 0 ||
                     opening.LastEventSequence >= update.Snapshot.LastEventSequence ||
                     !OpeningRosterMatches(opening,update))
                     throw new InvalidDataException("Opening battle state does not match the action history.");
@@ -358,6 +359,39 @@ namespace AstralOath.Client.BattleScene
 
         private sealed class PresentationPendingException : Exception { }
 
+        // 给战斗命令与退出请求使用相同的身份和演出版本。request 为本局 HTTP 请求，返回 void。
+        private void AddBattleHeaders(HttpRequestMessage request)
+        {
+            request.Headers.TryAddWithoutValidation("Accept", "application/json");
+            if (presentationArchiveId.Length != 0) request.Headers.TryAddWithoutValidation("X-Astral-Presentation", presentationArchiveId);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        }
+
+        // token 来自暂停确认层。仅在服务端确认投降后返回 true，末次出招抢先结算时返回 false，通信失败留待重试。
+        internal async Task<bool> SurrenderTowerAsync(CancellationToken token)
+        {
+            if (Mode != OnlineBattleMode.Tower || IsReplay || IsSpectator)
+                throw new InvalidOperationException("Only a live tower battle can be surrendered.");
+            if (Snapshot.Outcome != BattleOutcome.InProgress) return false;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(8));
+            using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(url.AbsoluteUri + "/surrender"))
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json")
+            };
+            AddBattleHeaders(message);
+            using var response = await http.SendAsync(message, HttpCompletionOption.ResponseContentRead, deadline.Token);
+            deadline.Token.ThrowIfCancellationRequested();
+            var payload = JObject.Parse(await response.Content.ReadAsStringAsync());
+            deadline.Token.ThrowIfCancellationRequested();
+            if (response.StatusCode == HttpStatusCode.Conflict && (string)payload["code"] == "tower_battle_finished")
+                return false;
+            if (response.StatusCode != HttpStatusCode.OK || payload["surrendered"]?.Type != JTokenType.Boolean ||
+                !(bool)payload["surrendered"])
+                throw new InvalidDataException("Tower surrender was not acknowledged.");
+            return true;
+        }
+
         private async Task<Update> SendAsync(JObject command, ulong cursor, CancellationToken token, bool ready = false)
         {
             try { return Decode(await FetchResponseAsync(command, cursor, token, ready), command, cursor, ready); }
@@ -391,9 +425,7 @@ namespace AstralOath.Client.BattleScene
                 new Uri(url.AbsoluteUri + suffix));
             if (command != null)
                 request.Content = new StringContent(command.ToString(Formatting.None), Encoding.UTF8, "application/json");
-            request.Headers.TryAddWithoutValidation("Accept", "application/json");
-            if (presentationArchiveId.Length != 0) request.Headers.TryAddWithoutValidation("X-Astral-Presentation", presentationArchiveId);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+            AddBattleHeaders(request);
 
             double sentAt = Time.realtimeSinceStartupAsDouble;
             try
@@ -454,11 +486,14 @@ namespace AstralOath.Client.BattleScene
             { throw new InvalidDataException("Battle service returned invalid data.", error); }
         }
 
+        // state 为服务端或录像的快照对象，返回保留首帧规则版本的表现快照。未结束旧局允许续打，局内禁止切换规则。
         private BattleSnapshot ReadSnapshot(JObject state)
         {
-            uint expectedRules=IsReplay?(uint)replay.Data.Detail["initial"]["rulesVersion"]:BattlePreviewFactory.RulesVersion;
             if (state == null || (string)state["battleId"] != battleId ||
-                (uint?)state["rulesVersion"] != expectedRules)
+                (uint?)state["rulesVersion"] is not uint expectedRules ||
+                (IsReplay ? expectedRules != (uint)replay.Data.Detail["initial"]["rulesVersion"]
+                          : !BattlePreviewFactory.SupportsRules(expectedRules)) ||
+                (Snapshot != null && Snapshot.RulesVersion != expectedRules))
                 throw new InvalidDataException("Battle identity or rules version changed.");
             BattleMode mode = ReadSnapshotMode(state["mode"], IsReplay, expectedRules);
             if (state["units"] is not JArray rows || rows.Count < 2 || rows.Count > 8 ||

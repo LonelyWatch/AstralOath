@@ -1,5 +1,7 @@
 # Bootstrap
 
+`FoundationBootstrap.Awake` 在登录及资源加载前调用 `ClientPreferences.ApplyFrameRate()`，恢复本机的目标帧率。默认 60，可在显示设置中切到 120。启动组件与偏好实现属于 AOT，首次发布此改动要重建 Windows 与 Android 母包。
+
 ## 日语语音缺段诊断
 
 当 FMOD 返回 `ERR_EVENT_NOTFOUND` 且规范键在目录的 `missingJapaneseProgrammerKeys` 中时，按原事件长度跳过该段，保留同一事件中的其他片段。不要用带分段后缀的不同键替换缺段。编辑器和开发构建可在初始化后打开 `CapturePerformanceDiagnostics`，用 `DiagnosticMissingJapaneseKeys` 查看本次实际遇到的缺段，`ResetPerformanceDiagnostics()` 清空本轮记录。未声明的查找失败或原生错误仍单独上报。

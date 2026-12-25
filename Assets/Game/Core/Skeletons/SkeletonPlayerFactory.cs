@@ -109,6 +109,7 @@ namespace AstralOath.Client.Skeletons
         internal readonly List<string> Skins = new List<string>();
         internal readonly Queue<SkeletonPlaybackEvent> Events = new Queue<SkeletonPlaybackEvent>();
         protected float[] vertices = new float[8];
+        internal Action<string, float[], int> AdjustRegion;
         protected static readonly int[] QuadTriangles = { 0, 1, 2, 2, 3, 0 };
         protected void EnsureVertices(int count) { if (vertices.Length < count) vertices = new float[count]; }
         internal abstract void Play(string name, bool loop, float mix);
@@ -123,7 +124,7 @@ namespace AstralOath.Client.Skeletons
         internal abstract bool TryGetBoneSkeletonMatrix(string bone, out Matrix4x4 matrix);
         public abstract void Dispose();
     }
-    internal sealed class SkeletonPlayer : ISkeletonPlayer, ISkeletonBoneMatrix, ISkeletonMaterialOwner
+    internal sealed class SkeletonPlayer : ISkeletonPlayer, ISkeletonBoneMatrix, ISkeletonMaterialOwner, ISkeletonRegionModifier
     {
         private readonly SkeletonRuntime runtime;
         private readonly SkeletonMesh mesh;
@@ -160,6 +161,11 @@ namespace AstralOath.Client.Skeletons
             Redraw(); Dispatch();
         }
         public void SetSkin(string skin) { Check(); runtime.Skin(skin); Redraw(); }
+        public void SetRegionModifier(Action<string, float[], int> adjust)
+        {
+            Check();
+            runtime.AdjustRegion = adjust;
+        }
         public void SetFlip(bool x, bool y) { Check(); runtime.Flip(x, y); Redraw(); }
         public bool TryGetBonePose(string bone, out SkeletonBonePose pose)
         {
@@ -210,7 +216,7 @@ namespace AstralOath.Client.Skeletons
         { if (float.IsNaN(value) || float.IsInfinity(value) || value < 0) throw new ArgumentOutOfRangeException(nameof(value)); }
         public void Dispose()
         {
-            if (disposed) return; disposed = true; Event = null; runtime.Dispose(); mesh.Dispose();
+            if (disposed) return; disposed = true; Event = null; runtime.AdjustRegion = null; runtime.Dispose(); mesh.Dispose();
             if (Root != null) { Root.SetActive(false); Destroy(Root); }
         }
         internal static void Destroy(UnityEngine.Object value)

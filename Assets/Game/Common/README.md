@@ -100,6 +100,8 @@ OwnedBadgeLayout.Placement.RosterArtifact 只用于英雄槽的六边形神器�
 
 音量通过 `ClientPreferences` 读写。播放时选择 `AudioBus`，基础音量只乘一次总音量和分组增益。滑动调节时更新当前播放，退出设置时保存。普通按钮隐藏即解绑，设置标签内随窗口存活的本地操作使用 `BindForWindow`。
 
+`ClientPreferences.FrameRate` 读取本机 `AstralOath.settings.frameRate`。仅接受 60 和 120，缺省或旧值异常时使用 60。`SetFrameRate` 在切换时应用并保存，`ApplyFrameRate` 供启动层只读恢复。桌面端统一设置 `vSyncCount = 0`，避免垂直同步覆盖 `Application.targetFrameRate`。
+
 用 `RosterFilterControls.ConfigureSets` 注入可选套装 ID 和角标查询函数。`RosterSetChoices` 复用两列滚动列表，缺少的行按现有行样式补齐，窗口关闭时释放新增行和点击事件。
 
 编队的备战模式由 `FormationLayout.ArrangeReadyTools` 同时设置搜索、排序及内部图标的尺寸和中心线。父按钮缩放后不再由另一套布局重写。竞技场保留独立的紧凑比例。

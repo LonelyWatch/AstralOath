@@ -4,7 +4,7 @@
 
 ## 读取与兑换
 
-- `price` 是实际单价，`listPrice` 是展示原价。当前只售逐风赛季第 1 期装备，两项价格均为 1800 征服点。只有往季装备可打折。常规商品和缺少 `listPrice` 的历史回执，其原价字段按 0 处理。商品名称、图标和说明来自 `name`、`icon` 和 `description`。
+- `price` 是实际单价，`listPrice` 是展示原价。当前只售逐风赛季第 1 期装备，两项价格均为 1200 征服点。只有往季装备可打折。常规商品和缺少 `listPrice` 的历史回执，其原价字段按 0 处理。商品名称、图标和说明来自 `name`、`icon` 和 `description`。
 - 两个查询入口的 `offers[].equipment` 和新订单回执的 `page.offers[].equipment` 使用背包装备的字段格式。装备预览取自发放用的 +0 配置，包含主属性、四条副属性和强化次数。每条副属性的 `enhancementCountKnown` 为 `true`，`enhancementCount` 为 0。客户端可直接用 [EquipmentScoreCalculator](../../../Shared/ComAstraloathShared/Runtime/Battle/EquipmentScoreCalculator.cs) 计算评分。
 - 预览的 `instanceId` 为空字符串，无法用于穿戴或强化。购买后即使已强化实物，商店仍预览初始属性。普通商品和未保存预览的旧订单回执返回 `equipment: null`。
 - `remaining` 记录剩余限购次数。装备的 `owned` 来自本玩家本区服的装备实例数，包含已穿戴装备。`maxQuantity` 同时考虑余额、库存空间和限购。即使装备已被消耗，限购也不会恢复。

@@ -19,9 +19,9 @@ public sealed class ShopRulesTests
         Assert.All(goods.Skip(6), item =>
         {
             Assert.Equal("eah31" + item.Id[^1], item.Material);
-            Assert.Equal(1800, item.ListPrice);
+            Assert.Equal(1200, item.ListPrice);
             Assert.Equal(item.ListPrice, item.Price);
-            Assert.False(ShopCatalog.ValidArenaOffer(item with { Price = 1620 }));
+            Assert.False(ShopCatalog.ValidArenaOffer(item with { Price = 1080 }));
             Assert.Equal(1, item.Quantity);
             Assert.Equal(1, item.Limit);
             Assert.Equal("once", item.Period);

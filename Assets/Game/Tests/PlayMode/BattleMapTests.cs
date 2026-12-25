@@ -10,7 +10,12 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.ChannelChat;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.FoundationDemo;
+using AstralOath.Client.Home;
+using ChatView = AstralOath.Client.ChannelChat.ChannelChat;
 using AstralOath.Shared.Battle;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -131,6 +136,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(renderer.enabled && stage.activeInHierarchy, Is.True);
                 Assert.That(renderer.sortingOrder, Is.EqualTo(-70));
                 var simulation = typeof(BattleHudPreview).GetField("simulation", Instance).GetValue(host);
+                var routeHud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
+                Assert.That(routeHud.transform.Find("DungeonPause") != null, Is.EqualTo(route == "Tower"),
+                    route + " must not borrow the live tower exit action from the battle backdrop.");
                 foreach (string property in new[] { "StartedSkillVoices", "StartedSkillSounds", "StartedHitSounds" })
                     Assert.That(simulation.GetType().GetProperty(property).GetValue(simulation), Is.EqualTo(0));
                 if (originalScene.IsValid() && originalScene.isLoaded) SceneManager.SetActiveScene(originalScene);
@@ -139,6 +147,169 @@ namespace AstralOath.Client.Tests
                 Object.DestroyImmediate(assets); copies.Remove(assets);
             }
             Assert.That(rows.Count, Is.EqualTo(7));
+        }
+
+        // 无参数，返回 IEnumerator。真实爬塔场景配合隔离的弃权回执，核验暂停、取消、继续和重复确认。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator TowerPauseFreezesAndConfirmsSurrender()
+        {
+            Assert.That(BattleOnlineLaunch.IsActive, Is.False);
+            var source = Assets.LoadAssetAtPath<BattleOnlineTransitionAssets>(TransitionPath);
+            var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(Assets.LoadAssetAtPath<TextAsset>(
+                "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json").text);
+            var match = BattlePreviewFactory.Create(Draft, 7723, catalog,
+                new[] { "c1001", "c1002", "c1008", "c1005" }, new[] { "c1003", "c1004", "c1062", "c1007" }, duel:true);
+            var sessionType = Type("BattleOnlineSession");
+            var online = Activator.CreateInstance(sessionType, Instance, null, new object[] {
+                new Uri("http://127.0.0.1:1"), Room, Draft, "fixture-content", "fixture", true,
+                Enum.Parse(Type("OnlineBattleMode"), "Tower"), "fixture-content" }, null);
+            owners.Add((IDisposable)online);
+            sessionType.GetProperty("Snapshot", Instance).SetValue(online, match.Snapshot);
+            var sceneTests = AppDomain.CurrentDomain.GetAssemblies().Select(assembly =>
+                assembly.GetType("AstralOath.Client.Tests.BattleScenePreviewTests")).Single(type => type != null);
+            var scene = (Scene)sceneTests.GetMethod("LoadPlayerOpeningScene", Static).Invoke(null, new object[] {null, false});
+            scenes.Add(scene);
+            yield return Loaded(scene);
+            Assert.That(SceneManager.SetActiveScene(scene), Is.True);
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(value => value);
+            host.AutoStartBattle = false;
+            yield return null;
+            yield return Done((Task)Call(host, "ConfigureOnlineRosterAsync", match.Snapshot, CancellationToken.None));
+            var feed = new TowerExitFeed();
+            var transport = sessionType.GetField("http", Instance);
+            ((HttpClient)transport.GetValue(online)).Dispose();
+            transport.SetValue(online, new HttpClient(feed));
+            int chats = 0;
+            using var login = new BindingScope(default);
+            var navigation = ChatNavigation(host.transform, login);
+            Task chatOpening = null;
+            Func<Transform,CancellationToken,Task> showChat = (root, token) =>
+            {
+                Assert.That(root.gameObject.activeInHierarchy && !token.IsCancellationRequested, Is.True);
+                chats++;
+                return chatOpening = (Task)Call(navigation, "OpenChannelAsync", root, token);
+            };
+            Call(host, "SetTowerChat", showChat);
+            Call(host, "PrepareOnline", online, source, catalog);
+            var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
+            var gate = hud.GetComponent<CanvasGroup>();
+            gate.alpha = 1; gate.blocksRaycasts = true;
+            var output = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE");
+            var pause = hud.Require<GameButton>("pause");
+            yield return null;
+            if (!string.IsNullOrEmpty(output)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerControls",output,2348,1320);
+            var chat = pause.transform.parent.Find("Chat").GetComponent<GameButton>();
+            Assert.That(chat && chat.IsInteractable() && chat.targetGraphic.raycastTarget, Is.True);
+            var raycaster = chat.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>();
+            var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(raycaster.eventCamera, chat.transform.position),
+                button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+            };
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            raycaster.Raycast(pointer, hits);
+            Assert.That(hits, Is.Not.Empty);
+            Assert.That(hits[0].gameObject, Is.EqualTo(chat.gameObject));
+            chat.OnPointerClick(pointer);
+            chat.onClick.Invoke();
+            Assert.That(chats, Is.EqualTo(1));
+            Assert.That(host.IsPaused, Is.True);
+            yield return new WaitForSecondsRealtime(.35f);
+            if (chatOpening.IsFaulted) throw chatOpening.Exception;
+            var social = navigation.GetType().GetField("chatPanel", Instance).GetValue(navigation);
+            var portal = (Transform)social.GetType().GetProperty("Parent", Instance).GetValue(social);
+            Assert.That(portal.IsChildOf(hud.transform), Is.True);
+            Assert.That(portal.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(pause.GetComponent<Canvas>().sortingOrder));
+            var chatMap = portal.GetComponentInChildren<BindingMap>();
+            var closeChat = chatMap.Require<GameButton>("close");
+            Assert.That(chatMap.GetComponentsInChildren<TMPro.TMP_Text>().Any(text => text.text.Contains("大家好")), Is.True);
+            if (!string.IsNullOrEmpty(output)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerChat",output,2348,1320);
+            Assert.That(host.IsPaused, Is.True);
+            pause.onClick.Invoke();
+            Assert.That(hud.transform.Find("DungeonPause").gameObject.activeSelf, Is.False);
+            var chatRaycaster = closeChat.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>();
+            pointer.position = RectTransformUtility.WorldToScreenPoint(chatRaycaster.eventCamera, closeChat.transform.position);
+            hits.Clear();
+            chatRaycaster.Raycast(pointer, hits);
+            Assert.That(hits, Is.Not.Empty);
+            Assert.That(hits[0].gameObject.GetComponentInParent<GameButton>(), Is.EqualTo(closeChat));
+            closeChat.OnPointerClick(pointer);
+            float resumeBy = Time.realtimeSinceStartup + 3f;
+            while(host.IsPaused && Time.realtimeSinceStartup < resumeBy) yield return null;
+            Assert.That(chatOpening.Status, Is.EqualTo(TaskStatus.RanToCompletion));
+            Assert.That(host.IsPaused, Is.False);
+            Assert.That(feed.Requests, Is.Zero);
+            Assert.That(pause.isActiveAndEnabled && pause.IsInteractable(), Is.True, "Tower must expose pause beside chat.");
+            Assert.That(hud.Require<GameButton>("auto").gameObject.activeSelf, Is.False);
+            pause.onClick.Invoke();
+            Assert.That(host.IsPaused, Is.True);
+            var menu = hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
+            Assert.That(menu.gameObject.activeInHierarchy, Is.True);
+            Assert.That(menu.GetComponent<Canvas>().overrideSorting, Is.True);
+            Assert.That(menu.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(pause.GetComponent<Canvas>().sortingOrder));
+            Assert.That(menu.Require<GameButton>("restart").gameObject.activeSelf, Is.False);
+            Assert.That(menu.Require<GameButton>("settings").gameObject.activeSelf, Is.False);
+            Assert.That(menu.Require<GameButton>("abandon").GetComponentInChildren<GameText>().text, Is.EqualTo("退出对局"));
+            if (!string.IsNullOrEmpty(output)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerPause",output,2348,1320);
+            var panel = menu.Require<BindingMap>("confirmation");
+            menu.Require<GameButton>("abandon").onClick.Invoke();
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            Assert.That(panel.Require<GameText>("body").text, Does.Contain("失败").And.Contain("连胜"));
+            if (!string.IsNullOrEmpty(output)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerConfirm",output,2348,1320);
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            Assert.That(host.IsPaused, Is.True);
+            Assert.That(menu.Require<GameButton>("abandon").IsInteractable(), Is.True, "Exiting must remain available after cancel.");
+            Assert.That(feed.Requests, Is.Zero);
+            menu.Require<GameButton>("resume").onClick.Invoke();
+            Assert.That(host.IsPaused, Is.False);
+            pause.onClick.Invoke();
+            menu.Require<GameButton>("abandon").onClick.Invoke();
+            var confirm = panel.Require<GameButton>("confirm");
+            Assert.That(confirm.isActiveAndEnabled && confirm.IsInteractable(), Is.True);
+            confirm.onClick.Invoke(); confirm.onClick.Invoke();
+            menu.Require<GameButton>("close").onClick.Invoke();
+            Assert.That(feed.Requests, Is.EqualTo(1));
+            Assert.That(host.IsPaused, Is.True);
+            feed.Reply(HttpStatusCode.ServiceUnavailable, "{}");
+            for(int i=0; i<30 && !panel.Require<GameText>("body").text.Contains("重试"); i++) yield return null;
+            Assert.That(panel.Require<GameText>("body").text, Does.Contain("重试"));
+            Assert.That(host.IsPaused, Is.True);
+            confirm.onClick.Invoke();
+            Assert.That(feed.Requests, Is.EqualTo(2));
+            feed.Reply(HttpStatusCode.Conflict, "{\"code\":\"tower_battle_finished\"}");
+            for(int i=0; i<30 && host.IsPaused; i++) yield return null;
+            Assert.That(host.IsPaused, Is.False, "Natural outcome won the race, resume the original battle result.");
+            Assert.That(menu.gameObject.activeInHierarchy, Is.False);
+            int returned = 0, exited = 0;
+            Task Returning() { returned++; return Task.CompletedTask; }
+            void Exited() => exited++;
+            BattleOnlineLaunch.Returning += Returning;
+            BattleOnlineLaunch.Exited += Exited;
+            try
+            {
+                pause.onClick.Invoke();
+                menu.Require<GameButton>("abandon").onClick.Invoke();
+                confirm.onClick.Invoke();
+                Assert.That(feed.Requests, Is.EqualTo(3));
+                Assert.That(returned, Is.Zero);
+                feed.Reply(HttpStatusCode.OK, "{\"surrendered\":true}");
+                for(int i=0; i<30 && exited==0; i++) yield return null;
+                Assert.That(returned, Is.EqualTo(1));
+                Assert.That(exited, Is.EqualTo(1));
+                // 该测试的场景由夹具托管，可另模拟服务端终止会话。失效会话只返回，不能再发起投降。
+                yield return null;
+                host.ResumeBattle();
+                sessionType.GetProperty("Terminated", Instance).SetValue(online, true);
+                pause.onClick.Invoke();
+                for(int i=0; i<30 && exited==1; i++) yield return null;
+                Assert.That(exited, Is.EqualTo(2));
+                Assert.That(feed.Requests, Is.EqualTo(3));
+            }
+            finally
+            {
+                BattleOnlineLaunch.Returning -= Returning;
+                BattleOnlineLaunch.Exited -= Exited;
+            }
         }
 
         [UnityTearDown]
@@ -204,6 +375,60 @@ namespace AstralOath.Client.Tests
                 ["draft"] = new JObject { ["id"] = Draft, ["roomId"] = Room, ["phase"] = "battle", ["version"] = 1, ["mySide"] = "spectator", ["prebanCount"] = 2,
                     ["host"] = new JObject { ["player"] = host.DeepClone(), ["prebans"] = new JArray(), ["picks"] = new JArray() },
                     ["guest"] = new JObject { ["player"] = guest.DeepClone(), ["prebans"] = new JArray(), ["picks"] = new JArray() } } };
+        }
+        // 组装战斗聊天依赖，root 为场景根，login 为测试登录作用域。仅替换传输层，保留真实导航、弹板、资源和关闭流程。
+        static object ChatNavigation(Transform root, BindingScope login)
+        {
+            var api = new ChannelChatBinderTests.Api();
+            api.messages.Add(new ChatMessage { id = "1", kind = "text", channel = 1, text = "大家好",
+                createdAt = DateTimeOffset.UtcNow.ToString("O"),
+                player = new ChatSender { id = "other", displayName = "云朵", avatarId = "c1002" } });
+            var session = new ChannelChatSession(api, login.Token);
+            login.Add(session.Dispose);
+            var registry = new UIViewRegistry();
+            registry.Register<ChatView>();
+            var art = new TowerChatAssets();
+            var assembly = typeof(FoundationEntry).Assembly;
+            var navigationType = assembly.GetType("AstralOath.Client.FoundationDemo.StartupNavigation", true);
+            var navigation = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(navigationType);
+            void Set(string field, object value) => navigationType.GetField(field, Instance).SetValue(navigation, value);
+            Set("views", registry); Set("chatSession", session); Set("assets", art);
+            Set("pages", Activator.CreateInstance(assembly.GetType("AstralOath.Client.FoundationDemo.HomePagePreparation", true),
+                Instance, null, new object[] { registry, art, root, login }, null));
+            return navigation;
+        }
+
+        sealed class TowerChatAssets : IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                if (address.StartsWith("character/", StringComparison.Ordinal))
+                    return Task.FromResult(global::AstralOath.Editor.TestCharacterArt.Read<T>(address));
+                var path = address == ChatView.Address ? "ChannelChat/Res/Prefab/ChannelChat.prefab" :
+                    address == HomeHeroArt.Address ? "Home/Configs/HomeHeroArt.asset" :
+                    address == ArtifactArtCatalog.Address ? "Home/Configs/ArtifactArtCatalog.asset" :
+                    throw new InvalidOperationException("Unexpected chat asset: " + address);
+                return Task.FromResult(Assets.LoadAssetAtPath<T>("Assets/Game/Modules/" + path));
+            }
+        }
+
+        sealed class TowerExitFeed : HttpMessageHandler
+        {
+            TaskCompletionSource<HttpResponseMessage> pending;
+            internal int Requests;
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(request.RequestUri.AbsolutePath, Is.EqualTo("/api/arena/tower/battles/" + Room + "/surrender"));
+                Assert.That(request.Headers.Authorization.ToString(), Is.EqualTo("Bearer fixture"));
+                Assert.That(request.Content.ReadAsStringAsync().GetAwaiter().GetResult(), Is.EqualTo("{}"));
+                Requests++;
+                pending = new TaskCompletionSource<HttpResponseMessage>();
+                return pending.Task;
+            }
+            internal void Reply(HttpStatusCode status, string json) =>
+                pending.SetResult(new HttpResponseMessage(status) { Content = new StringContent(json) });
         }
         sealed class PublicFeed : HttpMessageHandler
         {

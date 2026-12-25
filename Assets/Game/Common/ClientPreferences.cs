@@ -9,9 +9,34 @@ namespace AstralOath.Client.Common
     {
         private const string Prefix = "AstralOath.settings.";
         private const string ClickKey = Prefix + "click";
+        private const string FrameRateKey = Prefix + "frameRate";
+        public const int DefaultFrameRate = 60;
+        public const int HighFrameRate = 120;
         private static readonly string[] VolumeKeys = { Prefix+"master", Prefix+"music", Prefix+"battle", Prefix+"ui", Prefix+"voice" };
         private static readonly string[] MuteKeys = { Prefix+"master.mute", Prefix+"music.mute", Prefix+"battle.mute", Prefix+"ui.mute", Prefix+"voice.mute" };
         internal static int Revision { get; private set; }
+
+        // 设备目标帧率，旧版或无效配置统一回退至 60。
+        public static int FrameRate => PlayerPrefs.GetInt(FrameRateKey, DefaultFrameRate) == HighFrameRate
+            ? HighFrameRate : DefaultFrameRate;
+
+        // 参数 target 为 60 或 120。无返回值，切换时立即应用并保存，切后台也可恢复。
+        public static void SetFrameRate(int target)
+        {
+            if (target != DefaultFrameRate && target != HighFrameRate)
+                throw new System.ArgumentOutOfRangeException(nameof(target));
+            PlayerPrefs.SetInt(FrameRateKey, target);
+            ApplyFrameRate();
+            PlayerPrefs.Save();
+        }
+
+        // 无参数和返回值。桌面端关闭覆盖帧率上限的垂直同步，移动端由系统按可用刷新率调度。
+        public static void ApplyFrameRate()
+        {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = FrameRate;
+        }
+
         public static bool ClickEffects
         {
             get => PlayerPrefs.GetInt(ClickKey, 1) != 0;

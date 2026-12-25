@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+`SettingsBuilder` 生成显示页的帧率选项与绑定，调整布局时同步生成 `GameSettings.prefab` 并保留已有资源标识。运行时偏好由 `ClientPreferences` 管理。
+
 英雄操作区用 `ArenaUiBuilder.InstallHeroActions` 同步既有锁图，新增与已安装实例共用 `SetHeroLockMark`。副本奖励在 `DungeonUiAuthor` 中复用 `RewardItem`，通过 `FitRewardIcon` 为备战、攻略、结算的图案留边，保持通用预制和装备卡原尺寸。
 
 召唤舞台及配对确认使用 `SummonPresentationBuilder.BindGroupArt` 引用 `Styles/Green/ConfirmButton.prefab` 根节点的 BindingMap。重新生成后运行 `SummonBannerAndFooterTests.GroupSelectionUsesCommonGreenButton` 核对引用和按压配置。

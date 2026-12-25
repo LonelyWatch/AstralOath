@@ -10,6 +10,7 @@ using AstralOath.Client.Skeletons;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using BattleOutcome = AstralOath.Shared.Battle.BattleOutcome;
 using SpineEffect = AstralOath.Client.BattleScene.BattleHudPreview.SpineEffect;
 
 namespace AstralOath.Client.BattleScene
@@ -241,12 +242,45 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        internal void ConfigureDungeon(DungeonWaveArt art,DungeonBattleUi context,Func<string,string> label)
+        // open 为聊天弹板入口，接受战斗根节点与当前绑定的取消令牌，等待关闭后再恢复本地演出。返回 void。
+        internal void ConfigureTowerChat(Func<Transform, CancellationToken, Task> open)
+        {
+            var chat = BattleHud.ChatButton(hud);
+            var token = scope.Token;
+            bool opening = false;
+            async void Click()
+            {
+                if (opening || token.IsCancellationRequested || Simulation.IsPaused ||
+                    Simulation.Snapshot.Outcome != BattleOutcome.InProgress) return;
+                opening = true;
+                try
+                {
+                    Simulation.SetPaused(true);
+                    await open(hud.transform, token);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+                catch (Exception error) { Debug.LogWarning("Arena chat: " + error.GetType().Name); }
+                finally
+                {
+                    opening = false;
+                    if (!token.IsCancellationRequested && Simulation.Snapshot.Outcome == BattleOutcome.InProgress)
+                        Simulation.SetPaused(false);
+                }
+            }
+            Bind(chat, Click);
+            scope.Add(() => { if (chat) chat.targetGraphic.raycastTarget = false; });
+        }
+
+        // art 提供暂停预制，context 提供副本操作，label 解析通用文案。仅竞技场闯关传 tower 会话和 copy 文案。返回 void。
+        internal void ConfigureSinglePlayerPause(DungeonWaveArt art, DungeonBattleUi context, Func<string,string> label,
+            BattleOnlineSession tower = null, BattleOnlineTransitionAssets.Copy copy = null)
         {
             if(Simulation==null||!art||!art.pausePrefab)throw new InvalidOperationException("Dungeon controls require their scene-owned authored prefab.");
             dungeonPause=new DungeonPauseBinder(hud.transform,art.pausePrefab,label,Simulation.SetPaused,context);
             scope.Add(dungeonPause.Dispose);pause.gameObject.SetActive(true);pause.interactable=true;
-            auto.gameObject.SetActive(true);auto.interactable=true;
+            if (tower != null) dungeonPause.ConfigureTower(tower, copy);
+            auto.gameObject.SetActive(tower == null);
+            auto.interactable = tower == null;
         }
 
         internal void ShowOnlineReturn(Sprite normal = null, Sprite pressed = null)
@@ -343,7 +377,13 @@ namespace AstralOath.Client.BattleScene
 
         internal void PauseBattle()
         {
-            if(dungeonPause!=null){if(!dungeonPause.IsOpen)dungeonPause.Show();return;}
+            // 只有被服务端明确终止的会话保留原先直接返回入口。暂时断线时仍等待服务端确认。
+            if(dungeonPause!=null && !dungeonPause.TowerDisconnected)
+            {
+                if (!dungeonPause.IsOpen && !Simulation.IsPaused && Simulation.Snapshot.Outcome == BattleOutcome.InProgress)
+                    dungeonPause.Show();
+                return;
+            }
             if (onlineBattle)
             {
                 if (!leaving) LeaveOnlineBattle();

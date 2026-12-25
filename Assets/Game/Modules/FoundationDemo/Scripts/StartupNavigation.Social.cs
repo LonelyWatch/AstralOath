@@ -151,7 +151,7 @@ namespace AstralOath.Client.FoundationDemo
         private async Task OpenPlayerProfileAsync(string playerId, CancellationToken owner)
         {
             if (profilePanel?.IsOpen == true) return;
-            var panel = new SocialPanel(parent, 180, owner);
+            var panel = ChatLayer(180, owner);
             profilePanel = panel;
             await panel.OpenAsync(async scope =>
             {
@@ -167,14 +167,27 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
-        private async Task OpenChatAsync(CancellationToken owner)
+        // order 为大厅层级，owner 为窗口生命周期，fade 控制淡入。返回与当前聊天同画布的子窗口。
+        private SocialPanel ChatLayer(int order, CancellationToken owner, bool fade = true)
+        {
+            var root = chatPanel?.IsOpen == true ? chatPanel.Parent.parent : parent;
+            return new SocialPanel(root, root == parent ? order : 31000 + order, owner, fade);
+        }
+
+        // owner 为大厅生命周期。返回聊天打开任务，大厅导航无需等待关闭。
+        private Task OpenChatAsync(CancellationToken owner) => OpenChannelAsync(null, owner);
+
+        // battleRoot 为可选战斗画布，owner 为入口生命周期。战斗中等待窗口关闭才交还操作权。
+        private async Task OpenChannelAsync(Transform battleRoot, CancellationToken owner)
         {
             if (chatPanel?.IsOpen == true) return;
             chatNotices?.Clear();
-            var panel = new SocialPanel(parent, 160, owner);
+            var closed = battleRoot ? new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously) : null;
+            var panel = new SocialPanel(battleRoot ? battleRoot : parent, battleRoot ? 31160 : 160, owner);
             chatPanel = panel;
             await panel.OpenAsync(async scope =>
             {
+                if (closed != null) scope.Add(() => closed.TrySetResult(true));
                 var view = await panel.CreateViewAsync<ChatView>(views, assets, scope);
                 await Task.WhenAll(pages.Heroes.Get(),pages.Artifacts.Get(),pages.CharacterArt.Get());
                 scope.Token.ThrowIfCancellationRequested();
@@ -185,6 +198,7 @@ namespace AstralOath.Client.FoundationDemo
                 ConfigureRewardLinks(binder,scope);
                 await binder.OpenAsync(scope.Token);
             });
+            if (closed != null) await closed.Task;
         }
 
         private async Task OpenRoomChannelAsync(BindingScope scope, RectTransform host)
@@ -214,7 +228,7 @@ namespace AstralOath.Client.FoundationDemo
         private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0,bool showArtifactMaximum=false,string heroInstanceId=null, Transform infoRoot=null)
         {
             if(informationPanel?.IsOpen==true) return;
-            var panel=new SocialPanel(infoRoot ? infoRoot : parent, infoRoot ? 220 : 185, owner);
+            var panel = infoRoot ? new SocialPanel(infoRoot, 220, owner) : ChatLayer(185, owner);
             informationPanel=panel;
             await panel.OpenAsync(async scope=>
             {
@@ -330,7 +344,7 @@ namespace AstralOath.Client.FoundationDemo
         private async Task ShowFeatureNoticeAsync(string title, string message, CancellationToken owner)
         {
             if (noticePanel?.IsOpen == true) return;
-            var panel = new SocialPanel(parent, 220, owner, fadePortal:false);
+            var panel = ChatLayer(220, owner, fade:false);
             noticePanel = panel;
             await panel.OpenAsync(async scope =>
             {

@@ -1,6 +1,9 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using AstralOath.Server.ArenaTower;
 using AstralOath.Server.Battle;
+using AstralOath.Server.Entry;
 using AstralOath.Shared.Battle;
 using Xunit;
 
@@ -18,8 +21,27 @@ public sealed class BattleHostModeTests
         var update = catalog.Start("mode-arena-" + seed, seed, formation, formation).Read(0);
         Assert.Equal(BattleMode.Pvp, update.Snapshot.Mode);
         Assert.Equal(BattlePreviewFactory.RulesVersion, update.Snapshot.RulesVersion);
+        Assert.Equal(39u, catalog.Start("previous", seed, formation, formation, 39u).Read(0).Snapshot.RulesVersion);
+        Assert.Throws<ArgumentOutOfRangeException>(() => catalog.Start("invalid", seed, formation, formation, 38u));
         var wire = JsonSerializer.SerializeToElement(update, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.Equal((int)BattleMode.Pvp, wire.GetProperty("snapshot").GetProperty("mode").GetInt32());
+    }
+
+    [Fact]
+    public void TowerRestoresOnlyThePreviousFullRulesDigestAndStartsNewRoomsAtForty()
+    {
+        var tower = new TowerCatalog();
+        using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
+        var rules = string.Join("|", "tower.v2", tower.BattleHash, 39u, BattleAiPolicy.TargetingVersion,
+            EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifact)));
+        var oldHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
+        TowerHero[] allies = [new("starter", "c1001", 1, 60, 6, 6, null, 0, [])];
+        Assert.Equal(40u, tower.CreateRoom("new", 42, allies, tower.Stage(1)).Read(0).Snapshot.RulesVersion);
+        var old = tower.CreateRoom("old", 42, allies, tower.Stage(1), oldHash).Read(0);
+        Assert.Equal(oldHash, old.ContentHash);
+        Assert.Equal(39u, old.Snapshot.RulesVersion);
+        var error = Assert.Throws<EntryProblem>(() => tower.CreateRoom("bad", 42, allies, tower.Stage(1), "unknown"));
+        Assert.Equal("battle_content_mismatch", error.Code);
     }
 
     [Fact]

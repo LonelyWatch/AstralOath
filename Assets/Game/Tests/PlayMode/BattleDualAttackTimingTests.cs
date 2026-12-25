@@ -448,10 +448,10 @@ namespace AstralOath.Client.Tests
             Assert.That(victim.GetComponentsInChildren<GameText>(true).Any(label => label.text == "深渊王冠"), Is.False);
         }
 
-        /// <summary>无参数。用真实多段技能的命中时钟验证普通弱化、神器文字的叠放及追加攻击的独立首击。</summary>
+        /// <summary>无参数。主攻、追加攻击各自末击才挂增减益，神器触发提示保留自身时机。</summary>
         /// <returns>IEnumerator，等待场景加载后推进主攻击和追加攻击的显示时钟。</returns>
         [UnityTest]
-        public IEnumerator MultiHitWordsStackOnFirstImpactAndFollowUpUsesItsOwnClock()
+        public IEnumerator MultiHitStatusesWaitForEachActionsFinalImpact()
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
             yield return null;
@@ -470,6 +470,7 @@ namespace AstralOath.Client.Tests
             queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.DefenseDown));
             queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, source, "efr02", null, primary, target: source));
             queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.Targeted));
+            queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.AttackUp, target: source));
             queue.Enqueue(Event(BattleFlowEventKind.Action, source, skill, graph, extra));
             queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, extra, amount: 300));
             queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, extra, BattleStatusKind.AttackDown));
@@ -479,14 +480,21 @@ namespace AstralOath.Client.Tests
             Call(simulation, "Tick", PlaybackSeconds(hits[0]) - .001f);
             Assert.That(target.GetComponentsInChildren<GameText>(), Is.Empty);
             Call(simulation, "Tick", .003f);
+            Assert.That(target.GetComponentsInChildren<GameText>(), Is.Empty, "首击不应提前挂弱化");
+            Assert.That(caster.GetComponentsInChildren<GameText>(true).Count(label => label.text == "星辰之歌"), Is.EqualTo(1));
+            var icons = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons"));
+            Call(simulation, "Tick", PlaybackSeconds(hits.Last() - (float)Field(simulation, "actionElapsed")) - .001f);
+            Assert.That(icons.childCount, Is.Zero, "末击前不显示状态图标");
+            Assert.That(caster.GetComponentsInChildren<GameText>().Any(label => label.text == "攻击力提升"), Is.False);
+            Call(simulation, "Tick", .003f);
+            Assert.That(icons.childCount, Is.EqualTo(2));
+            Assert.That(caster.GetComponentsInChildren<GameText>().Count(label => label.text == "攻击力提升"), Is.EqualTo(1));
             var labels = target.GetComponentsInChildren<GameText>();
             Assert.That(labels.Select(label => label.text), Is.EquivalentTo(new[] { "防御力降低", "标靶" }));
-            Assert.That(caster.GetComponentsInChildren<GameText>(true).Count(label => label.text == "星辰之歌"), Is.EqualTo(1));
             var first = (RectTransform)labels.Single(label => label.text == "防御力降低").transform.parent;
             var latest = (RectTransform)labels.Single(label => label.text == "标靶").transform.parent;
             Assert.That(first.anchoredPosition.y, Is.GreaterThan(latest.anchoredPosition.y));
             Assert.That(latest.GetComponent<CanvasGroup>().alpha, Is.Positive, "触发帧已开始显示文字");
-            Call(simulation, "Tick", PlaybackSeconds(hits.Last() - (float)Field(simulation, "actionElapsed")) + .001f);
             Assert.That(target.GetComponentsInChildren<GameText>().Count(label => label.text == "标靶"), Is.EqualTo(1));
             Call(simulation, "Tick", PlaybackSeconds((float)Field(simulation, "actionDuration") - (float)Field(simulation, "actionElapsed")) + .001f);
             float windup = (float)Field(simulation, "impactSeconds") - (float)Field(simulation, "actionElapsed");
@@ -494,6 +502,9 @@ namespace AstralOath.Client.Tests
             Call(simulation, "Tick", PlaybackSeconds(windup) - .001f);
             Assert.That(target.GetComponentsInChildren<GameText>().Any(label => label.text == "攻击力降低"), Is.False);
             Call(simulation, "Tick", .003f);
+            Assert.That(target.GetComponentsInChildren<GameText>().Any(label => label.text == "攻击力降低"), Is.False);
+            var extraHits = (float[])Field(simulation, "hitTimes");
+            Call(simulation, "Tick", PlaybackSeconds(extraHits.Last() - (float)Field(simulation, "actionElapsed")) + .001f);
             Assert.That(target.GetComponentsInChildren<GameText>().Count(label => label.text == "攻击力降低"), Is.EqualTo(1));
         }
 

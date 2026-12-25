@@ -12,6 +12,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.Bootstrap;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
@@ -27,6 +28,46 @@ namespace AstralOath.Client.Tests
 {
     public sealed class GameSettingsTests
     {
+        private const string FrameRateKey = "AstralOath.settings.frameRate";
+
+        // 参数 expected 为期望帧率。无返回值，创建真实启动组件，在进入首帧登录流程前核对配置并释放组件。
+        private static void VerifyBootFrameRate(int expected)
+        {
+            var root = new GameObject("FrameRateBoot");
+            try
+            {
+                Application.targetFrameRate = 30;
+                QualitySettings.vSyncCount = 1;
+                root.AddComponent<FoundationBootstrap>();
+                Assert.That(Application.targetFrameRate, Is.EqualTo(expected));
+                Assert.That(QualitySettings.vSyncCount, Is.Zero);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void StartupUsesSixtyByDefaultAndRestoresValidDeviceChoice()
+        {
+            int target = Application.targetFrameRate, sync = QualitySettings.vSyncCount;
+            bool hadKey = PlayerPrefs.HasKey(FrameRateKey);
+            int stored = PlayerPrefs.GetInt(FrameRateKey);
+            try
+            {
+                PlayerPrefs.DeleteKey(FrameRateKey);
+                VerifyBootFrameRate(60);
+                PlayerPrefs.SetInt(FrameRateKey, 90);
+                VerifyBootFrameRate(60);
+                PlayerPrefs.SetInt(FrameRateKey, 120);
+                VerifyBootFrameRate(120);
+            }
+            finally
+            {
+                Application.targetFrameRate = target;
+                QualitySettings.vSyncCount = sync;
+                if (hadKey) PlayerPrefs.SetInt(FrameRateKey, stored); else PlayerPrefs.DeleteKey(FrameRateKey);
+            }
+        }
+
         [Test]
         public void HasFiveVolumeChannelsAndFunctionalDisplayControls()
         {
@@ -42,6 +83,8 @@ namespace AstralOath.Client.Tests
             }
             Assert.That(map.Require<GameButton>("click.on"), Is.Not.Null);
             Assert.That(map.Require<GameButton>("fullscreen.off"), Is.Not.Null);
+            Assert.That(map.Require<GameText>("fps.60.text").text, Does.Contain("60"));
+            Assert.That(map.Require<GameText>("fps.120.text").text, Does.Contain("120"));
         }
 
         [Test]
@@ -68,7 +111,8 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator SettingsTabsRetainControlsAndSavedValuesAfterReturning()
         {
-            var prefs = new[] { "master", "music", "battle", "ui", "voice", "click" }
+            int target = Application.targetFrameRate, sync = QualitySettings.vSyncCount;
+            var prefs = new[] { "master", "music", "battle", "ui", "voice", "click", "frameRate" }
                 .SelectMany(id => new[] { "AstralOath.settings." + id, "AstralOath.settings." + id + ".mute" })
                 .ToDictionary(key => key, key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
             using var render = new AnchorRenderScope(new Vector2Int(2348, 1320));
@@ -125,6 +169,14 @@ namespace AstralOath.Client.Tests
                     Assert.That(ClientPreferences.Gain(AudioBus.Music), Is.Zero);
                     Click("display.tab");
                     Assert.That(map.Require<RectTransform>("display.page").gameObject.activeInHierarchy, Is.True);
+                    Assert.That(map.Require<GameButton>("fps.60").gameObject.activeInHierarchy, Is.True);
+                    Assert.That(map.Require<Image>("fps.60.selected").enabled, Is.True);
+                    Assert.That(map.Require<Image>("fps.120.selected").enabled, Is.False);
+                    Click("fps.120");
+                    Assert.That(Application.targetFrameRate, Is.EqualTo(120));
+                    Assert.That(PlayerPrefs.GetInt(FrameRateKey), Is.EqualTo(120));
+                    Assert.That(map.Require<Image>("fps.60.selected").enabled, Is.False);
+                    Assert.That(map.Require<Image>("fps.120.selected").enabled, Is.True);
                     Capture("Display");
                     Click("click.off");
                     Assert.That(ClientPreferences.ClickEffects, Is.False);
@@ -142,11 +194,18 @@ namespace AstralOath.Client.Tests
                     Click("back");
                     Assert.That(closed, Is.True);
                 }
+                VerifyBootFrameRate(120);
                 using var again = new BindingScope(owner.Token);
                 binder.Open(again, sections, () => { });
                 yield return null;
                 Assert.That(map.Require<Slider>("music").value, Is.EqualTo(60));
                 Click("display.tab");
+                Assert.That(map.Require<Image>("fps.120.selected").enabled, Is.True);
+                Click("fps.60");
+                Assert.That(Application.targetFrameRate, Is.EqualTo(60));
+                Assert.That(PlayerPrefs.GetInt(FrameRateKey), Is.EqualTo(60));
+                Assert.That(map.Require<Image>("fps.60.selected").enabled, Is.True);
+                Assert.That(map.Require<Image>("fps.120.selected").enabled, Is.False);
                 Click("click.on");
                 Assert.That(ClientPreferences.ClickEffects, Is.True);
             }
@@ -154,6 +213,8 @@ namespace AstralOath.Client.Tests
             {
                 if (track) Object.DestroyImmediate(track.gameObject);
                 Object.DestroyImmediate(clip);
+                Application.targetFrameRate = target;
+                QualitySettings.vSyncCount = sync;
                 foreach (var pair in prefs)
                     if (pair.Value.HasValue) PlayerPrefs.SetInt(pair.Key, pair.Value.Value);
                     else PlayerPrefs.DeleteKey(pair.Key);

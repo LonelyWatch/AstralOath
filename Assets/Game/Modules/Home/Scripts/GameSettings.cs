@@ -30,7 +30,7 @@ namespace AstralOath.Client.Home
                 _ = At<Image>(id + ".silent");
                 _ = At<Image>(id + ".sound");
             }
-            foreach (var key in new[] { "click.on", "click.off", "fullscreen.on", "fullscreen.off" })
+            foreach (var key in new[] { "click.on", "click.off", "fullscreen.on", "fullscreen.off", "fps.60", "fps.120" })
             {
                 _ = At<GameButton>(key);
                 _ = At<Image>(key + ".selected");

@@ -267,6 +267,70 @@ namespace AstralOath.Client.Tests
             Assert.That(handler.Paths.Any(p=>p.Contains("/arena/")||p.Contains("/ready")||p.Contains("rank-up")),Is.False);
         }
 
+        // version 是服务端返回的首帧版本。活跃版本可以续战，后续读帧和提交出招都必须保留首帧版本。返回 void。
+        [TestCase(39)]
+        [TestCase(40)]
+        public void LiveBattlePinsOpeningRules(int version)
+        {
+            using var fixture = new Fixture();
+            using var session = fixture.Session();
+            var payload = fixture.Payload();
+            var state = (JObject)payload["snapshot"];
+            state["rulesVersion"] = version;
+            state["currentActorId"] = fixture.Match.Snapshot.Units.First(row => row.Slot.Side == BattleSide.Ally).InstanceId;
+            fixture.Open(session, payload);
+            var snapshot = (BattleSnapshot)Property(session, "Snapshot");
+            Assert.That(snapshot.RulesVersion, Is.EqualTo(version));
+            var handler = new Transport(payload);
+            var field = session.GetType().GetField("http", Instance);
+            ((HttpClient)field.GetValue(session)).Dispose();
+            field.SetValue(session, new HttpClient(handler));
+            Assert.That(Invoke(session, "Submit", "skill", "enemy-1", false), Is.True);
+            Assert.That((int)handler.Command["rulesVersion"], Is.EqualTo(version));
+            foreach (var next in new[] { 38, 39, 40, 41 }.Where(v => v != version))
+            {
+                state["rulesVersion"] = next;
+                var error = Assert.Throws<TargetInvocationException>(() => Invoke(session, "ReadSnapshot", state));
+                Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>(), "Switched to " + next);
+            }
+        }
+
+        // version 为仅录像可用的历史版本或未知版本。实战首帧必须拒绝，返回 void。
+        [TestCase(38)]
+        [TestCase(41)]
+        public void LiveBattlePinsOpeningRulesRejectUnsupported(int version)
+        {
+            using var fixture = new Fixture();
+            using var session = fixture.Session();
+            var payload = fixture.Payload();
+            payload["snapshot"]["rulesVersion"] = version;
+            var error = Assert.Throws<TargetInvocationException>(() => fixture.Open(session, payload));
+            Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>());
+        }
+
+        // 旧版和新版即使都可用于实战，也不允许在同一个首包中混用。无参数和返回值。
+        [Test]
+        public void LiveBattlePinsOpeningRulesBeforeTheFirstAction()
+        {
+            using var f = new Fixture();
+            using var session = f.Session();
+            var payload = f.Payload();
+            var opening = (JObject)payload["snapshot"].DeepClone();
+            opening["lastCommandSequence"] = 0;
+            opening["lastEventSequence"] = 0;
+            opening["rulesVersion"] = 39;
+            payload["openingSnapshot"] = opening;
+            payload["snapshot"]["rulesVersion"] = 40;
+            payload["snapshot"]["lastCommandSequence"] = 1;
+            payload["snapshot"]["lastEventSequence"] = 1;
+            payload["events"] = new JArray(new JObject { ["sequence"] = 1, ["turnNumber"] = 1,
+                ["kind"] = (int)BattleFlowEventKind.Action, ["sourceId"] = "enemy-1", ["targetId"] = "ally-1",
+                ["amount"] = 0, ["skillId"] = BattlePreviewFactory.SlimeSkillId, ["presentationId"] = BattlePreviewFactory.SlimeSkillId,
+                ["origin"] = (int)BattleActionOrigin.Primary, ["hitKind"] = (int)BattleHitKind.None, ["useSoulBurn"] = false });
+            var error = Assert.Throws<TargetInvocationException>(() => f.Open(session, payload));
+            Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>());
+        }
+
         [Test] public void LiveDungeonHydratesActualSlimeSnapshotWithoutFakeHeroDefinition()
         {
             using var f=new Fixture();using var session=f.Session();f.Open(session,f.Payload());
@@ -414,10 +478,16 @@ namespace AstralOath.Client.Tests
         private sealed class Transport:HttpMessageHandler
         {
             private readonly JObject payload;
+            internal JObject Command;
             internal readonly List<string> Paths=new List<string>(),Bearers=new List<string>();
             internal Transport(JObject payload)=>this.payload=payload;
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
-            {Paths.Add(request.Method+" "+request.RequestUri.PathAndQuery);Bearers.Add(request.Headers.Authorization.ToString());return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(payload.ToString())});}
+            {
+                Paths.Add(request.Method+" "+request.RequestUri.PathAndQuery);
+                Bearers.Add(request.Headers.Authorization.ToString());
+                if (request.Content != null) Command = JObject.Parse(request.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(payload.ToString())});
+            }
         }
     }
 }

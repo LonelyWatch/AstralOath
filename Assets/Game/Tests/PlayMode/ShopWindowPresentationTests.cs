@@ -212,7 +212,7 @@ namespace AstralOath.Client.Tests
                         Assert.That(row.Require<GameText>("level").text,Is.EqualTo("88"));
                         Assert.That(detail.Require<GameText>("set").text,Does.Contain("速度套装"));
                         Assert.That(row.Require<GameText>("actionLabel").text,Is.EqualTo("购买"));
-                        Assert.That(row.Require<GameText>("price").text,Is.EqualTo(1800.ToString("N0")));
+                        Assert.That(row.Require<GameText>("price").text,Is.EqualTo(1200.ToString("N0")));
                         Assert.That(row.Require<GameText>("stock").text,Is.EqualTo("1/1"));
                         Assert.That(row.Require<Image>("currency").sprite,Is.SameAs(catalog.Require<Image>("currency").sprite));
                         var buttonCaption=row.Require<GameText>("actionLabel");
@@ -464,7 +464,7 @@ namespace AstralOath.Client.Tests
                     item.remaining=item.id=="s1_speed_w" && writes>0 ? 0 : item.limit;
                     item.maxQuantity=full?0:item.remaining;
                 }
-                int balance=4000-writes*1800;
+                int balance=4000-writes*1200;
                 return new ShopPageDto { category="arena", revision="quoted", balance=balance, offers=offers.Reverse().ToArray(),
                     currencies=new[]{new ShopCurrencyDto{id="conquest_point",balance=balance,revision=writes}} };
             }
@@ -495,7 +495,7 @@ namespace AstralOath.Client.Tests
             weapon.Require<GameButton>("action").onClick.Invoke();
             yield return null;
             Assert.That(windows.IsOverlayOpen("shop/purchase"),Is.True);
-            Assert.That(purchase.Require<GameText>("price").text,Is.EqualTo(1800.ToString("N0")));
+            Assert.That(purchase.Require<GameText>("price").text,Is.EqualTo(1200.ToString("N0")));
             var product=purchase.Require<Image>("icon");
             Assert.That(product.enabled,Is.False,"The bare product should be replaced by the directory card.");
             var template=(RectTransform)weapon.transform.Find("Tile");
@@ -578,7 +578,7 @@ namespace AstralOath.Client.Tests
             Assert.That(command.quantity,Is.EqualTo(1));
             Assert.That(command.revision,Is.EqualTo("quoted"));
             Assert.That(windows.IsOverlayOpen("shop/season-directory"),Is.True);
-            Assert.That(catalog.Require<GameText>("balance").text,Is.EqualTo(2200.ToString("N0")));
+            Assert.That(catalog.Require<GameText>("balance").text,Is.EqualTo(2800.ToString("N0")));
             Assert.That(weapon.Require<GameButton>("action").interactable,Is.False);
             Assert.That(weapon.Require<GameText>("stock").text,Is.EqualTo("0/1"));
             Assert.That(catalog.Require<BindingMap>("piece1").Require<GameButton>("action").interactable,Is.True);

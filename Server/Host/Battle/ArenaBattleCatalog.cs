@@ -75,9 +75,12 @@ internal sealed class ArenaBattleCatalog : IDisposable
 
     private sealed record BattleRead(ulong Revision, BattlePreviewRoom Room);
 
-    public BattlePreviewRoom Start(string id, ulong seed, string[] hostFormation, string[] guestFormation)
+    public BattlePreviewRoom Start(string id, ulong seed, string[] hostFormation, string[] guestFormation,
+        uint rulesVersion = BattlePreviewFactory.RulesVersion)
     {
-        var match = BattlePreviewFactory.Create(id, seed, catalog, hostFormation, guestFormation, duel: true, frenzy: FrozenFrenzy.Rules, mode: BattleMode.Pvp);
+        if (!BattlePreviewFactory.SupportsRules(rulesVersion)) throw new ArgumentOutOfRangeException(nameof(rulesVersion));
+        var match = BattlePreviewFactory.Create(id, seed, catalog, hostFormation, guestFormation, duel: true,
+            frenzy: FrozenFrenzy.Rules, mode: BattleMode.Pvp, rulesVersion: rulesVersion);
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, ContentHash, ai);
     }
 }

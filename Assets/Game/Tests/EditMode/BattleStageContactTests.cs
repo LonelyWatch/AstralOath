@@ -178,7 +178,120 @@ namespace AstralOath.Tests
             Assert.That(body.forceRenderingOff, Is.False);
         }
 
-        private sealed class Shot : IDisposable
+        // right 为镜像阵营。返回 void，检查冲上岩台时人、蓝焰与落脚的平台共用施法者原点。
+        [TestCase(false), TestCase(true)]
+        public void AdventurerRasClimbsHisOwnRockAndRecoversUnderCover(bool right)
+        {
+            using var shot = new Shot("c5001", "c_ras_c_skill_03", right, 960, true);
+            shot.SeekStage(.65f);
+            var rock = shot.Effect("ras_c_sk3_1eff_b");
+            float offset = Vector2.Distance(shot.Caster.transform.position, rock.transform.position);
+            if (!right) shot.Capture("RasRock", 0);
+            shot.SeekStage(1.1f);
+            if (!right) shot.Capture("RasRock", 1);
+            Assert.That(offset, Is.LessThan(.01f), "岩台不能跟随敌方槽位");
+            float rockTop = shot.View(shot.Model.Root.transform.position).y;
+            Assert.That(rockTop, Is.InRange(.46f, .66f), "落脚位置应贴合岩台顶端");
+            shot.SeekStage(4.24f);
+            Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("idle"));
+            var body = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            Assert.That(Mathf.Abs(shot.View(body.bounds.center).x - shot.View(shot.Caster.transform.position).x), Is.LessThan(.018f));
+        }
+
+        // right 为镜像阵营。返回 void，黑场后首个可见帧已在本阵，直到待机交接不再平移。
+        [TestCase(false), TestCase(true)]
+        public void SurinReturnsDuringTheCutAndStaysInFormation(bool right)
+        {
+            using var shot = new Shot("c2065", "c_surin_m_skill_03", right, 960, true);
+            var home = shot.Caster.transform.localPosition;
+            shot.SeekStage(3.9f);
+            Assert.That(Vector3.Distance(shot.Caster.transform.localPosition, home), Is.GreaterThan(1f));
+            for (int i = 0; i <= 46; i++)
+            {
+                shot.SeekStage(4.3f + i / 60f);
+                if (!right && i % 10 == 0) shot.Capture("SurinReturn", i);
+                Assert.That(Vector3.Distance(shot.Caster.transform.localPosition, home), Is.LessThan(.01f), $"回场第 {i} 帧");
+                Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("idle"));
+            }
+        }
+
+        // id、graph、head 是角色、技能与头部骨骼，right 为镜像阵营。落地后追踪待机混合，不依赖武器外接框。
+        [TestCase("c1017", "c_acha_skill_01", "Head", false), TestCase("c1017", "c_acha_skill_01", "Head", true)]
+        [TestCase("c1062", "c_angelica_skill_01", "head", false), TestCase("c1062", "c_angelica_skill_01", "head", true)]
+        public void HealersLandAndBlendToIdleAtHome(string id, string graph, string head, bool right)
+        {
+            using var shot = new Shot(id, graph, right, 960);
+            var home = shot.Caster.transform.localPosition;
+            shot.IncludeRecovery();
+            Vector3 prior = default;
+            for (int i = 0; i <= 18; i++)
+            {
+                shot.SeekStage(shot.MainEnd - .125f + i / 60f);
+                if (!right && i % 3 == 0) shot.Capture(id + "Idle", i);
+                Assert.That(shot.Model.TryGetBoneSkeletonPosition(head, out var bone), Is.True);
+                var center = shot.View(shot.Model.Root.transform.TransformPoint(bone));
+                if (i >= 8) Assert.That(Vector3.Distance(shot.Caster.transform.localPosition, home), Is.LessThan(.01f));
+                if (i > 0) Assert.That(Vector2.Distance(center, prior), Is.LessThan(.024f), $"落地第 {i} 帧");
+                if (i >= 4) Assert.That(Mathf.Abs(center.x - prior.x) * 960f, Is.LessThan(5f), $"待机前第 {i} 帧横移");
+                prior = center;
+            }
+            Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("idle"));
+        }
+
+        // right 为镜像阵营。返回 void，斧头从手持插槽消失时投掷轨迹开始，不能迟到落地才出现。
+        [TestCase(false), TestCase(true)]
+        public void RaviReleasesAxeDuringTheThrow(bool right)
+        {
+            using var shot = new Shot("c1019", "c_ravi_skill_03", right, 960, true);
+            bool Thrown() => shot.World.GetComponentsInChildren<MeshRenderer>()
+                .Any(renderer => renderer.name == global::AstralOath.Client.Core.NodeLabel.Format("ravi_skeff_sk3_throw"));
+            shot.SeekStage(1.03f);
+            Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("skill3_1"));
+            Assert.That(Thrown(), Is.False);
+            shot.SeekStage(1.09f);
+            Assert.That(Thrown(), Is.True);
+            var axe = shot.Effect("ravi_skeff_sk3_throw");
+            var hand = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            Assert.That(Mathf.Abs(shot.View(axe.bounds.center).x - shot.View(hand.bounds.center).x), Is.LessThan(.14f),
+                "飞斧不能从施法者身后或画面外飞入");
+            shot.SeekStage(1.25f);
+            if (!right) shot.Capture("RaviThrow", 0);
+            Assert.That(shot.Effect("ravi_skeff_sk3_throw").enabled, Is.True);
+        }
+
+        // graph 为魔勒主动或被动演出，right 为镜像阵营。返回 void，检查剑光与施法光层相对本体的位置。
+        [TestCase("c_mort_skill_01", false), TestCase("c_mort_skill_01", true)]
+        [TestCase("c_mort_skill_02", false), TestCase("c_mort_skill_02", true)]
+        public void MortLightsStayWithTheirSource(string graph, bool right)
+        {
+            using var shot = new Shot("c1104", graph, right, 960);
+            bool sword = graph == "c_mort_skill_01";
+            string[] expected = sword ? new[] { "mort_skeff_sk1_1", "mort_skeff_sk1_2" } :
+                new[] { "mort_skeff_sk2_f", "mort_skeff_sk2_b" };
+            var errors = new float[expected.Length];
+            var found = new bool[expected.Length];
+            for (int i = 1; i < shot.MainEnd * 20; i++)
+            {
+                shot.SeekStage(i / 20f);
+                if (!right && i % 4 == 0) shot.Capture(graph, i);
+                var layers = shot.World.GetComponentsInChildren<MeshRenderer>();
+                for (int j = 0; j < expected.Length; j++)
+                {
+                    var effect = layers.FirstOrDefault(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(expected[j]));
+                    if (!effect || found[j]) continue;
+                    // 前层光徽的中心在 sk2_glow_c（bone11）的横向 137.35 源像素处，不能只测特效根节点。
+                    Vector3 center = effect.transform.position;
+                    if (expected[j] == "mort_skeff_sk2_f")
+                        center.x = effect.transform.TransformPoint(Vector3.right * 1.3735f).x;
+                    errors[j] = Vector2.Distance(center, shot.Caster.transform.position);
+                    found[j] = true;
+                }
+            }
+            Assert.That(found, Is.All.True);
+            Assert.That(errors, Is.All.LessThan(.02f), string.Join(",", expected));
+        }
+
+        internal sealed class Shot : IDisposable
         {
             private readonly Type type = Type.GetType(
                 "AstralOath.Client.BattleScene.Editor.SkillTimelinePreviewSession, AstralOath.Client.BattleScene.Editor", true);
@@ -188,11 +301,13 @@ namespace AstralOath.Tests
             internal readonly Component[] Targets;
             internal readonly Component Caster;
 
-            internal Shot(string id, string graph, bool right, int width, bool all = false, string targetId = "c1001")
+            internal Shot(string id, string graph, bool right, int width, bool all = false, string targetId = "c1001",
+                bool targetTwo = false, string graphJson = null)
             {
                 if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("镜头验收需要图形设备。");
                 session = (IDisposable)Activator.CreateInstance(type, nonPublic: true);
-                type.GetMethod("Load", Members).Invoke(session, new object[] { id, graph, null, targetId, right, all, false });
+                type.GetMethod("LoadScenario", Members).Invoke(session,
+                    new object[] { id, graph, graphJson, targetId, right, all, false, false, targetTwo });
                 Camera = (Camera)type.GetField("camera", Members).GetValue(session);
                 World = (Transform)type.GetField("world", Members).GetValue(session);
                 Targets = (Component[])type.GetField("recipients", Members).GetValue(session);
@@ -200,6 +315,21 @@ namespace AstralOath.Tests
                 Camera.aspect = width / 540f;
             }
             internal float MainEnd => (float)type.GetProperty("MainStageDuration", Members).GetValue(session);
+            internal AstralOath.Client.Skeletons.ISkeletonPlayer Model =>
+                (AstralOath.Client.Skeletons.ISkeletonPlayer)Caster.GetType().GetField("player", Members).GetValue(Caster);
+
+            // 无参数和返回值。按实战相同的时钟保留最后的待机混合。
+            internal void IncludeRecovery()
+            {
+                var stage = type.GetField("playback", Members).GetValue(session);
+                float end = (float)stage.GetType().GetMethod("IncludeIdleRecovery", Members).Invoke(stage, new object[] { MainEnd });
+                var total = type.GetProperty("Duration", Members);
+                var track = type.GetProperty("StageDuration", Members);
+                float before = (float)track.GetValue(session);
+                if (end <= before) return;
+                total.SetValue(session, (float)total.GetValue(session) + end - before);
+                track.SetValue(session, end);
+            }
             internal string[] Notes => ((System.Collections.Generic.IEnumerable<string>)type.GetProperty("Diagnostics", Members).GetValue(session)).ToArray();
             internal void SeekPlayback(float elapsed) =>
                 Seek((float)type.GetMethod("PlaybackCursor", Members).Invoke(session, new object[] { 0f, elapsed }));

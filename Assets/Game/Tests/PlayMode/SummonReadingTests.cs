@@ -19,6 +19,91 @@ namespace AstralOath.Client.Tests
 {
     public sealed class SummonReadingTests
     {
+        // 无参数，返回协程。验证普通双 UP 在切池和换底时始终拥有各自的场景底图，且不改变神秘池图层。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator OrdinaryPickupTabsKeepTheirOwnBackdrop()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2464, 1200));
+            SummonBanner Offer(string id, string hero, string artifact) => new SummonBanner
+            {
+                id = id, featuredHero = hero, featuredArtifact = artifact, bookmarksPerDraw = 5,
+                featuredHeroes = new[] { new SummonFeature { heroId = hero, poster = "hero", skillId = hero + ".s3", background = "forest" } },
+                entries = new[] { new SummonEntry { kind = "hero", templateId = hero, stars = 5, featured = true } }
+            };
+            using var page = new SummonClarityTests.Page(state =>
+            {
+                state.banners[0].bookmarksPerDraw = 5;
+                var mystic = Offer("mystic", "c2049", "efm01");
+                mystic.payment = "mystic_medals";
+                state.banners = new[] { Offer("politis", "c1112", "efm01"), Offer("charles", "c1027", "efk02"),
+                    mystic, state.banners[0] };
+            }, render, SummonClarityTests.Chinese());
+            var first = page.map.Require<GameButton>("iseria");
+            var second = first.transform.parent.GetChild(first.transform.GetSiblingIndex() + 1).GetComponent<GameButton>();
+            var third = first.transform.parent.GetChild(first.transform.GetSiblingIndex() + 2).GetComponent<GameButton>();
+            var output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            Image Layer(GameButton tab, int child) => tab.transform.GetChild(1).GetChild(child).GetComponent<Image>();
+            void Capture(string name)
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                if (!string.IsNullOrEmpty(output))
+                    render.Capture(new AnchorRenderScope.Frame { state = name, crop = new Rect(0, 0, 2464, 1200) }, output, null);
+            }
+            yield return null;
+            yield return null;
+            Capture("First");
+            second.onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            Capture("Second");
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return null;
+            Capture("BothIdle");
+            Assert.That(Layer(third, 0).sprite.name, Is.EqualTo("MoonBanner"));
+            foreach (var tab in new[] { first, second })
+            {
+                Assert.That(Layer(tab, 0).isActiveAndEnabled && Layer(tab, 0).sprite, Is.True,
+                    "透明人物图下必须保留独立场景。");
+                Assert.That(Layer(tab, 0).raycastTarget, Is.False);
+                Assert.That(Layer(tab, 1).sprite, Is.Not.Null);
+                Assert.That(Layer(tab, 1).preserveAspect, Is.True);
+                Assert.That(Layer(tab, 0).transform.parent.GetComponent<Mask>(), Is.Not.Null);
+            }
+            Assert.That(Layer(first, 0).sprite, Is.Not.SameAs(Layer(second, 0).sprite));
+            // 在两张海报背后切换黑白底，检查实际渲染，避免只检查到存在一张透明底图。
+            var backing = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Backdrop probe"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            backing.transform.SetParent(first.transform.parent, false);
+            backing.transform.SetAsFirstSibling();
+            backing.rectTransform.sizeDelta = Vector2.one * 5000f;
+            var sample = new Texture2D(128, 60, TextureFormat.RGB24, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                Color32[] Read(GameButton tab, Color color)
+                {
+                    backing.color = color;
+                    render.Layer();
+                    Canvas.ForceUpdateCanvases();
+                    render.Camera.Render();
+                    RenderTexture.active = render.Target;
+                    var rect = (RectTransform)tab.transform;
+                    var center = RectTransformUtility.WorldToScreenPoint(render.Camera, rect.TransformPoint(rect.rect.center));
+                    sample.ReadPixels(new Rect(center.x - 135f, center.y - 30f, 128f, 60f), 0, 0);
+                    return sample.GetPixels32();
+                }
+                foreach (var tab in new[] { first, second })
+                    CollectionAssert.AreEqual(Read(tab, Color.black), Read(tab, Color.white));
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                UnityEngine.Object.DestroyImmediate(sample);
+                UnityEngine.Object.DestroyImmediate(backing.gameObject);
+            }
+        }
+
         // label 是预制体文字。返回 void，检查阴影方向与半透明范围，避免给全局字体写入深色描边。
         static void AssertShadow(GameText label)
         {

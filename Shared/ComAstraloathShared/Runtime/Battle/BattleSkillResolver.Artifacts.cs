@@ -168,12 +168,12 @@ namespace AstralOath.Shared.Battle
             /// <param name="program">Program，本次施放的技能。</param>
             /// <param name="targets">IReadOnlyList&lt;Unit&gt;，技能目标列表。</param>
             /// <param name="hits">IReadOnlyDictionary&lt;string, BattleHitKind&gt;，按目标标识索引的命中结果，包含闪避。</param>
-            /// <param name="damage">IReadOnlyDictionary&lt;string, int&gt;，按目标标识索引的伤害量，未记录时为空。</param>
+            /// <param name="lifestealBasis">decimal，依对局版本汇总的本次攻击吸血基数。</param>
             /// <param name="origin">BattleActionOrigin，当前行动的来源。</param>
             /// <param name="singleTarget">bool，技能是否属于单体攻击。</param>
             /// <returns>void，无返回值，生效结果写入当前战斗。</returns>
             private void ApplyAfterSkillArtifact(Unit actor, Program program, IReadOnlyList<Unit> targets,
-                IReadOnlyDictionary<string, BattleHitKind> hits, IReadOnlyDictionary<string, int> damage,
+                IReadOnlyDictionary<string, BattleHitKind> hits, decimal lifestealBasis,
                 BattleActionOrigin origin, bool singleTarget)
             {
                 if (!actor.Alive || actor.Source.Artifact == null) return;
@@ -222,17 +222,17 @@ namespace AstralOath.Shared.Battle
                             TryArtifactDebuff(actor, victim, BattleStatusKind.Stun, 1, 0);
                         break;
                     case "attack_low_ally_heal":
-                        if (damage != null && damage.Values.Any(amount => amount > 0))
+                        if (lifestealBasis > 0)
                         {
                             ShowArtifact(actor);
-                            Heal(actor, LowestHealthAlly(actor), damage.Values.Sum(amount => (decimal)amount), actor.ArtifactValue, 0);
+                            Heal(actor, LowestHealthAlly(actor), lifestealBasis, actor.ArtifactValue, 0);
                         }
                         break;
                     case "sigurd":
-                        if (2L * actor.Health <= actor.MaximumHealth && damage != null && damage.Values.Any(amount => amount > 0))
+                        if (2L * actor.Health <= actor.MaximumHealth && lifestealBasis > 0)
                         {
                             ShowArtifact(actor);
-                            Heal(actor, actor, damage.Values.Sum(amount => (decimal)amount),
+                            Heal(actor, actor, lifestealBasis,
                                 actor.Source.Artifact.SecondaryEffectAt(actor.Source.ArtifactLevel), 0);
                         }
                         break;

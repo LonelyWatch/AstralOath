@@ -56,6 +56,13 @@ namespace AstralOath.Client.Home
                 });
             }
             view.At<RectTransform>("resolution").gameObject.SetActive(available);
+            foreach (int fps in new[] { ClientPreferences.DefaultFrameRate, ClientPreferences.HighFrameRate })
+                view.At<GameButton>("fps." + fps).BindForWindow(scope, () =>
+                {
+                    ClientPreferences.SetFrameRate(fps);
+                    RefreshFrameRate();
+                });
+            RefreshFrameRate();
             RefreshScreen();
             PaintChoice("click", ClientPreferences.ClickEffects);
             view.At<GameText>("name.value").text = playerName;
@@ -80,11 +87,16 @@ namespace AstralOath.Client.Home
             }
         }
 
-        private void PaintChoice(string id, bool value)
+        // 无参数和返回值。显示本机选中的帧率目标，即使设备当前在省电模式下仍保留选择。
+        private void RefreshFrameRate() =>
+            PaintChoice("fps", ClientPreferences.FrameRate == ClientPreferences.DefaultFrameRate, ".60", ".120");
+
+        // 参数 id 为选项组，value 表示左项是否选中，left 和 right 为绑定后缀。无返回值。
+        private void PaintChoice(string id, bool value, string left = ".on", string right = ".off")
         {
-            foreach (var suffix in new[] { ".on", ".off" })
+            foreach (var suffix in new[] { left, right })
             {
-                bool active = (suffix == ".on") == value;
+                bool active = (suffix == left) == value;
                 view.At<Image>(id + suffix + ".selected").enabled = active;
                 view.At<GameText>(id + suffix + ".text").color = active
                     ? new Color32(30, 33, 38, 255) : new Color32(180, 183, 188, 255);

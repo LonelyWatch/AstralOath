@@ -333,6 +333,7 @@ namespace AstralOath.Shared.Battle
             private readonly BattleRandom random;
             private readonly string activeActorId;
             private readonly BattleMode mode;
+            private readonly bool legacyLifesteal;
             private ulong nextStatusId;
             internal readonly List<BattleChange> Changes = new List<BattleChange>();
 
@@ -341,6 +342,7 @@ namespace AstralOath.Shared.Battle
                 this.owner = owner;
                 this.random = random;
                 mode = snapshot.Mode;
+                legacyLifesteal = snapshot.RulesVersion == BattlePreviewFactory.PreviousRulesVersion;
                 nextStatusId = snapshot.LastEventSequence;
                 activeActorId = snapshot.CurrentActorId;
                 units = snapshot.Units.Select(unit => new Unit(unit, activeActorId)).ToArray();
@@ -467,6 +469,7 @@ namespace AstralOath.Shared.Battle
                 int lifesteal = actor.SetCount("lifesteal") * 2000;
                 bool tracksHealthLoss = injurySet || lifesteal > 0 || program.TracksHealthLoss || actor.ArtifactEffect == "sigurd" || actor.ArtifactEffect == "attack_low_ally_heal" || OutgoingHealing(actor) > 0;
                 Dictionary<string, int> damageDealt = null;
+                decimal lifestealBasis = 0;
                 bool defeatedTarget = false;
                 var defeated = new HashSet<string>(StringComparer.Ordinal);
                 Dictionary<Unit, int> pendingRuptures = null;
@@ -766,17 +769,17 @@ namespace AstralOath.Shared.Battle
                             {
                                 var ally = Recipients(effect.recipient, actor, Array.Empty<Unit>()).FirstOrDefault();
                                 if (ally != null)
-                                    Heal(actor, ally, damageDealt.Values.Sum(amount => (decimal)amount), effect.value, modifiers.HealingBp);
+                                    Heal(actor, ally, lifestealBasis, effect.value, modifiers.HealingBp);
                             }
                             continue;
                         case "team_lifesteal":
                             if (damageDealt != null)
                                 foreach (var ally in Allies(actor))
-                                    Heal(actor, ally, damageDealt.Values.Sum(amount => (decimal)amount), effect.value, modifiers.HealingBp);
+                                    Heal(actor, ally, lifestealBasis, effect.value, modifiers.HealingBp);
                             continue;
                         case "lifesteal":
                             if (actor.Alive && damageDealt != null && ConditionMet(effect, actor, actor, multiTargetAttack))
-                                Heal(actor, actor, damageDealt.Values.Sum(amount => (decimal)amount), effect.value, modifiers.HealingBp);
+                                Heal(actor, actor, lifestealBasis, effect.value, modifiers.HealingBp);
                             continue;
                         case "debuff_extra_turn":
                             if (origin == BattleActionOrigin.Primary && actor.Alive)
@@ -860,7 +863,7 @@ namespace AstralOath.Shared.Battle
                         var effectHit = effect.phase == "after_attack" &&
                             (effect.operation == "dispel" || effect.operation == "dispel_all")
                             ? BattleHitKind.None : lastHit;
-                        int healthLost = ApplyEffect(actor, target, skill, effect, effectModifiers, soulBurn, effectHit, hit, target == highestDefense,
+                        var (healthLost, hitBasis) = ApplyEffect(actor, target, skill, effect, effectModifiers, soulBurn, effectHit, hit, target == highestDefense,
                             allTargetAttack, program, multiTargetAttack, speedVariant, speedBuffed,
                             attackRateOverride, SkillModifier(program, "ignore_resistance", actor, target, multiTargetAttack, fullResource: fullResource) > 0,
                             missingTargetsBonus, fullResource, limitedDamage, target == highestHealth ? healthPenetration : 0,
@@ -885,6 +888,8 @@ namespace AstralOath.Shared.Battle
                         {
                             damageDealt ??= new Dictionary<string, int>(StringComparer.Ordinal);
                             damageDealt[target.Id] = damageDealt.GetValueOrDefault(target.Id) + healthLost;
+                            // 伤口、击杀等仍按扣血量判定。旧战斗重放沿用原吸血口径。
+                            lifestealBasis += legacyLifesteal ? healthLost : hitBasis;
                         }
                         attacked.Add(target.Id);
                         QueueReceivedDefense(target, hit[target.Id]);
@@ -907,8 +912,8 @@ namespace AstralOath.Shared.Battle
                             if (damageDealt.TryGetValue(target.Id, out int lost))
                                 ApplyInjury(actor, target, lost, multiTargetAttack ? 600 : 1200);
                     int healingRate = lifesteal + (attackAuras?.OutgoingHealing(actor) ?? 0);
-                    if (actor.Alive && healingRate > 0 && damageDealt.Values.Any(amount => amount > 0))
-                        Heal(actor, actor, damageDealt.Values.Sum(amount => (decimal)amount), healingRate, 0);
+                    if (actor.Alive && healingRate > 0 && lifestealBasis > 0)
+                        Heal(actor, actor, lifestealBasis, healingRate, 0);
                 }
                 FlushReceivedDefense();
                 FlushDeathGrowth();
@@ -918,7 +923,7 @@ namespace AstralOath.Shared.Battle
                 RomanticCancel(actor, program, origin);
                 // 满资源追加攻击开始前，先把本次攻击的神器触发归入当前行动。
                 FlushCasterAttackPassives();
-                ApplyAfterSkillArtifact(actor, program, targets, hit, damageDealt, origin, targeting == "one_enemy");
+                ApplyAfterSkillArtifact(actor, program, targets, hit, lifestealBasis, origin, targeting == "one_enemy");
                 var fullTrigger = program.Effects.FirstOrDefault(row => row.operation == "spend_full_trigger");
                 if (fullTrigger != null && actor.Source.Resource != null && actor.ResourceAmount == actor.Source.Resource.Maximum)
                 {
@@ -1081,8 +1086,8 @@ namespace AstralOath.Shared.Battle
             /// <param name="healthLostBeforeCast">int，施法者在施法前已损失的生命值。</param>
             /// <param name="attackAuras">AttackAuras，本次攻击使用的光环快照。</param>
             /// <param name="weightedCritical">bool，本次抽取到的攻击变体是否必定暴击。</param>
-            /// <returns>int，效果实际造成的生命损失，非伤害效果返回零。</returns>
-            private int ApplyEffect(Unit actor, Unit target, BattleCatalogData.SkillRow skill, BattleCatalogData.EffectRow effect,
+            /// <returns>实际扣血量、攻击吸血基数，非伤害效果均为零。</returns>
+            private (int HealthLost, int LifestealBasis) ApplyEffect(Unit actor, Unit target, BattleCatalogData.SkillRow skill, BattleCatalogData.EffectRow effect,
                 Modifiers modifiers, bool soulBurn, BattleHitKind lastHit, Dictionary<string, BattleHitKind> hit,
                 bool highestDefense, bool allTargetAttack = false, Program program = null, bool multiTargetAttack = false,
                 bool speedVariant = false, bool speedBuffed = false, int attackRateOverride = 0,
@@ -1102,7 +1107,7 @@ namespace AstralOath.Shared.Battle
                         SummonOriginalMonster(actor, effect);
                         break;
                     case "barrier_conversion":
-                        return ConvertBarrier(actor, target, limitedDamage);
+                        return (ConvertBarrier(actor, target, limitedDamage), 0);
                     case "damage":
                         int relation = SkillModifier(program, "elemental_advantage", actor, target, multiTargetAttack,
                             speedBuffed) > 0 ? 1 : ElementRelation(actor.Source.Element, target.Source.Element);
@@ -1232,9 +1237,10 @@ namespace AstralOath.Shared.Battle
                             ProjectAdditionalDamage(actor, target, AdditionalAttackDamage(actor, target, nail, attackAuras), attackAuras);
                         if (actor.Side != target.Side && received.Damage > 0)
                             ApplyCurseDamage(target, received.Damage, attackAuras, limitedDamage);
-                        return received.HealthLost + ResolveTorrent(actor, target,
+                        var torrent = ResolveTorrent(actor, target,
                             skill.slot == 1 && !multiTargetAttack, received.Damage, received.HealthLost >= healthBeforeImpact,
                             attackAuras, limitedDamage);
+                        return (received.HealthLost + torrent.HealthLost, received.LifestealBasis + torrent.LifestealBasis);
                     case "barrier_lowest_other_by_caster":
                         ShieldLowestOther(actor, effect);
                         break;
@@ -1270,17 +1276,17 @@ namespace AstralOath.Shared.Battle
                         break;
                     case "target_max_health_damage":
                         if (!(nullifiedTargets?.Contains(target.Id) ?? false))
-                            return ProjectAdditionalDamage(actor, target, ScaleHealth(target.MaximumHealth, effect.value),
-                                attackAuras, limitedDamage);
+                            return (ProjectAdditionalDamage(actor, target, ScaleHealth(target.MaximumHealth, effect.value),
+                                attackAuras, limitedDamage), 0);
                         break;
                     case "fixed_damage":
                         if (!(nullifiedTargets?.Contains(target.Id) ?? false))
-                            return ProjectAdditionalDamage(actor, target, effect.value, attackAuras, limitedDamage);
+                            return (ProjectAdditionalDamage(actor, target, effect.value, attackAuras, limitedDamage), 0);
                         break;
                     case "attacker_scaled_damage":
                         if (!(nullifiedTargets?.Contains(target.Id) ?? false))
-                            return ProjectAdditionalDamage(actor, target, AdditionalAttackDamage(actor, target, effect.value, attackAuras),
-                                attackAuras, limitedDamage);
+                            return (ProjectAdditionalDamage(actor, target, AdditionalAttackDamage(actor, target, effect.value, attackAuras),
+                                attackAuras, limitedDamage), 0);
                         break;
                     case "stack_attack_momentum":
                     case "stack_speed_momentum":
@@ -1504,7 +1510,7 @@ namespace AstralOath.Shared.Battle
                         break;
                     default: throw new InvalidOperationException($"Unknown skill effect '{effect.operation}'.");
                 }
-                return 0;
+                return default;
             }
 
             private void Heal(Unit source, Unit target, decimal basis, int rate, int enhancement)
@@ -1653,27 +1659,23 @@ namespace AstralOath.Shared.Battle
                 UpdateResourceNullifier(target);
             }
 
-            private (int Damage, int HealthLost) ProjectDamage(Unit source, Unit target, int damage, BattleHitKind hit,
+            private (int Damage, int HealthLost, int LifestealBasis) ProjectDamage(Unit source, Unit target, int damage, BattleHitKind hit,
                 Dictionary<string, int> limitedDamage = null, BattleStatusSnapshot periodic = null, bool extinction = false)
             {
                 int healthBeforeDamage = target.Health;
-                if (target.Has(BattleStatusKind.Invincible))
-                {
-                    EmitDamage(0);
-                    return (0, 0);
-                }
+                bool invincible = target.Has(BattleStatusKind.Invincible);
                 var barrier = target.Status(BattleStatusKind.Barrier);
                 int limit = limitedDamage == null ? Basis : AttackDamageLimit(target);
                 if (limit < Basis)
                 {
                     int alreadyApplied = limitedDamage.GetValueOrDefault(target.Id);
                     damage = Math.Min(damage, Math.Max(0, ScaleHealth(target.MaximumHealth, limit) - alreadyApplied));
-                    limitedDamage[target.Id] = alreadyApplied + damage;
+                    if (!invincible) limitedDamage[target.Id] = alreadyApplied + damage;
                 }
                 int floor = target.Has(BattleStatusKind.Immortality) ? 1 : 0;
                 bool lethalAfterBarrier = damage - (barrier?.Strength ?? 0) >= target.Health;
                 bool immortalityPreventedLethalDamage = floor == 1 && lethalAfterBarrier;
-                var lethal = lethalAfterBarrier && floor == 0 ? LethalProtection(target) : null;
+                var lethal = !invincible && lethalAfterBarrier && floor == 0 ? LethalProtection(target) : null;
                 if (lethal != null)
                     floor = Math.Min(target.Health, Math.Max(1, ScaleHealth(target.MaximumHealth,
                         lethal.Effects.Single(effect => effect.phase == "on_lethal_damage" &&
@@ -1681,6 +1683,12 @@ namespace AstralOath.Shared.Battle
                 // A real survival floor prevents damage. Ordinary overkill only caps HP-dependent effects.
                 int resolvedDamage = damage;
                 damage = (int)Math.Min(damage, Math.Max(0, target.Health - floor) + (long)(barrier?.Strength ?? 0));
+                // 只为吸血保留本次伤害。无敌不扣盾、不扣血、不触发受伤或致死保护。
+                if (invincible)
+                {
+                    EmitDamage(0);
+                    return (0, 0, damage);
+                }
                 int absorb = Math.Min(damage, barrier?.Strength ?? 0);
                 if (absorb > 0)
                 {
@@ -1717,7 +1725,7 @@ namespace AstralOath.Shared.Battle
                     }
                 }
 
-                return (damage, damage - absorb);
+                return (damage, damage - absorb, damage);
 
                 void EmitDamage(int amount, bool prevented = false) => Changes.Add(periodic == null
                     ? BattleChange.Damage(source.Id, target.Id, amount, hit, prevented)

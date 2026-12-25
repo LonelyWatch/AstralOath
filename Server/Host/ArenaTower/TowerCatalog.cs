@@ -44,6 +44,7 @@ internal sealed class TowerCatalog
     private readonly Dictionary<string, int> nativeStars;
     private readonly Dictionary<string, Dictionary<string, int>> fullRanks;
     internal readonly string BattleHash, RulesHash;
+    private readonly string previousRulesHash;
     internal readonly TowerStage[] Stages;
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -73,9 +74,17 @@ internal sealed class TowerCatalog
             !Ranks.Select(r => r.RequiredScore).SequenceEqual(Ranks.Select(r => r.RequiredScore).Distinct().Order()))
             throw new InvalidDataException("Invalid tower stages or rank thresholds.");
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
-        string replayRules = string.Join("|", "tower.v2", BattleHash, BattlePreviewFactory.RulesVersion, BattleAiPolicy.TargetingVersion,
-            EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifact)));
-        RulesHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(replayRules)));
+        var artifactHash = Convert.ToHexString(SHA256.HashData(artifact));
+        RulesHash = HashRules(BattlePreviewFactory.RulesVersion);
+        previousRulesHash = HashRules(BattlePreviewFactory.PreviousRulesVersion);
+
+        // 传入战斗规则版本，返回含目录、AI、装备、神器版本信息的完整爬塔摘要。
+        string HashRules(uint version)
+        {
+            string replayRules = string.Join("|", "tower.v2", BattleHash, version, BattleAiPolicy.TargetingVersion,
+                EquipmentStatCalculator.RulesVersion, artifactHash);
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(replayRules)));
+        }
     }
 
     private static (BuildRow Row, EquipmentPiece[] Pieces) ReadBuild(BuildRow row)
@@ -124,8 +133,15 @@ internal sealed class TowerCatalog
         throw new EntryProblem(404, "tower_stage_not_found");
     internal TowerRank RankAt(int score) => Ranks.Last(r => r.RequiredScore <= score);
 
-    internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage)
+    /// <summary>比对存档摘要 hash，返回本服能否按原规则重建战斗。</summary>
+    internal bool SupportsRules(string? hash) => hash == RulesHash || hash == previousRulesHash;
+
+    /// <summary>按战斗编号、种子、队伍和关卡创建房间，只有恢复旧局时才由服务端传入存档摘要。</summary>
+    internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage, string? restoredRulesHash = null)
     {
+        var hash = restoredRulesHash ?? RulesHash;
+        if (!SupportsRules(hash)) throw new EntryProblem(409, "battle_content_mismatch");
+        var version = hash == RulesHash ? BattlePreviewFactory.RulesVersion : BattlePreviewFactory.PreviousRulesVersion;
         // Restore only the equipment and artifacts frozen at challenge time, including older unarmed snapshots.
         ArtifactTemplate? FrozenArtifact(string? artifactId)
         {
@@ -136,7 +152,8 @@ internal sealed class TowerCatalog
             d.Awakenings, FrozenArtifact(d.ArtifactId), d.ArtifactLevel, d.Equipment, d.SkillRanks)).ToArray();
         var attackers = allies.Select(h => new BattleOwnedHero(h.HeroId, h.Level, h.Stars,
             h.Awakenings, FrozenArtifact(h.ArtifactId), h.ArtifactLevel, h.Equipment, h.SkillRanks)).ToArray();
-        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray(), mode: BattleMode.Pve);
-        return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, RulesHash, ai, automaticEnemy: true);
+        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray(),
+            mode: BattleMode.Pve, rulesVersion: version);
+        return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, hash, ai, automaticEnemy: true);
     }
 }

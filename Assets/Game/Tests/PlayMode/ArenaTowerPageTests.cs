@@ -221,7 +221,7 @@ namespace AstralOath.Client.Tests
                 };
                 binder.RefreshAccountWallet = _ => walletUpdates++;
                 binder.LastBattleReward = JsonUtility.FromJson<TowerRewardDto>(
-                    "{\"stage\":54,\"basePoints\":8,\"streakBonus\":1,\"creditedPoints\":9,\"winStreak\":2,\"scoreGain\":10}");
+                    "{\"stage\":54,\"basePoints\":20,\"streakBonus\":1,\"creditedPoints\":21,\"winStreak\":2,\"scoreGain\":10}");
                 await windows.ShowPageAsync(binder.OpenAsync);
                 string previewed = null;
                 var preview = new TaskCompletionSource<bool>();
@@ -242,9 +242,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(season.GetParsedText(), Is.EqualTo("逐风赛季\n第1期"));
                 Assert.That(season.textInfo.lineCount, Is.EqualTo(2));
                 Assert.That(season.isTextTruncated, Is.False);
-                Assert.That(page.Require<GameText>("status").text, Is.EqualTo("第 54 关胜利　征服点 +9（基础 8，连胜 +1）　首通积分 +10"));
+                Assert.That(page.Require<GameText>("status").text, Is.EqualTo("第 54 关胜利　征服点 +21（基础 20，连胜 +1）　首通积分 +10"));
                 var selectedReward = page.Require<GameText>("stageReward");
-                Assert.That(selectedReward.text, Is.EqualTo("征服点 +8　连胜 +2\n首通积分 +10"));
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +20　连胜 +2\n首通积分 +10"));
                 Assert.That(locale.Resolve("tower.formation_help"), Does.Not.Contain("首次获胜"));
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
                 var fill = page.Require<Image>("rankProgress");
@@ -404,11 +404,11 @@ namespace AstralOath.Client.Tests
                 Assert.That(StageRow(1).Require<GameButton>("inspect").interactable,Is.True);
                 StageRow(1).Require<GameButton>("choose").onClick.Invoke();
                 Assert.That(page.Require<GameText>("currentStage").text, Is.EqualTo(string.Format(locale.Resolve("tower.target"), 1)));
-                Assert.That(selectedReward.text, Is.EqualTo("征服点 +8　连胜 +2"));
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +20　连胜 +2"));
                 list.verticalNormalizedPosition=entryOffset;
                 list.onValueChanged.Invoke(list.normalizedPosition);
                 StageRow(55).Require<GameButton>("choose").onClick.Invoke();
-                Assert.That(selectedReward.text, Is.EqualTo("征服点 +8　连胜 +2\n首通积分 +10"));
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +20　连胜 +2\n首通积分 +10"));
                 selectedReward.ForceMeshUpdate();
                 Assert.That(selectedReward.isTextTruncated, Is.False);
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
@@ -459,7 +459,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(bonusLabel.text, Is.EqualTo("积分+10"));
                 Assert.That(overlay.Require<GameText>("playerTier").text, Is.EqualTo("积分540"));
                 var payout = overlay.Require<GameText>("rewardTotal");
-                Assert.That(payout.text, Is.EqualTo("+10"), "The conquest badge shows the whole next win, including the bonus once.");
+                Assert.That(payout.text, Is.EqualTo("+22"), "The conquest badge shows the whole next win, including the bonus once.");
                 var gold = bonusLabel.transform.Find("Conquest").GetComponent<Image>();
                 Assert.That(gold.sprite.name, Is.EqualTo("TokenPvpgold"));
                 Assert.That(gold.raycastTarget, Is.False);
@@ -676,7 +676,7 @@ namespace AstralOath.Client.Tests
                 while(!gate.interactable && Time.realtimeSinceStartupAsDouble-reopened<4)await Task.Yield();
                 Assert.That(gate.interactable&&gate.alpha==1,Is.True);
                 Assert.That(bonusLabel.text, Is.EqualTo("加成+2"));
-                Assert.That(payout.text, Is.EqualTo("+10"), "Repeated wins retain the advertised bonus.");
+                Assert.That(payout.text, Is.EqualTo("+22"), "Repeated wins retain the advertised bonus.");
                 Assert.That(prepared, Is.EquivalentTo(table.stages[53].heroIds.Concat(new[]{"c1001",secondHeroId}).Distinct()));
                 Assert.That(preparationOwner.Token.IsCancellationRequested, Is.False);
                 Assert.That(overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Quick battle mode")),Is.Null);

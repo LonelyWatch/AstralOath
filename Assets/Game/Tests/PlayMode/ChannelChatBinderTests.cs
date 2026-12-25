@@ -24,7 +24,7 @@ namespace AstralOath.Client.Tests
     {
         private sealed class Assets:IAssetService
         {public GameObject prefab;public Task<T> LoadAsync<T>(string address,BindingScope scope)where T:UnityEngine.Object=>Task.FromResult(prefab as T);}
-        private sealed class Api:IChannelChatApi
+        internal sealed class Api:IChannelChatApi
         {
             public readonly List<ChatMessage> messages=new List<ChatMessage>();public readonly List<ChatPreferenceRequest> writes=new List<ChatPreferenceRequest>();public readonly List<string> calls=new List<string>();public int preferenceFailures;
             public TaskCompletionSource<ChatMessage> slow;public TaskCompletionSource<ChatPreferences> slowPreferences;public int sends,disposed;public ChatSendRequest lastSend;

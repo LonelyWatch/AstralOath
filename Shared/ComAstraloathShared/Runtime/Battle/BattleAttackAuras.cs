@@ -96,13 +96,18 @@ namespace AstralOath.Shared.Battle
             }
 
             private int ProjectAdditionalDamage(Unit source, Unit target, int damage, AttackAuras auras,
+                Dictionary<string, int> limitedDamage = null) =>
+                ProjectAdditionalImpact(source, target, damage, auras, limitedDamage).HealthLost;
+
+            // 传入来源、目标、追加伤害、光环快照与本次伤害限额，返回含护盾的伤害、实际扣血及吸血基数。
+            private (int Damage, int HealthLost, int LifestealBasis) ProjectAdditionalImpact(Unit source, Unit target, int damage, AttackAuras auras,
                 Dictionary<string, int> limitedDamage = null)
             {
                 if (source.SetCount("chase") > 0) damage = ScaleHealth(damage, 12000);
                 int reduction = mode == BattleMode.Pvp && source.Source.IsHero
                     ? auras?.AdditionalDamageReduction(target) ?? AdditionalDamageReduction(target)
                     : 0;
-                return ProjectDamage(source, target, ScaleHealth(damage, Basis - reduction), BattleHitKind.None, limitedDamage).HealthLost;
+                return ProjectDamage(source, target, ScaleHealth(damage, Basis - reduction), BattleHitKind.None, limitedDamage);
             }
 
             private int FireAura(Unit target, string operation)

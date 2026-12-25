@@ -60,6 +60,12 @@ namespace AstralOath.Client.Skeletons
     {
         ISkeletonPlayer Create(SkeletonPlayerSource source, Transform parent);
     }
+    // 可选的逐槽几何修正。adjust 依次接收槽名、当前帧骨骼空间 XY 和有效浮点数个数。
+    // 仅可在回调内原位修改顶点，不修改源附件、骨骼或 UV。传 null 解除，播放器销毁时自动解除。
+    public interface ISkeletonRegionModifier
+    {
+        void SetRegionModifier(Action<string, float[], int> adjust);
+    }
     // All calls run on the Unity main thread; Tick is driven by the owning Binder's lifetime.
     public interface ISkeletonPlayer : IDisposable
     {

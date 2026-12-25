@@ -10,6 +10,17 @@ namespace AstralOath.Client.BattleScene
     {
         public override string PrefabPath => "battle/battle-hud";
 
+        // map 为战斗 HUD 绑定表。返回由旧版聊天图片补齐的通用按钮，同一 HUD 重绑时复用。
+        internal static GameButton ChatButton(BindingMap map)
+        {
+            var icon = map.Require<GameButton>("pause").transform.parent.Find("Chat").GetComponent<Image>();
+            if (!icon.TryGetComponent<GameButton>(out var button))
+                button = icon.gameObject.AddComponent<GameButton>();
+            icon.raycastTarget = true;
+            button.targetGraphic = icon;
+            return button;
+        }
+
         public override void Validate()
         {
             foreach (string key in new[] { "skill1", "skill2", "skill3", "pause", "speed", "auto", "soulBurn", "startPreview" })

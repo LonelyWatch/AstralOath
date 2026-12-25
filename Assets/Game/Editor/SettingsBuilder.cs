@@ -137,26 +137,29 @@ namespace AstralOath.Editor
                 keys.Add((id + ".sound", Paint(Box(volume, "Speaker", 846, y - 13, 26, 26), ArtFor("Speaker"), new Color(.58f, .58f, .58f))));
                 keys.Add((id + ".silent", Paint(Box(volume, "Muted", 846, y - 13, 26, 26), ArtFor("Mute"), Color.white)));
             }
-            void Choice(RectTransform parent, string id, float y)
+            // 参数 parent 为页面，id 为选项标识，y 为中心纵坐标，left 和 right 为两个选项。无返回值。
+            void Choice(RectTransform parent, string id, float y, string left = "on", string right = "off")
             {
                 Row(parent, id, y);
-                foreach (var state in new[] { "on", "off" })
+                foreach (var state in new[] { left, right })
                 {
                     string key = id + "." + state;
-                    float x = state == "on" ? 550 : 719;
+                    float x = state == left ? 550 : 719;
                     var button = Button(Box(parent, key, x, y - 16, 158, 32), black, Color.white);
                     keys.Add((key, button));
                     keys.Add((key + ".selected", Paint(Area((RectTransform)button.transform, "Selected", 0, 0, 1, 1), white, Color.white, false, true)));
-                    keys.Add((key + ".text", Label(parent, state, x, y, 158, 28, true)));
+                    keys.Add((key + ".text", Label(parent, id == "fps" ? key : state, x, y, 158, 28, true)));
                 }
             }
             var display = Page(1, "display", "Display");
             Heading(display, "effects", 82);
             Choice(display, "click", 139);
+            Choice(display, "fps", 196, "60", "120");
+            Label(display, "fps.hint", 289, 196, 252, 22);
             var resolution = Area(display, "Resolution", 0, 0, 1, 1);
             keys.Add(("resolution", resolution));
-            Heading(resolution, "resolution", 196);
-            Choice(resolution, "fullscreen", 253);
+            Heading(resolution, "resolution", 253);
+            Choice(resolution, "fullscreen", 310);
             void Info(RectTransform parent, string id, float y)
             {
                 Row(parent, id, y);

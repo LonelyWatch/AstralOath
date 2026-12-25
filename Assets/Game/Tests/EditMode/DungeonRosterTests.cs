@@ -45,6 +45,21 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void AreaDebuffVisualsIncludeResistedEnemiesButExcludeDefeatedAndFutureUnits()
+        {
+            var first = BattlePresentationWire.Snapshot("waves", BattlePreviewFactory.RulesVersion,
+                1, 1, 1, "ally", BattleOutcome.InProgress, 0, 0,
+                new[] { Ally(), Monster("affected", 1), Monster("resisted", 2), Monster("dead", 3) },
+                mode: BattleMode.Pve, wave: new BattleWaveSnapshot(1, 2, "guards", false));
+            var state = New(first);
+            Call(state, "Observe", Frame(2, "next-boss"));
+            Func<string, bool> present = id => id != "dead";
+            var targets = Call(state, "AreaDebuffTargets", BattleSide.Ally, present);
+            Assert.That(targets, Is.EquivalentTo(new[] { "affected", "resisted" }));
+            Assert.That(Call(state, "AreaDebuffTargets", BattleSide.Enemy, present), Is.EquivalentTo(new[] { "ally" }));
+        }
+
+        [Test]
         public void SummonedUnitReplacesOnlyTheOccupiedSlotAndRetainsTheRetiredIdentity()
         {
             var state=New(Frame(1,"guard"));var summoned=Monster("spawn-7-1",1);

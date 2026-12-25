@@ -624,6 +624,11 @@ namespace AstralOath.Client.BattleScene
 
         internal void SetDungeonUi(DungeonBattleUi context)=>dungeonUi=context;
 
+        private Func<Transform, CancellationToken, Task> towerChat;
+
+        // open 为本场频道聊天的打开函数，返回的任务在弹板关闭后完成。返回 void，作用域限当前场景。
+        internal void SetTowerChat(Func<Transform, CancellationToken, Task> open) => towerChat = open;
+
         // The scene host owns this component for the whole HUD lifetime. Simulation openings
         // borrow it and never destroy it, including a same-frame replacement presentation.
         private CanvasGroup EnsureHudGate()
@@ -800,10 +805,17 @@ namespace AstralOath.Client.BattleScene
                 skillTimelineOverrides: skillTimelineOverrides, online: online, onlineCopy: onlineCopy, onlineAssets: onlineAssets,
                 artifactCue: ResolveArtifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud,dungeonAudio:dungeonAudio);
             binder.AttachSimulation(simulation, online != null);
-            if(online?.Mode==OnlineBattleMode.Dungeon)
+            string PauseLabel(string key) => catalog.messages.Single(row => row.key == key).zhCn;
+            if (online?.Mode == OnlineBattleMode.Tower)
+            {
+                // 只把真实闯关会话交给退出按钮。塔录像同样使用竞技场画面，但没有可投降的房间。
+                binder.ConfigureSinglePlayerPause(waveArt, null, PauseLabel, online, onlineCopy);
+                if (towerChat != null) binder.ConfigureTowerChat(towerChat);
+            }
+            else if(online?.Mode==OnlineBattleMode.Dungeon)
             {
                 simulation.RankBeforeClear=dungeonUi?.RankBeforeClear;
-                binder.ConfigureDungeon(waveArt,dungeonUi,key=>catalog.messages.Single(row=>row.key==key).zhCn);
+                binder.ConfigureSinglePlayerPause(waveArt,dungeonUi,PauseLabel);
             }
             return (modelsReady, binderReady);
         }

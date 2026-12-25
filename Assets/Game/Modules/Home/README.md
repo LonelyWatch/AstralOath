@@ -120,6 +120,10 @@
 
 从大厅右上菜单的齿轮进入设置。界面按需加载 `home/settings`，音量和点击特效按本机保存。Windows 独立端可用 F11 切换全屏。语言和账号页展示当前值。设置页的暗部校正只挂在根背景上，选项底板由 `SettingsBuilder.Row` 调整，文字、图标和滑条独立显示。
 
+“设置 → 显示 → 目标帧率”在 Windows 和 Android 均提供 60 帧与 120 帧。选择立即生效并保存到本机，重开界面或重新启动游戏时还原选项。首次启动和无效配置默认 60 帧。实际帧率受设备性能和屏幕刷新率限制，参见 [Unity 2022.3 帧率说明](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Application-targetFrameRate.html)。
+
+设置预制由 `AstralOath.Editor.ArenaUiBuilder.GenerateGameSettings` 生成。PlayMode 的 `GameSettingsTests` 验证默认值、重建启动组件后的读档、两档切换、设置页重开和隐藏 Windows 全屏控件时的帧率选项。测试不测量设备实际出帧。
+
 装备名称和说明通过装备图册的文案 ID 读取，支持按部位、品质和独立模板配置。见[装备文案配置](../../../../Docs/Delivery/GearCards.md)。
 
 逐风赛季的六件荣耀斗士装备按[商店模板](../../../../Config/Shop/Arena.json)在 [GearCards.gearart](Res/Textures/Inventory/Equipment/GearCards.gearart) 中单独登记。只有模板、88 级、传说品质、速度套装和部位全部匹配时，背包、穿戴、英雄详情与强化界面才会采用对应的 Arena026 图标和 `home.gear.item.eah31*` 文案。穿戴和强化不改变选图，其他 88 级装备不会共用这六件的默认图。

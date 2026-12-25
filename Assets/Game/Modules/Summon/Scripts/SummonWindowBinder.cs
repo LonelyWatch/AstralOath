@@ -75,6 +75,8 @@ namespace AstralOath.Client.Summon
         private TaskCompletionSource<bool> next;
         private string bannerId;
         private Sprite iseriaBanner;
+        private Sprite mysticBanner;
+        private Vector2 pickupOrigin;
         private Texture iseriaBackdrop;
         private Rect iseriaBackdropUv;
         private Vector2 covenantPosition;
@@ -112,12 +114,20 @@ namespace AstralOath.Client.Summon
             var pickupBackdrop = view.Raw("featuredBackdropImage");
             covenantPosition = covenantSlot.anchoredPosition;
             iseriaBanner = pickupPoster.sprite;
+            var bannerScene = view.Image("moonBanner");
+            mysticBanner = bannerScene.sprite;
+            pickupOrigin = pickupPoster.rectTransform.anchoredPosition;
             iseriaBackdrop = pickupBackdrop.texture;
             iseriaBackdropUv = pickupBackdrop.uvRect;
             scope.Add(() =>
             {
                 if (covenantSlot) covenantSlot.anchoredPosition = covenantPosition;
-                if (pickupPoster) pickupPoster.sprite = iseriaBanner;
+                if (pickupPoster)
+                {
+                    pickupPoster.sprite = iseriaBanner;
+                    pickupPoster.rectTransform.anchoredPosition = pickupOrigin;
+                }
+                if (bannerScene) bannerScene.sprite = mysticBanner;
                 if (!pickupBackdrop) return;
                 pickupBackdrop.texture = iseriaBackdrop;
                 pickupBackdrop.uvRect = iseriaBackdropUv;

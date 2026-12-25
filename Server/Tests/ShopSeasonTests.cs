@@ -62,8 +62,8 @@ public sealed class ShopSeasonTests
             Assert.Equal(template, line.GetProperty("material").GetString());
             Assert.Equal("conquest_point", line.GetProperty("currency").GetString());
             Assert.Equal("exchange", line.GetProperty("payment").GetString());
-            Assert.Equal(1800, line.GetProperty("listPrice").GetInt32());
-            Assert.Equal(1800, line.GetProperty("price").GetInt32());
+            Assert.Equal(1200, line.GetProperty("listPrice").GetInt32());
+            Assert.Equal(1200, line.GetProperty("price").GetInt32());
             Assert.Equal(1, line.GetProperty("maxQuantity").GetInt32());
             Assert.Equal(0, line.GetProperty("owned").GetInt32());
             var input = new { requestId = SocialFixture.Id(), offerId = offer, quantity = 1,
@@ -74,7 +74,7 @@ public sealed class ShopSeasonTests
             Assert.Equal(template, reward.GetProperty("id").GetString());
             Assert.Equal(1, reward.GetProperty("quantity").GetInt32());
             page = pair[0].GetProperty("page");
-            balance -= 1800;
+            balance -= 1200;
             Assert.Equal(balance, page.GetProperty("balance").GetInt32());
             Assert.Equal(1, Line(page, offer).GetProperty("owned").GetInt32());
             Assert.Equal(0, Line(page, offer).GetProperty("remaining").GetInt32());
@@ -92,7 +92,7 @@ public sealed class ShopSeasonTests
         Check("b", "boots", "荣耀斗士战靴", "speed:9", "attackPct:900,critDamageBp:800,critChanceBp:500,healthPct:800");
         Assert.Equal(6, await fixture.Count("""
             SELECT COUNT(*) FROM commerce_exchange WHERE player_id=@p AND period_key='all' AND category='arena'
-              AND cost_currency='conquest_point' AND cost_quantity=1800 AND grant_quantity=1 AND purchase_quantity=1
+              AND cost_currency='conquest_point' AND cost_quantity=1200 AND grant_quantity=1 AND purchase_quantity=1
             """, player));
         Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM inventory_artifact_material WHERE player_id=@p AND material_id LIKE 'eah31%'", player));
         await SocialFixture.Post(http, "/api/development/gm/actions",
@@ -212,10 +212,10 @@ public sealed class ShopSeasonTests
         var order = new { requestId = SocialFixture.Id(), offerId = "s1_speed_w", quantity = 1, revision = page.GetProperty("revision").GetString() };
         await Error(await http.PostAsJsonAsync(Buy, order), "insufficient_currency");
         await Execute(player, Seed);
-        await Execute(player, "UPDATE arena_tower_wallet SET balance=1620 WHERE player_id=@p AND currency_id='conquest_point'");
+        await Execute(player, "UPDATE arena_tower_wallet SET balance=1199 WHERE player_id=@p AND currency_id='conquest_point'");
         await Error(await http.PostAsJsonAsync(Buy, order), "insufficient_currency");
         var shortfall = await SocialFixture.Get(http, Shop);
-        Assert.Equal(1620, shortfall.GetProperty("balance").GetInt32());
+        Assert.Equal(1199, shortfall.GetProperty("balance").GetInt32());
         Assert.Equal(0, Line(shortfall, order.offerId).GetProperty("maxQuantity").GetInt32());
         Assert.Equal(1, Line(shortfall, order.offerId).GetProperty("remaining").GetInt32());
         await Execute(player, "UPDATE arena_tower_wallet SET balance=12000 WHERE player_id=@p AND currency_id='conquest_point'");
@@ -236,13 +236,13 @@ public sealed class ShopSeasonTests
         Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM commerce_exchange WHERE player_id=@p", player));
         Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@p", player));
         var after = await SocialFixture.Get(http, Shop);
-        Assert.Equal(10200, after.GetProperty("balance").GetInt32());
+        Assert.Equal(10800, after.GetProperty("balance").GetInt32());
         Assert.Equal(1, Line(after, retry.offerId).GetProperty("remaining").GetInt32());
         await Execute(player, "UPDATE inventory_equipment_capacity SET capacity=2 WHERE player_id=@p");
         var next = await SocialFixture.Post(http, Buy, retry);
-        Assert.Equal(8400, next.GetProperty("page").GetProperty("balance").GetInt32());
+        Assert.Equal(9600, next.GetProperty("page").GetProperty("balance").GetInt32());
         await SocialFixture.Post(http, Buy, winner);
         Assert.Equal(2, await fixture.Count("SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@p", player));
-        Assert.Equal(8400, (await SocialFixture.Get(http, Shop)).GetProperty("balance").GetInt32());
+        Assert.Equal(9600, (await SocialFixture.Get(http, Shop)).GetProperty("balance").GetInt32());
     }
 }

@@ -10,12 +10,13 @@ public sealed class GearBattleTests
 {
     private const string Lead = "ally-1", Helper = "ally-2", Target = "enemy-1";
 
-    private static BattleOwnedHero Hero(string id, string[]? sets) => new(id, 60, 6, 0, null, 0, (sets ?? [])
+    private static BattleOwnedHero Hero(string id, string[]? sets, ArtifactTemplate? artifact = null) => new(id, 60, 6, 0, artifact, 0, (sets ?? [])
         .SelectMany(s => Enumerable.Repeat(new EquipmentPiece(s, new("attack", 0), []), EquipmentSets.Pieces(s))).ToArray());
 
     // Isolate equipment from skill modifiers while exercising real owned-hero construction and Submit.
     private static BattleMatch Duel(string[]? lead = null, string[]? target = null, string[]? helper = null,
-        bool area = false, BattleMode mode = BattleMode.Pvp, ulong seed = 17, Action<BattleCatalogData>? edit = null)
+        bool area = false, BattleMode mode = BattleMode.Pvp, ulong seed = 17, Action<BattleCatalogData>? edit = null,
+        string? artifact = null, uint rulesVersion = BattlePreviewFactory.RulesVersion)
     {
         var ids = new[] { "lead", "target", "helper" };
         var skills = ids.Select(id => S(id + ".s1", 1, area && id == "lead" ? "all_enemies" : "one_enemy", true)).ToArray();
@@ -36,11 +37,13 @@ public sealed class GearBattleTests
             speedMilli = id == "lead" ? 200000 : id == "target" ? 120000 : 80000
         }).ToArray();
         edit?.Invoke(data);
-        var allies = new List<BattleOwnedHero> { Hero("lead", lead) };
+        var item = artifact == null ? null : AstralOath.Server.Battle.ArtifactCatalogReader.Load().Get(artifact);
+        if (item != null) data.heroes[0].heroClass = item.HeroClass;
+        var allies = new List<BattleOwnedHero> { Hero("lead", lead, item) };
         if (helper != null) allies.Add(Hero("helper", helper));
         var defenders = new List<BattleOwnedHero> { Hero("target", target) };
         if (area) defenders.Add(Hero("target", target));
-        return BattlePreviewFactory.CreateOwnedDuel("gear", seed, data, allies, defenders, mode: mode);
+        return BattlePreviewFactory.CreateOwnedDuel("gear", seed, data, allies, defenders, mode: mode, rulesVersion: rulesVersion);
     }
 
     [Fact]
@@ -150,19 +153,98 @@ public sealed class GearBattleTests
             E("lead.s3", 2, "after_attack", "grant_extra_turn", "self")];
     }
 
+    // 用 version、shield、blocked 对比两个规则版本在护盾与禁疗下的预期治疗量 expected，返回 void。
     [Theory]
-    [InlineData(871, false, 200)]
-    [InlineData(1871, false, 0)]
-    [InlineData(871, true, 0)]
-    public void LifestealUsesOnlyHealthLostAndHonorsHealingPrevention(int shield, bool blocked, int expected)
+    [InlineData(40u, 871, false, 374)]
+    [InlineData(40u, 1871, false, 374)]
+    [InlineData(40u, 871, true, 0)]
+    [InlineData(39u, 871, false, 200)]
+    [InlineData(39u, 1871, false, 0)]
+    public void LifestealCountsAbsorbedDamageAndHonorsHealingPrevention(uint version, int shield, bool blocked, int expected)
     {
-        var battle = Duel(["lifesteal"], edit: SetupTurn);
+        var battle = Duel(["lifesteal"], edit: SetupTurn, rulesVersion: version);
         Cast(battle, "lead.s3");
         Seed(battle, Target, BattleStatusKind.Barrier, 2, shield);
         if (blocked) Seed(battle, Lead, BattleStatusKind.Unhealable, 2);
         var result = Cast(battle, "lead.s1", Target);
         Assert.Equal(10000 - (1871 - shield), result.Snapshot.GetUnit(Target).CurrentHealth);
         Assert.Equal(5000 + expected, result.Snapshot.GetUnit(Lead).CurrentHealth);
+    }
+
+    // 无参数，返回 void。即使攻击伤害超过剩余血量，溢出的部分仍不能用于吸血。
+    [Fact]
+    public void LifestealStillExcludesOverkill()
+    {
+        var battle = Duel(["lifesteal"], edit: data =>
+        {
+            SetupTurn(data);
+            data.skills[0].attackRateBp = 60000;
+        });
+        Cast(battle, "lead.s3");
+        var result = Cast(battle, "lead.s1", Target);
+        Assert.Equal(0, result.Snapshot.GetUnit(Target).CurrentHealth);
+        Assert.Equal(7000, result.Snapshot.GetUnit(Lead).CurrentHealth);
+    }
+
+    // 参数 kind 指定保护效果，expected 为施法者应得治疗量。返回 void，非攻击、自耗与取消的攻击不能吸血。
+    [Theory]
+    [InlineData(BattleStatusKind.Invincible, 374)]
+    [InlineData(BattleStatusKind.SkillNullifier, 0)]
+    public void LifestealSeparatesInvincibilityFromCancelledDamage(BattleStatusKind kind, int expected)
+    {
+        var battle = Duel(["lifesteal"], edit: SetupTurn);
+        var start = Cast(battle, "lead.s3");
+        Assert.DoesNotContain(start.Events, e => e.Kind == BattleFlowEventKind.Healing);
+        Seed(battle, Target, kind, 2);
+        var result = Cast(battle, "lead.s1", Target);
+        Assert.Equal(0, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage).Amount);
+        Assert.Equal(10000, result.Snapshot.GetUnit(Target).CurrentHealth);
+        Assert.Equal(5000 + expected, result.Snapshot.GetUnit(Lead).CurrentHealth);
+    }
+
+    // 参数 operation 为吸血技能类型。返回 void，验证受保护的两名敌人按两份伤害吸血，伤口仍为零。
+    [Theory]
+    [InlineData("lifesteal")]
+    [InlineData("team_lifesteal")]
+    [InlineData("lowest_health_ally_lifesteal")]
+    public void LifestealSkillsCountEachProtectedTargetOnceAndLeaveInjuryAtZero(string operation)
+    {
+        var battle = Duel(["injury"], area: true, edit: data =>
+        {
+            SetupTurn(data);
+            data.effects = [.. data.effects, E("lead.s1", 3, "after_attack", operation, "self", 3000)];
+        });
+        Cast(battle, "lead.s3");
+        Seed(battle, Target, BattleStatusKind.Invincible, 2);
+        Seed(battle, "enemy-2", BattleStatusKind.Barrier, 2, 6000);
+        var result = Cast(battle, "lead.s1", Target);
+        Assert.Equal(1123, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Healing).Amount);
+        Assert.Equal(6000 - 1871, result.Snapshot.GetUnit("enemy-2").Barrier);
+        Assert.All(result.Snapshot.Units.Where(u => u.Slot.Side == BattleSide.Enemy), u =>
+        {
+            Assert.Equal(0, u.InjuryAmount);
+            Assert.Equal(10000, u.CurrentHealth);
+        });
+    }
+
+    // 参数 artifact 为神器模板 ID，guard 为保护效果。返回 void，按同一攻击在无保护时的实际吸血量校验神器。
+    [Theory]
+    [InlineData("efw01", BattleStatusKind.Barrier)]
+    [InlineData("efw01", BattleStatusKind.Invincible)]
+    [InlineData("efr01", BattleStatusKind.Barrier)]
+    [InlineData("efr01", BattleStatusKind.Invincible)]
+    public void LifestealArtifactsRecoverTheSameAmountThroughProtection(string artifact, BattleStatusKind guard)
+    {
+        int Healing(bool protect)
+        {
+            var battle = Duel(artifact: artifact, edit: SetupTurn);
+            Cast(battle, "lead.s3");
+            if (protect) Seed(battle, Target, guard, 2, guard == BattleStatusKind.Barrier ? 6000 : 0);
+            var result = Cast(battle, "lead.s1", Target);
+            if (protect) Assert.Equal(10000, result.Snapshot.GetUnit(Target).CurrentHealth);
+            return Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Healing).Amount;
+        }
+        Assert.Equal(Healing(false), Healing(true));
     }
 
     [Fact]
