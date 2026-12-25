@@ -276,6 +276,32 @@ namespace AstralOath.Client.Tests
             Assert.That(label.text, Is.Not.EqualTo(before), "Opening details must immediately show the latest readiness.");
         }
 
+        // 无参数，返回 void。展开行动顺序，逐行验证血量沿用常规字体和原字号，并共用轻投影而不改变相邻文字。
+        [Test]
+        public void ExpandedHealthUsesRegularTextWithSubtleShadow()
+        {
+            root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button"))
+                .GetComponent<GameButton>().onClick.Invoke();
+            Invoke("Tick", 2f);
+            Material shadow = null;
+            foreach (var unit in snapshot.Units)
+            {
+                var row = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/" + unit.InstanceId));
+                var health = row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Health")).GetComponent<GameText>();
+                var readiness = row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Readiness")).GetComponent<GameText>();
+                Assert.That(health.text, Is.EqualTo(unit.CurrentHealth + "/" + unit.MaximumHealth));
+                Assert.That(health.font, Is.SameAs(readiness.font), "行动顺序血量应使用常规字形，避免套用底部大号血量的粗数字。");
+                Assert.That(health.fontStyle, Is.EqualTo(TMPro.FontStyles.Normal));
+                Assert.That(health.fontSize, Is.EqualTo(24f));
+                shadow ??= health.fontSharedMaterial;
+                Assert.That(health.fontSharedMaterial, Is.SameAs(shadow));
+                Assert.That(shadow, Is.Not.SameAs(readiness.fontSharedMaterial));
+                Assert.That(shadow.IsKeywordEnabled("UNDERLAY_ON"), Is.True);
+                Assert.That(shadow.GetFloat("_UnderlayOffsetY"), Is.LessThan(0f));
+                Assert.That(shadow.GetColor("_UnderlayColor").a, Is.InRange(.1f, .65f));
+            }
+        }
+
         [Test]
         public void ExpandedBackdropUsesTheOriginalTranslucentGradientBand()
         {

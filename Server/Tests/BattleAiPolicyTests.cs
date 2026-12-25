@@ -86,17 +86,59 @@ public sealed class BattleAiPolicyTests
         Assert.Equal("provoker", new BattleAiPolicy(catalog).ChooseAction(match.Snapshot).TargetId);
     }
 
+    /// <summary>参数 protection 表示前排保护状态，缺省时前排已阵亡。返回 void，断言不能选前排时其他站位等权。</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void DungeonMonsterWeightsOnlyTheBestTiedSlotsAndRepeatsTheSameDecision(bool invincibleFront)
+    [InlineData(null)]
+    [InlineData(BattleStatusKind.Stealth)]
+    [InlineData(BattleStatusKind.Phantom)]
+    public void DungeonSingleAttackFallsBackWhenFrontIsUnavailable(BattleStatusKind? protection)
     {
         var catalog = Catalog(s3: "one_enemy");
         var match = Match(catalog, Unit("monster", "hero", Enemy, 1, Fire, speed: 10000),
-            Unit("rear", "target", Ally, 4, Wind), Unit("front", "target", Ally, 1, Wind),
-            Unit("top", "target", Ally, 3, Wind), Unit("bottom", "target", Ally, 2, Wind));
-        if (invincibleFront) BattleB08RulesTests.Seed(match, "front", BattleStatusKind.Invincible, 2);
+            Unit("front", "target", Ally, 1, Wind, health: protection.HasValue ? 50 : 0),
+            Unit("lower", "target", Ally, 2, Ice), Unit("rear", "target", Ally, 4, Wind));
+        if (protection.HasValue) BattleB08RulesTests.Seed(match, "front", protection.Value, 2);
         var snapshot = match.Snapshot;
+        var hits = new int[4];
+        for (ulong seed = 0; seed < 1000; seed++)
+        {
+            var policy = new BattleAiPolicy(catalog, dungeonSeed: seed);
+            var target = policy.ChooseAction(snapshot).TargetId;
+            hits[snapshot.GetUnit(target).Slot.Position - 1]++;
+        }
+        Assert.Equal(0, hits[0]);
+        Assert.InRange(hits[1], 440, 560);
+        Assert.InRange(hits[3], 440, 560);
+    }
+
+    /// <summary>无参数。返回 void，断言副本挑衅指向后排时仍强制使用普攻攻击挑衅目标。</summary>
+    [Fact]
+    public void DungeonForcedAttackStillFollowsProvoker()
+    {
+        var catalog = Catalog(s3: "one_enemy");
+        var match = Match(catalog, Unit("monster", "hero", Enemy, 1, Fire, speed: 10000),
+            Unit("front", "target", Ally, 1, Wind), Unit("rear", "target", Ally, 4, Ice, health: 200, maximum: 200));
+        BattleB08RulesTests.Seed(match, "monster", BattleStatusKind.RedirectedProvoke, 2);
+        var choice = new BattleAiPolicy(catalog, dungeonSeed: 5).ChooseAction(match.Snapshot);
+        Assert.Equal(("hero.s1", "rear"), (choice.SkillId, choice.TargetId));
+    }
+
+    /// <summary>参数 invincibleFront 表示前排无敌，invincibleOthers 表示其余目标无敌。返回 void，断言副本怪物单攻不受属性和残血干扰，前排双倍权重且可复算。</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void DungeonMonsterWeightsLegalSlotsAcrossElementsAndHealthAndRepeatsTheSameDecision(bool invincibleFront, bool invincibleOthers)
+    {
+        var catalog = Catalog(s3: "one_enemy");
+        var match = Match(catalog, Unit("monster", "hero", Enemy, 1, Fire, speed: 10000),
+            Unit("rear", "target", Ally, 4, Wind, health: 1), Unit("front", "target", Ally, 1, Ice),
+            Unit("top", "target", Ally, 3, Dark), Unit("bottom", "target", Ally, 2, Wind, health: 75));
+        if (invincibleFront) BattleB08RulesTests.Seed(match, "front", BattleStatusKind.Invincible, 2);
+        if (invincibleOthers)
+            foreach (var id in new[] { "top", "bottom", "rear" }) BattleB08RulesTests.Seed(match, id, BattleStatusKind.Invincible, 2);
+        var snapshot = match.Snapshot;
+        Assert.Equal("rear", new BattleAiPolicy(catalog).ChooseAction(snapshot).TargetId);
         int[] hits = new int[4];
         for (ulong seed = 0; seed < 5000; seed++)
         {
@@ -106,16 +148,20 @@ public sealed class BattleAiPolicyTests
             hits[snapshot.GetUnit(target).Slot.Position - 1]++;
         }
         output.WriteLine("Slot 1/2/3/4 selections: " + string.Join("/", hits));
-        if (invincibleFront) Assert.Equal(0, hits[0]);
+        bool skipFront = invincibleFront && !invincibleOthers;
+        if (skipFront) Assert.Equal(0, hits[0]);
         else Assert.InRange(hits[0], 1850, 2150);
         foreach (int count in hits.Skip(1))
-            Assert.InRange(count, invincibleFront ? 1517 : 850, invincibleFront ? 1817 : 1150);
+            Assert.InRange(count, skipFront ? 1517 : 850, skipFront ? 1817 : 1150);
     }
 
-    [Fact]
-    public void DungeonWeightCannotOverrideElementOrHealthPriority()
+    /// <summary>参数 targetRule 为多目标规则。返回 void，断言双目标和群攻主目标仍按属性、血量选取。</summary>
+    [Theory]
+    [InlineData("two_enemies")]
+    [InlineData("all_enemies")]
+    public void DungeonMultipleTargetsKeepElementAndHealthPriority(string targetRule)
     {
-        var catalog = Catalog();
+        var catalog = Catalog(s3: targetRule);
         var match = Match(catalog, Unit("monster", "hero", Enemy, 1, Fire, speed: 10000),
             Unit("front", "target", Ally, 1, Dark, health: 1),
             Unit("healthy", "target", Ally, 2, Wind),

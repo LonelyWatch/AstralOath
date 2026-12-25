@@ -249,14 +249,16 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await tx.CommitAsync(ct);cache.RememberBattle(id,attempt.Revision,room);return update;
     }
 
+    /// <summary>参数 owner 为玩家，id 为副本战斗编号，command 为玩家指令，ct 为取消令牌。按该局冻结摘要校验并返回 Task&lt;BattlePreviewCommandReply&gt; 执行回执。</summary>
     internal async Task<BattlePreviewCommandReply> Submit(string owner,string id,BattlePreviewCommand command,CancellationToken ct)
     {
-        if(!command.IsValid() || command.BattleId!=id || command.ContentHash!=battle.RulesHash)
+        if(!command.IsValid() || command.BattleId!=id || !battle.SupportsRules(command.ContentHash))
             throw new EntryProblem(400,"invalid_dungeon_command");
         await using var db=await Open(owner,ct);
         await using var tx=await db.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
         await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
         var attempt=await Owned(db,tx,owner,id,ct);
+        if(command.ContentHash!=attempt.RulesHash)throw new EntryProblem(400,"invalid_dungeon_command");
         if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
         RequirePresentation(attempt);
         // A rejected or rolled-back command must never mutate a shared committed room.
@@ -394,10 +396,10 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             row.GetInt32(5),row.GetBoolean(6),(byte[])row[7],row.IsDBNull(8)?null:row.GetString(8),row.IsDBNull(9)?null:row.GetString(9));
     }
 
+    /// <summary>参数 db 为连接，tx 为读取事务，attempt 为存档，ct 为取消令牌。返回 Task&lt;BattlePreviewRoom&gt;，按开战时的选敌规则重放玩家指令。</summary>
     private async Task<BattlePreviewRoom> Restore(MySqlConnection db,MySqlTransaction tx,Attempt attempt,CancellationToken ct)
     {
-        if(attempt.RulesHash!=battle.RulesHash)throw new EntryProblem(409,"battle_content_mismatch");
-        var room=battle.Create(attempt.Id,attempt.Seed,attempt.Frozen.Allies,attempt.Frozen.Enemy,attempt.Frozen.Monsters);
+        var room=battle.Create(attempt.Id,attempt.Seed,attempt.Frozen.Allies,attempt.Frozen.Enemy,attempt.Frozen.Monsters,attempt.RulesHash);
         using var query=Sql(db,tx,null,"SELECT payload FROM dungeon_command WHERE battle_id=@id ORDER BY sequence",("@id",attempt.Id));
         await using var rows=await query.ExecuteReaderAsync(ct);
         while(await rows.ReadAsync(ct))

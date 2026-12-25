@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
 using AstralOath.Server.Battle;
+using AstralOath.Server.Entry;
 using AstralOath.Shared.Battle;
 
 namespace AstralOath.Server.Dungeons;
@@ -36,9 +37,11 @@ internal sealed class DungeonBattle
     private readonly BattleMonsterCatalog? monsters;
     private static readonly JsonSerializerOptions MonsterJson=new(DungeonCatalog.Json){IncludeFields=true};
     internal string RulesHash { get; }
+    private readonly string legacyRulesHash;
     internal string BattleHash { get; }
     internal BattleCatalogData Catalog { get; }
 
+    /// <summary>无参数。构造 DungeonBattle，载入权威战斗目录并计算当前和上一版副本选敌策略的规则摘要。</summary>
     internal DungeonBattle()
     {
         (Catalog,BattleHash)=ArenaBattleCatalog.ReadEmbeddedCatalog();
@@ -53,10 +56,18 @@ internal sealed class DungeonBattle
         ai=new BattleAiPolicy(Catalog,monsters:monsters);
         using var source=typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")
             ?? throw new InvalidDataException("Missing artifact configuration.");
-        var rules=string.Join("|","dungeon.v2.waves",BattleHash,BattlePreviewFactory.RulesVersion,BattleAiPolicy.TargetingVersion,
-            EquipmentStatCalculator.RulesVersion,Convert.ToHexString(SHA256.HashData(source)),
-            monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes)));
-        RulesHash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
+        var artifactHash=Convert.ToHexString(SHA256.HashData(source));
+        var monsterHash=monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes));
+        RulesHash=HashRules(BattleAiPolicy.DungeonTargetingVersion);
+        legacyRulesHash=HashRules(BattleAiPolicy.TargetingVersion);
+
+        // 参数 targetingVersion 为选敌策略版本。返回 string 格式的完整规则摘要，其他目录或规则不一致时仍拒绝恢复。
+        string HashRules(string targetingVersion)
+        {
+            var rules=string.Join("|","dungeon.v2.waves",BattleHash,BattlePreviewFactory.RulesVersion,targetingVersion,
+                EquipmentStatCalculator.RulesVersion,artifactHash,monsterHash);
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
+        }
     }
 
     internal static BattleMonsterCatalog ParseMonsters(string source)
@@ -249,8 +260,16 @@ internal sealed class DungeonBattle
     internal JsonElement? FreezeMonsters(BattleMonsterCatalog? registry=null)=>(registry??monsters)==null?null:
         JsonSerializer.SerializeToElement((registry??monsters)!.Export(),MonsterJson);
 
-    internal BattlePreviewRoom Create(string id,ulong seed,DungeonHero[] allies,DungeonFormation enemies,JsonElement? frozenMonsters=null)
+    /// <summary>参数 hash 为副本规则摘要。返回 bool，表示服务端是否支持该摘要，指令还需匹配本局存档。</summary>
+    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==legacyRulesHash;
+
+    /// <summary>按战斗编号 id、种子 seed、我方 allies、敌阵 enemies 和冻结怪物目录 frozenMonsters 创建 BattlePreviewRoom。
+    /// restoredRulesHash 仅取自存档，未传时使用新局规则。无法匹配的旧局拒绝恢复。</summary>
+    internal BattlePreviewRoom Create(string id,ulong seed,DungeonHero[] allies,DungeonFormation enemies,
+        JsonElement? frozenMonsters=null,string? restoredRulesHash=null)
     {
+        var rulesHash=restoredRulesHash??RulesHash;
+        if(!SupportsRules(rulesHash))throw new EntryProblem(409,"battle_content_mismatch");
         var frozenCatalog=frozenMonsters.HasValue?new BattleMonsterCatalog(frozenMonsters.Value.Deserialize<BattleMonsterCatalog.Data>(MonsterJson)
             ?? throw Invalid()):monsters;
         Validate(enemies,frozenCatalog);
@@ -265,8 +284,8 @@ internal sealed class DungeonBattle
             ? BattlePreviewFactory.CreateOwnedEncounter(id,seed,Catalog,attackers,waves?[0].Enemies ?? enemies.Units.Select(u=>Monster(u,frozenCatalog:frozenCatalog)).ToArray(),
                 slots,monsters:frozenCatalog,waves:waves)
             : BattlePreviewFactory.CreateOwnedDuel(id,seed,Catalog,attackers,enemies.Units.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray(),slots,mode:BattleMode.Pve);
-        var policy=monsterEncounter?new BattleAiPolicy(Catalog,seed,frozenCatalog):ai;
-        return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,RulesHash,policy,automaticEnemy:true);
+        var policy=monsterEncounter?new BattleAiPolicy(Catalog,seed,frozenCatalog,legacyDungeonTargeting:rulesHash==legacyRulesHash):ai;
+        return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,rulesHash,policy,automaticEnemy:true);
     }
 
     private static InvalidDataException Invalid()=>new("Invalid dungeon enemy configuration.");

@@ -298,19 +298,29 @@ namespace AstralOath.Client.Tests
             Assert.That(completed,Is.EqualTo(2));
         }
 
+        // 无参数，返回 IEnumerator。验证末击、过场、首领登场、重连和结算按实际波次播放。
         [UnityTest,Timeout(150000)]
-        public IEnumerator QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss()
+        public IEnumerator QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss() => PlayBossWave(false);
+
+        // 无参数，返回 IEnumerator。换波和火焰精灵王群攻同批到达时，检查起手血量和施法前后的技能充能图。
+        [UnityTest,Timeout(150000)]
+        public IEnumerator FirstBossCastShowsWaveHealthAndOnlyItsOwnCharges() => PlayBossWave(true);
+
+        // immediateCast（bool）控制是否由火焰精灵王先手。返回 IEnumerator，驱动真实战斗场景消费共享战斗生成的事件队列。
+        IEnumerator PlayBossWave(bool immediateCast)
         {
             var catalogAsset=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json");
             var catalog=JsonConvert.DeserializeObject<BattleCatalogData>(catalogAsset.text);
             var monsterArt=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>("Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
             Assert.That(monsterArt,Is.Not.Null,"Generate the reviewed original monster payload first.");
             var monsters=new BattleMonsterCatalog(JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(monsterArt.catalog.text));
+            // 按实例 id、怪物配置 definition、站位 slot、生命 health、品级 rank 和速度 speed 创建测试敌人，返回 BattleUnit。
             BattleUnit Npc(string id,string definition,int slot,int health,MonsterRank rank,int speed=1)=>BattleUnit.CreateMonster(id,monsters.GetDefinition(definition),
                 new BattleSlot(BattleSide.Enemy,slot),10,rank,new BattleStats(1,health,0,speed,0,15000,0,0));
             var guards=new[]{Npc("enemy-w1-1","skeleton_d_n_mon1",1,1,MonsterRank.Normal),
                 Npc("enemy-w1-2","undeadcd_d_n_mon1",2,1,MonsterRank.Normal,200),Npc("enemy-w1-3","undeadcd_d_n_mon1",3,1,MonsterRank.Normal)};
-            var boss=Npc("enemy-w2-1","spirit_d_b_mon1",1,2500,MonsterRank.Boss);
+            var boss=immediateCast ? Npc("enemy-w2-1","spirit_f_b_tue1",1,12229,MonsterRank.Boss,215)
+                : Npc("enemy-w2-1","spirit_d_b_mon1",1,2500,MonsterRank.Boss);
             var waves=new[]{new BattleWaveDefinition("guards",guards,false),new BattleWaveDefinition("boss",new[]{boss},true)};
             var allies=new[]{"c1001","c1002","c1005","c2007"}.Select(id=>new BattleOwnedHero(id,60,6,6)).ToArray();
             var match=BattlePreviewFactory.CreateOwnedEncounter("native-waves",73,catalog,allies,guards,monsters:monsters,waves:waves);
@@ -323,6 +333,17 @@ namespace AstralOath.Client.Tests
                 Assert.That(reply.Status,Is.EqualTo(BattleCommandStatus.Accepted));actions.AddRange(reply.Events);
             }
             Assert.That(match.Snapshot.Wave.Index,Is.EqualTo(2));Assert.That(match.Snapshot.Outcome,Is.EqualTo(BattleOutcome.InProgress));
+            if(immediateCast)
+            {
+                var state=match.Snapshot;
+                Assert.That(state.CurrentActorId,Is.EqualTo("enemy-w2-1"));
+                var choice=ai.ChooseAction(state);
+                Assert.That(choice.SkillId,Is.EqualTo("sk_m9051_2_1"));
+                var cast=match.Submit(new BattleSkillCommand(state.BattleId,state.RulesVersion,state.LastCommandSequence+1,
+                    "first-cast",state.CurrentActorId,choice.SkillId,choice.TargetId,choice.UseSoulBurn));
+                Assert.That(cast.Status,Is.EqualTo(BattleCommandStatus.Accepted));
+                actions.AddRange(cast.Events);
+            }
             Assert.That(actions.Any(item=>item.Kind==BattleFlowEventKind.Action && item.SourceId=="enemy-w1-2"),Is.True,
                 "This presentation batch must exercise an original NPC skill, not only stationary monster bodies.");
             using var hash=SHA256.Create();string digest=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(catalogAsset.text.TrimStart('\ufeff').Replace("\r\n","\n")))).Replace("-","");
@@ -439,6 +460,14 @@ namespace AstralOath.Client.Tests
                 Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.False);
             WriteRenderState(hud,"WaveOneRenderState");
             yield return Capture("WaveOne");
+            if(immediateCast)
+            {
+                var toggle=hud.transform.Find(NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button")).GetComponent<GameButton>();
+                toggle.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.55f);
+                yield return Capture("ReadinessHealth");
+                toggle.onClick.Invoke();
+            }
             AssertStageShade(simulation,true);
             var missing=new List<string>();
             if(!hud.Require<GameButton>("auto").gameObject.activeSelf)missing.Add("Dungeon automatic combat is a visible PvE control.");
@@ -487,6 +516,7 @@ namespace AstralOath.Client.Tests
             updateType.GetField("Snapshot",Members).SetValue(update,match.Snapshot);updateType.GetField("Events",Members).SetValue(update,actions.ToArray());
             type.GetField("openingActions",Members).SetValue(session,update);
             var phases=new HashSet<int>();bool ready=false;var queueTrace=new List<object>();
+            bool checkedCast=false;
             bool runningWithTail=false;
             const double presentationLimitSeconds=60;
             double queueStart=Time.realtimeSinceStartupAsDouble;float queueDelta=0,nextTraceAt=0;int queueFrames=0;
@@ -537,6 +567,26 @@ namespace AstralOath.Client.Tests
                     }
                 }
                 var roster=Field(simulation,"presentationRoster");var active=(IReadOnlyList<BattleUnitSnapshot>)roster.GetType().GetProperty("ActiveUnits",Members).GetValue(roster);
+                if(immediateCast && !checkedCast && !running && active.Any(u=>u.InstanceId=="enemy-w2-1") &&
+                    casterName.gameObject.activeInHierarchy && casterName.text==(string)Call(simulation,"Label",boss.Definition.NameKey) &&
+                    (float)Field(simulation,"actionElapsed")>.2f)
+                {
+                    checkedCast=true;
+                    var bar=hud.transform.Find("DungeonBossHud");
+                    Assert.That(bar.gameObject.activeInHierarchy,Is.True);
+                    Assert.That(bar.Find("BossHealthFill").GetComponent<UnityEngine.UI.Image>().fillAmount,Is.EqualTo(1f));
+                    Assert.That(hud.Require<GameText>("activeHp").text,Is.EqualTo("12229/12229"));
+                    Assert.That(hud.Require<UnityEngine.UI.Image>("activeHpFill").fillAmount,Is.EqualTo(1f));
+                    // 被动和普攻无充能条。第三格的群攻在本次施法结束后才切为冷却中。
+                    for(int slot=1;slot<=3;slot++)
+                    {
+                        Assert.That(bar.Find("BossChargeBase"+slot).gameObject.activeSelf,Is.EqualTo(slot==3));
+                        Assert.That(bar.Find("BossChargeEnd"+slot).gameObject.activeSelf,Is.EqualTo(slot==3));
+                    }
+                    foreach(var image in bar.GetComponentsInChildren<UnityEngine.UI.Image>())
+                        if(image.name.Contains("Charge"))Assert.That(image.sprite,Is.Not.Null,image.name);
+                    yield return Capture("FirstCast");
+                }
                 if(!running && active.Any(u=>u.InstanceId=="enemy-w2-1") && !(bool)simulation.GetType().GetProperty("Busy",Members).GetValue(simulation))
                 {ready=true;break;}
             }
@@ -545,6 +595,13 @@ namespace AstralOath.Client.Tests
             File.WriteAllText(Path.Combine(traceDirectory,"WaveQueueTrace.json"),JsonConvert.SerializeObject(new{eventCount=actions.Count,first=actions.First().Sequence,last=actions.Last().Sequence,trace=queueTrace},Formatting.Indented));
             if(!ready)yield return Capture("QueuePending");
             Assert.That(ready,Is.True,"The same event queue must finish all old deaths and enter the next boss.");
+            if(immediateCast)
+            {
+                Assert.That(checkedCast,Is.True);
+                Assert.That(hud.transform.Find("DungeonBossHud/BossChargeEnd3").gameObject.activeSelf,Is.False);
+                yield return Capture("AfterCast");
+                yield break;
+            }
             Assert.That(guardShown && heroRestored,Is.True,"The batch must display both the monster's turn and a following hero turn.");
             Assert.That(phases,Is.EquivalentTo(new[]{0,1,2}));
             var world=scene.GetRootGameObjects().Single(root=>root.name==NodeLabel.Format("Units")).transform;

@@ -28,7 +28,9 @@ BattleUnit 和 BattleUnitSnapshot 携带按技能 ID 索引的 SkillRanks，取�
 
 ## 自动选敌
 
-`BattleAiPolicy` 依次比较合法主目标的无敌状态、攻击方属性优势、剩余生命比例和属性劣势。仅副本敌方怪物在最优并列组内按站位加权。普通同分仍取较小站位。规则、依据和边界见[战斗执行](../../Docs/Development/BattleExecution.md#本地自动决策与快捷施放)。
+`BattleAiPolicy` 先处理强制目标和可选性。新副本的敌方怪物单攻优先从非无敌目标中按站位抽取，前排 1 号位有两份权重，其余各一份。属性和生命比例不参与这次抽取。全体合法目标都无敌时仍按相同权重抽取。
+
+英雄、双目标和全体攻击沿用无敌状态、属性优势、剩余生命比例、属性劣势的排序。恢复上一版副本时传入 `legacyDungeonTargeting: true`，沿用仅对最优并列目标加权的规则。依据和边界见[战斗执行](../../Docs/Development/BattleExecution.md#本地自动决策与快捷施放)。
 
 ## 自动战斗的辅助技能目标
 

@@ -1,32 +1,92 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AstralOath.Server.Battle;
 using AstralOath.Server.Dungeons;
+using AstralOath.Server.Entry;
 using AstralOath.Shared.Battle;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 public sealed class DungeonWaveTests
 {
+    /// <summary>无参数。返回 Task，验证无效摘要在连接数据库前被拒绝，新旧局合法指令均可进入存档校验阶段。</summary>
     [Fact]
-    public void MonsterOpeningCanHitEitherTiedSlotAndRestoresTheSameTarget()
+    public async Task OnlyKnownRuleHashesPassCommandValidationBeforeOpeningDatabase()
+    {
+        var battle = new DungeonBattle();
+        var store = new DungeonStore(new ConfigurationBuilder().Build(), null!, battle, null!);
+        var command = new BattlePreviewCommand(BattlePreviewFactory.RulesVersion, 1, "resume", "ally-1",
+            "c1001.s1", "enemy-1", false, "unknown") { BattleId = "tie" };
+        foreach (var hash in new[] { "unknown", battle.RulesHash, PreviousRulesHash(battle) })
+        {
+            var error = await Assert.ThrowsAsync<EntryProblem>(() => store.Submit("test", "tie",
+                command with { ContentHash = hash }, CancellationToken.None));
+            Assert.Equal(hash == "unknown" ? "invalid_dungeon_command" : "database_unavailable", error.Code);
+        }
+    }
+
+    /// <summary>无参数。返回 void，断言只有副本规则摘要与上一代选敌规则区分，竞技场选敌版本不变。</summary>
+    [Fact]
+    public void NewDungeonRulesDifferFromThePreviousTargetingVersion()
+    {
+        var battle = new DungeonBattle();
+        Assert.Equal("targeting.v3", BattleAiPolicy.TargetingVersion);
+        Assert.NotEqual(PreviousRulesHash(battle), battle.RulesHash);
+    }
+
+    /// <summary>参数 battle 为载入正式目录的副本战斗服务。返回 string，按上个版本的格式独立生成旧局摘要。</summary>
+    private static string PreviousRulesHash(DungeonBattle battle)
+    {
+        using var artifacts = typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
+        using var monsters = typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.MonsterCatalog")!;
+        var rules = string.Join("|", "dungeon.v2.waves", battle.BattleHash, BattlePreviewFactory.RulesVersion,
+            "targeting.v3", EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifacts)),
+            Convert.ToHexString(SHA256.HashData(monsters)));
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
+    }
+
+    /// <summary>参数 legacy 指示是否恢复旧局。返回 void，断言新局按站位抽取，旧局仍选克制目标，角色传入次序变化时可续战。</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(bool legacy)
     {
         var battle = new DungeonBattle();
         var source = Source();
+        source["definitions"]![0]!["element"] = "Fire";
         source["templates"]![0]!["stats"]!["speed"] = 180;
         var formation = Assert.Single(battle.ParseEnemies(source.ToJsonString()));
         var allies = new[] { 3, 1 }.Select(slot => battle.Freeze("owned-" + slot, slot,
-            new BattleOwnedHero("c1001", 60, 6, 6))).ToArray();
+            new BattleOwnedHero(slot == 1 ? "c1001" : "c1004", 60, 6, 6))).ToArray();
+        var ordered = allies.OrderBy(hero => hero.Slot).ToArray();
         var frozen = battle.FreezeMonsters();
+        var hash = legacy ? PreviousRulesHash(battle) : battle.RulesHash;
+        var ai = new BattleAiPolicy(battle.Catalog);
         var slots = new HashSet<int>();
         for (ulong seed = 0; seed < 12; seed++)
         {
-            var opening = battle.Create("tie", seed, allies, formation).Read(0);
+            var room = battle.Create("tie", seed, allies, formation, frozen, legacy ? hash : null);
+            var opening = room.Read(0);
+            Assert.Equal(hash, opening.ContentHash);
             var target = opening.Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId;
             slots.Add(opening.Snapshot.GetUnit(target).Slot.Position);
-            var restored = battle.Create("tie", seed, allies, formation, frozen).Read(0);
-            Assert.Equal(target, restored.Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId);
+            var restored = battle.Create("tie", seed, ordered, formation, frozen, hash);
+            Assert.Equal(target, restored.Read(0).Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId);
+            var snapshot = opening.Snapshot;
+            var choice = ai.ChooseAction(snapshot);
+            var command = new BattlePreviewCommand(snapshot.RulesVersion, snapshot.LastCommandSequence + 1,
+                "resume", snapshot.CurrentActorId, choice.SkillId, choice.TargetId, choice.UseSoulBurn, hash) { BattleId = "tie" };
+            var expected = room.Submit(BattleSide.Ally, command)!;
+            var actual = restored.Submit(BattleSide.Ally, command)!;
+            Assert.Equal(BattleCommandStatus.Accepted, actual.Status);
+            Assert.Equal(JsonSerializer.Serialize(expected.Snapshot, DungeonCatalog.Json),
+                JsonSerializer.Serialize(actual.Snapshot, DungeonCatalog.Json));
         }
-        Assert.Equal(new[] { 1, 3 }, slots.Order());
+        Assert.Equal(legacy ? new[] { 3 } : new[] { 1, 3 }, slots.Order());
+        var error = Assert.Throws<EntryProblem>(() => battle.Create("tie", 1, allies, formation, frozen, "unknown"));
+        Assert.Equal("battle_content_mismatch", error.Code);
     }
 
     [Fact]

@@ -587,7 +587,11 @@ namespace AstralOath.Client.BattleScene
         public BattleSnapshot Snapshot => online?.Snapshot ?? match.Snapshot;
         private BattleUnitSnapshot PresentationUnit(string id)=>Snapshot.GetUnit(id)??presentationRoster.Find(id);
 
-        private void ReconcileRoster(IReadOnlyList<BattleUnitSnapshot> roster)
+        /// <summary>按表现队列当前阵容增删视图。换波和增援可能紧接行动，入场时只初始化新单位，保留在场单位的逐段表现。</summary>
+        /// <param name="roster">当前表现时点的单位快照列表，不能提前读取整批命令的最终状态。</param>
+        /// <param name="presentNew">是否立即显示新增单位的状态。全量刷新时由后续统一刷新处理。</param>
+        /// <returns>void，无返回值，更新场景槽位和单位视图。</returns>
+        private void ReconcileRoster(IReadOnlyList<BattleUnitSnapshot> roster, bool presentNew = false)
         {
             var retained=new HashSet<string>(roster.Select(unit=>unit.InstanceId),StringComparer.Ordinal);
             foreach(string id in views.Keys.Where(id=>!retained.Contains(id)).ToArray())
@@ -602,7 +606,9 @@ namespace AstralOath.Client.BattleScene
                 var slot=world.Find(global::AstralOath.Client.Core.NodeLabel.Path(side)).GetChild(unit.Slot.Position-1);
                 var actor=slot.GetComponentInChildren<BattlePreviewActor>(true);
                 configureUnit?.Invoke(actor,unit);slot.gameObject.SetActive(true);
-                views.Add(unit.InstanceId,createView(unit));
+                var created=createView(unit);
+                views.Add(unit.InstanceId,created);
+                if(presentNew)created.PresentSnapshot(unit);
                 if(skillPresentation!=null)
                     foreach(string id in unit.Form.SkillIds)
                         if(skills.TryGetValue(id,out var row) && !string.IsNullOrEmpty(row.presentationId))skillPresentation.Prepare(actor,row.presentationId);
@@ -1270,9 +1276,12 @@ namespace AstralOath.Client.BattleScene
             {
                 case BattleFlowEventKind.WaveStarted:
                     hud.Require<GameText>("wave").text=item.Wave.Index+"/"+item.Wave.Count;
+                    // 换波演出交接时创建新阵容。无参数，返回 void，仅更新表现。
                     void EnterWave()
                     {
-                        presentationRoster.StartWave(item);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition(item.Wave.Index-1);
+                        presentationRoster.StartWave(item);
+                        ReconcileRoster(presentationRoster.ActiveUnits,presentNew:true);
+                        dungeonStage?.SetWavePosition(item.Wave.Index-1);
                         hud.Require<GameText>("wave").text=item.Wave.Index+"/"+item.Wave.Count;
                         turnHud.Refresh(PresentedFormation());
                     }
@@ -1283,9 +1292,9 @@ namespace AstralOath.Client.BattleScene
                     else EnterWave();
                     break;
                 case BattleFlowEventKind.UnitAdded:
-                    presentationRoster.AddUnit(item);ReconcileRoster(presentationRoster.ActiveUnits);
-                    var joined=views[item.AddedUnit.InstanceId];joined.Show(true);joined.SetHealth(item.AddedUnit.CurrentHealth,item.AddedUnit.MaximumHealth);
-                    joined.RefreshStatuses(item.AddedUnit);turnHud.Refresh(PresentedFormation());
+                    presentationRoster.AddUnit(item);
+                    ReconcileRoster(presentationRoster.ActiveUnits,presentNew:true);
+                    turnHud.Refresh(PresentedFormation());
                     break;
                 case BattleFlowEventKind.Action:
                     CloseInspection();
@@ -1823,6 +1832,9 @@ namespace AstralOath.Client.BattleScene
 
         private void Refresh()=>RefreshPresentation();
 
+        /// <summary>在开场、重连或事件队列结束时同步完整战斗表现。</summary>
+        /// <param name="immediatePortrait">为真时直接切换当前行动者头像，跳过过渡。</param>
+        /// <returns>void，无返回值，更新单位、行动条及相关界面。</returns>
         private void RefreshPresentation(bool immediatePortrait=false)
         {
             using var sample = RefreshMarker.Auto();
@@ -1833,10 +1845,7 @@ namespace AstralOath.Client.BattleScene
             foreach (var state in Snapshot.Units)
             {
                 var view = views[state.InstanceId];
-                view.Show(state.IsAlive);
-                view.SetHealthCapacity(state.Stats.MaxHealth, state.MaximumHealth);
-                view.SetHealth(state.CurrentHealth, state.MaximumHealth);
-                view.RefreshStatuses(state);
+                view.PresentSnapshot(state);
                 view.Actor.SetTurnReady(!entering && state.IsAlive && state.InstanceId == Snapshot.CurrentActorId);
             }
             soulGauge.Show(Snapshot.GetSoul(BattleSide.Ally));
@@ -1934,18 +1943,24 @@ namespace AstralOath.Client.BattleScene
             if (image.enabled) image.sprite = sprite;
         }
 
+        /// <summary>用当前表现中的生命和资源更新行动者面板。</summary>
+        /// <param name="actor">将要显示的行动者快照。</param>
+        /// <param name="immediate">为真时立即刷新，为假时跟随头像过渡。</param>
+        /// <returns>void，无返回值。</returns>
         private void ShowActorPortrait(BattleUnitSnapshot actor,bool immediate=false)
         {
             sprites.TryGetValue(actor.DefinitionId + "_su", out var portrait);
             if(immediate)activePortrait.SnapTurn(portrait,actor.InstanceId,PaintDetails);
             else activePortrait.ShowTurn(portrait,actor.InstanceId,PaintDetails);
 
+            // 同步当前头像的数值与图标。无参数，返回 void。
             void PaintDetails()
             {
                 var view = views[actor.InstanceId];
                 hud.Require<GameText>("activeName").text = Label(actor.NameKey);
                 hud.Require<GameText>("activeHp").text = $"{view.PresentedHealth}/{view.PresentedMaximumHealth}";
-                hud.Require<Image>("activeHpFill").fillAmount = view.PresentedHealth / (float)view.PresentedMaximumHealth;
+                hud.Require<Image>("activeHpFill").fillAmount = view.PresentedMaximumHealth > 0
+                    ? view.PresentedHealth / (float)view.PresentedMaximumHealth : 0f;
                 activeResource.Show(actor,view.PresentedResource);
                 SetActorArt("Element", "cm_icon_prom" + actor.Element.ToString().ToLowerInvariant());
                 string role = classes.TryGetValue(actor.DefinitionId, out var heroClass) ? heroClass : "";
@@ -2567,6 +2582,17 @@ namespace AstralOath.Client.BattleScene
                 // Once HP is exposed, a depleted ward should not cover the new red segment.
                 if (loss > 0 && presentedShield == 0) status.UpdateShield(0, maximum, true);
                 status.ApplyDamageHit(presentedHealth, maximum, lastHit);
+            }
+
+            /// <summary>从同一时点的单位快照同步存活、生命上限、当前生命、状态和资源。</summary>
+            /// <param name="state">该视图对应的入场或全量刷新快照。</param>
+            /// <returns>void，无返回值，不参与战斗结算。</returns>
+            internal void PresentSnapshot(BattleUnitSnapshot state)
+            {
+                Show(state.IsAlive);
+                SetHealthCapacity(state.Stats.MaxHealth, state.MaximumHealth);
+                SetHealth(state.CurrentHealth, state.MaximumHealth);
+                RefreshStatuses(state);
             }
 
             public void SetHealthCapacity(int original, int effective)

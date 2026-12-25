@@ -23,7 +23,9 @@ namespace AstralOath.Shared.Battle
     {
         // Only rooms that regenerate automatic commands on restore need this identity.
         public const string TargetingVersion = "targeting.v3";
+        public const string DungeonTargetingVersion = TargetingVersion + ".dungeon.weighted.v1";
         private readonly ulong? dungeonSeed;
+        private readonly bool legacyDungeonTargeting;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly ILookup<string, BattleCatalogData.EffectRow> effects;
         private readonly HashSet<string> soulWeavers;
@@ -31,10 +33,16 @@ namespace AstralOath.Shared.Battle
         private readonly ILookup<string, BattleCatalogData.EnhancementRow> resourceDiscounts;
         private readonly Func<string, string, int> enhancementRank;
 
+        /// <summary>使用技能目录 catalog、副本种子 dungeonSeed 和可选怪物目录 monsters 构造当前版本的 BattleAiPolicy。</summary>
         public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters = null)
+            : this(catalog, dungeonSeed, monsters, legacyDungeonTargeting: false) { }
+
+        /// <summary>使用技能目录 catalog、副本种子 dungeonSeed、怪物目录 monsters 构造 BattleAiPolicy。仅恢复旧局时将 legacyDungeonTargeting 设为 true。</summary>
+        public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters, bool legacyDungeonTargeting)
             : this(catalog, monsters: monsters)
         {
             this.dungeonSeed = dungeonSeed;
+            this.legacyDungeonTargeting = legacyDungeonTargeting;
         }
 
         public BattleAiPolicy(BattleCatalogData catalog, Func<string, string, int> enhancementRank = null,
@@ -169,16 +177,20 @@ namespace AstralOath.Shared.Battle
             return target == null ? null : new BattleAiChoice(skill.id, target.InstanceId, useSoulBurn);
         }
 
+        /// <summary>按快照 snapshot、行动者 actor 和技能主目标规则 targetRule 选择敌方。返回 BattleUnitSnapshot，无合法目标时返回 null。</summary>
         private BattleUnitSnapshot BestEnemyTarget(BattleSnapshot snapshot, BattleUnitSnapshot actor, string targetRule)
         {
+            bool dungeonMonster = dungeonSeed.HasValue && actor.Slot.Side == BattleSide.Enemy && actor.MonsterRank.HasValue;
+            bool weightedSingle = dungeonMonster && !legacyDungeonTargeting && targetRule == "one_enemy";
             // Rank invincibility instead of filtering it so an all-invincible team remains targetable.
             var ranked = snapshot.Units
                 .Where(unit => BattleTargeting.CanSelectUnit(snapshot, actor, targetRule, unit))
                 .Select(unit =>
                 {
-                    int relation = EpicSevenCombatMath.ElementRelation(actor.Element, unit.Element);
+                    // 副本怪物单攻只区分无敌状态，避免属性或残血将其他合法站位排除在抽取范围外。
+                    int relation = weightedSingle ? 0 : EpicSevenCombatMath.ElementRelation(actor.Element, unit.Element);
                     var priority = (Invincible: unit.GetStatus(BattleStatusKind.Invincible) != null,
-                        NoAdvantage: relation <= 0, Health: HealthRatio(unit), Disadvantage: relation < 0);
+                        NoAdvantage: relation <= 0, Health: weightedSingle ? 0m : HealthRatio(unit), Disadvantage: relation < 0);
                     return (Unit: unit, Priority: priority);
                 })
                 .OrderBy(candidate => candidate.Priority)
@@ -186,8 +198,7 @@ namespace AstralOath.Shared.Battle
                 .ToArray();
             if (ranked.Length == 0) return null;
             var best = ranked[0];
-            if (!dungeonSeed.HasValue || actor.Slot.Side != BattleSide.Enemy || !actor.MonsterRank.HasValue)
-                return best.Unit;
+            if (!dungeonMonster) return best.Unit;
 
             int tied = 1;
             while (tied < ranked.Length && ranked[tied].Priority == best.Priority) tied++;

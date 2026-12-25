@@ -1,6 +1,7 @@
 using System.IO;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Shared.Battle;
 using TMPro;
 using UnityEngine;
@@ -10,6 +11,10 @@ namespace AstralOath.Client.BattleScene
 {
     internal sealed partial class BattleTurnHud
     {
+        private readonly BindingScope detailBindings = new BindingScope(default);
+        private SoftTextShadow detailHealthShadow;
+
+        // unit（BattleUnitSnapshot）是本行对应的战斗单位快照。返回 DetailRow，供展开行动顺序时刷新头像、速攻值、血量与技能状态。
         private DetailRow CreateDetailRow(BattleUnitSnapshot unit)
         {
             // Coordinates are from inbattle_detail.csb, relative to n_face at the row origin.
@@ -34,7 +39,10 @@ namespace AstralOath.Client.BattleScene
             healthFill.color = unit.Slot.Side == BattleSide.Ally ? new Color32(153, 195, 42, 255) : new Color32(220, 57, 50, 255);
             healthFill.raycastTarget = false;
             var health = Text(root, "Health", "", new Vector2(195f, 10f) * SourceScale,
-                new Vector2(112f, 24f) * SourceScale, 16f * SourceScale, numberSource, material: numberSource.font.material);
+                new Vector2(112f, 24f) * SourceScale, 16f * SourceScale, textSource);
+            // 底部大号血量使用粗体位图。详情的小字与速攻值共用常规字形，只给血量加轻投影。
+            detailHealthShadow ??= new SoftTextShadow(detailBindings);
+            detailHealthShadow.Bind(health);
             foreach (float x in new[] { 261f, 446f })
             {
                 var divider = Rect(root, "Divider", new Vector2(x, 0f) * SourceScale,

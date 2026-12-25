@@ -98,9 +98,20 @@ namespace AstralOath.Client.BattleScene
             var rect=new GameObject(id,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);
             rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.anchoredPosition=position;rect.sizeDelta=size;return rect;
         }
+        /// <summary>显示首领血条和技能，首次绑定首领或形态时立即初始化冷却条。</summary>
+        /// <param name="boss">当前表现队列中的首领快照，空值表示当前无首领。</param>
+        /// <param name="sprites">属性和职业等公共图标表。</param>
+        /// <param name="health">当前表现生命值。</param>
+        /// <param name="maximum">当前表现生命上限。</param>
+        /// <param name="presentedStatuses">已播到的首领状态。</param>
+        /// <param name="visible">当前演出是否允许显示首领面板。</param>
+        /// <param name="lossEnd">失血残条的末端比例。</param>
+        /// <param name="updateSkills">是否允许刷新已绑定技能的冷却，行动演出中保留已显示的进度。</param>
+        /// <returns>void，无返回值，更新首领面板。</returns>
         internal void Show(BattleUnitSnapshot boss,IReadOnlyDictionary<string,Sprite> sprites,long health,int maximum,
             IReadOnlyList<BattleStatusSnapshot> presentedStatuses,bool visible,float lossEnd,bool updateSkills)
         {
+            if(unit?.InstanceId!=boss?.InstanceId)cachedArt=null;
             unit=boss;root.gameObject.SetActive(visible && boss!=null);if(!root.gameObject.activeSelf)return;
             root.localScale=Vector3.one*Mathf.Min(parent.rect.width/1280f,parent.rect.height/720f);
             var art=monsters.entries.Single(row=>row.id==boss.DefinitionId);
@@ -114,6 +125,8 @@ namespace AstralOath.Client.BattleScene
             statuses.Reconcile(presentedStatuses);
             if(cachedArt!=art||cachedForm!=boss.Form.Id)
             {
+                // 首领可能进场即施法，首次必须清掉空贴图并显示入场冷却，之后才能冻结进度。
+                updateSkills=true;
                 cachedArt=art;cachedForm=boss.Form.Id;
                 ordered=art.skills.Where(skill=>boss.Form.SkillIds.Contains(skill.id)).OrderBy(skill=>!skill.passive).ThenBy(skill=>skill.slot).ToArray();
                 for(int i=0;i<3;i++)displayedSkillSlots[i]=i<ordered.Length?boss.Form.SkillIds.ToList().IndexOf(ordered[i].id):0;
@@ -125,7 +138,7 @@ namespace AstralOath.Client.BattleScene
                 if(!updateSkills)continue;
                 int remaining=skill==null?0:boss.GetCooldown(skill.id);
                 var row=skill==null||skill.cooldownTurns<2?null:waveArt.skillCharges.FirstOrDefault(value=>value.turns==skill.cooldownTurns);
-                bool show=row?.background;
+                bool show=skill?.icon && row?.background;
                 chargeBase[i].sprite=row?.background;chargeBase[i].gameObject.SetActive(show);
                 int completed=row==null?0:Mathf.Clamp(row.turns-remaining,0,row.turns);
                 for(int part=0;part<4;part++)
@@ -133,7 +146,7 @@ namespace AstralOath.Client.BattleScene
                     chargeFills[i][part].sprite=row!=null&&part<row.fills.Length?row.fills[part]:null;
                     chargeFills[i][part].gameObject.SetActive(show&&part<completed&&chargeFills[i][part].sprite);
                 }
-                chargeEnd[i].gameObject.SetActive(show&&remaining==0);
+                chargeEnd[i].gameObject.SetActive(show&&remaining==0&&chargeEnd[i].sprite);
             }
         }
         public void Dispose()

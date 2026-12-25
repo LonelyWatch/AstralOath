@@ -69,6 +69,14 @@ namespace AstralOath.Client.Tests
                     Is.EqualTo(TextureImporterCompression.Uncompressed), path + " (" + platform + ")");
         }
 
+        // sprite 为待测战斗图标，返回 Rect，表示它在独立贴图或图集中的实际采样范围，与 UGUI Image 一致。
+        private static Rect StatusUv(Sprite sprite)
+        {
+            var uv = UnityEngine.Sprites.DataUtility.GetOuterUV(sprite);
+            return Rect.MinMaxRect(uv.x, uv.y, uv.z, uv.w);
+        }
+
+        // width 为非整数倍缩放后的边长，返回 void，检查护盾边缘的插值和底色。
         [TestCase(37)]
         [TestCase(53)]
         public void FractionalScaleInterpolatesAcrossGlyphAndCornerWithoutChangingDarkBacking(int width)
@@ -88,7 +96,7 @@ namespace AstralOath.Client.Tests
                 try
                 {
                     GL.LoadPixelMatrix(0f, width, width, 0f);
-                    Graphics.DrawTexture(new Rect(0f, 0f, width, width), sprite.texture, new Rect(0f, 0f, 1f, 1f),
+                    Graphics.DrawTexture(new Rect(0f, 0f, width, width), sprite.texture, StatusUv(sprite),
                         0, 0, 0, 0, Color.white, Graphic.defaultGraphicMaterial);
                 }
                 finally { GL.PopMatrix(); }
@@ -114,6 +122,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // name 为图标名，x、y 为左上角起算的采样坐标，expected 为期望红色通道值。返回 void，检查深色背景与圆角。
         [TestCase("stic_protect", 15, 5, 64)]
         [TestCase("stic_speed_dn", 15, 5, 51)]
         public void IconBackingLooksDarkOverWhiteAndRetainsSoftCorners(string name, int x, int y, int expected)
@@ -135,7 +144,7 @@ namespace AstralOath.Client.Tests
                 try
                 {
                     GL.LoadPixelMatrix(0f, 28f, 28f, 0f);
-                    Graphics.DrawTexture(new Rect(0f, 0f, 28f, 28f), sprite.texture, new Rect(0f, 0f, 1f, 1f),
+                    Graphics.DrawTexture(new Rect(0f, 0f, 28f, 28f), sprite.texture, StatusUv(sprite),
                         0, 0, 0, 0, Color.white, Graphic.defaultGraphicMaterial);
                 }
                 finally { GL.PopMatrix(); }

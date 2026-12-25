@@ -458,8 +458,10 @@ namespace AstralOath.Client.BattleScene
             return text;
         }
 
+        // 无参数，返回 void。解除行动顺序的事件绑定，释放详情投影和技能冷却资源，并还原原有轨道。
         public void Dispose()
         {
+            detailBindings.Dispose();
             if (detailsButton)
                 detailsButton.onClick.RemoveListener(toggleDetails);
             if (closeDetailsButton)
