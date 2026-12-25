@@ -40,6 +40,12 @@ MonoBehaviour:
   groupZoom: {fileID: 21300000, guid: e16aac3c0ae151beb574bff3c555ec36, type: 3}
   groupRibbon: {fileID: 21300000, guid: 18387534f6c35155a44841c139bca964, type: 3}
   groupShadow: {fileID: 21300000, guid: 3a12d02c88405533944a6a7efc8e0a4b, type: 3}
+  selectionSkill: {fileID: 7656701484150739707, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
+  selectionFrame: {fileID: 21300000, guid: 5d69441a9aea43a488c14b0bb526fe8d, type: 3}
+  selectionRibbon: {fileID: 21300000, guid: b159e4860045575ebba3a34bf33ceb6c, type: 3}
+  selectionHeroSlot: {fileID: 21300000, guid: 840a6ad00c6d5321b1ad4ab43403b206, type: 3}
+  selectionArtifactSlot: {fileID: 21300000, guid: 18d5af46cbd9544aa0b2d80a29078ec0, type: 3}
+  selectionSss: {fileID: 21300000, guid: 7a44e608d4ed5cf08e40f298c16e8c11, type: 3}
   phases:
   - id: 1_blue
     parts:

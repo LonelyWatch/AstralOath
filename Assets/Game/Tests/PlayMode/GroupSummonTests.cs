@@ -75,8 +75,8 @@ namespace AstralOath.Client.Tests
             var pool = JsonUtility.FromJson<SummonBanner>(@"{ 'id':'group','revision':'v1','payment':'bookmarks','bookmarksPerDraw':5,
                 'endUtc':'2027-01-14T00:00:00Z','entries':[], 'group':{'candidates':[
                 {'heroId':'c5071','artifactId':'efr01','limited':true},{'heroId':'c1076','artifactId':'efh01','limited':true},
-                {'heroId':'c5050','artifactId':'efm01','limited':true},{'heroId':'c1024','artifactId':'efr02'},
-                {'heroId':'c1019','artifactId':'efw01'},{'heroId':'c1027','artifactId':'efk02'},
+                {'heroId':'c5050','artifactId':'efm01','limited':true},{'heroId':'c1024','artifactId':'efr02','limited':true},
+                {'heroId':'c1066','artifactId':'efw01','limited':true},{'heroId':'c1027','artifactId':'efk02','limited':true},
                 {'heroId':'c1023','artifactId':'efa07'},{'heroId':'c1007','artifactId':'efa01'}],
                 'heroIds':[],'offers':[],'drawEndUtc':'2027-01-14T00:00:00Z'}}".Replace('\'', '"'));
             using var page = new Page(state => {
@@ -108,7 +108,17 @@ namespace AstralOath.Client.Tests
             Capture("EmptyGroup");
             Find("GroupArtifacts").onClick.Invoke();
             yield return page.WaitForBanner();
+            Find("Pairc1066").onClick.Invoke();
+            yield return page.WaitForBanner();
+            yield return new WaitForSecondsRealtime(.25f);
             Capture("GroupByArtifact");
+            var firstPair=Find("Pairc5071").transform;
+            Assert.IsNotNull(firstPair.Find("Face").GetComponent<BindingMap>());
+            Assert.IsNotNull(firstPair.Find("Artifact").GetComponent<BindingMap>());
+            Assert.IsNotNull(firstPair.Find("LimitedFlag").GetComponent<Image>().sprite);
+            var footer=Find("GroupConfirm").transform.parent;
+            Assert.IsNotNull(footer.Find("Slot/Hero").GetComponent<Image>().sprite);
+            Assert.IsNotNull(footer.Find("Slot/Artifact").GetComponent<Image>().sprite);
             Find("GroupHeroes").onClick.Invoke();
             yield return page.WaitForBanner();
             foreach(string id in new[]{"c5071","c1076","c5050"})
@@ -120,6 +130,18 @@ namespace AstralOath.Client.Tests
             }
             Assert.IsTrue(Find("GroupConfirm").interactable);
             Capture("GroupSelect");
+            Assert.IsTrue(firstPair.Find("Picked").gameObject.activeInHierarchy);
+            Assert.IsNotNull(Find("Removec5071").transform.Find("LimitedFlag"));
+            Find("Pairc1024").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Assert.IsFalse(Find("GroupToggle").interactable);
+            Assert.IsTrue(Find("GroupConfirm").interactable);
+            Find("Removec1076").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Assert.IsNull(Find("Removec1076"));
+            Assert.IsNotNull(Find("Removec5050"));
+            Assert.IsTrue(Find("GroupToggle").interactable);
+            Assert.IsFalse(Find("GroupConfirm").interactable);
             Assert.That(Find("GroupToggle").transform.parent.Find("Imprint"),Is.Not.Null);
             Find("GroupClose").onClick.Invoke();
             yield return page.WaitForBanner();
@@ -135,11 +157,52 @@ namespace AstralOath.Client.Tests
             var single=page.map.Require<GameButton>("single");
             Assert.IsTrue(single.interactable);
             Capture("GroupTrio");
+            var ten=page.map.Require<GameButton>("ten");
+            var cancel=page.map.Require<GameButton>("confirmNo");
+            var prompt=page.map.Require<GameText>("confirmPrompt");
+            var sheet=page.map.Require<GameObject>("confirmHeroRow").transform.parent;
+            ten.onClick.Invoke();
+            yield return page.WaitForBanner();
+            Capture("GroupFirstTen");
+            Assert.AreEqual("10次召唤",page.map.Require<GameText>("confirmTitle").text);
+            Assert.AreEqual("要用圣约书签进行10次召唤吗？",prompt.text);
+            var warning=sheet.Find("TargetWarning")?.GetComponent<GameText>();
+            Assert.IsTrue(warning && warning.isActiveAndEnabled);
+            Assert.AreEqual("进行召唤后，无法变更几率UP目标。",warning.text);
+            Assert.Greater(warning.color.r,warning.color.g*1.5f);
+            Assert.Less(warning.transform.position.y,prompt.transform.position.y);
+            Assert.Greater(warning.transform.position.y,page.map.Require<Image>("confirmCoin").transform.position.y);
+            Assert.AreEqual("50",page.map.Require<GameText>("confirmCost").text);
+            StringAssert.Contains("155",page.map.Require<GameText>("confirmBody").text);
+            var details=Find("GroupDetails");
+            Assert.IsNotNull(details);
+            details.onClick.Invoke();
+            yield return page.WaitForBanner();
+            var info=page.map.Require<GameObject>("infoPanel");
+            Assert.IsTrue(info.activeInHierarchy);
+            Assert.IsTrue(page.map.Require<GameObject>("infoNotes").activeInHierarchy);
+            page.map.Require<GameButton>("infoClose").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Assert.IsFalse(info.activeSelf);
+            Assert.IsTrue(warning.isActiveAndEnabled && cancel.isActiveAndEnabled);
+            Assert.AreEqual("要用圣约书签进行10次召唤吗？",prompt.text);
+            Assert.IsFalse(pool.group.locked);
+            cancel.onClick.Invoke();
+            yield return page.WaitForBanner();
+            // 神秘召唤在下次点选目标时会直接克隆确认框，隐藏父级后仍须清理子节点本身。
+            Assert.IsFalse(warning.gameObject.activeSelf);
+            Assert.IsFalse(details.transform.parent.gameObject.activeSelf);
+            Assert.AreEqual(Vector2.zero,prompt.rectTransform.anchoredPosition);
+            Assert.IsFalse(pool.group.locked);
+            Assert.IsNotNull(Find("GroupChoose"));
             single.onClick.Invoke();
             yield return page.WaitForBanner();
-            StringAssert.Contains("首次召唤",page.map.Require<GameText>("confirmPrompt").text);
-            page.map.Require<GameButton>("confirmNo").onClick.Invoke();
+            Assert.IsTrue(warning.isActiveAndEnabled);
+            Assert.AreEqual("要用圣约书签进行召唤吗？",prompt.text);
+            Assert.AreEqual("5",page.map.Require<GameText>("confirmCost").text);
+            cancel.onClick.Invoke();
             yield return page.WaitForBanner();
+            Assert.IsFalse(pool.group.locked);
             var locked=JsonUtility.FromJson<SummonGroup>(JsonUtility.ToJson(pool.group));
             locked.locked=true;
             locked.coins=273;
@@ -152,6 +215,14 @@ namespace AstralOath.Client.Tests
                 .Append(new GroupOffer{id="powder:efr01",kind="artifact",templateId="efr01",price=240,currency="powder",quantity=1,limit=1}).ToArray();
             var receipt=new SummonReceipt{bannerId="group",revision="v2",payment="bookmarks",count=1,cost=5,bookmarks=150,group=locked,
                 results=new[]{new SummonReward{position=1,kind="hero",stars=5,templateId="c5071"}}};
+            // 目标编号未变但没有锁定的回执不能当作首抽成功，也不能抹掉原来的改选入口。
+            receipt.group=pool.group;
+            var invalid=(System.Threading.Tasks.Task)binder.GetMethod("ShowReceipt",flags)
+                .Invoke(page.binder,new object[]{receipt,page.scope.Token,false});
+            Assert.Throws<System.IO.IOException>(()=>invalid.GetAwaiter().GetResult());
+            Assert.False(pool.group.locked);
+            Assert.IsNotNull(Find("GroupChoose"));
+            receipt.group=locked;
             var reveal=(System.Threading.Tasks.Task)binder.GetMethod("ShowReceipt",flags).Invoke(page.binder,new object[]{receipt,page.scope.Token,false});
             page.map.Require<GameButton>("skip").onClick.Invoke();
             while(!reveal.IsCompleted) yield return null;
@@ -164,7 +235,21 @@ namespace AstralOath.Client.Tests
             yield return page.WaitForBanner();
             yield return new WaitForSecondsRealtime(.36f);
             Assert.IsNull(Find("GroupChoose"));
+            var stage=page.canvas.GetComponentsInChildren<RectTransform>().Single(rt=>rt.name=="GroupStage");
+            Assert.AreEqual(stage.Find("Slice0/Portrait").localPosition.y,stage.Find("Slice1/Portrait").localPosition.y);
+            Assert.AreEqual(stage.Find("PairInfo1").localPosition.y,stage.Find("PairInfo2").localPosition.y);
+            Assert.IsFalse(stage.Find("PairInfo0/New").gameObject.activeSelf,"获得的目标英雄应立刻移除未获得标记");
+            Capture("GroupAfterFirst");
             Assert.AreEqual(273,pool.group.coins);
+            Assert.IsTrue(pool.group.locked);
+            ten.onClick.Invoke();
+            yield return page.WaitForBanner();
+            Capture("GroupLockedTen");
+            Assert.IsFalse(warning.isActiveAndEnabled);
+            Assert.AreEqual("要用圣约书签进行10次召唤吗？",prompt.text);
+            StringAssert.Contains("150",page.map.Require<GameText>("confirmBody").text);
+            cancel.onClick.Invoke();
+            yield return page.WaitForBanner();
             Find("GroupShopButton").onClick.Invoke();
             yield return page.WaitForBanner();
             yield return new WaitForSecondsRealtime(.25f);

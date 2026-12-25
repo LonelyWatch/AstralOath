@@ -39,6 +39,48 @@ namespace AstralOath.Client.Summon
             finally { owner?.Dispose(); }
         }
 
+        // parent 是目标容器，nodeName 为实例名，id 为图鉴编号，isArtifact 指定神器或英雄，
+        // face 是英雄头像租约中的图，x、y 为中心坐标，size 为可见直径。返回 RectTransform，交互统一由外层负责。
+        private RectTransform GroupAvatar(Transform parent,string nodeName,string id,bool isArtifact,Sprite face,float x,float y,float size)
+        {
+            var template = isArtifact ? view.WishTemplate.GetComponent<BindingMap>() : view.MoonAvatar("");
+            var map = UnityEngine.Object.Instantiate(template,parent,false);
+            var rect = (RectTransform)map.transform;
+            rect.name = nodeName;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one*.5f;
+            rect.localScale = Vector3.one;
+            rect.anchoredPosition = new Vector2(x,y);
+            // 预制的基准高度包含职业和星级的外扩区域。
+            rect.sizeDelta = Vector2.one*(size*(isArtifact?1.19f:1.08f));
+            map.gameObject.SetActive(true);
+            if (isArtifact)
+            {
+                map.Require<GameButton>("button").enabled=false;
+                map.Require<Image>("selected").enabled=false;
+                map.Require<GameObject>("remove").SetActive(false);
+                map.Require<Image>("heroFrame").enabled=false;
+                map.Require<Image>("element").enabled=false;
+                BindGroupArtifact(map,id);
+            }
+            else
+            {
+                SetImage(map.Require<Image>("face"),face);
+                SetImage(map.Require<Image>("role"),heroes[id].role);
+                map.Require<BindingMap>("level").gameObject.SetActive(false);
+                HeroAvatarBinder.ShowStars(map,5);
+            }
+            foreach (var graphic in map.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget=false;
+            return rect;
+        }
+
+        // map 为通用愿望单图标的绑定表，id 为神器编号。返回 void，预览、候选与召唤主页共用同一职业和徽章。
+        private void BindGroupArtifact(BindingMap map,string id)
+        {
+            var relic=artifactArt.Find(id);
+            SetImage(map.Require<Image>("icon"),relic.combatIcon);
+            SetImage(map.Require<Image>("role"),heroes.Values.FirstOrDefault(h=>h.heroClass==relic.template.HeroClass)?.role);
+        }
+
         // 绑定共用选择页。stage（RectTransform）为设计画布，entries（GroupCandidate[]）是英雄、神器或配对名单，
         // faces（CharacterThumbLease）为整批头像，owned（string[]）为持有编号，title（string）为本地化标题。
         // cancel（Action）和 choose（Action<string>）用于关闭或确认一项，两者为空时启用三选草稿。返回 void。
@@ -54,80 +96,138 @@ namespace AstralOath.Client.Summon
             // 无参数，返回 void。按安全区等比缩放，留出底部关闭区。
             void Fit()
             {
-                if (stage && layer) stage.localScale = Vector3.one * Mathf.Min(layer.rect.width / (trio?1210:1300), layer.rect.height / 720);
+                if (stage && layer) stage.localScale = Vector3.one * Mathf.Min(layer.rect.width / (trio?1210:1300), layer.rect.height / (trio?720:748));
             }
             Fit();
             Canvas.willRenderCanvases += Fit;
             groupScope.Add(() => Canvas.willRenderCanvases -= Fit);
-            var frame = GroupImage(stage,"Frame",presentation.groupFrame,0,14,1146,658);
+            var frame = GroupImage(stage,"Frame",presentation.groupFrame,0,trio?14:7,1146,trio?658:689);
             frame.type = Image.Type.Sliced;
             frame.color = new Color32(192,211,233,255);
             frame.raycastTarget = true;
-            GroupImage(stage,"Plate",null,0,59,1126,538).color = new Color32(2,8,16,195);
-            var clip = GroupBox(stage,"ArtClip",-245,30,631,460);
-            clip.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(48,46);
-            var sky = GroupImage(clip,"Background",view.Image("lunarSky").sprite,40,0,950,473);
-            sky.color = new Color32(106,120,173,150);
+            GroupImage(stage,"Plate",null,0,trio?71:59,1126,trio?530:560).color = new Color32(9,15,22,251);
+            var portraitShader = relicOnly ? null : Resources.Load<Shader>(SourceAssetKey.LabelFor("AstralOathArenaDraftPortrait"));
+            var clip = GroupBox(stage,"ArtClip",trio?-246:-203,trio?39:14,trio?631:712,trio?472:519);
+            clip.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(66,25);
+            var sky = GroupImage(clip,"Background",view.Image("lunarSky").sprite,40,0,1000,515);
+            sky.color = new Color32(104,126,169,112);
             GroupImage(clip,"Shade",presentation.groupLight,-276,38,800,870).color = new Color32(0,5,13,235);
             var art = GroupImage(clip,"Artwork",null,146,0,264,410);
             art.preserveAspect = true;
             HeroRosterPortrait actor = null;
             if (!relicOnly)
             {
-                var body = GroupBox(clip,"Portrait",122,-108,540,625).gameObject.AddComponent<RawImage>();
+                // 在预览摄影机覆盖区内柔化边缘，角色的披风和发光层都按同一图集透明度衰减。
+                var body = GroupBox(clip,"Portrait",trio?130:122,trio?-138:-101,708,trio?665:716).gameObject.AddComponent<RawImage>();
                 body.raycastTarget = false;
+                if(portraitShader)
+                {
+                    var mask=new Material(portraitShader) { hideFlags=HideFlags.HideAndDontSave };
+                    mask.SetFloat("_SoftEffectEdges",1);
+                    mask.SetFloat("_BlendCardLight",1);
+                    mask.SetFloat("_PreserveBanLight",1);
+                    float end=.5f+(clip.rect.width*.5f-body.rectTransform.anchoredPosition.x)/body.rectTransform.rect.width;
+                    mask.SetVector("_RightFade",new Vector4(end-.18f,end,0,0));
+                    body.material=mask;
+                    groupScope.Add(()=>UnityEngine.Object.Destroy(mask));
+                }
                 actor = new HeroRosterPortrait(body,832,positionOffset:16000,framing:1.04f,headFocus:.19f,matchSurfaceAspect:true);
                 actor.Attach(characterArt,groupScope);
                 Canvas.willRenderCanvases += actor.Tick;
                 groupScope.Add(() => { Canvas.willRenderCanvases -= actor.Tick; actor.Dispose(); });
             }
-            // 让亮色立绘在姓名及技能文字下渐暗，右侧不遮蔽头像。
-            GroupImage(clip,"TextShade",presentation.groupLight,-223,25,590,790).color = new Color32(0,5,12,191);
+            GroupImage(clip,"TextShade",presentation.groupLight,-223,25,590,790).color = new Color32(0,5,12,160);
+            GroupImage(clip, "BlueGlow",presentation.groupLight,-146,-137,593,450).color=new Color32(25,71,149,89);
             var left = TextAlignmentOptions.Left;
-            GroupLabel(stage,"Heading",title,29,-277,294,487,46,left).fontStyle = FontStyles.Bold;
-            GroupImage(stage,"Divider",presentation.groupRule,trio?-246:0,261,trio?606:1068,12).type=Image.Type.Sliced;
-            var name = GroupLabel(stage,"Name","",33,-403,177,218,47,left);
+            // key 为分隔线节点名，x、y 是中心位置，width 为长度。返回 void，保留两端图案的原始比例。
+            void Divider(string key,float x,float y,float width)
+            {
+                var line=GroupImage(stage,key,presentation.groupRule,x,y,width,12);
+                line.type=Image.Type.Sliced;
+                line.color=new Color32(204,215,232,117);
+            }
+            // 过渡色覆盖立绘的下缘，不修改角色原始纹理或影响顶部文本。
+            var fade=new Texture2D(1,32,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+            for(int j=0;j<fade.height;j++)
+                fade.SetPixel(0,j,new Color(.077f,.18f,.34f,Mathf.SmoothStep(.82f,0,j/31f)));
+            fade.Apply(false,true);
+            var depth=GroupBox(clip,"LowerShade",0,132-clip.rect.height*.5f,clip.rect.width,250).gameObject.AddComponent<RawImage>();
+            depth.raycastTarget=false;
+            depth.texture=fade;
+            groupScope.Add(()=>UnityEngine.Object.Destroy(fade));
+            Image reviews=null;
+            if (!trio&&!relicOnly)
+            {
+                // 项目未接入评价服务，保留灰态外观，不绑定愿望单推荐行为。
+                var source=view.Button("wishRecommend");
+                reviews=GroupImage(stage,"Rating",source.image.sprite,38,-183,190,51);
+                reviews.type=Image.Type.Sliced;
+                reviews.color=new Color32(24,28,32,231);
+                var tint=new Color32(180,184,193,210);
+                GroupImage(reviews.transform,"Like",source.transform.Find("Like").GetComponent<Image>().sprite,-66,0,28,29).color=tint;
+                GroupLabel(reviews.transform,"Caption",L("book.rating"),20,12,0,121,38).color=tint;
+            }
+            GroupLabel(stage,"Heading",title,trio?25:28,trio?-394:-281,trio?303:304,trio?267:487,46,left).fontStyle = FontStyles.Bold;
+            Divider("Divider",trio?-246:0,274,trio?606:1080);
+            float nameLeft=trio?-530:-510, nameY=trio?200:181, tagY=trio?241:227;
+            var name = GroupLabel(stage,"Name","",trio?32:40,nameLeft+121,nameY,242,49,left);
             name.fontStyle = FontStyles.Bold;
-            var row = GroupBox(stage,"Grade",-258,176,120,33);
-            for (int i=0;i<5;i++) GroupImage(row,"Star",presentation.groupStar,-40+i*20,0,24,24);
+            var row = GroupBox(stage,"Grade",0,0,116,33);
+            var avatar = view.MoonAvatar("");
+            for (int i=0;i<5;i++) GroupImage(row,"Star",null,(i-2)*(trio?19:21),0,trio?26:30,trio?26:30).preserveAspect=true;
+            HeroGradeStars.Show(row,5,0,avatar.Require<Image>("gold").sprite,avatar.Require<Image>("awakened").sprite);
             var tags = new (Image icon,GameText text)[3];
             for (int i=0;i<3;i++)
             {
-                tags[i] = (GroupImage(stage,"Trait",null,0,220,23,23),
-                    GroupLabel(stage,"Attribute","",17,0,220,100,31,left));
+                tags[i] = (GroupImage(stage,"Trait",null,0,tagY,24,24),
+                    GroupLabel(stage,"Attribute","",trio?18:20,0,tagY,100,31,left));
                 tags[i].icon.preserveAspect = true;
-                tags[i].text.color = new Color32(203,210,218,255);
+                tags[i].text.color = new Color32(175,187,198,255);
             }
-            var intro = GroupLabel(stage,"Intro","",18,-391,112,244,75,TextAlignmentOptions.TopLeft);
+            var intro = GroupLabel(stage,"Intro","",18,-389,112,244,75,TextAlignmentOptions.TopLeft);
             intro.enableWordWrapping = true;
-            var imprint = GroupImage(stage,"Imprint",null,-485,trio?118:-8,65,65);
-            imprint.color = new Color32(145,153,165,245);
-            var bonus = GroupLabel(stage,"Effect","",17,-392,trio?118:-8,110,77,left);
-            var abilities = new Image[3];
-            var inspect = GroupImage(stage,"Inspect",presentation.groupBlack,-292,trio?118:-8,48,48);
+            intro.color = new Color32(159,178,182,255);
+            intro.lineSpacing = 4f;
+            if (!relicOnly&&!trio)
+                Divider("ImprintRule",-374,24,277);
+            var imprint = GroupImage(stage,"Imprint",null,trio?-508:-491,trio?139:-16,54,54);
+            var marker = GroupImage(imprint.transform,"Lock",presentation.groupLock,21,-18,22,24);
+            marker.preserveAspect=true;
+            var bonus = GroupLabel(stage,"Effect","",trio?16:18,trio?-389:-375,trio?139:-16,trio?140:112,70,left);
+            var abilities = new (BindingMap map,HeroSkillButton view)[relicOnly?0:3];
+            var inspect = GroupImage(stage,"Inspect",presentation.groupBlack,trio?-306:-285,trio?139:-16,48,48);
             inspect.type = Image.Type.Sliced;
-            GroupImage(inspect.transform,"Zoom",presentation.groupZoom,0,0,30,30);
+            inspect.color = new Color32(93,109,138,197);
+            GroupImage(inspect.transform,"Zoom",presentation.groupZoom,0,0,30,30).color=new Color32(163,169,184,240);
             // 参数 ct（CancellationToken）跟随窗口，返回 Task，显示通用英雄或神器信息。
             Task Inspect(CancellationToken ct) => OpenInformation?.Invoke(!relicOnly,
                 relicOnly ? selected.artifactId : selected.heroId,ct) ?? Task.CompletedTask;
             GroupTap(inspect,Inspect);
             GroupTap(imprint,Inspect);
             GroupTap(art,Inspect);
-            for (int i=0;i<3;i++)
+            for (int i=0;i<abilities.Length;i++)
             {
-                abilities[i]=GroupImage(stage,"Skill"+i,null,-477+i*78,trio?43:-112,70,70);
-                GroupTap(abilities[i],Inspect);
+                float size=trio?68:79;
+                var slot=GroupBox(stage,"Skill"+i,trio?-500+i*72:-468+i*82,trio?62:-128,size,size);
+                var map=UnityEngine.Object.Instantiate(presentation.selectionSkill,slot,false);
+                var skill=new HeroSkillButton(map);
+                skill.SetRank(0);
+                map.Require<GameButton>("button").onClick.AddListener(()=>RunClick(Inspect,false));
+                abilities[i]=(map,skill);
             }
-            var item = GroupImage(stage,"Paired",null,-474,-133,89,89);
-            item.preserveAspect = true;
+            var item = GroupImage(stage,"Paired",null,-486,-119,95,95);
+            item.color=Color.clear;
             item.gameObject.SetActive(trio);
-            var secondary = GroupLabel(stage,"Counterpart","",20,-331,-133,195,69,left);
+            BindingMap paired=null;
+            var secondary = GroupLabel(stage,"Counterpart","",18,-330,-119,191,75,left);
             if (trio)
             {
+                paired=GroupAvatar(item.transform,"Emblem",entries[0].artifactId,true,null,0,0,91).GetComponent<BindingMap>();
+                secondary.lineSpacing=14;
                 GroupTap(item,ct=>OpenInformation?.Invoke(false,selected.artifactId,ct)??Task.CompletedTask);
-                for(int i=0;i<5;i++) GroupImage(item.transform,"Star",presentation.groupStar,-28+i*14,-39,17,17);
             }
-            var viewPort = GroupImage(stage,"Candidates",null,311,0,471,396);
+            float rosterX=trio?303:363, rosterWidth=trio?471:382, viewHeight=trio?381:430;
+            var viewPort = GroupImage(stage,"Candidates",null,rosterX,trio?5:-11,rosterWidth,viewHeight);
             viewPort.color = new Color32(1,9,23,41);
             viewPort.raycastTarget = true;
             viewPort.gameObject.AddComponent<RectMask2D>();
@@ -135,24 +235,31 @@ namespace AstralOath.Client.Summon
             scroll.horizontal = false;
             scroll.scrollSensitivity = 42;
             scroll.viewport = viewPort.rectTransform;
-            var grid = scroll.content = GroupBox(viewPort.transform,"Roster",0,0,471,396);
-            var empty = GroupLabel(stage,"Nothing",L("group.none"),20,308,0,455,42).gameObject;
-            var footer = GroupImage(stage,"SelectionBar",null,0,-251,1123,99);
-            footer.color = new Color32(24,66,117,191);
-            GroupImage(footer.transform,"Line",null,0,49,1123,1).color = new Color32(134,173,209,92);
+            var grid = scroll.content = GroupBox(viewPort.transform,"Roster",0,0,rosterWidth,viewHeight);
+            var empty = GroupLabel(stage,"Nothing",L("group.none"),20,rosterX,0,rosterWidth,42).gameObject;
+            float footerY=trio?-251:-281;
+            var footer = GroupImage(stage,"SelectionBar",null,0,footerY,1131,trio?124:107);
+            footer.color = new Color32(24,61,105,255);
+            GroupImage(footer.transform,"Line",null,0,trio?62:53,1123,1).color = new Color32(134,173,209,92);
 
-            var cells = new Dictionary<GroupCandidate,(RectTransform tile,Image face,Image relic,GameObject focus,Image picked)>();
-            var chosen = new Dictionary<GroupCandidate,RectTransform>();
+            var cells = new Dictionary<GroupCandidate,(RectTransform tile,RectTransform face,RectTransform relic,GameObject focus,Image picked)>();
             var tabs = new GameButton[2];
-            var check = GroupImage(stage,"Check",presentation.groupBlack,105,227,35,35);
-            check.type = Image.Type.Sliced;
-            var tick = GroupImage(stage,"Checked",view.WishTemplate.GetComponent<BindingMap>().Require<Image>("selected").sprite,105,227,32,32);
-            GroupLabel(stage,"OnlyUnowned",L("group.unowned"),18,230,227,190,42,left);
-            var hit = GroupImage(stage,"OnlyNew",null,197,227,226,49);
+            float checkX=trio?95:202, checkY=trio?231:239;
+            var box=view.Button("wishUnowned").transform.Find("Checkbox").GetComponent<Image>();
+            var check = GroupImage(stage,"Check",box.sprite,checkX,checkY,31,31);
+            check.type = box.type;
+            check.color = box.color;
+            var tick = GroupImage(stage,"Checked",view.Image("wishUnownedCheck").sprite,checkX,checkY,29,29);
+            GroupLabel(stage,"OnlyUnowned",L("group.unowned"),18,checkX+106,checkY,160,42,left).color=new Color32(193,212,218,255);
+            Divider("FilterLine",rosterX,trio?199:211,rosterWidth);
+            var hit = GroupImage(stage,"OnlyNew",null,checkX+84,checkY,206,46);
             hit.color = Color.clear;
             var selectors=new List<(Image icon,string id,bool element)>();
             GameButton confirm=null, toggle=null;
             GameText count=null, hint=null, action=null;
+            var chosen = new (Image root,BindingMap face,BindingMap relic,GameObject ribbon)[trio?3:0];
+            var thumbnails = new List<Image>();
+            faces?.BeforeRelease(() => { foreach(var icon in thumbnails) if(icon) icon.sprite=null; });
             GroupTap(hit,_ => { unowned=!unowned; Filter(); return Task.CompletedTask; });
             if (trio)
             {
@@ -160,90 +267,84 @@ namespace AstralOath.Client.Summon
                 {
                     bool second = i==1;
                     tabs[i]=GroupButton(stage,second?"GroupArtifacts":"GroupHeroes",L(second?"group.byArtifact":"group.byHero"),
-                        false,195+233*i,294,232,48,_=>{ byArtifact=second; Filter(); return Task.CompletedTask; });
+                        false,190+226*i,287,223,48,_=>{ byArtifact=second; Filter(); return Task.CompletedTask; });
                 }
-                toggle = GroupButton(stage,"GroupToggle","",false,-74,-151,196,63,_=>Toggle(selected));
+                GroupImage(stage,"ActionBase",presentation.groupBlack,-55,-137,188,56).type=Image.Type.Sliced;
+                toggle = GroupButton(stage,"GroupToggle","",false,-55,-137,190,58,_=>Toggle(selected));
                 action = GroupLabel(toggle.transform,"Action","",22,0,1,169,52);
-                count = GroupLabel(footer.transform,"Selected","",20,-488,0,144,38);
-                for(int i=0;i<3;i++)
+                action.fontStyle = FontStyles.Bold;
+                GroupLabel(footer.transform,"SelectionTitle",L("group.select"),17,-508,18,70,28).color=new Color32(203,217,222,255);
+                count = GroupLabel(footer.transform,"Selected","",31,-487,-14,96,41);
+                Material silhouette=null;
+                if(portraitShader)
                 {
-                    var slot=GroupImage(footer.transform,"Slot",presentation.groupBlack,-333+i*155,0,147,86);
-                    slot.type=Image.Type.Sliced;
-                    slot.color=new Color32(88,116,150,106);
+                    silhouette=new Material(portraitShader){ hideFlags=HideFlags.HideAndDontSave };
+                    silhouette.SetFloat("_WhiteFlash",1);
+                    groupScope.Add(()=>UnityEngine.Object.Destroy(silhouette));
                 }
-                hint = GroupLabel(footer.transform,"Hint",L("group.rule1"),18,306,0,410,74,left);
+                for(int i=0;i<chosen.Length;i++)
+                {
+                    int index=i;
+                    var slot=GroupBox(footer.transform,"Slot",-362+i*153,0,145,101);
+                    var circle=GroupImage(slot,"Hero",presentation.selectionHeroSlot,-26,0,88,88);
+                    var hex=GroupImage(slot,"Artifact",presentation.selectionArtifactSlot,46,0,66,70);
+                    circle.material=hex.material=silhouette;
+                    circle.preserveAspect=hex.preserveAspect=true;
+                    circle.color=hex.color=new Color(1,1,1,.085f);
+                    // 始终只维护三对预制，移除后复用空出的槽位，避免为整个候选池再建一套图标。
+                    var strip=GroupImage(slot,"Remove",null,0,0,145,101);
+                    strip.color=Color.clear;
+                    GroupTap(strip,_=>Toggle(entries.First(p=>p.heroId==groupDraft[index])));
+                    var small=GroupAvatar(strip.transform,"Artifact",entries[0].artifactId,true,null,36,-7,65);
+                    var big=GroupAvatar(strip.transform,"Face",entries[0].heroId,false,null,-25,-8,81);
+                    chosen[i]=(strip,big.GetComponent<BindingMap>(),small.GetComponent<BindingMap>(),GroupRibbon(strip.transform));
+                    thumbnails.Add(chosen[i].face.Require<Image>("face"));
+                }
+                hint = GroupLabel(footer.transform,"Hint",L("group.hint"),16,313,0,435,94,left);
                 hint.enableWordWrapping = true;
+                count.fontStyle=FontStyles.Bold;
+                GroupImage(hint.transform,"Info",view.Button("wishInfo").transform.GetChild(0).GetComponent<Image>().sprite,-242,0,29,29);
                 confirm=GroupButton(footer.transform,"GroupConfirm",L("group.complete"),true,392,0,277,68,SaveGroupAsync);
                 confirm.gameObject.AddComponent<CanvasGroup>();
             }
             else
             {
-                GroupButton(stage,"Cancel",L("button.cancel"),false,-147,-251,232,60,_=>{
+                GroupButton(stage,"Cancel",L("button.cancel"),false,-147,footerY,242,63,_=>{
                     cancel(); return Task.CompletedTask;
                 }).image.sprite = presentation.groupBrown;
-                confirm=GroupButton(stage,"Choose",L("book.choose"),true,128,-251,272,60,_=>{
+                confirm=GroupButton(stage,"Choose",L("book.choose"),true,128,footerY,300,63,_=>{
                     choose(relicOnly ? selected.artifactId : selected.heroId); return Task.CompletedTask;
                 });
             }
-            GroupButton(stage,"GroupClose","×  "+L("button.close"),false,0,-330,220,43,ct=>{
+            GroupButton(stage,"GroupClose","×  "+L("button.close"),false,0,trio?-334:-354,220,39,ct=>{
                 if(trio) return ClosePanel(ct);
                 cancel(); return Task.CompletedTask;
             }).image.color = Color.clear;
-            // 同一组英雄只取一次头像图，列表和底部槽位共同持有，退出时先解绑再释放。
-            var thumbnails = new List<Image>();
-            faces?.BeforeRelease(() => { foreach(var icon in thumbnails) if(icon) icon.sprite=null; });
             foreach (var pair in entries)
             {
                 var id = relicOnly ? pair.artifactId : pair.heroId;
-                float tileWidth = trio ? 153 : 119;
-                var tile = GroupImage(grid,trio?"Pair"+id:id,null,0,0,tileWidth,117);
+                var tile = GroupImage(grid,trio?"Pair"+id:id,null,0,0,trio?154:124,trio?117:123);
                 tile.color = Color.clear;
                 GroupTap(tile,_=>{ selected=pair; Preview(); return Task.CompletedTask; });
-                var focus = GroupImage(tile.transform,"Selection",presentation.groupBlack,0,0,tileWidth,125);
+                var focus = GroupImage(tile.transform,"Selection",presentation.selectionFrame,0,0,trio?157:125,trio?121:125);
                 focus.type = Image.Type.Sliced;
                 focus.fillCenter = false;
-                focus.color = new Color32(255,231,124,255);
-                var glow=focus.gameObject.AddComponent<Shadow>();
-                glow.effectColor = new Color32(255,224,99,180);
-                glow.effectDistance = new Vector2(1.3f,-1.3f);
-                var hero = relicOnly ? null : heroes[id];
-                var face = GroupImage(tile.transform,"Face",relicOnly?artifactArt.Find(id).combatIcon:faces.Get(id),0,0,102,102);
-                face.preserveAspect = true;
-                if (!relicOnly) thumbnails.Add(face);
-                if (hero!=null) GroupImage(face.transform,"Role",hero.role,-41,37,26,26).preserveAspect=true;
-                Image partner=null, picked=null;
+                focus.color = new Color32(237,247,235,191);
+                var face = GroupAvatar(tile.transform,"Face",id,relicOnly,faces?.Get(id),0,0,100);
+                if (!relicOnly) thumbnails.Add(face.GetComponent<BindingMap>().Require<Image>("face"));
+                RectTransform partner=null;
+                Image picked=null;
                 if (trio)
                 {
-                    partner = GroupImage(tile.transform,"Artifact",artifactArt.Find(pair.artifactId).combatIcon,0,0,98,98);
-                    partner.preserveAspect=true;
-                    if (pair.limited)
-                    {
-                        var flag=GroupImage(tile.transform,"LimitedFlag",presentation.groupWhite,0,47,139,23);
-                        flag.type=Image.Type.Sliced;
-                        flag.color=new Color32(132,56,184,252);
-                        GroupLabel(flag.transform,"Limited",L("group.limited"),16,0,1,132,22);
-                    }
-                    picked = GroupImage(tile.transform,"Picked",tick.sprite,59,-37,30,30);
-                    var strip=GroupImage(footer.transform,"Remove"+id,null,0,0,145,85);
-                    strip.color=Color.clear;
-                    GroupTap(strip,_=>Toggle(pair));
-                    chosen[pair]=strip.rectTransform;
-                    var tiny = GroupImage(strip.transform,"Face",face.sprite,-28,1,74,74);
-                    var small = GroupImage(strip.transform,"Artifact",partner.sprite,34,0,65,65);
-                    thumbnails.Add(tiny);
-                    small.preserveAspect=true;
-                    Stars(tiny); Stars(small);
-                    Stars(partner);
+                    partner = GroupAvatar(tile.transform,"Artifact",pair.artifactId,true,null,0,0,100);
+                    if (pair.limited) GroupRibbon(tile.transform);
+                    picked = GroupImage(tile.transform,"Picked",presentation.groupBlack,0,0,143,102);
+                    picked.type=Image.Type.Sliced;
+                    picked.color=new Color32(0,0,0,166);
+                    GroupImage(picked.transform,"Tick",tick.sprite,0,9,40,40);
+                    GroupLabel(picked.transform,"Chosen",L("group.select"),18,0,-22,100,27).color=new Color32(126,239,51,255);
                 }
-                Stars(face);
                 cells.Add(pair,(tile.rectTransform,face,partner,focus.gameObject,picked));
-            }
-            // 参数 icon（Image）为英雄头像或神器图标。返回 void，在父图内部下缘居中放置五星。
-            void Stars(Image icon)
-            {
-                float step=icon.rectTransform.sizeDelta.x*.15f;
-                for(int i=0;i<5;i++) GroupImage(icon.transform,"Grade",presentation.groupStar,(i-2)*step,
-                    -step*2.65f,step*1.22f,step*1.22f);
             }
 
             var filters=GroupImage(stage,"Filters",presentation.groupPopup,338,78,400,236);
@@ -266,12 +367,22 @@ namespace AstralOath.Client.Summon
                 groupBack=show?()=>target.SetActive(false):null;
                 return Task.CompletedTask;
             }
-            var filter=GroupButton(stage,"Filter",L("group.filter"),false,464,227,140,43,_=>Popup(filters.gameObject));
-            filter.image.sprite=presentation.groupWhite;
+            var filter=GroupButton(stage,"Filter",L("group.filter"),false,trio?463:471,checkY,trio?134:140,trio?40:43,_=>Popup(filters.gameObject));
+            filter.image.sprite=trio?presentation.groupBlack:presentation.groupWhite;
             var caption=filter.GetComponentInChildren<GameText>();
-            caption.fontSharedMaterial=caption.font.material;
-            caption.color=new Color32(29,30,33,255);
-            GroupButton(stage,"Help","i",false,trio?19:504,295,45,43,_=>Popup(rules.gameObject)).image.sprite=presentation.groupBlack;
+            caption.rectTransform.anchoredPosition=new Vector2(9,1);
+            if(!trio)
+            {
+                caption.fontSharedMaterial=caption.font.material;
+                caption.color=new Color32(29,30,33,255);
+            }
+            var glyph=view.Button("wishFilter").transform.Find("FilterGlyph").GetComponent<Image>().sprite;
+            GroupImage(filter.transform,"Glyph",glyph,-37,0,22,22).color=caption.color;
+            var help=GroupButton(stage,"Help","",false,trio?-249:516,303,45,43,_=>Popup(rules.gameObject));
+            help.image.sprite=view.Button("wishInfo").image.sprite;
+            help.image.color=new Color32(115,127,134,157);
+            GroupImage(help.transform,"Glyph",view.Button("wishInfo").transform.GetChild(0).GetComponent<Image>().sprite,0,0,25,25)
+                .color=new Color32(169,177,187,219);
             var classes = new HashSet<string>();
             foreach(var p in entries)
             {
@@ -336,6 +447,7 @@ namespace AstralOath.Client.Summon
                         bool active=(i==1)==byArtifact;
                         tabs[i].image.sprite=active?presentation.groupWhite:presentation.groupBlack;
                         var label=tabs[i].GetComponentInChildren<GameText>();
+                        label.fontStyle=FontStyles.Normal;
                         label.fontSharedMaterial=active?label.font.material:groupInk;
                         label.color=active?Color.black:Color.white;
                     }
@@ -354,25 +466,25 @@ namespace AstralOath.Client.Summon
                     if(!trio)continue;
                     var big = byArtifact ? cell.relic : cell.face;
                     var small = byArtifact ? cell.face : cell.relic;
-                    big.rectTransform.localScale=Vector3.one*.88f;
-                    small.rectTransform.localScale=Vector3.one*.68f;
-                    big.rectTransform.anchoredPosition=new Vector2(-25,-7);
-                    small.rectTransform.anchoredPosition=new Vector2(36,-15);
+                    big.localScale=Vector3.one*.81f;
+                    small.localScale=Vector3.one*.65f;
+                    big.anchoredPosition=new Vector2(-25,-7);
+                    small.anchoredPosition=new Vector2(36,-7);
                     small.transform.SetSiblingIndex(1);
                     big.transform.SetSiblingIndex(2);
                 }
-                float pitch=trio?124:131;
-                float height=Mathf.Max(396,pitch*((visible.Count+2)/3));
-                grid.sizeDelta=new Vector2(471,height);
+                float pitch=trio?120:126;
+                float height=Mathf.Max(viewHeight,pitch*((visible.Count+2)/3));
+                grid.sizeDelta=new Vector2(rosterWidth,height);
                 scroll.StopMovement();
-                grid.anchoredPosition=new Vector2(0,(396-height)*.5f);
+                grid.anchoredPosition=new Vector2(0,(viewHeight-height)*.5f);
                 for(int i=0;i<visible.Count;i++)
-                    cells[visible[i]].tile.anchoredPosition=new Vector2((i%3-1)*(trio?156:132),height*.5f-(i/3+.5f)*pitch);
+                    cells[visible[i]].tile.anchoredPosition=new Vector2((i%3-1)*(trio?158:126),height*.5f-(i/3+.5f)*pitch);
                 if(visible.Count!=0)
                 {
                     int active=visible.IndexOf(selected);
                     if(active<0)selected=visible[0];
-                    else if(active>=9) grid.anchoredPosition += Vector2.up * Mathf.Min(height-396,(active/3-1)*pitch);
+                    else if(active>=9) grid.anchoredPosition += Vector2.up * Mathf.Min(height-viewHeight,(active/3-1)*pitch);
                 }
                 empty.SetActive(visible.Count==0);
                 Preview();
@@ -386,13 +498,25 @@ namespace AstralOath.Client.Summon
                     var cell=cells[p];
                     cell.focus.SetActive(p==selected);
                     if(!trio) continue;
-                    int index=groupDraft.IndexOf(p.heroId);
-                    cell.picked.enabled=index>=0;
-                    chosen[p].gameObject.SetActive(index>=0);
-                    chosen[p].anchoredPosition=new Vector2(-333+index*155,0);
+                    cell.picked.gameObject.SetActive(groupDraft.Contains(p.heroId));
                 }
                 if(trio)
                 {
+                    for(int i=0;i<chosen.Length;i++)
+                    {
+                        var slot=chosen[i];
+                        bool filled=i<groupDraft.Count;
+                        slot.root.gameObject.SetActive(filled);
+                        if(!filled)continue;
+                        string id=groupDraft[i];
+                        if(slot.root.name=="Remove"+id)continue;
+                        slot.root.name="Remove"+id;
+                        var pair=entries.First(p=>p.heroId==id);
+                        SetImage(slot.face.Require<Image>("face"),faces.Get(id));
+                        SetImage(slot.face.Require<Image>("role"),heroes[id].role);
+                        BindGroupArtifact(slot.relic,pair.artifactId);
+                        slot.ribbon.SetActive(pair.limited);
+                    }
                     count.text=F("group.count",groupDraft.Count);
                     bool ready=groupDraft.Count==3;
                     var visibility=confirm.GetComponent<CanvasGroup>();
@@ -403,7 +527,8 @@ namespace AstralOath.Client.Summon
                     action.text=L(added?"group.remove":"group.select");
                     toggle.image.sprite=presentation.groupBrown;
                     toggle.image.color=added?new Color32(255,76,61,255):Color.white;
-                    toggle.interactable=!empty.activeSelf;
+                    action.color=!added && ready?Color.gray:Color.white;
+                    toggle.interactable=!empty.activeSelf && (added || !ready);
                 }
                 else confirm.interactable=!empty.activeSelf;
                 // 空名单保留查看区域的背景，但不能继续选择或查看被过滤掉的对象。
@@ -412,6 +537,7 @@ namespace AstralOath.Client.Summon
                 {
                     clip.gameObject.SetActive(hasPreview);
                     name.gameObject.SetActive(hasPreview);
+                    if (reviews) reviews.gameObject.SetActive(hasPreview);
                     row.gameObject.SetActive(hasPreview);
                     secondary.gameObject.SetActive(hasPreview);
                     inspect.gameObject.SetActive(hasPreview);
@@ -426,7 +552,7 @@ namespace AstralOath.Client.Summon
                             tag.icon.gameObject.SetActive(false);
                             tag.text.gameObject.SetActive(false);
                         }
-                        foreach(var icon in abilities)icon.gameObject.SetActive(false);
+                        foreach(var icon in abilities)icon.map.gameObject.SetActive(false);
                         previewed=null;
                         return;
                     }
@@ -437,12 +563,13 @@ namespace AstralOath.Client.Summon
                 var relic=selected.artifactId==null?null:artifactArt.Find(selected.artifactId);
                 name.text=relicOnly?relic.template.Name:hero.name;
                 // 神器长名称需要独占一行，星级跟随品质标签，避免伸进右侧亮色卡画。
+                name.ForceMeshUpdate();
                 row.anchoredPosition = relicOnly ? new Vector2(-338,222)
-                    : new Vector2(-451+Mathf.Min(218,name.preferredWidth),176);
+                    : new Vector2(nameLeft+Mathf.Min(242,name.GetRenderedValues(false).x)+(trio?65:73),nameY-3);
                 intro.gameObject.SetActive(!trio);
                 imprint.gameObject.SetActive(!relicOnly);
                 bonus.gameObject.SetActive(!relicOnly);
-                float x=-513;
+                float x=nameLeft;
                 for (int n=0;n<tags.Length;n++)
                 {
                     var tag=tags[n];
@@ -460,9 +587,9 @@ namespace AstralOath.Client.Summon
                         continue;
                     }
                     tag.icon.sprite=n==0?hero.element:n==1?hero.role:hero.zodiacIcon;
-                    tag.icon.rectTransform.anchoredPosition=new Vector2(x+11,222);
+                    tag.icon.rectTransform.anchoredPosition=new Vector2(x+11,tagY);
                     tag.text.text=L("reveal."+(n==0?"element."+hero.elementId:n==1?"role."+hero.heroClass:"zodiac."+hero.zodiac));
-                    tag.text.rectTransform.anchoredPosition=new Vector2(x+76,222);
+                    tag.text.rectTransform.anchoredPosition=new Vector2(x+76,tagY);
                     x+=Mathf.Min(100,tag.text.preferredWidth)+37;
                 }
                 if(relicOnly)
@@ -479,23 +606,32 @@ namespace AstralOath.Client.Summon
                 {
                     actor.ShowWithFallback(hero,groupIcons,art);
                     imprint.sprite=hero.imprintFormation;
-                    bonus.text=locale.Resolve("home.catalog.imprint.locked")+"\n"+hero.imprint?.stat+"\n"+locale.Resolve("home.catalog.imprint.bonus");
+                    string release=hero.imprint?.release;
+                    int max=trio && release!=null?release.LastIndexOf("SSS",StringComparison.Ordinal):-1;
+                    marker.sprite=max>=0?presentation.selectionSss:presentation.groupLock;
+                    marker.rectTransform.sizeDelta=max>=0?new Vector2(43,24):new Vector2(22,24);
+                    imprint.color=max>=0?new Color32(250,47,37,255):new Color32(145,153,165,235);
+                    bonus.color=max>=0?new Color32(251,70,47,255):new Color32(156,170,188,255);
+                    bonus.text=max>=0?hero.imprint.stat.TrimEnd(' ','%')+" "+release.Substring(max+3).Trim()
+                        :locale.Resolve("home.catalog.imprint.locked")+"\n"+hero.imprint?.stat+"\n"+locale.Resolve("home.catalog.imprint.bonus");
                     if(!trio)intro.text=L("reveal."+hero.id+".intro");
                 }
                 for(int i=0;i<abilities.Length;i++)
                 {
-                    string skill=hero?.skills?.ElementAtOrDefault(i)?.id;
-                    abilities[i].gameObject.SetActive(skill!=null);
-                    if(skill!=null)groupIcons.Skill(abilities[i],hero.id,skill);
+                    var skill=hero.skills?.ElementAtOrDefault(i);
+                    var ability=abilities[i];
+                    ability.map.gameObject.SetActive(skill?.id!=null);
+                    ability.view.SetSoulCost(skill?.burnCost);
+                    if(skill?.id!=null)groupIcons.Skill(ability.map.Require<Image>("icon"),hero.id,skill.id);
                 }
                 if(trio)
                 {
-                    item.sprite=relic.combatIcon;
+                    BindGroupArtifact(paired,selected.artifactId);
                     secondary.text="<color=#FF945A>"+locale.Resolve("home.artifacts.rarity"+relic.template.Stars)+"</color>\n"+relic.template.Name;
                 }
                 else
                 {
-                    secondary.rectTransform.anchoredPosition=new Vector2(-249,-173);
+                    secondary.rectTransform.anchoredPosition=new Vector2(-249,-201);
                     secondary.rectTransform.sizeDelta=new Vector2(515,36);
                     secondary.color=new Color32(255,214,126,255);
                     secondary.text=held.Contains(relicOnly?selected.artifactId:selected.heroId)?L("book.warning"):"";

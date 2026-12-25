@@ -469,6 +469,13 @@ namespace AstralOath.Client.Tests
                 : AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset")
                     .heroes.Where(x=>x.growth?.nativeStars==5 && x.elementId is not ("light" or "dark")).Select(x=>x.id).Take(24).ToArray();
             Assert.Greater(ids.Length,artifact ? 3 : 9);
+            // 将截图所用莉莉亚斯放在第二行首位，复查职业、双灵魂和选框。
+            if (!artifact)
+            {
+                var roster = ids.Where(id=>id!="c1089").Take(23).ToList();
+                roster.Insert(3,"c1089");
+                ids=roster.ToArray();
+            }
             var options = new ChoiceBoxOptions { kind=artifact?"artifact":"hero", quantity=1,
                 itemId=artifact?"rookie_artifact_choice":"rookie_hero_choice", templateIds=ids };
             var bag = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
@@ -485,7 +492,28 @@ namespace AstralOath.Client.Tests
             var scroll=grid.parent.GetComponent<ScrollRect>();
             if (ids.Length > 9) Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height);
             else Assert.AreEqual(scroll.viewport.rect.height,scroll.content.rect.height);
-            foreach(Transform tile in grid)Assert.IsNotNull(tile.Find("Face").GetComponent<Image>().sprite);
+            foreach (Transform tile in grid)
+            {
+                var map = tile.Find("Face").GetComponent<BindingMap>();
+                Assert.IsNotNull(map,"候选必须复用通用预制，不能只放一张图片");
+                Assert.IsNotNull(map.Require<Image>(artifact ? "icon" : "face").sprite);
+                Assert.IsTrue(map.Require<Image>("role").enabled);
+                Assert.IsFalse(map.GetComponentsInChildren<Graphic>(true).Any(x=>x.raycastTarget),"子控件不能截获选中或滚动");
+                if (!artifact)
+                {
+                    Assert.IsNotNull(map.GetComponent<AuthoredHeightLayout>());
+                    Assert.IsFalse(map.Require<BindingMap>("level").gameObject.activeSelf);
+                    Assert.IsTrue(map.Require<Image>("star4").enabled);
+                    Assert.IsFalse(map.Require<Image>("star5").enabled);
+                }
+            }
+            Assert.IsNotNull(panel.Find("Help/Glyph").GetComponent<Image>().sprite);
+            Assert.IsNotNull(panel.Find("Filter/Glyph").GetComponent<Image>().sprite);
+            Assert.AreNotSame(panel.Find("Check").GetComponent<Image>().sprite,panel.Find("Inspect").GetComponent<Image>().sprite);
+            panel.Find("Help").GetComponent<GameButton>().onClick.Invoke();
+            Assert.IsTrue(panel.Find("Rules").gameObject.activeSelf);
+            panel.Find("Help").GetComponent<GameButton>().onClick.Invoke();
+            Assert.IsFalse(panel.Find("Rules").gameObject.activeSelf);
             var next=grid.GetChild(1);
             panel.Find("OnlyNew").GetComponent<GameButton>().onClick.Invoke();
             Assert.IsFalse(grid.GetChild(0).gameObject.activeSelf);
@@ -496,6 +524,19 @@ namespace AstralOath.Client.Tests
             Assert.IsTrue(panel.Find("Filters").gameObject.activeSelf);
             panel.Find("Filters/Apply").GetComponent<GameButton>().onClick.Invoke();
             yield return null;
+            if (!artifact)
+            {
+                grid.GetChild(3).GetComponent<GameButton>().onClick.Invoke();
+                yield return null;
+                Assert.AreEqual("莉莉亚斯",panel.Find("Name").GetComponent<GameText>().text);
+                var skill=panel.Find("Skill0").GetComponentInChildren<BindingMap>();
+                Assert.True(skill.Require<Image>("soul").enabled);
+                Assert.True(skill.Require<Image>("soul").transform.Find("ExtraSoul").GetComponent<Image>().enabled);
+                Assert.AreSame(page.map.Require<BindingMap>("moonAvatar").Require<Image>("gold").sprite,
+                    panel.Find("Grade/Star").GetComponent<Image>().sprite);
+                Assert.IsTrue(panel.Find("Imprint/Lock").gameObject.activeInHierarchy);
+                Assert.Less(panel.Find("Intro").GetComponent<GameText>().color.r,.8f);
+            }
             Capture(render,artifact?"ArtifactChoice":"HeroChoice");
             var intro=(RectTransform)panel.Find("Intro");
             var title=(RectTransform)panel.Find("Name");

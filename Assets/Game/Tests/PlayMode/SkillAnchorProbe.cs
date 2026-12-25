@@ -31,6 +31,58 @@ namespace AstralOath.Client.Tests
         static string Folder=>Environment.GetEnvironmentVariable("ASTRAL_SKILL_ANCHOR_QA");
         static JObject Contract(){Assert.That(string.IsNullOrWhiteSpace(Folder),Is.False);string p=Path.Combine(Folder,"Scope.json");Assert.That(Hash(p),Is.EqualTo(ScopeSha));return JObject.Parse(File.ReadAllText(p));}
 
+        // 无参数。返回 void，核对普通按钮切换消耗与尺寸时灵魂火的数量、位置、复用及强化档数。
+        [Test]
+        public void SkillSoulCostTracksSelectionAndResize()
+        {
+            var host = new GameObject("SoulCostFixture", typeof(RectTransform));
+            try
+            {
+                var frame = (RectTransform)host.transform;
+                frame.sizeDelta = new Vector2(80,80);
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroSkillButton.prefab");
+                var root = Object.Instantiate(prefab, frame, false);
+                var map = root.GetComponent<BindingMap>();
+                var button = new HeroSkillButton(map);
+                button.SetRank(3);
+                var first = map.Require<Image>("soul");
+                var layout = root.GetComponent<SkillButtonLayout>();
+                button.SetSoulCost(null);
+                Assert.IsFalse(first.enabled);
+                button.SetSoulCost("消耗灵魂10点");
+                Assert.IsTrue(first.enabled);
+                Assert.AreEqual(1, Array.FindAll(root.GetComponentsInChildren<Image>(true), x=>x.sprite==first.sprite).Length);
+                button.SetSoulCost("消耗灵魂20点");
+                var second = Array.Find(root.GetComponentsInChildren<Image>(true), x=>x!=first && x.sprite==first.sprite);
+                Assert.IsNotNull(second);
+                Assert.IsFalse(second.raycastTarget);
+                foreach (var size in new[] { new Vector2(80,80), new Vector2(120,110) })
+                {
+                    frame.sizeDelta = size;
+                    layout.SetLayoutHorizontal();
+                    var a = first.rectTransform;
+                    var b = second.rectTransform;
+                    Assert.IsTrue(first.isActiveAndEnabled && second.isActiveAndEnabled);
+                    Assert.AreEqual(Vector2.zero, b.anchorMin);
+                    Assert.AreEqual(Vector2.one, b.anchorMax);
+                    Assert.Less(Vector2.Distance(a.rect.size, b.rect.size), .01f);
+                    var left = a.InverseTransformPoint(b.TransformPoint(b.rect.center));
+                    Assert.AreEqual(a.rect.center.y, left.y, .01f);
+                    Assert.That(a.rect.center.x - left.x, Is.InRange(a.rect.width * .80f, a.rect.width * 1.15f));
+                }
+                button.SetSoulCost("消耗灵魂10点");
+                Assert.IsTrue(first.enabled);
+                Assert.IsFalse(second.isActiveAndEnabled);
+                button.SetSoulCost("");
+                Assert.IsFalse(first.enabled || second.isActiveAndEnabled);
+                button.SetSoulCost("消耗灵魂20点");
+                Assert.IsTrue(second.isActiveAndEnabled);
+                Assert.AreEqual(2, Array.FindAll(root.GetComponentsInChildren<Image>(true), x=>x.sprite==first.sprite).Length);
+                Assert.AreEqual(3, button.Rank);
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
         [Test]
         public void SkillStagesCoexistWithExistingRosterLayoutWithoutLayoutInput()
         {

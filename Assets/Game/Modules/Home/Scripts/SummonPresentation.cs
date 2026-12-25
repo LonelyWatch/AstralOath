@@ -47,6 +47,9 @@ namespace AstralOath.Client.Summon
         public Sprite groupZoom;
         public Sprite groupRibbon;
         public Sprite groupShadow;
+        // 选择页只持有已收集资源的引用，头像和神器使用召唤窗口内的通用模板。
+        public BindingMap selectionSkill;
+        public Sprite selectionFrame, selectionRibbon, selectionHeroSlot, selectionArtifactSlot, selectionSss;
         private const float PixelScale = .01f;
         private const int RenderLayer = 30;
 

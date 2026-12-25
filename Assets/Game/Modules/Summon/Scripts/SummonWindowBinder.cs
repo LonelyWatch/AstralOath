@@ -67,6 +67,8 @@ namespace AstralOath.Client.Summon
         private SummonState state;
         private readonly Func<int> currentChannel;
         private SummonRequest quote;
+        private GameText targetWarning;
+        private RectTransform groupNotice;
         private SummonReceipt lastReceipt;
         private SummonStorage storage;
         private CancellationTokenSource playback;
@@ -523,11 +525,42 @@ namespace AstralOath.Client.Summon
         {
             int cost = QuoteCost(banner, request);
             int balance = Balance(request.payment);
-            string currency = L("payment." + request.payment);
-            view.Text("confirmPrompt").text = request.payment == SummonBanner.GalaxyBonus ? L("confirm.prompt_bonus") :
+            bool grouped = banner.group != null;
+            bool first = banner.group is { locked: false };
+            string currency = L(grouped && request.payment == Bookmarks ? "group.payment" : "payment." + request.payment);
+            var prompt = view.Text("confirmPrompt");
+            prompt.text = request.payment == SummonBanner.GalaxyBonus ? L("confirm.prompt_bonus") :
                 request.count is 1 or 10 ? F(request.count == 10 ? "confirm.prompt_ten" : "confirm.prompt_single", currency) :
                 F("confirm.prompt_batch", currency, request.count);
-            if (banner.group is { locked: false }) view.Text("confirmPrompt").text = F("group.first", request.count);
+            // 保留报价与书签行的通用布局。首次确认只在问题下追加一行红字，不提前锁定目标。
+            if (grouped && !targetWarning)
+            {
+                var sheet = view.Panel("confirmHeroRow").transform.parent;
+                targetWarning = GroupLabel(sheet, "TargetWarning", L("group.first"), 30, 0, 121, 1070, 54);
+                targetWarning.color = new Color32(255, 69, 59, 255);
+                groupNotice = GroupBox(view.Panel("confirmPanel").transform, "GroupNotice", 0, -435, 1460, 96);
+                var icon = view.Button("wishInfo").transform.GetChild(0).GetComponent<Image>().sprite;
+                GroupImage(groupNotice, "Info", icon, -702, 13, 32, 32).color = new Color32(172, 183, 196, 255);
+                var notes = GroupLabel(groupNotice, "Notes", L("group.notice"), 25, -109, 0, 1112, 86,
+                    TMPro.TextAlignmentOptions.MidlineLeft);
+                notes.color = new Color32(177, 187, 199, 255);
+                var details = GroupButton(groupNotice, "GroupDetails", L("group.details"), false,
+                    600, 0, 220, 82, _ => ShowInfo());
+                details.image.sprite = presentation.groupBlack;
+                screen.Add(() =>
+                {
+                    if (targetWarning) Object.Destroy(targetWarning.gameObject);
+                    if (groupNotice) Object.Destroy(groupNotice.gameObject);
+                });
+            }
+            if (targetWarning)
+            {
+                targetWarning.gameObject.SetActive(first);
+                prompt.rectTransform.anchoredPosition = first ? Vector2.up * 33f : Vector2.zero;
+                groupNotice.gameObject.SetActive(grouped);
+                if (grouped)
+                    groupNotice.localScale = Vector3.one * Mathf.Min(1f, ((RectTransform)groupNotice.parent).rect.width / 1460f);
+            }
             view.Text("confirmCurrency").text = currency;
             view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
             view.Text("confirmBody").text = balance < cost ? L("status.insufficient") :
@@ -1102,6 +1135,9 @@ namespace AstralOath.Client.Summon
             if (receipt?.results == null || receipt.results.Length != receipt.count || receipt.count is < 1 or > 10)
                 throw new IOException("Invalid summon receipt.");
             windowToken.ThrowIfCancellationRequested();
+            // 成功的组合召唤必须返回锁定状态。回执不完整时保留原请求号，通过恢复流程重新获取权威快照。
+            if (!recovered && Banner?.group != null && Banner.id == receipt.bannerId && receipt.group?.locked != true)
+                throw new IOException("Missing group lock in summon receipt.");
             drawGeneration++;
             api.Pending = null;
             SetStatus(null);
@@ -1118,6 +1154,11 @@ namespace AstralOath.Client.Summon
             }
             if (state != null)
             {
+                // 已获得记录包含转化或转入保管箱的结果，保管箱也计入持有，自动转化的结果不计入持有。
+                var drawn = receipt.results.Where(r=>r!=null && r.templateId!=null && r.kind is "hero" or "artifact").ToArray();
+                var owned = state.ownedWishIds ?? Array.Empty<string>();
+                state.acquiredWishIds = (state.acquiredWishIds ?? owned).Union(drawn.Select(r=>r.templateId)).ToArray();
+                state.ownedWishIds = owned.Union(drawn.Where(r=>!r.converted).Select(r=>r.templateId)).ToArray();
                 state.bookmarks = receipt.bookmarks;
                 state.epicBookmarks = receipt.epicBookmarks;
                 state.drawTotal = Math.Max(state.drawTotal, receipt.drawTotal);
@@ -1490,6 +1531,13 @@ namespace AstralOath.Client.Summon
             }
             if (wishWindows?.TryCloseOverlay() == true) return;
             if (!await FadeOutOverlay() || token.IsCancellationRequested) return;
+            // 从报价下方进入详情时，仅收起说明页。保留报价及来源页，返回后再由确认按钮重新校验。
+            if (openOverlay == view.Panel("infoPanel") && quote != null && view.Panel("confirmPanel").activeSelf)
+            {
+                layers.CloseOverlay();
+                openOverlay = view.Panel("confirmPanel");
+                return;
+            }
             quote = null;
             if (lastReceipt != null)
             {
@@ -1514,6 +1562,13 @@ namespace AstralOath.Client.Summon
         {
             notice?.Hide();
             if (openOverlay && openOverlay == groupLayer) ClearGroupPanel();
+            // 神秘池选人会克隆原确认框。退出报价时还原模板，叠加详情页时则保留当前报价。
+            if (groupNotice && groupNotice.gameObject.activeSelf && (active is null or "resultPanel" or "revealPanel"))
+            {
+                targetWarning.gameObject.SetActive(false);
+                groupNotice.gameObject.SetActive(false);
+                view.Text("confirmPrompt").rectTransform.anchoredPosition = Vector2.zero;
+            }
             switch (active)
             {
                 case null:

@@ -107,6 +107,25 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(asset);
         }
 
+        // 给通用自选与组合选择绑定同一组界面资源。无参数，返回 void，仅写入召唤展示资源。
+        public static void BindSelectionArt()
+        {
+            const string panels = "Assets/Game/Modules/Summon/Res/Textures/Panels/";
+            var asset = Read<SummonPresentation>("SummonPresentation.asset");
+            asset.selectionSkill = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroSkillButton.prefab")
+                .GetComponent<BindingMap>();
+            asset.selectionFrame = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Popup/Select.png");
+            asset.selectionRibbon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Shop/Res/Textures/Commerce/CashRibbon.png");
+            asset.selectionHeroSlot = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"GachaWishSlotCir.png");
+            asset.selectionArtifactSlot = AssetDatabase.LoadAssetAtPath<Sprite>(panels+"GachaWishSlotArti.png");
+            asset.selectionSss = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediASss.png");
+            if (!asset.selectionSkill || !asset.selectionFrame || !asset.selectionRibbon ||
+                !asset.selectionHeroSlot || !asset.selectionArtifactSlot || !asset.selectionSss)
+                throw new FileNotFoundException("Missing summon selection art.");
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+
         // 复用工程中的光斑、星芒和加色材质，支持单独刷新结果卡引用。无参数，返回 void，保存召唤演出资源。
         public static void BindResultLights()
         {
@@ -175,6 +194,7 @@ namespace AstralOath.Editor
             BindResultLights();
             BindGroupArt();
             BindConversionArt();
+            BindSelectionArt();
             AssetDatabase.SaveAssets();
         }
 
