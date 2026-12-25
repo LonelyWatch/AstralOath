@@ -1,5 +1,9 @@
 # 本机资料与缓存路径
 
+## 2026-12-09 Unity 安装迁移
+
+Editor 2022.3.62f3 已改从 D 盘安装运行，旧 C 盘版本入口通过 junction 保持可用；Hub 的后续新安装目录也改到 D 盘。完整逐文件 SHA、独立 Editor 启动与 Windows／Android 目标识别通过。迁移时的备份目录在 12 月 25 日复查时已不存在，实际回收空间未知。下方“未搬动 Unity 安装”为历史事实，当前边界以[迁移记录](UnityMigration.md)为准。
+
 本机主工作区为 D:/UnityProjects/AstralOath，main 的实际位置每次以 git worktree list 为准。新资源转换、中间文件、日志、截图、视频参考、测试镜像和工具下载写入主工作区 .artifacts 或 .tools；长期保留的外部安装包放 D:/AstralOathData/installers。禁止重新写入 C 盘历史工作区、Downloads 或用户 Temp。D:/sevenepic 保持只读。
 
 ## 2026-12-09 C盘检查
