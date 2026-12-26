@@ -6,6 +6,8 @@ param(
     [ValidateSet('Hot','Full')][string]$Kind,
     [ValidateSet('Astc','Etc2')][string]$Texture = 'Etc2',
     [Alias('Profile')][string]$Config = 'UserSettings/PackageLocal.json',
+    # 仅供本机双端日常热更入口使用。保留默认打包与强更路径的行为。
+    [switch]$DailyHotfix,
     [ValidateRange(1L, [long]::MaxValue)][long]$ContentVersion,
     [string]$AppVersion,
     [ValidateRange(1, 2147483647)][int]$AndroidVersionCode,
@@ -73,6 +75,13 @@ if (-not $Platform -or -not $Kind) {
 }
 $originalConfig = [IO.File]::ReadAllText($configPath)
 $settings = Read-Json $configPath
+if ($DailyHotfix) {
+    if ($Kind -ne 'Hot' -or $Platform -ne 'Both' -or $Texture -ne 'Etc2' -or $settings.Development) {
+        throw '日常入口仅允许正式双端热更。'
+    }
+    $daily = Read-Json (Join-Path $repository 'UserSettings/HotfixLocal.json')
+    . (Join-Path $PSScriptRoot 'Hotfix/Inputs.ps1')
+}
 foreach ($boolean in 'Development','DevelopmentHttp') { if ($settings[$boolean] -isnot [bool]) { throw "$boolean must be a JSON boolean." } }
 if ($settings.DevelopmentHttp -and -not $settings.Development) { throw 'DevelopmentHttp also requires Development=true.' }
 $version = if ($PSBoundParameters.ContainsKey('ContentVersion')) { $ContentVersion } else { [long]$settings.ContentVersion }
@@ -246,6 +255,11 @@ try {
         if ($settings.DevelopmentHttp) { $common += '-DevelopmentHttp' }
         $buildTarget = if ($target.variant -eq 'Win64') {'Win64'} else {'Android'}
         Run-Tool (Join-Path $PSScriptRoot 'InvokeUnity.ps1') (@('-Mode','Prepare') + $common) ($target.variant + 'Prepare')
+        # 已分发的修订安装包与初版共用热更母包。仅在隔离镜像中按精确字节还原已审差异，此后仍须完整核验。
+        if ($DailyHotfix -and $daily.RestoreInputs) {
+            $approved = Join-Path $repository ('UserSettings/HotfixInputs/' + $target.variant)
+            Restore-HotfixInputs -Workspace $mirror -Profile $approved -Baseline $target.baselinePath | Out-Host
+        }
         if ([AstralOath.Editor.ReplayInputs]::Fingerprint($mirror) -cne $expectedFingerprint) {
             throw 'The Unity mirror has different battle rules from this publication.'
         }
@@ -306,6 +320,11 @@ try {
             $identity.platform -cne $target.platform -or $identity.packageVersion -cne "foundation-$version") {
             throw 'ReplayIdentity.json does not match the requested publication, platform, baseline or version.'
         }
+        if ($DailyHotfix) {
+            # 只处理本批已验签的等值副本，避免每次资源小改都永久增加三套完整资源。
+            $reference = Resolve-Local $daily.Reference[$target.settingsKey]
+            & (Join-Path $PSScriptRoot 'Hotfix/Compact.ps1') -Release $release -SignLog (Join-Path $runRoot ($target.variant + 'Sign.log')) -BaselineContent $reference -BuildOutput $buildOutput | Out-Host
+        }
         $client = ''
         if ($Kind -eq 'Full') {
             $client = Join-Path $runRoot ($target.variant + 'Client')
@@ -323,6 +342,7 @@ try {
     $profileAdvanced = $true
     Write-Json (Join-Path $runRoot 'Complete.json') @{status='Verified';kind=$Kind;targets=$results;deployed=$false}
     Write-Host "Verified build artifacts: $runRoot"
+    if ($DailyHotfix) { return $runRoot }
     $results | ConvertTo-Json -Depth 12
 } catch {
     if ($profileAdvanced) {

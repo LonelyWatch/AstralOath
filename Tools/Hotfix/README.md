@@ -1,0 +1,28 @@
+# Windows 和安卓日常热更
+
+适用于同一安装包、同一战斗规则版本的客户端业务代码和可下载资源。先修复并验证，再按下面的顺序操作。玩家原来的完整资源 ZIP 可继续用于首次导入，联网后补齐差异。
+
+## 发一次修复
+
+1. 开发机双击 [Build.cmd](Build.cmd)。它会检查线上两端、自动读取下一资源号、编译双端、验签并导出增量。成功时会显示 `.artifacts/Hotfix/R版本号/R版本号Update` 的完整路径。不要复制整个工程或本机配置。
+2. 通过远程桌面把这一个 `R版本号Update` 文件夹完整复制到服务器桌面。可在开服时双击里面的 `Preflight.cmd`，提前检查前版回执并校验新增的文件。此步不切换资源。
+3. 安排维护，确认没有进行中的对局。在原开服窗口输入 `STOP` 并回车，等待正常停止，按原流程备份数据库和私有配置。双击新目录里的 `Apply.cmd`。等到双端资源验签、切换及开服完成，保留开服窗口。可断开远程桌面，不要注销。
+4. 开发机双击 [Check.cmd](Check.cmd)。确认两端都是预期资源号，再在客户端完全退出重开，按提示更新并重新启动，实测本次修复。公网检查仅比对双端清单、签名和回放身份。
+
+原启动器在启动时建立资源索引，切换期间游戏、管理页和资源服务会短暂停止。不要强杀进程、覆盖运行中的文件或重跑旧完整包的安装脚本。切换过程保留原有账号数据库和邮件配置。
+
+## 遇到问题
+
+- 构建失败时检查 `.artifacts/QuickPackage/Run…` 的分阶段日志。两端构建已完成、仅导出失败时，修正原因后双击 [Retry.cmd](Retry.cmd)，复用最近一次编译结果。也可以在仓库根目录用 PowerShell 7.4 以上执行 `./Tools/Hotfix/Build.ps1 -Action Export -RunRoot .artifacts/QuickPackage/Run…` 指定批次。不要复用已发出的版本号。
+- 预检或切换拒绝前版时，核对线上资源号和本地原始回执。切换中断应停服，用同一批次同一脚本先恢复，按提示核实后再重试。资源已切换而启动失败时，检查原开服日志，排除故障后可以用原启动器的 `Start.cmd` 重试。
+- 只有确认新版尚未下发给玩家时，才建议停服后双击这批的 `Rollback.cmd`，恢复上一版资源和回执并启动。可运行 `./Tools/Hotfix/Build.ps1 -Action Check -Version 83` 核验指定的旧资源号。**玩家已更新后不要直接降号**，客户端会拒绝降级。应还原有问题的改动，再用更高资源号发修复版。
+- 战斗规则、后端接口或数据库变更需要单独安排服务端发布。改动启动器、AOT、原生插件、信任公钥或不兼容协议时按[打包手册](../../Docs/Development/HotUpdate.md)评估并重打母包。遇到输入检查不匹配先检查列出的文件，不跳过校验。
+
+## 开发机配置
+
+使用本仓 `.tools/powershell/pwsh.exe`、`UserSettings/PackageLocal.json`、原双端母包归档与本机签名材料。日常入口额外使用以下本机文件，不随传输目录分发。
+
+- `UserSettings/HotfixLocal.json` 中 `HostRoot` 指向本机离线核验用的正式启动器目录，`HostDigest` 为该目录 `Files.sha256` 的小写 SHA-256，`HostFolder` 为远端桌面的原启动器文件夹名。`Reference.Windows` 和 `Reference.AndroidEtc2` 指向同盘、同母包的两份基准签名资源目录。
+- `RestoreInputs` 为 true 时使用 `UserSettings/HotfixInputs/Win64` 与 `Android-ETC2` 的私有兼容档，仅允许对隔离镜像还原已审核的精确补发差异。复原后仍需通过原始输入索引和 HybridCLR 兼容检查。原构建入口默认不开启。
+- `.artifacts/Hotfix/History/R版本号/Delivery.json` 必须保留已验签的原始回执，首次从已部署批次按字节复制，后续自动记录。不要重新序列化。日常工具要求正式 Windows、Android ETC2 两端，构建根和发行根分别为 `.artifacts/b`、`.artifacts/Releases`。
+- 可先运行 `./Tools/Hotfix/Build.ps1 -Action Plan` 检查配置和线上版本，不生成新包。完整构建仍需足够的临时空间，在同一 NTFS 卷验签后相同资源通过硬链接复用。历史交付、构建、副本和备份目录均按只读管理，不原地修改文件。

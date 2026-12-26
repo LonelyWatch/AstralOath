@@ -1,5 +1,7 @@
 # Windows 和 Android 同服上线检查
 
+同母包、同战斗规则的客户端小改动按[日常热更操作](../../Tools/Hotfix/README.md)增量交付。下文的完整包和启动器更换步骤用于独立发行。
+
 ## 0.4.1 起的发布顺序
 
 Android 完整构建在导出前运行 [CheckAndroidFmod.ps1](../../Tools/CheckAndroidFmod.ps1)，缺少 ARM64 Core、Studio 或 Java 桥时停止导出。手动交付覆盖包时同样运行 `pwsh -File Tools/CheckAndroidFmod.ps1 -Apk <文件路径>`。真机上要试听英雄列表、战斗技能、返回列表后的语音，检查切换场景后设备音频仍正常。R83 安卓语音修订包保留 0.4.1，内部版本号为 3，下一次发安卓包时递增。

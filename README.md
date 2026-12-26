@@ -86,7 +86,7 @@ CharacterLab 是独立的离线角色预览入口，可查看已导入的骨骼�
 
 ## 检查与构建
 
-在 Unity 点击 **Tools → 打包工具**，选择平台和热更／强更，首次填好签名及下载地址后即可直接打包，参数会记住。命令行入口、Android 签名与服务端独立发布见[打包手册](Docs/Development/HotUpdate.md)。
+日常客户端修复使用[双端增量热更](Tools/Hotfix/README.md)。其他发行需求在 Unity 点击 **Tools → 打包工具**，选择平台和热更／强更，首次填好签名及下载地址后即可直接打包，参数会记住。命令行入口、Android 签名与服务端独立发布见[打包手册](Docs/Development/HotUpdate.md)。
 
 ```powershell
 # 源码、协议、配表及服务端检查；未配置测试数据库时，数据库用例会跳过。

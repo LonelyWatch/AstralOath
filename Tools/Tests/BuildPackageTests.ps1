@@ -561,6 +561,37 @@ Test-Case 'RejectReleaseTraversal' {
 
 if ($IncludeBuildHarness) {
     Enable-BuildHarness
+    Test-Case 'DailyHotfixRunsBothHooksAndReturnsVerifiedRun' {
+        $profile = Set-BuildProfile $true
+        $dailyRoot=Join-Path $toolsRoot 'Hotfix'
+        [void][IO.Directory]::CreateDirectory($dailyRoot)
+        Write-Json (Join-Path $fixture 'UserSettings/HotfixLocal.json') @{RestoreInputs=$true;Reference=@{Windows='RefWin';AndroidEtc2='RefEtc'}}
+        [IO.File]::WriteAllText("$dailyRoot/Inputs.ps1",@'
+# 测试替身，记录每个 Prepare 结束时的镜像、输入档与母包名，返回 void。
+function Restore-HotfixInputs($Workspace,$Profile,$Baseline){
+    if(!(Test-Path "$Workspace/PackageOwner.json") -or !(Test-Path "$Baseline/PlayerInputs.json")){throw 'wrong inputs'}
+    Add-Content -LiteralPath $env:WRAPPER_TEST_TRACE -Value (@{stage='Restore';variant=(Split-Path -Leaf $Profile)}|ConvertTo-Json -Compress)
+}
+'@)
+        [IO.File]::WriteAllText("$dailyRoot/Compact.ps1",@'
+param($Release,$SignLog,$BaselineContent,$BuildOutput)
+if(!(Test-Path "$Release/manifest.json") -or !(Test-Path $SignLog) -or !(Test-Path "$BuildOutput/package.complete.json")){throw 'missing verified output'}
+Add-Content -LiteralPath $env:WRAPPER_TEST_TRACE -Value (@{stage='Compact';ref=(Split-Path -Leaf $BaselineContent)}|ConvertTo-Json -Compress)
+'@)
+        $markers=@('Win64','Etc2') | ForEach-Object {Join-Path $fixture ".artifacts/Baselines/$_/PlayerEndpoint.json"}
+        try {
+            foreach($marker in $markers){Write-Json $marker @{development=$false;gameApiUrl=$profile.GameApiUrl}}
+            $result=Invoke-Subject @('-Action','Build','-Platform','Both','-Kind','Hot','-Texture','Etc2','-Profile',$profilePath,'-DailyHotfix')
+            Assert-Equal $result.ExitCode 0 ('Daily build failed: '+$result.Stderr)
+            $calls=Get-Calls
+            Assert-Equal (($calls|Where-Object stage -eq 'Restore').variant -join ',') 'Win64,Android-ETC2' 'Restore both approved input sets'
+            Assert-Equal (($calls|Where-Object stage -eq 'Compact').ref -join ',') 'RefWin,RefEtc' 'Use separate platform references'
+            Assert-Equal (($calls|Where-Object stage -ne 'Unity').stage -join ',') 'Restore,Package,Verify,Compact,Restore,Package,Verify,Compact' 'Compact after verification'
+            $outDir=($result.Stdout.Trim() -split '\r?\n')[-1]
+            Assert-True (Test-Path "$outDir/Complete.json") 'Return the exact verified run for export'
+        } finally {foreach($marker in $markers){if(Test-Path -LiteralPath $marker){Remove-Item -LiteralPath $marker}}}
+    }
+
     Test-Case 'BothBuildsRunInOrder' {
         $null = Set-BuildProfile
         $result = Invoke-Subject @('-Action','Build','-Platform','Both','-Kind','Hot','-Texture','Astc','-Profile',$profilePath)
