@@ -49,6 +49,9 @@ namespace AstralOath.Client.BattleScene
         public float ModelScale { get; set; } = 1f;
         public bool UsesBossHeader { get; set; }
 
+        // marker（RectTransform）和 health（Image）为头顶标记与血条，actor（Transform）和 worldAnchor（Func<Vector3>）
+        // 提供单位及世界锚点，camera（Camera）为战斗相机，splitSprite（Sprite）和 sectionCount（int）控制分段。
+        // 构造函数无返回值，建立与入场时技能镜头无关的投影基准。
         public BattleUnitStatusPresentation(RectTransform marker, Image health, Transform actor,
             Func<Vector3> worldAnchor, Camera camera, Sprite splitSprite, int sectionCount)
         {
@@ -66,6 +69,9 @@ namespace AstralOath.Client.BattleScene
             if (!canvas) throw new ArgumentException("The unit marker must belong to a Canvas.", nameof(marker));
             originalPosition = marker.localPosition; originalScale = marker.localScale; originalFill = health.fillAmount;
             referenceProjection = ProjectionInCanvasUnits(camera);
+            // 增援可能在拉近镜头中创建。还原常态投影作为基准，LateTick 仍实时跟随镜头和动作。
+            if (camera.orthographic && camera.TryGetComponent<BattlePreviewViewport>(out var viewport) && viewport.BaselineSize > 0f)
+                referenceProjection *= camera.orthographicSize / viewport.BaselineSize;
             var trailObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"), typeof(RectTransform), typeof(Image));
             trailObject.transform.SetParent(health.transform, false);
             trail = trailObject.GetComponent<Image>();

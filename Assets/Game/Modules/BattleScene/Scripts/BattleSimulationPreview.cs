@@ -80,7 +80,7 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, View> views = new Dictionary<string, View>(StringComparer.Ordinal);
         private readonly BattlePresentationRoster presentationRoster;
         private readonly Func<BattleUnitSnapshot,View> createView;
-        private readonly Action<BattlePreviewActor,BattleUnitSnapshot> configureUnit;
+        private readonly Action<BattlePreviewActor,BattleUnitSnapshot,IReadOnlyList<BattleUnitSnapshot>> configureUnit;
         private readonly DungeonWaveTransition waveTransition;
         private readonly DungeonAutoSkills dungeonAutoSkills;
         private readonly DungeonPlaybackSpeed dungeonSpeed;
@@ -154,7 +154,7 @@ namespace AstralOath.Client.BattleScene
         /// <param name="onlineCopy">BattleOnlineTransitionAssets.Copy，在线战斗提示文案。</param>
         /// <param name="onlineAssets">BattleOnlineTransitionAssets，在线战斗过渡资源。</param>
         /// <param name="artifactCue">Func，根据神器标识查询名称和 Sprite 图标。</param>
-        /// <param name="configureUnit">Action，根据角色快照配置场景中的战斗单位。</param>
+        /// <param name="configureUnit">Action，按角色、单位快照及当前表现阵容配置新单位，避免读取后续波次。</param>
         /// <param name="monsterArt">BattleMonsterAssets，怪物展示资源。</param>
         /// <param name="waveArt">DungeonWaveArt，副本波次展示资源。</param>
         /// <param name="dungeonStage">DungeonStage，副本场景表现。</param>
@@ -170,7 +170,7 @@ namespace AstralOath.Client.BattleScene
             BattleOnlineSession online = null, BattleOnlineTransitionAssets.Copy onlineCopy = null,
             BattleOnlineTransitionAssets onlineAssets = null,
             Func<string, (string Name, Sprite Icon)> artifactCue = null,
-            Action<BattlePreviewActor,BattleUnitSnapshot> configureUnit = null,
+            Action<BattlePreviewActor,BattleUnitSnapshot,IReadOnlyList<BattleUnitSnapshot>> configureUnit = null,
             BattleMonsterAssets monsterArt = null,DungeonWaveArt waveArt = null,DungeonStage dungeonStage=null,CanvasGroup dungeonInputGate=null,
             BattleVoice.DungeonWarmup dungeonAudio = null)
         {
@@ -605,7 +605,7 @@ namespace AstralOath.Client.BattleScene
                 string side=unit.Slot.Side==BattleSide.Ally?"Allies":"Enemies";
                 var slot=world.Find(global::AstralOath.Client.Core.NodeLabel.Path(side)).GetChild(unit.Slot.Position-1);
                 var actor=slot.GetComponentInChildren<BattlePreviewActor>(true);
-                configureUnit?.Invoke(actor,unit);slot.gameObject.SetActive(true);
+                configureUnit?.Invoke(actor,unit,roster);slot.gameObject.SetActive(true);
                 var created=createView(unit);
                 views.Add(unit.InstanceId,created);
                 if(presentNew)created.PresentSnapshot(unit);

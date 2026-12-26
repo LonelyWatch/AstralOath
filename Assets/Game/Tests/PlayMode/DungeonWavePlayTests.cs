@@ -34,6 +34,88 @@ namespace AstralOath.Client.Tests
         static JObject Json(object value)=>JObject.FromObject(value,JsonSerializer.Create(new JsonSerializerSettings{ContractResolver=new CamelCasePropertyNamesContractResolver()}));
         static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;task.GetAwaiter().GetResult();}
 
+        // 无参数。返回 IEnumerator，驱动真实饰品副本增援，比较同模型士兵在开场和战中创建时的身体与头顶条尺寸。
+        [UnityTest,Timeout(120000)]
+        public IEnumerator IceGuardSummonKeepsTheOpeningSkeletonAndMarkerSize()
+        {
+            var data=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json");
+            var catalog=JsonConvert.DeserializeObject<BattleCatalogData>(data.text);
+            var art=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>("Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+            var monsters=new BattleMonsterCatalog(JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(art.catalog.text));
+            var guards=new[]{"skeleton_i_e","undeadcd_i_e","skeleton_i_e"}.Select((id,i)=>BattleUnit.CreateMonster("guard-"+i,
+                monsters.GetDefinition(id),new BattleSlot(BattleSide.Enemy,i+1),50,MonsterRank.Normal,
+                new BattleStats(1,5000,0,i==1?300:1,0,15000,0,0))).ToArray();
+            var allies=new[]{"c1001","c1002","c1005","c2007"}.Select(id=>new BattleOwnedHero(id,60,6,6)).ToArray();
+            var match=BattlePreviewFactory.CreateOwnedEncounter("ice-guards",73,catalog,allies,guards,monsters:monsters,
+                waves:new[]{new BattleWaveDefinition("guards",guards,false)});
+            var initial=match.Snapshot;
+            Assert.That(initial.CurrentActorId,Is.EqualTo("guard-1"));
+            var cast=match.Submit(new BattleSkillCommand(initial.BattleId,initial.RulesVersion,initial.LastCommandSequence+1,
+                "summon",initial.CurrentActorId,"ms_undead_c_i_2",initial.Units.First(u=>u.Slot.Side==BattleSide.Ally).InstanceId,false));
+            Assert.That(cast.Status,Is.EqualTo(BattleCommandStatus.Accepted));
+            var added=match.Snapshot.Units.Single(u=>u.DefinitionId=="skeleton_i_c");
+            Assert.That(added.Slot.Position,Is.EqualTo(4));
+
+            SceneManager.sceneLoaded+=DisablePreview;
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(value=>value);
+            owner=new BindingScope(default);
+            if(!Object.FindObjectsOfType<AudioListener>().Any(value=>value.isActiveAndEnabled))
+                SceneManager.MoveGameObjectToScene(new GameObject("TestAudio",typeof(AudioListener)),scene);
+            var type=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession",true);
+            var provider=type.Assembly.GetType("AstralOath.Client.BattleScene.BattlePreviewAssets",true);
+            host.BindRosterAssets((IAssetService)Activator.CreateInstance(provider,Members,null,new[]{Field(host,"rosterIndex")},null),owner);
+            using var hash=SHA256.Create();
+            string digest=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(data.text.TrimStart('\ufeff').Replace("\r\n","\n")))).Replace("-","");
+            var mode=Enum.Parse(type.Assembly.GetType("AstralOath.Client.BattleScene.OnlineBattleMode"),"Dungeon");
+            session=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{new Uri("http://127.0.0.1:1"),initial.BattleId,initial.BattleId,"fixture-rules","fixture",true,mode,digest},null);
+            type.GetField("nextPoll",Members).SetValue(session,float.MaxValue);
+            var opening=new JObject{["contentHash"]="fixture-rules",["snapshot"]=Json(initial),["events"]=new JArray(match.OpeningEvents.Select(Json)),["snapshotReset"]=false};
+            var display=(BattleCatalogData)Call(host,"AcceptOnlineSnapshot",session,(opening,0d,0d));
+            yield return Done((Task)Call(host,"ConfigureOnlineRosterAsync",initial,owner.Token));
+            var transitions=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
+            Call(host,"SetDungeonUi",new DungeonBattleUi("饰品",_=>Task.CompletedTask,_=>Task.CompletedTask,"accessory_20"));
+            Call(host,"PrepareOnline",session,transitions,display);
+            Call(host,"FinishOnlineEntry");
+            var simulation=Field(host,"simulation");
+            var views=(IDictionary)Field(simulation,"views");
+            var updateType=type.GetNestedType("Update",BindingFlags.NonPublic);
+            var update=Activator.CreateInstance(updateType,true);
+            updateType.GetField("Snapshot",Members).SetValue(update,match.Snapshot);
+            updateType.GetField("Events",Members).SetValue(update,cast.Events.ToArray());
+            type.GetField("openingActions",Members).SetValue(session,update);
+            double deadline=Time.realtimeSinceStartupAsDouble+25;
+            while(!views.Contains(added.InstanceId)&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            Assert.That(views.Contains(added.InstanceId),Is.True,"The summoning action must reach the presentation roster.");
+            var busy=simulation.GetType().GetProperty("Busy",Members);
+            while((bool)busy.GetValue(simulation)&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            Assert.That((bool)busy.GetValue(simulation),Is.False,"Wait for the skill camera to return to the formation.");
+            yield return null;
+
+            var sizes=new[]{"guard-0",added.InstanceId,"guard-2"}.Select(id=>{
+                var view=views[id];
+                var actor=(BattlePreviewActor)view.GetType().GetProperty("Actor",Members).GetValue(view);
+                var body=(Renderer)actor.GetType().GetProperty("PresentationRenderer",Members).GetValue(actor);
+                var marker=(GameObject)Field(view,"marker");
+                Assert.That(marker.activeInHierarchy,Is.True,id);
+                return (body:body.transform.lossyScale.y,bar:marker.transform.localScale.x);
+            }).ToArray();
+            Debug.Log("IceGuards "+string.Join(", ",sizes.Select(s=>$"body={s.body:F5} bar={s.bar:F5}")));
+            var output=Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE");
+            if(!string.IsNullOrEmpty(output))
+            {
+                yield return Capture("IceGuards");
+                yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"IceWide",output,2560,1080);
+                yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"IceNarrow",output,1280,960);
+            }
+            foreach(var other in sizes.Skip(1))
+            {
+                Assert.That(other.body,Is.EqualTo(sizes[0].body).Within(.001f),"Idle body scale");
+                Assert.That(other.bar,Is.EqualTo(sizes[0].bar).Within(.001f),"Idle health bar scale");
+            }
+        }
+
         [UnityTest]
         public IEnumerator DungeonPauseKeepsTheConfirmationBoundUntilTheRequestReturns()
         {

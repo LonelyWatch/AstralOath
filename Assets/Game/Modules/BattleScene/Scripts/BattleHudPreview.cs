@@ -525,6 +525,8 @@ namespace AstralOath.Client.BattleScene
         internal Task ConfigureReplayRosterAsync(BattleSnapshot snapshot, CancellationToken token) =>
             ConfigureRosterAsync(snapshot, token, true);
 
+        // snapshot（BattleSnapshot）为开场阵容，token（CancellationToken）控制取消，replay（bool）选择回放资源。
+        // 返回 Task，模型预热、音频准备和两队的初始绑定完成后结束。
         private async Task ConfigureRosterAsync(BattleSnapshot snapshot, CancellationToken token, bool replay)
         {
             double started = Time.realtimeSinceStartupAsDouble;
@@ -582,6 +584,7 @@ namespace AstralOath.Client.BattleScene
                     " applyMs="+Ms(Time.realtimeSinceStartupAsDouble-audioReady)+
                     " modelCount="+requested.Count+" warmHits="+hits+" warmReady="+ready);
             }
+            // team（BattlePreviewActor[] 与 string[] 元组）为演员和定义编号，side（BattleSide）为阵营。返回 void，按站位绑定角色。
             void ConfigureTeam((BattlePreviewActor[] Actors,string[] Heroes) team,BattleSide side)
             {
                 for(int i=0;i<team.Actors.Length;i++)
@@ -591,12 +594,14 @@ namespace AstralOath.Client.BattleScene
                     {
                         team.Actors[i].UseMonsterSkin(unit.Element);
                     }
-                    else ConfigureOnlineActor(team.Actors[i],unit);
+                    else ConfigureOnlineActor(team.Actors[i],unit,snapshot.Units);
                 }
             }
         }
 
-        private void ConfigureOnlineActor(BattlePreviewActor actor,BattleUnitSnapshot unit)
+        // actor（BattlePreviewActor）为站位演员，unit（BattleUnitSnapshot）为单位，roster（IReadOnlyList<BattleUnitSnapshot>）
+        // 为当前表现阵容。返回 void，绑定该单位的骨骼、待机和副本站位。
+        private void ConfigureOnlineActor(BattlePreviewActor actor,BattleUnitSnapshot unit,IReadOnlyList<BattleUnitSnapshot> roster)
         {
             if(unit.DefinitionId=="preview.slime"){actor.ConfigureIdleAnimations(Array.Empty<string>());actor.UseMonsterSkin(unit.Element);return;}
             var art=monsters?monsters.entries.FirstOrDefault(row=>row.id==unit.DefinitionId):null;
@@ -605,11 +610,34 @@ namespace AstralOath.Client.BattleScene
                 if(!monsterModels.TryGetValue(art.id,out var prepared))throw new InvalidOperationException("Monster model was not prewarmed: "+art.id);
                 actor.ConfigureIdleAnimations(art.idleAnimations);
                 actor.UseBattleModel(art.model,art.skin,art.id,art.id,prepared);
-                GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>().PositionDungeonActor(actor,unit.Slot,unit.MonsterRank==MonsterRank.Boss,art.displayScale);
+                GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>().PositionDungeonActor(actor,unit.Slot,
+                    unit.MonsterRank==MonsterRank.Boss,DungeonDisplayScale(actor,unit,art,roster));
                 return;
             }
             actor.ConfigureIdleAnimations(Array.Empty<string>());
             ApplyTeam(ResolveTeam(new[]{actor},new[]{unit.DefinitionId},ReadHeroModels()),onlineModels);
+        }
+
+        // actor（BattlePreviewActor）为目标站位，unit（BattleUnitSnapshot）为单位，art（BattleMonsterArt）为原始表现配置，
+        // roster（IReadOnlyList<BattleUnitSnapshot>）为当前表现阵容。返回 float，只补偿同阵营同骨骼、同皮肤普通怪的尺寸差。
+        private float DungeonDisplayScale(BattlePreviewActor actor, BattleUnitSnapshot unit, BattleMonsterArt art,
+            IReadOnlyList<BattleUnitSnapshot> roster)
+        {
+            if (art == null || unit.MonsterRank != MonsterRank.Normal) return art?.displayScale ?? 1f;
+            // 站位根还负责阴影和技能位移。只调整骨骼倍率，不改根节点，也不把技能中的临时缩放带给增援。
+            float slotScale = Mathf.Abs(actor.transform.localScale.y);
+            float scale = art.displayScale;
+            var team = actor.transform.parent.parent;
+            foreach (var peer in roster)
+            {
+                if (peer.Slot.Side != unit.Slot.Side || peer.Slot.Position == unit.Slot.Position ||
+                    peer.MonsterRank != MonsterRank.Normal) continue;
+                var other = monsters.entries.FirstOrDefault(row => row.id == peer.DefinitionId);
+                if (other == null || other.model.document != art.model.document || other.skin != art.skin) continue;
+                var sibling = team.GetChild(peer.Slot.Position - 1).GetComponentInChildren<BattlePreviewActor>(true);
+                scale = Mathf.Max(scale, other.displayScale * Mathf.Abs(sibling.transform.localScale.y) / slotScale);
+            }
+            return scale;
         }
 
         private static (BattlePreviewActor[] Actors, string[] Heroes) OnlineTeam(Transform team, BattleSnapshot snapshot, BattleSide side)
@@ -769,6 +797,9 @@ namespace AstralOath.Client.BattleScene
             simulation?.FinishOnlineEntry();
         }
 
+        // catalog（BattleCatalogData）为战斗配表，allyActors 和 enemyActors（BattlePreviewActor[]）为双方演员，
+        // allies 和 enemies（string[]）为双方定义编号，nextMatch（BattleMatch）为本地对局，
+        // onlineAssets（BattleOnlineTransitionAssets）为联机表现资源。返回两个 double，分别记录模型与绑定完成时刻。
         private (double ModelsReady, double BinderReady) InstallBattle(BattleCatalogData catalog,
             BattlePreviewActor[] allyActors, BattlePreviewActor[] enemyActors,
             string[] allies, string[] enemies, BattleMatch nextMatch,
@@ -793,7 +824,8 @@ namespace AstralOath.Client.BattleScene
                         var ordered=online.Snapshot.Units.Where(row=>row.Slot.Side==unit.Slot.Side).OrderBy(row=>row.Slot.Position).ToArray();
                         var actor=actors[Array.IndexOf(ordered,unit)];
                         var art=monsters?monsters.entries.FirstOrDefault(row=>row.id==unit.DefinitionId):null;
-                        viewport.PositionDungeonActor(actor,unit.Slot,unit.MonsterRank==MonsterRank.Boss,art?.displayScale??1f);
+                        viewport.PositionDungeonActor(actor,unit.Slot,unit.MonsterRank==MonsterRank.Boss,
+                            DungeonDisplayScale(actor,unit,art,online.Snapshot.Units));
                     }
             }
             double modelsReady = Time.realtimeSinceStartupAsDouble;

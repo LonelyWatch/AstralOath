@@ -1,5 +1,11 @@
 # BattleScene
 
+## 副本增援的身体和头顶条
+
+普通怪的显示尺寸由站位根和模型倍率共同决定。开场、换波、增援及重建阵容时，`BattleHudPreview.DungeonDisplayScale` 在当前表现阵容内比较同阵营、同骨骼和同皮肤的普通怪，以其中最大的原始显示尺寸为准。只补偿骨骼的显示倍率，保留脚点、阴影、技能动作以及不同模型与首领各自的配置。阵容跟随已播放的事件，不能从后续波次的最终快照选参照物。
+
+战斗相机拉近时创建的头顶条以 `BattlePreviewViewport.BaselineSize` 为投影基准，后续仍随实时镜头和骨骼动作变化。可运行 PlayMode 用例 `DungeonWavePlayTests.IceGuardSummonKeepsTheOpeningSkeletonAndMarkerSize`，复查饰品副本「亡者之光」召唤士兵后的模型和血条比例。设置 `ASTRAL_DUNGEON_WAVE_CAPTURE` 可保存完整战斗画面。
+
 ## 竞技场结算返回
 
 战斗中的暂停按钮由 `BattleHudBinder.PauseBattle` 处理。胜负确定后，结算面板的确认按钮直接调用 `LeaveOnlineBattle`，由 `BattleOnlineLaunch.ExitAsync` 通知原入口并卸载场景。返回期间忽略重复点击，确认结算不会提交投降请求。
