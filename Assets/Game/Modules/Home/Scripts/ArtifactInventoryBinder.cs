@@ -50,7 +50,7 @@ namespace AstralOath.Client.Home
         private ArtifactInventoryItem selected;
         private HeroInventoryItem pickerHero;
         private Pending pending;
-        private bool bag, active, loading, loadingHint, failed, busy, pickingMaterial;
+        private bool bag, active, loading, failed, busy, pickingMaterial;
         private UIPanelBase.Panels panels;
         private int filter;
         private string failure;
@@ -305,20 +305,21 @@ namespace AstralOath.Client.Home
 
         private Task LoadAsync(CancellationToken token) => LoadAsync(token, null);
 
+        // 静默加载神器，token 为 CancellationToken 取消标记，initial 为 ArtifactInventorySnapshot 初始库存，返回 Task 至列表更新。
         private async Task LoadAsync(CancellationToken token, ArtifactInventorySnapshot initial)
         {
             if (loading) return;
             while (busy) await Task.Delay(50, token);
             loading = true;
-            loadingHint = false;
             failed = false;
             failure = null;
             try
             {
                 var read = initial == null ? fetch(token) : Task.FromResult(initial);
                 if (!read.IsCompleted) Refresh(reset: false);
-                snapshot = await DelayedLoadingHint.RunAsync(()=>read,
-                    ()=>{loadingHint=true;Refresh(reset:false);},token);
+                var fresh = await read;
+                token.ThrowIfCancellationRequested();
+                snapshot = fresh;
                 unconfirmedProgressSnapshot = null;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
@@ -328,12 +329,13 @@ namespace AstralOath.Client.Home
                 failed = true;
                 InvalidateEquippedProgress();
             }
-            finally { loading = loadingHint = false; }
+            finally { loading = false; }
             if (token.IsCancellationRequested) return;
             Refresh(reset: true);
             onChanged();
         }
 
+        // 刷新神器列表及已就绪的状态。reset 为 bool 是否复位滚动位置，返回 void。
         private void Refresh(bool reset)
         {
             RefreshEnhancement();
@@ -371,9 +373,9 @@ namespace AstralOath.Client.Home
             }
             var status = ui.Get<GameText>("Status");
             string notice = pending == null ? failure : null;
-            status.gameObject.SetActive(loading ? loadingHint : failed || notice != null ||
-                visible.Length == 0 && (picker || (snapshot?.used ?? 0) != 0));
-            status.text = loading&&!loadingHint?"":locale.Resolve(Prefix + (loading ? "loading" : failed ? "load_failed" : notice ?? "no_matches"));
+            status.gameObject.SetActive(!loading && (failed || notice != null ||
+                visible.Length == 0 && (picker || (snapshot?.used ?? 0) != 0)));
+            status.text = loading?"":locale.Resolve(Prefix + (failed ? "load_failed" : notice ?? "no_matches"));
             ui.Get<GameButton>("Retry").gameObject.SetActive(failed);
             UpdateDetail();
             DrawCards();

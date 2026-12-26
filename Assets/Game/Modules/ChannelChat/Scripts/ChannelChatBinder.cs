@@ -44,6 +44,9 @@ namespace AstralOath.Client.ChannelChat
         private bool Closed=>scope.Token.IsCancellationRequested;
         private T Get<T>(string key)where T:Object=>view.Map.Require<T>(key);
         private static string L(string key)=>ChannelChatLabels.Text(key);
+        // 绑定频道与输入。view 为 ChannelChat，pageScope 为 BindingScope，loginSession 为 ChannelChatSession，
+        // close 为 Action 关闭，unavailable、playerSelected 为 Action<string> 功能和玩家回调，ownPlayerId 为 Func<string> 本人标识，
+        // avatarArt 为 Func<string,Sprite> 头像，embedded 为 bool 嵌入模式，characterArt 为 CharacterUiArt 图册。构造函数无返回值。
         public ChannelChatBinder(ChannelChat view,BindingScope pageScope,ChannelChatSession loginSession,Action close,Action<string> unavailable,Action<string> playerSelected,
             Func<string> ownPlayerId=null,Func<string,Sprite> avatarArt=null,bool embedded=false,CharacterUiArt characterArt=null)
         {
@@ -66,20 +69,33 @@ namespace AstralOath.Client.ChannelChat
                 foreach(Transform child in Get<RectTransform>("drawer"))
                     if(child.name==global::AstralOath.Client.Core.NodeLabel.Format("Original header shadow")||child.name==global::AstralOath.Client.Core.NodeLabel.Format("Notice collapse arrow")||child.name==global::AstralOath.Client.Core.NodeLabel.Format("Original gold rule"))child.gameObject.SetActive(false);
             }
+            var composer=Get<TMP_InputField>("input");
+            composer.onSubmit.AddListener(SubmitText);
+            scope.Add(()=>{if(composer)composer.onSubmit.RemoveListener(SubmitText);});
             BuildStickerCells();RenderPreferences();
         }
+        // 只接受输入框确认，value 为 string 当前文本，返回 void；失焦、选字和其他弹窗不触发发送。
+        private void SubmitText(string value)
+        {
+            if (Closed || !opened || loading || sending || OverlayOpen || !view.Root.activeInHierarchy ||
+                !Get<TMP_InputField>("input").interactable || string.IsNullOrWhiteSpace(value) ||
+                !string.IsNullOrEmpty(Input.compositionString)) return;
+            _=Send(null);
+        }
+
+        // 打开即确认首屏已绘制的缓存，token 为 CancellationToken 入口生命周期，返回 Task 等待频道静默补读。
         public async Task OpenAsync(CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
+            scope.Token.ThrowIfCancellationRequested();
             CancelOpening();int mine=++generation;opening=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);opening.CancelAfter(TimeSpan.FromSeconds(20));var request=opening;
-            opened=true;view.Show();loading=true;toast.Hide();Render();RenderPreferences();
+            opened=true;view.Show();loading=true;toast.Hide();Render();RenderPreferences();ReadVisible(true);
             try
             {
-                await DelayedLoadingHint.RunAsync(async()=>
-                {
                 if(session.HasPendingPreferences)await session.RetryPendingPreferencesAsync(request.Token);
                 await Task.WhenAll(session.JoinAsync(session.Channel,request.Token),session.RefreshPreferencesAsync(request.Token));request.Token.ThrowIfCancellationRequested();
-                if(Closed||mine!=generation)return;loading=false;Render();RenderPreferences();if(session.HasPendingSend||session.HasPendingPreferences)Notice("pending");else toast.Hide();
-                },()=>{if(!Closed&&mine==generation&&loading)Notice("loading");},request.Token);
+                if(Closed||mine!=generation)return;loading=false;Render();RenderPreferences();ReadVisible(true);
+                if(session.HasPendingSend||session.HasPendingPreferences)Notice("pending");else toast.Hide();
             }
             catch(OperationCanceledException)when(request.IsCancellationRequested){if(!Closed&&mine==generation){loading=false;Render();RenderPreferences();if(!token.IsCancellationRequested)Notice(session.HasPendingPreferences?"pending":"error");}}
             catch(Exception error)when(RequestError(error)){if(!Closed&&mine==generation){loading=false;Render();RenderPreferences();Error(error);}}
@@ -149,10 +165,14 @@ namespace AstralOath.Client.ChannelChat
             windows.CloseOverlay(key);
             ReadVisible();
         }
-        private void ReadVisible()
+        private bool OverlayOpen => windows.IsOverlayOpen("favorite") || windows.IsOverlayOpen("channel") ||
+                                    windows.IsOverlayOpen("settings") || windows.IsOverlayOpen("stickers");
+
+        // 读取当前频道，openingPage 为 bool 表示首次展示或首批补读，返回 void；翻看旧消息期间保留新消息红点。
+        private void ReadVisible(bool openingPage=false)
         {
-            if(Closed||!opened||loading||!view.Root.activeInHierarchy||session.Messages.Count==0||!AtBottom(Get<ScrollRect>("messages")))return;
-            if(new[]{"favorite","channel","settings","stickers"}.Any(windows.IsOverlayOpen))return;
+            if(Closed||!opened||!view.Root.activeInHierarchy||session.Messages.Count==0||OverlayOpen)return;
+            if(!openingPage&&(loading||!AtBottom(Get<ScrollRect>("messages"))))return;
             session.MarkRead(session.Channel,session.Messages[session.Messages.Count-1].id);
         }
         private static bool AtBottom(ScrollRect list) =>
@@ -226,9 +246,7 @@ namespace AstralOath.Client.ChannelChat
                 row.map.Require<Image>("rewardHeroBase").enabled=message.kind=="hero5";
                 row.map.Require<Image>("rewardHeroRing").enabled=message.kind=="hero5";
                 var title=RewardName?.Invoke(message.kind,message.templateId)??message.templateId;
-                // TMP treats text as markup. Neutralize delimiters in all outside names.
-                string Safe(string value)=>(value??"").Replace("<","＜").Replace(">","＞");
-                row.map.Require<GameText>("rewardText").text=string.Format(L(message.kind=="hero5"?"reward.hero":"reward.artifact"),Safe(message.player.displayName),Safe(title));
+                row.map.Require<GameText>("rewardText").text=ChannelChatLabels.Reward(message.kind,message.player.displayName,title);
                 // The space between entries belongs to the list, not below its final bubble.
                 height=message.id==session.Messages[session.Messages.Count-1].id ? 149f : 173f;
             }

@@ -16,6 +16,9 @@ namespace AstralOath.Client.BattleScene
         public const string ScenePath = "Assets/Game/Modules/BattleScene/Scenes/BattleScene.unity";
         private static readonly List<Behaviour> SuspendedHome = new List<Behaviour>();
         private static bool loading, stagingScene;
+        // 进场等待器只由本次加载持有，成功、异常及取消都会在 finally 交还控制权。
+        private static TaskCompletionSource<bool> dungeonEntryReleased;
+        private static bool exitDuringEntry;
         public const string SceneAddress = "battle/online-scene";
         private static Scene onlineScene, home;
         private static ILoadedScene sceneHandle;
@@ -408,9 +411,10 @@ namespace AstralOath.Client.BattleScene
 
         public static Task LoadAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string arenaBearer, bool localIsHost,
-            CancellationToken cancellationToken, BattleOnlinePlayers players = null, Preparation prepared = null, CurrentPresentation presentation = null) =>
+            CancellationToken cancellationToken, BattleOnlinePlayers players = null, Preparation prepared = null, CurrentPresentation presentation = null,
+            BattleHudActions actions = null) =>
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, arenaBearer, localIsHost,
-                cancellationToken, players, prepared, OnlineBattleMode.MockArena, battleContentHash: null, artifactCueLookup: null, presentation: presentation);
+                cancellationToken, players, prepared, OnlineBattleMode.MockArena, battleContentHash: null, artifactCueLookup: null, presentation: presentation, actions: actions);
 
         public static Task LoadSpectatorAsync(IAssetService assets, ISceneAssetService scenes, SpectatorSession spectator,
             CancellationToken cancellationToken, BattleOnlinePlayers players = null)
@@ -435,7 +439,7 @@ namespace AstralOath.Client.BattleScene
         public static async Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null,
-            Preparation prepared = null, Func<Transform, CancellationToken, Task> openChat = null)
+            Preparation prepared = null, BattleHudActions actions = null)
         {
             try
             {
@@ -450,7 +454,7 @@ namespace AstralOath.Client.BattleScene
                 }
                 await LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
                     cancellationToken, players, prepared, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup,
-                    presentation: presentation, openChat: openChat);
+                    presentation: presentation, actions: actions);
             }
             finally
             {
@@ -479,9 +483,9 @@ namespace AstralOath.Client.BattleScene
         public static Task LoadDungeonAsync(IAssetService assets,ISceneAssetService scenes,Uri endpoint,
             string roomId,string battleId,string contentHash,string battleContentHash,string bearer,CancellationToken cancellationToken,
             Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null,DungeonBattleUi dungeonUi=null,Preparation prepared=null,
-            DungeonCurtain curtain=null) =>
+            DungeonCurtain curtain=null, BattleHudActions actions=null) =>
             LoadCoreAsync(assets,scenes,endpoint,roomId,battleId,contentHash,bearer,true,cancellationToken,null,prepared,
-                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi,curtain:curtain);
+                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi,curtain:curtain,actions:actions);
 
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
             GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
@@ -502,7 +506,7 @@ namespace AstralOath.Client.BattleScene
             Func<string, (string Name, Sprite Icon)> artifactCueLookup,BattleReplayData replay=null,
             GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null,
             SpectatorSession spectator=null,DungeonBattleUi dungeonUi=null,DungeonCurtain curtain=null,
-            Func<Transform, CancellationToken, Task> openChat=null)
+            BattleHudActions actions=null)
         {
             // Validation can reject this offer while a different battle remains active.
             using var offeredPlayers = players;
@@ -573,7 +577,7 @@ namespace AstralOath.Client.BattleScene
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
                 staged.Host.SetDungeonUi(dungeonUi);
-                staged.Host.SetTowerChat(openChat);
+                staged.Host.SetHudActions(actions);
                 staged.Host.PrepareOnline(session, transition, catalog);
                 if (spectator != null) staged.Host.FinishOnlineEntry();
                 if(session.IsReplay)staged.Host.InstallReplayControls(replayControls,session.Replay,replayLabel);
@@ -592,15 +596,18 @@ namespace AstralOath.Client.BattleScene
                 }
                 if(mode==OnlineBattleMode.Dungeon || replay?.IsDungeon==true)
                 {
+                    exitDuringEntry = false;
+                    dungeonEntryReleased = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     staged.Host.BeginOnlineArrival();
                     await gate.OpenAsync(cancellationToken);
                     double revealed=Time.realtimeSinceStartupAsDouble;
                     if(Debug.isDebugBuild)Debug.Log("ASTRAL_DUNGEON_REVEAL elapsedMs="+((revealed-started)*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture));
-                    while (!staged.Host.OnlineArrivalComplete)
+                    while (!staged.Host.OnlineArrivalComplete && !exitDuringEntry)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         await Task.Yield();
                     }
+                    if (exitDuringEntry) return;
                     staged.Host.FinishOnlineEntry();
                     if(Debug.isDebugBuild)Debug.Log("ASTRAL_DUNGEON_INPUT_READY arrivalMs="+((Time.realtimeSinceStartupAsDouble-revealed)*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture));
                     return;
@@ -636,7 +643,14 @@ namespace AstralOath.Client.BattleScene
                     transition = null;
                     await FinishAssetCleanupAsync();
                 }
-                finally { loading = false; }
+                finally
+                {
+                    loading = false;
+                    var pending = dungeonEntryReleased;
+                    dungeonEntryReleased = null;
+                    exitDuringEntry = false;
+                    pending?.TrySetResult(true);
+                }
             }
         }
 
@@ -644,8 +658,19 @@ namespace AstralOath.Client.BattleScene
             _ = task.ContinueWith(failed => { _ = failed.Exception; }, CancellationToken.None,
                 TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 
+        // 无参数，返回退出任务。若暂停时仍在进场，先交还加载权，避免等待已暂停的跑动动画。
         public static async Task ExitAsync()
         {
+            if (loading && dungeonEntryReleased != null)
+            {
+                if (exitDuringEntry) throw new InvalidOperationException("Dungeon exit already pending.");
+                exitDuringEntry = true;
+                var ready = dungeonEntryReleased.Task;
+                using var timeout = new CancellationTokenSource();
+                if (await Task.WhenAny(ready, Task.Delay(TimeSpan.FromSeconds(30), timeout.Token)) != ready)
+                    throw new TimeoutException("Dungeon entry did not release the transition.");
+                timeout.Cancel();
+            }
             if (loading) throw new InvalidOperationException("The battle is still loading.");
             loading = true;
             var errors = new List<Exception>();
@@ -677,6 +702,7 @@ namespace AstralOath.Client.BattleScene
         public static async Task ShutdownAsync()
         {
             HideSceneForShutdown();
+            if (dungeonEntryReleased != null) exitDuringEntry = true;
             double deadline = Time.realtimeSinceStartupAsDouble + 30;
             while (loading)
             {

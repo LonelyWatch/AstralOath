@@ -280,7 +280,7 @@ namespace AstralOath.Client.FoundationDemo
                 await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
                     bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation,takePreparation(),
-                    openChat: chatSession == null ? null : OpenChannelAsync);
+                    actions: CreateBattleActions());
                 if (Debug.isDebugBuild)
                     Debug.Log($"ASTRAL_TOWER_INPUT_READY stage={stage.stage} challengeMs={(accepted-started)*1000:F0} " +
                         $"artMs={(launching-accepted)*1000:F0} startToReadyMs={(Time.realtimeSinceStartupAsDouble-started)*1000:F0}");

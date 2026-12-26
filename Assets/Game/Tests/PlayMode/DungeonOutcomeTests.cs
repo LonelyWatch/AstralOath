@@ -19,6 +19,30 @@ namespace AstralOath.Client.Tests
     {
         const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        // 验证胜利开场完整播放并及时交给结算，无参数，返回 IEnumerator 等待实际骨骼建立。
+        [UnityTest]
+        public IEnumerator VictoryOnlyBrieflyHoldsAfterTheOpening()
+        {
+            var art = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(
+                "Assets/Game/Modules/BattleScene/Configs/DungeonWaveArt.asset");
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            var type=typeof(DungeonWaveArt).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveTransition",true);
+            using var wave=(IDisposable)Activator.CreateInstance(type, Flags,null,new object[]{(RectTransform)render.Root.transform,art,null},null);
+            int count=0;
+            type.GetMethod("BeginClear",Flags).Invoke(wave,new object[]{new Action(()=>count++)});
+            var clear=(ISkeletonPlayer)type.GetField("clear",Flags).GetValue(wave);
+            float start=clear.Duration;
+            var tick=type.GetMethod("Tick",Flags);
+            yield return null;
+            tick.Invoke(wave,new object[]{start-.02f});
+            Assert.That(count,Is.Zero);
+            tick.Invoke(wave,new object[]{.5f});
+            Assert.That(count,Is.EqualTo(1),"胜利动画播完后不应再多等三秒。");
+            tick.Invoke(wave,new object[]{5f});
+            Assert.That(count,Is.EqualTo(1));
+            Assert.That(clear.Root.activeInHierarchy,Is.True,"等待权威回执时，胜利徽标应继续显示。");
+        }
+
         [Test]
         public void OutcomeDimsTopControlsThenRestoresTheirOriginalOpacity()
         {

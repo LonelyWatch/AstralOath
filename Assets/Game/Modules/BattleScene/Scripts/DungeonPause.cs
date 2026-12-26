@@ -16,7 +16,7 @@ namespace AstralOath.Client.BattleScene
         public DungeonPause(GameObject root){BindTo(root);}
 
         // 闯关的双方血条和暂停按钮使用独立画布。Unity 会在隐藏时重置嵌套画布的排序覆盖，每次显示后恢复。无参数和返回值。
-        internal void RaiseTowerOverlay()
+        internal void RaiseOverlay()
         {
             var overlay = Root.GetComponent<Canvas>();
             overlay.overrideSorting = true;

@@ -407,6 +407,46 @@ namespace AstralOath.Client.Tests
             Assert.That(task.IsCompleted, Is.True, "Only the injected in-memory HTTP response is awaited.");
         }
 
+        // 无参数，返回 IEnumerator。真实返回按钮等待未完成的页面请求时必须保持全黑，只能触发一次。
+        [UnityTest]
+        public IEnumerator LeaveCoversPendingReturnUntilUnloaded()
+        {
+            using var fixture = new TerminalFixture();
+            yield return Await(fixture.Show());
+            var covered = fixture.InstallFade();
+            var ready = new TaskCompletionSource<bool>();
+            int calls = 0;
+            bool unloaded = false;
+            Task Wait() { calls++; return ready.Task; }
+            void Unloaded() => unloaded = true;
+            BattleOnlineLaunch.Returning += Wait;
+            BattleOnlineLaunch.Exited += Unloaded;
+            try
+            {
+                var leave = fixture.Terminal().Require<GameButton>("leave");
+                leave.onClick.Invoke(); leave.onClick.Invoke();
+                float end = Time.realtimeSinceStartup + 5f;
+                while (calls == 0 && Time.realtimeSinceStartup < end) yield return null;
+                Assert.That(calls, Is.EqualTo(1));
+                Assert.That(covered.gameObject.activeSelf && covered.blocksRaycasts, Is.True);
+                Assert.That(covered.alpha, Is.EqualTo(1f).Within(.001f));
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(covered.alpha, Is.EqualTo(1f).Within(.001f));
+                Assert.That(unloaded, Is.False);
+                ready.SetResult(true);
+                end = Time.realtimeSinceStartup + 5f;
+                while (covered.gameObject.activeSelf && Time.realtimeSinceStartup < end) yield return null;
+                Assert.That(unloaded, Is.True);
+                Assert.That(covered.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                ready.TrySetResult(true);
+                BattleOnlineLaunch.Returning -= Wait;
+                BattleOnlineLaunch.Exited -= Unloaded;
+            }
+        }
+
         internal sealed class TerminalFixture : IDisposable
         {
             const string BattleId = "result-controls";
@@ -435,6 +475,14 @@ namespace AstralOath.Client.Tests
                 Copy = (ILocaleService)Activator.CreateInstance(copyType, Members, null, new object[] { new MissingCopy(), labels }, null);
                 typeof(BattleOnlineLaunch).GetMethod("BindDungeon", Static).Invoke(null,
                     new object[] { BattleId, (RectTransform)canvas.transform, (Action<bool>)(_ => { }) });
+            }
+            // 注入与正式入口相同的屏幕转场。无参数，返回 CanvasGroup 供异步断言。
+            public CanvasGroup InstallFade()
+            {
+                var field=type.GetField("fade",Members);
+                var transition=Activator.CreateInstance(field.FieldType,Members,null,new object[]{owner},null);
+                field.SetValue(navigation,transition);
+                return (CanvasGroup)field.FieldType.GetField("curtain",Members).GetValue(transition);
             }
             public Task Show(ILocaleService copy = null) => (Task)type.GetMethod("ShowDungeonActions", Members).Invoke(navigation, new object[] { View, owner, copy ?? Copy });
             public int ActiveTerminals() => canvas.transform.Cast<Transform>().Count(child => child.gameObject.activeSelf && child.gameObject != View.Root);

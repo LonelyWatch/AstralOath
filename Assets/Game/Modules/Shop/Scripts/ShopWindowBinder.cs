@@ -81,6 +81,7 @@ namespace AstralOath.Client.Shop
             this.buy=buy; this.back=back;
         }
 
+        // 加载本页商品，scope 为 BindingScope 页面作用域，返回 Task 等待目录就绪。
         public async Task OpenAsync(BindingScope scope)
         {
             page=scope;
@@ -115,15 +116,10 @@ namespace AstralOath.Client.Shop
             int generation=++catalogRead;
             try
             {
-                var result=await DelayedLoadingHint.RunAsync(async () =>
-                {
-                    await OpenMotionAsync(scope);
-                    scope.Token.ThrowIfCancellationRequested();
-                    return await ReadPage(scope.Token);
-                }, () =>
-                {
-                    if(page==scope&&generation==catalogRead)Feedback(locale.Resolve("arena.loading"));
-                }, scope.Token);
+                scope.Token.ThrowIfCancellationRequested();
+                await OpenMotionAsync(scope);
+                scope.Token.ThrowIfCancellationRequested();
+                var result=await ReadPage(scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 if(page!=scope||generation!=catalogRead)return;
                 notice.Hide();

@@ -283,8 +283,7 @@ namespace AstralOath.Client.Arena
             Task<ArenaRoomInfo[]> pendingList = null;
             try
             {
-                await DelayedLoadingHint.RunAsync(async()=>
-                {
+                token.ThrowIfCancellationRequested();
                 await ConnectAsync(token);
                 var membership = recoverRoom ? api.CurrentAsync(token) : null;
                 // Initial/recovery navigation checks membership first. A manual refresh of an
@@ -305,7 +304,6 @@ namespace AstralOath.Client.Arena
                 Render(result, !hasList || resetPosition);
                 hasList = true;
                 view.Status.text = result.Length == 0 ? locale.Resolve("arena.empty") : "";
-                },()=>{if(screen==owner&&!hasList)view.Status.text=locale.Resolve("arena.loading");},token);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (ArenaRequestException error) { if (screen == owner) view.Status.text = ArenaError.Text(locale, error); }

@@ -652,10 +652,10 @@ namespace AstralOath.Client.BattleScene
 
         internal void SetDungeonUi(DungeonBattleUi context)=>dungeonUi=context;
 
-        private Func<Transform, CancellationToken, Task> towerChat;
+        private BattleHudActions hudActions;
 
-        // open 为本场频道聊天的打开函数，返回的任务在弹板关闭后完成。返回 void，作用域限当前场景。
-        internal void SetTowerChat(Func<Transform, CancellationToken, Task> open) => towerChat = open;
+        // actions 是本场可用的聊天、帮助与返回入口，返回 void，随场景释放。
+        internal void SetHudActions(BattleHudActions actions) => hudActions = actions;
 
         // The scene host owns this component for the whole HUD lifetime. Simulation openings
         // borrow it and never destroy it, including a same-frame replacement presentation.
@@ -842,13 +842,14 @@ namespace AstralOath.Client.BattleScene
             {
                 // 只把真实闯关会话交给退出按钮。塔录像同样使用竞技场画面，但没有可投降的房间。
                 binder.ConfigureSinglePlayerPause(waveArt, null, PauseLabel, online, onlineCopy);
-                if (towerChat != null) binder.ConfigureTowerChat(towerChat);
             }
             else if(online?.Mode==OnlineBattleMode.Dungeon)
             {
                 simulation.RankBeforeClear=dungeonUi?.RankBeforeClear;
                 binder.ConfigureSinglePlayerPause(waveArt,dungeonUi,PauseLabel);
             }
+            if (online != null && !online.IsReplay && !online.IsSpectator && hudActions != null)
+                binder.ConfigureActions(hudActions, online.Mode == OnlineBattleMode.Dungeon);
             return (modelsReady, binderReady);
         }
 

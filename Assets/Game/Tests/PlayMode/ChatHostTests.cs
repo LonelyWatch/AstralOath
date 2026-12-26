@@ -25,6 +25,49 @@ namespace AstralOath.Client.Tests
     {
         const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        // 检查两种出货消息与普通文本互换时的文案和样式，无参数，返回 IEnumerator 等待气泡实际绘制。
+        [UnityTest]
+        public IEnumerator RewardsDisplayTheNamedItemWithoutTreatingThePlayerAsMarkup()
+        {
+            using var fixture = new Fixture();
+            fixture.Resolve((kind,id) => Task.FromResult(id == "a1" ? "秋端染刀" : "海边的维尔萝娜"));
+            foreach (bool hero in new[] {false,true})
+            {
+                fixture.Reward(hero);
+                yield return Until(()=>fixture.View!=null && fixture.View.Group.alpha==1f, "Missing drop notice");
+                yield return null;
+                var view = fixture.View;
+                view.Body.ForceMeshUpdate();
+                Assert.That(view.Body.GetParsedText(), Is.EqualTo("玩家＜b＞小橙子召唤了"+(hero?"海边的维尔萝娜英雄。":"秋端染刀神器。")));
+                Assert.That(view.Body.text, Does.Contain(hero?"#D65D0C":"#23850C").And.Contain("#3579C1"));
+                Assert.That(view.Body.isTextTruncated, Is.False);
+                Assert.That(view.Sender.gameObject.activeSelf, Is.False);
+                Assert.That(view.Sticker.gameObject.activeSelf, Is.False);
+                Assert.That(view.Group.blocksRaycasts, Is.False);
+                var directory = Environment.GetEnvironmentVariable("ASTRAL_CHAT_CAPTURE_DIR");
+                if(!string.IsNullOrWhiteSpace(directory))
+                    UiProof.Save(fixture.Portal.GetComponent<Canvas>(),directory,hero?"Hero":"Artifact");
+                fixture.Receive("plain <color=blue>");
+                yield return Visible(fixture,"plain <color=blue>");
+                Assert.That(fixture.View.Sender.gameObject.activeSelf,Is.True);
+            }
+        }
+
+        // 检查异步查名不会覆盖后来的文本，无参数，返回 IEnumerator 等待旧的查名请求结束。
+        [UnityTest]
+        public IEnumerator LateRewardCannotReplaceTheLatestBubble()
+        {
+            using var fixture = new Fixture();
+            var pending = new TaskCompletionSource<string>();
+            fixture.Resolve((kind,id) => pending.Task);
+            fixture.Reward(true);
+            fixture.Receive("newer");
+            yield return Visible(fixture,"newer");
+            pending.SetResult("旧英雄");
+            yield return null;
+            Assert.That(fixture.View.Body.text, Is.EqualTo(":newer"));
+        }
+
         [UnityTest]
         public IEnumerator HiddenHomeAndBattleWithoutAnyEntryStillShowTheLoginNotice()
         {
@@ -272,6 +315,12 @@ namespace AstralOath.Client.Tests
                 };
             }
             internal object Field(string name) => type.GetField(name, Members).GetValue(host);
+            // 注入查名服务，resolve 为 Func<string,string,Task<string>> 奖品解析器，返回 void。
+            internal void Resolve(Func<string,string,Task<string>> resolve)
+                => type.GetProperty("RewardNameAsync",Members).SetValue(host, resolve);
+            // 发送测试奖励，hero 为 bool 表示英雄或神器，返回 void。
+            internal void Reward(bool hero) => Call("Receive",new ChatMessage
+            { id="512",channel=1,kind=hero?"hero5":"artifact5",templateId=hero?"h1":"a1",player=new ChatSender { id="test",displayName="<b>小橙子" } });
             internal void Call(string name, params object[] args)
             {
                 try { type.GetMethod(name, Members).Invoke(host, args); }

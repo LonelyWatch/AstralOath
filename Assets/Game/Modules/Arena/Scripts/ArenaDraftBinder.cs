@@ -16,6 +16,7 @@ namespace AstralOath.Client.Arena
 {
     public sealed class ArenaDraftBinder
     {
+        public BattleHudActions BattleActions { get; set; }
         private const string RecentKey = "arena.draft.recent";
         private static readonly string[] Empty = Array.Empty<string>();
         private readonly ArenaDraft view;
@@ -462,7 +463,7 @@ namespace AstralOath.Client.Arena
                 using var identities = await PlayerArtAsync(own.displayName, opponent.displayName, own.avatarId, opponent.avatarId);
                 token.ThrowIfCancellationRequested();
                 await BattleOnlineLaunch.LoadAsync(assets, scenes, api.Endpoint, match.roomId, match.battleId, match.contentHash,
-                    api.Bearer, match.IsHost, token, identities, prepared, api.Presentation);
+                    api.Bearer, match.IsHost, token, identities, prepared, api.Presentation, BattleActions);
                 loadedBattle = match.battleId;
                 if (!token.IsCancellationRequested)
                 {

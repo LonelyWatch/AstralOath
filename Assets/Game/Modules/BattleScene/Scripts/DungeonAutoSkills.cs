@@ -24,12 +24,17 @@ namespace AstralOath.Client.BattleScene
         readonly IReadOnlyDictionary<string,Sprite> sprites;
         readonly DungeonWaveArt art;
         BattleSnapshot rendered;
+        readonly RectTransform strip;
+        readonly Vector2 resting;
+        float slideTime;
+        const float SlideSeconds=.18f;
 
         internal DungeonAutoSkills(BindingMap map,DungeonWaveArt art,Func<BattleSnapshot> snapshot,IReadOnlyDictionary<string,Sprite> sprites)
         {
             this.art=art;this.snapshot=snapshot;this.sprites=sprites;
             if(!art.autoSkillOn||!art.autoSkillOff)throw new InvalidOperationException("Dungeon automatic skills require their original on/off tabs.");
             surface=map.Require<CanvasGroup>("auto");surface.ignoreParentGroups=true;
+            strip=(RectTransform)surface.transform;resting=strip.anchoredPosition;
             for(int i=0;i<4;i++)
             {
                 int slot=i;buttons[i]=map.Require<GameButton>("autoButton"+i);faces[i]=map.Require<Image>("autoFace"+i);states[i]=map.Require<Image>("autoState"+i);
@@ -49,6 +54,16 @@ namespace AstralOath.Client.BattleScene
             states[slot].sprite=disabled.Contains(id)?art.autoSkillOff:art.autoSkillOn;
         }
 
+        // delta 为界面帧间隔秒数，返回 void。短距离缓出，切换时不挪动其他 HUD。
+        internal void Tick(float delta)
+        {
+            if(slideTime<=0f)return;
+            slideTime=Mathf.Max(0f,slideTime-delta);
+            float t=slideTime/SlideSeconds;
+            strip.anchoredPosition=resting-Vector2.up*(42f*t*t*t);
+        }
+
+        // autoBattle、visible、interactable 控制自动意图、可见状态与输入，返回 void。
         internal void Refresh(bool autoBattle,bool visible,bool interactable)
         {
             bool show=autoBattle&&visible;
@@ -57,6 +72,8 @@ namespace AstralOath.Client.BattleScene
             var current=show?snapshot():null;
             // This runs every frame. Rebind the immutable roster only when it or the HUD mode changes.
             if(ReferenceEquals(current,rendered)&&surface.alpha==alpha&&surface.interactable==canToggle&&surface.blocksRaycasts==canToggle)return;
+            if(show && rendered==null) { slideTime=SlideSeconds;Tick(0f); }
+            else if(!show) { slideTime=0f;strip.anchoredPosition=resting; }
             rendered=current;
             surface.alpha=alpha;
             surface.interactable=surface.blocksRaycasts=canToggle;
@@ -89,6 +106,7 @@ namespace AstralOath.Client.BattleScene
         public void Dispose()
         {
             for(int i=0;i<4;i++)if(buttons[i])buttons[i].onClick.RemoveListener(clicks[i]);
+            if(strip)strip.anchoredPosition=resting;
             if(surface){surface.alpha=0;surface.interactable=false;surface.blocksRaycasts=false;}disabled.Clear();
         }
     }

@@ -1,5 +1,7 @@
 # Home
 
+英雄、装备、神器与养成界面的普通异步读取取消底部等待提示，沿用操作互斥、页面取消和真实失败反馈。
+
 ## 神器图册
 
 [神器图册](Configs/ArtifactArtCatalog.asset) 沿用地址 `home/artifact-art`，按 [ArtifactCatalog.json](Configs/ArtifactCatalog.json) 的模板顺序绑定三组精灵。横向缩略图在 `Thumbnails`，竖版详情卡在 `Full`，战斗图标在 `Combat`。背包、详情和召唤共用 [ArtifactArtCatalog.Find](Scripts/ArtifactArtCatalog.cs)，以原始模板编号查找。加载时核对每个精灵的来源键与模板编号一致。

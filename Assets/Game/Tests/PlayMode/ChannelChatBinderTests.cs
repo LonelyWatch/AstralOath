@@ -78,6 +78,33 @@ namespace AstralOath.Client.Tests
             await binder.OpenAsync(owner.Token);
         }
 
+        // 验证回车、失焦和连续提交，无参数，返回 IEnumerator 等待实际预制绑定及发送完成。
+        [UnityTest] public IEnumerator EnterSendsOnceAndBlurNeverSends()
+        {
+            foreach (bool embedded in new[] { false, true })
+            {
+                var api = new Api { slow = new TaskCompletionSource<ChatMessage>() };
+                using var fixture = new Fixture(api);
+                yield return Done(fixture.Open(embedded:embedded));
+                var input = fixture.view.Map.Require<TMP_InputField>("input");
+                input.text = " 测试消息 ";
+                input.onEndEdit.Invoke(input.text);
+                Assert.That(api.sends, Is.Zero);
+                input.onSubmit.Invoke(input.text);
+                input.onSubmit.Invoke(input.text);
+                Assert.That(api.sends, Is.EqualTo(1));
+                Assert.That(api.lastSend.text, Is.EqualTo("测试消息"));
+                Assert.That(input.text, Is.Not.Empty);
+                api.slow.SetResult(Message("1","self","测试消息"));
+                for (int i=0;i<30 && input.text.Length>0;i++) yield return null;
+                Assert.That(input.text, Is.Empty);
+                fixture.Click("settings");
+                input.text = "保留";
+                input.onSubmit.Invoke(input.text);
+                Assert.That(api.sends, Is.EqualTo(1));
+            }
+        }
+
         [UnityTest] public IEnumerator EmbeddedChannelCentersComposerAndHistory()
         {
             using var fixture=new Fixture(new Api());

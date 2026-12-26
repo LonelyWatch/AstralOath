@@ -92,14 +92,31 @@ namespace AstralOath.Client.Tests
             finally { UnityEngine.Object.DestroyImmediate(entry); }
         }
 
-        [UnityTest] public IEnumerator LoadingWindowDoesNotReadUntilMessagesAreRendered() => Done(Loading());
+        // 验证打开频道立即确认缓存消息，无参数，返回 IEnumerator 等待受控补读完成。
+        [UnityTest] public IEnumerator OpeningReadsExistingMessagesWithoutFocusingComposer() => Done(Loading());
+        // 模拟网络延迟和新增消息，无参数，返回 Task 表示该频道缓存和新消息均已确认。
         private async Task Loading()
         {
             var api = new Api(); using var session = new ChannelChatSession(api); await session.JoinAsync(1, default);
             api.Add(1); await session.RefreshAsync(default); Assert.That(Count(session), Is.EqualTo(1));
             using var fixture = new Fixture(); await fixture.Create(session); api.pending = new TaskCompletionSource<ChatPage>();
-            var open = fixture.binder.OpenAsync(default); Assert.That(Count(session), Is.EqualTo(1), "Creating or loading a window is not reading it.");
+            var open = fixture.binder.OpenAsync(default);
+            Assert.That(Count(session), Is.Zero, "The cached channel is visible before the refresh finishes.");
+            api.Add(2);
             api.pending.SetResult(api.Page(1, "1")); await open; Assert.That(Count(session), Is.Zero);
+        }
+
+        // 验证超过旧的提示门槛仍不弹读取通知，无参数，返回 IEnumerator 等待恢复并检查可输入。
+        [UnityTest] public IEnumerator SlowOpenKeepsTheBottomClear()
+        {
+            var api = new Api(); using var session = new ChannelChatSession(api);
+            using var fixture = new Fixture(); yield return Done(fixture.Create(session));
+            api.pending = new TaskCompletionSource<ChatPage>();
+            var open = fixture.binder.OpenAsync(default);
+            yield return new WaitForSecondsRealtime(.58f);
+            Assert.That(fixture.view.Map.Require<GameObject>("messageChrome").activeInHierarchy, Is.False);
+            api.pending.SetResult(api.Page(1, "0")); yield return Done(open);
+            Assert.That(fixture.view.Map.Require<GameButton>("send").interactable, Is.True);
         }
 
         [UnityTest] public IEnumerator ScrollingOldMessagesAndClosingDoNotReadNewArrivals() => Done(Scrolling());

@@ -32,6 +32,8 @@ namespace AstralOath.Client.BattleScene
         private readonly GameButton startPreview;
         private readonly GameButton pause;
         private readonly GameButton auto;
+        private Image autoArrows;
+        private float autoDegrees;
         private readonly BattleHud.PauseControls pauseControls;
         private readonly GameButton burn;
         private readonly GameButton[] skills;
@@ -199,9 +201,15 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // delta 是表现帧秒数，返回 void。顶栏箭头按真实时间旋转，切换倍速不加速按钮。
         internal void Tick(float delta)
         {
             if (Simulation?.IsPaused == true) return;
+            if (autoArrows && autoArrows.isActiveAndEnabled)
+            {
+                autoDegrees = Mathf.Repeat(autoDegrees + Mathf.Max(0f, delta) * 180f, 360f);
+                autoArrows.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -autoDegrees);
+            }
             buttonEffect.Tick(delta);
             if (buttonEffect.CurrentAnimation == "burn_intro" && buttonEffect.Time >= buttonEffect.Duration)
                 Play(buttonEffect, "burn_loop", true);
@@ -242,33 +250,46 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        // open 为聊天弹板入口，接受战斗根节点与当前绑定的取消令牌，等待关闭后再恢复本地演出。返回 void。
-        internal void ConfigureTowerChat(Func<Transform, CancellationToken, Task> open)
+        private Func<Task> returnFromBattle;
+        private bool panelOpening;
+
+        // actions 是本场入口，dungeon 表示可使用副本帮助，返回 void。所有弹板共用一次打开保护。
+        internal void ConfigureActions(BattleHudActions actions, bool dungeon)
         {
-            var chat = BattleHud.ChatButton(hud);
+            returnFromBattle = actions.Return;
+            BindPanel("Chat", actions.Chat);
+            if (dungeon) BindPanel("Help", actions.Help);
+        }
+
+        // name 是旧预制图标名称，open 接收战斗画布和作用域令牌，任务结束恢复操作。返回 void。
+        private void BindPanel(string name, Func<Transform, CancellationToken, Task> open)
+        {
+            if (open == null) return;
+            var button = BattleHud.TopButton(hud, name);
+            var graphic = button.targetGraphic;
+            bool raycast = graphic.raycastTarget;
+            graphic.raycastTarget = true;
             var token = scope.Token;
-            bool opening = false;
             async void Click()
             {
-                if (opening || token.IsCancellationRequested || Simulation.IsPaused ||
+                if (panelOpening || leaving || token.IsCancellationRequested || Simulation.IsPaused ||
                     Simulation.Snapshot.Outcome != BattleOutcome.InProgress) return;
-                opening = true;
+                panelOpening = true;
                 try
                 {
-                    Simulation.SetPaused(true);
+                    Simulation.ShowPanel(true);
                     await open(hud.transform, token);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-                catch (Exception error) { Debug.LogWarning("Arena chat: " + error.GetType().Name); }
+                catch (Exception error) { Debug.LogWarning("Battle " + name + ": " + error.GetType().Name); }
                 finally
                 {
-                    opening = false;
-                    if (!token.IsCancellationRequested && Simulation.Snapshot.Outcome == BattleOutcome.InProgress)
-                        Simulation.SetPaused(false);
+                    panelOpening = false;
+                    if (!token.IsCancellationRequested) Simulation.ShowPanel(false);
                 }
             }
-            Bind(chat, Click);
-            scope.Add(() => { if (chat) chat.targetGraphic.raycastTarget = false; });
+            Bind(button, Click);
+            scope.Add(() => { if (graphic) graphic.raycastTarget = raycast; });
         }
 
         // art 提供暂停预制，context 提供副本操作，label 解析通用文案。仅竞技场闯关传 tower 会话和 copy 文案。返回 void。
@@ -372,12 +393,43 @@ namespace AstralOath.Client.BattleScene
                 string.Format(CultureInfo.InvariantCulture, label("record.waitSpeed"), replay.Clock.Speed));
         }
 
-        internal void SetAutoEnabled(bool enabled) =>
-            auto.targetGraphic.color = enabled ? new Color32(255, 211, 112, 255) : Color.white;
+        // enabled 表示自动开关，返回 void。只移动图案，中心 A 与按钮的实际点击矩形保持静止。
+        internal void SetAutoEnabled(bool enabled)
+        {
+            if (!(auto.targetGraphic is Image source)) return;
+            if (enabled && !autoArrows)
+            {
+                var item = new GameObject("AutoArrows", typeof(RectTransform), typeof(Image));
+                autoArrows = item.GetComponent<Image>();
+                var rect = autoArrows.rectTransform;
+                rect.SetParent(auto.transform, false);
+                rect.SetAsFirstSibling();
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                autoArrows.raycastTarget = false;
+                autoArrows.sprite = source.sprite;
+                autoArrows.preserveAspect = true;
+                scope.Add(() =>
+                {
+                    if (!item) return;
+                    item.SetActive(false);
+                    UnityEngine.Object.Destroy(item);
+                });
+            }
+            autoDegrees = 0f;
+            if (autoArrows)
+            {
+                autoArrows.rectTransform.localRotation = Quaternion.identity;
+                autoArrows.gameObject.SetActive(enabled);
+            }
+            source.color = enabled ? Color.clear : Color.white;
+        }
 
         // 处理战斗中的暂停或返回按钮。无参数，返回 void。结算确认单独走联机退出流程。
         internal void PauseBattle()
         {
+            if (panelOpening) return;
             // 只有被服务端明确终止的会话保留原先直接返回入口。暂时断线时仍等待服务端确认。
             if(dungeonPause!=null && !dungeonPause.TowerDisconnected)
             {
@@ -400,7 +452,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (!onlineBattle || leaving) return;
             leaving = true;
-            try { await BattleOnlineLaunch.ExitAsync(); }
+            try { await (returnFromBattle != null ? returnFromBattle() : BattleOnlineLaunch.ExitAsync()); }
             catch (Exception error)
             {
                 Debug.LogException(error);

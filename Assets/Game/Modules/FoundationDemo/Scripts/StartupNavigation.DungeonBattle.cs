@@ -49,7 +49,7 @@ namespace AstralOath.Client.FoundationDemo
                     id=>{var item=artifactArt.Find(id);return(item?.template.Name,item?.combatIcon);},currentPresentation,
                     new DungeonBattleUi(stage.displayName,request=>EndDungeonForNavigation(false,request),
                         request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle)
-                        {RankBeforeClear=CreateDungeonRankPreview(dungeonBattleId)},dungeonPreparation,curtain);
+                        {RankBeforeClear=CreateDungeonRankPreview(dungeonBattleId)},dungeonPreparation,curtain,CreateBattleActions());
                 dungeonPreparation=null;
                 dungeonRequestId=dungeonRequestBody=null;
             }
@@ -325,18 +325,18 @@ namespace AstralOath.Client.FoundationDemo
                 string balance=page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 actions.Require<GameText>("repeatCost").text=repeat.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+balance;
                 actions.Require<GameText>("nextCost").text=next==null?"":next.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+balance;
-                actions.Require<GameButton>("leave").Bind(composing,_=>BattleOnlineLaunch.ExitAsync());
-                actions.Require<GameButton>("lobby").Bind(composing,async _=>
+                bool leaving=false;
+                async Task Return(bool lobby)
                 {
-                    string old=dungeonBattleId;dungeonBattleId=null;
-                    try{await BattleOnlineLaunch.ExitAsync();}
-                    catch{dungeonBattleId=old;throw;}
-                    scope.Dispose();if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
-                    await ShowHome();
-                });
+                    if(leaving)return;
+                    leaving=true;
+                    try { await ExitResultAsync(lobby); }
+                    catch { leaving=false;throw; }
+                }
+                actions.Require<GameButton>("leave").Bind(composing,_=>Return(false));
+                actions.Require<GameButton>("lobby").Bind(composing,_=>Return(true));
                 actions.Require<GameButton>("repeat").interactable=page.energy>=repeat.energyCost&&DungeonSelection.CanEnter(repeat,page.rank);
                 actions.Require<GameButton>("next").interactable=next!=null&&page.energy>=next.energyCost&&DungeonSelection.CanEnter(next,page.rank);
-                bool leaving=false;
                 async Task Again(DungeonStageDto stage)
                 {
                     if(leaving)return;leaving=true;

@@ -90,6 +90,7 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        // 验证状态词与图标的真实字形及回收，无参数，返回 void，覆盖显隐和不同长度。
         public void ActorEffectWordsKeepSeparateRowsAndFollowTheProjectedStatusMarker()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleActor.prefab");
@@ -120,8 +121,10 @@ namespace AstralOath.Client.Tests
                 var statusIcon = AssetDatabase.LoadAssetAtPath<Sprite>(
                     "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/stic_silence.png");
                 Assert.That(statusIcon, Is.Not.Null);
+                marker.SetActive(false);
                 type.GetMethod("Show").Invoke(words, popup);
-                type.GetMethod("Show").Invoke(words, new object[] { "沉默", statusIcon, false });
+                type.GetMethod("Show").Invoke(words, new object[] { "中毒", statusIcon, false });
+                marker.SetActive(true);
                 type.GetMethod("Tick").Invoke(words, new object[] { .09f });
                 Assert.That(layer.childCount, Is.EqualTo(2), "Two nearby status events remain separate lines.");
                 var first = (RectTransform)layer.GetChild(0);
@@ -142,6 +145,10 @@ namespace AstralOath.Client.Tests
                 float iconRight = icon.rectTransform.anchoredPosition.x + icon.rectTransform.rect.width / 2;
                 float captionLeft = captionWithIcon.rectTransform.anchoredPosition.x - captionWithIcon.rectTransform.rect.width / 2;
                 Assert.That(iconRight, Is.LessThan(captionLeft), "Keep a visible gap between the icon and the caption.");
+                captionWithIcon.ForceMeshUpdate();
+                iconRight = icon.rectTransform.anchoredPosition.x + icon.rectTransform.rect.width / 2;
+                Assert.That(captionWithIcon.textInfo.characterInfo[0].bottomLeft.x-iconRight, Is.GreaterThan(1f),
+                    "首次在演出隐藏血条时生成的状态词也应给图标预留空间。");
                 var prior = second.position;
                 marker.transform.localPosition += Vector3.right * 60f;
                 marker.transform.localScale *= 1.2f;
@@ -154,6 +161,38 @@ namespace AstralOath.Client.Tests
                 Assert.That(layer.childCount, Is.EqualTo(2), "Expired labels are reused.");
                 type.GetMethod("Clear").Invoke(words, null);
                 Assert.That(first.gameObject.activeSelf || second.gameObject.activeSelf, Is.False);
+                foreach(bool visible in new[]{false,true})
+                foreach(string value in new[]{"中毒","深渊王冠","速度值提升","中毒"})
+                {
+                    marker.SetActive(visible);
+                    type.GetMethod("Show").Invoke(words, new object[]{value,statusIcon,value=="深渊王冠"});
+                    marker.SetActive(true);
+                    type.GetMethod("Tick").Invoke(words,new object[]{.09f});
+                    Canvas.ForceUpdateCanvases();
+                    var actual=layer.GetComponentInChildren<AstralOath.Client.Common.GameText>();
+                    actual.ForceMeshUpdate();
+                    var badge=actual.transform.parent.GetComponentInChildren<UnityEngine.UI.Image>().rectTransform;
+                    float edge=badge.anchoredPosition.x+badge.rect.width/2;
+                    Assert.That(actual.textInfo.characterCount,Is.EqualTo(value.Length));
+                    float LeftEdge()
+                    {
+                        var glyph=actual.textInfo.characterInfo[0];
+                        Assert.That(glyph.isVisible,Is.True);
+                        return actual.rectTransform.anchoredPosition.x+
+                            actual.textInfo.meshInfo[glyph.materialReferenceIndex].vertices[glyph.vertexIndex].x;
+                    }
+                    float left=LeftEdge();
+                    Assert.That(left-edge,Is.GreaterThan(1f),value+" 图标被首字覆盖，创建时可见="+visible);
+                    // 模拟字形或备用字体晚于首次排版。首次宽度只容纳一个字，重建网格后仍不能压住头一个字。
+                    actual.overflowMode=TMPro.TextOverflowModes.Overflow;
+                    actual.characterSpacing+=100f;
+                    actual.ForceMeshUpdate();
+                    left=LeftEdge();
+                    edge=badge.anchoredPosition.x+badge.rect.width/2;
+                    Assert.That(left-edge,Is.GreaterThan(1f),value+" 按实际字形重新排版后必须给图标留出间距");
+                    actual.characterSpacing-=100f;
+                    type.GetMethod("Clear").Invoke(words,null);
+                }
             }
             finally { words?.Dispose(); Object.DestroyImmediate(hud); Object.DestroyImmediate(actor); }
         }

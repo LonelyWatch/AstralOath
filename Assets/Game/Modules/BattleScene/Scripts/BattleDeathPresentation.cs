@@ -42,7 +42,8 @@ namespace AstralOath.Client.BattleScene
         public float RemainingPoseSeconds => started ? Mathf.Max(0f, BurstStart - elapsed) : 0f;
         public float BodyOpacity => started ? Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(FadeStart, BodyEnd, elapsed)) : 1f;
         public float StatusOpacity => started ? 1f - Mathf.InverseLerp(DarkenSeconds * .65f, DarkenSeconds, elapsed) : 1f;
-        public bool IsComplete => started && elapsed >= BurstStart + Mathf.Max(FadeSeconds, particleLifetime);
+        internal float RemainingSeconds => Mathf.Max(0f, BurstStart + Mathf.Max(FadeSeconds, particleLifetime) - elapsed);
+        public bool IsComplete => started && RemainingSeconds <= 0f;
 
         public BattleDeathPresentation(Transform visual, TextAsset definition, IReadOnlyDictionary<string, Texture2D> textures)
             : this(visual, definition, textures, null) { }

@@ -24,30 +24,44 @@ namespace AstralOath.Client.FoundationDemo
         ChatNoticeBinder binder;
         Task loading;
         int generation;
+        internal Func<string,string,Task<string>> RewardNameAsync {get;set;}
         internal ChatNoticeHost(UIViewRegistry views,IAssetService assets,BindingScope lifetime,Func<bool> reading)
         {this.views=views;this.assets=assets;this.lifetime=lifetime;this.reading=reading;views.Register<ChatNotice>();}
         internal void Bind(BindingMap map,BindingScope scope)
         {
             var entry=new Entry{map=map,scope=scope};entries.Add(entry);scope.Add(()=>entries.Remove(entry));
         }
+        // 处理频道新消息，message 为 ChatMessage 登录会话的到达事件，返回 void，历史补读不会触发。
         internal void Receive(ChatMessage message)
         {
-            if(message==null||reading())return;
+            if(message==null||reading()||lifetime.Token.IsCancellationRequested)return;
             bool sticker=message.kind=="sticker";
-            string body=sticker?ChannelChatLabels.Text("stickerNotice"):message.IsReward?ChannelChatLabels.Text("rewardNotice"):message.text;
-            if(string.IsNullOrEmpty(body))return;
-            _=Show(message.player?.displayName,body,sticker?message.stickerId:null,++generation);
+            string body=sticker?ChannelChatLabels.Text("stickerNotice"):message.text;
+            if(!message.IsReward&&string.IsNullOrEmpty(body))return;
+            _=Show(message,body,++generation);
         }
         internal void Clear(){generation++;binder?.Hide();}
-        async Task Show(string sender,string body,string stickerId,int mine)
+        // 异步查名后只提交最新消息，message 为 ChatMessage 原消息，body 为 string 文本，mine 为 int 版本。
+        // 返回 Task 至通知淡出、被后续消息替换或登录取消。
+        async Task Show(ChatMessage message,string body,int mine)
         {
             if(lifetime.Token.IsCancellationRequested)return;
             try
             {
+                if(message.IsReward)
+                {
+                    if(RewardNameAsync==null||string.IsNullOrEmpty(message.templateId))return;
+                    body=await RewardNameAsync(message.kind,message.templateId);
+                    if(string.IsNullOrWhiteSpace(body)||mine!=generation||reading()||lifetime.Token.IsCancellationRequested)return;
+                }
                 if(loading==null)loading=Create();
                 await loading;
                 if(mine==generation&&!reading()&&!lifetime.Token.IsCancellationRequested)
-                {Place();await binder.ShowAsync(sender,body,stickerId);}
+                {
+                    Place();
+                    if(message.IsReward)await binder.ShowRewardAsync(message.player?.displayName,message.kind,body);
+                    else await binder.ShowAsync(message.player?.displayName,body,message.kind=="sticker"?message.stickerId:null);
+                }
                 async Task Create()
                 {
                     var opening=new BindingScope(lifetime.Token);

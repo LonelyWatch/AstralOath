@@ -346,6 +346,7 @@ namespace AstralOath.Client.Home
 
         static int LevelThreshold(HeroGrowthState state)=>state.level>=state.levelCap?0:state.levels.FirstOrDefault(x=>x.level==state.level)?.xp ?? 0;
 
+        // 更换培养对象，direction 为 int 翻页方向，返回 Task 至最新英雄绘制完成。
         async Task ChangeTrainingHero(int direction)
         {
             var controls=G<CanvasGroup>("trainingControls");
@@ -359,8 +360,8 @@ namespace AstralOath.Client.Home
             Caption("status","");
             try
             {
-                var state=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthAsync(next.instanceId,lifetime.Token),
-                    ()=>{if(read==growthRead&&screen==lifetime)Caption("status",L("loading"));},lifetime.Token);
+                var state=await growthApi.FetchGrowthAsync(next.instanceId,lifetime.Token);
+                lifetime.Token.ThrowIfCancellationRequested();
                 if(read!=growthRead || screen!=lifetime)return;
                 growthState=state;selectedGrowthId=next.instanceId;
                 ingredients.Clear();promotionItemId=null;
@@ -416,6 +417,7 @@ namespace AstralOath.Client.Home
             trainingPortrait.BeginZoom(1.25f,.35f);
         }
 
+        // 打开培养，destination 为 string 子页面，返回 Task 至英雄数据就绪。
         async Task OpenGrowth(string destination)
         {
             if (selected==null || (destination!="imprint" && growthApi==null) || sending) return;
@@ -452,8 +454,8 @@ namespace AstralOath.Client.Home
             }
             try
             {
-                var state=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthAsync(id,opening.Token),
-                    ()=>ShowStatus("loading"),opening.Token);
+                var state=await growthApi.FetchGrowthAsync(id,opening.Token);
+                opening.Token.ThrowIfCancellationRequested();
                 if(version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
                 selectedGrowthId=id;growthState=state;
                 if(section=="level" && state.level>=state.levelCap && state.stars<6) section="promotion";

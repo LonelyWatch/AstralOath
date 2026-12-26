@@ -37,10 +37,22 @@ namespace AstralOath.Client.Tests
                 snapshot=state;
                 state.serverTimeUtc = "2026-12-24T03:00:00Z";
                 state.bookmarks = 155;
-                state.banners = state.banners.Append(pool).ToArray();
+                state.banners = state.banners.Concat(new[]
+                {
+                    new SummonBanner { id="offer1",featuredHero="c1024",entries=Array.Empty<SummonEntry>(),bookmarksPerDraw=5 },
+                    new SummonBanner { id="offer2",featuredHero="c1019",entries=Array.Empty<SummonEntry>(),bookmarksPerDraw=5 },
+                    pool
+                }).ToArray();
             }, render, SummonClarityTests.Chinese());
             yield return null;
             var tab = page.canvas.GetComponentsInChildren<GameText>().Single(text=>text.name=="GroupTab");
+            var proof=Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            if (!string.IsNullOrEmpty(proof))
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                render.Capture(new AnchorRenderScope.Frame {state="ThirdLimited",crop=new Rect(0,0,size.x,size.y)},proof,null);
+            }
             tab.GetComponentInParent<GameButton>().onClick.Invoke();
             yield return page.WaitForBanner();
             yield return new WaitForSecondsRealtime(.5f);
@@ -53,6 +65,17 @@ namespace AstralOath.Client.Tests
             Assert.That(tab.text, Is.EqualTo("自选"));
             Assert.That(tab.transform.Find("Subtitle").GetComponent<GameText>().text,Is.EqualTo("组合召唤"));
             Assert.AreEqual("LimitedBadge",tab.GetComponentInParent<GameButton>().transform.Find("GroupLimited").GetComponent<Image>()?.sprite?.name);
+            var badge=(RectTransform)tab.GetComponentInParent<GameButton>().transform.Find("GroupLimited");
+            var corners=new Vector3[4];
+            badge.GetWorldCorners(corners);
+            var mask=badge.GetComponentInParent<RectMask2D>();
+            Assert.That(mask,Is.Not.Null,"完整左栏仍应裁切滚出列表的页签。");
+            float left=corners.Min(p=>mask.rectTransform.InverseTransformPoint(p).x);
+            float margin=left-mask.rectTransform.rect.xMin;
+            Assert.That(margin,Is.GreaterThanOrEqualTo(badge.rect.width*.5f),
+                "当前左侧没有为向外越过按钮边界的半枚角标预留裁切余量。");
+            Assert.That(left,Is.GreaterThanOrEqualTo(mask.rectTransform.rect.xMin-.1f),
+                "左边缘不能截掉限定角标，屏幕="+size);
             var sky = stage.Find("Shore").GetComponent<Image>();
             Assert.AreEqual("GroupBeach",sky.sprite.name);
             Assert.AreEqual(2,stage.Cast<Transform>().Count(item=>item.name=="DividerShadow"));

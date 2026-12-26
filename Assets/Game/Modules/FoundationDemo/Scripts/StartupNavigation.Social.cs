@@ -40,6 +40,8 @@ namespace AstralOath.Client.FoundationDemo
             ObserveSocial(OpenAttendanceAsync(scope.Token, automatic: true, includeMerurin: firstHome));
         }
 
+        // 绑定当前登录的社交服务。bearer 为 Func<CancellationToken,Task<string>> 登录凭据提供器，
+        // account 为 GameAccountSession 当前账号，返回 void，退出登录时统一释放。
         private void InstallSocial(Func<CancellationToken, Task<string>> bearer, GameAccountSession account)
         {
             views.Register<ProfileView>();
@@ -57,7 +59,8 @@ namespace AstralOath.Client.FoundationDemo
             profileSession = new PlayerProfileSession(socialApi);
             friends = new FriendSession(socialApi);
             chatSession = new ChannelChatSession(new ChannelChatApi(endpoint, bearer), token, () => loginPlayerId);
-            chatNotices = new ChatNoticeHost(views, assets, lifetime, () => chatPanel?.IsOpen == true || room.IsReadingPublicChat);
+            chatNotices = new ChatNoticeHost(views, assets, lifetime, () => chatPanel?.IsOpen == true || room.IsReadingPublicChat)
+            { RewardNameAsync=ResolveRewardNameAsync };
             chatSession.MessageReceived += chatNotices.Receive;
             lifetime.Add(() => chatSession.MessageReceived -= chatNotices.Receive);
             lifetime.Add(() => roomNotices?.Dispose());
@@ -184,6 +187,7 @@ namespace AstralOath.Client.FoundationDemo
             chatNotices?.Clear();
             var closed = battleRoot ? new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously) : null;
             var panel = new SocialPanel(battleRoot ? battleRoot : parent, battleRoot ? 31160 : 160, owner);
+            if (battleRoot) panel.Parent.GetComponent<CanvasGroup>().ignoreParentGroups = true;
             chatPanel = panel;
             await panel.OpenAsync(async scope =>
             {
@@ -214,11 +218,25 @@ namespace AstralOath.Client.FoundationDemo
             await binder.OpenAsync(scope.Token);
         }
 
+        // 按需加载对应图鉴。kind、id 为 string 奖励类型和模板 ID，返回 Task<string> 为当前语言的物品名。
+        private async Task<string> ResolveRewardNameAsync(string kind, string id)
+        {
+            if(kind=="hero5")await pages.Heroes.Get();
+            else await pages.Artifacts.Get();
+            lifetime.Token.ThrowIfCancellationRequested();
+            return RewardTitle(kind,id);
+        }
+
+        // 在已加载图鉴查名。kind、id 为 string 奖励类型和模板 ID，返回 string 显示名，未登记返回 null。
+        private string RewardTitle(string kind,string id) => kind=="hero5"
+            ? pages.Heroes.Loaded?.heroes.FirstOrDefault(h=>h.id==id)?.name
+            : pages.Artifacts.Loaded?.Find(id)?.template.Name;
+
+        // 绑定频道图鉴。binder 为 ChannelChatBinder，scope 为 BindingScope 当前窗口作用域，返回 void。
         private void ConfigureRewardLinks(ChannelChatBinder binder,BindingScope scope)
         {
-            HomeHeroArt.Hero Hero(string id)=>pages.Heroes.Loaded?.heroes.FirstOrDefault(h=>h.id==id);
             binder.RewardIcon=(kind,id)=>kind=="hero5"?null:pages.Artifacts.Loaded?.Find(id)?.combatIcon;
-            binder.RewardName=(kind,id)=>kind=="hero5"?Hero(id)?.name:pages.Artifacts.Loaded?.Find(id)?.template.Name;
+            binder.RewardName=RewardTitle;
             binder.RewardSelected=(kind,id)=>ObserveSocial(OpenCatalogInformationAsync(kind=="hero5",id,scope.Token));
         }
 

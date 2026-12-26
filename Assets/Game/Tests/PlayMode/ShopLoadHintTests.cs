@@ -55,7 +55,8 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator WalletReadLocksImmediatelyButShowsOnlyASustainedWait()
+        // 检查慢网期间互斥且不弹提示，无参数，返回 IEnumerator 等待账户读请求结束。
+        public IEnumerator WalletReadLocksImmediatelyAndStaysQuiet()
         {
             using var surface = new Surface();
             surface.Opening = surface.Open(surface.First);
@@ -64,7 +65,7 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.10f);
             Assert.That(surface.Status, Is.Empty, "A pending read must not flash its loading hint before the shared delay.");
             yield return new WaitForSecondsRealtime(DelayedLoadingHint.DelayMilliseconds / 1000f + .08f);
-            Assert.That(surface.Status, Is.EqualTo("arena.loading"));
+            Assert.That(surface.Status, Is.Empty, "等待不占用错误和到账提示通道。");
             Assert.That(surface.Map.Require<GameText>("status").text,Is.Empty);
             surface.Pending.SetResult(Page());
             yield return Finished(surface.Opening); surface.Opening.GetAwaiter().GetResult();

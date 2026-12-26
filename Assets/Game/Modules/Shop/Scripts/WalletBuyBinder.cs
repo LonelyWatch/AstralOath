@@ -36,6 +36,7 @@ namespace AstralOath.Client.Shop
             this.read = read; this.submit = submit;
         }
 
+        // 读取兑换选项，scope 为 BindingScope 页面作用域，resource 为 string 资源标识，close 为 Func<Task> 关闭，received 为 Func<ShopGrant,Task> 到账回调，返回 Task 至选项可用或展示失败。
         public async Task OpenAsync(BindingScope scope, string resource, Func<Task> close, Func<ShopGrant, Task> received = null)
         {
             if (resource != "flags" && resource != "energy") throw new ArgumentException("Wallet purchase resource must be flags or energy.", nameof(resource));
@@ -62,10 +63,7 @@ namespace AstralOath.Client.Shop
             view.Get<GameText>("status").text = "";
             try
             {
-                var next = await DelayedLoadingHint.RunAsync(() => read(resource, scope.Token), () =>
-                {
-                    if (this.scope == scope && generation == readGeneration) notice.Show(locale.Resolve("arena.loading"),scope);
-                }, scope.Token);
+                var next = await read(resource, scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 if (this.scope != scope || generation != readGeneration) return;
                 Render(next);

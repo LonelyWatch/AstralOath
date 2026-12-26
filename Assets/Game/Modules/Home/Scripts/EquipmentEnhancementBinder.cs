@@ -163,6 +163,7 @@ namespace AstralOath.Client.Home
             BindLabels();
         }
 
+        // 准备强化规则，inventory 为 EquipmentInventorySnapshot 库存，target 为 EquipmentInventoryItem 目标，token 为 CancellationToken 窗口生命周期，返回 Task 至可预览。
         internal async Task ShowAsync(EquipmentInventorySnapshot inventory, EquipmentInventoryItem target, CancellationToken token)
         {
             this.inventory = inventory; this.target = target; idleStart = Time.unscaledTime;
@@ -170,8 +171,7 @@ namespace AstralOath.Client.Home
             resultSweepStart = -1;
             UpdateResultSweeps();
             message = null; Refresh();
-            rules = await DelayedLoadingHint.RunAsync(()=>api.FetchEnhancementRulesAsync(token),
-                ()=>{if(ReferenceEquals(this.target,target)){message=L("loading");Refresh();}},token);
+            rules = await api.FetchEnhancementRulesAsync(token);
             token.ThrowIfCancellationRequested();
             profile = rules.profiles.FirstOrDefault(row => row.itemLevel == target.itemLevel && row.grade == target.grade &&
                 row.slot == target.slot && row.mainKind == target.mainStat.kind);

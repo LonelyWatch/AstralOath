@@ -105,6 +105,7 @@ namespace AstralOath.Client.Home
                 body.text += "\n" + GameText.Format(locale, SpecialtyText + "short", Number(quote.cost - quote.skyStones));
         }
 
+        // 执行转职切换，state 为 HeroGrowthState 目标状态，返回 Task 至形态刷新完成。
         async Task SwitchForm(HeroGrowthState state)
         {
             var owner = screen;
@@ -124,13 +125,7 @@ namespace AstralOath.Client.Home
             {
                 inputs.interactable = false;
                 cancel.interactable = false;
-                var result = await DelayedLoadingHint.RunAsync(
-                    () => SubmitSpecialty(state, command, token),
-                    () =>
-                    {
-                        var label = state.specialty.unlocked ? Inv<GameText>("specialtyLabel") : panel.Require<GameText>("body");
-                        label.text = locale.Resolve(SpecialtyText + "busy");
-                    }, token);
+                var result = await SubmitSpecialty(state, command, token);
                 token.ThrowIfCancellationRequested();
                 if (result == null) return;
                 await SpecialtyTransition(async () =>

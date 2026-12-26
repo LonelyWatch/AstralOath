@@ -47,6 +47,7 @@ namespace AstralOath.Client.Dungeons
                     ? new Color32(20,20,20,216) : new Color32(20,20,20,156);
                 ((RectTransform)view.Get<GameObject>("normalActions").transform).anchoredPosition=new Vector2(-679,206);
             }
+            view.AlignRank();
             view.Get<GameText>("rank").text=result.rank.ToString(CultureInfo.InvariantCulture);
             view.Get<GameText>("accountExp").text=string.Format(CultureInfo.InvariantCulture,L("accountExp"),result.accountExperience);
             var account=view.Get<BindingMap>("account");account.gameObject.SetActive(!failed);DungeonUiBits.Sprite(account.Require<Image>("face"),result.accountFace);
@@ -102,7 +103,7 @@ namespace AstralOath.Client.Dungeons
             for(int i=0;i<4;i++)
             {
                 var row=view.Get<BindingMap>("hero"+i);var hero=!failed&&i<result.heroes.Length?result.heroes[i]:null;row.gameObject.SetActive(hero?.hero!=null);if(hero?.hero==null)continue;
-                PaintAvatar(row.Require<BindingMap>("avatar"),hero.hero);row.Require<GameText>("name").text=hero.hero.name;
+                PaintAvatar(row.Require<BindingMap>("avatar"),hero.hero);DungeonReward.ShowHeroName(row,hero.hero.name);
                 row.Require<GameText>("level").text=hero.hero.level.ToString(CultureInfo.InvariantCulture)+(hero.hero.maxLevel>0?"/"+hero.hero.maxLevel.ToString(CultureInfo.InvariantCulture):"");
                 row.Require<GameObject>("mvp").SetActive(hasMvp&&result.mvp.instanceId==hero.hero.instanceId);
                 var xp=row.Require<GameText>("experience");xp.gameObject.SetActive(hero.experience.HasValue);xp.text=hero.experience.HasValue?string.Format(CultureInfo.InvariantCulture,L("heroExp"),hero.experience.Value):"";

@@ -33,6 +33,9 @@ namespace AstralOath.Client.BattleScene
             windows=new WindowCoordinator(scope.Token);windows.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();
             var root=UnityEngine.Object.Instantiate(prefab,parent,false);root.name="DungeonPause";
             var owner=parent.GetComponentInParent<Canvas>();var overlay=root.GetComponent<Canvas>();overlay.worldCamera=owner.worldCamera;overlay.sortingLayerID=owner.sortingLayerID;
+            // 跑动开场中只有顶栏可交互，暂停页也要独立于隐藏战场的透明度和射线开关。
+            if(!root.TryGetComponent<CanvasGroup>(out var group))group=root.AddComponent<CanvasGroup>();
+            group.ignoreParentGroups=true;
             view=new DungeonPause(root);view.Title.text=label("battle.dungeon.pause.title");
             Caption(view.Abandon,label("battle.dungeon.pause.abandon"));Caption(view.Restart,label("battle.dungeon.pause.restart"));
             Caption(view.Settings,label("battle.dungeon.pause.settings"));Caption(view.Resume,label("battle.dungeon.pause.resume"));
@@ -64,7 +67,7 @@ namespace AstralOath.Client.BattleScene
             pause(true);
             view.Show();
             view.Root.transform.SetAsLastSibling();
-            if (tower != null) view.RaiseTowerOverlay();
+            view.RaiseOverlay();
         }
         internal void Hide(){if(commanding)return;windows.TryCloseOverlay();view.Hide();pause(false);}
         // restart 为 true 时仅允许副本重新挑战。闯关的“退出对局”必须先明确失败及资源影响。返回 void。

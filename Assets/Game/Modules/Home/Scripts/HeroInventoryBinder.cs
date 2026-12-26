@@ -46,7 +46,7 @@ namespace AstralOath.Client.Home
         private RectTransform rosterStage;
         private float RosterCardStageHeight => Mathf.Min(rosterStage.rect.height, rosterStage.rect.width * (10f / 16f));
         private ScrollRect Scroll { get; set; }
-        private bool roster, expanded, loading, loadingHint, failed;
+        private bool roster, expanded, loading, failed;
         private int loadingRead;
         private Tab tab;
         private ListEntrance listEntrance;
@@ -225,13 +225,14 @@ namespace AstralOath.Client.Home
 
         private Task ReloadAsync(CancellationToken token) => ReloadAsync(token, null);
 
+        // 读取名册，token 为 CancellationToken 当前页生命周期，initial 为 HeroInventorySnapshot 首次库存，返回 Task 等待名册刷新。
         private async Task ReloadAsync(CancellationToken token, HeroInventorySnapshot initial)
         {
             int read=++loadingRead;
             if (initial != null)
             {
                 snapshot = initial;
-                failed = loading = loadingHint = false;
+                failed = loading = false;
                 Refresh(resetScroll: true);
                 return;
             }
@@ -239,12 +240,11 @@ namespace AstralOath.Client.Home
             selected = null;
             failed = false;
             loading = true;
-            loadingHint = false;
             Refresh(resetScroll: true);
             try
             {
-                var fresh = await DelayedLoadingHint.RunAsync(()=>fetch(token),
-                    ()=>{if(read==loadingRead){loadingHint=true;Refresh(resetScroll:false);}},token);
+                var fresh = await fetch(token);
+                token.ThrowIfCancellationRequested();
                 if(read!=loadingRead)return;
                 snapshot = fresh;
                 token.ThrowIfCancellationRequested();
@@ -258,7 +258,7 @@ namespace AstralOath.Client.Home
                 Debug.LogWarning("Unable to load hero inventory: " + error.GetType().Name);
                 failed = true;
             }
-            loading = loadingHint = false;
+            loading = false;
             if (!token.IsCancellationRequested)
                 Refresh(resetScroll: true);
         }
@@ -394,6 +394,7 @@ namespace AstralOath.Client.Home
             ShowCards();
         }
 
+        // 更新名册，resetScroll、revealSelected 为 bool，分别表示复位滚动和定位选中英雄，返回 void。
         private void Refresh(bool resetScroll, bool revealSelected = false)
         {
             bool heroes = roster || tab == Tab.Heroes;
@@ -425,7 +426,7 @@ namespace AstralOath.Client.Home
             view.EmptyEquipment.SetActive(!roster && tab == Tab.Equipment && equipment == null);
             view.EmptyArtifacts.SetActive(!roster && tab == Tab.Artifacts);
             string status = !heroes ? null
-                : loading ? (loadingHint?"loading":null) : failed ? "load_failed" : visible.Length == 0 ? "empty_heroes" : null;
+                : loading ? null : failed ? "load_failed" : visible.Length == 0 ? "empty_heroes" : null;
             view.Status.gameObject.SetActive(status != null);
             if (status != null) view.Status.text = locale.Resolve(status == "empty_heroes" && roster && owned.Length > 0
                 ? "arena.draft.filter.empty" : TextPrefix + status);

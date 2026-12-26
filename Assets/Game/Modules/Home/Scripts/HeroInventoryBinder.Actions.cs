@@ -61,6 +61,7 @@ namespace AstralOath.Client.Home
             actionToast.Show(argument==null ? locale.Resolve(ActionText+key) : GameText.Format(locale,ActionText+key,argument),screen);
         }
 
+        // 提交英雄标记，index 为 int 操作序号，token 为 CancellationToken 页面生命周期，返回 Task 至回执处理完成。
         async Task MarkHero(int index,CancellationToken token)
         {
             if(acting || sending || switchingForm || growthApi==null || selected==null || transferOpen)return;
@@ -75,7 +76,7 @@ namespace AstralOath.Client.Home
             acting=true;
             try
             {
-                await DelayedLoadingHint.RunAsync(()=>growthApi.SendHeroAction(command,token),()=>HeroNotice("busy"),token);
+                await growthApi.SendHeroAction(command,token);
                 token.ThrowIfCancellationRequested();
                 if(index==2) GameUiFeedback.Play(view.Back,GameUiFeedback.Sound.ItemLock);
                 if(index==0)

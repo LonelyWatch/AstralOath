@@ -68,6 +68,7 @@ namespace AstralOath.Client.BattleScene
             if (visible) layer.localScale = marker.localScale;
         }
 
+        // 创建或复用状态行。text 是文案，icon 是可选图标，passive 指示被动技配色，返回 void。
         public void Show(string text, Sprite icon, bool passive)
         {
             if (!layer || string.IsNullOrWhiteSpace(text)) return;
@@ -85,17 +86,18 @@ namespace AstralOath.Client.BattleScene
             }
             if (active.Count == Capacity) Retire(0);
             var word = available.Count > 0 ? available.Pop() : CreateWord();
+            word.Root.SetAsLastSibling();
+            word.Root.gameObject.SetActive(true);
             word.Time = 0f;
             word.Text.text = text;
             word.Text.color = passive ? Violet : Gold;
             word.Icon.sprite = icon;
             word.Icon.enabled = icon;
             float width = word.Text.GetPreferredValues(text).x;
+            if (width <= 0f) width = CaptionSize * text.Length;
             word.Text.rectTransform.sizeDelta = new Vector2(width + 2f, Spacing);
-            // The caption stays centered on the actor whether or not an icon precedes it.
-            word.Icon.rectTransform.anchoredPosition = new Vector2(-(width + IconSize) * .5f - IconGap, 0f);
-            word.Root.SetAsLastSibling();
-            word.Root.gameObject.SetActive(true);
+            word.AlignIcon(null);
+            word.Text.SetVerticesDirty();
             word.Root.anchoredPosition = Vector2.up * Baseline;
             word.Opacity.alpha = 0f;
             active.Add(word);
@@ -139,13 +141,15 @@ namespace AstralOath.Client.BattleScene
             hiddenSeconds = 0f;
         }
 
+        // 释放缓存和排版监听。无参数，返回 void。
         public void Dispose()
         {
             Clear();
             while (available.Count > 0)
             {
-                var root = available.Pop().Root;
-                if (root) Destroy(root.gameObject);
+                var word = available.Pop();
+                if (word.Text) word.Text.OnPreRenderText -= word.AlignIcon;
+                if (word.Root) Destroy(word.Root.gameObject);
             }
             if (fallbackOutline) Destroy(fallbackOutline);
             if (ownsLayer && layer) Destroy(layer.gameObject);
@@ -164,6 +168,7 @@ namespace AstralOath.Client.BattleScene
             available.Push(word);
         }
 
+        // 创建可复用的状态行。无参数，返回 Word，仅在文字生成网格时重新定位图标。
         private Word CreateWord()
         {
             var root = MakeRect("Effect Word", layer);
@@ -195,9 +200,12 @@ namespace AstralOath.Client.BattleScene
             text.alignment = TextAlignmentOptions.Center;
             text.fontStyle = FontStyles.Normal;
             text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
             text.richText = false;
             text.raycastTarget = false;
-            return new Word { Root = root, Opacity = opacity, Text = text, Icon = icon };
+            var word = new Word { Root = root, Opacity = opacity, Text = text, Icon = icon };
+            text.OnPreRenderText += word.AlignIcon;
+            return word;
         }
 
         private static RectTransform MakeRect(string name, Transform parent)
@@ -222,6 +230,22 @@ namespace AstralOath.Client.BattleScene
             internal GameText Text;
             internal Image Icon;
             internal float Time;
+
+            // info 为 TMP 完成排版后的网格，首次可为空。按最左字形含描边留出间隔，文字仍位于角色中心，返回 void。
+            internal void AlignIcon(TMP_TextInfo info)
+            {
+                if (!Icon.enabled) return;
+                float left = -.5f * Text.rectTransform.rect.width;
+                if (info != null)
+                    for (int i = 0; i < info.characterCount; i++)
+                    {
+                        var glyph = info.characterInfo[i];
+                        if (!glyph.isVisible) continue;
+                        var vertices = info.meshInfo[glyph.materialReferenceIndex].vertices;
+                        left = Mathf.Min(left, vertices[glyph.vertexIndex].x);
+                    }
+                Icon.rectTransform.anchoredPosition = new Vector2(left - IconSize * .5f - IconGap, 0f);
+            }
         }
     }
 }

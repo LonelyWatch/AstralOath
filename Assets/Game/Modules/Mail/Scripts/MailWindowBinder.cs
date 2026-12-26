@@ -116,8 +116,8 @@ namespace AstralOath.Client.Mail
             Message(null);Get<ScrollRect>("scroll").verticalNormalizedPosition=1;
             try
             {
-                var page=await DelayedLoadingHint.RunAsync(()=>session.ListAsync(requestedHistory,null,scope.Token),
-                    ()=>{if(!Closed&&generation==loadGeneration)Message("loading");},scope.Token);
+                var page=await session.ListAsync(requestedHistory,null,scope.Token);
+                scope.Token.ThrowIfCancellationRequested();
                 if(Closed || generation!=loadGeneration)return false;
                 if(page==null) {loading=false;_ = LoadAsync();return false;}
                 var incoming=page.items ?? Array.Empty<MailLetter>();

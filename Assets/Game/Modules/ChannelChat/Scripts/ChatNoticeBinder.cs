@@ -23,7 +23,16 @@ namespace AstralOath.Client.ChannelChat
             scope.Add(Dispose);
         }
         public Task ShowAsync(string sender,string body)=>ShowAsync(sender,body,null);
-        public async Task ShowAsync(string sender,string body,string stickerId)
+        // 显示文本或表情。sender、body、stickerId 均为 string，分别是昵称、正文和表情 ID。返回 Task 至淡出或被取代。
+        public Task ShowAsync(string sender,string body,string stickerId) => Show(sender,body,stickerId,false);
+
+        // 显示指定奖励。sender、kind、name 均为 string，依次为玩家名、奖励类型和图鉴名称。返回 Task 至提示结束。
+        public Task ShowRewardAsync(string sender,string kind,string name) =>
+            Show(null,ChannelChatLabels.Reward(kind,sender,name),null,true);
+
+        // 绘制登录级浮层。sender、body、stickerId 为 string 昵称、消息、表情，reward 为 bool 是否使用安全奖励模板。
+        // 返回 Task 表示本次停留与淡出结束。普通聊天不得解释外部富文本。
+        async Task Show(string sender,string body,string stickerId,bool reward)
         {
             if(scope.Token.IsCancellationRequested)return;
             int mine=++generation;
@@ -32,13 +41,23 @@ namespace AstralOath.Client.ChannelChat
             var sticker=view.Sticker;
             var senderLabel=view.Sender;
             var bodyLabel=view.Body;
+            senderLabel.gameObject.SetActive(!reward);
+            bodyLabel.richText=reward;
+            bodyLabel.enableAutoSizing=reward;
+            if(reward)
+            {
+                bodyLabel.fontSizeMax=senderLabel.fontSize;
+                bodyLabel.fontSizeMin=senderLabel.fontSize*.72f;
+            }
+            else bodyLabel.fontSize=senderLabel.fontSize;
             sticker.sprite=sprite;
             sticker.gameObject.SetActive(hasSticker);
             senderLabel.text=hasSticker?(sender??"")+":":sender??"";
-            bodyLabel.text=hasSticker?"":":"+(body??"");
+            bodyLabel.text=hasSticker?"":reward?body:":"+(body??"");
             bodyLabel.gameObject.SetActive(!hasSticker);
-            float senderWidth=Mathf.Clamp(senderLabel.GetPreferredValues(senderLabel.text).x,24,300);
-            float bodyWidth=Mathf.Clamp(bodyLabel.GetPreferredValues(bodyLabel.text).x,30,360-senderWidth);
+            float senderWidth=reward ? 0 : Mathf.Clamp(senderLabel.GetPreferredValues(senderLabel.text).x,24,300);
+            float bodyWidth=reward ? Mathf.Clamp(Mathf.Ceil(bodyLabel.GetPreferredValues(bodyLabel.text).x)+4,100,920)
+                : Mathf.Clamp(bodyLabel.GetPreferredValues(bodyLabel.text).x,30,360-senderWidth);
             senderLabel.overflowMode=bodyLabel.overflowMode=TextOverflowModes.Ellipsis;
             var senderRect=senderLabel.rectTransform;senderRect.sizeDelta=new Vector2(senderWidth,39);
             var bodyRect=bodyLabel.rectTransform;bodyRect.sizeDelta=new Vector2(bodyWidth,39);

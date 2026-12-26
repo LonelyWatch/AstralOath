@@ -69,6 +69,7 @@ namespace AstralOath.Client.Arena
             art = draftArt ? draftArt.Heroes.ToDictionary(h => h.Id, StringComparer.Ordinal) : new Dictionary<string, ArenaDraftArt.Hero>();
         }
 
+        // 加载竞技场列表，scope 为 BindingScope 页面作用域，返回 Task 等待首屏就绪。
         public async Task OpenAsync(BindingScope scope)
         {
             page = scope;
@@ -110,8 +111,7 @@ namespace AstralOath.Client.Arena
             view.Text("status").text = "";
             try
             {
-                var state = await DelayedLoadingHint.RunAsync(()=>listing(scope.Token),
-                    ()=>view.Text("status").text=locale.Resolve("arena.loading"),scope.Token);
+                var state = await listing(scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
                 previews=new FormationPresenter.PreviewCache(scope);
@@ -326,8 +326,7 @@ namespace AstralOath.Client.Arena
             {
                 if (!editable)
                 {
-                    var record = await DelayedLoadingHint.RunAsync(()=>clearTeam(stage.stage,scope.Token),
-                        ()=>title.text=locale.Resolve("arena.loading"),scope.Token);
+                    var record = await clearTeam(stage.stage,scope.Token);
                     scope.Token.ThrowIfCancellationRequested();
                     title.text = Format("tower.first_team", stage.stage);
                     for (int i = 0; i < 4; i++)
@@ -352,7 +351,6 @@ namespace AstralOath.Client.Arena
                     // 慢请求仍允许返回，不让上一次的队伍在等待时接收操作。
                     shared.gameObject.SetActive(false);
                     scope.Add(()=>{if(shared)shared.gameObject.SetActive(true);});
-                    title.text=locale.Resolve("arena.loading");
                     group.alpha=1;group.interactable=true;
                 },scope.Token);
                 scope.Token.ThrowIfCancellationRequested();

@@ -653,7 +653,7 @@ namespace AstralOath.Client.BattleScene
             actionFeedback.SetPaused(value);
             UpdateSkillAvailability();
             hud.Require<GameButton>("soulBurn").interactable = CanAct && BurnSlot() >= 0;
-            binder.SetAutoInteractable(!value && !useSoulBurn && Snapshot.Outcome == BattleOutcome.InProgress);
+            binder.SetAutoInteractable(!value && CanSwitchAuto && Snapshot.Outcome == BattleOutcome.InProgress);
             SyncTargetSelection();
             UpdateDungeonHudCover();
         }
@@ -744,7 +744,20 @@ namespace AstralOath.Client.BattleScene
             }
             ShowOnlineResult();
         }
-        private bool CanAct => !entering && !autoBattle && !IsPaused && !Busy && !onlineInputSuspended &&
+        private bool panelOpen;
+
+        // visible 为聊天或帮助是否遮挡操作。单人演出可暂停，实时对局照常同步，仅锁住本机点选。返回 void。
+        internal void ShowPanel(bool visible)
+        {
+            panelOpen = visible;
+            SetPaused(visible);
+            if (IsPaused) return;
+            UpdateSkillAvailability();
+            hud.Require<GameButton>("soulBurn").interactable = CanAct && BurnSlot() >= 0;
+            SyncTargetSelection();
+        }
+
+        private bool CanAct => !panelOpen && !entering && !autoBattle && !IsPaused && !Busy && !onlineInputSuspended &&
             Snapshot.Outcome == BattleOutcome.InProgress &&
             (online == null || online.CanSubmit) &&
             Actor?.Slot.Side == BattleSide.Ally && !ai.IsForcedAction(Snapshot);
@@ -755,6 +768,7 @@ namespace AstralOath.Client.BattleScene
             finally
             {
                 UpdateDungeonHudCover();
+                if (!IsPaused) dungeonAutoSkills?.Tick(delta);
                 frenzyPanel?.Update(!entering && !cinematicVisible ? Snapshot : null);
                 foreach (var view in views.Values)
                 {
@@ -839,7 +853,8 @@ namespace AstralOath.Client.BattleScene
             {
                 // Travelling starts as soon as the bodies fade. Keep the old
                 // roster's smoke on its action clock without advancing combat.
-                foreach(var view in views.Values)view.TickDeath(Mathf.Max(0f,actionDelta));
+                float remaining=waveTransition.VictoryTimeLeft;
+                foreach(var view in views.Values)view.TickDeath(Mathf.Max(0f,actionDelta),delta,remaining);
                 if(!dungeonOverlayBlocked && dungeonClearPresented && TryGetWorldPress(out _))waveTransition.RequestResult();
                 waveTransition.Tick(delta);
                 return;
@@ -1040,9 +1055,17 @@ namespace AstralOath.Client.BattleScene
 
         private bool CanUseAuto=>online==null || online.Mode==OnlineBattleMode.Dungeon;
 
+        private bool CanSwitchAuto => CanUseAuto && (!useSoulBurn || dungeonSpeed != null);
+
+        // 切换自动意图。无参数，返回 void。原本只选中、还未提交的烧魂随手动操作取消。
         public void ToggleAuto()
         {
-            if (!CanUseAuto || IsPaused || useSoulBurn || Snapshot.Outcome != BattleOutcome.InProgress) return;
+            if (!CanSwitchAuto || IsPaused || Snapshot.Outcome != BattleOutcome.InProgress) return;
+            if (useSoulBurn && !onlineInputSuspended)
+            {
+                useSoulBurn = false;
+                binder.CancelSimulationBurn();
+            }
             autoBattle = !autoBattle;
             lastClickedSkill = -1;
             binder.SetAutoEnabled(autoBattle);
@@ -1072,7 +1095,7 @@ namespace AstralOath.Client.BattleScene
                 binder.ArmSimulationBurn(index);
                 voice.PlayBurnReady();
             }
-            binder.SetAutoInteractable(CanUseAuto && !useSoulBurn);
+            binder.SetAutoInteractable(CanSwitchAuto);
             UpdateSkillAvailability();
             ShowPrompt();
         }
@@ -2451,9 +2474,16 @@ namespace AstralOath.Client.BattleScene
                 if (BlocksNextAction && stage?.HidesDefeatPose(Actor) == true) return;
                 TickDeath(delta);
             }
-            public void TickDeath(float delta)
+            // delta 为演出秒数，frame、remaining 为当前帧与胜利徽标的剩余秒数。返回 void。
+            // 仅在胜利遮罩下把残留烟尘的尾段压进剩余时间，不改变死亡姿势、过波或战斗逻辑。
+            public void TickDeath(float delta, float frame = 0f, float remaining = float.PositiveInfinity)
             {
                 if (death?.IsRunning != true) return;
+                if (death.BodyComplete && remaining < float.PositiveInfinity && frame > 0f)
+                {
+                    float portion = frame >= remaining ? 1f : frame / remaining;
+                    delta = Mathf.Max(delta, death.RemainingSeconds * portion);
+                }
                 Actor.TickDefeatPose(Mathf.Min(delta, death.RemainingPoseSeconds));
                 death.Tick(delta);
                 markerGroup.alpha = originalMarkerAlpha * death.StatusOpacity;

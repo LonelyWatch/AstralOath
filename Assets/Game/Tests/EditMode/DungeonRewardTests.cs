@@ -32,7 +32,7 @@ namespace AstralOath.Client.Tests
             try
             {
                 var result=new DungeonRewardDto{battleId="receipt-only",outcome="ally_win",rank=8,accountExperience=3960,
-                    items=new[]{new DungeonItemDto{id="gold",quantity=9308}},heroes=new[]{new DungeonRewardHero{hero=new DungeonHeroDto{instanceId="owned",templateId="c1001",name="Ras",level=27,stars=5},experience=null}}};
+                    items=new[]{new DungeonItemDto{id="gold",quantity=9308}},heroes=new[]{new DungeonRewardHero{hero=new DungeonHeroDto{instanceId="owned",templateId="c1001",name="幻影的泰妮布里雅",level=27,stars=5},experience=null}}};
                 int statistics=0;
                 var services=new DungeonUiServices{ShowStatistics=(_,__)=>{statistics++;return Task.CompletedTask;}};
                 var opening=new DungeonRewardBinder(new DungeonReward(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(owner,result);
@@ -45,6 +45,17 @@ namespace AstralOath.Client.Tests
                 Assert.That(map.Require<GameObject>("normalActions").GetComponent<CanvasGroup>().alpha,Is.EqualTo(1));
                 map.Require<GameButton>("details").onClick.Invoke();Assert.That(statistics,Is.EqualTo(1),"Cancel must restore a usable existing statistics action.");
                 Assert.That(map.Require<BindingMap>("account").Require<GameObject>("progressRoot").activeSelf,Is.False,"Do not invent an account percentage from gained XP alone.");
+                var name=map.Require<BindingMap>("hero0").Require<GameText>("name");
+                var account=map.Require<BindingMap>("account");
+                var prefix=(RectTransform)account.transform.Find("RankPrefix");
+                var progress=(RectTransform)account.Require<GameObject>("progressRoot").transform;
+                float Left(RectTransform current)=>current.anchoredPosition.x+current.rect.xMin*current.localScale.x;
+                Assert.That(name.text,Is.EqualTo("幻影的泰妮布里雅"));
+                Assert.That(name.overflowMode,Is.EqualTo(TMPro.TextOverflowModes.Overflow));
+                Assert.That(name.rectTransform.localScale.x,Is.LessThan(name.rectTransform.localScale.y));
+                Assert.That(name.preferredWidth*name.rectTransform.localScale.x,Is.LessThanOrEqualTo(191f));
+                Assert.That(Left(prefix),Is.EqualTo(Left(progress)).Within(1f));
+                Assert.That(map.Require<GameText>("rank").rectTransform.anchoredPosition.x-prefix.anchoredPosition.x,Is.EqualTo(74f).Within(1f));
                 Assert.That(result.items[0].quantity,Is.EqualTo(9308));LogAssert.NoUnexpectedReceived();
             }
             finally{owner.Dispose();Object.DestroyImmediate(root);}

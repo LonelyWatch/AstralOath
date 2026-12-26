@@ -88,6 +88,7 @@ namespace AstralOath.Client.Home
             Tr<Image>("check").enabled=excludeMoonlight;
         }
 
+        // 打开传送，token 为 CancellationToken 窗口生命周期，返回 Task 至最新名册已绑定。
         async Task BeginTransfer(CancellationToken token)
         {
             if(acting||transferOpen||growthApi==null||switchingForm||GrowthOverlayVisible||sending)return;
@@ -95,7 +96,7 @@ namespace AstralOath.Client.Home
             try
             {
                 // Re-read equipment, flags, team membership and server prices after any edits.
-                var fresh=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchAsync(token),()=>HeroNotice("busy"),token);
+                var fresh=await growthApi.FetchAsync(token);
                 token.ThrowIfCancellationRequested();
                 snapshot=fresh;
                 priorHero=selected?.instanceId;
@@ -299,7 +300,7 @@ namespace AstralOath.Client.Home
             acting=true;
             try
             {
-                var result=await DelayedLoadingHint.RunAsync(()=>growthApi.SendHeroAction(command,token),()=>HeroNotice("busy"),token);
+                var result=await growthApi.SendHeroAction(command,token);
                 token.ThrowIfCancellationRequested();
                 rosterWindows.CloseOverlay(TransferQuestion);
                 transferSelection.Clear();

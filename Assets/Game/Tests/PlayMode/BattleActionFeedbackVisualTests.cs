@@ -202,6 +202,15 @@ namespace AstralOath.Client.Tests
             Call(unit, "LateTick", camera);
             Assert.That(layer.gameObject.activeInHierarchy, Is.True);
             Assert.That(layer.GetComponentInParent<Canvas>().overrideSorting, Is.True);
+            Call(words,"Clear");
+            Call(simulation,"ShowStatusWord",unit,BattleStatusKind.Poison);
+            Call(unit,"TickEffectWords",.15f);
+            Call(unit,"LateTick",camera);
+            yield return Capture("Poison");
+            var label=layer.GetComponentInChildren<AstralOath.Client.Common.GameText>();
+            var badge=label.transform.parent.GetComponentInChildren<UnityEngine.UI.Image>().rectTransform;
+            label.ForceMeshUpdate();
+            Assert.That(label.textInfo.characterInfo[0].bottomLeft.x,Is.GreaterThan(badge.anchoredPosition.x+badge.rect.width*.5f+1));
         }
 
         // 无参数，返回 IEnumerator。分批给实景四人施加强化、回血和移除粒子，验证叠加光不会盖住前排。

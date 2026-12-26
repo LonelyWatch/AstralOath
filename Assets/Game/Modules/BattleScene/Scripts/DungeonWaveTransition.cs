@@ -55,6 +55,9 @@ namespace AstralOath.Client.BattleScene
         int phase;
         bool isBoss,disposed,clearLoop;
         float clearStartSeconds,bossRevealSeconds;
+        private float ResultTime => clearStartSeconds+(failed?0:Mathf.Min(.35f,art.clearHoldSeconds));
+        internal float VictoryTimeLeft => phase==3 && !failed && IsRunning
+            ? Mathf.Max(0f,ResultTime-elapsed) : float.PositiveInfinity;
         float entryTime,encounterScale;
         internal Action ArrivalEncounterStarted;
         // The minimap follows the same clock as the ground and the party.
@@ -235,7 +238,8 @@ namespace AstralOath.Client.BattleScene
                 {clearLoop=true;Outcome.Play(failed?"loop":art.clearLoopAnimation,true);}
                 // Defeat controls overlay the looping source scene. A victory tap
                 // hands off early, with a bounded fallback for unattended battles.
-                if(IsRunning && elapsed>=clearStartSeconds+(failed?0:art.clearHoldSeconds))RequestResult();
+                // 旧包的三秒静止尾帧只保留短暂停顿。回执未到时保持徽标，手动跳过和失败流程独立。
+                if(IsRunning && elapsed>=ResultTime)RequestResult();
                 return;
             }
             if(phase==0)

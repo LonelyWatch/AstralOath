@@ -123,6 +123,7 @@ namespace AstralOath.Client.Home
             Refresh(false);
         }
 
+        // 刷新英雄神器列表。reset 为 bool 是否复位滚动位置，返回 bool 表示是否接管当前视图。
         private bool RefreshHeroEquipment(bool reset)
         {
             if (!heroPage) return false;
@@ -156,8 +157,8 @@ namespace AstralOath.Client.Home
             HeroControl<GameText>("capacity").text = snapshot == null ? "" : Format("capacity",snapshot.used,snapshot.capacity);
             HeroControl<GameText>("sortLabel").text = locale.Resolve(sortCaptionKeys[pickerOptions.order]);
             var status = HeroControl<GameText>("status");
-            status.gameObject.SetActive(loading ? loadingHint : failed || selected == null || failure != null);
-            status.text = loading&&!loadingHint?"":Local(failure ?? (loading ? "loading" : failed ? "load_failed" : "no_matches"));
+            status.gameObject.SetActive(!loading && (failed || selected == null || failure != null));
+            status.text = loading ? "" : Local(failure ?? (failed ? "load_failed" : "no_matches"));
             HeroControl<GameButton>("retry").gameObject.SetActive(failed);
             HeroControl<GameObject>("content").SetActive(selected != null);
             if (reset) { heroList.StopMovement(); heroList.content.anchoredPosition=Vector2.zero; }

@@ -232,8 +232,8 @@ namespace AstralOath.Client.Summon
             view.Text("resultTitle").text = L("result.title");
             if (view.Music) player.PlayTheme(view.Music, ceremony: false);
             SetStatus(null);
-            await DelayedLoadingHint.RunAsync(()=>ReadState(scope.Token,initial),
-                ()=>SetStatus("status.loading"),scope.Token);
+            await ReadState(scope.Token,initial);
+            scope.Token.ThrowIfCancellationRequested();
             if (api.Pending != null && !scope.Token.IsCancellationRequested)
                 SetStatus("status.recover");
         }

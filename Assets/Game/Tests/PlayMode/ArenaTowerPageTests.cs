@@ -664,8 +664,9 @@ namespace AstralOath.Client.Tests
                 delayedSelection=new TaskCompletionSource<TowerSquadsDto>();
                 page.Require<GameButton>("challenge").onClick.Invoke();
                 await Task.Delay(DelayedLoadingHint.DelayMilliseconds+150);
-                Assert.That(gate.alpha==1 && gate.interactable,Is.True,"慢网应能看到加载提示并返回");
-                Assert.That(overlay.Require<GameText>("title").text,Is.EqualTo(locale.Resolve("arena.loading")));
+                Assert.That(gate.alpha==1 && gate.interactable,Is.True,"慢网应能随时返回");
+                Assert.That(overlay.Require<GameText>("title").text,Is.Empty);
+                Assert.That(overlay.Require<BindingMap>("formation").gameObject.activeSelf,Is.False);
                 overlay.Require<GameButton>("back").onClick.Invoke();
                 delayedSelection.SetResult(saved);
                 await Task.Yield();

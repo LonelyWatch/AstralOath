@@ -19,6 +19,7 @@ namespace AstralOath.Client.Arena
         private readonly ArenaDraftArt draftArt;
         private BindingMap Lineup => view.Map.Require<BindingMap>("lineup");
 
+        // 展开战绩统计，result 为 JObject 结算，detail 为 BindingScope 详情作用域。返回 Task 等待统计绑定完成。
         private async Task OpenStatistics(JObject result, BindingScope detail)
         {
             if (loadingReplay || showStatistics==null || detail.Token.IsCancellationRequested) return;
@@ -31,8 +32,8 @@ namespace AstralOath.Client.Arena
             replay.interactable=false;
             try
             {
-                await DelayedLoadingHint.RunAsync(()=>showStatistics(result,opening),
-                    ()=>ReplayStatus(L("record.loading")),opening.Token);
+                await showStatistics(result,opening);
+                opening.Token.ThrowIfCancellationRequested();
                 if(!opening.Token.IsCancellationRequested)ReplayStatus(previous);
             }
             catch(OperationCanceledException) when(opening.Token.IsCancellationRequested){}

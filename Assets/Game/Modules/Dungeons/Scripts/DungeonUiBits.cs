@@ -78,6 +78,7 @@ namespace AstralOath.Client.Dungeons
             Canvas.willRenderCanvases += Paint; scope.Add(() => Canvas.willRenderCanvases -= Paint); Paint();
         }
 
+        // 静默请求，scope 为 BindingScope 页面作用域，status 为 GameText 错误栏，locale 为 ILocaleService 本地化服务，operation 为 Func<CancellationToken,Task<T>> 网络操作。返回 Task<T> 表示响应，超时或网络故障返回默认值。
         internal static async Task<T> Request<T>(BindingScope scope, GameText status, ILocaleService locale,
             Func<CancellationToken, Task<T>> operation)
         {
@@ -87,21 +88,19 @@ namespace AstralOath.Client.Dungeons
             status.text = "";
             try
             {
-                return await DelayedLoadingHint.RunAsync(async () =>
+                timeout.Token.ThrowIfCancellationRequested();
+                var task = operation(timeout.Token);
+                var canceled = Task.Delay(Timeout.Infinite, wait.Token);
+                if (await Task.WhenAny(task, canceled) != task)
                 {
-                    var task = operation(timeout.Token);
-                    var canceled = Task.Delay(Timeout.Infinite, wait.Token);
-                    if (await Task.WhenAny(task, canceled) != task)
-                    {
-                        // Services own cancellation; observe an uncooperative late fault without touching Unity.
-                        _ = task.ContinueWith(t => { var ignored = t.Exception; }, CancellationToken.None,
-                            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-                        timeout.Token.ThrowIfCancellationRequested();
-                    }
-                    var result = await task;
+                    // Services own cancellation; observe an uncooperative late fault without touching Unity.
+                    _ = task.ContinueWith(t => { var ignored = t.Exception; }, CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
                     timeout.Token.ThrowIfCancellationRequested();
-                    return result;
-                }, () => { if (status && !scope.Token.IsCancellationRequested) status.text = locale.Resolve("dungeon.loading"); }, timeout.Token);
+                }
+                var result = await task;
+                timeout.Token.ThrowIfCancellationRequested();
+                return result;
             }
             catch (OperationCanceledException) when (!scope.Token.IsCancellationRequested)
             { if (status) status.text = locale.Resolve("dungeon.timeout"); return default; }

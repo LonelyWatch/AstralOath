@@ -200,7 +200,7 @@ namespace AstralOath.Client.Tests
                 chats++;
                 return chatOpening = (Task)Call(navigation, "OpenChannelAsync", root, token);
             };
-            Call(host, "SetTowerChat", showChat);
+            Call(host, "SetHudActions", new BattleHudActions { Chat = showChat });
             Call(host, "PrepareOnline", online, source, catalog);
             var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
             var gate = hud.GetComponent<CanvasGroup>();

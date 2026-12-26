@@ -174,6 +174,7 @@ namespace AstralOath.Client.Home
             growthBag.gameObject.SetActive(materials||tools);
         }
 
+        // 准备成长物品，token 为 CancellationToken 取消标记，返回 Task 至当前页刷新完成。
         private async Task LoadGrowthBag(CancellationToken token)
         {
             var read=++bagReadVersion;
@@ -186,8 +187,7 @@ namespace AstralOath.Client.Home
             try
             {
                 if(growthApi==null)throw new InvalidOperationException();
-                var fresh=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthBagAsync(token),
-                    ()=>{if(read==bagReadVersion&&tab==requested)growthBag.Require<GameText>("status").text=locale.Resolve(TextPrefix+"loading");},token);
+                var fresh=await growthApi.FetchGrowthBagAsync(token);
                 token.ThrowIfCancellationRequested();
                 if(read!=bagReadVersion || tab!=requested)return;
                 growthBagState=fresh;PaintGrowthBag();
@@ -298,8 +298,7 @@ namespace AstralOath.Client.Home
             status.text = "";
             try
             {
-                var latest = await DelayedLoadingHint.RunAsync(() => fetch(token),
-                    () => { if (item == bagItem && tab == Tab.Tools) status.text = locale.Resolve(TextPrefix + "loading"); }, token);
+                var latest = await fetch(token);
                 token.ThrowIfCancellationRequested();
                 if (item != bagItem || tab != Tab.Tools) return;
                 status.text = "";
@@ -369,22 +368,20 @@ namespace AstralOath.Client.Home
                 await window.ShowPageAsync(async opening =>
                 {
                     var current = opening.Token;
-                    await DelayedLoadingHint.RunAsync(async () =>
+                    current.ThrowIfCancellationRequested();
+                    var latest = await fetch(current);
+                    current.ThrowIfCancellationRequested();
+                    snapshot = latest;
+                    pickerCandidates = (latest?.heroes ?? Array.Empty<HeroInventoryItem>()).Where(CanReceivePotion).ToArray();
+                    var ids = pickerCandidates.Select(hero => hero.templateId).Where(artwork.ContainsKey);
+                    var faces = await characterArt.AcquireThumbnailsAsync(ids, opening);
+                    current.ThrowIfCancellationRequested();
+                    pickerFaces = faces;
+                    faces.BeforeRelease(() =>
                     {
-                        var latest = await fetch(current);
-                        current.ThrowIfCancellationRequested();
-                        snapshot = latest;
-                        pickerCandidates = (latest?.heroes ?? Array.Empty<HeroInventoryItem>()).Where(CanReceivePotion).ToArray();
-                        var ids = pickerCandidates.Select(hero => hero.templateId).Where(artwork.ContainsKey);
-                        var faces = await characterArt.AcquireThumbnailsAsync(ids, opening);
-                        current.ThrowIfCancellationRequested();
-                        pickerFaces = faces;
-                        faces.BeforeRelease(() =>
-                        {
-                            foreach (var tile in potionTiles)
-                                if (tile) SetSprite(tile.GetComponent<BindingMap>().Require<BindingMap>("avatar").Require<Image>("face"), null);
-                        });
-                    }, () => status.text = locale.Resolve(TextPrefix + "loading"), current);
+                        foreach (var tile in potionTiles)
+                            if (tile) SetSprite(tile.GetComponent<BindingMap>().Require<BindingMap>("avatar").Require<Image>("face"), null);
+                    });
                     current.ThrowIfCancellationRequested();
                     if (bagItem != item || tab != Tab.Tools) { ReleasePotionPicker(); return; }
 

@@ -35,8 +35,7 @@ namespace AstralOath.Client.BattleScene
             top.Cover(!topVisible, outcome && topVisible);
         }
         internal void SetPlayerSkillsVisible(bool visible){skillsVisible=visible;skills.Cover(!combatVisible||!skillsVisible);}
-        // The dungeon run displays the strip over the otherwise invisible combat HUD.
-        // Bypass only the parent fade, keeping the entry input gate closed.
+        // 开场只放行顶栏。参数 visible 为是否进场，返回 void，战场和技能仍受父级输入门控制。
         internal void ShowEntryTop(bool visible)
         {
             var strip=top.Canvas;
@@ -47,7 +46,7 @@ namespace AstralOath.Client.BattleScene
                 previousIgnore=strip.ignoreParentGroups;
                 previousRaycasts=strip.blocksRaycasts;
                 strip.ignoreParentGroups=true;
-                strip.blocksRaycasts=false;
+                strip.blocksRaycasts=true;
             }
             else
             {

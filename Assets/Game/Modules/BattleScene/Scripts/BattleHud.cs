@@ -10,13 +10,12 @@ namespace AstralOath.Client.BattleScene
     {
         public override string PrefabPath => "battle/battle-hud";
 
-        // map 为战斗 HUD 绑定表。返回由旧版聊天图片补齐的通用按钮，同一 HUD 重绑时复用。
-        internal static GameButton ChatButton(BindingMap map)
+        // map 为 HUD，name 为旧预制上的按钮图，返回共用的可点击入口，重绑不重复添加组件。
+        internal static GameButton TopButton(BindingMap map, string name)
         {
-            var icon = map.Require<GameButton>("pause").transform.parent.Find("Chat").GetComponent<Image>();
+            var icon = map.Require<GameButton>("pause").transform.parent.Find(name).GetComponent<Image>();
             if (!icon.TryGetComponent<GameButton>(out var button))
                 button = icon.gameObject.AddComponent<GameButton>();
-            icon.raycastTarget = true;
             button.targetGraphic = icon;
             return button;
         }
@@ -58,6 +57,11 @@ namespace AstralOath.Client.BattleScene
                 // These generic components belong to the authored HUD object, survive a restart,
                 // and are released with that object; no feature component is attached to a prefab.
                 RaiseCanvas(pause.gameObject, ownerCanvas, PauseOrder);
+                foreach (var name in new[] { "Auto", "Speed", "Chat", "Help" })
+                {
+                    var control = pause.transform.parent.Find(name);
+                    if (control) RaiseCanvas(control.gameObject, ownerCanvas, PauseOrder);
+                }
                 var panel = Rect(map.transform, "Pause Panel", Vector2.zero, Vector2.zero);
                 root = panel.gameObject;
                 panel.anchorMin = Vector2.zero;

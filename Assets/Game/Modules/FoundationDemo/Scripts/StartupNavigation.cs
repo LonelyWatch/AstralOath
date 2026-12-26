@@ -620,6 +620,7 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Add(loading.Dispose);
                     scope.Add(release);
                     var draft = new ArenaDraftBinder(draftView, api, locale, draftArt, characterArt, windows, assets, scenes, ReopenRoomAsync);
+                    draft.BattleActions = CreateBattleActions();
                     scope.Add(draft.Dispose);
                     return draft.OpenAsync(state, scope);
                 });
@@ -700,6 +701,33 @@ namespace AstralOath.Client.FoundationDemo
             try { await OpenRoom(await api.GetAsync(roomId, token), token); }
             catch (ArenaRequestException) { await ReturnToDirectory(); }
         }
+
+        // 根据当前会话提供战斗窗口入口。无参数，返回只由该场景持有的 BattleHudActions。
+        private BattleHudActions CreateBattleActions() => new BattleHudActions
+        {
+            Chat = chatSession == null ? null : OpenChannelAsync,
+            Help = (root, owner) => OpenHelpPanel("contents_1", owner, root),
+            Return = () => ExitResultAsync(false)
+        };
+
+        // lobby 表示从副本直接回大厅。返回切换任务，黑幕覆盖目标页数据准备、原场景卸载及首帧布局。
+        private Task ExitResultAsync(bool lobby) => fade.RunAsync(async () =>
+        {
+            if (lobby)
+            {
+                string old = dungeonBattleId;
+                dungeonBattleId = null;
+                try { await BattleOnlineLaunch.ExitAsync(); }
+                catch { dungeonBattleId = old; throw; }
+                dungeonResultScope?.Dispose();
+                dungeonResultScope = null;
+                await ShowHome();
+            }
+            else await BattleOnlineLaunch.ExitAsync();
+            token.ThrowIfCancellationRequested();
+            Canvas.ForceUpdateCanvases();
+            await Task.Yield();
+        }, token);
 
         // 无参数，返回 Task。在卸载战斗前恢复副本、回放记录、竞技场塔或仍有权限访问的模拟战页面。
         private async Task ReturnFromBattleAsync()

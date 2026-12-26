@@ -29,6 +29,25 @@ namespace AstralOath.Client.Tests
     {
         const BindingFlags Members=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance;
         Scene scene;BindingScope owner;IDisposable session;
+
+        // target 表示顶栏实际节点。使用当前输入系统验证最先命中的控制，返回 void。
+        static void AssertTopHit(Transform target)
+        {
+            Canvas.ForceUpdateCanvases();
+            var input=UnityEngine.EventSystems.EventSystem.current;
+            var button=target.GetComponent<GameButton>();
+            Assert.That(button&&button.IsInteractable()&&button.targetGraphic.raycastTarget,Is.True,target.name);
+            var raycaster=target.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>();
+            var pointer=new UnityEngine.EventSystems.PointerEventData(input)
+            {
+                position=RectTransformUtility.WorldToScreenPoint(raycaster.eventCamera,target.position)
+            };
+            var hits=new List<UnityEngine.EventSystems.RaycastResult>();
+            input.RaycastAll(pointer,hits);
+            Assert.That(hits.Count,Is.Positive,target.name);
+            Assert.That(hits[0].gameObject.GetComponentInParent<GameButton>(),Is.SameAs(button),
+                target.name+" blocked by "+hits[0].gameObject.name);
+        }
         static object Field(object target,string name)=>target.GetType().GetField(name,Members).GetValue(target);
         static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Members).Invoke(target,args);
         static JObject Json(object value)=>JObject.FromObject(value,JsonSerializer.Create(new JsonSerializerSettings{ContractResolver=new CamelCasePropertyNamesContractResolver()}));
@@ -458,7 +477,13 @@ namespace AstralOath.Client.Tests
             Assert.That((bool)stagedVoice.GetType().GetProperty("IsAvailable",Members).GetValue(stagedVoice),Is.True);
             var transitions=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
             var waveArt=(DungeonWaveArt)Field(host,"waveArt");Assert.That(waveArt.stages,Is.Not.Empty,"Generate the reviewed layered dungeon stage first.");
-            int abandoned=0,restarted=0;
+            int abandoned=0,restarted=0,chatOpened=0;
+            var chatClosed=new TaskCompletionSource<bool>();
+            Func<Transform,System.Threading.CancellationToken,Task> openChat=(root,cancellation)=>
+            {
+                chatOpened++;return chatClosed.Task;
+            };
+            Call(host,"SetHudActions",new BattleHudActions{Chat=openChat,Help=(_,__)=>Task.CompletedTask});
             Call(host,"SetDungeonUi",new DungeonBattleUi("原素材多波验证",_=>{abandoned++;return Task.CompletedTask;},_=>{restarted++;return Task.CompletedTask;},waveArt.stages[0].stageIds[0]));
             Call(host,"PrepareOnline",session,transitions,displayCatalog);
             var simulation=Field(host,"simulation");var hud=(BindingMap)Field(host,"hud");
@@ -510,8 +535,20 @@ namespace AstralOath.Client.Tests
                     AssertTravelMap(hud,true,true,(float)Field(entryRun,"elapsed")/waveArt.entryRunSeconds);
                     Assert.That(topGroup.ignoreParentGroups,Is.True,"The upper controls remain visible over the run.");
                     Assert.That(topGroup.alpha,Is.GreaterThan(.95f));
-                    Assert.That(topGroup.blocksRaycasts,Is.False,"Do not bypass the entry input gate.");
+                    Assert.That(topGroup.blocksRaycasts,Is.True,"开场跑动期间顶栏应能操作，战场仍锁定。");
                     capturedArrival=true;yield return Capture("InitialRunning");
+                    foreach (string key in new[]{"Help","Speed","Auto","Chat","Pause"})
+                        AssertTopHit(topGroup.transform.Find(key));
+                    var chatIcon=topGroup.transform.Find("Chat");
+                    var chat=chatIcon.GetComponent<GameButton>();
+                    Assert.That(chat,Is.Not.Null,"副本开场右上角的聊天必须是可用入口。");
+                    Assert.That(chat.IsInteractable()&&chat.targetGraphic.raycastTarget,Is.True);
+                    chat.onClick.Invoke();chat.onClick.Invoke();
+                    Assert.That(chatOpened,Is.EqualTo(1));
+                    Assert.That(host.IsPaused,Is.True);
+                    chatClosed.SetResult(true);
+                    yield return null;
+                    Assert.That(host.IsPaused,Is.False);
                 }
             }
             Assert.That(capturedArrival,Is.True);
@@ -557,6 +594,13 @@ namespace AstralOath.Client.Tests
             Assert.That(missing,Is.Empty,string.Join("\n",missing));
             Assert.That(hud.transform.Find("DungeonNpcPortrait"),Is.Null,"The active-unit HUD must never spawn an animated monster model.");
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True);
+            var arrows=hud.Require<GameButton>("auto").transform.Find("AutoArrows");
+            Assert.That(arrows&&arrows.gameObject.activeSelf,Is.True);
+            var angle=arrows.localRotation;
+            Call(Field(host,"binder"),"Tick",.1f);
+            Assert.That(Quaternion.Angle(angle,arrows.localRotation),Is.GreaterThan(5f));
+            Assert.That(hud.Require<GameButton>("auto").transform.localRotation,Is.EqualTo(Quaternion.identity));
+            yield return Capture("AutoActive");
             Assert.That(autoPanel.alpha,Is.EqualTo(1f));
             Assert.That(autoPanel.blocksRaycasts,Is.True);
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.False);
@@ -803,7 +847,7 @@ namespace AstralOath.Client.Tests
                         Assert.That(header.gameObject.activeInHierarchy,Is.False,"CLEAR must retire the boss header.");
                         Assert.That(notifications,Is.Zero,"The reward page must wait for the original CLEAR presentation.");
                         var player=(AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"clear");
-                        if(!clear && player.CurrentAnimation==waveArt.clearLoopAnimation && player.Time>.4f)
+                        if(!clear && player.CurrentAnimation==waveArt.clearLoopAnimation && player.Time>.08f)
                         {AssertDungeonHud(hud,false,true);clear=true;yield return Capture("Clear");}
                     }
                 }

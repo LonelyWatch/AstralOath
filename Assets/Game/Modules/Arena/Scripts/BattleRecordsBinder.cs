@@ -58,6 +58,7 @@ namespace AstralOath.Client.Arena
             if(busy||all==value)return Task.CompletedTask;
             all=value;page=0;cursors.Clear();cursors.Add(null);return ReadPage();
         }
+        // 静默读取当前页，无参数，返回 Task 至本页渲染或请求取消。
         private async Task ReadPage()
         {
             if(owner==null)return;
@@ -65,8 +66,7 @@ namespace AstralOath.Client.Arena
             SetBusy(true);Text("status","");
             try
             {
-                var result=await DelayedLoadingHint.RunAsync(()=>api.ListAsync(all,cursors[page],current.Token),
-                    ()=>Text("status",L("record.loading")),current.Token);current.Token.ThrowIfCancellationRequested();
+                var result=await api.ListAsync(all,cursors[page],current.Token);current.Token.ThrowIfCancellationRequested();
                 rows?.Dispose();rows=new BindingScope(owner.Token);
                 var items=result["records"] as JArray??throw new InvalidOperationException();
                 if(items.Count>20)throw new InvalidOperationException("Unbounded record page.");
@@ -131,8 +131,7 @@ namespace AstralOath.Client.Arena
             if(busy)return;SetBusy(true);Text("status","");
             try
             {
-                var detail=await DelayedLoadingHint.RunAsync(()=>api.DetailAsync(id,token),
-                    ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();
+                var detail=await api.DetailAsync(id,token);token.ThrowIfCancellationRequested();
                 if(!Competitive(detail?["record"])) throw new InvalidOperationException("Unexpected battle record mode.");
                 if (start && ReplayAvailable(detail) && !MatchesPresentation(detail))
                 {
@@ -141,8 +140,7 @@ namespace AstralOath.Client.Arena
                     return;
                 }
                 selected=detail;
-                await DelayedLoadingHint.RunAsync(()=>BindTeams(detail,token),
-                    ()=>Text("status",L("record.loading")),token);
+                await BindTeams(detail,token);
                 token.ThrowIfCancellationRequested();
                 bool available=ReplayAvailable(detail);
                 var playButton = view.Map.Require<GameButton>("detailReplay");
@@ -168,11 +166,9 @@ namespace AstralOath.Client.Arena
             loadingReplay=true;SetBusy(true);view.Map.Require<GameButton>("detailReplay").interactable=false;
             try
             {
-                await DelayedLoadingHint.RunAsync(async()=>
-                {
-                    var tape=await api.TapeAsync((string)detail["record"]["id"],preparing);preparing.ThrowIfCancellationRequested();
-                    await play(detail,tape,preparing);
-                },()=>ReplayStatus(L("record.replay.preparing")),preparing);
+                preparing.ThrowIfCancellationRequested();
+                var tape=await api.TapeAsync((string)detail["record"]["id"],preparing);preparing.ThrowIfCancellationRequested();
+                await play(detail,tape,preparing);
                 if(owner!=null&&!preparing.IsCancellationRequested)ReplayStatus(L("record.replay.timing"));
             }
             catch(OperationCanceledException)when(preparing.IsCancellationRequested){}

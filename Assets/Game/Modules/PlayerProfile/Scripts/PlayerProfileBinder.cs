@@ -70,21 +70,20 @@ namespace AstralOath.Client.PlayerProfile
         {var button=Get<GameButton>(key);button.onClick.AddListener(callback);owner.Add(()=>{if(button)button.onClick.RemoveListener(callback);});}
         private void Notice(string key){if(!Closed)toast.Show(L(key),scope);}
         private static void Cancel(ref CancellationTokenSource source){var old=source;source=null;if(old==null)return;old.Cancel();old.Dispose();}
+        // 更新玩家名片，playerId 为 string 玩家标识，token 为 CancellationToken 本次打开生命周期，返回 Task 至内容就绪或展示错误。
         public async Task OpenAsync(string playerId,CancellationToken token)
         {
             Cancel(ref read);int mine=++generation;current=null;shownHero=null;loading=true;saving=false;avatarBinding?.Clear();portrait.SetVisible(false);
             Get<GameObject>("profileContent").SetActive(false);windows.TryCloseOverlay();view.Show();toast.Hide();
-            read=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);var reading=read;bool pendingNotice=false;
+            read=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);var reading=read;
             try
             {
-                await DelayedLoadingHint.RunAsync(async()=>
-                {
+                reading.Token.ThrowIfCancellationRequested();
                 if(string.IsNullOrEmpty(playerId)||session.Self?.playerId==playerId)
-                {try{await session.RetryPendingAsync(reading.Token);}catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation){pendingNotice=true;Notice("pending");}}}
+                {try{await session.RetryPendingAsync(reading.Token);}catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation)Notice("pending");}}
                 var data=await session.ReadAsync(playerId,reading.Token);reading.Token.ThrowIfCancellationRequested();
                 if(Closed||mine!=generation)return;current=data;loading=false;Render();
                 ShowPortrait(Hero(data));if(session.HasPending)Notice("pending");else toast.Hide();
-                },()=>{if(!Closed&&mine==generation&&loading&&!pendingNotice)Notice("loading");},reading.Token);
             }
             catch(OperationCanceledException)when(reading.IsCancellationRequested){}
             catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation){loading=false;Notice("error");}}

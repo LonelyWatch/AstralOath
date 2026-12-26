@@ -26,16 +26,19 @@ namespace AstralOath.Client.Tests
                 Assert.That(sprite,Is.Not.Null);sprites.Add(SourceAssetKey.Of(sprite),sprite);
             }
             image.sprite=sprites["cm_hud_top_btn_speed"];button.interactable=false;
+            image.raycastTarget=false;
             var speed=(IDisposable)Activator.CreateInstance(type,true);
             try
             {
                 type.GetMethod("Bind",flags).Invoke(speed,new object[]{button,sprites});
                 type.GetMethod("SetInteractable",flags).Invoke(speed,new object[]{true});
+                Assert.That(image.raycastTarget,Is.True,"仅绑定 onClick 无法让关闭射线的预制接收点击。");
                 Assert.That(button.interactable,Is.True);button.onClick.Invoke();
                 Assert.That((int)type.GetProperty("Rate",flags).GetValue(speed),Is.EqualTo(2));
                 Assert.That(SourceAssetKey.Of(image.sprite),Is.EqualTo("cm_hud_top_btn_speed2"));
                 Assert.That(SourceAssetKey.Of(button.spriteState.pressedSprite),Is.EqualTo("cm_hud_top_btn_speed2_p"));
                 speed.Dispose();Assert.That(button.interactable,Is.False);
+                Assert.That(image.raycastTarget,Is.False);
                 Assert.That(SourceAssetKey.Of(image.sprite),Is.EqualTo("cm_hud_top_btn_speed"));
                 button.onClick.Invoke();Assert.That((int)type.GetProperty("Rate",flags).GetValue(speed),Is.EqualTo(2),"Disposed controls cannot retain a live toggle listener.");
             }

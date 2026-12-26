@@ -141,8 +141,10 @@ namespace AstralOath.Client.Summon
             selectedTab = selected;
             bannerScroll.StopMovement();
             var clip = (RectTransform)content.parent;
-            clip.offsetMin = Vector2.up * footer;
-            content.sizeDelta = new Vector2(0, height);
+            // 选中时横幅放大到 1.1 倍。向左扩出半枚限定角标，反向补偿内容，避免挪动页签或手势区。
+            const float badgeMargin = 36f;
+            clip.offsetMin = new Vector2(-badgeMargin, footer);
+            content.sizeDelta = new Vector2(-badgeMargin, height);
             float offset = content.anchoredPosition.y;
             if (selected)
             {
@@ -150,7 +152,7 @@ namespace AstralOath.Client.Summon
                 offset = Mathf.Clamp(offset, center + bottom + footer - viewport.rect.height,
                     center + ((RectTransform)Button("iseria").transform).anchoredPosition.y);
             }
-            content.anchoredPosition = Vector2.up * Mathf.Clamp(offset, 0, Mathf.Max(0, height - viewport.rect.height));
+            content.anchoredPosition = new Vector2(badgeMargin, Mathf.Clamp(offset, 0, Mathf.Max(0, height - viewport.rect.height)));
         }
 
         private const float PickupCaptionY = -2.15997219f;

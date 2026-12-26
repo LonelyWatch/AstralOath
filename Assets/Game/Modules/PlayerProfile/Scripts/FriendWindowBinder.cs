@@ -206,6 +206,7 @@ namespace AstralOath.Client.PlayerProfile
             Notify("sync");
         }
 
+        // 静默刷新好友，operation 为 Func<Task> 操作，返回 Task 至刷新完成或回报错误。
         private async Task Run(Func<Task> operation)
         {
             if(busy || token.IsCancellationRequested) return;
@@ -213,14 +214,8 @@ namespace AstralOath.Client.PlayerProfile
             failed=false;
             try
             {
-                await DelayedLoadingHint.RunAsync(operation,()=>
-                {
-                    if(!token.IsCancellationRequested && !session.Loaded)
-                    {
-                        Text("emptyText",PlayerProfileLabels.Text("loading"));
-                        view.At<GameObject>("empty").SetActive(true);
-                    }
-                },token);
+                await operation();
+                token.ThrowIfCancellationRequested();
                 retry=null;
             }
             catch(OperationCanceledException) when(token.IsCancellationRequested) { }
