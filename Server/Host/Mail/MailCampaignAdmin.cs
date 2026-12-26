@@ -29,36 +29,6 @@ internal sealed partial class MailStore
     };
     private static readonly DateTimeOffset UnboundedRegistration = new(1000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-    // 校验活动邮件及模板。string id 是活动编号，MailDraft draft 是运营草稿。返回 MailFrozen，含展开并合并的奖励。
-    // 每日任务的两个专用材料只允许在原活动使用，普通活动沿用 GM 的可发物品和数量上限。
-    private MailFrozen FreezeCampaign(string id, MailDraft draft)
-    {
-        if (draft == null || draft.Attachments is { Length: > 20 } || draft.Attachments?.Any(x => x == null) == true)
-            throw new EntryProblem(400, "invalid_mail_spec");
-        if (id != "dailyQuest" || draft.Attachments == null)
-            return catalog.Freeze(draft);
-        var special = dailyQuest.Value.Attachments.Where(x => x.Key is "friendship" or "silverTransmitStones")
-            .ToDictionary(x => (x.Kind, x.Key));
-        var ordinary = draft.Attachments.Where(x => !special.ContainsKey((x.Kind!, x.Key!))).ToArray();
-        var contents = catalog.Freeze(draft with { Attachments = ordinary });
-        var attachments = new List<MailReward>();
-        var extras = new List<MailReward>();
-        foreach (var item in draft.Attachments)
-        {
-            if (!special.TryGetValue((item.Kind!, item.Key!), out var extra))
-                attachments.Add(contents.Attachments[attachments.Count - extras.Count]);
-            else
-            {
-                if (item.Quantity is < 1 or > 1_000_000) throw new EntryProblem(400, "invalid_mail_spec");
-                extras.Add(extra with { Quantity = item.Quantity });
-                attachments.Add(extras[^1]);
-            }
-        }
-        var rewards = MailCatalog.Merge(contents.Rewards.Concat(extras));
-        if (rewards.Sum(x => (long)x.Quantity) > 10_000_000) throw new EntryProblem(400, "invalid_mail_spec");
-        return contents with { TemplateId = "dailyQuest", Attachments = attachments.ToArray(), Rewards = rewards };
-    }
-
     // 参数 db 为 MySqlConnection 连接，tx 为 MySqlTransaction 事务，id 为可选的 string 活动编号，ct 为取消令牌。
     // 返回 Task<MailCampaignView[]>，一次读取名单、冻结内容和统计数据，不向管理端公开收件人身份。
     private async Task<MailCampaignView[]> CampaignRows(MySqlConnection db, MySqlTransaction tx, string? id, CancellationToken ct)
@@ -172,7 +142,9 @@ internal sealed partial class MailStore
                 old.RegisteredBeforeUtc != before || old.RegistrationDays != input.RegistrationDays || old.RegistrationFromUtc != from;
             if (scheduleChanged && old?.TriggerLocked == true) throw new EntryProblem(409, "mail_campaign_locked");
             var next = scheduleChanged ? (input.Trigger is "once" or "daily" or "weekly" ? start : null) : old!.NextRunUtc;
-            var mail = FreezeCampaign(id!, input.Draft);
+            if (input.Draft == null) throw new EntryProblem(400, "invalid_mail_spec");
+            var mail = catalog.Freeze(input.Draft, await catalog.Registered(db, tx, ct));
+            if (id == "dailyQuest") mail = mail with { TemplateId = id };
             if (action == "preview")
             {
                 using var eligible = Sql(db, tx, $"""

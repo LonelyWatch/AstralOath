@@ -1,4 +1,4 @@
-# 后台只读查询
+# 后台查询与账号管理
 
 本机后台在管理员登录后开放这组 GET 接口。它们和游戏服读取同一个开发数据库。当前游戏服只接受 `undying-memory`。可省略 `realm` 参数，指定其他区服会得到 400。开发游客还没有选服记录时也可以查询背包，`registered` 只表示是否已有正式入区记录，不表示账号持有人身份。
 
@@ -36,6 +36,18 @@
 
 `GET /api/players/{id}` 使用列表中的 32 位玩家编号 `playerId`，与十位公开 UID 不同。不存在时返回 404。档案包含摘要、区服和多组业务记录，每组至多 20 行。需要更多记录时在对应分类列表输入完整玩家编号翻页。金币和行动力来自材料表。显示的是数据库已记录余额，查询不会触发自然恢复、初始化资产或投放活动奖励。
 
+档案的 `hasAccount` 表示是否存在登录身份。`registered` 表示是否已在当前区服入区。刚注册或重置后尚未重新入区的玩家可能只有前者。游客没有账号操作入口。
+
+## 账号操作
+
+只在已登录的本机后台开放，沿用管理会话、来源和 `X-Admin-CSRF` 校验。执行前备份数据库，先请目标玩家退出模拟战房间。
+
+1. 向 `POST /api/accounts/preview` 提交 `playerId` 及 `action`，动作只允许 `reset` 或 `delete`。返回昵称、公开 UID、影响说明、过期时间和一次性确认令牌。每个会话只保留最后一份预览，有效期两分钟。
+2. 核对目标并输入十位公开 UID，向 `POST /api/accounts/execute` 提交相同编号和动作、预览的 `token` 和手输的 `confirmUid` 字符串。后台消费对应预览后，经标准输入调用本机游戏服务程序的账号命令。账号变更、操作不一致、预览过期或玩家仍在模拟战房间时拒绝执行。重复提交不能再次执行。
+3. 成功后刷新列表。重置保留公开 UID，内部编号已更换。删除后原登录名和邮箱可重新注册。如执行超时，先查玩家列表和操作审计，按旧内部编号查询 `admin.account.reset` 或 `admin.account.delete`。具体清理范围见[账号生命周期](../Host/Entry/README.md#账号生命周期)。
+
 ## 回归检查
 
 `dotnet test Server/AdminTests --filter FullyQualifiedName~QueryTests` 会检查无效输入能在连接数据库之前被拒绝。完整查询测试需要在本机单独提供 `ASTRAL_ADMIN_QA_DB`，指向已完成当前迁移且至少有一名玩家的隔离测试库。未配置时数据库用例显示跳过。测试通过临时回环端口访问真实路由，检查所有分类、中文查询、投影字段、分页上限、玩家档案以及不存在的玩家。连接字符串仅通过测试进程环境传入。
+
+`dotnet test Server/AdminTests --filter FullyQualifiedName~AccountApiTests` 验证账号路由拒绝错误输入。完整联调需设置 `ASTRAL_ACCOUNT_QA_DB` 为本机 127.0.0.1 上已迁移的独立测试库 `astral_account_test`，并用 `ASTRAL_ADMIN_SERVER_DLL` 和 `ASTRAL_ADMIN_DOTNET` 指向同批次游戏服务程序与 .NET 运行时。该测试会创建、重置、删除临时账号，不能指向运营库。

@@ -1,5 +1,7 @@
 # 服务端背包与养成
 
+运营邮件和活动可直接发放已登记背包物品、强化材料、固定训练及竞技场装备。领取时，挑战旗帜通过 `PlayerFlags` 更新时钟，征服点数进入 `arena_tower_wallet`，其他奖励仍进入原有物品或钱包账本。同一邮件的收件状态和所有奖励共用事务。详见[运营目录](../Mail/README.md#运营目录)。
+
 仅[本机开发服](../Foundation/README.md#本机开发功能)启用开发材料赠送，训练装备还需显式设置 `Inventory:DevelopmentEquipmentGrant=true`。正式奖励和已有库存不受此开关影响。
 
 [每日任务邮件](../Mail/README.md#每日任务奖励)在领件事务内一次性写入三种材料及两个召唤钱包余额。`GET /api/inventory/growth` 的 `items` 可按 `friendship`、`gold`、`silverTransmitStones`、`skystones`、`bookmarks` 读取当前数量。旧邮件已冻结的声誉与 `buff/dailyGoldBoost` 附件继续按原规则入账，领取新邮件不会改变声誉或增益截止时间。

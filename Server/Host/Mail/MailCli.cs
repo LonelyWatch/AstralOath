@@ -24,6 +24,12 @@ internal static class MailCli
         deadline.CancelAfter(TimeSpan.FromMinutes(2));
         try
         {
+            if (arguments is ["mail", "catalog"])
+            {
+                var directory = await new MailStore(connectionString, MailCatalog.Load()).OperatorCatalog(deadline.Token);
+                Console.WriteLine(JsonSerializer.Serialize(directory, Json));
+                return 0;
+            }
             if (arguments is ["mail", "campaign", "list" or "detail" or "preview" or "save" or "toggle"])
             {
                 // 标准输入只接收 UTF-8 正文，命令行和审计日志没有邮件内容。

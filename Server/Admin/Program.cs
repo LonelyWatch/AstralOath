@@ -35,6 +35,7 @@ app.MapGet("/Banner.js", () => Results.File(Asset("Banner.js"),"text/javascript;
 BannerApi.Map(app, db.ConnectionString);
 app.MapGet("/favicon.ico", () => Results.NoContent());
 AdminQueries.Map(app,db.ConnectionString);
+AccountApi.Map(app,db.ConnectionString);
 AdminMail.Map(app,db.ConnectionString);
 MailCampaignApi.Map(app,db.ConnectionString);
 await app.RunAsync();

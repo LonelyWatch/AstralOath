@@ -18,7 +18,7 @@ namespace AstralOath.Shared.Battle
                     unit.Statuses.Where(status => IsHarmful(status.Kind)).ToArray(), !HasBuff(unit), unit.Has(BattleStatusKind.Barrier)), StringComparer.Ordinal);
 
             private int ReduceReceivedHealing(Unit target, int healing) =>
-                ScaleHealth(healing, Math.Max(0, Basis - (currentAttackAuras?.HealingReduction(target) ?? HealingReduction(target))));
+                ScaleHealth(ScaleHealth(healing, Basis + Math.Max(target.Aura("shimadra"), target.Aura("team_recovery"))), Math.Max(0, Basis - (currentAttackAuras?.HealingReduction(target) ?? HealingReduction(target))));
 
             private int HealingReduction(Unit target)
             {

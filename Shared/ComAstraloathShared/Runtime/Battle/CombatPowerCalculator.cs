@@ -14,7 +14,7 @@ namespace AstralOath.Shared.Battle
         public const string RulesVersion = "combat-power.project-v1.historical-p1.source-r4262-artifact.owned-progress-zero";
 
         /// <param name="panel">Final permanent stats, including artifact attack/health exactly once.</param>
-        /// <param name="artifactStars">0 for confirmed unequipped, otherwise the artifact template's 3/4/5 stars.</param>
+        /// <param name="artifactStars">0 for confirmed unequipped, otherwise the artifact template's 1–5 stars.</param>
         /// <param name="artifactLevel">Actual artifact enhancement level, 0..30; not its skill rank.</param>
         /// <param name="skillUpgradeBonus">Explicit completed skill-upgrade coefficient; current owned scope is 0.</param>
         /// <param name="exclusiveEquipmentBonus">Explicit equipped-exclusive coefficient; current owned scope is 0.</param>
@@ -48,6 +48,9 @@ namespace AstralOath.Shared.Battle
             switch (stars)
             {
                 case 0: return 0m;
+                // 低星友情神器没有额外的战力系数，已计入面板攻击力和生命值。
+                case 1:
+                case 2: return 0m;
                 case 3: return .030m + .003m * upgrades;
                 case 4: return .045m + .0045m * upgrades;
                 case 5: return .060m + .006m * upgrades;

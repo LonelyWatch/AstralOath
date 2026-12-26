@@ -26,6 +26,8 @@
 
 ## 共用中文目录
 
+[ArenaZhHans.json](Configs/ArenaZhHans.json) 中 `home.artifacts.story.<模板编号>` 用于神器背景，`home.artifacts.rarity1` 至 `rarity5` 供背包、召唤和详情显示级别，强化页使用相应的 `home.artifacts.materialRarity1` 至 `materialRarity5`。通过[神器素材导入工具](../../../../Tools/Arena/README.md#神器图册)补入新模板的简中背景，保留当前目录已校对的文字。故事取自简中词典，技能说明及随等级变化的数字取自神器配表。
+
 `ArenaZhHans.json` 的 `summon.book.*` 供背包打开5★月光英雄自选箱时使用，覆盖选人、持有状态和二次确认。候选名单与发奖仍由服务端背包接口处理。
 
 ## 模拟战准入

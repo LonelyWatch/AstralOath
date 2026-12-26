@@ -26,6 +26,12 @@ button:active:not(:disabled){transform:translateY(1px)}
 :is(input,select,textarea):focus{border-color:#789af2;box-shadow:0 0 0 3px #3460db14}
 .primary{background:var(--blue);border-color:var(--blue);color:white}
 .primary:hover:not(:disabled){background:#244bc2;color:white;border-color:#244bc2}
+.danger,.danger-link{color:#aa283a;border-color:#efc6cb}
+.danger{background:#b52c3e;border-color:#b52c3e;color:white}
+.danger-link:hover:not(:disabled){background:#fff3f4;border-color:#e99daa;color:#9c2033}
+.danger:hover:not(:disabled){background:#991c2e;border-color:#991c2e;color:white}
+.account-warning{border-radius:8px;color:#922437;background:#fff3f4;padding:12px 14px;line-height:1.75;overflow-wrap:anywhere}
+.account-warning p{margin-top:4px}
 .icon,.quiet,.link{border-color:transparent;background:none}
 .icon,.quiet{padding:7px;color:#516580}
 .icon{width:36px;height:36px}
@@ -150,10 +156,23 @@ dd{font-size:16px;overflow-wrap:anywhere;font-weight:600;margin-top:3px}
 .field{display:grid;gap:6px;min-width:0}
 .fields,.compose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
 .compose{grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);gap:18px}
-.compose .card{padding:21px;display:grid;gap:15px}
-.attachments{display:grid;gap:8px}
-.attachment{display:grid;gap:6px;align-items:center;grid-template-columns:minmax(0,1fr) 102px 36px}
-.attachment input,.attachment select{padding:8px}
+.compose .card{padding:21px;display:grid;gap:15px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.attachments{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.attachments:empty,.error:empty{display:none}
+.attachment{display:grid;gap:9px;align-items:center;grid-template-columns:minmax(0,1fr) 110px 36px}
+.attachment input{padding:7px 9px}
+.reward-count small{display:block;font-size:12px;margin-top:3px;text-align:center}
+.reward-query{display:grid;grid-template-columns:minmax(116px,30%) minmax(0,1fr);gap:10px}
+.reward-options{overflow:auto;height:min(48dvh,510px);border:1px solid var(--border);border-radius:10px;scrollbar-width:thin}
+.reward-choice,.reward-selected{width:100%;justify-content:space-between;gap:12px;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:9px 12px}
+.reward-choice{border:0;border-radius:0}
+.reward-choice+.reward-choice{border-top:1px solid var(--border)}
+.reward-choice:focus-visible{outline-offset:-3px}
+.reward-choice>div,.reward-selected>div{flex:1;min-width:0}
+.reward-choice>svg,.reward-selected>svg{color:var(--muted);width:16px}
+.reward-choice small,.reward-selected small{display:block;font-size:12px;font-weight:400;margin-top:3px}
+.reward-pages.pager{padding:0;border:0}
+.reward-pages .inline{gap:8px}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
 .note{background:#f0f5ff;border-radius:8px;color:#34599d;font-size:13px;padding:12px 14px}
 .error{color:#ad3140;overflow-wrap:anywhere}
@@ -168,8 +187,6 @@ dd{font-size:16px;overflow-wrap:anywhere;font-weight:600;margin-top:3px}
 .campaigns tr:hover td:last-child{background:#f8faff}
 .campaigns .inline{gap:4px}
 .campaign-editor{grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr)}
-.campaign-editor .card{min-width:0}
-.campaign-editor .error:empty{display:none}
 .campaign-editor input:disabled,.campaign-editor select:disabled{background:#f5f7fb;color:#657591;opacity:1;cursor:default}
 .campaign-editor .note{line-height:1.75}
 .campaign-check input{width:17px;height:17px;accent-color:var(--blue);flex:none}
@@ -190,6 +207,12 @@ dd{font-size:16px;overflow-wrap:anywhere;font-weight:600;margin-top:3px}
   #menu{display:flex!important}.crumb{flex:1}
 }
 @media(max-width:760px){
+  .attachment{grid-template-columns:minmax(0,1fr) 90px 32px;gap:5px}
+  .reward-selected{padding:8px;gap:6px}
+  .reward-selected>svg{display:none}
+  .reward-query{grid-template-columns:minmax(0,1fr)}
+  .reward-options{height:min(42dvh,400px)}
+  #toast{max-width:94vw;white-space:normal;overflow-wrap:anywhere}
   .metrics,.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   .split,.compose{grid-template-columns:minmax(0,1fr)}
   .night{display:none}#login{grid-template-columns:1fr}

@@ -8,11 +8,38 @@ using MySqlConnector;
 namespace AstralOath.Server.Inventory;
 internal sealed partial class InventoryStore
 {
-    // Mail and attendance supply their own origin and hold the inventory owner lock until commit.
+    /// <summary>MySqlConnection connection、MySqlTransaction tx 持有玩家锁，string player 是玩家编号，MailReward[] rewards 是冻结奖励，
+    /// string source 是领取来源，SummonStore summon 维护召唤钱包，CancellationToken ct 控制取消。返回 Task，同一事务入账或整体失败。</summary>
     internal static async Task GrantRewards(MySqlConnection connection, MySqlTransaction tx, string player, MailReward[] rewards, string source, SummonStore summon, CancellationToken ct)
     {
         await EnsureStarters(connection, tx, player, ct);
         var items = MailCatalog.Merge(rewards);
+        // 两种竞技场货币分别归玩家旗帜时钟和竞技场钱包，不能写入通用材料或召唤钱包。
+        if (items.Any(x => x.Kind == "currency" && x.Key is "flags" or "conquest"))
+        {
+            foreach (var reward in items.Where(x => x.Kind == "currency" && x.Key is "flags" or "conquest"))
+            {
+                if (reward.Key == "flags")
+                    await PlayerFlags.Change(connection, tx, player, reward.Quantity, ct);
+                else
+                {
+                    using var award = Command(connection, tx, """
+                        INSERT INTO arena_tower_wallet(player_id,realm_id,currency_id,balance)
+                        VALUES(@player,@realm,'conquest_point',@amount)
+                        ON DUPLICATE KEY UPDATE balance=balance+@amount
+                        """, player);
+                    award.Parameters.AddWithValue("@amount", reward.Quantity);
+                    await award.ExecuteNonQueryAsync(ct);
+                    using var balance = Command(connection, tx, """
+                        SELECT balance FROM arena_tower_wallet
+                        WHERE player_id=@player AND realm_id=@realm AND currency_id='conquest_point'
+                        """, player);
+                    if (Convert.ToInt64(await balance.ExecuteScalarAsync(ct)) > 1_000_000_000)
+                        throw new EntryProblem(409, "resource_overflow");
+                }
+            }
+            items = items.Where(x => x.Kind != "currency" || x.Key is not ("flags" or "conquest")).ToArray();
+        }
         await summon.CheckMailRewards(connection, tx, player, items, ct);
         var materials = items.Where(x => x.Kind == "material" && x.Key != "energy").ToArray();
         int energyQuantity = items.Where(x => (x.Kind is "material" or "energy") && x.Key == "energy").Sum(x => x.Quantity);

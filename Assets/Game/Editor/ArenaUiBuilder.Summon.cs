@@ -23,8 +23,7 @@ namespace AstralOath.Editor
         private const string SummonPath = "Assets/Game/Modules/Summon/";
         private const string SummonSkillCatalogPath = SummonPath + "Res/Presentation/SkillPreviews.json";
         private const string SummonPrefabPath = SummonPath + "Res/Prefab/SummonWindow.prefab";
-        private const string ArtifactArtPath = Home + "Configs/ArtifactArtCatalog.asset";
-        private const string ArtifactCatalogSource = Home + "Configs/artifact-catalog.json";
+        private const string ArtifactArtPath = ArtifactArtAuthor.CatalogPath;
         internal const float PickupPortraitAspect = 1.3f;
 
         private static Sprite SummonArt(string name) => Load<Sprite>(name switch
@@ -102,25 +101,14 @@ namespace AstralOath.Editor
             SaveInventoryNavigation();
         }
 
+        /// <summary>无参数。返回 void，生成召唤界面、技能预览和独立的神器图册。</summary>
         private static void BuildSummonAssets()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SummonPrefabPath));
             GenerateHeaderControls();
             SummonPresentationBuilder.Generate();
             GenerateSummonSkillLoops();
-            var source = Load<TextAsset>(ArtifactCatalogSource);
-            var data = JsonUtility.FromJson<ArtifactCatalogData>(source.text);
-            var catalog = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>(ArtifactArtPath);
-            if (!catalog)
-            {
-                catalog = ScriptableObject.CreateInstance<ArtifactArtCatalog>();
-                AssetDatabase.CreateAsset(catalog, ArtifactArtPath);
-            }
-            catalog.Configure(source, data.templates.Select(row => Load<Sprite>(
-                Home + "Res/Textures/Artifacts/" + row.id + ".jpg")).ToArray(),
-                data.templates.Select(row => Load<Sprite>(Home + "Res/Textures/Artifacts/Full/" + row.id + ".png")).ToArray(),
-                data.templates.Select(row => Load<Sprite>(Home + "Res/Textures/Artifacts/Combat/" + row.id + ".png")).ToArray());
-            EditorUtility.SetDirty(catalog);
+            ArtifactArtAuthor.Generate();
             Save(BuildSummonWindow(), SummonPrefabPath);
         }
 

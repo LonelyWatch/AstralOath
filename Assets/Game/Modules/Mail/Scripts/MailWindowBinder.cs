@@ -35,6 +35,7 @@ namespace AstralOath.Client.Mail
         private MailClaimReceipt shownReceipt;
         private Func<string, Sprite> equipmentArt;
         public Func<string, Sprite> ExtraItemIcon { private get; set; }
+        public Func<MailReward[], Task> PrepareRewardArt { private get; set; }
         public Func<RewardNoticeBinder.Presentation,CancellationToken,Task> PresentReward { private get; set; }
         private bool history, loading, submitting, showingCover;
         private int loadGeneration, detailGeneration;
@@ -107,6 +108,7 @@ namespace AstralOath.Client.Mail
         {
             if(!Closed && !submitting && !loading)_=LoadAsync();
         }
+        /// <summary>无参数，返回 Task&lt;bool&gt;。获取列表和本页奖励图标，仅将最新请求交给窗口渲染。</summary>
         private async Task<bool> LoadAsync()
         {
             if(Closed)return false;
@@ -118,7 +120,10 @@ namespace AstralOath.Client.Mail
                     ()=>{if(!Closed&&generation==loadGeneration)Message("loading");},scope.Token);
                 if(Closed || generation!=loadGeneration)return false;
                 if(page==null) {loading=false;_ = LoadAsync();return false;}
-                letters=page.items ?? Array.Empty<MailLetter>();RenderRows();Message(null);
+                var incoming=page.items ?? Array.Empty<MailLetter>();
+                await PrepareIcons(incoming.SelectMany(item => item.attachments ?? Array.Empty<MailReward>()).ToArray());
+                if(Closed || generation!=loadGeneration)return false;
+                letters=incoming;RenderRows();Message(null);
                 if (firstPage)
                 {
                     firstPage = false;
@@ -325,8 +330,20 @@ namespace AstralOath.Client.Mail
                 }
             }
         }
+        /// <summary>MailReward[] items 是当前列表或领取回执的附件。返回 Task，资源加载失败时保留原内置图标与文字。</summary>
+        private async Task PrepareIcons(MailReward[] items)
+        {
+            if(PrepareRewardArt==null || items==null || items.Length==0)return;
+            try { await PrepareRewardArt(items); }
+            catch(OperationCanceledException) when(Closed) { }
+            catch(Exception error) { Debug.LogWarning("Mail attachment art: "+error.GetType().Name); }
+        }
+
+        /// <summary>MailClaimReceipt receipt 为已入账回执，bool bulk 表示是否批量领取。返回 Task，按本次实际奖励准备展示。</summary>
         private async Task PresentReceipt(MailClaimReceipt receipt,bool bulk)
         {
+            await PrepareIcons(receipt.rewards);
+            if(Closed)return;
             if(PresentReward==null){ShowReceipt(receipt,bulk);return;}
             var rewards=receipt.rewards??Array.Empty<MailReward>();
             if(receipt.presentation=="gmGift"&&!string.IsNullOrEmpty(receipt.cover))

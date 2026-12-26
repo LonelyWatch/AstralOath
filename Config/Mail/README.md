@@ -1,6 +1,6 @@
 # 游戏内邮件目录
 
-`Catalog.json` 是运营及 GM 邮件目录的编辑源。Host 以 `AstralOath.MailCatalog` 嵌入源 JSON，加载时检查 schema、rulesVersion、普通及 GM 两种行为、唯一 ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录后需要重新发布 Host。
+`Catalog.json` 维护邮件模板、发件人、礼包和基础资源。运营管理页还会从[目标服](../../Server/Host/Mail/README.md#运营目录)加载在册物品、英雄、神器及固定装备。Host 以 `AstralOath.MailCatalog` 嵌入源 JSON，加载时检查 schema、rulesVersion、普通及 GM 两种行为、唯一 ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录后需要重新发布 Host。
 
 ## 物品说明与图标核对
 
@@ -25,7 +25,7 @@
 
 ## 新手月光自选
 
-在后台邮件活动中使用 `registeredLogin` 和注册时间条件，附件选 `material:moonlight_hero_choice`，数量填 1。活动由管理员发布，数据库迁移只登记物品。一个账号在本区服同一活动下最多收到一封，实际领取后增加背包里的「5★月光英雄自选箱」。发件前需应用至 [087 迁移](../../Server/Host/Foundation/Migrations/087MoonlightBox.sql) 并更新 Host 和 Admin 的内嵌邮件目录。图标为 `sp_heromselect_3`，邮件目录的 `stars` 指定物品显示星级。详见[六人名单及兑换](../../Server/Host/Inventory/README.md#5月光英雄自选箱)。
+在后台邮件活动中使用 `registeredLogin` 和注册时间条件，附件选 `material:moonlight_hero_choice`，数量填 1。活动由管理员发布，数据库迁移只登记物品。一个账号在本区服同一活动下最多收到一封，实际领取后增加背包里的「5★月光英雄自选箱」。发件前需应用至 [087 迁移](../../Server/Host/Foundation/Migrations/087MoonlightBox.sql) 并更新配套 Host 和 Admin。图标为 `sp_heromselect_3`，邮件目录的 `stars` 指定物品显示星级。详见[六人名单及兑换](../../Server/Host/Inventory/README.md#5月光英雄自选箱)。
 
 已有注册活动需在管理页打开原活动，按需更新标题或正文，预览确认附件已显示新名称，再以原编号和当前版本保存。保留原触发方式、时间条件和启用状态。新投递采用更新后的名称，已有投递和排队附件保留原快照，可照常领取。重新创建活动会产生新的活动编号和投递记录。
 
@@ -52,7 +52,7 @@
 
 `letterTypes` 独立于 `templates.purpose`：`standard` 可批领，`gm` 必须逐封收信。维护、活动、开发测试和通知是用途，不从发件人名称推断行为。标题最多120字符，正文最多8000字符，最多20个附件，有效期1–90天，单项数量1–1000000，独立英雄/神器/装备单附件最多10件，展开总奖励不超过1000万、独立实例不超过100件。这些是项目安全规则，不冒称原作上限。
 
-可入账种类为真实召唤钱包currency、通用材料material、同材料账本的energy、英雄hero、神器artifact、配置内训练装备equipment及确定性bundle。发送预览校验实际存在的英雄、神器和装备，并把名称、头像、展开奖励、星级及装备属性冻结。礼包不是随机或选一；`attachments` 保留外层，`rewards` 为展开的实际发奖规格。多个同材料先合并，再写同一内部operation下的唯一流水。配置下架不使已发邮件重新查目录或重抽属性。
+可入账种类为货币（召唤钱包、旗帜和征服点数）currency、通用材料material、体力energy、英雄hero、神器artifact、训练及竞技场固定装备equipment和确定性bundle。发送预览校验实际存在的英雄、神器和装备，并把名称、头像、展开奖励、星级及装备属性冻结。礼包不是随机或选一；`attachments` 保留外层，`rewards` 为展开的实际发奖规格。多个同材料先合并，再写同一内部operation下的唯一流水。配置下架不使已发邮件重新查目录或重抽属性。
 
 免费誓约单抽用附件 `{"kind":"currency","key":"freeCovenant","quantity":3}` 发放。此例在领取时增加 3 次，图标沿用誓约书签，邮件名称标注领取当日有效。未领取时不计入额度，领取后的下一次区服日重置即失效。规则与扣减见[召唤服务](../../Server/Host/Summon/README.md#免费单抽与限定名单)。
 

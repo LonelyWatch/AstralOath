@@ -18,10 +18,10 @@ internal static class AdminMail
     internal sealed record Attachment(string Kind, string Key, int Quantity);
     private sealed record Confirmation(string PreviewId);
     private sealed record Retry(string BatchId);
-    private sealed record Resource(string Kind, string Key, string Name, int MaxQuantity);
-    private sealed record DirectoryData(string RealmId, JsonElement LetterTypes, JsonElement Senders,
+    internal sealed record Resource(string Kind, string Key, string Name, int MaxQuantity);
+    internal sealed record DirectoryData(string RealmId, JsonElement LetterTypes, JsonElement Senders,
         Resource[] Resources, JsonElement Templates);
-    private enum Operation { Preview, Confirm, Status, Retry }
+    private enum Operation { Catalog, Preview, Confirm, Status, Retry }
 
     internal static readonly JsonSerializerOptions Strict = new()
     {
@@ -31,18 +31,20 @@ internal static class AdminMail
         RespectRequiredConstructorParameters = true,
         MaxDepth = 8
     };
-    private static readonly Lazy<DirectoryData> DirectoryCache = new(ReadCatalog);
 
+    /// <summary>WebApplication app 为本机管理服务，string connectionString 为服务端连接。返回 void，注册邮件接口并限定并发任务数。</summary>
     internal static void Map(WebApplication app, string connectionString)
     {
         var slots = new SemaphoreSlim(2);
+        DirectoryData? current = null;
         var group = app.MapGroup("/api/mail");
-        group.MapGet("/catalog", Catalog);
+        group.MapGet("/catalog", (HttpRequest request) => Run(request, Operation.Catalog));
         group.MapPost("/preview", (HttpRequest request) => Run(request, Operation.Preview));
         group.MapPost("/confirm", (HttpRequest request) => Run(request, Operation.Confirm));
         group.MapGet("/status/{batchId}", (HttpRequest request, string batchId) => Run(request, Operation.Status, batchId));
         group.MapPost("/retry", (HttpRequest request) => Run(request, Operation.Retry));
 
+        /// <summary>HttpRequest request 为管理请求，Operation operation 为固定操作，string? id 是批次编号。返回 Task&lt;IResult&gt;，只传递已校验的参数和目录。</summary>
         async Task<IResult> Run(HttpRequest request, Operation operation, string? id = null)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(request.HttpContext.RequestAborted,
@@ -52,10 +54,23 @@ internal static class AdminMail
             if (!slots.Wait(0)) return Error("邮件任务运行中，请稍后重试。", 429);
             try
             {
-                if (operation == Operation.Preview)
+                if (operation is Operation.Preview or Operation.Catalog)
                 {
-                    var input = await request.ReadFromJsonAsync<Preview>(Strict, ct);
-                    if (!ValidPreview(input))
+                    var input = operation == Operation.Preview ? await request.ReadFromJsonAsync<Preview>(Strict, ct) : null;
+                    if (operation == Operation.Preview && !ValidEnvelope(input))
+                        return Error("请检查区服、收件人、邮件内容及附件。每次最多指定 50 个玩家编号。");
+                    var directory = Volatile.Read(ref current);
+                    if (operation == Operation.Catalog || directory == null)
+                    {
+                        var result = await Execute(connectionString, ["catalog"], ct);
+                        if (result is not IValueHttpResult { Value: JsonElement json }) return result;
+                        directory = json.Deserialize<DirectoryData>(Strict);
+                        if (directory?.RealmId != Realm || directory.Resources is not { Length: > 0 })
+                            return Error("邮件目录不可用，请刷新后重试。", 503);
+                        Volatile.Write(ref current, directory);
+                        if (operation == Operation.Catalog) return result;
+                    }
+                    if (!ValidAttachments(input!.Draft, directory))
                         return Error("请检查区服、收件人、邮件内容及附件。每次最多指定 50 个玩家编号。");
                     return await PreviewMail(connectionString, input!, ct);
                 }
@@ -91,37 +106,23 @@ internal static class AdminMail
         }
     }
 
-    internal static object Catalog() => DirectoryCache.Value;
-
-    private static DirectoryData ReadCatalog()
-    {
-        using var source = typeof(AdminMail).Assembly.GetManifestResourceStream("AstralOath.Admin.MailCatalog")
-            ?? throw new InvalidDataException("Mail catalog missing.");
-        var data = JsonSerializer.Deserialize<JsonElement>(source);
-        var resources = new List<Resource>();
-        foreach (var item in data.GetProperty("resources").EnumerateArray())
-        {
-            var kind = item.GetProperty("kind").GetString()!;
-            resources.Add(new(kind, item.GetProperty("key").GetString()!, item.GetProperty("name").GetString()!,
-                kind is "hero" or "equipment" or "artifact" ? 10 : 1_000_000));
-        }
-        foreach (var item in data.GetProperty("bundles").EnumerateArray())
-            resources.Add(new("bundle", item.GetProperty("id").GetString()!, item.GetProperty("name").GetString()!, 1_000_000));
-        return new(Realm, data.GetProperty("letterTypes"), data.GetProperty("senders"),
-            resources.ToArray(), data.GetProperty("templates"));
-    }
-
     private static bool ValidId(string? id) =>
         id?.Length == 32 && Guid.TryParseExact(id, "N", out var guid) && guid != Guid.Empty;
 
-    internal static bool ValidPreview(Preview? input)
+    /// <summary>Preview? input 为反序列化后的请求。返回 bool，格式不合法时在启动本机命令前拒绝。</summary>
+    internal static bool ValidEnvelope(Preview? input)
     {
         if (input?.RealmId != Realm || input.PlayerIds is not { Length: >= 1 and <= MaxRecipients } ||
             !input.PlayerIds.All(ValidId) || input.Draft is not { } draft) return false;
         if (string.IsNullOrWhiteSpace(draft.Title) || draft.Title.Length > 120 || draft.Title.Any(char.IsControl) ||
             draft.Body is not { Length: <= 8000 } || draft.ExpiresInDays is < 1 or > 90 ||
             draft.Attachments is not { Length: <= 20 }) return false;
-        var catalog = DirectoryCache.Value;
+        return true;
+    }
+
+    /// <summary>Draft draft 为草稿，DirectoryData catalog 为当前目录。返回 bool，核对发件人、邮件种类、物品标识和数量上限。</summary>
+    internal static bool ValidAttachments(Draft draft, DirectoryData catalog)
+    {
         return catalog.Senders.EnumerateArray().Any(x => x.GetProperty("id").GetString() == draft.SenderId) &&
             catalog.LetterTypes.EnumerateArray().Any(x => x.GetProperty("id").GetString() == draft.LetterType) &&
             draft.Attachments.All(a => a is { Quantity: > 0 } && catalog.Resources.Any(r =>
@@ -174,10 +175,11 @@ internal static class AdminMail
     }
 
     // 在本机操作员身份下执行服务端指令。string connection 为数据库连接串，string[] args 为固定指令及已验证参数，
-    // CancellationToken ct 控制取消；string? input 是标准输入 JSON，string? bannerAction 非空时选用卡池命令。
+    // CancellationToken ct 控制取消，string? input 是标准输入 JSON，string? bannerAction 非空时选用卡池命令。
+    // bool account 表示仅运行固定的账号管理命令，网页不能指定进程参数。
     // 返回 Task<IResult>，仅公开成功结果及已知业务校验错误，不返回进程诊断。
     internal static async Task<IResult> Execute(string connection, string[] args, CancellationToken ct,
-        string? input = null, string? bannerAction = null)
+        string? input = null, string? bannerAction = null, bool account = false)
     {
         var dll = RequiredPath("ASTRAL_ADMIN_SERVER_DLL");
         var start = new ProcessStartInfo(RequiredPath("ASTRAL_ADMIN_DOTNET"))
@@ -189,7 +191,7 @@ internal static class AdminMail
             CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
         };
         start.ArgumentList.Add(dll);
-        start.ArgumentList.Add(bannerAction == null ? "mail" : "banners");
+        start.ArgumentList.Add(account ? "account-admin" : bannerAction == null ? "mail" : "banners");
         foreach (string value in args) start.ArgumentList.Add(value);
         foreach (string key in start.Environment.Keys.Where(k =>
             k.StartsWith("ASTRAL_ADMIN_", StringComparison.OrdinalIgnoreCase)).ToArray())
@@ -212,10 +214,17 @@ internal static class AdminMail
             if (child.ExitCode == 0)
                 return Results.Json(JsonSerializer.Deserialize<JsonElement>(result));
             if (child.ExitCode != 2)
-                return Error(bannerAction != null ? "卡池服务暂不可用，请刷新后重试。" :
+                return Error(account ? "账号操作未确认，请先刷新玩家列表核实状态。" :
+                    bannerAction != null ? "卡池服务暂不可用，请刷新后重试。" :
                     args[0] == "campaign" ? "邮件活动服务暂不可用，请刷新后核对状态。" :
                     "投递服务暂不可用，请先查询原批次的处理结果。", 503);
             var code = JsonSerializer.Deserialize<JsonElement>(error).GetProperty("error").GetString();
+            if (account) return code switch
+            {
+                "account_in_room" => Error("该玩家仍在模拟战房间，请退出房间后再操作。", 409),
+                "account_changed" => Error("账号已变更或已处理，请刷新玩家列表。", 409),
+                _ => Error("请检查玩家身份和账号操作。")
+            };
             if (bannerAction != null) return Error(code ?? "卡池配置校验未通过。");
             return code switch
             {

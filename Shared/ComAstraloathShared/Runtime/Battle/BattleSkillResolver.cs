@@ -235,7 +235,7 @@ namespace AstralOath.Shared.Battle
             public int PassiveHitChance;
         }
 
-        private sealed class Unit
+        private sealed partial class Unit
         {
             public readonly BattleUnitSnapshot Source;
             public readonly List<BattleStatusSnapshot> Statuses;
@@ -282,9 +282,10 @@ namespace AstralOath.Shared.Battle
             public BattleSide Side => Source.Slot.Side;
             public bool Alive => Health > 0;
             public string ArtifactEffect => Source.Artifact?.Effect;
+            public int ArtifactSecondary => Source.Artifact?.SecondaryEffectAt(Source.ArtifactLevel) ?? 0;
             public int ArtifactValue => Source.Artifact?.EffectAt(Source.ArtifactLevel) ?? 0;
             public int Counter(ArtifactCounter key) => ArtifactCounters?.GetValueOrDefault(key) ?? 0;
-            private int ArtifactAttack => ArtifactEffect switch
+            private int ArtifactAttack => TeamAttack + (ArtifactEffect switch
             {
                 "low_health_attack_speed" when 2L * Health <= MaximumHealth => ArtifactValue,
                 "high_health_attack" when 2L * Health >= MaximumHealth => ArtifactValue,
@@ -293,24 +294,28 @@ namespace AstralOath.Shared.Battle
                 "off_turn_attack_dual" when IsOffTurn => 3000,
                 "sigurd" => ArtifactValue,
                 "turn_end_extra_turn" => 1000,
+                "stat_attack" => ArtifactValue,
+                "wind_rider" => ArtifactValue + (Counter(ArtifactCounter.Stack) == 2 ? ArtifactSecondary : 0),
+                "noctis" => ArtifactValue + ArtifactSecondary * Counter(ArtifactCounter.Stack),
+                string effect when effect == "violet_talisman" || effect == "desert" || effect == "border_coin" => ArtifactValue * Counter(ArtifactCounter.Stack),
                 _ => 0
-            };
+            });
             public int MaximumHealth => BattleFrenzyMath.MaximumHealth(PermanentHealth, InjuryAmount, Source.Frenzy);
             public decimal AttackWithAura(int auraBp) => BattleFrenzyMath.Attack(Source.Stats.Attack * Math.Max(0m, 1m +
                 (Math.Max(Strength(BattleStatusKind.AttackUp), Strength(BattleStatusKind.GreaterAttackUp)) +
                     Strength(BattleStatusKind.Rage) + Strength(BattleStatusKind.Vigor) + Strength(BattleStatusKind.AttackGrowth) + Strength(BattleStatusKind.AttackMomentum) +
                     Strength(BattleStatusKind.CriticalCharge) + Strength(BattleStatusKind.DeathGrowth) +
                     Bonuses.FixedAttackBonus + auraBp + (Statuses.Any(status => IsHarmful(status.Kind)) ? Bonuses.DebuffedAttackBonus : 0) + (2L * Health >= MaximumHealth ? Bonuses.HighHealthAttack : 0) + LostHealthStats + ArtifactAttack - (decimal)Strength(BattleStatusKind.AttackDown)) / Basis) + Source.OpeningAttackBonus, Source.Frenzy);
-            public int CriticalChance => Source.Stats.CritChanceBp + Bonuses.PassiveCriticalChance + Strength(BattleStatusKind.CriticalChanceUp) + Strength(BattleStatusKind.Perception) +
+            public int CriticalChance => ArtifactCrit + Source.Stats.CritChanceBp + Bonuses.PassiveCriticalChance + Strength(BattleStatusKind.CriticalChanceUp) + Strength(BattleStatusKind.Perception) +
                 (ArtifactEffect == "critical_chance" ? ArtifactValue :
                     ArtifactEffect == "turn_start_attack_crit_stack" ? ArtifactValue * Counter(ArtifactCounter.Stack) : 0);
             public decimal DefenseWithAura(int auraBp) => ScaleStat(Source.Stats.Defense, BattleStatusKind.DefenseUp, BattleStatusKind.DefenseDown,
-                auraBp + (int)LostHealthStats + Strength(BattleStatusKind.DeathGrowth) + Strength(BattleStatusKind.DefenseGrowth) + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.Vigor) + (2L * Health < MaximumHealth ? Bonuses.LowHealthDefense : 0) +
+                ArtifactDefense + auraBp + (int)LostHealthStats + Strength(BattleStatusKind.DeathGrowth) + Strength(BattleStatusKind.DefenseGrowth) + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.Vigor) + (2L * Health < MaximumHealth ? Bonuses.LowHealthDefense : 0) +
                 (ArtifactEffect == "high_health_defense" && 2L * Health >= MaximumHealth ? ArtifactValue : 0));
-            public int EffectResistance => Source.Stats.EffectResistanceBp + Strength(BattleStatusKind.EffectResistanceUp) + Bonuses.FixedEffectResistance + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.SpiritBlessing);
-            public int Effectiveness => BattleFrenzyMath.Effectiveness(Source.Stats.EffectivenessBp + Strength(BattleStatusKind.EffectivenessUp) +
+            public int EffectResistance => ArtifactResistance + Source.Stats.EffectResistanceBp + Strength(BattleStatusKind.EffectResistanceUp) + Bonuses.FixedEffectResistance + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.SpiritBlessing);
+            public int Effectiveness => BattleFrenzyMath.Effectiveness(ArtifactAccuracy + Source.Stats.EffectivenessBp + Strength(BattleStatusKind.EffectivenessUp) +
                 Strength(BattleStatusKind.BloodAura), Source.Frenzy);
-            public int CriticalDamage => Math.Min(35000, Source.Stats.CritDamageBp + Strength(BattleStatusKind.CriticalDamageUp) + Strength(BattleStatusKind.Perception));
+            public int CriticalDamage => Math.Min(35000, ArtifactCritDamage + Source.Stats.CritDamageBp + Strength(BattleStatusKind.CriticalDamageUp) + Strength(BattleStatusKind.Perception));
             public decimal Speed => Source.Stats.Speed * Math.Max(0m, 1m +
                 (Math.Max(Strength(BattleStatusKind.SpeedUp), Strength(BattleStatusKind.GreaterSpeedUp)) -
                     (decimal)Strength(BattleStatusKind.SpeedDown) + Strength(BattleStatusKind.Rage) + Strength(BattleStatusKind.BloodAura) +
@@ -346,7 +351,11 @@ namespace AstralOath.Shared.Battle
                 nextStatusId = snapshot.LastEventSequence;
                 activeActorId = snapshot.CurrentActorId;
                 units = snapshot.Units.Select(unit => new Unit(unit, activeActorId)).ToArray();
-                foreach (var unit in units) InitializePassiveStats(unit);
+                foreach (var unit in units)
+                {
+                    unit.Roster = units;
+                    InitializePassiveStats(unit);
+                }
             }
 
             public Unit Get(string id) => units.FirstOrDefault(unit => unit.Id == id);
@@ -429,6 +438,10 @@ namespace AstralOath.Shared.Battle
                 announcedArtifactHolders = null;
                 var previousCastFacts = castFacts;
                 var previousAttackAuras = currentAttackAuras;
+                // 血玫瑰涵盖本次单攻的技能效果和神器效果，反击、夹攻等嵌套行动各用自己的命中。
+                var previousRose = bloodyRoseAttacker;
+                bloodyRoseAttacker = actor.ArtifactEffect == "bloody_rose" && targeting == "one_enemy" &&
+                    program.Effects.Any(e => e.operation == "damage") ? actor : null;
                 castFacts = CaptureCastFacts();
                 currentAttackAuras = null;
                 pendingCasterAttack = null;
@@ -467,7 +480,7 @@ namespace AstralOath.Shared.Battle
                     targeting == "one_enemy" ? targets.FirstOrDefault() : null);
                 bool injurySet = mode == BattleMode.Pvp && actor.SetCount("injury") > 0;
                 int lifesteal = actor.SetCount("lifesteal") * 2000;
-                bool tracksHealthLoss = injurySet || lifesteal > 0 || program.TracksHealthLoss || actor.ArtifactEffect == "sigurd" || actor.ArtifactEffect == "attack_low_ally_heal" || OutgoingHealing(actor) > 0;
+                bool tracksHealthLoss = injurySet || lifesteal > 0 || program.TracksHealthLoss || actor.ArtifactEffect == "sigurd" || actor.ArtifactEffect == "attack_low_ally_heal" || OutgoingHealing(actor) > 0 || targets.Any(t => t.ArtifactEffect == "water_origin");
                 Dictionary<string, int> damageDealt = null;
                 decimal lifestealBasis = 0;
                 bool defeatedTarget = false;
@@ -924,6 +937,9 @@ namespace AstralOath.Shared.Battle
                 // 满资源追加攻击开始前，先把本次攻击的神器触发归入当前行动。
                 FlushCasterAttackPassives();
                 ApplyAfterSkillArtifact(actor, program, targets, hit, lifestealBasis, origin, targeting == "one_enemy");
+                AfterArtifactAttack(actor, program, targets, hit, defeated, origin, targeting == "one_enemy",
+                    allTargetAttack, limitedDamage, attackAuras);
+                ResolveArtifactDefense(actor, targets, hit, damageDealt, targeting == "one_enemy", allTargetAttack);
                 var fullTrigger = program.Effects.FirstOrDefault(row => row.operation == "spend_full_trigger");
                 if (fullTrigger != null && actor.Source.Resource != null && actor.ResourceAmount == actor.Source.Resource.Maximum)
                 {
@@ -995,7 +1011,7 @@ namespace AstralOath.Shared.Battle
                     if (reactionCounters?.Contains(target.Id) != true && !sourceCountered.Contains(target.Id) &&
                         hit.ContainsKey(target.Id) && CanCounter(target) &&
                         ((hit[target.Id] == BattleHitKind.Miss && ReadySkillEffect(target, "ready_evasion_counter") > 0) ||
-                         RollsCounter(target, out counterBuff) ||
+                         RollsCounter(target, hit[target.Id], out counterBuff) ||
                          (target.SetCount("counter") > 0 && Roll(random, 3000)) ||
                          (hit[target.Id] == BattleHitKind.Miss && target.SetCount("riposte") > 0 && Roll(random, 7000))))
                         CastBasic(target, actor, BattleActionOrigin.Counter, counterBuff ? BattleStatusKind.Counter : (BattleStatusKind?)null);
@@ -1038,6 +1054,7 @@ namespace AstralOath.Shared.Battle
                     announcedArtifactHolders = previousArtifactHolders;
                     castFacts = previousCastFacts;
                     currentAttackAuras = previousAttackAuras;
+                    bloodyRoseAttacker = previousRose;
                 }
             }
 
@@ -1118,10 +1135,10 @@ namespace AstralOath.Shared.Battle
                             target.Strength(BattleStatusKind.EvasionUp) + PassiveEvasion(target) + ReadySkillEffect(target, "ready_evasion_counter") +
                             ReadySkillEffect(target, "ready_evasion") - sleepPenalty -
                                 EnemyEvasionPenalty(target) - (target.Has(BattleStatusKind.Targeted) ? 5000 : 0) +
-                                (target.ArtifactEffect == "evasion_attack_buff" ? target.ArtifactValue : 0),
-                            target.Strength(BattleStatusKind.CriticalResistanceUp) + target.Bonuses.PassiveCriticalResistance - sleepPenalty,
+                                target.ArtifactEvasion,
+                            target.Strength(BattleStatusKind.CriticalResistanceUp) + target.Bonuses.PassiveCriticalResistance + (target.ArtifactEffect == "snow_crystal" ? 2000 : 0) - sleepPenalty,
                             hitChance: actor.Bonuses.PassiveHitChance + actor.Strength(BattleStatusKind.HitChanceUp) +
-                                (actor.ArtifactEffect == "hit_chance" ? actor.ArtifactValue : 0) -
+                                actor.ArtifactHit -
                                 actor.Strength(BattleStatusKind.HitChanceDown) + SkillModifier(program, "hit_chance_bonus", actor, target, multiTargetAttack, soulBurn: soulBurn),
                             alwaysCritical: weightedCritical || skill.alwaysCritical || SkillModifier(program, "guaranteed_critical",
                                 actor, target, multiTargetAttack) > 0);
@@ -1142,6 +1159,8 @@ namespace AstralOath.Shared.Battle
                             (actor.Has(BattleStatusKind.Stealth) ? skill.stealthPenetrationBp ?? 0 : 0) +
                             (highestDefense ? skill.highestDefensePenetrationBp ?? 0 : 0) +
                             SkillModifier(program, "defense_penetration", actor, target, multiTargetAttack, fullResource: fullResource) + WarGodPenetration(actor, program);
+                        if (actor.ArtifactEffect == "summer_twilight" && allTargetAttack || actor.ArtifactEffect == "wounded_penetration" && target.Health < target.MaximumHealth)
+                            penetration += actor.ArtifactValue;
                         // Set penetration acts on the remaining defense and does not stack with itself.
                         if (!multiTargetAttack && actor.SetCount("penetration") > 0)
                             penetration += Math.Max(0, Basis - penetration) * 1500 / Basis;
@@ -1168,11 +1187,11 @@ namespace AstralOath.Shared.Battle
                             (HasBuff(target) ? (skill.damageAgainstBuffBp ?? 0) / (decimal)Basis : 0m) +
                             (actor.SetCount("torrent") * 1000 + (attackAuras?.Might == true ? 2000 : 0) +
                             (actor.SetCount("rage") > 0 && target.Statuses.Any(status => IsHarmful(status.Kind)) ? 3000 : 0) +
-                            actor.Strength(BattleStatusKind.WeaknessExploit) + debuffBonus + missingTargetsBonus + ArtifactDamageBonus(actor, target, program?.ReplacesBasicCounter == true ? 1 : skill.slot) + SkillModifier(program, "damage_bonus", actor, target, multiTargetAttack) +
+                            actor.Strength(BattleStatusKind.WeaknessExploit) + debuffBonus + missingTargetsBonus + ArtifactDamageBonus(actor, target, program?.ReplacesBasicCounter == true ? 1 : skill.slot) + ExtraArtifactDamage(actor, target, allTargetAttack, !multiTargetAttack) + SkillModifier(program, "damage_bonus", actor, target, multiTargetAttack) +
                                 Passives(actor).Sum(passive => SkillModifier(passive, "damage_bonus", actor, target, multiTargetAttack))) / (decimal)Basis;
                         bool frozen = target.Has(BattleStatusKind.Frostbite);
                         int reduction = frozen ? 0 : attackAuras?.Reduction(target, result) ?? DamageReduction(target, multiTargetAttack, result, attacker: actor);
-                        if (!frozen) reduction = RollDamageGuard(target, reduction);
+                        if (!frozen) reduction = RollDefenseArtifact(target, RollDamageGuard(target, reduction));
                         int criticalDamage = actor.CriticalDamage +
                             SkillModifier(program, "critical_damage_bonus", actor, target, multiTargetAttack);
                         int burnPower = soulBurn ? SkillModifier(program, "burn_power_override", actor, target, multiTargetAttack) : 0;
@@ -1215,7 +1234,7 @@ namespace AstralOath.Shared.Battle
                         }
                         if (nullifier != null || nullifiedTargets?.Contains(target.Id) == true) damage = 0;
                         (Unit Holder, int Strength) sharing = actor == target || damage == 0 || frozen ||
-                            target.Has(BattleStatusKind.Invincible) || SkillModifier(program, "ignore_damage_share", actor, target, multiTargetAttack) > 0
+                            SkipSharing(actor, target, allTargetAttack) || target.Has(BattleStatusKind.Invincible) || SkillModifier(program, "ignore_damage_share", actor, target, multiTargetAttack) > 0
                             ? default : DamageShareHolder(target);
                         int shared = sharing.Holder == null ? 0 : ScaleHealth(damage, sharing.Strength);
                         int reflect = CriticalReflection(target, result);
@@ -1622,6 +1641,8 @@ namespace AstralOath.Shared.Battle
             private static int DebuffChance(Unit actor, int chance) =>
                 Math.Min(Basis, chance + actor.SetCount("weak") * 1500);
 
+            private Unit bloodyRoseAttacker;
+
             private bool CheckEffect(Unit source, Unit target, BattleStatusKind? kind, int chance, BattleHitKind hit,
                 bool hostile, bool checksImmunity, bool ignoresResistance, int effectivenessBonus = 0)
             {
@@ -1640,6 +1661,7 @@ namespace AstralOath.Shared.Battle
                     reason = BattleEffectRejection.ChanceFailed;
                 else if (hostile && !ignoresResistance && !Roll(random, EffectSuccessBp(
                     (int)Math.Min(int.MaxValue, (long)source.Effectiveness + effectivenessBonus +
+                        (source == bloodyRoseAttacker ? source.ArtifactValue : 0) +
                         (currentAttackAuras?.Effectiveness(source) ?? (FireAura(source, "fire_allied_effectiveness_aura") + AlliedAura(source, "allied_effectiveness_aura")))),
                     target.EffectResistance + (currentAttackAuras?.Resistance(target) ?? ResistanceAura(target)))))
                     reason = BattleEffectRejection.Resisted;
@@ -1715,6 +1737,7 @@ namespace AstralOath.Shared.Battle
                     Revive(target, target, protection.Strength);
                     if (target.Alive) ChangeReadiness(target, target, 5000);
                 }
+                if (healthBeforeDamage > 0 && healthBeforeDamage <= damage - absorb) ResolveFatalArtifact(target);
                 if (damage > absorb)
                 {
                     var stealth = target.Status(BattleStatusKind.Stealth);

@@ -6,7 +6,7 @@ using AstralOath.Server.Summon;
 using AstralOath.Server.Battle;
 
 namespace AstralOath.Server.Mail;
-internal sealed class MailCatalog
+internal sealed partial class MailCatalog
 {
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly MailConfiguration config;
@@ -77,11 +77,12 @@ internal sealed class MailCatalog
             maxExpiryDays = 90
         }
     };
-    internal MailFrozen Freeze(MailDraft input)
+    /// <summary>MailDraft input 为信件草稿，registry 为可选的运营奖励字典。返回 MailFrozen，数量和可发性按当前规则检查。</summary>
+    internal MailFrozen Freeze(MailDraft input, IReadOnlyDictionary<(string Kind,string Key),MailReward>? registry = null)
     {
         try
         {
-            var frozen = FreezeCore(input);
+            var frozen = FreezeCore(input, registry);
             RequireAvailable(frozen);
             return frozen;
         }
@@ -91,7 +92,8 @@ internal sealed class MailCatalog
         }
     }
 
-    private MailFrozen FreezeCore(MailDraft input)
+    /// <summary>MailDraft input 为信件草稿，registry 为可选的运营奖励字典。返回 MailFrozen，将实例、附件和汇总数量冻结。</summary>
+    private MailFrozen FreezeCore(MailDraft input, IReadOnlyDictionary<(string Kind,string Key),MailReward>? registry = null)
     {
         var template = input.TemplateId == null ? null : config.Templates.FirstOrDefault(x => x.Id == input.TemplateId) ?? throw Invalid();
         string type = input.LetterType ?? template?.LetterType ?? "standard";
@@ -105,7 +107,15 @@ internal sealed class MailCatalog
         var attachments = input.Attachments ?? template?.Attachments ?? [];
         if (attachments.Length > 20)
             throw Invalid();
-        var outer = attachments.Select(x => FreezeAttachment(x, new HashSet<string>(), 0)).ToArray();
+        var outer = attachments.Select(x =>
+        {
+            if (registry == null || x?.Kind == "bundle")
+                return FreezeAttachment(x!, new HashSet<string>(), 0);
+            if (x?.Kind == null || x.Key == null || x.Quantity is < 1 or > 1_000_000 ||
+                (IsInstance(x.Kind) && x.Quantity > 10) || !registry.TryGetValue((x.Kind, x.Key), out var reward))
+                throw Invalid();
+            return reward with { Quantity = x.Quantity };
+        }).ToArray();
         var flattened = Merge(outer.SelectMany(Flatten));
         if (flattened.Sum(x => (long)x.Quantity) > 10_000_000 || flattened.Where(x => IsInstance(x.Kind)).Sum(x => x.Quantity) > 100)
             throw Invalid();

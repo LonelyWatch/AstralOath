@@ -86,7 +86,8 @@ namespace AstralOath.Client.Tests
         {
             public readonly GameObject root;public readonly BindingScope scope=new BindingScope(CancellationToken.None);public readonly MailWindow view;public readonly MailWindowBinder binder;
             public Task receipt;
-            public Page(MailSession session)
+            // MailSession session 为受控邮件会话，Action<MailWindowBinder> configure 为可选图标装配。构造函数初始化测试窗口，无返回值。
+            public Page(MailSession session, Action<MailWindowBinder> configure=null)
             {
                 root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Controlled Mail presentation"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=1000;
                 var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
@@ -94,6 +95,7 @@ namespace AstralOath.Client.Tests
                 binder=new MailWindowBinder(view,scope,null,session,()=>{},(_,__)=>Task.CompletedTask);
                 binder.ExtraItemIcon=AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>(
                     "Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset").Icon;
+                configure?.Invoke(binder);
                 binder.InitializeAsync(scope.Token).GetAwaiter().GetResult();
             }
             public void UseSharedRewards()
@@ -147,6 +149,30 @@ namespace AstralOath.Client.Tests
             ExecuteEvents.Execute(pointer.pointerPress,pointer,ExecuteEvents.pointerUpHandler);
             if(pointer.eligibleForClick&&click&&click==pointer.pointerClick)
                 ExecuteEvents.Execute(click,pointer,ExecuteEvents.pointerClickHandler);
+        }
+
+        // 无参数，返回 IEnumerator，检查邮件渲染前已按模板请求真实附件标识，而非回退到第一个神器。
+        [UnityTest]
+        public IEnumerator RegisteredAttachmentIconsLoadBeforeRendering()
+        {
+            var api = new Replies();
+            var relic = new MailReward { kind="artifact", key="ef302", icon="art3_2", quantity=1, name="迷惑之蛋" };
+            api.inbox[0].attachments = api.inbox[0].rewards = new[] { relic };
+            using var session = new MailSession(api);
+            var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var sentinel = art.Icon("token_gold");
+            Assert.IsNotNull(sentinel);
+            bool ready = false;
+            using var page = new Page(session, binder =>
+            {
+                binder.PrepareRewardArt = items => { ready = items.Any(item => item.key == relic.key); return Task.CompletedTask; };
+                binder.ExtraItemIcon = icon => ready && icon == relic.icon ? sentinel : art.Icon(icon);
+            });
+            var row = page.Get<ScrollRect>("scroll").content.Cast<Transform>().Single(t =>
+                t.name == global::AstralOath.Client.Core.NodeLabel.Format("Mail 0")).GetComponent<BindingMap>();
+            Assert.AreSame(sentinel,row.Require<BindingMap>("rewardItem").Require<Image>("icon").sprite);
+            Assert.Zero(api.writes);
+            yield return null;
         }
 
         [UnityTest]

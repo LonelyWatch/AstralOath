@@ -10,13 +10,61 @@ public sealed class GearBattleTests
 {
     private const string Lead = "ally-1", Helper = "ally-2", Target = "enemy-1";
 
-    private static BattleOwnedHero Hero(string id, string[]? sets, ArtifactTemplate? artifact = null) => new(id, 60, 6, 0, artifact, 0, (sets ?? [])
+    // 水扇饮料以技能的全体目标类型为准，每个目标各有一段独立的附加伤害。
+    [Fact]
+    public void DrinkDamagesEveryAreaTargetAndNeverProcsOnSingleAttacks()
+    {
+        var single = Cast(Duel(artifact: "efr10", artifactLevel: 30), "lead.s1", Target);
+        Assert.Single(single.Events, e => e.Kind == BattleFlowEventKind.Damage);
+        var area = Cast(Duel(area: true, artifact: "efr10", artifactLevel: 30), "lead.s1", Target);
+        var hits = area.Events.Where(e => e.Kind == BattleFlowEventKind.Damage).ToArray();
+        Assert.Equal(4, hits.Length);
+        Assert.Equal(2, hits.Count(e => e.TargetId == Target));
+        Assert.Equal(2, hits.Count(e => e.TargetId == "enemy-2"));
+        Assert.Single(area.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
+    }
+
+    [Fact]
+    public void DrinkRequiresAnAllEnemySkillEvenWithIdenticalTargets()
+    {
+        var two = Cast(Duel(area: true, artifact: "efr10", artifactLevel: 30,
+            edit: data => data.skills[0].target = "two_enemies"), "lead.s1", Target);
+        Assert.Equal(2, two.Events.Count(e => e.Kind == BattleFlowEventKind.Damage));
+        Assert.DoesNotContain(two.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
+        var oneLeft = Cast(Duel(artifact: "efr10", artifactLevel: 30,
+            edit: data => data.skills[0].target = "all_enemies"), "lead.s1", Target);
+        Assert.Equal(2, oneLeft.Events.Count(e => e.Kind == BattleFlowEventKind.Damage));
+    }
+
+    [Fact]
+    public void BloodyRoseImprovesTheSkillsOwnSingleTargetDebuffsOnly()
+    {
+        bool Applied(ulong seed, bool area, string? artifact)
+        {
+            var battle = Duel(target: ["resistance", "resistance", "resistance"], seed: seed, area: area,
+                artifact: artifact, artifactLevel: artifact == null ? 0 : 30, edit: data =>
+                {
+                    var slow = E("lead.s1", 3, "after_attack", "apply_status", "targets", 3000, "SpeedDown", 2);
+                    data.effects = [.. data.effects, slow];
+                });
+            return Cast(battle, "lead.s1", Target).Snapshot.GetUnit(Target).GetStatus(BattleStatusKind.SpeedDown) != null;
+        }
+        bool improved = false;
+        for (ulong seed = 1; seed <= 16; seed++)
+        {
+            Assert.Equal(Applied(seed, true, null), Applied(seed, true, "efm14"));
+            improved |= !Applied(seed, false, null) && Applied(seed, false, "efm14");
+        }
+        Assert.True(improved);
+    }
+
+    private static BattleOwnedHero Hero(string id, string[]? sets, ArtifactTemplate? artifact = null, int artifactLevel = 0) => new(id, 60, 6, 0, artifact, artifactLevel, (sets ?? [])
         .SelectMany(s => Enumerable.Repeat(new EquipmentPiece(s, new("attack", 0), []), EquipmentSets.Pieces(s))).ToArray());
 
     // Isolate equipment from skill modifiers while exercising real owned-hero construction and Submit.
-    private static BattleMatch Duel(string[]? lead = null, string[]? target = null, string[]? helper = null,
+    internal static BattleMatch Duel(string[]? lead = null, string[]? target = null, string[]? helper = null,
         bool area = false, BattleMode mode = BattleMode.Pvp, ulong seed = 17, Action<BattleCatalogData>? edit = null,
-        string? artifact = null, uint rulesVersion = BattlePreviewFactory.RulesVersion)
+        string? artifact = null, uint rulesVersion = BattlePreviewFactory.RulesVersion, int artifactLevel = 0)
     {
         var ids = new[] { "lead", "target", "helper" };
         var skills = ids.Select(id => S(id + ".s1", 1, area && id == "lead" ? "all_enemies" : "one_enemy", true)).ToArray();
@@ -38,8 +86,8 @@ public sealed class GearBattleTests
         }).ToArray();
         edit?.Invoke(data);
         var item = artifact == null ? null : AstralOath.Server.Battle.ArtifactCatalogReader.Load().Get(artifact);
-        if (item != null) data.heroes[0].heroClass = item.HeroClass;
-        var allies = new List<BattleOwnedHero> { Hero("lead", lead, item) };
+        if (!string.IsNullOrEmpty(item?.HeroClass)) data.heroes[0].heroClass = item.HeroClass;
+        var allies = new List<BattleOwnedHero> { Hero("lead", lead, item, artifactLevel) };
         if (helper != null) allies.Add(Hero("helper", helper));
         var defenders = new List<BattleOwnedHero> { Hero("target", target) };
         if (area) defenders.Add(Hero("target", target));

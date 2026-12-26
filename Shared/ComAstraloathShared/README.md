@@ -1,5 +1,9 @@
 # AstralOath.Shared
 
+## 佛里蒂丝档期神器
+
+`ArtifactStats` 管理面板与队伍加成，`ArtifactTurns` 处理开局、回合和非攻击技能，`ArtifactAttacks` 与 `ArtifactDefense` 处理单次行动中的逐目标效果、受击和致命伤。共用战斗随机流，神器事件交给客户端显示。全体攻击按技能类型判断，不能根据剩余目标人数推断。校验见 [GearBattleTests](../../Server/Tests/GearBattleTests.cs) 与[名单及暂定系数](../../Docs/Delivery/ArtifactRoster.md)。
+
 ## 客户端资源更新
 
 `ContentUpdater` 的下载回调只统计实际传输。可选的本地进度回调按阶段报告检查、整理和最终校验的字节数，各自从零开始。下载或导入缺失内容后，再将已核验的可复用文件复制到暂存目录。安装失败不激活暂存目录。

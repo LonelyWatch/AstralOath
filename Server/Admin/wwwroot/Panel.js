@@ -88,6 +88,7 @@ function link(route, css, ...children) {
 }
 let csrf = '', current = '', realm = '', filter = '', page=1, size=20, toastTimer;
 let viewTask, detailTask, resize, draftTarget='', mailState;
+let accountBusy=false;
 function notify(message) {
   const toast=$('toast');
   timerClear();
@@ -174,8 +175,9 @@ for(const [id,[name,key]] of Object.entries(routes)){
   if(group) $('navigation').append(node('h3',null,group));
   $('navigation').append(link(id,'',icon(key),name));
 }
+// 切换管理页。route (string) 为目标分类，query (string) 为可选筛选。返回 void，写账号期间保持当前页。
 function go(route,query=''){
-  if (!csrf) return;
+  if (!csrf || accountBusy) return;
   menu(false);
   if(!Object.hasOwn(routes,route)) route='overview';
   if (mailState?.busy) {notify('正在处理邮件，请稍候。');return;}
@@ -399,17 +401,23 @@ $('close').onclick=()=>$('detail').close();
 function summary(rows){
   return node('dl',null,...rows.map(({label,value})=>div('',node('dt',null,label),node('dd',null,fmt(value)))));
 }
+// 读取档案。id (string) 是玩家编号，area (string?) 是区服。返回 Promise<void>，仅注册玩家可管理账号。
 async function profile(id,area){
   const signal=dialog('玩家档案',true);
   try{
     const p=await request('players/'+encodeURIComponent(id)+'?'+new URLSearchParams({realm:area||realm}),{signal});
     if(signal.aborted)return;
     const identity=div('inline wrap',title(p.name||'未命名玩家'),text(p.realm,'token'),hint('UID '+fmt(p.uid)));
-    if(!p.registered)identity.append(text('游客 · 暂不可收件','token stale'));
+    if(!p.registered)identity.append(text(p.hasAccount?'尚未入区 · 暂不可收件':'游客 · 暂不可收件','token stale'));
     const send=button('给此玩家发邮件',()=>writeTo(p.playerId),'primary','send');
-    if(!p.registered){send.disabled=true;send.title='该游客尚未建立区服档案';}
+    if(!p.registered){send.disabled=true;send.title='尚未建立区服档案';}
     const tabs=div('tabbar'), content=div('card');
-    $('body').replaceChildren(div('bar',identity,send),div('inline',hint('玩家 ID'),copyButton(id,false)),summary(p.summary),hint('各分类最多显示 20 条。可在相应列表输入玩家 ID 查看更多。'),tabs,content);
+    const actions=div('bar',div('inline wrap',hint('玩家 ID'),copyButton(id,false)));
+    if(p.hasAccount===true && p.playerId===id && typeof p.uid==='string' && /^\d{10}$/.test(p.uid)){
+      actions.append(div('inline',button('重置进度',()=>previewAccount(p,'reset')),
+        button('删除账号',()=>previewAccount(p,'delete'),'danger-link')));
+    }
+    $('body').replaceChildren(div('bar',identity,send),actions,summary(p.summary),hint('各分类最多显示 20 条。可在相应列表输入玩家 ID 查看更多。'),tabs,content);
     p.sections.forEach(s=>{
       const tab=button(s.title,()=>{
         [...tabs.children].forEach(b=>b.classList.toggle('active',b===tab));
@@ -420,6 +428,61 @@ async function profile(id,area){
     tabs.firstChild?.click();
   }catch(err){if(!signal.aborted)$('body').replaceChildren(blank(err.message,()=>profile(id,area)));}
 }
+// 从当前玩家档案请求一次性预览。player (object) 为服务端档案，action (string) 为 reset 或 delete。
+// 返回 Promise<void>，仅当目标、操作和期限匹配时允许手工确认。
+async function previewAccount(player,action){
+  const label=action==='reset'?'重置进度':'删除账号';
+  const signal=dialog('确认'+label);
+  const {playerId,uid}=player;
+  const back=button('返回档案',()=>profile(playerId,player.realm));
+  const error=div('error');error.setAttribute('role','alert');
+  $('body').replaceChildren(hint('正在核对账号…'),back);
+  try{
+    const data=await request('accounts/preview',{method:'POST',body:{playerId,action},signal});
+    if(signal.aborted)return;
+    if(data.playerId!==playerId || data.uid!==uid || data.action!==action || !data.token || !data.summary)
+      throw new Error('预览与玩家档案不一致，请返回档案重新核对。');
+    const expires=Date.parse(data.expiresAt);
+    const expired='预览已过期，请返回档案重新核对。';
+    if(!(expires>Date.now()))throw new Error(expired);
+    const code=input('输入完整 UID');
+    code.autocomplete='off';code.inputMode='numeric';code.maxLength=10;
+    const submit=button('确认'+label,async()=>{
+      if(signal.aborted||accountBusy||code.disabled||code.value!==uid)return;
+      if(Date.now()>=expires){invalidate();return;}
+      clearTimeout(timer);
+      accountBusy=submit.disabled=back.disabled=code.disabled=$('close').disabled=true;
+      $('detail').oncancel=e=>e.preventDefault();
+      try{
+        const result=await request('accounts/execute',{method:'POST',
+          body:{playerId,action,token:data.token,confirmUid:code.value},signal});
+        if(signal.aborted)return;
+        $('detail').close();notify(result.message);render();
+      }catch(err){
+        if(!signal.aborted)error.textContent=err.message+' 请刷新玩家列表核对处理结果。';
+      }finally{
+        accountBusy=back.disabled=$('close').disabled=false;
+        $('detail').oncancel=null;
+      }
+    },'danger');
+    // 到期禁用当前预览。无参数，返回 void。
+    function invalidate(){
+      code.disabled=submit.disabled=true;
+      error.textContent=expired;
+    }
+    const timer=setTimeout(invalidate,expires-Date.now());
+    signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+    code.oninput=()=>submit.disabled=code.disabled||code.value!==uid;
+    submit.disabled=true;
+    $('body').replaceChildren(summary([{label:'玩家',value:data.name||'未命名玩家'},{label:'区服',value:player.realm},
+      {label:'公开 UID',value:uid}]),div('account-warning',node('strong',null,'此操作无法撤销'),node('p',null,data.summary)),
+      field('核对目标后，输入玩家的 10 位公开 UID',code),hint('预览有效至 '+fmt(data.expiresAt)+'（北京时间）'),
+      error,div('buttons',back,submit));
+    code.focus();
+  }catch(err){
+    if(!signal.aborted){error.textContent=err.message;$('body').replaceChildren(error,div('buttons',back));}
+  }
+}
 function writeTo(playerId){
   draftTarget=playerId;
   go('compose');
@@ -428,32 +491,91 @@ function rewardList(items){
   if(!items?.length) return hint('无附件');
   return div('chips',...items.map(i=>text(i.name+' × '+number(i.quantity),'token')));
 }
+const rewardKinds={currency:'货币',energy:'行动力',material:'材料',hero:'英雄',artifact:'神器',equipment:'装备',bundle:'礼包'};
+// 按服务端目录选择单个奖励。resources (object[]) 是可投递物品，choose (Function) 接收选中的资源。
+// 返回 void，分页渲染检索结果，关闭时保留原草稿。
+function pickReward(resources,choose){
+  const signal=dialog('选择邮件附件');
+  const search=input('搜索名称或编号','search');
+  const category=node('select',null,option('全部类型（'+number(resources.length)+'）',''));
+  category.setAttribute('aria-label','物品类型');
+  const counts=new Map();
+  for(const {kind} of resources)counts.set(kind,(counts.get(kind)||0)+1);
+  for(const [kind,count] of counts)
+    category.append(option((rewardKinds[kind]||kind)+'（'+number(count)+'）',kind));
+  const list=div('reward-options'),count=hint(''),index=text('');
+  count.setAttribute('role','status');
+  const limit=20;
+  let matches=[],offset=0;
+  const prev=button('',()=>show(offset-limit),'','left'),next=button('',()=>show(offset+limit),'','right');
+  prev.setAttribute('aria-label','物品上一页');next.setAttribute('aria-label','物品下一页');
+  // 显示匹配结果。start (number) 为从零开始的物品位置，返回 void。
+  function show(start){
+    offset=start;
+    list.replaceChildren();list.scrollTop=0;
+    for(const item of matches.slice(offset,offset+limit)){
+      const {kind,name,key}=item;
+      const pick=button('',()=>{
+        if(signal.aborted)return;
+        $('detail').close();choose(item);
+      },'reward-choice');
+      pick.setAttribute('aria-label','选择 '+name+'（'+key+'）');
+      pick.append(text(rewardKinds[kind]||kind,'token'),div('',text(name),hint(key)),icon('right'));
+      list.append(pick);
+    }
+    if(!matches.length)list.append(blank('没有符合条件的物品。请更换类型或关键词。'));
+    prev.disabled=offset===0;next.disabled=offset+limit>=matches.length;
+    index.textContent=matches.length?(offset/limit+1)+' / '+Math.ceil(matches.length/limit):'0 / 0';
+    count.textContent='共 '+number(matches.length)+' 项';
+  }
+  // 按名称、编号和类型的全部关键词过滤，切换后回到首页。无参数，返回 void。
+  function filterRewards(){
+    const words=search.value.trim().toLowerCase().split(/\s+/);
+    matches=resources.filter(({kind,name,key})=>{
+      if(category.value && category.value!==kind)return false;
+      const terms=[name,key,kind,rewardKinds[kind]].join(' ').toLowerCase();
+      return words.every(word=>terms.includes(word));
+    });
+    show(0);
+  }
+  search.oninput=category.onchange=filterRewards;
+  $('body').replaceChildren(div('reward-query',category,search),list,div('pager reward-pages',count,div('inline',prev,index,next)));
+  filterRewards();search.focus();
+}
 // 共用邮件编辑器。catalog (object) 为服务器道具与模板目录，initial (object?) 为已有邮件。
 // 返回 object，包含表单、有效天数、模板控件与读取草稿函数。
 function draftEditor(catalog,initial){
-  const {letterTypes,senders,resources,templates}=catalog;
+  const {letterTypes,senders,templates}=catalog;
+  const resources=catalog.resources.map(r=>r.key==='voucher'?{...r,name:'代金券（RMB）'}:r);
   const template=node('select',null,option('自定义邮件',''),...templates.map((t,i)=>option(t.title,i)));
   const sender=node('select',null,...senders.map(s=>option(s.name,s.id)));
   const type=node('select',null,...letterTypes.map(t=>option(t.bulkEligible?'普通邮件 · 可一键领取':'GM 邮件 · 单独领取',t.id)));
   const days=input('1 至 90','number'); days.min=1;days.max=90;days.value=7;days.required=true;
   const subject=input('最多 120 字');subject.maxLength=120;subject.required=true;
   const message=node('textarea');message.placeholder='输入邮件正文，最多 8,000 字';message.rows=5;message.maxLength=8000;
-  const rows=div('attachments');
-  const add=button('添加附件',()=>attach(),'link','add');
-  // 添加附件选择行。item (object?) 为已有奖励及数量，返回 void，最多 20 行。
+  const rows=div('attachments'),selections=new Map();
+  const invalid=div('error');invalid.setAttribute('role','alert');
+  const add=button('添加附件',()=>pickReward(resources,attach),'link','add');
+  // 添加附件选择行。item (object) 为要添加的资源或已有附件，返回 void，最多 20 行。
   function attach(item){
     if(rows.childElementCount>=20)return;
-    const resource=node('select',null,...resources.map((r,i)=>option(r.key==='voucher'?'代金券（RMB）':r.name,i)));
-    resource.setAttribute('aria-label','物品');
-    const index=item?resources.findIndex(r=>r.kind===item.kind&&r.key===item.key):0;
-    if(index<0)resource.append(option('道具已失效，请重新选择',''));
-    resource.value=index<0?'':String(index);resource.required=true;
     const quantity=input('数量','number');quantity.required=true;quantity.min=1;
-    quantity.value=item?.quantity||1;
-    resource.onchange=()=>quantity.max=resources[resource.value]?.maxQuantity??0;
-    resource.onchange();
-    const row=div('attachment',resource,quantity);
-    const remove=button('',()=>{row.remove();add.disabled=false;},'icon','close');
+    quantity.value=item.quantity??1;
+    const resource=button('',()=>pickReward(resources,select),'reward-selected');
+    const maximum=hint(''),row=div('attachment',resource,div('reward-count',quantity,maximum));
+    // 以类型和编号定位资源。value (object?) 为空表示原奖励已下架，返回 void，更新数量上限和提示。
+    function select(value){
+      invalid.textContent='';
+      selections.set(row,{value,quantity});
+      const {name,key,kind,maxQuantity}=value??item;
+      resource.setAttribute('aria-label','更换 '+(name||'失效物品')+'（'+key+'）');
+      resource.replaceChildren(div('',text(value?name:'物品已失效，请更换',value?'':'error'),
+        hint((rewardKinds[kind]||kind)+' · '+key)),icon('search'));
+      quantity.disabled=!value;quantity.max=maxQuantity??0;
+      maximum.textContent=value?'上限 '+number(maxQuantity):'已失效';
+    }
+    select(resources.find(r=>r.kind===item.kind&&r.key===item.key));
+    const remove=button('',()=>{selections.delete(row);row.remove();add.disabled=false;invalid.textContent='';},'icon','close');
     remove.setAttribute('aria-label','移除附件');
     row.append(remove);rows.append(row);add.disabled=rows.childElementCount>=20;
   }
@@ -461,21 +583,27 @@ function draftEditor(catalog,initial){
   function populate(t){
     subject.value=t?.title||'';message.value=t?.body||'';days.value=t?.expiresInDays||7;
     type.value=t?.letterType||letterTypes[0].id;sender.value=t?.senderId||senders[0].id;
-    rows.replaceChildren();add.disabled=false;
+    rows.replaceChildren();selections.clear();invalid.textContent='';add.disabled=false;
     t?.attachments?.forEach(attach);
   }
   template.onchange=()=>populate(templates[template.value]);
   populate(initial);
   const form=node('form','card',title('撰写邮件'),field('模板',template),
     div('fields',field('发件人',sender),field('领取方式',type)),field('邮件标题',subject),
-    field('正文',message),div('bar',node('h3',null,'奖励附件'),add),rows);
+    field('正文',message),div('bar wrap',node('h3',null,'奖励附件'),hint('可选 '+number(resources.length)+' 项 · 最多 20 个附件'),add),rows,invalid);
   form.id='composeForm';
-  // 读取已校验的表单，无参数，返回 object，字段与投递和活动共用的服务端草稿一致。
+  // 读取邮件内容。无参数，返回 object|null，附件已下架或数量不正确时拒绝提交并提示。
   function readDraft(){
-    const attachments=[...rows.children].map(row=>{
-      const {kind,key}=resources[row.querySelector('select').value];
-      return {kind,key,quantity:Number(row.querySelector('input').value)};
-    });
+    const attachments=[];
+    invalid.textContent='';
+    for(const {value,quantity} of selections.values()){
+      if(!value){invalid.textContent='请更换或移除已失效的物品。';return null;}
+      const amount=Number(quantity.value);
+      if(!Number.isSafeInteger(amount)||amount<1||amount>value.maxQuantity){
+        invalid.textContent=value.name+' 的数量须为 1 至 '+number(value.maxQuantity)+' 的整数。';return null;
+      }
+      attachments.push({kind:value.kind,key:value.key,quantity:amount});
+    }
     return {title:subject.value.trim(),body:message.value,expiresInDays:Number(days.value),
       letterType:type.value,senderId:sender.value,attachments};
   }
@@ -512,6 +640,7 @@ function compose(catalog,signal){
       error.textContent='请提供 1 到 50 个有效的 32 位玩家 ID。';return;
     }
     const draft=readDraft();
+    if(!draft)return;
     state.busy=preview.disabled=true;error.textContent='';
     try{
       const data=await request('mail/preview',{method:'POST',body:{realmId,playerIds:ids,draft},signal});
@@ -605,10 +734,6 @@ function campaignList(catalog,items,signal){
 // 新建或编辑。catalog (object) 为目录，source (object|null) 为原活动，signal (AbortSignal) 随导航取消，state (object) 防止重复请求。返回 void。
 function editCampaign(catalog,source,signal,state){
   const id=source?.id??crypto.randomUUID().replaceAll('-','');
-  // 每日任务的两项额外奖励仅供该内置规则选择，普通邮件继续使用服务端目录。
-  if(id==='dailyQuest')catalog={...catalog,resources:[...catalog.resources,
-    {kind:'material',key:'friendship',name:'友情点数',maxQuantity:1000000},
-    {kind:'material',key:'silverTransmitStones',name:'银光传承石',maxQuantity:1000000}]};
   const {form,days,readDraft}=draftEditor(catalog,source?.frozen??source?.draft);
   const name=input('活动名称');name.required=true;name.maxLength=60;name.value=source?.name??'';
   const trigger=node('select',null,...Object.entries(triggerNames).map(([key,label])=>option(label,key)));
@@ -653,6 +778,8 @@ function editCampaign(catalog,source,signal,state){
   form.onsubmit=async e=>{
     e.preventDefault();
     if(state.busy||signal.aborted)return;
+    const draft=readDraft();
+    if(!draft)return;
     const payload={id,version:source?.version??0,name:name.value.trim(),trigger:trigger.value,
       startUtc:source?.triggerLocked?source.startUtc:beijingUtc(start.value),endUtc:beijingUtc(end.value),
       registeredBeforeUtc:trigger.value==='registeredLogin'?
@@ -660,7 +787,7 @@ function editCampaign(catalog,source,signal,state){
       registrationFromUtc:trigger.value==='periodicLogin'?
         (source?.triggerLocked?source.registrationFromUtc??null:beijingUtc(from.value)):null,
       registrationDays:trigger.value==='periodicLogin'&&span.value?Number(span.value):null,
-      enabled:enabled.value==='true',draft:readDraft()};
+      enabled:enabled.value==='true',draft};
     if(!payload.name||!payload.draft.title){error.textContent='请填写活动名称和邮件标题。';return;}
     if(!payload.startUtc&&!payload.registeredBeforeUtc){
       error.textContent=trigger.value==='registeredLogin'?'请至少设置一个注册时间边界。':'请填写活动起点。';return;

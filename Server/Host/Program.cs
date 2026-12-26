@@ -49,6 +49,13 @@ if (args is ["banners", var action])
     return;
 }
 
+if (args is ["account-admin"])
+{
+    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+    Environment.ExitCode = await AccountAdmin.Run(connectionString!, timeout.Token);
+    return;
+}
+
 if (args.FirstOrDefault() == "mail")
 {
     using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));

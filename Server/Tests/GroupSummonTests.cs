@@ -25,6 +25,30 @@ public sealed class GroupSummonTests
 
     private static string Database => Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
 
+    // 核对组合限定配对、当期普通 UP 和常驻隔离，防止仅改展示而未改抽取名单。
+    [Fact]
+    public void LimitedArtifactsOnlyAppearForSelectedPairs()
+    {
+        var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        var active = catalog.Active(Start.AddDays(5));
+        var group = Assert.Single(active, b => b.Id == "group");
+        var selected = group.GroupCandidates![..3];
+        Assert.Equal(new[] { "c5071:efr10", "c1076:efh10", "c5050:efm19" },
+            selected.Select(x => x.HeroId + ":" + x.ArtifactId));
+        Assert.Equal("efm20", Assert.Single(active, b => b.Id == "politis").FeaturedArtifact);
+        var ordinary = catalog.Entries(Assert.Single(active, b => b.Id == "covenant"), catalog.DefaultWishlist());
+        var entries = catalog.Entries(group, catalog.DefaultWishlist(), targets: selected);
+        foreach (var pair in selected)
+        {
+            Assert.DoesNotContain(pair.ArtifactId, catalog.WishArtifactCandidates);
+            Assert.DoesNotContain(ordinary, x => x.TemplateId == pair.ArtifactId);
+            Assert.True(Assert.Single(entries, x => x.TemplateId == pair.ArtifactId).Featured);
+        }
+        Assert.DoesNotContain(entries, x => x.TemplateId is "efw11" or "efm08" or "ef501" or "ef403");
+        Assert.False(Assert.Single(entries, x => x.TemplateId == "efr01").Featured);
+        Assert.Contains("efr01", catalog.WishArtifactCandidates);
+    }
+
     private sealed class Clock : TimeProvider
     {
         internal DateTimeOffset Now { get; set; } = Start;
@@ -100,6 +124,34 @@ public sealed class GroupSummonTests
         }
         using var bad = await client.PutAsJsonAsync("/api/summon/group", new { heroIds = new[] { "c5071" } }, ct);
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+    }
+
+    // 老玩家首抽后锁定的英雄与神器仍应和自己的概率表、兑换商店一致。
+    [MySqlFact]
+    public async Task LockedTargetsDisplayTheirOriginalArtifactAfterScheduleEdit()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (guest, player) = await fixture.Guest();
+        using var client = guest;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        var store = new SummonStore(Database, SummonCatalog.Load(ArtifactCatalogReader.Load()), true, new Clock());
+        var banner = Offer(await store.Read(player, ct));
+        var ids = banner.Group!.Candidates.Take(3).Select(x => x.HeroId).ToArray();
+        var selected = Offer(await store.SaveGroup(player, new("group", banner.Revision, ids), ct));
+        await store.DevelopmentGm(player, new(SocialFixture.Id(), "set", "bookmarks", 5), new(Database), ct);
+        await store.Draw(player, new(SocialFixture.Id(), "group", selected.Revision, 1, "bookmarks"), ct);
+        await using var db = new MySqlConnector.MySqlConnection(Database);
+        await db.OpenAsync(ct);
+        using var legacy = new MySqlConnector.MySqlCommand(
+            "UPDATE summon_group_progress SET heroes=REPLACE(heroes,'efr10','efr01') WHERE player_id=@player", db);
+        legacy.Parameters.AddWithValue("@player", player);
+        Assert.Equal(1, await legacy.ExecuteNonQueryAsync(ct));
+        var locked = Offer(await store.Read(player, ct)).Group!;
+        Assert.True(locked.Locked);
+        Assert.Equal(1, locked.Coins);
+        Assert.Contains(locked.Offers, o => o.Id == "coins:efr01");
+        Assert.Equal("efr01", locked.Candidates.Single(x => x.HeroId == "c5071").ArtifactId);
     }
 
     // 无参数。返回 Task，验证限定英雄兑换只发一次、计入持有记录且不进入愿望单，关联的神器和材料有各自的限购。

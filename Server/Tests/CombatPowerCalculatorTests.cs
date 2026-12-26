@@ -20,6 +20,8 @@ public sealed class CombatPowerCalculatorTests
 
     [Theory]
     [InlineData(0, 0, 10000)]
+    [InlineData(1, 0, 10000)]
+    [InlineData(2, 30, 10000)]
     [InlineData(3, 0, 10300)]
     [InlineData(3, 2, 10300)]
     [InlineData(3, 3, 10330)]
@@ -74,8 +76,8 @@ public sealed class CombatPowerCalculatorTests
 
     [Theory]
     [InlineData(-1, 0)]
-    [InlineData(1, 0)]
-    [InlineData(2, 0)]
+    [InlineData(1, -1)]
+    [InlineData(2, 31)]
     [InlineData(6, 0)]
     [InlineData(0, 1)]
     [InlineData(3, -1)]

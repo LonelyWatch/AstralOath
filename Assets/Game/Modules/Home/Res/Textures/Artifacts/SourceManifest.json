@@ -337,6 +337,918 @@
       "height": 92
     },
     {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef101.jpg",
+      "source": "item_arti/art0007_l.jpg",
+      "sourceSha256": "ab901b357bb0fba88b14b5af34186c0dcd4b0bf103903dd51be4ea6182c2c548",
+      "outputSha256": "ab901b357bb0fba88b14b5af34186c0dcd4b0bf103903dd51be4ea6182c2c548",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef102.jpg",
+      "source": "item_arti/art0008_l.jpg",
+      "sourceSha256": "2313cefabefbfe1d846d7aa76220e6835693f68fd7d402b7a3d9c789b30774d5",
+      "outputSha256": "2313cefabefbfe1d846d7aa76220e6835693f68fd7d402b7a3d9c789b30774d5",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef103.jpg",
+      "source": "item_arti/art0009_l.jpg",
+      "sourceSha256": "3419980e81bf1620503328beaae5f0e2cf8f06194214cae920bdf5d7d7f15193",
+      "outputSha256": "3419980e81bf1620503328beaae5f0e2cf8f06194214cae920bdf5d7d7f15193",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef104.jpg",
+      "source": "item_arti/art0010_l.jpg",
+      "sourceSha256": "561a2241060bae37719715e7245f73ef8f31cb6c88ffee79d856adb67b1643c5",
+      "outputSha256": "561a2241060bae37719715e7245f73ef8f31cb6c88ffee79d856adb67b1643c5",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef105.jpg",
+      "source": "item_arti/art0011_l.jpg",
+      "sourceSha256": "7ff980c26efa519d39a5bac538ed1acb34689b5736235a7e2620d98fd2cf4a15",
+      "outputSha256": "7ff980c26efa519d39a5bac538ed1acb34689b5736235a7e2620d98fd2cf4a15",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef106.jpg",
+      "source": "item_arti/art0012_l.jpg",
+      "sourceSha256": "d2e8c8516496f50b711e1798233f05bfcab64ef2f7e998c2d1fe116bab3b9bad",
+      "outputSha256": "d2e8c8516496f50b711e1798233f05bfcab64ef2f7e998c2d1fe116bab3b9bad",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef201.jpg",
+      "source": "item_arti/art0013_l.jpg",
+      "sourceSha256": "ce0a8a059a718f706262e28c0107b8cb2c567899cca4f31edb35390c3f1d7031",
+      "outputSha256": "ce0a8a059a718f706262e28c0107b8cb2c567899cca4f31edb35390c3f1d7031",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef202.jpg",
+      "source": "item_arti/art0014_l.jpg",
+      "sourceSha256": "6a16ba3a84c0abbc747686937e0efa2f8af316f503e2f1b37483acce991b2729",
+      "outputSha256": "6a16ba3a84c0abbc747686937e0efa2f8af316f503e2f1b37483acce991b2729",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef203.jpg",
+      "source": "item_arti/art0015_l.jpg",
+      "sourceSha256": "896c39dc6a885d6001ef1b389d52a7f2a8e075246f3b899c8481c1cb307266c4",
+      "outputSha256": "896c39dc6a885d6001ef1b389d52a7f2a8e075246f3b899c8481c1cb307266c4",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef204.jpg",
+      "source": "item_arti/art0016_l.jpg",
+      "sourceSha256": "346fe32fdc75fc1724ba5e4bcf3caa803b4889be970f0b81e9aff6b81cde6aa8",
+      "outputSha256": "346fe32fdc75fc1724ba5e4bcf3caa803b4889be970f0b81e9aff6b81cde6aa8",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef205.jpg",
+      "source": "item_arti/art0017_l.jpg",
+      "sourceSha256": "8fd0dc0ac72f8b7ae80e5a2314ba3d4222efd511438c1894fa3fe1ac75c98d73",
+      "outputSha256": "8fd0dc0ac72f8b7ae80e5a2314ba3d4222efd511438c1894fa3fe1ac75c98d73",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef206.jpg",
+      "source": "item_arti/art0018_l.jpg",
+      "sourceSha256": "0163fb8d42500b4df6e838bc16eb11cba5f80bd10bfbc94dabcd5352abac3bd6",
+      "outputSha256": "0163fb8d42500b4df6e838bc16eb11cba5f80bd10bfbc94dabcd5352abac3bd6",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef401.jpg",
+      "source": "item_arti/art0035_l.jpg",
+      "sourceSha256": "39e9299b5be09dc491ca6831f3c3fa7cf24f5c0bf3baf96eae97e6a0d5a96e7b",
+      "outputSha256": "39e9299b5be09dc491ca6831f3c3fa7cf24f5c0bf3baf96eae97e6a0d5a96e7b",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef402.jpg",
+      "source": "item_arti/art0042_l.jpg",
+      "sourceSha256": "67c9714a6f9a3f311ed29e502580020d433012af55c4a59147f92fdf5aac1838",
+      "outputSha256": "67c9714a6f9a3f311ed29e502580020d433012af55c4a59147f92fdf5aac1838",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef403.jpg",
+      "source": "item_arti/art0048_l.jpg",
+      "sourceSha256": "5387f18d4676e4fd58d9c20a39a68e17a07fa95d758ad2c6573e707277e0398c",
+      "outputSha256": "5387f18d4676e4fd58d9c20a39a68e17a07fa95d758ad2c6573e707277e0398c",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef404.jpg",
+      "source": "item_arti/art0063_l.jpg",
+      "sourceSha256": "2babae6a64148fdb94a332e4568ae439597d7ecfb4bf0258d1850bc564c041c9",
+      "outputSha256": "2babae6a64148fdb94a332e4568ae439597d7ecfb4bf0258d1850bc564c041c9",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef405.jpg",
+      "source": "item_arti/art0064_l.jpg",
+      "sourceSha256": "e1d795ab1d1710fd4724ff7c076048de27cf4a664d24e17d068416cf60e93850",
+      "outputSha256": "e1d795ab1d1710fd4724ff7c076048de27cf4a664d24e17d068416cf60e93850",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef406.jpg",
+      "source": "item_arti/art0065_l.jpg",
+      "sourceSha256": "f145854d1a828f3ea65847bdcfc65cd6eea855263eda9cf041e8a0c81f463cfe",
+      "outputSha256": "f145854d1a828f3ea65847bdcfc65cd6eea855263eda9cf041e8a0c81f463cfe",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef407.jpg",
+      "source": "item_arti/art0068_l.jpg",
+      "sourceSha256": "162698de3f6950f261e618faa9551d4c0a7f76e06b7b9780e0650a09aa9dd588",
+      "outputSha256": "162698de3f6950f261e618faa9551d4c0a7f76e06b7b9780e0650a09aa9dd588",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef408.jpg",
+      "source": "item_arti/art0071_l.jpg",
+      "sourceSha256": "e08dfb01c8f25a6836664fa738856506eba5c0b8d6a62e0ac00894d7616aa3e7",
+      "outputSha256": "e08dfb01c8f25a6836664fa738856506eba5c0b8d6a62e0ac00894d7616aa3e7",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef409.jpg",
+      "source": "item_arti/art0080_l.jpg",
+      "sourceSha256": "02608cc55d5b84fd413bfcecb3b27b5d3ca524656d17033687bb1cdce078f9b9",
+      "outputSha256": "02608cc55d5b84fd413bfcecb3b27b5d3ca524656d17033687bb1cdce078f9b9",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef410.jpg",
+      "source": "item_arti/art0081_l.jpg",
+      "sourceSha256": "d2be4600feab97f58edb304c7f9315dfba4a02488bb95c086cad6f9d8f52f86a",
+      "outputSha256": "d2be4600feab97f58edb304c7f9315dfba4a02488bb95c086cad6f9d8f52f86a",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef411.jpg",
+      "source": "item_arti/art0085_l.jpg",
+      "sourceSha256": "f140e30595cde55a7c4176b9deffc6276c0b0182e561237407f62eda0998e20d",
+      "outputSha256": "f140e30595cde55a7c4176b9deffc6276c0b0182e561237407f62eda0998e20d",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef412.jpg",
+      "source": "item_arti/art0092_l.jpg",
+      "sourceSha256": "349924b7bbc5107cc14b2fcb81388904bad57fafeb5c6df595db4ca6fc26ddd5",
+      "outputSha256": "349924b7bbc5107cc14b2fcb81388904bad57fafeb5c6df595db4ca6fc26ddd5",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef413.jpg",
+      "source": "item_arti/art0099_l.jpg",
+      "sourceSha256": "1389b3a67a593ae70d4bcbc4d44294cdfa6a07012ac794b656c5f0c707822149",
+      "outputSha256": "1389b3a67a593ae70d4bcbc4d44294cdfa6a07012ac794b656c5f0c707822149",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef414.jpg",
+      "source": "item_arti/art0110_l.jpg",
+      "sourceSha256": "d5f527583a815c329825c03677fb025998ca857b32be0987677ff58d0be08922",
+      "outputSha256": "d5f527583a815c329825c03677fb025998ca857b32be0987677ff58d0be08922",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef415.jpg",
+      "source": "item_arti/art0112_l.jpg",
+      "sourceSha256": "4833cb4e651a24a60db5334850def172a93f668116aaf12274be495b9ab38cdf",
+      "outputSha256": "4833cb4e651a24a60db5334850def172a93f668116aaf12274be495b9ab38cdf",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef417.jpg",
+      "source": "item_arti/art0113_l.jpg",
+      "sourceSha256": "6a9283f0c1517b246e6d62eb1ea2b9da333df676ce711b97dfe54ac9cb046b95",
+      "outputSha256": "6a9283f0c1517b246e6d62eb1ea2b9da333df676ce711b97dfe54ac9cb046b95",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef418.jpg",
+      "source": "item_arti/art0114_l.jpg",
+      "sourceSha256": "5c8835bdde77ff8227bf82335c13724ac6d640dc820bf50337f6b4fd1d45dede",
+      "outputSha256": "5c8835bdde77ff8227bf82335c13724ac6d640dc820bf50337f6b4fd1d45dede",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef419.jpg",
+      "source": "item_arti/art0115_l.jpg",
+      "sourceSha256": "50c69ac412b373f570dc1155b49822bf5166df93c170485754c5f5341d5d05e3",
+      "outputSha256": "50c69ac412b373f570dc1155b49822bf5166df93c170485754c5f5341d5d05e3",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef420.jpg",
+      "source": "item_arti/art0120_l.jpg",
+      "sourceSha256": "ed17efaa221c1a6b9e86e3f5b45146716b135e79d10e74c3a8b79d05299b3135",
+      "outputSha256": "ed17efaa221c1a6b9e86e3f5b45146716b135e79d10e74c3a8b79d05299b3135",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef501.jpg",
+      "source": "item_arti/art0051_l.jpg",
+      "sourceSha256": "64a6bef9a24d641990fd7e11ea8b0adc7ea09867e3ad55d5f055c4853fdaafea",
+      "outputSha256": "64a6bef9a24d641990fd7e11ea8b0adc7ea09867e3ad55d5f055c4853fdaafea",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef502.jpg",
+      "source": "item_arti/art0087_l.jpg",
+      "sourceSha256": "6e6355e3cc7074b1c3227d91da8e66d508fc0bc3a380c92a3071529fb4673520",
+      "outputSha256": "6e6355e3cc7074b1c3227d91da8e66d508fc0bc3a380c92a3071529fb4673520",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef503.jpg",
+      "source": "item_arti/art5_16_l.jpg",
+      "sourceSha256": "2742eab1ceacf0eba5a5e853e4d6b9b31584cc1d55883ef52a02b3dcd3c0f516",
+      "outputSha256": "2742eab1ceacf0eba5a5e853e4d6b9b31584cc1d55883ef52a02b3dcd3c0f516",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef504.jpg",
+      "source": "item_arti/art0121_l.jpg",
+      "sourceSha256": "11acf776f86401032c9d0dd38f37a68dbe526c504dd6366d74164a336cdec0d3",
+      "outputSha256": "11acf776f86401032c9d0dd38f37a68dbe526c504dd6366d74164a336cdec0d3",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa02.jpg",
+      "source": "item_arti/art4_1_l.jpg",
+      "sourceSha256": "da872d7c705038dc2f476a6637f3bcd981bc9911621bb94a30fb1b6e2a3ae375",
+      "outputSha256": "da872d7c705038dc2f476a6637f3bcd981bc9911621bb94a30fb1b6e2a3ae375",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa04.jpg",
+      "source": "item_arti/art4_12_l.jpg",
+      "sourceSha256": "3e1862d548c06858c6474d15883e8a02364765c694aea283fd19797126c39fc8",
+      "outputSha256": "3e1862d548c06858c6474d15883e8a02364765c694aea283fd19797126c39fc8",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa06.jpg",
+      "source": "item_arti/art0031_l.jpg",
+      "sourceSha256": "417d0dee11bbafa07c46d77425d27643191c2083d7f1d8dd529b79f7985bf93a",
+      "outputSha256": "417d0dee11bbafa07c46d77425d27643191c2083d7f1d8dd529b79f7985bf93a",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa08.jpg",
+      "source": "item_arti/art0040_l.jpg",
+      "sourceSha256": "1d51a63abf8a4e96932b716397ffd60b84b42e3c5def3843571a94449a7b68d2",
+      "outputSha256": "1d51a63abf8a4e96932b716397ffd60b84b42e3c5def3843571a94449a7b68d2",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa09.jpg",
+      "source": "item_arti/art0050_l.jpg",
+      "sourceSha256": "6370de70955cbf2b442c2020d46ac8be637245834cf369796f0e05d6313123ff",
+      "outputSha256": "6370de70955cbf2b442c2020d46ac8be637245834cf369796f0e05d6313123ff",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa10.jpg",
+      "source": "item_arti/art0060_l.jpg",
+      "sourceSha256": "0b741d8f0a24a321ea346106593e8c33666bbe874e99ed815f34136f29efc090",
+      "outputSha256": "0b741d8f0a24a321ea346106593e8c33666bbe874e99ed815f34136f29efc090",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa11.jpg",
+      "source": "item_arti/art0056_l.jpg",
+      "sourceSha256": "d1e543f02c7f0844b9a1d412ffa1df646618fe39a5aa2058b862606976e9aca6",
+      "outputSha256": "d1e543f02c7f0844b9a1d412ffa1df646618fe39a5aa2058b862606976e9aca6",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa12.jpg",
+      "source": "item_arti/art0089_l.jpg",
+      "sourceSha256": "2c32995be5b6f25f703c86ced464d00da65a0ae516faaa9095ab5a96dad748fc",
+      "outputSha256": "2c32995be5b6f25f703c86ced464d00da65a0ae516faaa9095ab5a96dad748fc",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa13.jpg",
+      "source": "item_arti/art0095_l.jpg",
+      "sourceSha256": "9d00f6e8eb5f657d534df372772f8d4a1f3f21039a1104fea0269d31a02da20e",
+      "outputSha256": "9d00f6e8eb5f657d534df372772f8d4a1f3f21039a1104fea0269d31a02da20e",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa14.jpg",
+      "source": "item_arti/art0096_l.jpg",
+      "sourceSha256": "b9c1942ca67c34afcc1df73b3ac178c012a78ba5b463501e6da76ac32e3d7a77",
+      "outputSha256": "b9c1942ca67c34afcc1df73b3ac178c012a78ba5b463501e6da76ac32e3d7a77",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa15.jpg",
+      "source": "item_arti/art0109_l.jpg",
+      "sourceSha256": "2b4dc6733f7058d4c43ea3e7b9d2b03beaf92891bd02d49ffd4f80742adb580b",
+      "outputSha256": "2b4dc6733f7058d4c43ea3e7b9d2b03beaf92891bd02d49ffd4f80742adb580b",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa16.jpg",
+      "source": "item_arti/art0116_l.jpg",
+      "sourceSha256": "3a6ad1f85dd1b9ec0cde288152d9e3826d679d431e348f3428c1d42c510e8d1c",
+      "outputSha256": "3a6ad1f85dd1b9ec0cde288152d9e3826d679d431e348f3428c1d42c510e8d1c",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa17.jpg",
+      "source": "item_arti/art0117_l.jpg",
+      "sourceSha256": "b2cc98f82e1b8567ccee9fb23a30a247b691cf5956bcf90e9c41ee791b5db031",
+      "outputSha256": "b2cc98f82e1b8567ccee9fb23a30a247b691cf5956bcf90e9c41ee791b5db031",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh02.jpg",
+      "source": "item_arti/art5_4_l.jpg",
+      "sourceSha256": "adfa7201712535813d9bc8f9164b8722723b6078e8f6293897c2ea8189bc5033",
+      "outputSha256": "adfa7201712535813d9bc8f9164b8722723b6078e8f6293897c2ea8189bc5033",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh03.jpg",
+      "source": "item_arti/art4_8_l.jpg",
+      "sourceSha256": "01d9b05631de73c6b80d30b7b3f140d7a70ba0b29c6d9a8ae6c04a8e5a164adb",
+      "outputSha256": "01d9b05631de73c6b80d30b7b3f140d7a70ba0b29c6d9a8ae6c04a8e5a164adb",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh06.jpg",
+      "source": "item_arti/art0032_l.jpg",
+      "sourceSha256": "5345babea24fb7e09e237ecf370d05fa50a5867a11c6d82132f1034cead68b8f",
+      "outputSha256": "5345babea24fb7e09e237ecf370d05fa50a5867a11c6d82132f1034cead68b8f",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh07.jpg",
+      "source": "item_arti/art0039_l.jpg",
+      "sourceSha256": "580ce91d268ba22b6410592c392307718574fa11660a3210520321f6784857e2",
+      "outputSha256": "580ce91d268ba22b6410592c392307718574fa11660a3210520321f6784857e2",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh08.jpg",
+      "source": "item_arti/art0055_l.jpg",
+      "sourceSha256": "5a007d792fb626034cbbcee03800b025f734815c3aad45d6bf715d90fa4f4640",
+      "outputSha256": "5a007d792fb626034cbbcee03800b025f734815c3aad45d6bf715d90fa4f4640",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh09.jpg",
+      "source": "item_arti/art0078_l.jpg",
+      "sourceSha256": "3c6aa6d7aeda6955c39008fae323fe8ee0f6465147ff25922955b5099bba8125",
+      "outputSha256": "3c6aa6d7aeda6955c39008fae323fe8ee0f6465147ff25922955b5099bba8125",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh10.jpg",
+      "source": "item_arti/art0079_l.jpg",
+      "sourceSha256": "b1a4e0029f20e21edaf0d822ecf13c36e03a2cdb43901b37da6f329f985ce6f5",
+      "outputSha256": "b1a4e0029f20e21edaf0d822ecf13c36e03a2cdb43901b37da6f329f985ce6f5",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh11.jpg",
+      "source": "item_arti/art0091_l.jpg",
+      "sourceSha256": "f00e06076631ea56bda5c47e73116d5ba9eea18ecaa7e76c8e458d83e9755901",
+      "outputSha256": "f00e06076631ea56bda5c47e73116d5ba9eea18ecaa7e76c8e458d83e9755901",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh12.jpg",
+      "source": "item_arti/art0094_l.jpg",
+      "sourceSha256": "8e8609f1df7e90d6ad9d8c4bfc05fcbd761a6c6065c8a6972c78ce961b08ed69",
+      "outputSha256": "8e8609f1df7e90d6ad9d8c4bfc05fcbd761a6c6065c8a6972c78ce961b08ed69",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk01.jpg",
+      "source": "item_arti/art4_9_l.jpg",
+      "sourceSha256": "8dd38c8be405766fb58b5a113beb278ee36ac493c25dd4d1298edabf7239f7c1",
+      "outputSha256": "8dd38c8be405766fb58b5a113beb278ee36ac493c25dd4d1298edabf7239f7c1",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk05.jpg",
+      "source": "item_arti/art4_5_l.jpg",
+      "sourceSha256": "b7bdc5b64484d11e08860c2f65c16131f2368910add604caf312d11a312e22bf",
+      "outputSha256": "b7bdc5b64484d11e08860c2f65c16131f2368910add604caf312d11a312e22bf",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk06.jpg",
+      "source": "item_arti/art0033_l.jpg",
+      "sourceSha256": "f150b509a346e91166e5a3fe9784692e4b7dbdceb5351780ee2a6d7a62904bdf",
+      "outputSha256": "f150b509a346e91166e5a3fe9784692e4b7dbdceb5351780ee2a6d7a62904bdf",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk07.jpg",
+      "source": "item_arti/art0043_l.jpg",
+      "sourceSha256": "bc3ad4c7a10b114c4ef384082fd3bda33efd53fcdd9e15b7cc5551aa62e945b7",
+      "outputSha256": "bc3ad4c7a10b114c4ef384082fd3bda33efd53fcdd9e15b7cc5551aa62e945b7",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk08.jpg",
+      "source": "item_arti/art0046_l.jpg",
+      "sourceSha256": "f58fde4bc45ed2c392ecfc2915e70afb24144e7e38f718bcdfcd8db8fc592191",
+      "outputSha256": "f58fde4bc45ed2c392ecfc2915e70afb24144e7e38f718bcdfcd8db8fc592191",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk09.jpg",
+      "source": "item_arti/art0067_l.jpg",
+      "sourceSha256": "41150269acec2955c4dfbeb283fa194c5d84116915012c81b291588feed4a76f",
+      "outputSha256": "41150269acec2955c4dfbeb283fa194c5d84116915012c81b291588feed4a76f",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk10.jpg",
+      "source": "item_arti/art0073_l.jpg",
+      "sourceSha256": "b58ee66bb9e2e77a47372bdadddc4fc8c1df0d89df4c72240a3d8e13052f8712",
+      "outputSha256": "b58ee66bb9e2e77a47372bdadddc4fc8c1df0d89df4c72240a3d8e13052f8712",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk12.jpg",
+      "source": "item_arti/art0102_l.jpg",
+      "sourceSha256": "65c696d8f7b4865f792c4c965eb2f4b89fb79949f190585b65f92dbf58762635",
+      "outputSha256": "65c696d8f7b4865f792c4c965eb2f4b89fb79949f190585b65f92dbf58762635",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk13.jpg",
+      "source": "item_arti/art0103_l.jpg",
+      "sourceSha256": "9607054a2fcf13d77087db7f7e6e363e1f263a4acffd7e7109e9ae92a2df29d4",
+      "outputSha256": "9607054a2fcf13d77087db7f7e6e363e1f263a4acffd7e7109e9ae92a2df29d4",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk14.jpg",
+      "source": "item_arti/art0122_l.jpg",
+      "sourceSha256": "daaa3bb8177f329fde20392d5e76665bfad7152a57fa55a6c1d18ef209ff919e",
+      "outputSha256": "daaa3bb8177f329fde20392d5e76665bfad7152a57fa55a6c1d18ef209ff919e",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm02.jpg",
+      "source": "item_arti/art5_9_l.jpg",
+      "sourceSha256": "6255dbdac852e8e7ea57d620ff737cbc48c031950404902e1b69aa27d22c8c0b",
+      "outputSha256": "6255dbdac852e8e7ea57d620ff737cbc48c031950404902e1b69aa27d22c8c0b",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm05.jpg",
+      "source": "item_arti/art5_15_l.jpg",
+      "sourceSha256": "223fe033b72b5bf77627f166b382639c5e1a96a17a4f129e2752583718a8181a",
+      "outputSha256": "223fe033b72b5bf77627f166b382639c5e1a96a17a4f129e2752583718a8181a",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm06.jpg",
+      "source": "item_arti/art0027_l.jpg",
+      "sourceSha256": "516f15798fbca0ab98c8e37c31bcc5e49fceb83ad6170c8a0fbc229e50479b4e",
+      "outputSha256": "516f15798fbca0ab98c8e37c31bcc5e49fceb83ad6170c8a0fbc229e50479b4e",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm07.jpg",
+      "source": "item_arti/art0029_l.jpg",
+      "sourceSha256": "0b7e1fda4fe6c05f5b4365651f7b140d3d9082b44c846c56daa17712b6f893af",
+      "outputSha256": "0b7e1fda4fe6c05f5b4365651f7b140d3d9082b44c846c56daa17712b6f893af",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm08.jpg",
+      "source": "item_arti/art4_3_l.jpg",
+      "sourceSha256": "69938b797e1ccfae6eea1120d38151bb52c88773022488fae61ee6e0047b098a",
+      "outputSha256": "69938b797e1ccfae6eea1120d38151bb52c88773022488fae61ee6e0047b098a",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm09.jpg",
+      "source": "item_arti/art0045_l.jpg",
+      "sourceSha256": "17c74ac35b003f40fabd5808f20ecf129198be6e8b6c479159f22418ef60df88",
+      "outputSha256": "17c74ac35b003f40fabd5808f20ecf129198be6e8b6c479159f22418ef60df88",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm10.jpg",
+      "source": "item_arti/art0047_l.jpg",
+      "sourceSha256": "e322f130f21fa2bdcb6736b348720bd4d7da97a4b5863a1579bc26a12e7f1765",
+      "outputSha256": "e322f130f21fa2bdcb6736b348720bd4d7da97a4b5863a1579bc26a12e7f1765",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm11.jpg",
+      "source": "item_arti/art0049_l.jpg",
+      "sourceSha256": "b6c939f337552213bf8d6ff94bdb89630ceffd80ddcc770df0774aed9ddf5c09",
+      "outputSha256": "b6c939f337552213bf8d6ff94bdb89630ceffd80ddcc770df0774aed9ddf5c09",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm12.jpg",
+      "source": "item_arti/art0053_l.jpg",
+      "sourceSha256": "ae93a79de9f303be8b4746cec4d94a8840b5198d37c13bb3169b3d243146f422",
+      "outputSha256": "ae93a79de9f303be8b4746cec4d94a8840b5198d37c13bb3169b3d243146f422",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm13.jpg",
+      "source": "item_arti/art0061_l.jpg",
+      "sourceSha256": "8129130c9fe5a0296f06a995b87e92473fb87d4a64d4e26d35cb3fbc4f6589d2",
+      "outputSha256": "8129130c9fe5a0296f06a995b87e92473fb87d4a64d4e26d35cb3fbc4f6589d2",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm14.jpg",
+      "source": "item_arti/art0069_l.jpg",
+      "sourceSha256": "d9e884ea67be9f859fc5097c2933d453f5ea1e516b37243270ee093fa2b015ed",
+      "outputSha256": "d9e884ea67be9f859fc5097c2933d453f5ea1e516b37243270ee093fa2b015ed",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm15.jpg",
+      "source": "item_arti/art0066_l.jpg",
+      "sourceSha256": "1dbc80b6b873c3b53eb7df281a1031d03a5aa2031509e7aeaf9f05fb99619f1f",
+      "outputSha256": "1dbc80b6b873c3b53eb7df281a1031d03a5aa2031509e7aeaf9f05fb99619f1f",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm16.jpg",
+      "source": "item_arti/art0088_l.jpg",
+      "sourceSha256": "5021b8f41c3d4c4e631a703a47a9511582155a62a066ad2a9f86ded1bb10d899",
+      "outputSha256": "5021b8f41c3d4c4e631a703a47a9511582155a62a066ad2a9f86ded1bb10d899",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm17.jpg",
+      "source": "item_arti/art0108_l.jpg",
+      "sourceSha256": "9185e848372afe298b8441f90bcd4db0f3f06ce420c3d3475c6f8de7c1889631",
+      "outputSha256": "9185e848372afe298b8441f90bcd4db0f3f06ce420c3d3475c6f8de7c1889631",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm18.jpg",
+      "source": "item_arti/art0106_l.jpg",
+      "sourceSha256": "81abd8156a67f9a400faa449ae33b1c96742c901e2509fd25e61f00908938732",
+      "outputSha256": "81abd8156a67f9a400faa449ae33b1c96742c901e2509fd25e61f00908938732",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm19.jpg",
+      "source": "item_arti/art0123_l.jpg",
+      "sourceSha256": "4440d8ba946bf10de766739b7337753f190895e0ca64a19c29d6a0a547fce58e",
+      "outputSha256": "4440d8ba946bf10de766739b7337753f190895e0ca64a19c29d6a0a547fce58e",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm20.jpg",
+      "source": "item_arti/art0126_l.jpg",
+      "sourceSha256": "b328d4532753d22fd1aa0f80682e790297f9ab5a5347950bfaa4b40d5885b9da",
+      "outputSha256": "b328d4532753d22fd1aa0f80682e790297f9ab5a5347950bfaa4b40d5885b9da",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr04.jpg",
+      "source": "item_arti/art4_6_l.jpg",
+      "sourceSha256": "04cf8896a0f7ec98f0a53281e69423683be69a4725f87f855944c6572a51c364",
+      "outputSha256": "04cf8896a0f7ec98f0a53281e69423683be69a4725f87f855944c6572a51c364",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr06.jpg",
+      "source": "item_arti/art0028_l.jpg",
+      "sourceSha256": "b932cfdfd96470d7795c05a1b82ac894d9f806effcc79590ac9a5c3c1e0e8159",
+      "outputSha256": "b932cfdfd96470d7795c05a1b82ac894d9f806effcc79590ac9a5c3c1e0e8159",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr07.jpg",
+      "source": "item_arti/art0034_l.jpg",
+      "sourceSha256": "03d2467dec4c3263c9cb367933c538fc6cf22b2f81dae76875ed32770b0fe7d6",
+      "outputSha256": "03d2467dec4c3263c9cb367933c538fc6cf22b2f81dae76875ed32770b0fe7d6",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr08.jpg",
+      "source": "item_arti/art0038_l.jpg",
+      "sourceSha256": "d375b8ec67e309068e8d679ee809cece01c3ff872fd58c327d5418388306b9ad",
+      "outputSha256": "d375b8ec67e309068e8d679ee809cece01c3ff872fd58c327d5418388306b9ad",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr09.jpg",
+      "source": "item_arti/art0041_l.jpg",
+      "sourceSha256": "1e58905f671606582ac55a96415b1b656f5ad742f9921bfcdd48b368b7492555",
+      "outputSha256": "1e58905f671606582ac55a96415b1b656f5ad742f9921bfcdd48b368b7492555",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr10.jpg",
+      "source": "item_arti/art0062_l.jpg",
+      "sourceSha256": "5ede246cd7feb8bfcbeb9aa259437d1327bd87faaac1c4cf05d2a29448413589",
+      "outputSha256": "5ede246cd7feb8bfcbeb9aa259437d1327bd87faaac1c4cf05d2a29448413589",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr11.jpg",
+      "source": "item_arti/art0076_l.jpg",
+      "sourceSha256": "bfb81eb534c56df6a1af1356eb194a757a515a00a7569957c5a5eed097671f9e",
+      "outputSha256": "bfb81eb534c56df6a1af1356eb194a757a515a00a7569957c5a5eed097671f9e",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr12.jpg",
+      "source": "item_arti/art0084_l.jpg",
+      "sourceSha256": "1ebe2636870c20413cb36b39e117eae2aeb3e1560c56c7ac997d5efe4d276a5e",
+      "outputSha256": "1ebe2636870c20413cb36b39e117eae2aeb3e1560c56c7ac997d5efe4d276a5e",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr13.jpg",
+      "source": "item_arti/art0086_l.jpg",
+      "sourceSha256": "5e23ae53d56db1d32d29a874b774a1e856dcfa00525d7dadca5130cdb113dea3",
+      "outputSha256": "5e23ae53d56db1d32d29a874b774a1e856dcfa00525d7dadca5130cdb113dea3",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr14.jpg",
+      "source": "item_arti/art0090_l.jpg",
+      "sourceSha256": "b0583bda6339ced377245a352e762e41ce2d32e517ae0eac58e4404849cf3d82",
+      "outputSha256": "b0583bda6339ced377245a352e762e41ce2d32e517ae0eac58e4404849cf3d82",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr15.jpg",
+      "source": "item_arti/art0107_l.jpg",
+      "sourceSha256": "7418d87ce957cdccde49b88cb1e41bba60cce9b1d9140b84b8041806d4a482d0",
+      "outputSha256": "7418d87ce957cdccde49b88cb1e41bba60cce9b1d9140b84b8041806d4a482d0",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr16.jpg",
+      "source": "item_arti/art0119_l.jpg",
+      "sourceSha256": "5d4d77daa6df742c2f2a40bb6cec22587f556c86f4d723b7b2ddd74d531b6c55",
+      "outputSha256": "5d4d77daa6df742c2f2a40bb6cec22587f556c86f4d723b7b2ddd74d531b6c55",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw02.jpg",
+      "source": "item_arti/art0002_l.jpg",
+      "sourceSha256": "8d3b1dfe9c0e42a6a09ee680b8b0c07808297af30dc63001850159f862037f38",
+      "outputSha256": "8d3b1dfe9c0e42a6a09ee680b8b0c07808297af30dc63001850159f862037f38",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw05.jpg",
+      "source": "item_arti/art4_2_l.jpg",
+      "sourceSha256": "38171c14cdfbf99769bdb086b6fcc07ad91cb32336425a666012602fad4c82be",
+      "outputSha256": "38171c14cdfbf99769bdb086b6fcc07ad91cb32336425a666012602fad4c82be",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw06.jpg",
+      "source": "item_arti/art0030_l.jpg",
+      "sourceSha256": "f80bef55eede1ce56d09bbb52492794847b5d2ee64ecffa75fb35a46c1113a5a",
+      "outputSha256": "f80bef55eede1ce56d09bbb52492794847b5d2ee64ecffa75fb35a46c1113a5a",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw07.jpg",
+      "source": "item_arti/art0044_l.jpg",
+      "sourceSha256": "95bb7928ff1741346a89f489eff9680655a17d31c1321ddf375ef84df466aed5",
+      "outputSha256": "95bb7928ff1741346a89f489eff9680655a17d31c1321ddf375ef84df466aed5",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw08.jpg",
+      "source": "item_arti/art0052_l.jpg",
+      "sourceSha256": "d5dc5f5a3fe308fc2fa241d0bf92aaff67a7834b5910dc92b85abbf32d5eeb06",
+      "outputSha256": "d5dc5f5a3fe308fc2fa241d0bf92aaff67a7834b5910dc92b85abbf32d5eeb06",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw09.jpg",
+      "source": "item_arti/art0058_l.jpg",
+      "sourceSha256": "ba3712ccd2037a5967cb7721fc3995539f5c685b913aec68f57af1468b627552",
+      "outputSha256": "ba3712ccd2037a5967cb7721fc3995539f5c685b913aec68f57af1468b627552",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw10.jpg",
+      "source": "item_arti/art0059_l.jpg",
+      "sourceSha256": "27295c958569fe87e079d700738288061536123d8c70b4eb1466985ae43211eb",
+      "outputSha256": "27295c958569fe87e079d700738288061536123d8c70b4eb1466985ae43211eb",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw11.jpg",
+      "source": "item_arti/art0070_l.jpg",
+      "sourceSha256": "2a254a4f484914a71ec67125f4858cd579cf74b714ab9de10041270e24236317",
+      "outputSha256": "2a254a4f484914a71ec67125f4858cd579cf74b714ab9de10041270e24236317",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw12.jpg",
+      "source": "item_arti/art0054_l.jpg",
+      "sourceSha256": "47548f91de182131aea42f687d82df75f2a54275d7b9ae48f22fbd5b7b2f61d2",
+      "outputSha256": "47548f91de182131aea42f687d82df75f2a54275d7b9ae48f22fbd5b7b2f61d2",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw13.jpg",
+      "source": "item_arti/art0082_l.jpg",
+      "sourceSha256": "0313639a8ef1875cfd1bbe0e676ed6f05453550ebdf403036018336bec8e6147",
+      "outputSha256": "0313639a8ef1875cfd1bbe0e676ed6f05453550ebdf403036018336bec8e6147",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw14.jpg",
+      "source": "item_arti/art0083_l.jpg",
+      "sourceSha256": "f40ef962ae499e00a9a404ddfe767b6861095228d73189ae990d57e819ece3a5",
+      "outputSha256": "f40ef962ae499e00a9a404ddfe767b6861095228d73189ae990d57e819ece3a5",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw15.jpg",
+      "source": "item_arti/art0097_l.jpg",
+      "sourceSha256": "fba9713da6614d9f06e67d639ed1a9cc3f55e217bda6a60842191fd3070183d7",
+      "outputSha256": "fba9713da6614d9f06e67d639ed1a9cc3f55e217bda6a60842191fd3070183d7",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw16.jpg",
+      "source": "item_arti/art0093_l.jpg",
+      "sourceSha256": "681f51de0b8342700ecfad6fcd959b2e676f3d7d1c48b606a26c70d18c3b8ed6",
+      "outputSha256": "681f51de0b8342700ecfad6fcd959b2e676f3d7d1c48b606a26c70d18c3b8ed6",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw17.jpg",
+      "source": "item_arti/art0100_l.jpg",
+      "sourceSha256": "a58a74000044266885f3169abeb17c9d0307d67724d938a4e1b2c7e91e92f107",
+      "outputSha256": "a58a74000044266885f3169abeb17c9d0307d67724d938a4e1b2c7e91e92f107",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw18.jpg",
+      "source": "item_arti/art0098_l.jpg",
+      "sourceSha256": "81c44f226e4970d83eba9db77e499621562db098d32c07735f7aaa6c6b511b7d",
+      "outputSha256": "81c44f226e4970d83eba9db77e499621562db098d32c07735f7aaa6c6b511b7d",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw19.jpg",
+      "source": "item_arti/art0101_l.jpg",
+      "sourceSha256": "fb7d90ba1fe8f039a35fb0a59c585e88aaed003ea820b615283bedb7343a3e96",
+      "outputSha256": "fb7d90ba1fe8f039a35fb0a59c585e88aaed003ea820b615283bedb7343a3e96",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw20.jpg",
+      "source": "item_arti/art0104_l.jpg",
+      "sourceSha256": "26c698ce4d14500d72131683cd1d02e186c24b683d90ad1173354212d6333599",
+      "outputSha256": "26c698ce4d14500d72131683cd1d02e186c24b683d90ad1173354212d6333599",
+      "width": 260,
+      "height": 92
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw21.jpg",
+      "source": "item_arti/art0105_l.jpg",
+      "sourceSha256": "d28d7de3d7a7d32340446c21e45fec2f61c9676193a2308389b9f6d110a9d067",
+      "outputSha256": "d28d7de3d7a7d32340446c21e45fec2f61c9676193a2308389b9f6d110a9d067",
+      "width": 260,
+      "height": 92
+    },
+    {
       "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef301.png",
       "source": "item_arti/art3_1_fu.png",
       "sourceSha256": "be5f39f87b13c01bb818322b3d11868a80ff8879005c26400c0456f65d6df02c",
@@ -673,6 +1585,918 @@
       "height": 598
     },
     {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef101.png",
+      "source": "item_arti/art0007_fu.png",
+      "sourceSha256": "cb549cccbb318e27aa4c334995b717b879a74df779a2548e9cb5d1dcf1b180d5",
+      "outputSha256": "cb549cccbb318e27aa4c334995b717b879a74df779a2548e9cb5d1dcf1b180d5",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef102.png",
+      "source": "item_arti/art0008_fu.png",
+      "sourceSha256": "b63a7b8879c014dc57062efaa4f1603fcac2fa4c7f483b1ce40731b1203a5d9e",
+      "outputSha256": "b63a7b8879c014dc57062efaa4f1603fcac2fa4c7f483b1ce40731b1203a5d9e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef103.png",
+      "source": "item_arti/art0009_fu.png",
+      "sourceSha256": "dbf2d3ad3996d53ef394b6db8a098d875b123ddc7764bcf1656a12293b1f7e73",
+      "outputSha256": "dbf2d3ad3996d53ef394b6db8a098d875b123ddc7764bcf1656a12293b1f7e73",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef104.png",
+      "source": "item_arti/art0010_fu.png",
+      "sourceSha256": "b757c9c98439b2acea27fb273e54d709f08b5e136fa683e2e24e8eb60d6e5d46",
+      "outputSha256": "b757c9c98439b2acea27fb273e54d709f08b5e136fa683e2e24e8eb60d6e5d46",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef105.png",
+      "source": "item_arti/art0011_fu.png",
+      "sourceSha256": "33cd98ce1ba1c58ceacd62831ea4babff759912aeb738b86085a4044cbb318a7",
+      "outputSha256": "33cd98ce1ba1c58ceacd62831ea4babff759912aeb738b86085a4044cbb318a7",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef106.png",
+      "source": "item_arti/art0012_fu.png",
+      "sourceSha256": "f307f6875f8f4dbd69f26e440f2e696bddb1b9c38baea072211495079c39e633",
+      "outputSha256": "f307f6875f8f4dbd69f26e440f2e696bddb1b9c38baea072211495079c39e633",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef201.png",
+      "source": "item_arti/art0013_fu.png",
+      "sourceSha256": "349cd982c80c59f2a1ce080b940044d2fed3f52a1a5ccb4c0cee1e4953f84da4",
+      "outputSha256": "349cd982c80c59f2a1ce080b940044d2fed3f52a1a5ccb4c0cee1e4953f84da4",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef202.png",
+      "source": "item_arti/art0014_fu.png",
+      "sourceSha256": "3ce8e6b1baa2c3add8731f7b35ddb425ad479dcf3a19ad0634ba5065adc2a968",
+      "outputSha256": "3ce8e6b1baa2c3add8731f7b35ddb425ad479dcf3a19ad0634ba5065adc2a968",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef203.png",
+      "source": "item_arti/art0015_fu.png",
+      "sourceSha256": "e35b38e3d4640f863800e91302017e5728fbe8088024d3429101e4d37794e822",
+      "outputSha256": "e35b38e3d4640f863800e91302017e5728fbe8088024d3429101e4d37794e822",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef204.png",
+      "source": "item_arti/art0016_fu.png",
+      "sourceSha256": "a149d7dc5c441f749db8575cdb6541a458251262876b2b7bd8bc00f91bf1205e",
+      "outputSha256": "a149d7dc5c441f749db8575cdb6541a458251262876b2b7bd8bc00f91bf1205e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef205.png",
+      "source": "item_arti/art0017_fu.png",
+      "sourceSha256": "211c2a820aaf1bb7ffed0a1984ea07fe50ab2b9d2bf375aa1e97b40581f18366",
+      "outputSha256": "211c2a820aaf1bb7ffed0a1984ea07fe50ab2b9d2bf375aa1e97b40581f18366",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef206.png",
+      "source": "item_arti/art0018_fu.png",
+      "sourceSha256": "648cfc89415661b6de54a717ca51f21f5351d6daa4c1af4e99e646ac4b96b1a4",
+      "outputSha256": "648cfc89415661b6de54a717ca51f21f5351d6daa4c1af4e99e646ac4b96b1a4",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef401.png",
+      "source": "item_arti/art0035_fu.png",
+      "sourceSha256": "344ff398f4dd50f23f265ed6a032a83aca4a27f4b5dc2f3ffe75ec3517fe9c4d",
+      "outputSha256": "344ff398f4dd50f23f265ed6a032a83aca4a27f4b5dc2f3ffe75ec3517fe9c4d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef402.png",
+      "source": "item_arti/art0042_fu.png",
+      "sourceSha256": "302ffbe4df6b39d747c41eeb106c10db9e673c2ad34bdb7755327567dcfb6f15",
+      "outputSha256": "302ffbe4df6b39d747c41eeb106c10db9e673c2ad34bdb7755327567dcfb6f15",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef403.png",
+      "source": "item_arti/art0048_fu.png",
+      "sourceSha256": "076715998579006a08c5b2ea67391825f35895c3aa148f6bea3c94d0b4ef7fd9",
+      "outputSha256": "076715998579006a08c5b2ea67391825f35895c3aa148f6bea3c94d0b4ef7fd9",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef404.png",
+      "source": "item_arti/art0063_fu.png",
+      "sourceSha256": "d32dfdac06fd928f5cce73ee3efcc24179a2724735d416e153cee2920545b725",
+      "outputSha256": "d32dfdac06fd928f5cce73ee3efcc24179a2724735d416e153cee2920545b725",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef405.png",
+      "source": "item_arti/art0064_fu.png",
+      "sourceSha256": "0af0499810ec0576f4ec96cb84a52d15f7925452681a694f420b0554fe1434ab",
+      "outputSha256": "0af0499810ec0576f4ec96cb84a52d15f7925452681a694f420b0554fe1434ab",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef406.png",
+      "source": "item_arti/art0065_fu.png",
+      "sourceSha256": "bcdf38be2d68fef65e80941b5ebaa70fa53706a0a26c3967713abc223b4ddef5",
+      "outputSha256": "bcdf38be2d68fef65e80941b5ebaa70fa53706a0a26c3967713abc223b4ddef5",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef407.png",
+      "source": "item_arti/art0068_fu.png",
+      "sourceSha256": "def999f7d82a20c17de5359c47b30882d02f938e539a0eb53edf46eda6f4bf78",
+      "outputSha256": "def999f7d82a20c17de5359c47b30882d02f938e539a0eb53edf46eda6f4bf78",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef408.png",
+      "source": "item_arti/art0071_fu.png",
+      "sourceSha256": "9fdea728d1c2214a9421263eee5a0b7bec9e163d989460b00dfb7eb96d6a0e1f",
+      "outputSha256": "9fdea728d1c2214a9421263eee5a0b7bec9e163d989460b00dfb7eb96d6a0e1f",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef409.png",
+      "source": "item_arti/art0080_fu.png",
+      "sourceSha256": "adead77f763ccc345951900eadfe8735e1d57fb8c5466601b439866684696013",
+      "outputSha256": "adead77f763ccc345951900eadfe8735e1d57fb8c5466601b439866684696013",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef410.png",
+      "source": "item_arti/art0081_fu.png",
+      "sourceSha256": "842707e1bdea30c25cdb3a379645e7246495e39f04e9fc2327d5e5ce1e08355e",
+      "outputSha256": "842707e1bdea30c25cdb3a379645e7246495e39f04e9fc2327d5e5ce1e08355e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef411.png",
+      "source": "item_arti/art0085_fu.png",
+      "sourceSha256": "f2689441de3f3f958378135977a04a59f2fefe378d838d18ce408d1fa9303c0d",
+      "outputSha256": "f2689441de3f3f958378135977a04a59f2fefe378d838d18ce408d1fa9303c0d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef412.png",
+      "source": "item_arti/art0092_fu.png",
+      "sourceSha256": "34c86c7c1b99eb12963d6e67f6fd47fe6b099c8f36972d601a5c970a116ea636",
+      "outputSha256": "34c86c7c1b99eb12963d6e67f6fd47fe6b099c8f36972d601a5c970a116ea636",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef413.png",
+      "source": "item_arti/art0099_fu.png",
+      "sourceSha256": "3eda555e369b3520b87cb199aeac8fdb8023b7b84ed0ca955dac562e09eec4a3",
+      "outputSha256": "3eda555e369b3520b87cb199aeac8fdb8023b7b84ed0ca955dac562e09eec4a3",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef414.png",
+      "source": "item_arti/art0110_fu.png",
+      "sourceSha256": "4978260cf33d4d39150044466ca8308b9d1784ac7f597a3c0fe77732a7d53521",
+      "outputSha256": "4978260cf33d4d39150044466ca8308b9d1784ac7f597a3c0fe77732a7d53521",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef415.png",
+      "source": "item_arti/art0112_fu.png",
+      "sourceSha256": "b855f516b9bdb394796e6b2529fc06b7d28cfe982538fbb395a105133b6e3a9b",
+      "outputSha256": "b855f516b9bdb394796e6b2529fc06b7d28cfe982538fbb395a105133b6e3a9b",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef417.png",
+      "source": "item_arti/art0113_fu.png",
+      "sourceSha256": "0246cf37ab1a5d808fa5339f935447d2a5998c1f3c0582b92200f01d9e79cd23",
+      "outputSha256": "0246cf37ab1a5d808fa5339f935447d2a5998c1f3c0582b92200f01d9e79cd23",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef418.png",
+      "source": "item_arti/art0114_fu.png",
+      "sourceSha256": "0b641e1caf7e643757a8c018709843b487f80073256fc12e19c6500a103fdb00",
+      "outputSha256": "0b641e1caf7e643757a8c018709843b487f80073256fc12e19c6500a103fdb00",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef419.png",
+      "source": "item_arti/art0115_fu.png",
+      "sourceSha256": "124542be1f6af6894b8eebb9b1c1e56a0c4d63090b677fc6f19febb65163586d",
+      "outputSha256": "124542be1f6af6894b8eebb9b1c1e56a0c4d63090b677fc6f19febb65163586d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef420.png",
+      "source": "item_arti/art0120_fu.png",
+      "sourceSha256": "6b0214422fba67febe8e9122a54b3094c94feb0f753e0c8fef8b9c5405155ed7",
+      "outputSha256": "6b0214422fba67febe8e9122a54b3094c94feb0f753e0c8fef8b9c5405155ed7",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef501.png",
+      "source": "item_arti/art0051_fu.png",
+      "sourceSha256": "b291a9c2ddfae959b806e45608d8c7beee90f90550e6db5fe970a2826bfd6145",
+      "outputSha256": "b291a9c2ddfae959b806e45608d8c7beee90f90550e6db5fe970a2826bfd6145",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef502.png",
+      "source": "item_arti/art0087_fu.png",
+      "sourceSha256": "af6b23f6ac14c50d87c88d839ba28658ca0b42062b560e8c2e123987066a303c",
+      "outputSha256": "af6b23f6ac14c50d87c88d839ba28658ca0b42062b560e8c2e123987066a303c",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef503.png",
+      "source": "item_arti/art5_16_fu.png",
+      "sourceSha256": "ca454201dbc8409789784c539bff858d745899deef2626f2783b847048ad3e01",
+      "outputSha256": "ca454201dbc8409789784c539bff858d745899deef2626f2783b847048ad3e01",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef504.png",
+      "source": "item_arti/art0121_fu.png",
+      "sourceSha256": "ff19580b9a413a743b218d5bd4d2e8524ddb713a859a9571d24ff72296ed0090",
+      "outputSha256": "ff19580b9a413a743b218d5bd4d2e8524ddb713a859a9571d24ff72296ed0090",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa02.png",
+      "source": "item_arti/art4_1_fu.png",
+      "sourceSha256": "bd7258de5ffff6928599ed1ed2b9dd17e5e3fe2d144cabcd2be075091c8c528d",
+      "outputSha256": "bd7258de5ffff6928599ed1ed2b9dd17e5e3fe2d144cabcd2be075091c8c528d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa04.png",
+      "source": "item_arti/art4_12_fu.png",
+      "sourceSha256": "734ddbcffa6d9a18c6e740893fcf34ce647eb6bc5f48e03458a4079910851a99",
+      "outputSha256": "734ddbcffa6d9a18c6e740893fcf34ce647eb6bc5f48e03458a4079910851a99",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa06.png",
+      "source": "item_arti/art0031_fu.png",
+      "sourceSha256": "98ad9b217bc8e298f168cba0b73dcecbc0a75a78afd48392902fc4eb741d0141",
+      "outputSha256": "98ad9b217bc8e298f168cba0b73dcecbc0a75a78afd48392902fc4eb741d0141",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa08.png",
+      "source": "item_arti/art0040_fu.png",
+      "sourceSha256": "d57c814a50e7263e49ba3f149b21d8f9b6dcfadba89c2dae8b13b0371f25c14b",
+      "outputSha256": "d57c814a50e7263e49ba3f149b21d8f9b6dcfadba89c2dae8b13b0371f25c14b",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa09.png",
+      "source": "item_arti/art0050_fu.png",
+      "sourceSha256": "3dbfca263d18b9c1d14e88c29c75ed543d96f50615eaa8a1d8c703382e053d4b",
+      "outputSha256": "3dbfca263d18b9c1d14e88c29c75ed543d96f50615eaa8a1d8c703382e053d4b",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa10.png",
+      "source": "item_arti/art0060_fu.png",
+      "sourceSha256": "6acf91afccac6d8c67c1082a81d02d91833bd455369b882e5bb41d40947dbf09",
+      "outputSha256": "6acf91afccac6d8c67c1082a81d02d91833bd455369b882e5bb41d40947dbf09",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa11.png",
+      "source": "item_arti/art0056_fu.png",
+      "sourceSha256": "c754e78935199e0ffa0f925d6ffc35219a1286cce41fe39bd8796c33cf523943",
+      "outputSha256": "c754e78935199e0ffa0f925d6ffc35219a1286cce41fe39bd8796c33cf523943",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa12.png",
+      "source": "item_arti/art0089_fu.png",
+      "sourceSha256": "85675a99c5a760c45e3c4f4367c07ff1c1e38b79987e4da4fa5d0fd69b633e4e",
+      "outputSha256": "85675a99c5a760c45e3c4f4367c07ff1c1e38b79987e4da4fa5d0fd69b633e4e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa13.png",
+      "source": "item_arti/art0095_fu.png",
+      "sourceSha256": "bfa8e766de1ab2b423dd2fc9680b64737085b6e4a042132a91b615ebbbb8d8da",
+      "outputSha256": "bfa8e766de1ab2b423dd2fc9680b64737085b6e4a042132a91b615ebbbb8d8da",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa14.png",
+      "source": "item_arti/art0096_fu.png",
+      "sourceSha256": "89bae815925d463e13aeba3841e57a80ac1da0799d52c7f6bc89a823f8e79e4e",
+      "outputSha256": "89bae815925d463e13aeba3841e57a80ac1da0799d52c7f6bc89a823f8e79e4e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa15.png",
+      "source": "item_arti/art0109_fu.png",
+      "sourceSha256": "258cfab9985843e70a8170a9b4657a489ebf6332c07fea4b774f2be935cd3e4a",
+      "outputSha256": "258cfab9985843e70a8170a9b4657a489ebf6332c07fea4b774f2be935cd3e4a",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa16.png",
+      "source": "item_arti/art0116_fu.png",
+      "sourceSha256": "8d8237065c7ebd96d999afdd587cd2ef283eb1b3d352620d0d5e6e4655069bd2",
+      "outputSha256": "8d8237065c7ebd96d999afdd587cd2ef283eb1b3d352620d0d5e6e4655069bd2",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa17.png",
+      "source": "item_arti/art0117_fu.png",
+      "sourceSha256": "756c7fd430af802110d7ef62ad415eeb71e8a89f2b9490a88de0135acba6161b",
+      "outputSha256": "756c7fd430af802110d7ef62ad415eeb71e8a89f2b9490a88de0135acba6161b",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh02.png",
+      "source": "item_arti/art5_4_fu.png",
+      "sourceSha256": "72fd8a861c04c38dbdd87b65320ad49b90c30672e9c33032a776e05732c57410",
+      "outputSha256": "72fd8a861c04c38dbdd87b65320ad49b90c30672e9c33032a776e05732c57410",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh03.png",
+      "source": "item_arti/art4_8_fu.png",
+      "sourceSha256": "48ef0e09c05ef8dc16dd7924c444c4c2b83e30de9f4fe66963723713e2c6a5a2",
+      "outputSha256": "48ef0e09c05ef8dc16dd7924c444c4c2b83e30de9f4fe66963723713e2c6a5a2",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh06.png",
+      "source": "item_arti/art0032_fu.png",
+      "sourceSha256": "d2daccb432fbca785654a251fb95098551d81c03695dc395b19c8a481b5a02a2",
+      "outputSha256": "d2daccb432fbca785654a251fb95098551d81c03695dc395b19c8a481b5a02a2",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh07.png",
+      "source": "item_arti/art0039_fu.png",
+      "sourceSha256": "80faee6ef090614175cb4648c444e0acc17fdcfe85fe5b1abd9392671098f349",
+      "outputSha256": "80faee6ef090614175cb4648c444e0acc17fdcfe85fe5b1abd9392671098f349",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh08.png",
+      "source": "item_arti/art0055_fu.png",
+      "sourceSha256": "159d54e1487b9d1f3910f29a50eaf5829bb4a288d7a740f5e00ce87cc3751507",
+      "outputSha256": "159d54e1487b9d1f3910f29a50eaf5829bb4a288d7a740f5e00ce87cc3751507",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh09.png",
+      "source": "item_arti/art0078_fu.png",
+      "sourceSha256": "ec403de6e67035e040c0cb36ee060d67b305ed5a7e49c3fc5885d2583e504d62",
+      "outputSha256": "ec403de6e67035e040c0cb36ee060d67b305ed5a7e49c3fc5885d2583e504d62",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh10.png",
+      "source": "item_arti/art0079_fu.png",
+      "sourceSha256": "2ff2294209081167a62c7545a9e236a36c5442f626e91a9a352a757dfb544bdd",
+      "outputSha256": "2ff2294209081167a62c7545a9e236a36c5442f626e91a9a352a757dfb544bdd",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh11.png",
+      "source": "item_arti/art0091_fu.png",
+      "sourceSha256": "2ea9122a060ae5f73f6160054b7ce7586bcfcad83b99054c6acaa0a5cdff1360",
+      "outputSha256": "2ea9122a060ae5f73f6160054b7ce7586bcfcad83b99054c6acaa0a5cdff1360",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh12.png",
+      "source": "item_arti/art0094_fu.png",
+      "sourceSha256": "e5c2ee36ef70315572a599f0d626cdc8d7493861bf6358faa56361d716b30ff8",
+      "outputSha256": "e5c2ee36ef70315572a599f0d626cdc8d7493861bf6358faa56361d716b30ff8",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk01.png",
+      "source": "item_arti/art4_9_fu.png",
+      "sourceSha256": "369b08634e1d0bea4ac60acb08975f7122651e310d23184e9fb3d8fd6bca34af",
+      "outputSha256": "369b08634e1d0bea4ac60acb08975f7122651e310d23184e9fb3d8fd6bca34af",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk05.png",
+      "source": "item_arti/art4_5_fu.png",
+      "sourceSha256": "2d0e54e85800a74c9adc95ba81d47c424b6d9959025aad4782aa17beb97e437d",
+      "outputSha256": "2d0e54e85800a74c9adc95ba81d47c424b6d9959025aad4782aa17beb97e437d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk06.png",
+      "source": "item_arti/art0033_fu.png",
+      "sourceSha256": "e1b15c721957863f590233e092b2dfc5807989ef1d1f666356f30b9f768a1a90",
+      "outputSha256": "e1b15c721957863f590233e092b2dfc5807989ef1d1f666356f30b9f768a1a90",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk07.png",
+      "source": "item_arti/art0043_fu.png",
+      "sourceSha256": "e732493972ffcd912f88ce6079992f45c5a988f2d9afa516ca42cca7138e3ebb",
+      "outputSha256": "e732493972ffcd912f88ce6079992f45c5a988f2d9afa516ca42cca7138e3ebb",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk08.png",
+      "source": "item_arti/art0046_fu.png",
+      "sourceSha256": "ad234c7294e9f09cd0401ac8d42d73aeb1cddb6881aba25ba2f81b17d323138d",
+      "outputSha256": "ad234c7294e9f09cd0401ac8d42d73aeb1cddb6881aba25ba2f81b17d323138d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk09.png",
+      "source": "item_arti/art0067_fu.png",
+      "sourceSha256": "9b8a328176abf8bf98a330ef7a9479387d2accb270c7dcd882c722f0c41b7a5a",
+      "outputSha256": "9b8a328176abf8bf98a330ef7a9479387d2accb270c7dcd882c722f0c41b7a5a",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk10.png",
+      "source": "item_arti/art0073_fu.png",
+      "sourceSha256": "99484832dee2a87859c60402c8208d5e29920d8eb67555c5622aee81f535f577",
+      "outputSha256": "99484832dee2a87859c60402c8208d5e29920d8eb67555c5622aee81f535f577",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk12.png",
+      "source": "item_arti/art0102_fu.png",
+      "sourceSha256": "29cd5d237be7801b89e894a8a35236f4787e8f73f176da43ab2ccff51275c087",
+      "outputSha256": "29cd5d237be7801b89e894a8a35236f4787e8f73f176da43ab2ccff51275c087",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk13.png",
+      "source": "item_arti/art0103_fu.png",
+      "sourceSha256": "75153fd7cd5cd83e3aee5b3687d731f7bcd61cc1fedac77db8cf2c7a47a461d6",
+      "outputSha256": "75153fd7cd5cd83e3aee5b3687d731f7bcd61cc1fedac77db8cf2c7a47a461d6",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk14.png",
+      "source": "item_arti/art0122_fu.png",
+      "sourceSha256": "214475ec2da55a8bf08ba7718e2a061dd07d56ad8a3fadca685af0d7b8b58039",
+      "outputSha256": "214475ec2da55a8bf08ba7718e2a061dd07d56ad8a3fadca685af0d7b8b58039",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm02.png",
+      "source": "item_arti/art5_9_fu.png",
+      "sourceSha256": "38039ee9741b72e79feb2dc2908512e577f4e27714db78ce5012eb90548bab12",
+      "outputSha256": "38039ee9741b72e79feb2dc2908512e577f4e27714db78ce5012eb90548bab12",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm05.png",
+      "source": "item_arti/art5_15_fu.png",
+      "sourceSha256": "45bf95b6fccdebd70dc826fe2765220447432823c3035c56b246996a2d3dd283",
+      "outputSha256": "45bf95b6fccdebd70dc826fe2765220447432823c3035c56b246996a2d3dd283",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm06.png",
+      "source": "item_arti/art0027_fu.png",
+      "sourceSha256": "e6939b3678c074309b72f4310794ddf4fb0f0cf3af674280c312aea7bb906bd3",
+      "outputSha256": "e6939b3678c074309b72f4310794ddf4fb0f0cf3af674280c312aea7bb906bd3",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm07.png",
+      "source": "item_arti/art0029_fu.png",
+      "sourceSha256": "bdde1eda27519210611ecb52acc1c4534c9d3d6b812811ae3b1bfa1b45d51ae3",
+      "outputSha256": "bdde1eda27519210611ecb52acc1c4534c9d3d6b812811ae3b1bfa1b45d51ae3",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm08.png",
+      "source": "item_arti/art4_3_fu.png",
+      "sourceSha256": "8cf7972674f033212715073bb59d5632add1d333a0b7dfaffd2c02a6d5d80434",
+      "outputSha256": "8cf7972674f033212715073bb59d5632add1d333a0b7dfaffd2c02a6d5d80434",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm09.png",
+      "source": "item_arti/art0045_fu.png",
+      "sourceSha256": "41a78245b90b3ea86c38e5937edf860558835f4ef886c85f6e09ee0b23a09032",
+      "outputSha256": "41a78245b90b3ea86c38e5937edf860558835f4ef886c85f6e09ee0b23a09032",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm10.png",
+      "source": "item_arti/art0047_fu.png",
+      "sourceSha256": "65012cd867b1a3d3a4c5977c8adb7b6ea7057eacfe21a96da99099ec09ab6dea",
+      "outputSha256": "65012cd867b1a3d3a4c5977c8adb7b6ea7057eacfe21a96da99099ec09ab6dea",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm11.png",
+      "source": "item_arti/art0049_fu.png",
+      "sourceSha256": "aa738eae2b1487a9d5c6a6cfca4cb0b0dd553d14560ca6bd3bf9da03479c4fd3",
+      "outputSha256": "aa738eae2b1487a9d5c6a6cfca4cb0b0dd553d14560ca6bd3bf9da03479c4fd3",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm12.png",
+      "source": "item_arti/art0053_fu.png",
+      "sourceSha256": "23db6cc3806e9c35e63e0824550d5ad84d8052aaaf8dbf95f05b67ae73a7367c",
+      "outputSha256": "23db6cc3806e9c35e63e0824550d5ad84d8052aaaf8dbf95f05b67ae73a7367c",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm13.png",
+      "source": "item_arti/art0061_fu.png",
+      "sourceSha256": "f8d791502de3875e9facb4753cba55ff1afa8fdd80d69e51d6849376f386984a",
+      "outputSha256": "f8d791502de3875e9facb4753cba55ff1afa8fdd80d69e51d6849376f386984a",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm14.png",
+      "source": "item_arti/art0069_fu.png",
+      "sourceSha256": "9a8d742bff85cc1bb154b4161de862a75348fee2ea74a2c4fc8160e273cb2043",
+      "outputSha256": "9a8d742bff85cc1bb154b4161de862a75348fee2ea74a2c4fc8160e273cb2043",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm15.png",
+      "source": "item_arti/art0066_fu.png",
+      "sourceSha256": "f9e49b7191970f171c0de70d851153af3c6794f078c26ec851b5e54cc750f601",
+      "outputSha256": "f9e49b7191970f171c0de70d851153af3c6794f078c26ec851b5e54cc750f601",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm16.png",
+      "source": "item_arti/art0088_fu.png",
+      "sourceSha256": "6c84614a97c6ad165d4a3fee0bc7a29a684ae2ddc0c30521b5f11073c621bcd7",
+      "outputSha256": "6c84614a97c6ad165d4a3fee0bc7a29a684ae2ddc0c30521b5f11073c621bcd7",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm17.png",
+      "source": "item_arti/art0108_fu.png",
+      "sourceSha256": "1642e04ee7d4ed0668927af603e771eb04fdae694a28da82309fec68d5583d50",
+      "outputSha256": "1642e04ee7d4ed0668927af603e771eb04fdae694a28da82309fec68d5583d50",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm18.png",
+      "source": "item_arti/art0106_fu.png",
+      "sourceSha256": "09d4496379734f016ef7a15003d0dab8354cca13486ed8beabb1240853c4b857",
+      "outputSha256": "09d4496379734f016ef7a15003d0dab8354cca13486ed8beabb1240853c4b857",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm19.png",
+      "source": "item_arti/art0123_fu.png",
+      "sourceSha256": "1a172c7cfd04e90373d1c33668b9507a37fa5f49de85306d85062abcb778e347",
+      "outputSha256": "1a172c7cfd04e90373d1c33668b9507a37fa5f49de85306d85062abcb778e347",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm20.png",
+      "source": "item_arti/art0126_fu.png",
+      "sourceSha256": "ba28a0f4232d22370b4a9428d6717a01cab69f5f88930978182cede86fbd449d",
+      "outputSha256": "ba28a0f4232d22370b4a9428d6717a01cab69f5f88930978182cede86fbd449d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr04.png",
+      "source": "item_arti/art4_6_fu.png",
+      "sourceSha256": "82da040d09fc377ab43c0f75dd6d5eaa410283228dab17a5e220f08b53baee16",
+      "outputSha256": "82da040d09fc377ab43c0f75dd6d5eaa410283228dab17a5e220f08b53baee16",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr06.png",
+      "source": "item_arti/art0028_fu.png",
+      "sourceSha256": "c777d508fc419a214bccdbfab6fcc59d70bb65505a41416095f85ec9b532115d",
+      "outputSha256": "c777d508fc419a214bccdbfab6fcc59d70bb65505a41416095f85ec9b532115d",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr07.png",
+      "source": "item_arti/art0034_fu.png",
+      "sourceSha256": "cd1b5eccc22aa41e403001bbecb2a15602e6cb1e8f61b06f3be4de22da9a489f",
+      "outputSha256": "cd1b5eccc22aa41e403001bbecb2a15602e6cb1e8f61b06f3be4de22da9a489f",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr08.png",
+      "source": "item_arti/art0038_fu.png",
+      "sourceSha256": "af5b41dc66093096b185c15d05776c734307b956e1d74d8393ccd6c693fa7ecb",
+      "outputSha256": "af5b41dc66093096b185c15d05776c734307b956e1d74d8393ccd6c693fa7ecb",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr09.png",
+      "source": "item_arti/art0041_fu.png",
+      "sourceSha256": "3e34a6cf09415e470ca53c2b255949c2ea1f36591ba51363d2cb0d2159117426",
+      "outputSha256": "3e34a6cf09415e470ca53c2b255949c2ea1f36591ba51363d2cb0d2159117426",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr10.png",
+      "source": "item_arti/art0062_fu.png",
+      "sourceSha256": "3551436d296cb6c746a1efae6124a3fd66de20e46224039a9ceb16a0dac8e3b1",
+      "outputSha256": "3551436d296cb6c746a1efae6124a3fd66de20e46224039a9ceb16a0dac8e3b1",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr11.png",
+      "source": "item_arti/art0076_fu.png",
+      "sourceSha256": "85a09050b923c8a5aaf6e765bd850603a50d07b9208ac5639461ab4ac20fdbcc",
+      "outputSha256": "85a09050b923c8a5aaf6e765bd850603a50d07b9208ac5639461ab4ac20fdbcc",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr12.png",
+      "source": "item_arti/art0084_fu.png",
+      "sourceSha256": "0ab6d3289ba6f7d52a28c0655733cc31288fcffba302f0a0d1612688efbded83",
+      "outputSha256": "0ab6d3289ba6f7d52a28c0655733cc31288fcffba302f0a0d1612688efbded83",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr13.png",
+      "source": "item_arti/art0086_fu.png",
+      "sourceSha256": "4498c41eeba1aaabeba36a08a78524d9429bfd9d760eaffaa46872b7319c82e3",
+      "outputSha256": "4498c41eeba1aaabeba36a08a78524d9429bfd9d760eaffaa46872b7319c82e3",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr14.png",
+      "source": "item_arti/art0090_fu.png",
+      "sourceSha256": "df2aae21eff18d536179298ee3ce005cdb1b580fef540a15a1247c2e051a4389",
+      "outputSha256": "df2aae21eff18d536179298ee3ce005cdb1b580fef540a15a1247c2e051a4389",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr15.png",
+      "source": "item_arti/art0107_fu.png",
+      "sourceSha256": "75c560d5c87bc556c27b0fed6d5cb57c15cad26d6ac217dff06dddb97956c481",
+      "outputSha256": "75c560d5c87bc556c27b0fed6d5cb57c15cad26d6ac217dff06dddb97956c481",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr16.png",
+      "source": "item_arti/art0119_fu.png",
+      "sourceSha256": "a3c88b1709b927f6faa601e184c91efa3d7a5acff35c70456cbbccf989524bfc",
+      "outputSha256": "a3c88b1709b927f6faa601e184c91efa3d7a5acff35c70456cbbccf989524bfc",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw02.png",
+      "source": "item_arti/art0002_fu.png",
+      "sourceSha256": "28a87be1241c66687184612000a17cc177cc5dc5cc09031d593a82dc9114dd2e",
+      "outputSha256": "28a87be1241c66687184612000a17cc177cc5dc5cc09031d593a82dc9114dd2e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw05.png",
+      "source": "item_arti/art4_2_fu.png",
+      "sourceSha256": "4f27924be489cff5e7c1c606a34d8ba3303b5c1c2bcd15fc86597968ee8fdba7",
+      "outputSha256": "4f27924be489cff5e7c1c606a34d8ba3303b5c1c2bcd15fc86597968ee8fdba7",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw06.png",
+      "source": "item_arti/art0030_fu.png",
+      "sourceSha256": "0475180ae3908bad9a999464c4182475d95763a2bb6d6ef1080f205356ffbd96",
+      "outputSha256": "0475180ae3908bad9a999464c4182475d95763a2bb6d6ef1080f205356ffbd96",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw07.png",
+      "source": "item_arti/art0044_fu.png",
+      "sourceSha256": "4e1b228eb5975d4de21d42cf72ef78e674cb3beb0272e36097f0fc29d093d048",
+      "outputSha256": "4e1b228eb5975d4de21d42cf72ef78e674cb3beb0272e36097f0fc29d093d048",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw08.png",
+      "source": "item_arti/art0052_fu.png",
+      "sourceSha256": "ff050ebec447b220b3bcebe1b3f7ccd9bafc0327f69424da378d3a298ec1793a",
+      "outputSha256": "ff050ebec447b220b3bcebe1b3f7ccd9bafc0327f69424da378d3a298ec1793a",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw09.png",
+      "source": "item_arti/art0058_fu.png",
+      "sourceSha256": "74e9f3fa873e86c9982f98b4c98687917cad695b44bc6f136eba7682616f82a5",
+      "outputSha256": "74e9f3fa873e86c9982f98b4c98687917cad695b44bc6f136eba7682616f82a5",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw10.png",
+      "source": "item_arti/art0059_fu.png",
+      "sourceSha256": "d9990ed012d3016be2b32055694795be548c5a2be287e80f8d6c422f9570ee9b",
+      "outputSha256": "d9990ed012d3016be2b32055694795be548c5a2be287e80f8d6c422f9570ee9b",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw11.png",
+      "source": "item_arti/art0070_fu.png",
+      "sourceSha256": "db7409e4196d292057d76a1c51aad1d1f28ef56dad470e81d487ed0948b68867",
+      "outputSha256": "db7409e4196d292057d76a1c51aad1d1f28ef56dad470e81d487ed0948b68867",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw12.png",
+      "source": "item_arti/art0054_fu.png",
+      "sourceSha256": "f45265117b65c4581ee3f8480d3235f0b6c3ca5ce2ec714dc645a940c2b49ccf",
+      "outputSha256": "f45265117b65c4581ee3f8480d3235f0b6c3ca5ce2ec714dc645a940c2b49ccf",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw13.png",
+      "source": "item_arti/art0082_fu.png",
+      "sourceSha256": "93b5f328057e807348053f7c59d5990b05c03f84c50fc341e8d93d05e9d3f7e7",
+      "outputSha256": "93b5f328057e807348053f7c59d5990b05c03f84c50fc341e8d93d05e9d3f7e7",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw14.png",
+      "source": "item_arti/art0083_fu.png",
+      "sourceSha256": "fb3c642dccf79203797951be77e20b60b880f926a379fa229853bcff6c19c86e",
+      "outputSha256": "fb3c642dccf79203797951be77e20b60b880f926a379fa229853bcff6c19c86e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw15.png",
+      "source": "item_arti/art0097_fu.png",
+      "sourceSha256": "e8f04a1301792fba3494283f640251b832ff4d2ef797053b960bbf85b20b873e",
+      "outputSha256": "e8f04a1301792fba3494283f640251b832ff4d2ef797053b960bbf85b20b873e",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw16.png",
+      "source": "item_arti/art0093_fu.png",
+      "sourceSha256": "edfc0a55abb0a9fbce7261c7799c7a1fa7811198f3d4e6109c612388593ca559",
+      "outputSha256": "edfc0a55abb0a9fbce7261c7799c7a1fa7811198f3d4e6109c612388593ca559",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw17.png",
+      "source": "item_arti/art0100_fu.png",
+      "sourceSha256": "fc06612898ef86cd894fd9affee4de4e4e752ca91160762614db67e66c54da36",
+      "outputSha256": "fc06612898ef86cd894fd9affee4de4e4e752ca91160762614db67e66c54da36",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw18.png",
+      "source": "item_arti/art0098_fu.png",
+      "sourceSha256": "b3c02e097ba4db75c9b601293b757fc66e3b8498acf22cb5891fdefe60d3ec9f",
+      "outputSha256": "b3c02e097ba4db75c9b601293b757fc66e3b8498acf22cb5891fdefe60d3ec9f",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw19.png",
+      "source": "item_arti/art0101_fu.png",
+      "sourceSha256": "a9684171bcf53599981bf1e2634a90e34e95061f82533d154b80de3357eb880b",
+      "outputSha256": "a9684171bcf53599981bf1e2634a90e34e95061f82533d154b80de3357eb880b",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw20.png",
+      "source": "item_arti/art0104_fu.png",
+      "sourceSha256": "157affaa964af8b33504df0d047c65f9a3dff98b405b6f96f1a6501bef201d96",
+      "outputSha256": "157affaa964af8b33504df0d047c65f9a3dff98b405b6f96f1a6501bef201d96",
+      "width": 378,
+      "height": 598
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw21.png",
+      "source": "item_arti/art0105_fu.png",
+      "sourceSha256": "bae9cdb4bcc60f9fcf29685270ec8df0c4c7c00f9465726bf2a582f220f85fa5",
+      "outputSha256": "bae9cdb4bcc60f9fcf29685270ec8df0c4c7c00f9465726bf2a582f220f85fa5",
+      "width": 378,
+      "height": 598
+    },
+    {
       "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef301.png",
       "source": "item_arti/icon_art3_1.png",
       "sourceSha256": "8516514bba6f8c54dd76806640c92059707754c5793f0890d4a6ecdccb418387",
@@ -1005,6 +2829,918 @@
       "source": "item_arti/icon_art0001.png",
       "sourceSha256": "bf097be43cbe9770ace0583edec9672e7de6e99bde1dd0810b3fd5ecedefd50c",
       "outputSha256": "bf097be43cbe9770ace0583edec9672e7de6e99bde1dd0810b3fd5ecedefd50c",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef101.png",
+      "source": "item_arti/icon_art0007.png",
+      "sourceSha256": "6ce9e03faa256c42a576dfb62b482a0d4fcd2bdc5191726bc98352dbd3ec12b9",
+      "outputSha256": "6ce9e03faa256c42a576dfb62b482a0d4fcd2bdc5191726bc98352dbd3ec12b9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef102.png",
+      "source": "item_arti/icon_art0008.png",
+      "sourceSha256": "879150f21b97028468b74a081d7bf920052f422648084e679251c68d782e2dd6",
+      "outputSha256": "879150f21b97028468b74a081d7bf920052f422648084e679251c68d782e2dd6",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef103.png",
+      "source": "item_arti/icon_art0009.png",
+      "sourceSha256": "fd80b7a2f9e3d1033611166a0ad8fa46263fa44cee560181ccf3d166a4c590c9",
+      "outputSha256": "fd80b7a2f9e3d1033611166a0ad8fa46263fa44cee560181ccf3d166a4c590c9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef104.png",
+      "source": "item_arti/icon_art0010.png",
+      "sourceSha256": "d44c21c086b4a051810501e3629545e314533b7a9137a94967fad6eedb5bdd6a",
+      "outputSha256": "d44c21c086b4a051810501e3629545e314533b7a9137a94967fad6eedb5bdd6a",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef105.png",
+      "source": "item_arti/icon_art0011.png",
+      "sourceSha256": "c2c1bb6a088e40e10890de00c8bdc79d120ae495d5f85534453b97a32e02d132",
+      "outputSha256": "c2c1bb6a088e40e10890de00c8bdc79d120ae495d5f85534453b97a32e02d132",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef106.png",
+      "source": "item_arti/icon_art0012.png",
+      "sourceSha256": "2bbcd5686c08768b595914a5dad97033eb0149a4e4aca00be4f44aac1ecc69f7",
+      "outputSha256": "2bbcd5686c08768b595914a5dad97033eb0149a4e4aca00be4f44aac1ecc69f7",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef201.png",
+      "source": "item_arti/icon_art0013.png",
+      "sourceSha256": "471dc045d8b987b1810036b1fee930efc1a28756c03c04fcb837a1ea6bdf1d6f",
+      "outputSha256": "471dc045d8b987b1810036b1fee930efc1a28756c03c04fcb837a1ea6bdf1d6f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef202.png",
+      "source": "item_arti/icon_art0014.png",
+      "sourceSha256": "a220071f7b65147637e4a001b8806a7de87e976777c75313297bcdeb26b03de2",
+      "outputSha256": "a220071f7b65147637e4a001b8806a7de87e976777c75313297bcdeb26b03de2",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef203.png",
+      "source": "item_arti/icon_art0015.png",
+      "sourceSha256": "bc521b0a716d47a9374896e449b037b4f4faeef9e7506423df215e629e01c8a9",
+      "outputSha256": "bc521b0a716d47a9374896e449b037b4f4faeef9e7506423df215e629e01c8a9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef204.png",
+      "source": "item_arti/icon_art0016.png",
+      "sourceSha256": "73aa06c2143e3207e8971767c3750dc767f04e969196c346cbec4dc3901168f6",
+      "outputSha256": "73aa06c2143e3207e8971767c3750dc767f04e969196c346cbec4dc3901168f6",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef205.png",
+      "source": "item_arti/icon_art0017.png",
+      "sourceSha256": "9a2838bceb35c06b75b4b4ff91fa16b924189a48ba2603d48e100d52b969a854",
+      "outputSha256": "9a2838bceb35c06b75b4b4ff91fa16b924189a48ba2603d48e100d52b969a854",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef206.png",
+      "source": "item_arti/icon_art0018.png",
+      "sourceSha256": "eb4358f89e0ca54629bdd7e0ed35ca94666aa139bd6c106caec73c762a2c8a67",
+      "outputSha256": "eb4358f89e0ca54629bdd7e0ed35ca94666aa139bd6c106caec73c762a2c8a67",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef401.png",
+      "source": "item_arti/icon_art0035.png",
+      "sourceSha256": "0ce010843d27d6e69b6a31a2ac1aa077b2d1321c488e7173684960c449b5198c",
+      "outputSha256": "0ce010843d27d6e69b6a31a2ac1aa077b2d1321c488e7173684960c449b5198c",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef402.png",
+      "source": "item_arti/icon_art0042.png",
+      "sourceSha256": "a54fb775817d7ae6d0c53f23b7fef7bccf00109d3d2feeb1645cae895144d352",
+      "outputSha256": "a54fb775817d7ae6d0c53f23b7fef7bccf00109d3d2feeb1645cae895144d352",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef403.png",
+      "source": "item_arti/icon_art0048.png",
+      "sourceSha256": "a37ada8bf36410c27a7f5db2fd0010ed9a1ed4f6e052e620977f3c224c611ad4",
+      "outputSha256": "a37ada8bf36410c27a7f5db2fd0010ed9a1ed4f6e052e620977f3c224c611ad4",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef404.png",
+      "source": "item_arti/icon_art0063.png",
+      "sourceSha256": "3195e1a821106b4c380abab0245402e427a61e5d4e3441656d04058eab2cff41",
+      "outputSha256": "3195e1a821106b4c380abab0245402e427a61e5d4e3441656d04058eab2cff41",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef405.png",
+      "source": "item_arti/icon_art0064.png",
+      "sourceSha256": "227a48d5b63197a9a8cc98851ee6c8553e3c5e074ee416046b47df61760ed748",
+      "outputSha256": "227a48d5b63197a9a8cc98851ee6c8553e3c5e074ee416046b47df61760ed748",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef406.png",
+      "source": "item_arti/icon_art0065.png",
+      "sourceSha256": "4ccca97b2bc93ba21fb05ea5d5ae8b1bd5bc9137faa32567f715e13aa7cb2d2e",
+      "outputSha256": "4ccca97b2bc93ba21fb05ea5d5ae8b1bd5bc9137faa32567f715e13aa7cb2d2e",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef407.png",
+      "source": "item_arti/icon_art0068.png",
+      "sourceSha256": "d14edcd5637aaeef05f06034234c4c91cc78f6999fb6645d3fe01043b3ab00fc",
+      "outputSha256": "d14edcd5637aaeef05f06034234c4c91cc78f6999fb6645d3fe01043b3ab00fc",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef408.png",
+      "source": "item_arti/icon_art0071.png",
+      "sourceSha256": "6c0c1fac6906080eb790bd84663168b6839a813b69f5fa98718e81e392cb2900",
+      "outputSha256": "6c0c1fac6906080eb790bd84663168b6839a813b69f5fa98718e81e392cb2900",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef409.png",
+      "source": "item_arti/icon_art0080.png",
+      "sourceSha256": "0577c9256fddf7cd08ee8fbd09677fb1c50ac552602a349c5282045f9aef2b12",
+      "outputSha256": "0577c9256fddf7cd08ee8fbd09677fb1c50ac552602a349c5282045f9aef2b12",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef410.png",
+      "source": "item_arti/icon_art0081.png",
+      "sourceSha256": "c93ba014e422114b55d23a23e2d673ddca3e2675a22b3490737a631801f6b49e",
+      "outputSha256": "c93ba014e422114b55d23a23e2d673ddca3e2675a22b3490737a631801f6b49e",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef411.png",
+      "source": "item_arti/icon_art0085.png",
+      "sourceSha256": "4d88ef3681c7eb2999b567e40fafe5fee441d85e38fd07bb6bf871033821fc15",
+      "outputSha256": "4d88ef3681c7eb2999b567e40fafe5fee441d85e38fd07bb6bf871033821fc15",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef412.png",
+      "source": "item_arti/icon_art0092.png",
+      "sourceSha256": "a4782e32836a2729e069f4dcd4fc5ac4c9c36f00b792bcd0d010debb43bb0de7",
+      "outputSha256": "a4782e32836a2729e069f4dcd4fc5ac4c9c36f00b792bcd0d010debb43bb0de7",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef413.png",
+      "source": "item_arti/icon_art0099.png",
+      "sourceSha256": "46f25f7c2cb67a67d2d072f980274434c66e2f8b5c80cb7435fb817b86608fc9",
+      "outputSha256": "46f25f7c2cb67a67d2d072f980274434c66e2f8b5c80cb7435fb817b86608fc9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef414.png",
+      "source": "item_arti/icon_art0110.png",
+      "sourceSha256": "47da1cf6e83659824af9fa4dee6c77ef5e02aa45ee1611c1ac2ce10ae818bd43",
+      "outputSha256": "47da1cf6e83659824af9fa4dee6c77ef5e02aa45ee1611c1ac2ce10ae818bd43",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef415.png",
+      "source": "item_arti/icon_art0112.png",
+      "sourceSha256": "c08b1c7a5aee44149e94bfecbf5e0f02aef66ce0cabd32741f6673b00fb44941",
+      "outputSha256": "c08b1c7a5aee44149e94bfecbf5e0f02aef66ce0cabd32741f6673b00fb44941",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef417.png",
+      "source": "item_arti/icon_art0113.png",
+      "sourceSha256": "227fc47639564492bbc057811df33bc12ff7845393057ec962f67225afbff3d8",
+      "outputSha256": "227fc47639564492bbc057811df33bc12ff7845393057ec962f67225afbff3d8",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef418.png",
+      "source": "item_arti/icon_art0114.png",
+      "sourceSha256": "d503f8713c4f564e351c94a6d4653099627c837e9ace926773a6131dc8f44787",
+      "outputSha256": "d503f8713c4f564e351c94a6d4653099627c837e9ace926773a6131dc8f44787",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef419.png",
+      "source": "item_arti/icon_art0115.png",
+      "sourceSha256": "af1f1689456eab19fd4b59a6020e9cf3b6814bd9b6b62232757b39beac86c351",
+      "outputSha256": "af1f1689456eab19fd4b59a6020e9cf3b6814bd9b6b62232757b39beac86c351",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef420.png",
+      "source": "item_arti/icon_art0120.png",
+      "sourceSha256": "6945d26afe52ee8ce77d697944b3848dd29656dad0a4873bc6586da6334cde17",
+      "outputSha256": "6945d26afe52ee8ce77d697944b3848dd29656dad0a4873bc6586da6334cde17",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef501.png",
+      "source": "item_arti/icon_art0051.png",
+      "sourceSha256": "257a33556ed9a5d62f70d94107a6488241dd6b8f0a8c79b02d7ce69bf5736d81",
+      "outputSha256": "257a33556ed9a5d62f70d94107a6488241dd6b8f0a8c79b02d7ce69bf5736d81",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef502.png",
+      "source": "item_arti/icon_art0087.png",
+      "sourceSha256": "b2d9eeb0e4d693536b1bf020d8d96686058c71b0e513210ebb3ef3c28e2bc859",
+      "outputSha256": "b2d9eeb0e4d693536b1bf020d8d96686058c71b0e513210ebb3ef3c28e2bc859",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef503.png",
+      "source": "item_arti/icon_art5_16.png",
+      "sourceSha256": "67c47e2b3938d46d10a11086ede1998295dfad00e0e83e55654a6f6935297e50",
+      "outputSha256": "67c47e2b3938d46d10a11086ede1998295dfad00e0e83e55654a6f6935297e50",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef504.png",
+      "source": "item_arti/icon_art0121.png",
+      "sourceSha256": "de3ec126d91058ecfa599e66a612653bdb3e5d0b48eda4c6df1e6ef00e1864aa",
+      "outputSha256": "de3ec126d91058ecfa599e66a612653bdb3e5d0b48eda4c6df1e6ef00e1864aa",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa02.png",
+      "source": "item_arti/icon_art4_1.png",
+      "sourceSha256": "1e8dbd45524c80f3ef5672d6c6a4a51d345c535a9d14a1c5efe5d73812ff7b3d",
+      "outputSha256": "1e8dbd45524c80f3ef5672d6c6a4a51d345c535a9d14a1c5efe5d73812ff7b3d",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa04.png",
+      "source": "item_arti/icon_art4_12.png",
+      "sourceSha256": "4d3f9f0341db5867ec1e75c9a9fde49992db9324198d5608868b765f43add2d8",
+      "outputSha256": "4d3f9f0341db5867ec1e75c9a9fde49992db9324198d5608868b765f43add2d8",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa06.png",
+      "source": "item_arti/icon_art0031.png",
+      "sourceSha256": "0f274c99c2ed18e31e212623168ab4c7a8a0da455f9ab9591cd342c7a804d25d",
+      "outputSha256": "0f274c99c2ed18e31e212623168ab4c7a8a0da455f9ab9591cd342c7a804d25d",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa08.png",
+      "source": "item_arti/icon_art0040.png",
+      "sourceSha256": "d3dd6fe2d28edcfa502089eb7722361eb9cc276f84f08f06fdef7c2a12dd9078",
+      "outputSha256": "d3dd6fe2d28edcfa502089eb7722361eb9cc276f84f08f06fdef7c2a12dd9078",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa09.png",
+      "source": "item_arti/icon_art0050.png",
+      "sourceSha256": "8ddeb7924faad9739a79ec0f5c827a879be69d8595d319121f117ba9685f165d",
+      "outputSha256": "8ddeb7924faad9739a79ec0f5c827a879be69d8595d319121f117ba9685f165d",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa10.png",
+      "source": "item_arti/icon_art0060.png",
+      "sourceSha256": "a863b1d0cfc4600c483f1be94b9abc6cdd10adda0f8d3e1bb2e3feb277327057",
+      "outputSha256": "a863b1d0cfc4600c483f1be94b9abc6cdd10adda0f8d3e1bb2e3feb277327057",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa11.png",
+      "source": "item_arti/icon_art0056.png",
+      "sourceSha256": "bcb51ea873d282e4ca5387444c7bcd08b71b73e06d13bc5860557c8319419a39",
+      "outputSha256": "bcb51ea873d282e4ca5387444c7bcd08b71b73e06d13bc5860557c8319419a39",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa12.png",
+      "source": "item_arti/icon_art0089.png",
+      "sourceSha256": "458a03ddde4822bbc649fd9922ef113dcdd02d1178ecdc90dff8de3ca94108fa",
+      "outputSha256": "458a03ddde4822bbc649fd9922ef113dcdd02d1178ecdc90dff8de3ca94108fa",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa13.png",
+      "source": "item_arti/icon_art0095.png",
+      "sourceSha256": "9ef3e3eafea70fad62153367c374e72547650c448a9d114a10adbdc0d2f6a07c",
+      "outputSha256": "9ef3e3eafea70fad62153367c374e72547650c448a9d114a10adbdc0d2f6a07c",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa14.png",
+      "source": "item_arti/icon_art0096.png",
+      "sourceSha256": "1babaa90fea32213a7f3f857d84472fe08bb53cde892777001d6b5d13d6b7b35",
+      "outputSha256": "1babaa90fea32213a7f3f857d84472fe08bb53cde892777001d6b5d13d6b7b35",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa15.png",
+      "source": "item_arti/icon_art0109.png",
+      "sourceSha256": "3b85a1403a1fe9d4ebd9901c246b46698998809d102c9177a468b38b7456616b",
+      "outputSha256": "3b85a1403a1fe9d4ebd9901c246b46698998809d102c9177a468b38b7456616b",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa16.png",
+      "source": "item_arti/icon_art0116.png",
+      "sourceSha256": "867958bc695e8936d062ae91adb77b11f7f79681f129112496bfed6661699c83",
+      "outputSha256": "867958bc695e8936d062ae91adb77b11f7f79681f129112496bfed6661699c83",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa17.png",
+      "source": "item_arti/icon_art0117.png",
+      "sourceSha256": "805888372b82b1de386ce8b52926e902d6c72e288294ccd735ca2cebc4101175",
+      "outputSha256": "805888372b82b1de386ce8b52926e902d6c72e288294ccd735ca2cebc4101175",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh02.png",
+      "source": "item_arti/icon_art5_4.png",
+      "sourceSha256": "e94a88d5597ab8194fbd00c0d85638aaf0c1d98707c10c1468eab04c3915e33a",
+      "outputSha256": "e94a88d5597ab8194fbd00c0d85638aaf0c1d98707c10c1468eab04c3915e33a",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh03.png",
+      "source": "item_arti/icon_art4_8.png",
+      "sourceSha256": "52e003345e1f2b7a0f4469d20896357db498221ee15a23d4f58f2e843567a346",
+      "outputSha256": "52e003345e1f2b7a0f4469d20896357db498221ee15a23d4f58f2e843567a346",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh06.png",
+      "source": "item_arti/icon_art0032.png",
+      "sourceSha256": "01ceac76a2d26bb6cb50d2074ce523e1cc33d96d97a3cfc50d44302141dd778f",
+      "outputSha256": "01ceac76a2d26bb6cb50d2074ce523e1cc33d96d97a3cfc50d44302141dd778f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh07.png",
+      "source": "item_arti/icon_art0039.png",
+      "sourceSha256": "425ab05cf80afc1ecaf370684feaca577aa71d5785be17a2de086942d660ae6d",
+      "outputSha256": "425ab05cf80afc1ecaf370684feaca577aa71d5785be17a2de086942d660ae6d",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh08.png",
+      "source": "item_arti/icon_art0055.png",
+      "sourceSha256": "a0a2ce4c9d62bd75f051f5b17970290c2b8edc2eda528a60ead36cdf7d8d947e",
+      "outputSha256": "a0a2ce4c9d62bd75f051f5b17970290c2b8edc2eda528a60ead36cdf7d8d947e",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh09.png",
+      "source": "item_arti/icon_art0078.png",
+      "sourceSha256": "e44251cfe9b9fc579b9a303483814d9f72c8676caafc9556417457b9fb93fdc0",
+      "outputSha256": "e44251cfe9b9fc579b9a303483814d9f72c8676caafc9556417457b9fb93fdc0",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh10.png",
+      "source": "item_arti/icon_art0079.png",
+      "sourceSha256": "6d47bcec2db3e09b3591897952aaed82a2a87d58a9a6670a008e9060acfa159b",
+      "outputSha256": "6d47bcec2db3e09b3591897952aaed82a2a87d58a9a6670a008e9060acfa159b",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh11.png",
+      "source": "item_arti/icon_art0091.png",
+      "sourceSha256": "3203f6ae35927583403524ed1cb10ac7850995c415f44b9ebae7e49f800b085b",
+      "outputSha256": "3203f6ae35927583403524ed1cb10ac7850995c415f44b9ebae7e49f800b085b",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh12.png",
+      "source": "item_arti/icon_art0094.png",
+      "sourceSha256": "5b33fe97a0af72793ed79ab35a6bda8133db790a5668edbd3323df77163c39ad",
+      "outputSha256": "5b33fe97a0af72793ed79ab35a6bda8133db790a5668edbd3323df77163c39ad",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk01.png",
+      "source": "item_arti/icon_art4_9.png",
+      "sourceSha256": "8543eb0a638b4d6c05df8cd8363ffb875cfd1d93146296b85aabb94a92d6d16b",
+      "outputSha256": "8543eb0a638b4d6c05df8cd8363ffb875cfd1d93146296b85aabb94a92d6d16b",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk05.png",
+      "source": "item_arti/icon_art4_5.png",
+      "sourceSha256": "1ab1a326b64b7bb25e0bc9c384e3d6f8ed6f4182a70af1afcb3cf798f8d60852",
+      "outputSha256": "1ab1a326b64b7bb25e0bc9c384e3d6f8ed6f4182a70af1afcb3cf798f8d60852",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk06.png",
+      "source": "item_arti/icon_art0033.png",
+      "sourceSha256": "0e8bf7cb8b8621180d4a3aae86d0f363492d9b7bb856b86b5264e7336392522e",
+      "outputSha256": "0e8bf7cb8b8621180d4a3aae86d0f363492d9b7bb856b86b5264e7336392522e",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk07.png",
+      "source": "item_arti/icon_art0043.png",
+      "sourceSha256": "0d4a3bf299333b1ffc3f237ea6a5a0f77aa441607394e2ec93fb0f15b00ebd7d",
+      "outputSha256": "0d4a3bf299333b1ffc3f237ea6a5a0f77aa441607394e2ec93fb0f15b00ebd7d",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk08.png",
+      "source": "item_arti/icon_art0046.png",
+      "sourceSha256": "995f3e8fe186a71bf87619c1d7855e4fbb6b71299509bf372cf8ee7d477cc3c5",
+      "outputSha256": "995f3e8fe186a71bf87619c1d7855e4fbb6b71299509bf372cf8ee7d477cc3c5",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk09.png",
+      "source": "item_arti/icon_art0067.png",
+      "sourceSha256": "0b4b21c47c27e1be90389e544036e1b2bbdc2ad6ec888c7846c28759e7ada57b",
+      "outputSha256": "0b4b21c47c27e1be90389e544036e1b2bbdc2ad6ec888c7846c28759e7ada57b",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk10.png",
+      "source": "item_arti/icon_art0073.png",
+      "sourceSha256": "305a97f755d6be9cd03fa2327ddfd4fe67c761cd1b3072ccaa3c9c0c716456e3",
+      "outputSha256": "305a97f755d6be9cd03fa2327ddfd4fe67c761cd1b3072ccaa3c9c0c716456e3",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk12.png",
+      "source": "item_arti/icon_art0102.png",
+      "sourceSha256": "c5dd9c5eefcd0ca1498d29119715631df34b43ab5dd0e00f5ee31c6ad5d2846f",
+      "outputSha256": "c5dd9c5eefcd0ca1498d29119715631df34b43ab5dd0e00f5ee31c6ad5d2846f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk13.png",
+      "source": "item_arti/icon_art0103.png",
+      "sourceSha256": "bf26fed43e0d930af5ec7614b10286a5a428e8aba6110635b4cdd512fde0346f",
+      "outputSha256": "bf26fed43e0d930af5ec7614b10286a5a428e8aba6110635b4cdd512fde0346f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk14.png",
+      "source": "item_arti/icon_art0122.png",
+      "sourceSha256": "727aa6d0da8a1ed37b5ab319ec0b2af82a47ed110cc65d2e9cd4982a08695ff5",
+      "outputSha256": "727aa6d0da8a1ed37b5ab319ec0b2af82a47ed110cc65d2e9cd4982a08695ff5",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm02.png",
+      "source": "item_arti/icon_art5_9.png",
+      "sourceSha256": "95ffa6cda74f26c50724ad609a0713b6c4281e0f704492dd209825fb74c6710f",
+      "outputSha256": "95ffa6cda74f26c50724ad609a0713b6c4281e0f704492dd209825fb74c6710f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm05.png",
+      "source": "item_arti/icon_art5_15.png",
+      "sourceSha256": "20e5c48309c39e22b2576bad9ed192ec6b93338ef663245261463dbf39906878",
+      "outputSha256": "20e5c48309c39e22b2576bad9ed192ec6b93338ef663245261463dbf39906878",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm06.png",
+      "source": "item_arti/icon_art0027.png",
+      "sourceSha256": "9a6882a5c4ab8995b38ad48facb655e11e1c64477f839b5a7eadeeda6563d9f2",
+      "outputSha256": "9a6882a5c4ab8995b38ad48facb655e11e1c64477f839b5a7eadeeda6563d9f2",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm07.png",
+      "source": "item_arti/icon_art0029.png",
+      "sourceSha256": "de4ec63359af6db4edf6f284d8ebf508511eb850898df74a13f484f7463b13ea",
+      "outputSha256": "de4ec63359af6db4edf6f284d8ebf508511eb850898df74a13f484f7463b13ea",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm08.png",
+      "source": "item_arti/icon_art4_3.png",
+      "sourceSha256": "a0ebdbd9762d2a2da60868c068786b967097dc638f7402e001e2ce812e3870bd",
+      "outputSha256": "a0ebdbd9762d2a2da60868c068786b967097dc638f7402e001e2ce812e3870bd",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm09.png",
+      "source": "item_arti/icon_art0045.png",
+      "sourceSha256": "65564e7925b3759fabe56ee387da9f1170529477d78c4d8ff7f1c619e91d00a7",
+      "outputSha256": "65564e7925b3759fabe56ee387da9f1170529477d78c4d8ff7f1c619e91d00a7",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm10.png",
+      "source": "item_arti/icon_art0047.png",
+      "sourceSha256": "32db472ea1ca37d9e39d30efc1500c0095df0826567c8ce21b47318cd436248c",
+      "outputSha256": "32db472ea1ca37d9e39d30efc1500c0095df0826567c8ce21b47318cd436248c",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm11.png",
+      "source": "item_arti/icon_art0049.png",
+      "sourceSha256": "37955b7e05ea28ab6a061cfa98547b22dcfcc70ccb54415cefc555de228b5b9f",
+      "outputSha256": "37955b7e05ea28ab6a061cfa98547b22dcfcc70ccb54415cefc555de228b5b9f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm12.png",
+      "source": "item_arti/icon_art0053.png",
+      "sourceSha256": "c6935eef62ee9fe84f91fb20e1802bfb0a4352fd7bc862baadc033c1f6df27e3",
+      "outputSha256": "c6935eef62ee9fe84f91fb20e1802bfb0a4352fd7bc862baadc033c1f6df27e3",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm13.png",
+      "source": "item_arti/icon_art0061.png",
+      "sourceSha256": "1d4aaa42f3206ccf015543ad83adb96f2910d698827a483f6ea62db54c2e03a5",
+      "outputSha256": "1d4aaa42f3206ccf015543ad83adb96f2910d698827a483f6ea62db54c2e03a5",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm14.png",
+      "source": "item_arti/icon_art0069.png",
+      "sourceSha256": "edd74913e3e619a3db5dd932dee84c94e1937fcb9bb3d4d1167cc9a211cad821",
+      "outputSha256": "edd74913e3e619a3db5dd932dee84c94e1937fcb9bb3d4d1167cc9a211cad821",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm15.png",
+      "source": "item_arti/icon_art0066.png",
+      "sourceSha256": "a161f03a85e3babfcd5ca9b79153efc010b1300ea6fbfeb3709ce4982f8e4dcb",
+      "outputSha256": "a161f03a85e3babfcd5ca9b79153efc010b1300ea6fbfeb3709ce4982f8e4dcb",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm16.png",
+      "source": "item_arti/icon_art0088.png",
+      "sourceSha256": "941c6d5149aca41b1b15c065ca506171884aad47bcc5b263296347c885b84ca0",
+      "outputSha256": "941c6d5149aca41b1b15c065ca506171884aad47bcc5b263296347c885b84ca0",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm17.png",
+      "source": "item_arti/icon_art0108.png",
+      "sourceSha256": "01387c7d5ee707fbde16d64203f74e609eca3b631355ad8fe993449241e5b96d",
+      "outputSha256": "01387c7d5ee707fbde16d64203f74e609eca3b631355ad8fe993449241e5b96d",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm18.png",
+      "source": "item_arti/icon_art0106.png",
+      "sourceSha256": "4bd071f254ebf3500072e82003768427ee0111554704f67b746e5876417a4fb1",
+      "outputSha256": "4bd071f254ebf3500072e82003768427ee0111554704f67b746e5876417a4fb1",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm19.png",
+      "source": "item_arti/icon_art0123.png",
+      "sourceSha256": "86dbc991e4817adff4b65ae1a3f8e31508227032ba2ae88f3c3701d11c0def50",
+      "outputSha256": "86dbc991e4817adff4b65ae1a3f8e31508227032ba2ae88f3c3701d11c0def50",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm20.png",
+      "source": "item_arti/icon_art0126.png",
+      "sourceSha256": "f30b2e8eeffac6da4c01e134b051b49fa22bb668814c2fb9662fa5ed62d94af2",
+      "outputSha256": "f30b2e8eeffac6da4c01e134b051b49fa22bb668814c2fb9662fa5ed62d94af2",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr04.png",
+      "source": "item_arti/icon_art4_6.png",
+      "sourceSha256": "ae015e1f5443733de53a3baa1e4f60004494bbfdec98bad336a530447f40f61a",
+      "outputSha256": "ae015e1f5443733de53a3baa1e4f60004494bbfdec98bad336a530447f40f61a",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr06.png",
+      "source": "item_arti/icon_art0028.png",
+      "sourceSha256": "474a4ef1914c445d701e2c486773c78f2250e4ab971d21114802397ed69fdf95",
+      "outputSha256": "474a4ef1914c445d701e2c486773c78f2250e4ab971d21114802397ed69fdf95",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr07.png",
+      "source": "item_arti/icon_art0034.png",
+      "sourceSha256": "0baf86efc93dcc5cd9eee49e3a9bcf483d19524a2d47ad368c31ae0128ffd128",
+      "outputSha256": "0baf86efc93dcc5cd9eee49e3a9bcf483d19524a2d47ad368c31ae0128ffd128",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr08.png",
+      "source": "item_arti/icon_art0038.png",
+      "sourceSha256": "9d6c3aae98dc66d790985d7a84eca5e6232238365294c42768eaf5780df5edaf",
+      "outputSha256": "9d6c3aae98dc66d790985d7a84eca5e6232238365294c42768eaf5780df5edaf",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr09.png",
+      "source": "item_arti/icon_art0041.png",
+      "sourceSha256": "c195c0047f3a79ae2b58df4e80091a1358be71b12fab192a90655c21cfe7cf47",
+      "outputSha256": "c195c0047f3a79ae2b58df4e80091a1358be71b12fab192a90655c21cfe7cf47",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr10.png",
+      "source": "item_arti/icon_art0062.png",
+      "sourceSha256": "e12da879628c5c1dad5ed57d79392160a0fbc0703fc64a4840a1e0e19cce03e2",
+      "outputSha256": "e12da879628c5c1dad5ed57d79392160a0fbc0703fc64a4840a1e0e19cce03e2",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr11.png",
+      "source": "item_arti/icon_art0076.png",
+      "sourceSha256": "1e7aef6a4d56eb8ee5b0ae40d3b75851227565d25d9c80dcbdfcb3924b0ebc6a",
+      "outputSha256": "1e7aef6a4d56eb8ee5b0ae40d3b75851227565d25d9c80dcbdfcb3924b0ebc6a",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr12.png",
+      "source": "item_arti/icon_art0084.png",
+      "sourceSha256": "b23bada30450cc6897ff152dfda03027f4dad7ace869832f06541cd03618205f",
+      "outputSha256": "b23bada30450cc6897ff152dfda03027f4dad7ace869832f06541cd03618205f",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr13.png",
+      "source": "item_arti/icon_art0086.png",
+      "sourceSha256": "5b0feae67062fd1a38e6d906ab6f1a59ff3202ec46d36eab0490adda4e943e39",
+      "outputSha256": "5b0feae67062fd1a38e6d906ab6f1a59ff3202ec46d36eab0490adda4e943e39",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr14.png",
+      "source": "item_arti/icon_art0090.png",
+      "sourceSha256": "17257efb10ea8d2978bacf11c022fc04dfae457ca5d330a4d046163a7802a0cf",
+      "outputSha256": "17257efb10ea8d2978bacf11c022fc04dfae457ca5d330a4d046163a7802a0cf",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr15.png",
+      "source": "item_arti/icon_art0107.png",
+      "sourceSha256": "666c31f38994dd5d55fd97fe1c7162854a0a1fa2fd309952be5ff577a7b7ba87",
+      "outputSha256": "666c31f38994dd5d55fd97fe1c7162854a0a1fa2fd309952be5ff577a7b7ba87",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr16.png",
+      "source": "item_arti/icon_art0119.png",
+      "sourceSha256": "9dec53c166c689cc781ed11ad52e137b4f3d59550073fc9a2eb1a6dc44d2db8e",
+      "outputSha256": "9dec53c166c689cc781ed11ad52e137b4f3d59550073fc9a2eb1a6dc44d2db8e",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw02.png",
+      "source": "item_arti/icon_art0002.png",
+      "sourceSha256": "ae260eb1c9039a51653c2931207f0a5eb299bbdc80c118209a6c35c0865436b3",
+      "outputSha256": "ae260eb1c9039a51653c2931207f0a5eb299bbdc80c118209a6c35c0865436b3",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw05.png",
+      "source": "item_arti/icon_art4_2.png",
+      "sourceSha256": "6e8f9ddb8d4c6e9199fcfd7679324cc3e37725fd88172e3408302e3721d73858",
+      "outputSha256": "6e8f9ddb8d4c6e9199fcfd7679324cc3e37725fd88172e3408302e3721d73858",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw06.png",
+      "source": "item_arti/icon_art0030.png",
+      "sourceSha256": "6a0f7a198107e6091de49ec39b38b6413fe0bbcaa3785688b92a92c8a99a8565",
+      "outputSha256": "6a0f7a198107e6091de49ec39b38b6413fe0bbcaa3785688b92a92c8a99a8565",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw07.png",
+      "source": "item_arti/icon_art0044.png",
+      "sourceSha256": "d061c1476b607deb99be82ee1b67d990872510d62329e31d4f088a833d5856bb",
+      "outputSha256": "d061c1476b607deb99be82ee1b67d990872510d62329e31d4f088a833d5856bb",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw08.png",
+      "source": "item_arti/icon_art0052.png",
+      "sourceSha256": "4ff98ae4ec5b42e0f752fb484b61c6b21696a4081799a2919ab1f47123528d19",
+      "outputSha256": "4ff98ae4ec5b42e0f752fb484b61c6b21696a4081799a2919ab1f47123528d19",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw09.png",
+      "source": "item_arti/icon_art0058.png",
+      "sourceSha256": "b47bfa3c7b860ddf9aaa740eec69e9d3ca5955a01b267326b555c6ba27d20950",
+      "outputSha256": "b47bfa3c7b860ddf9aaa740eec69e9d3ca5955a01b267326b555c6ba27d20950",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw10.png",
+      "source": "item_arti/icon_art0059.png",
+      "sourceSha256": "c0190520d8e1d9d4749756613888111f63a15a01325d6d296637d71283b504f4",
+      "outputSha256": "c0190520d8e1d9d4749756613888111f63a15a01325d6d296637d71283b504f4",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw11.png",
+      "source": "item_arti/icon_art0070.png",
+      "sourceSha256": "ab4561dfc7773906629f42cf716aaf95e7e20ae976e9034be8fb2566c1a02468",
+      "outputSha256": "ab4561dfc7773906629f42cf716aaf95e7e20ae976e9034be8fb2566c1a02468",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw12.png",
+      "source": "item_arti/icon_art0054.png",
+      "sourceSha256": "0878f6d1be6e463fe78574f930a7a9653e3a9a92921b629bdfb499a4253780c9",
+      "outputSha256": "0878f6d1be6e463fe78574f930a7a9653e3a9a92921b629bdfb499a4253780c9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw13.png",
+      "source": "item_arti/icon_art0082.png",
+      "sourceSha256": "362f17770d0c1ad2c3a02dddae94f605ce9dbf04e96680707dfdaeffd4ef7779",
+      "outputSha256": "362f17770d0c1ad2c3a02dddae94f605ce9dbf04e96680707dfdaeffd4ef7779",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw14.png",
+      "source": "item_arti/icon_art0083.png",
+      "sourceSha256": "e2e7fa52d1cf89d7066ff1ff6cc26bf1f4af6dd1ebf17917ccde8ab4fcc7c7b9",
+      "outputSha256": "e2e7fa52d1cf89d7066ff1ff6cc26bf1f4af6dd1ebf17917ccde8ab4fcc7c7b9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw15.png",
+      "source": "item_arti/icon_art0097.png",
+      "sourceSha256": "df2d9e2567b4f9a263f2de6f775117d18ba570abe957e0e78fc77d65d9b678d4",
+      "outputSha256": "df2d9e2567b4f9a263f2de6f775117d18ba570abe957e0e78fc77d65d9b678d4",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw16.png",
+      "source": "item_arti/icon_art0093.png",
+      "sourceSha256": "a61af275b58434bad1da50e17346848160b3da9a8e25e3f2d2a4f4741b52daa9",
+      "outputSha256": "a61af275b58434bad1da50e17346848160b3da9a8e25e3f2d2a4f4741b52daa9",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw17.png",
+      "source": "item_arti/icon_art0100.png",
+      "sourceSha256": "bb300e0297d2165e8e0ea5edc559705ce7299f395dc65e9a08b914456e972f91",
+      "outputSha256": "bb300e0297d2165e8e0ea5edc559705ce7299f395dc65e9a08b914456e972f91",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw18.png",
+      "source": "item_arti/icon_art0098.png",
+      "sourceSha256": "ab18d56831099d55cc37267e2eff9286f8a07c254069f5ed4e881b1f4ed8129e",
+      "outputSha256": "ab18d56831099d55cc37267e2eff9286f8a07c254069f5ed4e881b1f4ed8129e",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw19.png",
+      "source": "item_arti/icon_art0101.png",
+      "sourceSha256": "0f7e24e02b5ce94d884b8c3b73769ace34a94bc14e82baa8d2d3ed126c4c18f7",
+      "outputSha256": "0f7e24e02b5ce94d884b8c3b73769ace34a94bc14e82baa8d2d3ed126c4c18f7",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw20.png",
+      "source": "item_arti/icon_art0104.png",
+      "sourceSha256": "89d81660e77993dea8e77b285b98495d2a41661b1d7449857ec605866cad9343",
+      "outputSha256": "89d81660e77993dea8e77b285b98495d2a41661b1d7449857ec605866cad9343",
+      "width": 116,
+      "height": 128
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw21.png",
+      "source": "item_arti/icon_art0105.png",
+      "sourceSha256": "d42e8cb5aaff3d9cdb2bfdd5ac656e4838903debcb92878c6c1cd6f22fac2f2e",
+      "outputSha256": "d42e8cb5aaff3d9cdb2bfdd5ac656e4838903debcb92878c6c1cd6f22fac2f2e",
       "width": 116,
       "height": 128
     }

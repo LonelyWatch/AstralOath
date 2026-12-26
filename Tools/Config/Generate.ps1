@@ -141,7 +141,8 @@ try {
         }
     }
     foreach ($artifact in $templates) {
-        if ($artifact.id -cnotmatch '\Aef[a-z0-9]{3}\z' -or $artifact.stars -notin 3,4,5 -or
+        if ($artifact.id -cnotmatch '\Aef[a-z0-9]{3}\z' -or $artifact.stars -notin 1,2,3,4,5 -or
+            ($artifact.stars -lt 3 -and $artifact.canSummon) -or
             $artifact.icon -cnotmatch '\Aart[a-z0-9_]+\z' -or !$artifact.description -or
             $artifact.heroClass -cnotin '', 'knight', 'warrior', 'ranger', 'thief', 'mage', 'soul_weaver') {
             throw "Invalid artifact template $($artifact.id)."

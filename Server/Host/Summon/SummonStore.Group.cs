@@ -80,7 +80,15 @@ internal sealed partial class SummonStore
             }
         }
         var balances = await InventoryStore.ReadMaterialBalances(db, tx, player, ct);
-        return new(banner.GroupCandidates!, progress.Selected.Select(x => x.HeroId).ToArray(), locked, shopOnly,
+        // 客户端按英雄编号查配对。锁定后必须展示首抽时的快照，包括已退出后续排期的英雄。
+        var candidates = banner.GroupCandidates!;
+        if (locked)
+        {
+            var current = candidates;
+            candidates = current.Select(x => progress.Selected.FirstOrDefault(p => p.HeroId == x.HeroId) ?? x)
+                .Concat(progress.Selected.Where(p => !current.Any(x => x.HeroId == p.HeroId))).ToArray();
+        }
+        return new(candidates, progress.Selected.Select(x => x.HeroId).ToArray(), locked, shopOnly,
             progress.Coins, balances.GetValueOrDefault("powder"), progress.DrawEndUtc, progress.ShopEndUtc, offers.ToArray());
     }
 

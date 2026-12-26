@@ -1,5 +1,7 @@
 # Mail
 
+邮件列表与领件展示均在本次窗口生命周期内准备附件图标。英雄按附件 ID 批量预取缩略图，神器按模板解析战斗图标，强化材料、货币及背包物品复用已有资源。由 [入口](../FoundationDemo/Scripts/StartupNavigation.Mail.cs) 注入加载逻辑，邮件模块不依赖具体养成模块。领取数量和奖励仍以服务端回执为准。
+
 ## 单件回执
 
 SingleItemRewardBinder.Play 接收图标、实发数量文本、已翻译的分类与名称、物品标识。单件蓝条用 reward.key 解析物品品质，连续展示时切换底框并重置边光与粒子。MailWindow 内的 singleIcon 与 singleQuantity 引用嵌套的通用物品格。已接入 PresentReward 的邮件仍沿用通用领奖页。

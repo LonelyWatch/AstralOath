@@ -3,6 +3,7 @@
   "resetHourUtc": 19,
   "dailyFreeCount": 1,
   "covenantExcludedHeroes": ["c1112"],
+  "limitedArtifacts": ["efr10", "efh10", "efm19", "efw11", "efr13", "efr15", "efw18", "efa09", "efm10", "efr14"],
   "limitedHeroes": ["c1040", "c1066", "c1076", "c1081", "c1092", "c1093", "c1094", "c1105", "c1107", "c1109", "c5016", "c5050", "c5071"],
   "developmentBooks": 60,
   "storageCapacity": 400,
@@ -349,7 +350,7 @@
           "poster": "hero"
         }
       ],
-      "featuredArtifact": "efm01",
+      "featuredArtifact": "efm20",
       "bookmarksPerDraw": 5,
       "pityMisses": 120,
       "groups": [
@@ -553,14 +554,14 @@
       "endUtc": "2027-01-14T00:00:00Z",
       "bookmarksPerDraw": 5,
       "groupCandidates": [
-        { "heroId": "c5071", "artifactId": "efr01" },
-        { "heroId": "c1076", "artifactId": "efh01" },
-        { "heroId": "c5050", "artifactId": "efm01" },
+        { "heroId": "c5071", "artifactId": "efr10" },
+        { "heroId": "c1076", "artifactId": "efh10" },
+        { "heroId": "c5050", "artifactId": "efm19" },
         { "heroId": "c1024", "artifactId": "efr02" },
         { "heroId": "c1019", "artifactId": "efw01" },
         { "heroId": "c1027", "artifactId": "efk02" },
-        { "heroId": "c1023", "artifactId": "efa07" },
-        { "heroId": "c1007", "artifactId": "efa01" }
+        { "heroId": "c1023", "artifactId": "efa15" },
+        { "heroId": "c1007", "artifactId": "efa17" }
       ],
       "groups": [
         { "kind": "hero", "stars": 5, "selection": "featured", "basisPoints": 100 },

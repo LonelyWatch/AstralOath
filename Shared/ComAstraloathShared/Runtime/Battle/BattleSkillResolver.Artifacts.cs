@@ -11,6 +11,8 @@ namespace AstralOath.Shared.Battle
             artifact?.Effect switch
             {
                 "attack_speed_stack" => artifact.EffectAt(level) * stacks,
+                "ambrote" => artifact.SecondaryEffectAt(level) * stacks,
+                "border_coin" => artifact.SecondaryEffectAt(level) * stacks,
                 "low_health_attack_speed" when 2L * health <= maximum => artifact.EffectAt(level),
                 "el_fist" => MissingHealthBonus(artifact.EffectAt(level), health, maximum),
                 _ => 0
@@ -30,6 +32,7 @@ namespace AstralOath.Shared.Battle
                 {
                     foreach (var holder in units.Where(unit => unit.Alive && unit.Source.Artifact != null))
                     {
+                        OpenArtifact(holder, phase);
                         switch (holder.ArtifactEffect)
                         {
                             case "opening_soul":
@@ -52,6 +55,7 @@ namespace AstralOath.Shared.Battle
                 if (phase != "turn_end") return;
                 var actor = Get(actorId);
                 if (actor == null || !actor.Alive) return;
+                EndArtifact(actor);
                 if (actor.ArtifactEffect == "turn_end_extra_turn")
                 {
                     if (actor.Counter(ArtifactCounter.Cooldown) > 0)
@@ -78,6 +82,9 @@ namespace AstralOath.Shared.Battle
 
             private void StartArtifactTurn(Unit actor)
             {
+                StartArtifact(actor);
+                if (actor.ArtifactEffect == "wind_rider" && actor.Counter(ArtifactCounter.Stack) > 0)
+                    SetArtifactCounter(actor, ArtifactCounter.Stack, actor.Counter(ArtifactCounter.Stack) == 1 ? 2 : 0);
                 foreach (var holder in units.Where(unit => unit.Alive && unit.ArtifactEffect == "turn_start_attack_crit_stack"))
                     IncrementArtifactStack(holder, 10);
                 switch (actor.ArtifactEffect)
@@ -287,7 +294,7 @@ namespace AstralOath.Shared.Battle
             private int BasketAttackDuringDual(Unit actor) => units.Any(unit => unit.Alive && unit.Side == actor.Side &&
                 unit.Id == activeActorId && unit != actor && unit.ArtifactEffect == "allies_dual_attack") ? 2000 : 0;
             private int DualBonus(Unit helper, Unit actor) => helper.Bonuses.NativeDualChance + helper.SetCount("unity") * 800 +
-                (helper.ArtifactEffect == "off_turn_attack_dual" ? helper.ArtifactValue : 0) +
+                helper.Aura("team_dual") + (helper.ArtifactEffect == "off_turn_attack_dual" || helper.ArtifactEffect == "crimson_moon" ? helper.ArtifactValue : 0) +
                 (actor.ArtifactEffect == "allies_dual_attack" ? actor.ArtifactValue : 0);
 
             private static Unit LowestHealthAlly(Unit[] allies) =>

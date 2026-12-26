@@ -34,9 +34,10 @@ public sealed class OwnedArtifactBattleTests
     }
 
     [Fact]
-    public void EveryInitialArtifactRunsInsideAnAuthoritativeBattle()
+    public void EveryRegisteredArtifactRunsInsideAnAuthoritativeBattle()
     {
         var data = BattleData();
+        var targeting = new BattleAiPolicy(data);
         foreach (var artifact in ArtifactCatalogReader.Load().Templates)
         {
             var hero = data.heroes.First(row => string.IsNullOrEmpty(artifact.HeroClass) || row.heroClass == artifact.HeroClass);
@@ -45,7 +46,9 @@ public sealed class OwnedArtifactBattleTests
             for (ulong sequence = 1; sequence <= 24 && battle.Snapshot.Outcome == BattleOutcome.InProgress; sequence++)
             {
                 var actor = battle.Snapshot.GetUnit(battle.Snapshot.CurrentActorId);
-                var target = battle.Snapshot.Units.First(unit => unit.Slot.Side != actor.Slot.Side && unit.IsAlive);
+                // 隐身、挑衅等状态会改变合法目标，不能始终对第一个存活者发出指令。
+                var target = battle.Snapshot.Units.First(unit =>
+                    targeting.CanSelectTarget(battle.Snapshot, actor.Form.SkillIds[0], unit.InstanceId));
                 var command = new BattleSkillCommand(battle.Snapshot.BattleId, battle.Snapshot.RulesVersion,
                     sequence, "test-" + sequence, actor.InstanceId, actor.Form.SkillIds[0], target.InstanceId, false);
                 var result = battle.Submit(command);

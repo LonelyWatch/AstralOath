@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 
 from PIL import Image
-from ImportArenaArt import REPO, SOURCE_FOLDER, digest, metadata, read_source, texture_importer, write
+from ImportArenaArt import REPO, SOURCE_ORIGINS, SOURCE_ID, digest, metadata, read_source, texture_importer, write
 
 NATIVE_UI = (
     "icon_menu_mic", "cm_talk_next1",
@@ -231,15 +231,104 @@ def manifest(dest, root, layouts, assets, check):
     write(dest, (json.dumps(recorded, ensure_ascii=False, indent=2) + "\n").encode(), check)
     metadata(dest, check, TEXT_IMPORTER)
 
+ART_DIR = HOME / "Res/Textures/Artifacts"
+ART_KINDS = (("", "Thumbnails", ".jpg", "{}_l.jpg"), ("Full", "Full", ".png", "{}_fu.png"),
+             ("Combat", "Combat", ".png", "icon_{}.png"))
+
+
+# rows (list[dict]) 是神器源表，check (bool) 仅校验。返回 None，增补资源路径和运行时反查表，保留原映射。
+def register_art(rows, check):
+    mapping = REPO / "Config/NameMap.json"
+    keys = REPO / "Assets/Game/Common/Resources/SourceKeys.json"
+    names = json.loads(mapping.read_bytes())
+    aliases = json.loads(keys.read_bytes())
+    moves = {row["From"]: row["To"] for row in names["PathMoves"]}
+    root = ART_DIR.relative_to(REPO)
+    for row in rows:
+        key = row["id"]
+        label = key.capitalize()
+        for logical, physical, ext, _ in ART_KINDS:
+            old = (root / logical / (key + ext)).as_posix()
+            new = (root / physical / (label + ext)).as_posix()
+            if old in moves and moves[old] != new:
+                raise ValueError("Artifact path already mapped: " + old)
+            if old not in moves:
+                names["PathMoves"].append({"From": old, "To": new})
+        for group in (names["SourceNames"], aliases["Entries"]):
+            previous = [it["Source"] for it in group if it["Name"].casefold() == label.casefold()]
+            if previous and previous != [key]:
+                raise ValueError("Artifact name already mapped: " + key)
+            if not previous:
+                group.append({"Name": label, "Source": key})
+    __name_paths.NamePaths(REPO, names)
+    for file, data in ((mapping, names), (keys, aliases)):
+        if data != json.loads(file.read_bytes()):
+            write(file, (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode(), check)
+
+
+# rows (list[dict]) 是神器表，source (Path|None) 是原版简中词典，check (bool) 仅校验。
+# 返回 None，沿用已有本地化，按模板补齐未登记的背景和各星级标签。
+def artifact_labels(rows, source, check):
+    locale = REPO / "Assets/Game/Modules/Arena/Configs/ArenaZhHans.json"
+    body = locale.read_text(encoding="utf-8")
+    labels = {row["key"]: row["text"] for row in json.loads(body)["rows"]}
+    localized = json.loads(source.read_text(encoding="utf-8-sig")) if source else {}
+    new = {}
+    for row in rows:
+        key = "home.artifacts.story." + row["id"]
+        if not labels.get(key):
+            story = localized.get(row["id"] + "_desc")
+            if not story or localized.get(row["id"] + "_name") != row["name"]:
+                raise ValueError("Need matching --text-zhs for " + row["id"])
+            new[key] = story.replace("\\n", "\n")
+    for field in ("rarity", "materialRarity"):
+        for stars in (1, 2):
+            key = "home.artifacts." + field + str(stars)
+            if not labels.get(key):
+                new[key] = localized[f"item_grade_{stars}"] + "神器级别"
+    if new:
+        anchor = '    { "key": "home.artifacts.skill_heading"'
+        if body.count(anchor) != 1:
+            raise ValueError("Missing or duplicate artifact skill heading")
+        extra = "".join('    { "key": "' + k + '", "text": ' + json.dumps(v, ensure_ascii=False) + ' },\n'
+                        for k, v in new.items())
+        write(locale, body.replace(anchor, extra + anchor).encode(), check)
+
+
+# root (Path) 为只读原包，source (Path|None) 为简中字典，check (bool) 仅校验。返回 int，实际处理的三类图片总数。
+def import_artifacts(root, source, check):
+    with (REPO / "Config/Tables/artifact_templates.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    if not rows or len({row["id"] for row in rows}) != len(rows) or any(
+            not re.fullmatch(r"ef[a-z0-9]{3}", row["id"]) or not re.fullmatch(r"art[a-z0-9_]+", row["icon"])
+            for row in rows):
+        raise ValueError("Invalid artifact id, icon or duplicate entry.")
+    register_art(rows, check)
+    artifact_labels(rows, source, check)
+    portraits = [import_sprite(root, "item_arti/" + pattern.format(row["icon"]),
+                               ART_DIR / logical / (row["id"] + ext), check)
+                 for logical, _, ext, pattern in ART_KINDS for row in rows]
+    metadata(ART_DIR / "Combat", check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
+    manifest(ART_DIR / "source-manifest.json", root, LAYOUTS[-2:], portraits, check)
+    return len(portraits)
+
+
 # 根据命令行选项导入或核验召唤素材。无函数参数，返回 None，校验不通过时抛出异常。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--moon-recording", type=Path, help="Original Simplified Chinese capture for rebuilding the moonlight lettering")
-    parser.add_argument("--pair-only", action="store_true", help="Process group selection sprites only")
+    parser.add_argument("--text-zhs", type=Path, help="Original Simplified Chinese text dictionary for new artifact stories")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--pair-only", action="store_true", help="Process group selection sprites only")
+    scope.add_argument("--artifacts-only", action="store_true", help="Only process the registered artifact templates")
     opts = parser.parse_args()
-    root = (opts.source / SOURCE_FOLDER).resolve(strict=True)
+    root = SOURCE_ORIGINS.resolve(SOURCE_ID, opts.source)
+    if opts.artifacts_only:
+        count = import_artifacts(root, opts.text_zhs, opts.check)
+        print(f"{'Verified' if opts.check else 'Imported'} {count} artifact images.")
+        return
     # 只处理组合选择所需的独立小图。与通用召唤的整批导入隔离，保留原始字节和布局来源。
     panels = SUMMON / "Res/Textures/Panels"
     pair_art = [import_sprite(root, f"img/{source}.png", panels / f"{name}.png", opts.check)
@@ -254,19 +343,7 @@ def main():
     if opts.pair_only:
         print(f"{'Verified' if opts.check else 'Imported'} {len(pair_art)} group selection images.")
         return
-    rows = csv.DictReader((__name_paths.read_path(REPO / "Config/Tables/artifact_templates.csv")).open(encoding="utf-8"))
-    portraits = [import_sprite(root, f"item_arti/{row['icon']}_l.jpg",
-                 HOME / "Res/Textures/Artifacts" / (row["id"] + ".jpg"), opts.check) for row in rows]
-    rows_file = REPO / "Config/Tables/artifact_templates.csv"
-    with __name_paths.read_path(rows_file).open(encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
-    portraits += [import_sprite(root, f"item_arti/{row['icon']}_fu.png",
-                  HOME / "Res/Textures/Artifacts/Full" / (row["id"] + ".png"), opts.check) for row in rows]
-    combat = HOME / "Res/Textures/Artifacts/Combat"
-    portraits += [import_sprite(root, f"item_arti/icon_{row['icon']}.png",
-                  combat / (row["id"] + ".png"), opts.check) for row in rows]
-    metadata(combat, opts.check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
-    manifest(HOME / "Res/Textures/Artifacts/source-manifest.json", root, LAYOUTS[-2:], portraits, opts.check)
+    portrait_count = import_artifacts(root, opts.text_zhs, opts.check)
     artwork = [import_native_sprite(root, name, opts.check) for name in NATIVE_UI]
     artwork.append(import_sprite(root, "img/renew_popup_bg_2_alpha.png",
                                  SUMMON / "Res/Textures/renew_popup_bg_2_linear.png", opts.check, linear_rules=True))
@@ -313,7 +390,7 @@ def main():
                         "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
                         "outputSha256": expected, "width": width, "height": height})
     manifest(SUMMON / "Res/Textures/source-manifest.json", root, LAYOUTS[:-2], artwork, opts.check)
-    print(f"{'Verified' if opts.check else 'Imported'} {len(artwork)} native UI images and {len(portraits)} artifact cards.")
+    print(f"{'Verified' if opts.check else 'Imported'} {len(artwork)} native UI images and {portrait_count} artifact cards.")
 
 if __name__ == "__main__":
     main()

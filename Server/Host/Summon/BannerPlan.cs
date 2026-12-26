@@ -57,7 +57,7 @@ internal sealed class BannerPlan
             && h.BaseStars is 4 or 5 && HeroLaunchPolicy.Current.Allows(h.Id)).ToArray();
         using var items = JsonDocument.Parse(ReadResource("AstralOath.ArtifactCatalog"));
         artifacts=items.RootElement.GetProperty("templates").EnumerateArray()
-            .Where(x=>Catalog.WishArtifactCandidates.Contains(x.GetProperty("id").GetString()))
+            .Where(x=>Catalog.PickupArtifacts.Contains(x.GetProperty("id").GetString()!))
             .ToDictionary(x=>x.GetProperty("id").GetString()!, x=>x.GetProperty("name").GetString()!);
         Banners=templates.Select(x=>new BannerEdit(x.Id,Kind(x),x.Title,x.StartUtc,x.EndUtc,
             x.FeaturedHeroes?.Select(h=>h.HeroId).ToArray() ?? [],x.FeaturedArtifact,x.GroupCandidates ?? [],

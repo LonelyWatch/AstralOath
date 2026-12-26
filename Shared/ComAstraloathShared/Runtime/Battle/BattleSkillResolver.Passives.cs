@@ -207,6 +207,8 @@ namespace AstralOath.Shared.Battle
                         if (ConditionMet(effect, target, recipient, false,
                             fullResource: target.Source.Resource != null && target.ResourceAmount >= target.Source.Resource.Maximum))
                             ApplyEffect(target, recipient, passive.Row, effect, owner.ModifiersFor(target, passive), false, BattleHitKind.None, null, false);
+                    if (target.ArtifactEffect == "sepulcrum" && target.Counter(ArtifactCounter.Stack) > 0)
+                        SetArtifactCounter(target, ArtifactCounter.Stack, 0);
                     StartArtifactTurn(target);
                 }
                 return Changes;
@@ -232,10 +234,18 @@ namespace AstralOath.Shared.Battle
                     ApplyEffect(target, target, program.Row, effect, modifiers, false, BattleHitKind.None, null, false);
             }
 
+            // attacker 为 Unit 攻击者，count 为 int 击败目标数。返回 void，逐次结算击败事件。
             private void ResolveEnemyDefeats(Unit attacker, int count)
             {
                 foreach (var ally in Allies(attacker))
                 {
+                    if (ally.ArtifactEffect == "sashe" && IsFirstArtifact(ally))
+                    {
+                        ShowArtifact(ally);
+                        for (int index = 0; index < count; index++)
+                            foreach (var recipient in Allies(ally))
+                                ChangeReadiness(ally, recipient, ally.ArtifactValue);
+                    }
                     if (ally.ArtifactEffect != "enemy_defeated_soul") continue;
                     for (int index = 0; index < count; index++)
                     {
@@ -526,7 +536,9 @@ namespace AstralOath.Shared.Battle
                 }
             }
 
-            private bool RollsCounter(Unit actor, out bool counterBuff)
+            // actor 为 Unit 反击者，hit 为 BattleHitKind 受击判定，counterBuff 为 out bool 反击增益来源。
+            // 返回 bool，真表示成功触发一次反击。
+            private bool RollsCounter(Unit actor, BattleHitKind hit, out bool counterBuff)
             {
                 counterBuff = Roll(random, actor.Strength(BattleStatusKind.Counter));
                 if (counterBuff) return true;
@@ -536,12 +548,19 @@ namespace AstralOath.Shared.Battle
                         ConditionMet(effect, actor, actor, false) &&
                         Roll(random, Math.Min(Basis, effect.chanceBp + owner.ModifiersFor(actor, passive).CounterChanceBp)))
                         return true;
+                if (hit == BattleHitKind.Miss && actor.ArtifactEffect == "evasion_counter" && Roll(random, actor.ArtifactValue))
+                {
+                    ShowArtifact(actor);
+                    return true;
+                }
                 return false;
             }
 
+            // recipient 为 Unit 受击单位，allTargets 为 bool 是否多目标，hit 为 BattleHitKind 命中类型，
+            // allEnemyTargets 为 bool 是否全体攻击，attacker 为 Unit 攻击者。返回 int 最强减伤基点，预计算时不掷骰。
             private int DamageReduction(Unit recipient, bool allTargets, BattleHitKind hit, bool allEnemyTargets = false, Unit attacker = null)
             {
-                int highest = recipient.ArtifactEffect == "received_attack_damage_reduction" ? recipient.ArtifactValue : 0;
+                int highest = DefenseArtifactRate(recipient, attacker, hit, allTargets, allEnemyTargets);
                 highest = Math.Max(highest, SurvivingTeamReduction(recipient));
                 if (hit == BattleHitKind.Critical)
                     highest = Math.Max(highest, Allies(recipient).Where(ally => ally.ArtifactEffect == "team_critical_reduction")

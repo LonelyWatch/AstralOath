@@ -60,6 +60,11 @@ internal sealed partial class SummonCatalog
             .Select(x => x.TemplateId).ToArray();
         WishArtifactCandidates = candidates.Where(x => x.Kind == "artifact" && x.Stars == 5)
             .Select(x => x.TemplateId).ToArray();
+        PickupArtifacts = new HashSet<string>(WishArtifactCandidates, StringComparer.Ordinal);
+        foreach (var id in config.LimitedArtifacts ?? [])
+            if (!artifacts.TryGet(id, out var limitedItem) || limitedItem.Stars != 5 ||
+                limitedItem.CanSummon || !PickupArtifacts.Add(id))
+                throw new InvalidDataException("Invalid limited artifact: " + id);
         if (WishHeroCandidates.Length < config.WishlistSize || WishArtifactCandidates.Length < config.WishlistSize)
             throw new InvalidDataException("Summon wishlist has too few eligible five-star candidates.");
         revision = Digest(configuration + "\n" + JsonSerializer.Serialize(candidates, JsonOptions));
@@ -117,7 +122,7 @@ internal sealed partial class SummonCatalog
                     source.PityMisses != 0 || pickups.Length != 0 || source.FeaturedArtifact != null ||
                     pairs.Length < 3 || pairs.Any(x => x == null || string.IsNullOrWhiteSpace(x.HeroId) ||
                         !HeroLaunchPolicy.Current.Allows(x.HeroId) || HeroGrades.GetValueOrDefault(x.HeroId) != 5 ||
-                        moonlight.Contains(x.HeroId) || !WishArtifactCandidates.Contains(x.ArtifactId)) ||
+                        moonlight.Contains(x.HeroId) || !PickupArtifacts.Contains(x.ArtifactId)) ||
                     pairs.DistinctBy(x => x.HeroId).Count() != pairs.Length ||
                     pairs.DistinctBy(x => x.ArtifactId).Count() != pairs.Length)
                     throw new InvalidDataException("Invalid custom group summon candidates in " + source.Id);
@@ -144,6 +149,7 @@ internal sealed partial class SummonCatalog
     internal string[] MoonlightChoiceCandidates { get; }
     internal string[] WishHeroCandidates { get; }
     internal string[] WishArtifactCandidates { get; }
+    internal HashSet<string> PickupArtifacts { get; }
 
     internal string[] HeroTicketCandidates() => candidates.Where(x =>
         x.Kind == "hero" && x.Stars is 4 or 5 && !x.Moonlight)
@@ -216,6 +222,16 @@ internal sealed partial class SummonCatalog
         var entries = new List<SummonEntry>();
         picks = banner.Resolve(picks);
         var featuredArtifacts = targets?.Select(x => x.ArtifactId).ToArray() ?? (banner.FeaturedArtifact == null ? [] : [banner.FeaturedArtifact]);
+        // 限定神器只能占自己配对的 UP 权重。未选中的限定、活动和骑士团神器不参与常驻或陪跑。
+        var artifactPool = candidates;
+        if (featuredArtifacts.Length > 0)
+        {
+            if (featuredArtifacts.Any(id => !PickupArtifacts.Contains(id) &&
+                !candidates.Any(c => c.Kind == "artifact" && c.TemplateId == id)))
+                throw new InvalidDataException("Unknown pickup artifact in " + banner.Id);
+            artifactPool = candidates.Concat(featuredArtifacts.Where(id => !Artifacts.Get(id).CanSummon)
+                .Select(id => new SummonCandidate("artifact", id, 5, false))).ToArray();
+        }
         var featuredHeroes = targets?.Select(x => new SummonCandidate("hero", x.HeroId, 5, false)).ToArray() ?? banner.FeaturedHeroes!
             .Where(x => !banner.SelectByStars || x.HeroId == picks.Five || x.HeroId == picks.Four)
             .Select(x => new SummonCandidate("hero", x.HeroId, HeroGrades[x.HeroId], false)).ToArray();
@@ -229,7 +245,8 @@ internal sealed partial class SummonCatalog
             // Never also give its members the ordinary elemental or moonlight probability.
             var selected = group is { Kind: "hero", Selection: "featured" }
                 ? featuredHeroes.Where(x => group.Stars == 0 || x.Stars == group.Stars).ToArray()
-                : candidates.Where(item => item.Kind == group.Kind && item.Stars == group.Stars &&
+                : (group is { Kind: "artifact", Selection: "featured" } ? artifactPool : candidates)
+                    .Where(item => item.Kind == group.Kind && item.Stars == group.Stars &&
                     (item.Kind != "hero" || !ids.Contains(item.TemplateId)) &&
                     (group.Selection switch
                     {
@@ -309,7 +326,7 @@ internal static class SummonPayment
 
 internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, int DevelopmentBooks, int StorageCapacity,
     int WishlistSize, string[] Heroes, SummonBanner[] Banners, int DailyFreeCount = 1, string[]? LimitedHeroes = null,
-    string[]? CovenantExcludedHeroes = null);
+    string[]? CovenantExcludedHeroes = null, string[]? LimitedArtifacts = null);
 internal sealed record SummonBanner(string Id, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null,

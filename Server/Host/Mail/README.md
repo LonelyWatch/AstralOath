@@ -24,7 +24,13 @@
 
 邮件和梅露铃签到共用背包与召唤钱包的奖励入账方法。邮件继续使用原投递编号生成流水来源，签到按区服日领取并记录独立来源。[签到事务](../Attendance/README.md)
 
-邮件目录唯一编辑入口为 `Config/Mail/Catalog.json`，随 Host 嵌入并在加载时验证。玩家只访问安全目录和自己的区服邮箱，开发 GM 自发仅在 Development 且回环监听的 Host 注册。正文、标题为纯文本；模板用途与 `standard` / `gm` 行为类型分别配置。
+## 运营目录
+
+类型、发件人、模板、礼包与基础物品在 `Config/Mail/Catalog.json` 配置。玩家只访问安全目录和自己的区服邮箱，开发 GM 自发仅在 Development 且回环监听的 Host 注册。正文、标题为纯文本。模板用途与 `standard` / `gm` 行为类型分别配置。
+
+本机后台调用 Host 的 `mail catalog`，由 [MailRegistry](MailRegistry.cs) 合并基础物品、当前服背包登记表、强化材料、开放英雄、可持有神器、固定训练与竞技场装备、挑战旗帜和征服点数。附件以种类和物品键联合匹配。实例名称、星级、装备属性等由服务端解析。预览、活动保存均会重新校验，历史投递按冻结内容领取。管理后台不再编译独立物品表。
+
+隔离测试先运行 [MailRegistryTests](../../Tests/MailRegistryTests.cs)。将 `ASTRAL_MAIL_QA_DB` 指向同一个已迁移的测试库，并将 `ASTRAL_ADMIN_DOTNET` 和 `ASTRAL_ADMIN_SERVER_DLL` 指向测试用绝对路径后，运行 [管理端邮件测试](../../AdminTests/MailTests.cs) 验证实际命令与 HTTP 目录。
 
 收件容量100；历史展示最近90天内最新100条。读取正文不减少收件数，服务器 UTC 到期或权威领取成功才移入历史。奖励通过既有账号锁、同一个 MySQL 事务发放；客户端动画不发奖。详情及回归由 [服务端说明](../../README.md)、[设计](../../../Docs/Plans/GameMail.md) 和 [本轮实施计划](../../../Docs/Plans/MailImplementation.md) 持续维护。
 
@@ -35,7 +41,7 @@
 预览和保存使用相同的 `id, version, name, trigger, startUtc, endUtc, registeredBeforeUtc, enabled, draft`。新建使用 32 位无连字符的小写 UUID 和版本 0。编辑时传上一次读取的版本。名称最多 60 字，`draft` 使用既有邮件模板和奖励校验。时间使用带时区的 ISO 8601 字符串，可空字段传 `null`。所有模式的 `endUtc` 均为不包含在内的截止点，留空表示长期有效。
 
 - `registeredLogin` 在进入区服时触发。账号注册时间严格晚于 `startUtc` 且严格早于 `registeredBeforeUtc`，可仅填其中一项，每人一次。预览统计当前符合注册条件的正式账号，新账号按实际注册时间判断。
-- `periodicLogin` 以 `startUtc` 为每日周期起点，玩家在当期登录或在线时发放。内置 `dailyQuest` 沿用北京时间凌晨 3 点日界。友情点数和银光传承石两项专用材料仅此活动可填。
+- `periodicLogin` 以 `startUtc` 为每日周期起点，玩家在当期登录或在线时发放。内置 `dailyQuest` 沿用北京时间凌晨 3 点日界。友情点数和银光传承石也可用于普通运营邮件及其他活动。
   仅此模式可指定 `registrationDays`（正整数，注册所在服务日算第 1 天）。设置天数时可同时设置 `registrationFromUtc`，只允许注册时间大于或等于该时刻的账号。两项均留空时沿用普通周期规则。列表、预览和投递共用同一注册窗口，已有投递或待投递后两项条件均锁定。
 - `once`、`daily`、`weekly` 从 `startUtc` 起定时安排当期符合条件的正式账号，无需玩家在线。以上四种非注册模式的 `registeredBeforeUtc` 均应留空。
 

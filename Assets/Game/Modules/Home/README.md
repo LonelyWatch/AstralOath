@@ -1,5 +1,11 @@
 # Home
 
+## 神器图册
+
+[神器图册](Configs/ArtifactArtCatalog.asset) 沿用地址 `home/artifact-art`，按 [ArtifactCatalog.json](Configs/ArtifactCatalog.json) 的模板顺序绑定三组精灵。横向缩略图在 `Thumbnails`，竖版详情卡在 `Full`，战斗图标在 `Combat`。背包、详情和召唤共用 [ArtifactArtCatalog.Find](Scripts/ArtifactArtCatalog.cs)，以原始模板编号查找。加载时核对每个精灵的来源键与模板编号一致。
+
+添加模板后先生成配表，再按[神器素材导入说明](../../../../Tools/Arena/README.md#神器图册)同步图片和背景文案。单独运行 Unity 的 `AstralOath.Editor.ArtifactArtAuthor.Generate` 即可刷新图册，无需重建召唤预制。
+
 ## 背包英雄选择与召唤券
 
 展示资源 [SummonPresentation](Scripts/SummonPresentation.cs) 的 groupConfirm 引用通用绿色确认按钮，供组合池改选和提交使用。背包自选的二次确认仍使用 SourceConfirmation。

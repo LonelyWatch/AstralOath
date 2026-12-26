@@ -1,5 +1,16 @@
 # 竞技场资源作者
 
+## 神器图册
+
+依照 [神器模板表](../../Config/Tables/artifact_templates.csv) 中的 `id` 与 `icon` 读取原包 `item_arti` 下对应的横图、竖图和战斗图标。先通过 `Tools/Config/Generate.ps1` 同步配表，然后在仓库根运行以下命令。原包总根可通过 `--source` 或 `ASTRAL_SOURCE_ROOT` 配置。新增模板时，`--text-zhs` 提供同版本简中词典，工具核对名称后从 `<id>_desc` 补入缺失的背景，保留已有译文。
+
+```powershell
+python -B Tools/Arena/ImportSummoningArt.py --artifacts-only --text-zhs <简中词典JSON路径>
+python -B Tools/Arena/ImportSummoningArt.py --artifacts-only --check
+```
+
+作者同步登记 `Config/NameMap.json`、`SourceKeys.json`、`ArenaZhHans.json` 和素材来源清单，保留已有 GUID。运行 Unity 的 `AstralOath.Editor.ArtifactArtAuthor.Generate` 仅保存图册。最后运行 `python -B Tools/Arena/TestArtifactArt.py`，离线核对来源哈希、命名映射、三组精灵引用顺序及各星级文案。
+
 ## 组合召唤选人素材
 
 在仓库根运行 `python -B Tools/Arena/ImportSummoningArt.py --source <原包根> --pair-only --check`，仅校验选择页背景、配对槽、限定徽章、推荐底板和远征图标，以及 PairSources.json 中的布局摘要。初次导入去掉 `--check`，随后在 Unity 中执行 `SummonPresentationBuilder.BindSelectionArt`。暗角和紫色缎带沿用项目已有素材。缎带中文取自本地化，取样需扣除图集裁掉的透明边距。

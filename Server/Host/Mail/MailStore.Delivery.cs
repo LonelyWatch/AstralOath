@@ -184,16 +184,18 @@ internal sealed partial class MailStore
         return id;
     }
 
+    /// <summary>MailOperatorPreviewRequest input 为操作者、范围和草稿，CancellationToken ct 控制取消。
+    /// 返回 Task&lt;MailOperatorPreview&gt;，在同一事务中确认可发物品和收件名单并保存预览。</summary>
     internal async Task<MailOperatorPreview> PreviewOperator(MailOperatorPreviewRequest input, CancellationToken ct)
     {
         Operator(input.OperatorId);
         if (input.RealmId != EntryEndpoints.RealmId || input.Scope is not ("ids" or "whitelist" or "allInRealm") || input.PlayerIds.Length > 100_000 || input.DenyIds.Length > 100_000 || (input.Scope == "allInRealm" ? input.PlayerIds.Length != 0 : input.PlayerIds.Length == 0))
             throw new EntryProblem(400, "invalid_mail_scope");
-        var frozen = catalog.Freeze(input.Draft);
         var given = input.PlayerIds.Select(Id).ToArray();
         var deny = input.DenyIds.Select(Id).ToHashSet();
         await using var db = await Open(ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+        var frozen = catalog.Freeze(input.Draft, await catalog.Registered(db, tx, ct));
         var now = await Utc(db, tx, ct);
         var members = new HashSet<string>();
         using (var q = Sql(db, tx, "SELECT player_id FROM player_realm_membership WHERE realm_id=@realm AND registered=TRUE;", ("@realm", input.RealmId)))

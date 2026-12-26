@@ -52,6 +52,8 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Row("lesserCharm").interactable,Is.True);
             f.Add("lesserCharm");Assert.That(f.Selected,Is.EqualTo(2));
             f.Click("remove0");
+            Assert.That(f.Page.Require<Image>("capArrow").enabled, Is.False);
+            Assert.That(f.Page.Require<GameText>("capGain").text, Is.Empty);
             Assert.That(f.Page.Require<GameButton>("submit").interactable,Is.False,
                 "Removing a preceding breakthrough cannot make an already-full pure-XP recipe submittable.");
             f.Click("submit");Assert.That(f.Requests,Is.Zero);
@@ -155,8 +157,11 @@ namespace AstralOath.Client.Tests
             public void AssertCapEighteen()
             {
                 Assert.That(Page.Require<GameText>("cap").text,Is.EqualTo("15"));
-                Assert.That(Page.Require<GameText>("capGain").text,Is.EqualTo(
-                    string.Format(locale.Resolve("home.artifacts.gain"),18-15)));
+                // 增量箭头由独立图片显示，数字标签不应再带一个文本箭头。
+                var arrow = Page.Require<Image>("capArrow");
+                Assert.That(arrow.isActiveAndEnabled, Is.True);
+                Assert.That(arrow.sprite, Is.Not.Null);
+                Assert.That(Page.Require<GameText>("capGain").text, Is.EqualTo("3"));
             }
             public void Dispose(){scope.Dispose();api?.Dispose();Object.DestroyImmediate(canvas);}
         }

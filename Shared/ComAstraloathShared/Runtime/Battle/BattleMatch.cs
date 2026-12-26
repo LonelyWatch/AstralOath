@@ -209,7 +209,9 @@ namespace AstralOath.Shared.Battle
                     Emit(events, BattleFlowEventKind.StatusRemoved, source, target, statusKind: status.Kind, status: status);
                 return;
             }
-            if (unit.Health == 0 && change.Kind != BattleFlowEventKind.InjuryApplied) return;
+            // 死亡神器必须在持有者阵亡时写入触发提示与次数，否则复活后会重复发动。
+            if (unit.Health == 0 && change.Kind != BattleFlowEventKind.InjuryApplied &&
+                change.Kind != BattleFlowEventKind.ArtifactStateChanged && change.Kind != BattleFlowEventKind.ArtifactTriggered) return;
             if (change.Kind == BattleFlowEventKind.ExtraTurnGranted)
             {
                 if (extraTurn == null)
@@ -452,6 +454,26 @@ namespace AstralOath.Shared.Battle
             }
         }
 
+        /// <summary>区分回合结束的己方治疗、开局及换波的饼干治疗，以及禁强阻止友方强化的提示。</summary>
+        /// <param name="change">BattleChange，已通过来源和目标存在性检查的事件。</param>
+        /// <param name="endingActorId">string，结束回合的行动者，开局及换波时为空。</param>
+        /// <returns>bool，是否允许在此阶段结算该友方支援事件。</returns>
+        private bool ValidSupportChange(BattleChange change, string endingActorId)
+        {
+            bool rejection = change.Kind == BattleFlowEventKind.EffectRejected;
+            if (change.Kind != BattleFlowEventKind.Healing && !rejection) return false;
+            var source = byId[change.SourceId].Unit;
+            var target = byId[change.TargetId];
+            if (source.Slot.Side != target.Unit.Slot.Side) return false;
+            if (rejection && change.Rejection == BattleEffectRejection.Blocked && change.Status.HasValue)
+                return target.Statuses.Any(status => status.Kind == BattleStatusKind.Unbuffable);
+            if (rejection && (change.Status != BattleStatusKind.Unhealable ||
+                change.Rejection != BattleEffectRejection.HealingPrevented)) return false;
+            return endingActorId == null
+                ? source.Artifact?.Effect == "opening_team_heal"
+                : change.SourceId == endingActorId;
+        }
+
         private void ApplyLifecycle(IReadOnlyList<BattleChange> changes, List<BattleFlowEvent> events,
             bool isOpening = false, string endingActorId = null)
         {
@@ -460,11 +482,7 @@ namespace AstralOath.Shared.Battle
                 change.Kind != BattleFlowEventKind.ArtifactStateChanged && change.Kind != BattleFlowEventKind.ArtifactTriggered &&
                 change.Kind != BattleFlowEventKind.ReadinessChanged && change.Kind != BattleFlowEventKind.ExtraTurnGranted &&
                 change.Kind != BattleFlowEventKind.CooldownChanged &&
-                !(endingActorId != null && change.SourceId == endingActorId &&
-                    (change.Kind == BattleFlowEventKind.Healing ||
-                     change.Kind == BattleFlowEventKind.EffectRejected && change.Status == BattleStatusKind.Unhealable &&
-                     change.Rejection == BattleEffectRejection.HealingPrevented) &&
-                    byId[endingActorId].Unit.Slot.Side == byId[change.TargetId].Unit.Slot.Side) &&
+                !ValidSupportChange(change, endingActorId) &&
                 !(isOpening && change.Kind == BattleFlowEventKind.OpeningMaxHealthApplied) &&
                 !(turn == 0 && (change.Kind == BattleFlowEventKind.OpeningAttackBonusApplied ||
                     change.Kind == BattleFlowEventKind.SoulChanged))))

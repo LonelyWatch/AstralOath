@@ -96791,6 +96791,1374 @@
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/renew_icon_quick_friend_p.png",
       "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/QuickFriendPress.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef101.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef101.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef101.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef101.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef101.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef101.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef102.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef102.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef102.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef102.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef102.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef102.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef103.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef103.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef103.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef103.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef103.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef103.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef104.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef104.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef104.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef104.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef104.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef104.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef105.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef105.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef105.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef105.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef105.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef105.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef106.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef106.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef106.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef106.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef106.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef106.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef201.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef201.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef201.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef201.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef201.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef201.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef202.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef202.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef202.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef202.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef202.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef202.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef203.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef203.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef203.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef203.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef203.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef203.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef204.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef204.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef204.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef204.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef204.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef204.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef205.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef205.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef205.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef205.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef205.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef205.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef206.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef206.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef206.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef206.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef206.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef206.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef401.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef401.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef401.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef401.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef401.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef401.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef402.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef402.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef402.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef402.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef402.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef402.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef403.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef403.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef403.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef403.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef403.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef403.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef404.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef404.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef404.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef404.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef404.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef404.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef405.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef405.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef405.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef405.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef405.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef405.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef406.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef406.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef406.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef406.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef406.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef406.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef407.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef407.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef407.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef407.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef407.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef407.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef408.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef408.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef408.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef408.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef408.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef408.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef409.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef409.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef409.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef409.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef409.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef409.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef410.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef410.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef410.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef410.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef410.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef410.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef411.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef411.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef411.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef411.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef411.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef411.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef412.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef412.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef412.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef412.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef412.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef412.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef413.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef413.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef413.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef413.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef413.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef413.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef414.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef414.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef414.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef414.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef414.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef414.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef415.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef415.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef415.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef415.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef415.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef415.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef417.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef417.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef417.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef417.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef417.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef417.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef418.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef418.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef418.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef418.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef418.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef418.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef419.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef419.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef419.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef419.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef419.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef419.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef420.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef420.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef420.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef420.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef420.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef420.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef501.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef501.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef501.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef501.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef501.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef501.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef502.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef502.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef502.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef502.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef502.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef502.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef503.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef503.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef503.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef503.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef503.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef503.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/ef504.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef504.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/ef504.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Ef504.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/ef504.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Ef504.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa02.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa02.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa04.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa04.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa04.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa04.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa04.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa04.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa06.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa06.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa08.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa08.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa09.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa09.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa10.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa10.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa11.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa11.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa12.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa12.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa13.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa13.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa14.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa14.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa15.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa15.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa16.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa16.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efa17.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa17.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efa17.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efa17.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efa17.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efa17.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh02.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh02.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh03.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh03.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh03.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh03.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh03.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh03.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh06.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh06.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh07.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh07.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh08.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh08.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh09.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh09.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh10.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh10.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh11.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh11.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efh12.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh12.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efh12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efh12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efh12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efh12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk01.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk01.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk01.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk01.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk01.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk01.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk05.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk05.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk05.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk05.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk06.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk06.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk07.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk07.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk08.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk08.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk09.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk09.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk10.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk10.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk12.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk12.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk13.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk13.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efk14.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk14.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efk14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efk14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efk14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm02.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm02.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm05.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm05.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm05.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm05.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm06.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm06.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm07.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm07.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm08.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm08.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm09.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm09.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm10.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm10.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm11.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm11.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm12.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm12.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm13.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm13.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm14.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm14.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm15.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm15.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm16.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm16.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm17.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm17.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm17.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm17.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm17.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm17.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm18.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm18.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm18.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm18.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm18.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm18.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm19.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm19.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm19.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm19.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm19.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm19.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efm20.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm20.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efm20.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efm20.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efm20.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efm20.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr04.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr04.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr04.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr04.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr04.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr04.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr06.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr06.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr07.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr07.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr08.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr08.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr09.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr09.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr10.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr10.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr11.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr11.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr12.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr12.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr13.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr13.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr14.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr14.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr15.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr15.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efr16.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr16.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efr16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efr16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efr16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efr16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw02.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw02.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw02.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw05.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw05.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw05.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw05.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw06.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw06.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw06.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw07.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw07.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw07.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw07.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw08.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw08.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw08.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw08.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw09.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw09.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw09.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw09.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw10.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw10.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw10.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw10.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw11.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw11.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw11.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw11.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw12.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw12.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw12.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw12.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw13.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw13.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw13.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw13.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw14.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw14.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw14.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw14.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw15.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw15.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw15.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw15.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw16.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw16.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw16.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw16.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw17.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw17.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw17.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw17.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw17.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw17.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw18.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw18.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw18.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw18.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw18.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw18.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw19.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw19.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw19.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw19.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw19.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw19.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw20.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw20.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw20.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw20.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw20.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw20.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/efw21.jpg",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw21.jpg"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/efw21.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Full/Efw21.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/efw21.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efw21.png"
     }
   ],
   "SourceNames": [
@@ -159093,6 +160461,462 @@
     {
       "Name": "QuickFriendPress",
       "Source": "renew_icon_quick_friend_p"
+    },
+    {
+      "Name": "Ef101",
+      "Source": "ef101"
+    },
+    {
+      "Name": "Ef102",
+      "Source": "ef102"
+    },
+    {
+      "Name": "Ef103",
+      "Source": "ef103"
+    },
+    {
+      "Name": "Ef104",
+      "Source": "ef104"
+    },
+    {
+      "Name": "Ef105",
+      "Source": "ef105"
+    },
+    {
+      "Name": "Ef106",
+      "Source": "ef106"
+    },
+    {
+      "Name": "Ef201",
+      "Source": "ef201"
+    },
+    {
+      "Name": "Ef202",
+      "Source": "ef202"
+    },
+    {
+      "Name": "Ef203",
+      "Source": "ef203"
+    },
+    {
+      "Name": "Ef204",
+      "Source": "ef204"
+    },
+    {
+      "Name": "Ef205",
+      "Source": "ef205"
+    },
+    {
+      "Name": "Ef206",
+      "Source": "ef206"
+    },
+    {
+      "Name": "Ef401",
+      "Source": "ef401"
+    },
+    {
+      "Name": "Ef402",
+      "Source": "ef402"
+    },
+    {
+      "Name": "Ef403",
+      "Source": "ef403"
+    },
+    {
+      "Name": "Ef404",
+      "Source": "ef404"
+    },
+    {
+      "Name": "Ef405",
+      "Source": "ef405"
+    },
+    {
+      "Name": "Ef406",
+      "Source": "ef406"
+    },
+    {
+      "Name": "Ef407",
+      "Source": "ef407"
+    },
+    {
+      "Name": "Ef408",
+      "Source": "ef408"
+    },
+    {
+      "Name": "Ef409",
+      "Source": "ef409"
+    },
+    {
+      "Name": "Ef410",
+      "Source": "ef410"
+    },
+    {
+      "Name": "Ef411",
+      "Source": "ef411"
+    },
+    {
+      "Name": "Ef412",
+      "Source": "ef412"
+    },
+    {
+      "Name": "Ef413",
+      "Source": "ef413"
+    },
+    {
+      "Name": "Ef414",
+      "Source": "ef414"
+    },
+    {
+      "Name": "Ef415",
+      "Source": "ef415"
+    },
+    {
+      "Name": "Ef417",
+      "Source": "ef417"
+    },
+    {
+      "Name": "Ef418",
+      "Source": "ef418"
+    },
+    {
+      "Name": "Ef419",
+      "Source": "ef419"
+    },
+    {
+      "Name": "Ef420",
+      "Source": "ef420"
+    },
+    {
+      "Name": "Ef501",
+      "Source": "ef501"
+    },
+    {
+      "Name": "Ef502",
+      "Source": "ef502"
+    },
+    {
+      "Name": "Ef503",
+      "Source": "ef503"
+    },
+    {
+      "Name": "Ef504",
+      "Source": "ef504"
+    },
+    {
+      "Name": "Efa02",
+      "Source": "efa02"
+    },
+    {
+      "Name": "Efa04",
+      "Source": "efa04"
+    },
+    {
+      "Name": "Efa06",
+      "Source": "efa06"
+    },
+    {
+      "Name": "Efa08",
+      "Source": "efa08"
+    },
+    {
+      "Name": "Efa09",
+      "Source": "efa09"
+    },
+    {
+      "Name": "Efa10",
+      "Source": "efa10"
+    },
+    {
+      "Name": "Efa11",
+      "Source": "efa11"
+    },
+    {
+      "Name": "Efa12",
+      "Source": "efa12"
+    },
+    {
+      "Name": "Efa13",
+      "Source": "efa13"
+    },
+    {
+      "Name": "Efa14",
+      "Source": "efa14"
+    },
+    {
+      "Name": "Efa15",
+      "Source": "efa15"
+    },
+    {
+      "Name": "Efa16",
+      "Source": "efa16"
+    },
+    {
+      "Name": "Efa17",
+      "Source": "efa17"
+    },
+    {
+      "Name": "Efh02",
+      "Source": "efh02"
+    },
+    {
+      "Name": "Efh03",
+      "Source": "efh03"
+    },
+    {
+      "Name": "Efh06",
+      "Source": "efh06"
+    },
+    {
+      "Name": "Efh07",
+      "Source": "efh07"
+    },
+    {
+      "Name": "Efh08",
+      "Source": "efh08"
+    },
+    {
+      "Name": "Efh09",
+      "Source": "efh09"
+    },
+    {
+      "Name": "Efh10",
+      "Source": "efh10"
+    },
+    {
+      "Name": "Efh11",
+      "Source": "efh11"
+    },
+    {
+      "Name": "Efh12",
+      "Source": "efh12"
+    },
+    {
+      "Name": "Efk01",
+      "Source": "efk01"
+    },
+    {
+      "Name": "Efk05",
+      "Source": "efk05"
+    },
+    {
+      "Name": "Efk06",
+      "Source": "efk06"
+    },
+    {
+      "Name": "Efk07",
+      "Source": "efk07"
+    },
+    {
+      "Name": "Efk08",
+      "Source": "efk08"
+    },
+    {
+      "Name": "Efk09",
+      "Source": "efk09"
+    },
+    {
+      "Name": "Efk10",
+      "Source": "efk10"
+    },
+    {
+      "Name": "Efk12",
+      "Source": "efk12"
+    },
+    {
+      "Name": "Efk13",
+      "Source": "efk13"
+    },
+    {
+      "Name": "Efk14",
+      "Source": "efk14"
+    },
+    {
+      "Name": "Efm02",
+      "Source": "efm02"
+    },
+    {
+      "Name": "Efm05",
+      "Source": "efm05"
+    },
+    {
+      "Name": "Efm06",
+      "Source": "efm06"
+    },
+    {
+      "Name": "Efm07",
+      "Source": "efm07"
+    },
+    {
+      "Name": "Efm08",
+      "Source": "efm08"
+    },
+    {
+      "Name": "Efm09",
+      "Source": "efm09"
+    },
+    {
+      "Name": "Efm10",
+      "Source": "efm10"
+    },
+    {
+      "Name": "Efm11",
+      "Source": "efm11"
+    },
+    {
+      "Name": "Efm12",
+      "Source": "efm12"
+    },
+    {
+      "Name": "Efm13",
+      "Source": "efm13"
+    },
+    {
+      "Name": "Efm14",
+      "Source": "efm14"
+    },
+    {
+      "Name": "Efm15",
+      "Source": "efm15"
+    },
+    {
+      "Name": "Efm16",
+      "Source": "efm16"
+    },
+    {
+      "Name": "Efm17",
+      "Source": "efm17"
+    },
+    {
+      "Name": "Efm18",
+      "Source": "efm18"
+    },
+    {
+      "Name": "Efm19",
+      "Source": "efm19"
+    },
+    {
+      "Name": "Efm20",
+      "Source": "efm20"
+    },
+    {
+      "Name": "Efr04",
+      "Source": "efr04"
+    },
+    {
+      "Name": "Efr06",
+      "Source": "efr06"
+    },
+    {
+      "Name": "Efr07",
+      "Source": "efr07"
+    },
+    {
+      "Name": "Efr08",
+      "Source": "efr08"
+    },
+    {
+      "Name": "Efr09",
+      "Source": "efr09"
+    },
+    {
+      "Name": "Efr10",
+      "Source": "efr10"
+    },
+    {
+      "Name": "Efr11",
+      "Source": "efr11"
+    },
+    {
+      "Name": "Efr12",
+      "Source": "efr12"
+    },
+    {
+      "Name": "Efr13",
+      "Source": "efr13"
+    },
+    {
+      "Name": "Efr14",
+      "Source": "efr14"
+    },
+    {
+      "Name": "Efr15",
+      "Source": "efr15"
+    },
+    {
+      "Name": "Efr16",
+      "Source": "efr16"
+    },
+    {
+      "Name": "Efw02",
+      "Source": "efw02"
+    },
+    {
+      "Name": "Efw05",
+      "Source": "efw05"
+    },
+    {
+      "Name": "Efw06",
+      "Source": "efw06"
+    },
+    {
+      "Name": "Efw07",
+      "Source": "efw07"
+    },
+    {
+      "Name": "Efw08",
+      "Source": "efw08"
+    },
+    {
+      "Name": "Efw09",
+      "Source": "efw09"
+    },
+    {
+      "Name": "Efw10",
+      "Source": "efw10"
+    },
+    {
+      "Name": "Efw11",
+      "Source": "efw11"
+    },
+    {
+      "Name": "Efw12",
+      "Source": "efw12"
+    },
+    {
+      "Name": "Efw13",
+      "Source": "efw13"
+    },
+    {
+      "Name": "Efw14",
+      "Source": "efw14"
+    },
+    {
+      "Name": "Efw15",
+      "Source": "efw15"
+    },
+    {
+      "Name": "Efw16",
+      "Source": "efw16"
+    },
+    {
+      "Name": "Efw17",
+      "Source": "efw17"
+    },
+    {
+      "Name": "Efw18",
+      "Source": "efw18"
+    },
+    {
+      "Name": "Efw19",
+      "Source": "efw19"
+    },
+    {
+      "Name": "Efw20",
+      "Source": "efw20"
+    },
+    {
+      "Name": "Efw21",
+      "Source": "efw21"
     }
   ],
   "Nodes": [

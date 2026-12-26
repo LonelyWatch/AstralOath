@@ -18,7 +18,13 @@ public sealed class ArtifactInventoryTests
     public void OriginalDescriptionsResolveForAllEnabledArtifactRanks()
     {
         var catalog = ArtifactCatalogReader.Load();
-        Assert.Equal(42, catalog.Templates.Count);
+        Assert.Equal(156, catalog.Templates.Count);
+        Assert.Equal(156, catalog.Templates.Select(t => t.Icon).Distinct().Count());
+        Assert.False(catalog.TryGet("efm21", out _));
+        Assert.False(catalog.TryGet("efr17", out _));
+        Assert.Equal(5000, catalog.Get("efr10").EffectAt(0));
+        Assert.Equal(10000, catalog.Get("efr10").EffectAt(30));
+        Assert.Contains("2000点", catalog.Get("efm19").DescriptionAt(30));
         foreach (var template in catalog.Templates)
         {
             foreach (int level in new[] { 0, 15, 30 })

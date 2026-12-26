@@ -1,5 +1,7 @@
 # 配置生成工具
 
+神器模板接受 1 至 5 星，低于 3 星时禁止设为可召唤。改动源表后执行 `./Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`，再以 `-VerifyAccessors -CheckClient` 校对发行配置。
+
 `Generate.ps1 -VerifyAccessors -SyncClient` 负责 Luban 源表与既有运行时客户端快照；`-CheckClient` 用于只读比对客户端输出，不与 `-SyncClient` 同用。
 
 战斗文案在验证／导出读取边界统一为逻辑LF换行，再进行JSON转义；Windows工作区和Git／CI的quoted多行CSV须生成相同字节。`Tests/Content/MessageLf.ps1`使用真实完整文案及正式导出，检查两种输入一致、中文与顺序不变、其它目录字段和源CSV不变，并随Foundation门禁执行。修改文案后仍按正式入口重生成，不手修客户端快照。

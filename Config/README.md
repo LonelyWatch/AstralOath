@@ -1,5 +1,9 @@
 # 配置源表与生成
 
+## 佛里蒂丝档期神器
+
+`Tables/artifact_templates.csv` 登记 156 件，其中 12 件低星只允许普通背包流转，不放入誓约池。热更客户端配置由生成工具同步，召唤排期里的限定名单独立管理。见[与原有 42 件的差异](../Docs/Delivery/ArtifactRoster.md)。
+
 战斗文案中的逻辑换行统一导出为LF。编辑源CSV时可以保留quoted多行中文；读取器在JSON转义前规范换行，避免本机CRLF与Git／CI LF生成不同快照。配置源仍是编辑入口，客户端BattleCatalog通过 `Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient` 更新，不能手改生成结果。
 
 国际服英雄的首次开放顺序、项目准入分界及防守换将配置保存在 [英雄时间线](HeroRelease/README.md)。后续接到更新英雄的任务时，先按该表核对国际服发布顺序和项目缺失名单。

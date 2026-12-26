@@ -107,15 +107,15 @@ public sealed class CommerceFlowTests
         await Seed(player, "powder", 100000);
         var page = await SocialFixture.Get(client, Shop + "powder");
         var pickups = page.GetProperty("offers").EnumerateArray().Where(x => x.GetProperty("period").GetString() == "banner").ToArray();
-        Assert.Equal(new[] { "efk02", "efm01" }, pickups.Select(x => x.GetProperty("artifactId").GetString()).Order());
-        var pickup = pickups.Single(x => x.GetProperty("artifactId").GetString() == "efm01");
+        Assert.Equal(new[] { "efk02", "efm20" }, pickups.Select(x => x.GetProperty("artifactId").GetString()).Order());
+        var pickup = pickups.Single(x => x.GetProperty("artifactId").GetString() == "efm20");
         var active = page.GetProperty("offers").EnumerateArray().Where(x => x.GetProperty("period").GetString() == "rotation").ToArray();
         Assert.Equal(8, active.Select(x => x.GetProperty("artifactId").GetString()).Distinct().Count());
         var roll = Buy(page, active[0]);
         var command = Buy(page, pickup);
         await SocialFixture.Post(client, Exchange, command);
         await SocialFixture.Post(client, Exchange, command);
-        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM inventory_artifact WHERE player_id=@p AND template_id='efm01'", player));
+        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM inventory_artifact WHERE player_id=@p AND template_id='efm20'", player));
         var bottle = Material(page, "bottle");
         await SocialFixture.Post(client, Exchange, Buy(page, bottle));
         await Error(client, Buy(page, bottle), "shop_limit");
@@ -125,7 +125,7 @@ public sealed class CommerceFlowTests
         clock.Now = clock.Now.AddDays(180);
         await Error(client, roll, "quote_changed");
         await SocialFixture.Post(client, Exchange, command);
-        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM inventory_artifact WHERE player_id=@p AND template_id='efm01'", player));
+        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM inventory_artifact WHERE player_id=@p AND template_id='efm20'", player));
     }
 
     [MySqlFact]

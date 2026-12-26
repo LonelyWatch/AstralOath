@@ -74,8 +74,10 @@ namespace AstralOath.Shared.Battle
 
         public int MaterialExperience(int stars, int experience)
         {
-            if (stars < 3 || stars > 5 || experience < 0) throw new ArgumentOutOfRangeException(nameof(stars));
-            return checked(materialExperience[stars - 3] + experience);
+            if (stars < 1 || stars > 5 || experience < 0) throw new ArgumentOutOfRangeException(nameof(stars));
+            // 友情素材沿用三级经验基数的四分之一、二分之一，已投入的强化经验单独返还。
+            int amount = stars < 3 ? materialExperience[0] / (stars == 1 ? 4 : 2) : materialExperience[stars - 3];
+            return checked(amount + experience);
         }
 
         private static int[] CopyExperience(int[] source)
@@ -101,7 +103,7 @@ namespace AstralOath.Shared.Battle
         {
             if (row == null || string.IsNullOrWhiteSpace(row.id) || string.IsNullOrWhiteSpace(row.name) ||
                 string.IsNullOrWhiteSpace(row.icon) || string.IsNullOrWhiteSpace(row.description) ||
-                row.stars < 3 || row.stars > 5 || row.sellGold < 0 || row.sellPowder < 0 ||
+                row.stars < 1 || row.stars > 5 || row.stars < 3 && row.canSummon || row.sellGold < 0 || row.sellPowder < 0 ||
                 row.baseAttack < 0 || row.baseHealth < 0 || row.attackMilli < 0 || row.healthMilli < 0 ||
                 row.canUseBottle && row.stars != 5)
                 throw new ArgumentException("Invalid artifact template.", nameof(row));
@@ -155,8 +157,11 @@ namespace AstralOath.Shared.Battle
 
         public string FormatDescription(int level, string format)
         {
-            string primary = Effect == "opening_soul" ? EffectAt(level).ToString(System.Globalization.CultureInfo.InvariantCulture) : Percent(EffectAt(level));
-            return string.Format(System.Globalization.CultureInfo.InvariantCulture, format, primary, Percent(SecondaryEffectAt(level)));
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            int value = EffectAt(level), secondary = SecondaryEffectAt(level);
+            string primary = Effect == "opening_soul" || Effect == "flat_extra" ? value.ToString(culture) : Percent(value);
+            string second = Effect == "fairy_tale" ? secondary.ToString(culture) : Percent(secondary);
+            return string.Format(culture, format, primary, second, Percent(value / 2));
         }
 
         private static string Percent(int value) => (value / 100m).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);

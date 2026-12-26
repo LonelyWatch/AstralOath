@@ -178,6 +178,47 @@ namespace AstralOath.Client.FoundationDemo
             return await views.CreateAsync<MailWindow>(assets, mailPortal.transform, lifetime);
         }
 
+        /// <summary>MailWindowBinder binder 为本次窗口，BindingScope scope 绑定缩略图租期，RookieRewardArt rewards 可为空。
+        /// 返回 void，按邮件实际内容复用头像、神器和背包原图，不加载无关角色。</summary>
+        private void BindMailIcons(MailWindowBinder binder, BindingScope scope, Home.RookieRewardArt rewards)
+        {
+            var icons = new Dictionary<string,Sprite>(StringComparer.Ordinal);
+            bool foundInventory = false;
+            binder.ExtraItemIcon = id => id != null && icons.TryGetValue(id,out var icon) ? icon : rewards ? rewards.Icon(id) : null;
+            binder.PrepareRewardArt = async items =>
+            {
+                var missing = items.Where(item => item != null && !string.IsNullOrEmpty(item.icon) &&
+                    !icons.ContainsKey(item.icon)).ToArray();
+                var heroes = missing.Where(item => item.kind == "hero").ToArray();
+                if (heroes.Length > 0)
+                {
+                    var characters = await pages.CharacterArt.Get();
+                    scope.Token.ThrowIfCancellationRequested();
+                    var faces = await characters.AcquireThumbnailsAsync(heroes.Select(item => item.key),scope);
+                    scope.Token.ThrowIfCancellationRequested();
+                    foreach (var item in heroes) icons[item.icon] = faces.Get(item.key);
+                }
+                if (missing.Any(item => item.kind == "artifact"))
+                {
+                    var artifacts = await pages.Artifacts.Get();
+                    scope.Token.ThrowIfCancellationRequested();
+                    foreach (var item in missing.Where(item => item.kind == "artifact"))
+                        icons[item.icon] = artifacts.Find(item.key)?.combatIcon;
+                }
+                if (!foundInventory && missing.Any(item => item.icon == "token_pvpgold" ||
+                    item.kind == "material" && item.key != null && item.key.StartsWith("ma_",StringComparison.Ordinal) &&
+                    (!rewards || !rewards.Icon(item.icon))))
+                {
+                    var inventory = await pages.Inventory.Get();
+                    scope.Token.ThrowIfCancellationRequested();
+                    foreach (var image in inventory.Root.GetComponentsInChildren<Image>(true))
+                        if (image.sprite) icons.TryAdd(SourceAssetKey.Of(image.sprite),image.sprite);
+                    foundInventory = true;
+                }
+            };
+        }
+
+        /// <summary>CancellationToken cancellation 为调用页面的取消令牌。返回 Task，为本次邮箱打开装配资源和交互。</summary>
         private async Task OpenMailAsync(CancellationToken cancellation)
         {
             if (windows.IsOverlayOpen(MailOverlay)) return;
@@ -213,7 +254,7 @@ namespace AstralOath.Client.FoundationDemo
                     () => { if (mailClosing == null || mailClosing.IsCompleted) mailClosing = CloseMailAsync(scope); },
                     (receipt, ct) => Task.CompletedTask);
                 binder.PresentReward = ShowTransferReward;
-                if (rewards) binder.ExtraItemIcon = rewards.Icon;
+                BindMailIcons(binder, scope, rewards);
                 if (cards) binder.ConfigureGearCards(cards.TemplateIcon);
                 BindChatEntries(loaded.Root.GetComponentsInChildren<BindingMap>(true), scope, new HashSet<BindingMap>(), pageHeaders: false);
                 initialize = binder.InitializeAsync(scope.Token);
