@@ -23,6 +23,32 @@ foreach($name in 'Windows','AndroidEtc2'){
     }
 }
 $left.files=$files
+# 在独立作用域模拟 TLS 流提前结束、持续断连和 HTTP 拒绝，不访问公网。
+& {
+    $probe=@{attempt=0;mode='recover'}
+    # 无显式参数，忽略请求选项。返回模拟的 HTTP 响应对象或抛出网络错误。
+    function Invoke-WebRequest {
+        $probe.attempt++
+        if($probe.mode -eq 'denied'){throw [Net.Http.HttpRequestException]::new('denied',$null,[Net.HttpStatusCode]::Forbidden)}
+        if($probe.mode -eq 'down' -or $probe.attempt -lt 3){
+            throw [Net.Http.HttpRequestException]::new('disconnected',[IO.IOException]::new('unexpected EOF'))
+        }
+        return @{StatusCode=200;RawContentLength=2;RawContentStream=[IO.MemoryStream]::new([byte[]](12,34))}
+    }
+    # 无显式参数，无返回值。测试中跳过等待。
+    function Start-Sleep {}
+    $testUri=[Uri]'https://host.invalid/Windows/manifest.json'
+    $result=Read-PublicBytes $testUri
+    if($probe.attempt -ne 3 -or $result -isnot [byte[]] -or ($result -join ',') -ne '12,34'){throw '临时断连后未取到完整响应'}
+    $probe.attempt=0
+    $probe.mode='down'
+    Assert-Refused '持续断连' { Read-PublicBytes $testUri }
+    if($probe.attempt -ne 3){throw '断连重试次数超限'}
+    $probe.attempt=0
+    $probe.mode='denied'
+    Assert-Refused '拒绝访问' { Read-PublicBytes $testUri }
+    if($probe.attempt -ne 1){throw '不应重试拒绝访问'}
+}
 # Uri 为测试端点。返回模拟的响应字节。
 function Read-PublicBytes([Uri]$Uri){ return ,$data[$Uri.AbsolutePath.TrimStart('/')] }
 $sample=Get-PublicRelease $settings

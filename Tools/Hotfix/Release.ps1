@@ -4,9 +4,20 @@ function Get-HotfixReserve($Receipt){
     return 3L * [long](($Receipt.platforms | Measure-Object -Property totalBytes -Maximum).Maximum) + 2GB
 }
 
-# Uri 为已确认的生产 HTTPS 清单、签名或回放身份地址。返回 byte[]，不跟随重定向。
+# Uri（Uri）为已确认的生产 HTTPS 文件地址。返回 byte[] 原文。仅在连接中断时最多补试两次。
 function Read-PublicBytes([Uri]$Uri){
-    $reply=Invoke-WebRequest -Uri $Uri -ConnectionTimeoutSeconds 15 -OperationTimeoutSeconds 45 -MaximumRedirection 0 -Headers @{'Cache-Control'='no-cache'}
+    for($attempt=1; $attempt -le 3; $attempt++){
+        try {
+            $reply=Invoke-WebRequest -Uri $Uri -ConnectionTimeoutSeconds 15 -OperationTimeoutSeconds 45 -MaximumRedirection 0 -Headers @{'Cache-Control'='no-cache'}
+            break
+        } catch [Net.Http.HttpRequestException] {
+            $errorInfo=$_.Exception
+            if($attempt -ge 3 -or $null -ne $errorInfo.StatusCode -or
+               ($errorInfo.InnerException -isnot [IO.IOException] -and $errorInfo.InnerException -isnot [Net.Sockets.SocketException])){throw}
+            Write-Warning "连接中断，将在 $attempt 秒后重试 $($Uri.AbsolutePath)（第 $($attempt+1)/3 次）。"
+            Start-Sleep -Seconds $attempt
+        }
+    }
     if($reply.StatusCode -ne 200 -or $reply.RawContentLength -gt 4MB){throw "公网响应异常 $($Uri.AbsolutePath)"}
     return ,$reply.RawContentStream.ToArray()
 }
