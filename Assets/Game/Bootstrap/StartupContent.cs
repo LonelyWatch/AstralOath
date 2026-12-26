@@ -321,7 +321,7 @@ namespace AstralOath.Client.Bootstrap
                             throw new QuarantinedReleaseException();
                         candidate = await LoadAsync(release, baseline, journal, token);
                     }), approveDownload == null ? null : ConfirmAsync, downloadProgress,
-                    minimal ? 0 : baseline.contentVersion, takePackage, baseline.baselineId), lifetime);
+                    minimal ? 0 : baseline.contentVersion, takePackage, baseline.baselineId, minimal ? baseline : null), lifetime);
                 lifetime.ThrowIfCancellationRequested();
                 if (declined)
                     return null;

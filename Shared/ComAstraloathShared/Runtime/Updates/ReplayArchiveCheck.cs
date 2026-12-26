@@ -112,6 +112,16 @@ namespace AstralOath.Shared.Updates
         // bytes 为已验签的 ZIP 身份文件字节，baselineId 为 string 预期母包编号。返回 bool 表示母包是否一致。
         internal static bool MatchesBaseline(byte[] bytes, string baselineId) =>
             !string.IsNullOrWhiteSpace(baselineId) && ParseIdentity(bytes).baselineId == baselineId;
+        // bytes 已由旧清单签名覆盖。校验旧目录、平台、架构和发布编号，仅允许逐文件复用，不授权载入旧程序集。
+        internal static bool MatchesPriorCache(byte[] bytes, PlayerBaseline player, string id, long version)
+        {
+            var marker = ParseIdentity(bytes);
+            return BuildId.IsMatch(id) && marker.baselineId == id && marker.platform == player.platform &&
+                marker.architecture == player.architecture && marker.presentationPackage == CurrentPackage &&
+                marker.presentationContract == PresentationContract &&
+                marker.packageVersion == "foundation-" + version.ToString(CultureInfo.InvariantCulture);
+        }
+
         private static Identity ParseIdentity(byte[] bytes)
         {
             try{using(var stream=new MemoryStream(bytes))return (Identity)new DataContractJsonSerializer(typeof(Identity)).ReadObject(stream)??throw new InvalidDataException("Missing replay identity.");}

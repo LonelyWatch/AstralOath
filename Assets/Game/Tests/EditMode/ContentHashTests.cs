@@ -60,10 +60,14 @@ namespace AstralOath.Client.Tests
                 var type=typeof(ContentUpdater).Assembly.GetType("AstralOath.Shared.Updates.ContentEntry",true);
                 var entry=Activator.CreateInstance(type);type.GetProperty("Size").SetValue(entry,(long)bytes.Length);
                 using(var hash=SHA256.Create())type.GetProperty("Sha256").SetValue(entry,Hex(hash.ComputeHash(bytes)));
-                var match=typeof(ContentUpdater).GetMethod("Matches",BindingFlags.Static|BindingFlags.NonPublic);
-                Assert.That(match.Invoke(null,new[]{(object)path,entry,CancellationToken.None}),Is.True);
+                using var http=new System.Net.Http.HttpClient();
+                using var key = new RSACryptoServiceProvider(2048) { PersistKeyInCsp = false };
+                var updater=new ContentUpdater(root,http,key,1,3);
+                var match=typeof(ContentUpdater).GetMethod("Matches",BindingFlags.Instance|BindingFlags.NonPublic);
+                Assert.That(match,Is.Not.Null);
+                Assert.That(match.Invoke(updater,new[]{(object)path,entry,CancellationToken.None}),Is.True);
                 bytes[65536]^=1;File.WriteAllBytes(path,bytes);File.SetLastWriteTimeUtc(path,timestamp);
-                Assert.That(match.Invoke(null,new[]{(object)path,entry,CancellationToken.None}),Is.False,
+                Assert.That(match.Invoke(updater,new[]{(object)path,entry,CancellationToken.None}),Is.False,
                     "A prior verification or unchanged metadata must not bypass SHA256 after changing a payload byte.");
             }
             finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(root))Directory.Delete(root);}

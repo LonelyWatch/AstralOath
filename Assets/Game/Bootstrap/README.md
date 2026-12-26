@@ -1,5 +1,7 @@
 # Bootstrap
 
+最小启动包在安装更新时传入当前母包身份。清单版本小于内置的最低资源版本时直接提示等待服务端更新。首次覆盖安装可复用同平台已验签的资源文件，启动与回滚记录仍由各母包独立维护。
+
 ## 前台常亮
 
 由 FoundationBootstrap 自启动开始持有显示请求。安卓在前台使用 [Screen.sleepTimeout](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Screen-sleepTimeout.html)，系统暂停时恢复原值，软键盘的焦点变化不打断常亮。Windows 在主线程通过 [SetThreadExecutionState](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) 请求显示器常亮，窗口失焦、禁用和退出时恢复原状态。编辑器仅验证生命周期。

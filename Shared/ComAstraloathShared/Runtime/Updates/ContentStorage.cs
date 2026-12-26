@@ -157,9 +157,12 @@ namespace AstralOath.Shared.Updates
             return new FileStream(SafePath(store, "install.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
 
-        private (long active, long previous) ReadPointer()
+        private (long active, long previous) ReadPointer() => ReadPointer(store);
+
+        // root 为已通过路径检查的应用缓存。返回该目录中当前和上一份资源的版本号。
+        private static (long active, long previous) ReadPointer(string root)
         {
-            string path = SafePath(store, "active-release");
+            string path = SafePath(root, "active-release");
             if (!File.Exists(path))
                 return (0, 0);
             var fields = Encoding.ASCII.GetString(ReadBounded(path, 64)).Split('\n');

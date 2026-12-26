@@ -108,12 +108,13 @@ namespace AstralOath.Shared.Updates
         }
 
         // manifestUri、signatureUri 为清单和签名地址，token 控制取消；validateCandidate 在切换前验证，approveDownload 征求流量许可。
-        // downloadProgress 只计下载或导入，bundledVersion 为内置版本，takePackage 提供 ZIP，baselineId 限制母包。返回安装结果任务，拒绝或无需更新时为 null。
+        // downloadProgress 只计下载或导入，bundledVersion 为内置版本，takePackage 提供 ZIP，baselineId 限制母包。
+        // installingPlayer 允许新母包首次安装按平台查找旧缓存，并校验最低内容版本。返回安装结果任务，拒绝或无需更新时为 null。
         public async Task<ContentRelease> InstallAsync(Uri manifestUri, Uri signatureUri, CancellationToken token,
             Func<ContentRelease, CancellationToken, Task> validateCandidate = null,
             Func<long, CancellationToken, Task<bool>> approveDownload = null,
             Action<ContentDownloadProgress> downloadProgress = null, long bundledVersion = 0,
-            Func<Stream> takePackage = null, string baselineId = null)
+            Func<Stream> takePackage = null, string baselineId = null, PlayerBaseline installingPlayer = null)
         {
             RequireHttpUri(manifestUri);
             RequireHttpUri(signatureUri);
@@ -127,6 +128,8 @@ namespace AstralOath.Shared.Updates
                     .ConfigureAwait(false);
                 var manifest = ParseVerified(bytes, signature);
                 RequireCompatible(manifest);
+                if (installingPlayer != null && manifest.Version < installingPlayer.minimumContentVersion)
+                    return null; // 正式服尚未切换，新母包不能激活上一个版本的代码。
                 if (manifest.Version <= bundledVersion && pointer.active <= bundledVersion)
                     return null; // The signed release is already covered by the installed application.
                 if (manifest.Version < pointer.active)
@@ -165,7 +168,9 @@ namespace AstralOath.Shared.Updates
                     string payload = SafePath(staging, "files");
                     // Same-version repair retains its original download and recovery path.
                     bool usePriorReleases = manifest.Version > pointer.active;
-                    var active = usePriorReleases ? ReadReuseSource(pointer.active) : default;
+                    bool firstInstall = pointer.active == 0 && installingPlayer != null && installingPlayer.baselineId == baselineId;
+                    var active = firstInstall ? FindPriorCache(installingPlayer, manifest.Version, token) :
+                        usePriorReleases ? ReadReuseSource(pointer.active) : default;
                     var previous = usePriorReleases ? ReadReuseSource(pointer.previous) : default;
                     var reuse = new List<(string Path, string Source)>();
                     var downloads = new List<(ContentEntry Entry, long Have)>();
@@ -186,7 +191,8 @@ namespace AstralOath.Shared.Updates
                         long have = File.Exists(local) ? new FileInfo(local).Length : 0;
                         if (have == entry.Size && File.Exists(local) && Matches(local, entry, token))
                             continue;
-                        string cached = FindReusableFile(active, entry, token) ?? FindReusableFile(previous, entry, token);
+                        string cached = firstInstall && !entry.Path.StartsWith("yooasset/Foundation/", StringComparison.Ordinal)
+                            ? null : FindReusableFile(active, entry, token) ?? FindReusableFile(previous, entry, token);
                         if (cached != null)
                         {
                             reuse.Add((entry.Path, cached));
@@ -400,13 +406,13 @@ namespace AstralOath.Shared.Updates
             }
         }
 
-        private (string payload, Dictionary<string, ContentEntry> files) ReadReuseSource(long version)
+        private (string payload, Dictionary<string, ContentEntry> files) ReadReuseSource(long version, string root = null)
         {
             if (version == 0)
                 return default;
             try
             {
-                string path = SafePath(SafePath(store, "releases"), VersionName(version));
+                string path = SafePath(SafePath(root ?? store, "releases"), VersionName(version));
                 var manifest = ParseVerified(ReadBounded(SafePath(path, "manifest.json"), MaxManifestBytes),
                     ReadBounded(SafePath(path, "manifest.sig"), trustedKey.KeySize / 8));
                 RequireCompatible(manifest);

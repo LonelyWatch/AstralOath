@@ -304,6 +304,7 @@ namespace AstralOath.Editor
                 runtimeVersion = RuntimeVersion,
                 appVersion = options.appVersion,
                 contentVersion = options.minimal ? 0 : options.contentVersion,
+                minimumContentVersion = options.minimal ? options.contentVersion : 0,
                 requiresDownloadedContent = options.minimal
             };
             const string minimalContentAsset = "Assets/Game/Bootstrap/Resources/AstralOathMinimalContent.json";
