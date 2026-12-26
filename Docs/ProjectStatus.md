@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 2026-12-26 Android 0.4.1 英雄语音修订包
+
+R83 分发目录已更新为内部版本 3 的安卓 ARM64 APK。可覆盖安装并复用原有资源。已检查 FMOD 运行库、Java 桥、原生接口、签名及热更兼容性。仍待安卓真机试听。见[修复与验证记录](Development/ChangeLog.md#2026-12-26-android-r83-英雄语音修复)。
+
 ## 2026-12-26 R83 正式服已切换，Windows 本地导入已修正
 
 公网版本接口最低版本已为 0.4.1，Windows 与 AndroidEtc2 的线上清单均与 R83 一致。两端共用回放规则编号，移除了重复的历史表现资源。对应完整资源 ZIP 为 4.69 GiB 和 4.57 GiB。Windows 修订版已通过正式客户端的系统选包与全新导入，原 ZIP 可继续使用。安卓真机和正式账号登录未验证。见[修复记录](Development/ChangeLog.md#2026-12-26-windows-r83-本地-zip-选包修正)和[双端上线检查](Delivery/ShipPrep.md)。

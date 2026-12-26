@@ -24,11 +24,14 @@ Assets/Game/**/*.meta whitespace=-blank-at-eol
 Assets/Game/Modules/CharacterPresentation/Res/**/*.png filter=lfs diff=lfs merge=lfs -text
 *.bank.bytes filter=lfs diff=lfs merge=lfs -text
 Assets/ThirdParty/FMOD/Plugins/**/*.dll filter=lfs diff=lfs merge=lfs -text
+Assets/ThirdParty/FMOD/Plugins/arm64-v8a/*.so filter=lfs diff=lfs merge=lfs -text
+Assets/ThirdParty/FMOD/Plugins/fmod.jar filter=lfs diff=lfs merge=lfs -text
 
 # Hashed import outputs and unmodified upstream files keep their exact recorded bytes.
 Assets/Game/Modules/CharacterPresentation/Res/**/*.json -text !eol
 Assets/Game/Modules/CharacterPresentation/Res/**/*.atlas.txt -text !eol
 Assets/ThirdParty/FMOD/Runtime/fmod*.cs -text !eol
+Assets/ThirdParty/FMOD/Runtime/FmodLibraryNames.cs -text !eol whitespace=cr-at-eol
 Assets/ThirdParty/FMOD/LICENSE.txt -text !eol
 Assets/Game/Modules/BattleScene/Res/Textures/Hud/Fonts/*.fnt.txt -text !eol
 Assets/Game/Modules/BattleScene/Res/Effects/Hud/*.atlas.txt -text !eol

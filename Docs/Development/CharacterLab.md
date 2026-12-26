@@ -32,9 +32,9 @@
 ## 本地运行库和热更边界
 
 - Spine 2.1.25、Spine 3.8 是两个独立的本地 UPM 包。上游提交、逐文件校验和命名空间补丁见包内 `UPSTREAM.json`，许可证保留。
-- 自定义 Unity Mesh 桥接、骨骼接口、启动入口、FMOD 2.03.15 托管及 Windows 原生桥接归入 AOT 母包。变更这些部分必须重建母包。
+- 自定义 Unity Mesh 桥接、骨骼接口、启动入口、FMOD 2.03.15 托管及 Windows、Android 原生桥接归入 AOT 母包。变更这些部分必须重建受影响平台的母包。
 - `AstralOath.Client.CharacterPresentation` 与 `AstralOath.Client.CharacterLab` 为 HybridCLR 业务程序集，配置在 `Config/HotUpdate/CharacterAssemblF8A2.json`。协议兼容的业务和数据可以沿用更新体系；本实验室构建入口只交付离线自包含测试包。
-- FMOD 来自用户提供的官方 `fmodstudio20315.unitypackage`。只集成需要的托管接口和 Windows x64 DLL，未导入第二套音频管理器。正常运行不需要 FMOD 编辑器或联网。
+- FMOD 来自用户提供的官方 `fmodstudio20315.unitypackage`。集成所需的托管接口、Windows x64 DLL、Android ARM64 Core 与 Studio 库及 Java 桥，沿用项目的音频服务。正常播放不需要 FMOD 编辑器或联网。
 - 原始音频事件可能请求带其他语言后缀的 programmer sound；播放服务按日语音频表查找规范键。只有源目录标记确实缺少的日语片段遇到对应查找失败时播放静音，事件仍继续。其他查找失败按音频错误处理。
 
 角色纹理第一轮使用 Windows RGBA32、关闭 mipmap 和透明边缘扩色、保留原尺寸与 sRGB。SCT 的 RGB 已预乘透明度，不能再次预乘。画质对照完成后再评估压缩；Android ASTC/ETC2 是后续独立验收项目。PNG、bank 和原生 DLL 使用 Git LFS，JSON/代码/meta 保持普通 Git。

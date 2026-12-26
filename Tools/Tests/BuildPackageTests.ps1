@@ -20,6 +20,7 @@ $toolsRoot = Join-Path $fixture 'Tools'
 [IO.Directory]::CreateDirectory((Join-Path $toolsRoot 'Content')) | Out-Null
 [IO.Directory]::CreateDirectory((Join-Path $fixture 'UserSettings')) | Out-Null
 Copy-Item -LiteralPath $subject -Destination (Join-Path $toolsRoot 'BuildPackage.ps1')
+Copy-Item -LiteralPath (Join-Path $repository 'Tools/CheckAndroidFmod.ps1') -Destination $toolsRoot
 $example = Join-Path $repository 'Tools/Content/PackageExample.json'
 if ([IO.File]::Exists($example)) { Copy-Item -LiteralPath $example -Destination (Join-Path $toolsRoot 'Content/PackageExample.json') }
 $results = [Collections.Generic.List[object]]::new()
@@ -236,7 +237,19 @@ if(-not $hot){
         [IO.Directory]::CreateDirectory((Join-Path $output '星轮誓约_Data'))|Out-Null
         [IO.File]::WriteAllText((Join-Path $output '星轮誓约_Data/Fixture.dat'),'fixture player data')
     }else{
-        [IO.File]::WriteAllText((Join-Path $output '星轮誓约.apk'),'fixture APK; never installed')
+        # 仅模拟导出器检查的 ZIP 项、ELF 头和类描述符，不安装或运行。
+        $zip = [IO.Compression.ZipFile]::Open((Join-Path $output '星轮誓约.apk'), [IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($name in 'libfmod.so','libfmodstudio.so') {
+                if ($env:WRAPPER_TEST_FAIL_STAGE -eq 'MissingFmod' -and $name -eq 'libfmod.so') { continue }
+                $stream = $zip.CreateEntry('lib/arm64-v8a/' + $name).Open()
+                try { $stream.Write([byte[]](127,69,76,70,2,1,1,0,0,0,0,0,0,0,0,0,3,0,183,0)) }
+                finally { $stream.Dispose() }
+            }
+            $stream = $zip.CreateEntry('classes.dex').Open()
+            try { $stream.Write([Text.Encoding]::ASCII.GetBytes('Lorg/fmod/FMOD;Lcom/unity3d/player/AstralFmod;')) }
+            finally { $stream.Dispose() }
+        } finally { $zip.Dispose() }
     }
 }
 [IO.Directory]::CreateDirectory($ReportRoot)|Out-Null
@@ -671,6 +684,19 @@ if ($IncludeBuildHarness) {
         }
     }
 
+    Test-Case 'AndroidFullRejectsMissingFmod' {
+        $null = Set-BuildProfile $true
+        $keystore = Join-Path $fixture 'UserSettings/TestKeys/Fixture.jks'
+        [IO.File]::WriteAllText($keystore, 'fixture; never used for real Android signing')
+        $before = (Get-FileHash -LiteralPath $profilePath).Hash
+        $result = Invoke-Subject @('-Action','Build','-Platform','Android','-Kind','Full','-Texture','Etc2','-Profile',$profilePath) @{
+            ASTRAL_ANDROID_KEYSTORE=$keystore; ASTRAL_ANDROID_ALIAS='FixtureAlias'; ASTRAL_ANDROID_STORE_PASS='fixture'
+            ASTRAL_ANDROID_ALIAS_PASS='fixture'; WRAPPER_TEST_FAIL_STAGE='MissingFmod'
+        }
+        Assert-True ($result.ExitCode -ne 0 -and $result.Stderr.Contains('Missing Android FMOD runtime')) 'Android exports must reject a missing Core library'
+        Assert-Equal (Get-FileHash -LiteralPath $profilePath).Hash $before 'An incomplete APK must not replace the Android baseline'
+    }
+
     Test-Case 'AndroidFullKeepsSigningEnv' {
         $null = Set-BuildProfile $true
         $keystore = Join-Path $fixture 'UserSettings/TestKeys/Fixture.jks'
@@ -686,7 +712,7 @@ if ($IncludeBuildHarness) {
         Assert-True $builds[0].androidSigningComplete 'The inherited signing environment must survive orchestration'
         $updated = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json -AsHashtable
         $baselinePath = [IO.Path]::GetFullPath($updated.AndroidEtc2.BaselinePath, $fixture)
-        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '星轮誓约.apk' | Where-Object { -not $_.FullName.StartsWith($baselinePath + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) })
+        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '星轮誓约.apk' | Where-Object { $_.Directory.Name -eq 'Android-ETC2Client' })
         Assert-Equal $copies.Count 1 'Full Android must export a separate APK'
         Assert-Equal (Get-FileHash -LiteralPath $copies[0].FullName).Hash (Get-FileHash -LiteralPath (Join-Path $baselinePath '星轮誓约.apk')).Hash 'The exported Android APK must retain its built bytes'
         $text = $result.Stdout + $result.Stderr + [IO.File]::ReadAllText($tracePath)

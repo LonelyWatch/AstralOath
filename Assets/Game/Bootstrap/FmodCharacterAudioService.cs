@@ -42,6 +42,10 @@ namespace AstralOath.Client.Bootstrap
         private static readonly byte[] SilentProgrammerPcm = new byte[320]; // 20 ms, 8 kHz, mono PCM16.
         private bool disposed;
         private bool initializationStarted;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private const string AndroidBridge = "com.unity3d.player.AstralFmod";
+        private bool ownsAndroidAudio;
+#endif
         private string diagnostic = "FMOD 尚未初始化";
         private string callbackError;
         public bool IsAvailable { get; private set; }
@@ -140,6 +144,8 @@ namespace AstralOath.Client.Bootstrap
             IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed)
             => InitializeBanksAsync(assets, addresses, absentJapaneseKeys, aliases, randomSeed, true);
 
+        // 从 assets 加载 addresses 列出的音频库，注册日语缺段与别名。随机种子和异步加载仅供预览使用。
+        // 返回的任务在所有库就绪时完成，失败时同时释放 Studio 和已获取的 Android 设备监听。
         private async Task InitializeBanksAsync(IAssetService assets, IEnumerable<string> addresses,
             IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed, bool preview)
         {
@@ -158,6 +164,11 @@ namespace AstralOath.Client.Bootstrap
                 // A Profiler scope must not cross await: native initialization is one synchronous segment.
                 using (InitializeMarker.Auto())
                 {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                    using (var bridge = new AndroidJavaClass(AndroidBridge))
+                        bridge.CallStatic("acquire");
+                    ownsAndroidAudio = true;
+#endif
                     Check(FMOD.Studio.System.create(out studio), "create");
                     Check(studio.getCoreSystem(out core), "getCoreSystem");
                     Check(core.getVersion(out uint version), "getVersion");
@@ -485,6 +496,7 @@ namespace AstralOath.Client.Bootstrap
             return requestedKey;
         }
 
+        // 无参数，无返回值。先释放所有事件与 Studio 系统，再放开本实例持有的设备监听和资源。
         public void Dispose()
         {
             if (disposed) return;
@@ -500,6 +512,14 @@ namespace AstralOath.Client.Bootstrap
                 studio.release();
                 studio.clearHandle();
             }
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (ownsAndroidAudio)
+            {
+                ownsAndroidAudio = false;
+                using var bridge = new AndroidJavaClass(AndroidBridge);
+                bridge.CallStatic("release");
+            }
+#endif
             // After system release no native callback can retain these handles.
             foreach (var playback in callbackOwners.ToArray()) playback.FreeHandleAfterSystemRelease();
             callbackOwners.Clear();

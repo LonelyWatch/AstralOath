@@ -45,9 +45,27 @@
       "path": "Assets/ThirdParty/FMOD/Runtime/fmod.cs",
       "sha256": "1d63c4d444a8bb3264fc02a75b14c171fc4a0ad3aada00bcd5347c584b2a2a37",
       "size": 196040
+    },
+    {
+      "source": "Assets/Plugins/FMOD/platforms/android/lib/fmod.jar",
+      "path": "Assets/ThirdParty/FMOD/Plugins/fmod.jar",
+      "sha256": "bef7b689a2e885a4524d7d9d9236970c54710537133730d3e68af0e80cdf2c9a",
+      "size": 12033
+    },
+    {
+      "source": "Assets/Plugins/FMOD/platforms/android/lib/arm64-v8a/libfmod.so",
+      "path": "Assets/ThirdParty/FMOD/Plugins/arm64-v8a/libfmod.so",
+      "sha256": "01814b5cc4dd17f730c18af12bade4071fc1dd033c4dbc603eb6b2c6798b47da",
+      "size": 1491048
+    },
+    {
+      "source": "Assets/Plugins/FMOD/platforms/android/lib/arm64-v8a/libfmodstudio.so",
+      "path": "Assets/ThirdParty/FMOD/Plugins/arm64-v8a/libfmodstudio.so",
+      "sha256": "a241d6d291b9a96978525fc9c558803e7fe2b056c717a4ff9a57af1ffa2438f0",
+      "size": 1289392
     }
   ],
   "patches": [
-    "Original managed wrappers unchanged. Project library-name partial class uses combined Core/Studio binary. Native importer limited to Windows x64 and Editor. Original asset GUIDs preserved."
+    "Original managed wrappers unchanged. Project library-name partial class selects the combined Windows x64 Core/Studio DLL and the separate Android ARM64 release libraries. The Android Java bridge and native binaries retain their upstream GUIDs."
   ]
 }

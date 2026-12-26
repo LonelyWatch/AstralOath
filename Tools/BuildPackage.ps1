@@ -181,11 +181,13 @@ function Run-Tool([string]$Script, [string[]]$Arguments, [string]$Label) {
         if ($process.ExitCode -ne 0) { throw "$Label failed (exit $($process.ExitCode)); see this run's log." }
     } finally { $process.Dispose() }
 }
+# 根据目标平台将构建目录中的客户端复制到交付目录。无返回值，Android 导出前检查音频运行库。
 function Export-Client($Target, [string]$BuildOutput, [string]$Destination) {
     [IO.Directory]::CreateDirectory($Destination) | Out-Null
     if ($Target.variant -ne 'Win64') {
         $apks = @(Get-ChildItem -LiteralPath $BuildOutput -File -Filter '*.apk')
         if ($apks.Count -ne 1) { throw 'Expected exactly one completed Android APK.' }
+        & (Join-Path $PSScriptRoot 'CheckAndroidFmod.ps1') -Apk $apks[0].FullName
         Copy-Item -LiteralPath $apks[0].FullName -Destination $Destination
     } else {
         $players = @(Get-ChildItem -LiteralPath $BuildOutput -File -Filter '*.exe' | Where-Object { [IO.Directory]::Exists((Join-Path $BuildOutput ($_.BaseName + '_Data'))) })
