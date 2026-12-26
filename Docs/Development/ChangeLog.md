@@ -1,5 +1,12 @@
 # 变更与交接日志
 
+## 2026-12-26 战斗待机挂件与暗法落球
+
+- [战斗表现](../../Assets/Game/Modules/BattleScene/README.md)按当前身体解析独立时间轴，恢复普通待机和回合准备特效。同步角色隐藏、回合切换、技能移除和回位，防止普通待机与准备挂件叠加。修正童话泰妮布里雅的魔球粒子挂点和实验体赛兹的准备循环引用。
+- 幻影的泰妮布里雅三技能在切镜时从施法者过渡到受击者坐标，球体与击飞轨迹采用同一缩放，校正云层近景及收尾特效。技能时间、战斗判定和角色资源保持不变。
+- 本机 `.artifacts/DarkReview/Scan/RuntimeVerified.txt` 记录了 205 名英雄的清单检查。对其中 87 名带独立待机或准备效果的英雄，按需载入模型和特效，135 组均已创建，回到待机未发现残留。按创建记录检查覆盖率，未逐一做视觉验收。暗法、迪埃妮等场景的实拍保存在 `.artifacts/DarkReview/Retest/Frames`。
+- 扩大回归通过 Unity EditMode 282 项、PlayMode 5 项，报告在 `.artifacts/DarkReview/Regression` 和 `.artifacts/DarkReview/Live`。PlayMode 仍有安洁莉卡普攻 Fire 事件、亚敏护盾粒子的缩放表达式警告。未进行双端真机测试或发布。
+
 ## 2026-12-26 资源下载托管调查
 
 - [资源托管估算](../Delivery/ContentHosting.md)记录双端 R85 公网核对、完整资源与导入旧版 ZIP 后的流量差异、默认域名限制和费用依据。仅补充文档，未变更下载地址或开通云服务。
@@ -8,7 +15,7 @@
 
 - [副本服务](../../Server/Host/Dungeons/README.md)在每关首次实战胜利时永久解锁该关扫荡，后续失败、放弃和重开只影响连胜统计。[副本客户端](../../Assets/Game/Modules/Dungeons/README.md)按服务端资格显示首通提示和次数选择，原有关卡准入、体力、次数限制与奖励不变。
 - 发布时先停止旧服写入，按序执行 [097 迁移](../../Server/Host/Foundation/Migrations/097DungeonSweep.sql) 为历史首通补齐资格，再启动新服务端并更新客户端。保留已有资格、连胜和奖励记录。
-- 隔离 MySQL 8.4 的副本、每日金币及账号管理测试 36 项通过，Unity EditMode 扫荡测试 20 项通过。报告见本机 `.artifacts/SweepOnce/Green.trx` 和 `.artifacts/DarkReview/TurnRed/EditMode.xml`，后者另含两项独立战斗表现问题的修复前复现。尚未部署正式服。
+- 隔离 MySQL 8.4 的副本、每日金币及账号管理测试 36 项通过，Unity EditMode 扫荡测试 20 项通过。报告见本机 `.artifacts/SweepOnce/Green.trx` 和 `.artifacts/DarkReview/Retest/EditMode.xml`。尚未部署正式服。
 
 ## 2026-12-26 英雄快捷换装与整套推荐
 

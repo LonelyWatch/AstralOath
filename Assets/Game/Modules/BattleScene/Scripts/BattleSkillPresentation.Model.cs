@@ -24,11 +24,14 @@ namespace AstralOath.Client.BattleScene
             readonly BattlePreviewActor actor;
             readonly BattleSkillPresentation runtime;
             readonly List<(float At,string Function,JObject Parameters)> frames=new List<(float,string,JObject)>();
+            readonly HashSet<string> turnEffects = new HashSet<string>(StringComparer.Ordinal);
+            bool turnClip;
             float elapsed;
             bool playing,disposed,idlePlaying;
             TextAsset idleDocument;
             internal ModelEffects(BattlePreviewActor actor,BattleSkillPresentation source)
             {this.actor=actor;runtime=new BattleSkillPresentation(actor,source);}
+            // document 是当前骨骼，animation 是动作名，stageOwnsTimeline 表示技能舞台已接管该时间轴。只调度一次，返回 void。
             internal void Animation(TextAsset document,string animation,bool stageOwnsTimeline)
             {
                 if(disposed)return;
@@ -41,22 +44,41 @@ namespace AstralOath.Client.BattleScene
                     Reset();
                 }
                 frames.Clear();elapsed=0;playing=true;
+                // 准备动作产生的挂件会延续到回合待机。只有真正返回普通待机时才收尾，
+                // 起手、插队攻击与技能中的延迟移除仍以原时间轴为准。
+                turnClip = !stageOwnsTimeline && (animation is "b_idle_ready" or "b_idle");
+                if (!stageOwnsTimeline && animation == "idle" && turnEffects.Count != 0)
+                {
+                    foreach (string id in turnEffects) runtime.RemoveModelEffect(id);
+                    turnEffects.Clear();
+                }
                 // The action stage already schedules these exact model frames. It also
                 // relays remove to this owner; never create the same skill effect twice.
                 if(stageOwnsTimeline||!document||string.IsNullOrEmpty(animation))return;
-                var models=runtime.assets.Values.Where(a=>a.document==document&&
-                    a.source.StartsWith("model/",StringComparison.Ordinal)&&a.source.EndsWith(".scsp",StringComparison.Ordinal)).ToArray();
-                if(models.Length!=1)
+                string source = actor.ModelTimelineSource;
+                if (source == null)
                 {
-                    if(models.Length>1)runtime.Warn("Ambiguous model timeline source for "+document.name);
-                    return;
+                    // 场景预置的怪物仍按当前骨骼引用解析，避免同名模型串用其他时间轴。
+                    var models=runtime.assets.Values.Where(a=>a.document==document&&
+                        a.source.StartsWith("model/",StringComparison.Ordinal)&&a.source.EndsWith(".scsp",StringComparison.Ordinal)).ToArray();
+                    if(models.Length!=1)
+                    {
+                        if(models.Length>1)runtime.Warn("Ambiguous model timeline source for "+document.name);
+                        return;
+                    }
+                    source=models[0].source.Substring(0,models[0].source.Length-5)+".timeline";
                 }
-                string source=models[0].source.Substring(0,models[0].source.Length-5)+".timeline";
                 if(!runtime.assets.ContainsKey(source))return;
                 if(runtime.Document(source)?["timeline"]?["default"]?[animation]?["frames"]is not JArray original)return;
                 idlePlaying=configuredIdle;idleDocument=configuredIdle?document:null;
                 foreach(var frame in original.OfType<JObject>().OrderBy(frame=>Seconds(frame,"time")))
-                    if(frame["param"]is JObject parameters)frames.Add((Seconds(frame,"time"),(string)frame["func"],parameters));
+                {
+                    if (frame["param"] is not JObject parameters) continue;
+                    string function = (string)frame["func"];
+                    // 部分动作仅保留了无参数的音效或空白帧，声音由战斗音频播放器调度。
+                    if (!parameters.HasValues && (string.IsNullOrEmpty(function) || function == "sound")) continue;
+                    frames.Add((Seconds(frame,"time"),function,parameters));
+                }
                 Tick(0);
             }
             internal void Tick(float delta)
@@ -71,12 +93,16 @@ namespace AstralOath.Client.BattleScene
                 }
                 runtime.Tick(Mathf.Max(0,finish-elapsed));elapsed=finish;
             }
+            // function（string）为动作指令，node（JObject）为该帧参数。重入同名挂件时先释放旧实例，返回 void。
             void Dispatch(string function,JObject node)
             {
                 switch(function)
                 {
                     case "remove":Remove((string)node["targetId"]);break;
                     case "effect" when !string.IsNullOrEmpty((string)node["source"]):
+                        string id = (string)node["id"];
+                        Remove(id);
+                        if (turnClip && !string.IsNullOrEmpty(id)) turnEffects.Add(id);
                         runtime.CfxLayered((string)node["source"],actor,Array.Empty<BattlePreviewActor>(),(int?)node["location"]??1,
                             Number(node,"scale",1),new Vector2(Number(node,"x"),Number(node,"y")),false,
                             anchorName:(string)node["locationBone"]??(string)node["locationParam"],modelTimeline:true,effectId:(string)node["id"],layerContext:node);
@@ -84,14 +110,33 @@ namespace AstralOath.Client.BattleScene
                     default:runtime.Warn("Unsupported autonomous model timeline function: "+function);break;
                 }
             }
-            internal void RefreshPose(){if(!disposed&&playing)runtime.Advance(0);}
-            internal void Remove(string id){if(!disposed)runtime.RemoveModelEffect(id);}
+            internal void RefreshPose()
+            {
+                if (disposed || !playing) return;
+                if (runtime.active.Count != 0) runtime.Advance(0);
+                SyncVisibility();
+            }
+            // 无参数、无返回值。挂件在独立的世界节点，随身体的剧情隐藏和布局恢复同步。
+            internal void SyncVisibility()
+            {
+                if (disposed || !runtime.root || runtime.root.childCount == 0) return;
+                bool visible = BattlePreviewActor.IsBodyVisible(actor.PresentationRenderer);
+                if (runtime.root.gameObject.activeSelf != visible) runtime.root.gameObject.SetActive(visible);
+            }
+            // id（string）为当前英雄的挂件标识。显式移除后不再随回合待机收尾，返回 void。
+            internal void Remove(string id)
+            {
+                if (disposed || string.IsNullOrEmpty(id)) return;
+                turnEffects.Remove(id);
+                runtime.RemoveModelEffect(id);
+            }
             internal void Reset()
             {
                 if(disposed)return;playing=false;idlePlaying=false;idleDocument=null;frames.Clear();elapsed=0;
+                turnEffects.Clear();
                 runtime.EndAction();runtime.caster=actor;
             }
-            public void Dispose(){if(disposed)return;disposed=true;frames.Clear();runtime.Dispose();}
+            public void Dispose(){if(disposed)return;disposed=true;frames.Clear();turnEffects.Clear();runtime.Dispose();}
         }
         void RemoveModelEffect(string id)
         {
@@ -103,6 +148,12 @@ namespace AstralOath.Client.BattleScene
         void TickModelStage(float delta)
         {
             float remaining=Mathf.Max(0,delta);
+            // 没有挂件或待执行事件的角色无需每帧刷新整场的排序。
+            if (pending.Count == 0 && active.Count == 0 && cfxLinks.Count == 0)
+            {
+                time += remaining;
+                return;
+            }
             while(true)
             {
                 if(pending.Count>0&&pending[0].At<=time)

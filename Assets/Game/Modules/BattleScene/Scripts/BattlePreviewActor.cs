@@ -34,13 +34,22 @@ namespace AstralOath.Client.BattleScene
         private bool shadowNormalized;
         private ISkeletonPlayer player;
         private BattleSkillPresentation.ModelEffects modelEffects;
+        internal string ModelTimelineSource { get; private set; }
         internal void EnsureModelEffects(BattleSkillPresentation stage)
         {
             if(modelEffects!=null||player==null)return;
             modelEffects=stage.CreateModelEffects(this);
             modelEffects.Animation(skeleton,player.CurrentAnimation,false);
         }
-        internal void RemoveModelEffect(string id)=>modelEffects?.Remove(id);
+        // 无参数和返回值。舞台操作模型可见性后，立即同步该英雄持有的特效。
+        internal void SyncModelVisibility() => modelEffects?.SyncVisibility();
+
+        // id（string）为技能时间轴上的移除指令。追击、反击等可以从普通待机直接起手，返回 void。
+        internal void RemoveModelEffect(string id)
+        {
+            modelEffects?.Remove(id);
+            if (id == "b_idle_orb") modelEffects?.Remove("idle_orb");
+        }
         internal void ConfigureIdleAnimations(string[] animations)
         {
             var values=animations??Array.Empty<string>();
@@ -280,6 +289,7 @@ namespace AstralOath.Client.BattleScene
                 pageName == model.pageNames[0] && skin == skinName && sourceScale == model.scale &&
                 premultipliedAlpha == model.premultipliedAlpha && materialTemplate==model.materialTemplate)
             {
+                ModelTimelineSource = TimelineKey(model.source);
                 ApplyConfiguredIdle();
                 if(player!=null&&!playingBattleAnimation&&!defeatPose&&sourceReaction==null)ApplyTurnIdleIfFree();
                 return;
@@ -292,8 +302,19 @@ namespace AstralOath.Client.BattleScene
             enabled = wasEnabled;
         }
 
+        // key（string）是当前模型资源地址。普通英雄的本体在技能表外，返回其模型时间轴地址，非模型地址返回 null。
+        private static string TimelineKey(string key)
+        {
+            const string prefix = "characterlab/source/";
+            if (key?.StartsWith(prefix, StringComparison.Ordinal) == true) key = key.Substring(prefix.Length);
+            return key?.StartsWith("model/", StringComparison.Ordinal) == true &&
+                key.EndsWith(".scsp", StringComparison.Ordinal) ? key.Substring(0, key.Length - 5) + ".timeline" : null;
+        }
+
+        // model 为当前身体资源，skinName（string）为皮肤。切换形态时一起切换时间轴。无返回值。
         private void AssignModel(BattleSkillPresentationAsset model, string skinName)
         {
+            ModelTimelineSource = TimelineKey(model.source);
             skeleton = model.document;
             atlas = model.atlas;
             page = model.pages[0];
@@ -805,6 +826,7 @@ namespace AstralOath.Client.BattleScene
         {
             OnDisable();
             modelEffects?.Dispose();modelEffects=null;
+            ModelTimelineSource = null;
             skeleton = null; atlas = null; page = null; pageName = null;
             forms = Array.Empty<BattleHudPreview.ModelForm>(); baseForm = null; warmedSource = null;
             sourceIdleAnimations=Array.Empty<string>();materialTemplate=null;

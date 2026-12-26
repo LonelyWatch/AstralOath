@@ -144,7 +144,7 @@ namespace AstralOath.Client.BattleScene
             // The parasol at y=74.25 lands on the reflection only after the same actor fit.
             // 岩台与蓝焰也按角色的场景缩放播放，第一段起跳轨迹必须与它们使用相同的单位。
             float rigScale = source is "spani/bellona_a01_3_2eff_node.scsp" or "spani/bellona_a01_sk3_4eff_node.scsp"
-                or "spani/ras_c_sk3_1eff_node.scsp"
+                or "spani/ras_c_sk3_1eff_node.scsp" or "spani/tenebria_m_node.scsp"
                 ? Mathf.Abs(caster.transform.lossyScale.x) : 1f;
             // 科尔布思的横移和击飞均按锤击特效使用的角色单位换算，阵型位置不能参与偏移。
             bool corvusStrike = currentPresentationId == "c_corvus_m_skill_03" && source == "spani/corvus_m_sk3_node.scsp";

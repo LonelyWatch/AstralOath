@@ -10,6 +10,110 @@ namespace AstralOath.Tests
     public sealed class BattleStageContactTests
     {
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        // right（bool）区分施法方向，width（int）为画幅宽度。检查暗法云层镜头里魔球与受击者的相对位置，无返回值。
+        [TestCase(false, 960), TestCase(true, 960), TestCase(false, 1200), TestCase(true, 720)]
+        public void SpecterOrbTravelsWithTheLiftedTarget(bool right, int width)
+        {
+            using var shot = new Shot("c2050", "c_tenebria_m_skill_03", right, width);
+            string label = (right ? "DarkRight" : "DarkLeft") + width;
+            var target = shot.Targets[0];
+            var home = target.transform.position;
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target);
+            foreach (int frame in new[] { 3, 5, 26, 47, 62, 67, 72, 77, 82, 95, 109 })
+            {
+                shot.SeekPlayback(frame / 15f);
+                if (width == 960 || frame == 72) shot.Capture(label, frame);
+                if (frame == 3)
+                {
+                    var hand = shot.Effect("tenebria_idle_eff");
+                    Assert.That(shot.Model.TryGetBoneSkeletonPosition("eff_pos", out var anchor), Is.True);
+                    Assert.That(Vector3.Distance(hand.transform.position, shot.Model.Root.transform.TransformPoint(anchor)), Is.LessThan(.02f));
+                }
+                if (frame == 62)
+                    Assert.That(shot.World.GetComponentsInChildren<MeshRenderer>().Count(r =>
+                        r.name == global::AstralOath.Client.Core.NodeLabel.Format("tenebria_idle_eff")), Is.Zero);
+                if (frame != 72) continue;
+                // 4.24 秒的球心 bone201 和受击轨迹 eb 来自两份独立骨骼，原始差值约 (2240,0)。
+                var orb = shot.Effect("tenebria_m_sk3_b").transform.TransformPoint(new Vector3(23.2147f, 6.6327f));
+                var center = shot.View(orb);
+                var plate = shot.AtlasCorners(shot.Effect("tenebria_m_sk3_b").transform,
+                    new Vector2(503, 1487), new Rect(261, 951, 238, 515));
+                Assert.That(plate, Has.Length.EqualTo(4));
+                Assert.That(plate.Min(p => p.y), Is.LessThanOrEqualTo(0f));
+                Assert.That(plate.Max(p => p.y), Is.GreaterThanOrEqualTo(1f));
+                Assert.That(plate.Min(p => p.x), Is.LessThanOrEqualTo(0f));
+                Assert.That(plate.Max(p => p.x), Is.GreaterThanOrEqualTo(1f));
+                Assert.That(Vector3.Distance(orb, body.transform.position), Is.LessThan(.08f));
+                Assert.That(center.y, Is.InRange(.74f, .88f));
+                Assert.That((center.x - .5f) * (right ? -1 : 1) * width, Is.InRange(215f, 295f));
+            }
+            Assert.That(Vector3.Distance(target.transform.position, home), Is.LessThan(.001f));
+            Assert.That(Vector3.Distance(body.transform.position, home), Is.LessThan(.01f));
+            Assert.That(shot.Notes.Where(n => n.Contains("has no confirmed default location")), Is.Empty);
+        }
+
+        // id、graph、effect、ready 分别为英雄、技能、常态和准备特效的名称（string）。核对切换和隐藏时的可见性，无返回值。
+        [TestCase("c2050", "c_tenebria_m_skill_03", "tenebria_idle_eff", "tenebria_idle_eff")]
+        [TestCase("c1076", "c_diene_skill_03", "diene_skeff_idle_b", "diene_skeff_bi")]
+        [TestCase("c2038", "c_sez_gaien_m_skill_03", "sez_gaien_m_b_idle_readyeff_f", "sez_gaien_m_b_idle_readyeff_b")]
+        [TestCase("c5050", "c_tenebria_a01_skill_03", "tenebria_a01_idle_eff", "tenebria_a01_idle_eff")]
+        public void HeroTurnEffectsFollowBody(string id, string graph, string effect, string ready)
+        {
+            using var shot = new Shot(id, graph, false, 960);
+            shot.ReleaseStage();
+            var actor = shot.Caster;
+            var type = actor.GetType();
+            var advance = type.GetMethod("AdvanceEditorPreview", Members);
+            var turn = type.GetMethod("SetTurnReady", Members);
+            var dt = new object[] { 1f / 30f };
+            type.GetMethod("ResetReplayPose", Members).Invoke(actor, null);
+            turn.Invoke(actor, new object[] { true });
+            for (int i = 0; i < 75; i++) advance.Invoke(actor, dt);
+            shot.Capture("Ready" + id, 0);
+            Assert.That(shot.Effect(ready).enabled, Is.True);
+            if (effect != ready) Assert.That(Count(effect), Is.Zero);
+            turn.Invoke(actor, new object[] { false });
+            for (int i = 0; i < 45; i++) advance.Invoke(actor, dt);
+            if (effect != ready) Assert.That(Count(ready), Is.Zero);
+            Assert.That(Count(effect), Is.EqualTo(1));
+            var body = (Renderer)type.GetProperty("PresentationRenderer", Members).GetValue(actor);
+            body.forceRenderingOff = true;
+            advance.Invoke(actor, dt);
+            Assert.That(Count(effect), Is.Zero);
+            body.forceRenderingOff = false;
+            advance.Invoke(actor, dt);
+            Assert.That(Count(effect), Is.EqualTo(1));
+
+            // name 是挂件名（string），返回当前可见的实例个数（int）。
+            int Count(string name) => shot.World.GetComponentsInChildren<MeshRenderer>().Count(r =>
+                r.name == global::AstralOath.Client.Core.NodeLabel.Format(name) && r.enabled && !r.forceRenderingOff);
+        }
+
+        // id 是英雄，graph 是演出，effect 是待机附加特效名（string）。进入待机后仅保留一个正确的手持物，返回 void。
+        [TestCase("c2050", "c_tenebria_m_skill_03", "tenebria_idle_eff")]
+        [TestCase("c1076", "c_diene_skill_03", "diene_skeff_idle_f")]
+        [TestCase("c1050", "c_tenebria_skill_03", "tenebria_idle_eff")]
+        public void HeroIdleKeepsHandEffects(string id, string graph, string effect)
+        {
+            using var shot = new Shot(id, graph, false, 960);
+            shot.ReleaseStage();
+            var actor = shot.Caster;
+            var type = actor.GetType();
+            type.GetMethod("ResetReplayPose", Members).Invoke(actor, null);
+            for (int i = 0; i < 50; i++)
+                type.GetMethod("AdvanceEditorPreview", Members).Invoke(actor, new object[] { 1f / 30f });
+            shot.Capture("Idle" + id, 0);
+            // 无参数，返回当前挂件数量。受击后再进待机不能叠出第二份挂件。
+            int Visible() => shot.World.GetComponentsInChildren<MeshRenderer>().Count(r =>
+                r.name == global::AstralOath.Client.Core.NodeLabel.Format(effect) && r.enabled && !r.forceRenderingOff);
+            Assert.That(Visible(), Is.EqualTo(1));
+            type.GetMethod("PlayBattleAnimation", Members).Invoke(actor, new object[] { "attacked" });
+            type.GetMethod("ResetReplayPose", Members).Invoke(actor, null);
+            for (int i = 0; i < 50; i++)
+                type.GetMethod("AdvanceEditorPreview", Members).Invoke(actor, new object[] { 1f / 30f });
+            Assert.That(Visible(), Is.EqualTo(1));
+        }
+
         [TestCase("c5071", "c_bellona_a01_skill_01")]
         [TestCase("c5071", "c_bellona_a01_skill_02")]
         [TestCase("c2018", "c_iterre_m_skill_01")]

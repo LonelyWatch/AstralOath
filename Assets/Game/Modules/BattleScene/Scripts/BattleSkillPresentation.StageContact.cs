@@ -17,6 +17,7 @@ namespace AstralOath.Client.BattleScene
             string slot = source switch
             {
                 "alencia_sk3_2eff_b" => "bg_sky_alen",
+                "tenebria_m_sk3_b" => "tene_m/bg_tene_sk3",
                 "mort_skeff_sk3_1_bg" => "mort_sk3_bg_1",
                 "mort_skeff_sk3_2_bg" => "mort_sk3_bg_2",
                 "tamarinne_t_skill_02_bg1" => "bg",

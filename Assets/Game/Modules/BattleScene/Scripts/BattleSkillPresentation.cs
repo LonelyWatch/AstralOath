@@ -463,6 +463,20 @@ namespace AstralOath.Client.BattleScene
                         jump["time"] = Number(node, "time") + Number(node, "fadeIn") + Number(node, "fadeOut");
                         Schedule(at, () => cinematic.Play(jump));
                         break;
+                    case "ZOOM" when currentPresentationId == "c_tenebria_m_skill_03" && (int?)node["guid"] == 23:
+                        // 白闪后，云层的八块前景网格只覆盖画面中段。用落球的近景取景，避免露出拼片边界。
+                        var cloudZoom = (JObject)node.DeepClone();
+                        cloudZoom["scale"] = Number(node, "scale", 1f) * 1.25f;
+                        Schedule(at, () => cinematic.Play(cloudZoom));
+                        break;
+                    case "CAM" when currentPresentationId == "c_tenebria_m_skill_03" && (int?)node["guid"] is 15 or 24:
+                        // 云层镜头从 720 高度换算到舞台画幅，近景跟随上升的球心并收窄横向偏移。
+                        bool closeUp = (int?)node["guid"] == 24;
+                        var cloudCamera = (JObject)node.DeepClone();
+                        cloudCamera["x"] = Number(node, "x") / Stage720Scale / (closeUp ? 1.25f : 1f);
+                        cloudCamera["y"] = closeUp ? -Number(node, "y") : Number(node, "y") / Stage720Scale;
+                        Schedule(at, () => cinematic.Play(cloudCamera));
+                        break;
                     case "CAM" when currentPresentationId == "c_dizzy_skill_03" &&
                         (int?)node["location"] == 2 && (int?)node["guid"] is 27 or 31:
                         // A formation passes through the shot before the beam misses. Resolve
@@ -1179,6 +1193,7 @@ namespace AstralOath.Client.BattleScene
                 Advance(step);
                 remaining = step >= budget ? 0f : remaining - step / rate;
             }
+            foreach (var actor in participants) if (actor) actor.SyncModelVisibility();
         }
 
         private void SetCutinPaused(bool value)
@@ -1453,6 +1468,9 @@ namespace AstralOath.Client.BattleScene
             if (string.IsNullOrEmpty(source)) return;
             int? location = (int?)node["location"];
             string anchorName = (string)node["locationParam"];
+            // 镜头复位后，终击与最后一个 HIT 共用主目标落点。
+            if (!location.HasValue && currentPresentationId == "c_tenebria_m_skill_03" &&
+                source == "tenebria_m_sk3_end.cfx" && (int?)node["guid"] == 39) location = 12;
             // 仅变身插画接管舞台镜头。鞋跟、手套与过场仍使用原始机位。
             if (currentPresentationId == "c_tamarinne_skill_03" && source == "tamarinne_skill_03_03.cfx")
                 cinematic.FrameConcert = true;
@@ -1538,6 +1556,7 @@ namespace AstralOath.Client.BattleScene
                 ("c_celine_skill_02" or "c_celine_skill_03", "celine_skill2_bg.cfx") or
                 ("c_celine_skill_03", "celine_skill3_3_bg.cfx") or
                 ("c_politis_skill_03", "politis_skeff_sk3_2_f.cfx") or
+                ("c_tenebria_m_skill_03", "tenebria_m_sk3_pat.cfx") or
                 ("c_surin_m_skill_03", "surin_m_skill_03_final.cfx") or
                 ("c_baal_m_skill_03", "baal_sezan_m_skill_03_cusion.cfx"));
             // The S3 star is on the center line in V16 (31:13.973 + frame 63).
@@ -1716,6 +1735,7 @@ namespace AstralOath.Client.BattleScene
                 // 已识别的屏幕背景和前景在独立域内排序，不与角色相对位置的刀光、主特效混排。
                 bool absolute = IsConcertFinale(source) || IsRaviImpact(source) || key is "effect/celine_skill3_3_bg.cfx" or "effect/celine_skill2_bg.cfx"
                     or "effect/politis_skeff_sk3_2_f.cfx" or "effect/haste_m_sk3_bg_b.cfx"
+                    or "effect/tenebria_m_sk3_pat.cfx"
                     or "effect/surin_m_skill_03_final.cfx" or "effect/baal_sezan_m_skill_03_cusion.cfx";
                 var domain = absolute ? (cache.ScreenLayers ??= new SourceLayerOrder()) : cache.Layers;
                 links.EnableLayersWithSourcePlanes(domain,domain.CreateOwner(root,null,new SourceLayerAnchor(0,65,3000),WarnSource),
@@ -1734,6 +1754,26 @@ namespace AstralOath.Client.BattleScene
                     });
                 }
                 return;
+            }
+            if (location == 1 && currentPresentationId == "c_tenebria_m_skill_03" &&
+                key == "effect/tenebria_m_sk3.cfx" && caster && primary)
+            {
+                // 起手跟随施法者，切入云层后切换到受击者坐标系。球心 bone201 与受击轨迹 eb
+                // 横向相距 2240 个源单位，不能用阵型中两人的实际间距替代。
+                var pan = cache.Cues[(caster, currentPresentationId)]
+                    .FirstOrDefault(c => Kind(c.Node) == "CAM" && (int?)c.Node["guid"] == 15);
+                if (pan.Node != null)
+                {
+                    float duration = Mathf.Max(.001f, Seconds(pan.Node, "time"));
+                    float distance = 2240f * SourcePixel * Mathf.Abs(caster.transform.lossyScale.x) * caster.FacingDirection;
+                    SpawnAt(() =>
+                    {
+                        float t = Mathf.Clamp01((time - pan.At) / duration);
+                        var origin = primary.transform.position - Vector3.right * distance;
+                        return Vector3.Lerp(caster.transform.position, origin, t);
+                    }, caster, true);
+                    return;
+                }
             }
             if (location == 2 && key == "effect/alencia_skill_02_02.cfx")
             {
@@ -1838,6 +1878,17 @@ namespace AstralOath.Client.BattleScene
                 {
                     var part = ReadPrimitive(raw);
                     if (part == null) {sourceIndex++;continue;}
+                    // 童话泰妮布里雅沿用普通版粒子的挂点名，骨骼在她自己的球体上。
+                    if ((key is "effect/tenebria_a01_idle_orb.cfx" or "effect/tenebria_a01_b_idle_orb.cfx") &&
+                        (string)part["attach"] == "tenebria_idle_eff/orb_anker")
+                        part["attach"] = "tenebria_a01_idle_eff/orb_anker";
+                    // 实验体赛兹的前层只有准备动作和普通待机。回合待机循环由 b_idle 时间轴的后层接管。
+                    if (key == "effect/sez_gaien_m_b_idle_ready.cfx" &&
+                        (string)part["source"] == "sez_gaien_m_b_idle_readyeff_f" && (string)part["ani"] == "b_idle")
+                    {
+                        sourceIndex++;
+                        continue;
+                    }
                     links.AddLayer(part,sourceIndex++);
                     if (!string.IsNullOrEmpty(effectId)) part["$effectId"] = effectId;
                     float side = caster.FacingDirection;
@@ -2343,6 +2394,7 @@ namespace AstralOath.Client.BattleScene
             effectStops.Clear();
             TickCfxLinks();
             if (!preserveAfterglow) DisposeCfxLinks();
+            foreach (var actor in participants) if (actor) actor.SyncModelVisibility();
         }
 
         private static void DestroyVisual(Object value)
