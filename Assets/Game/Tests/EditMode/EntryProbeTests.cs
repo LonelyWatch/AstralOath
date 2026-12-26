@@ -196,6 +196,90 @@ namespace AstralOath.Client.Tests
             Assert.That(server.Request, Is.Null);
         }
 
+        // 无参数，返回 IEnumerator，逐帧检查远程版本策略在临时网关错误后只重试一次。网络请求仅走本机夹具。
+        [UnityTest]
+        public IEnumerator RemoteProbeRecoversOnceFromTransientGatewayErrors()
+        {
+            foreach (int status in new[] { 408, 502, 503, 504 })
+            {
+                using var server = new LoopbackListener(status, "{\"realmId\":\"undying-memory\"}", nextStatus: 200);
+                var task = Call(NewClient(server.Address), "ProbeWithBudgetAsync", true, CancellationToken.None);
+                yield return Finish(task);
+                Assert.That(task.IsFaulted || task.IsCanceled, Is.False);
+                Assert.That(server.Count, Is.EqualTo(2));
+                Assert.That(server.Request, Does.StartWith("GET /api/entry/version HTTP/1.1"));
+            }
+            using var unavailable = new LoopbackListener(503, "");
+            var failure = Call(NewClient(unavailable.Address), "ProbeWithBudgetAsync", true, CancellationToken.None);
+            yield return Finish(failure);
+            AssertError(failure, "network");
+            Assert.That(unavailable.Count, Is.EqualTo(2));
+        }
+
+        // 无参数，返回 IEnumerator，检查错误响应、回环探针和验证码请求都只提交一次。
+        [UnityTest]
+        public IEnumerator ProbeNeverReplaysRejectedResponsesOrOtherEntryCalls()
+        {
+            foreach (var response in new[] { (200, "{}", "invalid_version"), (302, "", "network"),
+                (404, "", "network"), (429, "", "rate_limited"), (503, "{\"code\":\"maintenance\"}", "network") })
+            {
+                using var server = new LoopbackListener(response.Item1, response.Item2);
+                var task = Call(NewClient(server.Address), "ProbeWithBudgetAsync", true, CancellationToken.None);
+                yield return Finish(task);
+                AssertError(task, response.Item3);
+                Assert.That(server.Count, Is.EqualTo(1));
+            }
+            using var local = new LoopbackListener(503, "");
+            var probe = Probe(NewClient(local.Address), CancellationToken.None);
+            yield return Finish(probe);
+            AssertError(probe, "network");
+            Assert.That(local.Count, Is.EqualTo(1));
+            using var mail = new LoopbackListener(503, "");
+            var send = Call(NewClient(mail.Address), "RequestCodeAsync", "test@example.invalid", CancellationToken.None);
+            yield return Finish(send);
+            AssertError(send, "network");
+            Assert.That(mail.Count, Is.EqualTo(1));
+        }
+
+        // 无参数，返回 IEnumerator，检查调用方取消后不会再发送下一次远程探针。
+        [UnityTest]
+        public IEnumerator RemoteProbeHonorsCallerCancellation()
+        {
+            using var server = new LoopbackListener(503, "", delayMilliseconds: 1000);
+            using var cancel = new CancellationTokenSource();
+            var task = Call(NewClient(server.Address), "ProbeWithBudgetAsync", true, cancel.Token);
+            var watch = Stopwatch.StartNew();
+            while (server.Count == 0 && watch.Elapsed.TotalSeconds < 3) yield return null;
+            cancel.Cancel();
+            yield return Finish(task, 2);
+            Assert.That(task.IsCanceled, Is.True);
+            Assert.That(server.Count, Is.EqualTo(1));
+        }
+
+        // 无参数，返回 IEnumerator，检查远程慢连接可超过本机的三秒窗口，同时仍受远程单次预算约束。
+        [UnityTest]
+        public IEnumerator RemoteProbeAllowsSlowFirstHandshake()
+        {
+            using var server = new LoopbackListener(200, "{\"realmId\":\"undying-memory\"}", delayMilliseconds: 3600);
+            var task = Call(NewClient(server.Address), "ProbeWithBudgetAsync", true, CancellationToken.None);
+            yield return Finish(task, 8);
+            Assert.That(task.IsFaulted || task.IsCanceled, Is.False);
+            Assert.That(server.Count, Is.EqualTo(1));
+        }
+
+        // 无参数，返回 IEnumerator，检查首次无响应时在八秒后重新探测，第二次成功即可继续启动。
+        [UnityTest]
+        public IEnumerator RemoteProbeRetriesAfterSilentFirstConnection()
+        {
+            using var server = new LoopbackListener(0, "{\"realmId\":\"undying-memory\"}", delayMilliseconds: 9000, nextStatus: 200);
+            var watch = Stopwatch.StartNew();
+            var task = Call(NewClient(server.Address), "ProbeWithBudgetAsync", true, CancellationToken.None);
+            yield return Finish(task, 18);
+            Assert.That(task.IsFaulted || task.IsCanceled, Is.False);
+            Assert.That(server.Count, Is.EqualTo(2));
+            Assert.That(watch.Elapsed.TotalSeconds >= 8 && watch.Elapsed.TotalSeconds <= 18, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator ProbeTimesOutAtThreeSecondsWhileOrdinaryPolicyKeepsItsLongerBudget()
         {
@@ -248,7 +332,12 @@ namespace AstralOath.Client.Tests
             private string request;
             internal Uri Address { get; }
             internal string Request => Volatile.Read(ref request);
-            internal LoopbackListener(int status, string body, int delayMilliseconds = 0, string headers = "")
+            private int count;
+            internal int Count => Volatile.Read(ref count);
+
+            // 构造仅回环的受控服务，无返回值。status（int）为首个状态码，零表示不响应，body（string）为响应正文，
+            // delayMilliseconds（int）为首次响应延时毫秒，headers（string）为响应头，nextStatus（int?）指定后续状态码。
+            internal LoopbackListener(int status, string body, int delayMilliseconds = 0, string headers = "", int? nextStatus = null)
             {
                 listener.Start();
                 Address = new Uri("http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port + "/ignored-prefix");
@@ -258,8 +347,22 @@ namespace AstralOath.Client.Tests
                 {
                     try
                     {
-                        connection = await pending;
-                        using var stream = connection.GetStream();
+                        while (!stop.IsCancellationRequested)
+                        {
+                            using var active = await pending;
+                            connection = active;
+                            await Respond(active, Count == 0 ? status : nextStatus ?? status);
+                            if (stop.IsCancellationRequested) break;
+                            pending = listener.AcceptTcpClientAsync();
+                        }
+                    }
+                    catch (InvalidOperationException) when (stop.IsCancellationRequested) { }
+                    catch (Exception error) when (error is OperationCanceledException || error is ObjectDisposedException || error is IOException || error is SocketException) { }
+
+                    // active（TcpClient）为单次请求，code（int）为状态码。返回 Task，完成时响应已发送或连接已终止。
+                    async Task Respond(TcpClient active, int code)
+                    {
+                        using var stream = active.GetStream();
                         var bytes = new byte[1];
                         var header = new StringBuilder();
                         while (header.Length < 8192 && await stream.ReadAsync(bytes, 0, 1, stop.Token) != 0)
@@ -277,13 +380,14 @@ namespace AstralOath.Client.Tests
                                 if (await stream.ReadAsync(bytes, 0, 1, stop.Token) == 0) return;
                         }
                         Volatile.Write(ref request, head);
-                        if (delayMilliseconds > 0) await Task.Delay(delayMilliseconds, stop.Token);
+                        Interlocked.Increment(ref count);
+                        if (Count == 1 && delayMilliseconds > 0) await Task.Delay(delayMilliseconds, stop.Token);
+                        if (code == 0) return;
                         var payload = Encoding.UTF8.GetBytes(body);
-                        var prefix = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + " Controlled\r\nContent-Type: application/json\r\nContent-Length: " + payload.Length + "\r\nConnection: close\r\n" + headers + "\r\n");
+                        var prefix = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " Controlled\r\nContent-Type: application/json\r\nContent-Length: " + payload.Length + "\r\nConnection: close\r\n" + headers + "\r\n");
                         await stream.WriteAsync(prefix, 0, prefix.Length, stop.Token);
                         await stream.WriteAsync(payload, 0, payload.Length, stop.Token);
                     }
-                    catch (Exception error) when (error is OperationCanceledException || error is ObjectDisposedException || error is IOException || error is SocketException) { }
                 });
             }
             public void Dispose()

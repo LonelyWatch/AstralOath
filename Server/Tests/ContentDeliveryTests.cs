@@ -23,12 +23,12 @@ public sealed class ContentDeliveryTests : IDisposable
             }));
         });
 
-    // 创建临时发布样本。channel 为发布子目录，entry 为清单声明的载荷。返回 string，表示实际发布目录。
-    private string Release(string channel, string entry = Bundle)
+    // 创建临时发布样本。channel（string）为发布子目录，entry（string）为清单路径，size（int）为载荷字节数。返回 string，表示实际发布目录。
+    private string Release(string channel, string entry = Bundle, int size = 6)
     {
         string folder = Path.Combine(root.FullName, channel);
         Directory.CreateDirectory(Path.Combine(folder, "yooasset", "Foundation"));
-        File.WriteAllText(Path.Combine(folder, Bundle), "abcdef");
+        File.WriteAllText(Path.Combine(folder, Bundle), "abcdef".PadRight(size, 'x'));
         File.WriteAllText(Path.Combine(root.FullName, "private.key"), "abcdef");
         File.WriteAllText(Path.Combine(folder, "appsettings.json"), "abcdef");
         File.WriteAllText(Path.Combine(folder, "yooasset", "Foundation", "private.key"), "abcdef");
@@ -36,7 +36,7 @@ public sealed class ContentDeliveryTests : IDisposable
         File.WriteAllText(Path.Combine(folder, "manifest.json"), JsonSerializer.Serialize(new
         {
             version = 80, protocolVersion = 1, schemaVersion = 3,
-            files = new[] { new { path = entry, size = 6, sha256 = new string('a', 64) } }
+            files = new[] { new { path = entry, size, sha256 = new string('a', 64) } }
         }));
         File.WriteAllText(Path.Combine(folder, "manifest.sig"), "fixture");
         return folder;
@@ -70,6 +70,36 @@ public sealed class ContentDeliveryTests : IDisposable
             using var write = await client.PostAsync(prefix + Bundle, null);
             Assert.Equal(HttpStatusCode.MethodNotAllowed, write.StatusCode);
         }
+    }
+
+    // 无参数，返回 Task，验证大文件下载未读完时另一客户端仍能检查版本、读取双端清单并续传同一文件。
+    [Fact]
+    public async Task OpenTransferAllowsAnotherClientToCheckAndResume()
+    {
+        const int size = 2 * 1024 * 1024;
+        const string path = "/Windows/" + Bundle;
+        Release("Windows", size: size);
+        Release("AndroidEtc2");
+        using var host = Host(root.FullName);
+        using var first = host.CreateClient();
+        using var second = host.CreateClient();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var token = deadline.Token;
+        using var download = await first.GetAsync(path, HttpCompletionOption.ResponseHeadersRead, token);
+        Assert.Equal(HttpStatusCode.OK, download.StatusCode);
+        using var version = JsonDocument.Parse(await second.GetStringAsync("/api/entry/version", token));
+        Assert.Equal(JsonValueKind.String, version.RootElement.GetProperty("minimumAppVersion").ValueKind);
+        foreach (string prefix in new[] { "/Windows/", "/AndroidEtc2/" })
+        {
+            Assert.Contains(Bundle, await second.GetStringAsync(prefix + "manifest.json", token));
+            Assert.Equal("fixture", await second.GetStringAsync(prefix + "manifest.sig", token));
+        }
+        using var resume = new HttpRequestMessage(HttpMethod.Get, path);
+        resume.Headers.Range = new RangeHeaderValue(3, 8);
+        using var partial = await second.SendAsync(resume, token);
+        Assert.Equal(HttpStatusCode.PartialContent, partial.StatusCode);
+        Assert.Equal("defxxx", await partial.Content.ReadAsStringAsync(token));
+        Assert.Equal(size, (await download.Content.ReadAsByteArrayAsync(token)).Length);
     }
 
     // 验证双端共享归档 ID 时仍各自读到本端载荷。无参数，返回 Task，覆盖只保留历史资源的平台和旧根路由。

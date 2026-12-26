@@ -19,18 +19,46 @@ namespace AstralOath.Client.Bootstrap
         internal EntryWebClient(Uri endpoint) => this.endpoint = endpoint;
         internal Uri Endpoint => endpoint;
 
-        internal async Task<Policy> ProbeAsync(CancellationToken token)
+        // token（CancellationToken）跟随启动流程取消。返回 Task<Policy>，异步验证入口连通性与版本策略。
+        internal Task<Policy> ProbeAsync(CancellationToken token) =>
+            ProbeWithBudgetAsync(!endpoint.IsLoopback, token);
+
+        // remote（bool）启用远程探测预算，token（CancellationToken）为调用方取消信号。
+        // 返回 Task<Policy>，只在只读版本探测发生瞬断或超时时重试一次，不能重放登录等请求。
+        private async Task<Policy> ProbeWithBudgetAsync(bool remote, CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(token);
+            if (remote) budget.CancelAfter(TimeSpan.FromSeconds(18));
+            int seconds = remote ? 8 : 3;
             try
             {
-                var policy = await SendAsync<Policy>("version", null, null, token, 3);
-                if (policy == null || !IsRealmId(policy.realmId))
-                    throw new EntryRequestException("invalid_version");
-                if (!string.IsNullOrWhiteSpace(policy.minimumAppVersion)) ReadVersion(policy.minimumAppVersion);
-                return policy;
+                for (int retries = remote ? 1 : 0; ; retries--)
+                {
+                    using var attempt = CancellationTokenSource.CreateLinkedTokenSource(budget.Token);
+                    attempt.CancelAfter(TimeSpan.FromSeconds(seconds));
+                    try
+                    {
+                        var policy = await SendAsync<Policy>("version", null, null, attempt.Token, seconds);
+                        attempt.Token.ThrowIfCancellationRequested();
+                        if (policy == null || !IsRealmId(policy.realmId))
+                            throw new EntryRequestException("invalid_version");
+                        if (!string.IsNullOrWhiteSpace(policy.minimumAppVersion)) ReadVersion(policy.minimumAppVersion);
+                        return policy;
+                    }
+                    catch (EntryRequestException error) when (retries > 0 && error.Transient) { }
+                    catch (OperationCanceledException) when (retries > 0 && attempt.IsCancellationRequested && !budget.IsCancellationRequested) { }
+                    await Task.Delay(350, budget.Token);
+                }
             }
-            catch (EntryRequestException error) when (error.Code != "network" && error.Code != "rate_limited" && error.Code != "invalid_version")
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
+                throw new EntryRequestException("network");
+            }
+            catch (EntryRequestException error)
+            {
+                token.ThrowIfCancellationRequested();
+                if (error.Code == "network" || error.Code == "rate_limited" || error.Code == "invalid_version") throw;
                 throw new EntryRequestException(error.Code == "invalid_response" ? "invalid_version" : "network");
             }
         }
@@ -95,6 +123,8 @@ namespace AstralOath.Client.Bootstrap
             UseCookies = false
         };
 
+        // uri（Uri）为回环地址，data（object）为请求体或空，bearer（string）为可选凭据，
+        // token（CancellationToken）控制取消，timeoutSeconds（int）为单次超时秒数。返回 Task<T>，异步直连本机读取一次响应。
         private static async Task<T> SendLocalAsync<T>(Uri uri, object data, string bearer,
             CancellationToken token, int timeoutSeconds) where T : class
         {
@@ -119,15 +149,17 @@ namespace AstralOath.Client.Bootstrap
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
-                throw new EntryRequestException("network");
+                throw new EntryRequestException("network", true);
             }
             catch (HttpRequestException)
             {
                 token.ThrowIfCancellationRequested();
-                throw new EntryRequestException("network");
+                throw new EntryRequestException("network", true);
             }
         }
 
+        // path（string）为入口子路径，data（object）为请求体或空，bearer（string）为可选凭据，
+        // token（CancellationToken）控制取消，timeoutSeconds（int）为单次超时秒数。返回 Task<T>，异步读取一次响应。
         private async Task<T> SendAsync<T>(string path, object data, string bearer, CancellationToken token, int timeoutSeconds = 20) where T : class
         {
             token.ThrowIfCancellationRequested();
@@ -171,15 +203,21 @@ namespace AstralOath.Client.Bootstrap
             }
             token.ThrowIfCancellationRequested();
             if (request.result != UnityWebRequest.Result.Success && request.responseCode < 400)
-                throw new EntryRequestException("network");
+                throw new EntryRequestException("network",
+                    request.responseCode <= 0 && request.result == UnityWebRequest.Result.ConnectionError);
             return ReadReply<T>(request.responseCode, request.downloadHandler.text);
         }
 
+        // status（long）为 HTTP 状态码，text（string）为响应正文。返回解析后的 T，错误时区分临时网关故障与业务拒绝。
         private static T ReadReply<T>(long status, string text) where T : class
         {
             // Only local, approved messages may be displayed. Never log a raw authentication response.
             if (status >= 400)
-                throw new EntryRequestException(ReadJson<Reply>(text)?.code ?? (status == 429 ? "rate_limited" : "network"));
+            {
+                string code = ReadJson<Reply>(text)?.code;
+                bool transient = string.IsNullOrEmpty(code) && (status == 408 || status == 502 || status == 503 || status == 504);
+                throw new EntryRequestException(code ?? (status == 429 ? "rate_limited" : "network"), transient);
+            }
             if (status < 200 || status >= 300) throw new EntryRequestException("network");
             if (status == 204) return null;
             return ReadJson<T>(text) ?? throw new EntryRequestException("invalid_response");
@@ -202,6 +240,13 @@ namespace AstralOath.Client.Bootstrap
     internal sealed class EntryRequestException : IOException
     {
         internal string Code { get; }
-        internal EntryRequestException(string code) : base("Entry request failed.") => Code = code;
+        internal bool Transient { get; }
+
+        // 构造入口异常，无返回值。code（string）为错误码，transient（bool）指示版本探针可否按预算重试。
+        internal EntryRequestException(string code, bool transient = false) : base("Entry request failed.")
+        {
+            Code = code;
+            Transient = transient;
+        }
     }
 }

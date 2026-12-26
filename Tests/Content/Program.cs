@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 await using var fixture = await Fixture.StartAsync();
+await fixture.ParallelDownloads();
+await TransferRetryTests.RunAsync(args.Contains("--slow-content"));
 await fixture.ValidInstallAndRestart();
 await fixture.ReuseVerifiedPayloadAcrossReleases();
 await fixture.ConsentPrecedesPayloadAndKeepsActiveRelease();

@@ -97,8 +97,11 @@ namespace AstralOath.Shared.Updates
             using (AcquireStore())
             {
                 var pointer = ReadPointer();
-                byte[] bytes = await FetchAsync(manifestUri, MaxManifestBytes, token).ConfigureAwait(false);
-                byte[] signature = await FetchAsync(signatureUri, trustedKey.KeySize / 8, token).ConfigureAwait(false);
+                byte[] bytes = null, signature = null;
+                await RunPairAsync(token,
+                    async ct => { bytes = await FetchAsync(manifestUri, MaxManifestBytes, ct).ConfigureAwait(false); },
+                    async ct => { signature = await FetchAsync(signatureUri, trustedKey.KeySize / 8, ct).ConfigureAwait(false); })
+                    .ConfigureAwait(false);
                 var manifest = ParseVerified(bytes, signature);
                 RequireCompatible(manifest);
                 if (manifest.Version <= bundledVersion && pointer.active <= bundledVersion)
@@ -141,7 +144,8 @@ namespace AstralOath.Shared.Updates
                     bool usePriorReleases = manifest.Version > pointer.active;
                     var active = usePriorReleases ? ReadReuseSource(pointer.active) : default;
                     var previous = usePriorReleases ? ReadReuseSource(pointer.previous) : default;
-                    var reuse = new Dictionary<string, string>(StringComparer.Ordinal);
+                    var reuse = new List<(string Path, string Source)>();
+                    var downloads = new List<(ContentEntry Entry, long Have)>();
                     long total = 0;
                     long retained = 0;
                     long required = DiskSafetyBytes + bytes.Length + signature.Length;
@@ -155,11 +159,12 @@ namespace AstralOath.Shared.Updates
                         string cached = FindReusableFile(active, entry, token) ?? FindReusableFile(previous, entry, token);
                         if (cached != null)
                         {
-                            reuse.Add(entry.Path, cached);
+                            reuse.Add((entry.Path, cached));
                             required = checked(required + entry.Size);
                             continue;
                         }
                         if (have >= entry.Size) have = 0;
+                        downloads.Add((entry, have));
                         total = checked(total + entry.Size);
                         retained = checked(retained + have);
                         required = checked(required + entry.Size - have);
@@ -175,45 +180,55 @@ namespace AstralOath.Shared.Updates
                         throw new IOException("Insufficient disk space for the remaining content and safety reserve.");
                     SafeDirectory(SafeDirectory(SafeDirectory(store, "staging"), Digest(bytes)), "files");
 
-                    long received = retained;
-                    if (total > 0)
-                        downloadProgress?.Invoke(new ContentDownloadProgress(received, total));
-                    foreach (var entry in manifest.Files)
+                    // 复用文件共用中转文件，保持串行。已经校验过的暂存文件在提交前统一复核。
+                    foreach (var cached in reuse)
                     {
                         token.ThrowIfCancellationRequested();
-                        string local = ResolveFile(payload, entry.Path, true);
-                        if (reuse.TryGetValue(entry.Path, out string cached))
+                        await CopyReusableFileAsync(cached.Source, ResolveFile(payload, cached.Path, true),
+                            pendingCopy, token).ConfigureAwait(false);
+                    }
+                    int next = -1;
+                    long received = retained;
+                    var progressGate = new object();
+                    if (total > 0)
+                        downloadProgress?.Invoke(new ContentDownloadProgress(received, total));
+                    async Task TransferAsync(CancellationToken ct)
+                    {
+                        int index;
+                        while ((index = Interlocked.Increment(ref next)) < downloads.Count)
                         {
-                            await CopyReusableFileAsync(cached, local, pendingCopy, token).ConfigureAwait(false);
-                            continue;
-                        }
-                        long have = File.Exists(local) ? new FileInfo(local).Length : 0;
-                        if (File.Exists(local) && have == entry.Size && Matches(local, entry, token))
-                            continue;
-                        if (File.Exists(local) && have >= entry.Size)
-                        {
-                            File.Delete(local);
-                            have = 0;
-                        }
-                        if (entry.Size == 0)
-                            File.Create(local).Dispose();
-                        else
-                        {
-                            long prior = have;
-                            Uri source = new Uri(manifestUri, entry.Path);
-                            await DownloadAsync(source, local, entry, token, written =>
+                            ct.ThrowIfCancellationRequested();
+                            var (entry, prior) = downloads[index];
+                            string local = ResolveFile(payload, entry.Path, true);
+                            if (File.Exists(local) && new FileInfo(local).Length >= entry.Size)
+                                File.Delete(local);
+                            if (entry.Size == 0)
+                                File.Create(local).Dispose();
+                            else
                             {
-                                received += written - prior;
-                                prior = written;
-                                downloadProgress?.Invoke(new ContentDownloadProgress(received, total));
-                            }).ConfigureAwait(false);
-                        }
-                        if (!Matches(local, entry, token))
-                        {
-                            File.Delete(local);
-                            throw new InvalidDataException("Payload hash mismatch: " + entry.Path);
+                                await DownloadAsync(new Uri(manifestUri, entry.Path), local, entry, ct, written =>
+                                {
+                                    // 回调给出单个文件的绝对偏移。重试续传和服务器退回整包时都只计算差额。
+                                    lock (progressGate)
+                                    {
+                                        received += written - prior;
+                                        prior = written;
+                                        downloadProgress?.Invoke(new ContentDownloadProgress(received, total));
+                                    }
+                                }).ConfigureAwait(false);
+                            }
+                            if (!Matches(local, entry, ct))
+                            {
+                                File.Delete(local);
+                                throw new InvalidDataException("Payload hash mismatch: " + entry.Path);
+                            }
                         }
                     }
+                    if (downloads.Count > 1)
+                        await RunPairAsync(token, TransferAsync, TransferAsync).ConfigureAwait(false);
+                    else
+                        await TransferAsync(token).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
                     WriteDurable(SafePath(staging, "manifest.json"), bytes);
                     WriteDurable(SafePath(staging, "manifest.sig"), signature);
                     token.ThrowIfCancellationRequested();
@@ -289,6 +304,26 @@ namespace AstralOath.Shared.Updates
                 }
                 return new ContentRelease(release.Version, release.DirectoryPath,release.StorageRoot,
                     payloadChanged || pointer.active != manifest.Version,release.ManifestHash);
+            }
+        }
+
+        // 两条通道共用调用方生命周期。一条失败时取消另一条，待两条都退出后才能释放安装锁。
+        private static async Task RunPairAsync(CancellationToken token,
+            Func<CancellationToken, Task> first, Func<CancellationToken, Task> second)
+        {
+            using (var pair = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                async Task RunAsync(Func<CancellationToken, Task> operation)
+                {
+                    pair.Token.ThrowIfCancellationRequested();
+                    try { await operation(pair.Token).ConfigureAwait(false); }
+                    catch
+                    {
+                        pair.Cancel();
+                        throw;
+                    }
+                }
+                await Task.WhenAll(RunAsync(first), RunAsync(second)).ConfigureAwait(false);
             }
         }
 
