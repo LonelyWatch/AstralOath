@@ -504,9 +504,18 @@ namespace AstralOath.Client.Summon
             _ => false
         });
 
+        // payment 是报价货币。返回顶栏长按与召唤确认框共用的物品编号。
+        private static string PaymentItemId(string payment) => payment switch
+        {
+            SummonBanner.MysticMedals => nameof(SummonState.mysticMedals),
+            SummonBanner.GalaxyBookmarks => nameof(SummonState.galaxyBookmarks),
+            EpicBookmarks => nameof(SummonState.epicBookmarks),
+            _ => Bookmarks
+        };
+
         private Sprite PaymentIcon(string payment) => payment switch
         {
-            SummonBanner.MysticMedals => mysticMedalIcon,
+            SummonBanner.MysticMedals => view.Image("mysticCoin").sprite,
             EpicBookmarks => view.Coin(true),
             SummonBanner.GalaxyBookmarks => view.Text("moonBalance").GetComponentInParent<BindingMap>(true)
                 .Require<Image>("icon").sprite,
@@ -572,13 +581,7 @@ namespace AstralOath.Client.Summon
             view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
             view.Text("confirmBody").text = balance < cost ? L("status.insufficient") :
                 F("confirm.owned", currency, request.payment == Free ? state.freeRemaining : balance);
-            string itemId = request.payment switch
-            {
-                SummonBanner.MysticMedals => nameof(SummonState.mysticMedals),
-                SummonBanner.GalaxyBookmarks => nameof(SummonState.galaxyBookmarks),
-                EpicBookmarks => nameof(SummonState.epicBookmarks),
-                _ => Bookmarks
-            };
+            string itemId = PaymentItemId(request.payment);
             SetImage(view.Image("confirmFrame"), view.CurrencyFrame(itemId));
             SetImage(view.Image("confirmCoin"), PaymentIcon(request.payment));
         }

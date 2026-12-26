@@ -20,6 +20,22 @@ namespace AstralOath.Client.FoundationDemo
         private RectTransform Banner => Bindings.Require<Image>("surface").rectTransform;
         public override void Validate(){_=Dismiss;_=Title;_=Message;_=CloseLabel;_=Banner;}
 
+        // caption 为通用弹板标题。消除按钮排版换行，按横幅宽度单行缩放，复用时从原字号重新适配。
+        internal void SetTitle(string caption)
+        {
+            GameText title = Title;
+            // 标题跟随 BannerTextLayout 使用横幅的 76% 宽度，保持横竖比变化时的锚点。
+            if (!title.enableAutoSizing)
+            {
+                title.fontSizeMax = title.fontSize;
+                title.fontSizeMin = Mathf.Min(12f, title.fontSizeMax);
+                title.enableAutoSizing = true;
+            }
+            title.enableWordWrapping = false;
+            title.text = (caption ?? "").Replace("\r", "").Replace("\n", "")
+                .Replace("\u2028", "").Replace("\u2029", "");
+        }
+
         internal BindingMap RankCap=>Bindings.Require<BindingMap>("rankCap");
 
         internal WindowFade OpenBanner(BindingScope opening,bool rankCap=false)

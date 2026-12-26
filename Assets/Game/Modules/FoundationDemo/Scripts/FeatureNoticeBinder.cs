@@ -26,7 +26,8 @@ namespace AstralOath.Client.FoundationDemo
         public void Open(BindingScope scope,string title,string message,string closeLabel,Action close)
         {
             view.Title.richText=view.Message.richText=view.CloseLabel.richText=false;
-            view.Title.text=title??"";view.Message.text=message??"";view.CloseLabel.text=closeLabel??"";
+            view.SetTitle(title);
+            view.Message.text=message??"";view.CloseLabel.text=closeLabel??"";
             Show(scope,close,false);
         }
 

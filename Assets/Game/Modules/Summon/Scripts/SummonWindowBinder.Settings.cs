@@ -14,7 +14,6 @@ namespace AstralOath.Client.Summon
 {
     public sealed partial class SummonWindowBinder
     {
-        private Sprite mysticMedalIcon;
         private BindingMap moonSlotHeader, medalSlotHeader;
         // 顶栏物品跟随当前池，独立于抽卡报价和图集资源。
         public string SharedHeaderItemId { get; private set; } = nameof(SummonState.mysticMedals);
@@ -28,7 +27,6 @@ namespace AstralOath.Client.Summon
         {
             moonSlotHeader = view.Text("moonBalance").GetComponentInParent<BindingMap>(true);
             medalSlotHeader = view.Text("mysticBalance").GetComponentInParent<BindingMap>(true);
-            mysticMedalIcon = medalSlotHeader.Require<Image>("icon").sprite;
             var button = view.Button("epic");
             var icon = button.transform.GetChild(0).GetComponent<Image>();
             icon.rectTransform.anchoredPosition = new Vector2(0, 8);
@@ -61,13 +59,13 @@ namespace AstralOath.Client.Summon
             Hook("settingsClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
         }
 
-        // covenantFunds 表示誓约池可使用史诗书签。返回 void，在切池、领取、改设置和重新登录时刷新服务端状态。
         // covenantFunds 表示是否展示史诗书签，返回 void。同步顶栏身份与图标、金光传承石进度和设置。
         private void RenderSummonUtilities(bool covenantFunds)
         {
-            SharedHeaderItemId = covenantFunds ? nameof(SummonState.epicBookmarks) : nameof(SummonState.mysticMedals);
+            string payment = covenantFunds ? EpicBookmarks : SummonBanner.MysticMedals;
+            SharedHeaderItemId = PaymentItemId(payment);
             moonSlotHeader.gameObject.SetActive(!covenantFunds);
-            medalSlotHeader.Require<Image>("icon").sprite = covenantFunds ? view.Coin(true) : mysticMedalIcon;
+            medalSlotHeader.Require<Image>("icon").sprite = PaymentIcon(payment);
             medalSlotHeader.Require<GameObject>("plus").SetActive(!covenantFunds);
             long count = state == null ? 0 : Math.Max(0, state.drawTotal - state.stoneClaimed * 20);
             stoneRing.fillAmount = Math.Min(count, 20) / 20f;

@@ -16,6 +16,44 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FeatureNoticeTests
     {
+        // 无参数，返回协程。通用标题兼容按钮内换行、超长标题和同一实例再次显示短标题。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator BannerTitleStaysSingleLineAndResetsAfterLongContent([Values(1280,2348,2608)] int width)
+        {
+            int height = width == 1280 ? 960 : width == 2348 ? 1320 : 1200;
+            using var render = new AnchorRenderScope(new Vector2Int(width,height));
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/FeatureNotice.prefab");
+            var root = Object.Instantiate(prefab,render.Root.transform,false);
+            var view = FeatureNotice.ForInstance(root);
+            var binder = new FeatureNoticeBinder(view);
+            float original = view.Title.fontSize;
+            var output = System.Environment.GetEnvironmentVariable("ASTRAL_ENTRY_CAPTURE_DIR");
+            foreach (var (name,source,text) in new[]
+            {
+                ("Support","变更\n辅助英雄","变更辅助英雄"),
+                ("Long","在继续前请确认是否要将当前已选择的全部英雄从队伍中移除并解除他们的装备和神器","在继续前请确认是否要将当前已选择的全部英雄从队伍中移除并解除他们的装备和神器"),
+                ("Frame","变更边框","变更边框")
+            })
+            {
+                using var scope = new BindingScope(default);
+                binder.Open(scope,source,"功能尚未完成。","点击关闭",()=>{});
+                yield return new WaitForSecondsRealtime(.54f);
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                var title = view.Title;
+                title.ForceMeshUpdate();
+                if (!string.IsNullOrEmpty(output))
+                    render.Capture(new AnchorRenderScope.Frame{state=name,crop=new Rect(0,0,width,height)},output,null);
+                Assert.That(title.text,Is.EqualTo(text));
+                Assert.That(title.rectTransform.rect.width,Is.GreaterThanOrEqualTo(((RectTransform)root.transform).rect.width*.57f));
+                Assert.That(title.textInfo.lineCount,Is.EqualTo(1));
+                Assert.That(title.isTextTruncated || title.isTextOverflowing,Is.False);
+                Assert.That(title.GetParsedText(),Is.EqualTo(text));
+                if (name=="Long") Assert.That(title.fontSize,Is.LessThan(original));
+                else Assert.That(title.fontSize,Is.EqualTo(original).Within(.05f));
+            }
+        }
+
         [UnityTest]
         public IEnumerator RankCapUsesSeparateAmountsAndResetsWhenReused()
         {

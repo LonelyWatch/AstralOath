@@ -137,6 +137,63 @@ namespace AstralOath.Client.Tests
                 Assert.That(labels[i].fontSharedMaterial, Is.SameAs(originals[i]));
         }
 
+        // 无参数。模拟离开誓约池后从大厅复用同一窗口，检查各池同格的图、名称、说明、数量和报价。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator SharedTokenKeepsItsIdentityAcrossPageLifetimes()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2348,1320));
+            using var owner = new BindingScope(System.Threading.CancellationToken.None);
+            var locale = SummonClarityTests.Chinese();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab");
+            var output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            SummonWindow cached = null;
+            foreach (bool epic in new[] { true, false, true })
+            {
+                using (var page = new SummonClarityTests.Page(state =>
+                {
+                    state.banners[0].allowsEpicBookmarks = epic;
+                    state.banners[0].bookmarksPerDraw = 5;
+                    state.goldTransmitStones = 0;
+                    state.galaxyBookmarks = 0;
+                    state.epicBookmarks = 75;
+                    state.mysticMedals = 20;
+                    state.bookmarks = 30;
+                    state.skystones = 130;
+                },render,locale,cached: cached,owner: owner))
+                {
+                    cached ??= page.view;
+                    new HeaderItemBinder(page.scope,()=>Task.FromResult(prefab),locale.Resolve)
+                        .BindSummon(page.map, () => page.binder.SharedHeaderItemId);
+                    var token = page.map.Require<GameText>("mysticBalance").transform.parent.GetComponent<BindingMap>();
+                    var hold = token.Require<GameButton>("button").GetComponent<GameLongPress>();
+                    var pointer = new PointerEventData(EventSystem.current){ pointerId=4,eligibleForClick=true };
+                    yield return null;
+                    hold.OnPointerDown(pointer);
+                    yield return new WaitForSecondsRealtime(.35f);
+                    var tip = page.canvas.transform.GetChild(page.canvas.transform.childCount-1).GetComponent<BindingMap>();
+                    string id = epic ? "epicBookmarks" : "mysticMedals";
+                    string expected = epic ? "ToEpic" : "TokenTicketSpecial";
+                    var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/"+expected+".png");
+                    if (!string.IsNullOrEmpty(output))
+                    {
+                        render.Layer();
+                        render.Capture(new AnchorRenderScope.Frame {state="Reopen"+id,crop=new Rect(0,0,2348,1320)},output,null);
+                    }
+                    Assert.That(icon,Is.Not.Null);
+                    Assert.That(token.Require<Image>("icon").sprite,Is.SameAs(icon),id);
+                    Assert.That(token.Require<GameText>("value").text,Is.EqualTo(epic ? "75" : "20"));
+                    Assert.That(tip.Require<Image>("tooltipIcon").sprite,Is.SameAs(icon));
+                    Assert.That(tip.Require<GameText>("tooltipName").text,Is.EqualTo(epic ? "史诗书签" : "神秘奖牌"));
+                    Assert.That(tip.Require<GameText>("tooltipBody").text,Does.Contain(RewardItemText.Description(id)));
+                    var payment = typeof(SummonWindowBinder).GetMethod("PaymentIcon",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    Assert.That(payment.Invoke(page.binder,new object[] {epic ? "epic_bookmarks" : "mystic_medals"}),Is.SameAs(icon));
+                    hold.OnPointerUp(pointer);
+                }
+                yield return null;
+            }
+        }
+
         // 无参数，返回 IEnumerator。等待长按触发和松手关闭，验证同一资源格切换史诗书签与神秘奖牌后完整刷新通用物品提示。
         [UnityTest, Timeout(30000)]
         public IEnumerator SharedSummonTokenShowsCurrentItemOnHold()

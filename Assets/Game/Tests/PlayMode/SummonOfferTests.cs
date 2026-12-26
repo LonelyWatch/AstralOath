@@ -492,12 +492,20 @@ namespace AstralOath.Client.Tests
             var scroll=grid.parent.GetComponent<ScrollRect>();
             if (ids.Length > 9) Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height);
             else Assert.AreEqual(scroll.viewport.rect.height,scroll.content.rect.height);
+            var catalog = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var heroes = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset").heroes;
             foreach (Transform tile in grid)
             {
                 var map = tile.Find("Face").GetComponent<BindingMap>();
                 Assert.IsNotNull(map,"候选必须复用通用预制，不能只放一张图片");
                 Assert.IsNotNull(map.Require<Image>(artifact ? "icon" : "face").sprite);
-                Assert.IsTrue(map.Require<Image>("role").enabled);
+                string id = ids[tile.GetSiblingIndex()];
+                string job = artifact ? catalog.Find(id).template.HeroClass : heroes.Single(h=>h.id==id).heroClass;
+                var role = map.Require<Image>("role");
+                Assert.That(role.enabled,Is.EqualTo(!string.IsNullOrEmpty(job)),id);
+                if (string.IsNullOrEmpty(job)) Assert.That(role.sprite,Is.Null,id);
+                else Assert.That(role.sprite,Is.SameAs(heroes.First(h=>h.heroClass==job).role),id);
+                if (artifact) Assert.That(map.Require<Image>("icon").sprite,Is.SameAs(catalog.Find(id).combatIcon),id);
                 Assert.IsFalse(map.GetComponentsInChildren<Graphic>(true).Any(x=>x.raycastTarget),"子控件不能截获选中或滚动");
                 if (!artifact)
                 {

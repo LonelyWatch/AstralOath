@@ -71,14 +71,15 @@ namespace AstralOath.Client.Tests
             internal readonly BindingMap map;
             private readonly SummonApi api;
             private readonly bool ownsCanvas;
-            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null, IAssetService delayedArt = null, bool choiceOnly = false)
+            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null, IAssetService delayedArt = null, bool choiceOnly = false,
+                SummonWindow cached = null, BindingScope owner = null)
             {
                 ownsCanvas = render == null;
                 canvas = render?.Root ?? new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
                 if (ownsCanvas) canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var registry = new UIViewRegistry(); registry.Register<SummonWindow>();
                 var assets = new Assets();
-                view = registry.CreateAsync<SummonWindow>(assets, canvas.transform, scope).GetAwaiter().GetResult();
+                view = cached ?? registry.CreateAsync<SummonWindow>(assets, canvas.transform, owner ?? scope).GetAwaiter().GetResult();
                 map = view.Root.GetComponent<BindingMap>();
                 foreach (var sound in view.Root.GetComponentsInChildren<AudioSource>(true)) sound.mute = true;
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");

@@ -48,15 +48,15 @@ namespace AstralOath.Editor
                 var button = map.Require<GameButton>("epic");
                 button.GetComponentsInChildren<Image>(true).Single(icon => icon.transform.parent == button.transform).sprite =
                     SummonArt("token_hero2");
-                BindArtifactRewardArt(map);
+                BindSummonArtSources(map);
                 PrefabUtility.SaveAsPrefabAsset(root, SummonPrefabPath, out bool success);
                 if (!success) throw new InvalidOperationException("Failed to update summon currencies.");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
-        // map 为召唤窗口的根绑定表。返回 void，将装备页共用的神器装饰、职业和攻血图标预置到召唤窗口。
-        private static void BindArtifactRewardArt(BindingMap map)
+        // map 为召唤窗口的根绑定表。返回 void，将货币和神器装饰图源独立存放，避免换页后从已改写的余额格读回图标。
+        private static void BindSummonArtSources(BindingMap map)
         {
             var obj = new SerializedObject(map);
             var items = obj.FindProperty("entries");
@@ -64,6 +64,7 @@ namespace AstralOath.Editor
                 items.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue).ToHashSet();
             foreach (var (key, sprite) in new[]
             {
+                ("mysticCoin", Load<Sprite>(Common + "Textures/ItemIcon/TokenTicketSpecial.png")),
                 ("revealOrnament", ArtifactRestoreArt("arti_frame_deco_2")),
                 ("revealBorder", ArtifactRestoreArt("arti_frame_box")),
                 ("revealFiligree", SummonArt("arti_frame_deco_1")),
@@ -262,7 +263,7 @@ namespace AstralOath.Editor
             BuildSummonReveal(root, binding);
             binding.Add(("noticeToast", CreateDirectoryToast(root)));
             Bind(root, binding.ToArray());
-            BindArtifactRewardArt(root.GetComponent<BindingMap>());
+            BindSummonArtSources(root.GetComponent<BindingMap>());
             SummonRectAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonStageAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonDataAuthor.ConfigureNew(root.GetComponent<BindingMap>());

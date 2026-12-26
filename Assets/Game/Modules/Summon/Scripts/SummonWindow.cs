@@ -568,6 +568,7 @@ namespace AstralOath.Client.Summon
             _ = Text("confirmType");
             _ = Coin(false);
             _ = Coin(true);
+            _ = Image("mysticCoin");
             _ = Raw("upPortrait");
             for (int star = 0; star < 6; star++) _ = Panel("artifactStar" + star);
             _ = Raw("revealHero");
