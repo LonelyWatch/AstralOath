@@ -55,6 +55,16 @@ namespace AstralOath.Client.Home
             EnsureLoaded();
         }
 
+        private static bool MatchesArtwork(Sprite sprite, string id)
+        {
+            if (!sprite) return false;
+            string name = sprite.name;
+            string key = SourceAssetKey.Resolve(name);
+            if (key == id) return true;
+            // 旧母包的 SourceKeys 不含新增神器。仅允许未映射的 Ef… 文件名，后缀必须与业务 ID 完全相同。
+            return key == name && id.StartsWith("ef", StringComparison.Ordinal) && name == "E" + id.Substring(1);
+        }
+
         private void EnsureLoaded()
         {
             if (entries != null) return;
@@ -68,8 +78,8 @@ namespace AstralOath.Client.Home
             for (int index = 0; index < data.templates.Length; ++index)
             {
                 var row = data.templates[index];
-                if (!portraits[index] || SourceAssetKey.Of(portraits[index]) != row.id || !cards[index] || SourceAssetKey.Of(cards[index]) != row.id ||
-                    !combatIcons[index] || SourceAssetKey.Of(combatIcons[index]) != row.id)
+                if (!MatchesArtwork(portraits[index], row.id) || !MatchesArtwork(cards[index], row.id) ||
+                    !MatchesArtwork(combatIcons[index], row.id))
                     throw new InvalidOperationException("Missing original artwork for artifact " + row.id + ".");
                 indexed.Add(row.id, new Entry(parsed.Get(row.id), portraits[index], cards[index], combatIcons[index]));
             }

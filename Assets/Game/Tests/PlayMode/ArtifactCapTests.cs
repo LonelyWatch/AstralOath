@@ -20,6 +20,43 @@ namespace AstralOath.Client.Tests
 {
     public sealed class ArtifactCapTests
     {
+        [Test]
+        public void LegacyPlayerCanReadArtifactSpritesWithoutNameMappingsButRejectsMismatchedArt()
+        {
+            const string folder = "Assets/Game/Modules/Home/Configs/";
+            var source = AssetDatabase.LoadAssetAtPath<TextAsset>(folder + "ArtifactCatalog.json");
+            var rows = JsonUtility.FromJson<AstralOath.Shared.Battle.ArtifactCatalogData>(source.text).templates;
+            var original = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>(folder + "ArtifactArtCatalog.asset");
+            var entries = rows.Select(row => original.Find(row.id)).ToArray();
+            var portraits = entries.Select(entry => entry.portrait).ToArray();
+            var cards = entries.Select(entry => entry.card).ToArray();
+            var icons = entries.Select(entry => entry.combatIcon).ToArray();
+            var field = typeof(SourceAssetKey).GetField("names",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var saved = field.GetValue(null);
+            var copy = ScriptableObject.CreateInstance<ArtifactArtCatalog>();
+            try
+            {
+                // 模拟旧母包没有随热更发布的新贴图名称映射。
+                field.SetValue(null, new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal));
+                copy.Configure(source, portraits, cards, icons);
+                Assert.That(copy.Catalog.Templates.Count, Is.GreaterThanOrEqualTo(156));
+                foreach (var row in rows) Assert.That(copy.Find(row.id).template.Id, Is.EqualTo(row.id));
+                foreach (var art in new[] { portraits, cards, icons })
+                {
+                    var first = art[0];
+                    art[0] = art[1];
+                    Assert.Throws<InvalidOperationException>(() => copy.Configure(source, portraits, cards, icons));
+                    art[0] = first;
+                }
+            }
+            finally
+            {
+                field.SetValue(null, saved);
+                Object.DestroyImmediate(copy);
+            }
+        }
+
         [UnityTest]
         public IEnumerator PendingExperienceAtFifteenBlocksFurtherXpAndRemovalReopensIt() => Run(0,0, f=>
         {

@@ -200,6 +200,45 @@ Case 'YooSceneDoesNotExpandEmbeddedSceneClosure' {
     Write-FixtureFile $root 'Assets/Game/Modules/BattleScene/Resources/NativeShader.shader' 'Shader "BuiltIn/Changed" {}'
     Expect-Rejected $root $index 'Resources are embedded even in a hot module'
 }
+function New-ArtifactFixture([string]$Name) {
+    $root = New-Fixture $Name
+    $scene = 'Assets/Game/Modules/BattleScene/Scenes/BattleScene.unity'
+    $settings = 'ProjectSettings/EditorBuildSettings.asset'
+    $catalog = 'Assets/Game/Modules/Home/Configs/ArtifactCatalog.json'
+    $reference = 'artifactCatalog: {guid: 66666666666666666666666666666666}'
+    [IO.File]::AppendAllLines((Join-Path $root $settings), [string[]]@('', '  - enabled: 1', "    path: $scene", '    guid: 55555555555555555555555555555555'))
+    Write-FixtureFile $root $scene $reference
+    Write-FixtureFile $root "$scene.meta" 'guid: 55555555555555555555555555555555'
+    Write-FixtureFile $root $catalog '{"templates":[]}'
+    Write-FixtureFile $root "$catalog.meta" 'guid: 66666666666666666666666666666666'
+    return $root
+}
+$artifactPath = 'Assets/Game/Modules/Home/Configs/ArtifactCatalog.json'
+Case 'HotCatalogOnlyThroughEditorBattleScene' {
+    $root = New-ArtifactFixture 'BattleOnly'
+    $index = Save-Index $root
+    $archived = [IO.File]::ReadAllText($index)
+    Assert-True ($archived.Contains($artifactPath)) 'The historical full index must still include the catalog.'
+    Write-FixtureFile $root $artifactPath '{"templates":[{"id":"ef101"}]}'
+    Assert-AstralPlayerInputs -RepositoryRoot $root -IndexPath $index
+    Assert-True ([IO.File]::ReadAllText($index) -ceq $archived) 'Archived inputs changed.'
+    Write-FixtureFile $root 'Assets/Game/Bootstrap/PcWindow.cs' 'changed native logic'
+    Expect-Rejected $root $index 'catalog plus native input'
+}
+foreach ($edge in @(
+    @{name='Startup';path='Assets/Game/Modules/Fixture/Startup.prefab';guid='66666666666666666666666666666666'},
+    @{name='Resource';path='Assets/Resources/Entry.asset';guid='66666666666666666666666666666666'},
+    @{name='Core';path='Assets/Game/Core/Root.asset';guid='66666666666666666666666666666666'},
+    @{name='Scene';path='Assets/Game/Modules/Fixture/Startup.mat';guid='55555555555555555555555555555555'}
+)) {
+    Case ('CatalogAlsoEmbeddedBy' + $edge.name) {
+        $root = New-ArtifactFixture ('Embedded' + $edge.name)
+        Write-FixtureFile $root $edge.path ('m_Reference: {guid: ' + $edge.guid + '}')
+        $index = Save-Index $root
+        Write-FixtureFile $root $artifactPath '{"templates":[{"id":"ef101"}]}'
+        Expect-Rejected $root $index 'an embedded dependency must remain pinned'
+    }
+}
 Case 'MalformedAndTraversalIndexRejected' {
     $root = New-Fixture 'UnsafeIndex'
     $index = Save-Index $root

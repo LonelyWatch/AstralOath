@@ -70,7 +70,8 @@ function Test-AstralPlayerHotSource([string]$Path, $Owners, $HotNames) {
 
 function New-AstralPlayerInputIndex {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$RepositoryRoot)
+    param([Parameter(Mandatory)][string]$RepositoryRoot, [ref]$EmbeddedPaths)
+    if ($EmbeddedPaths) { $EmbeddedPaths.Value = $null }
     $root = [IO.Path]::GetFullPath($RepositoryRoot)
     if (-not [IO.Directory]::Exists($root)) { throw "Player input repository is missing: '$root'." }
     if ([IO.File]::GetAttributes($root) -band [IO.FileAttributes]::ReparsePoint) { throw 'Player input repository cannot be a reparse point.' }
@@ -242,7 +243,18 @@ function New-AstralPlayerInputIndex {
     }
     $textExtensions = @('.meta','.unity','.prefab','.asset','.mat','.controller','.overridecontroller','.anim','.playable','.rendertexture','.spriteatlas','.spriteatlasv2','.terrainlayer','.json','.xml','.txt','.shader','.shadergraph','.shadersubgraph','.compute','.cginc','.hlsl','.glslinc','.lighting')
     $serializedExtensions = @('.unity','.prefab','.asset','.mat','.controller','.overridecontroller','.anim','.playable','.rendertexture','.spriteatlas','.spriteatlasv2','.terrainlayer','.lighting')
-    while ($queue.Count) {
+    # 先遍历实际会打入播放器的依赖，再补齐编辑器场景，以保持历史 Full 索引逐项不变。
+    # 仅推迟编辑器场景列表中的这一条边。若启动场景、Resources 等也引用它，第一轮仍会完整遍历。
+    $editorScene = $null
+    while ($queue.Count -or $editorScene) {
+        if (!$queue.Count) {
+            if ($EmbeddedPaths) {
+                $EmbeddedPaths.Value = [Collections.Generic.HashSet[string]]::new($selected, [StringComparer]::OrdinalIgnoreCase)
+            }
+            & $addAsset $editorScene
+            $editorScene = $null
+            continue
+        }
         $path = $queue.Dequeue()
         $extension = [IO.Path]::GetExtension($path).ToLowerInvariant()
         if ($extension -notin $textExtensions) { continue }
@@ -255,7 +267,14 @@ function New-AstralPlayerInputIndex {
             $asset = $null
             # Builtin/registry GUIDs have no repository asset; manifest/lock pins
             # registry content. Known repository GUIDs must resolve to a real asset.
-            if ($guidPaths.TryGetValue($match.Groups[1].Value, [ref]$asset)) { & $addAsset $asset }
+            if (!$guidPaths.TryGetValue($match.Groups[1].Value, [ref]$asset)) { continue }
+            if ($path -ceq 'ProjectSettings/EditorBuildSettings.asset' -and
+                $asset -ceq 'Assets/Game/Modules/BattleScene/Scenes/BattleScene.unity' -and
+                $text.Substring(0,$match.Index) -cmatch '\n +path: Assets/Game/Modules/BattleScene/Scenes/BattleScene\.unity\r?\n +\z') {
+                $editorScene = $asset
+                continue
+            }
+            & $addAsset $asset
         }
     }
     $paths = [string[]]@($selected)
@@ -289,7 +308,8 @@ function Assert-AstralPlayerInputs {
         $old.Add($entry['path'], $entry['sha256'])
         $oldPaths.Add($entry['path'], $entry['path'])
     }
-    $current = New-AstralPlayerInputIndex -RepositoryRoot $root
+    $embedded = $null
+    $current = New-AstralPlayerInputIndex -RepositoryRoot $root -EmbeddedPaths ([ref]$embedded)
     $added = [Collections.Generic.List[string]]::new()
     $changed = [Collections.Generic.List[string]]::new()
     $remaining = [Collections.Generic.HashSet[string]]::new($old.Keys, [StringComparer]::OrdinalIgnoreCase)
@@ -300,6 +320,14 @@ function Assert-AstralPlayerInputs {
         # Exact path spelling is part of the portable input identity.
         $oldPath = $oldPaths[$entry.path]
         if ($hash -cne $entry.sha256 -or $oldPath -cne $entry.path) { $changed.Add($entry.path) }
+    }
+    # 旧索引间接记录了 Yoo 战斗场景使用的神器表。只有该表独自变更、原始路径完全一致、
+    # 且上方已证明原生依赖闭包不含它时，才可由热更资源交付。
+    $catalog = 'Assets/Game/Modules/Home/Configs/ArtifactCatalog.json'
+    if (!$added.Count -and !$remaining.Count -and $changed.Count -eq 1 -and $changed[0] -ceq $catalog -and
+        $oldPaths[$catalog] -ceq $catalog -and $null -ne $embedded -and !$embedded.Contains($catalog)) {
+        Write-Verbose 'Artifact catalog is referenced only through the editor battle scene.'
+        return
     }
     if ($added.Count -or $changed.Count -or $remaining.Count) {
         $examples = @(@($added) + @($changed) + @($remaining) | Select-Object -First 8) -join ', '

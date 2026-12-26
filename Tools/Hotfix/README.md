@@ -31,6 +31,8 @@
 
 - `UserSettings/HotfixLocal.json` 中 `HostRoot` 指向本机离线核验用的正式启动器目录，`HostDigest` 为该目录 `Files.sha256` 的小写 SHA-256，`HostFolder` 为远端桌面的原启动器文件夹名。`Reference.Windows` 和 `Reference.AndroidEtc2` 指向同盘、同母包的两份基准签名资源目录。
 - `RestoreInputs` 为 true 时使用 `UserSettings/HotfixInputs/Win64` 与 `Android-ETC2` 的私有兼容档，仅允许对隔离镜像还原已审核的精确补发差异。复原后仍需通过原始输入索引和 HybridCLR 兼容检查。原构建入口默认不开启。
+- 对 0.4.1 补发神器，保留母包内的 `SourceKeys.json` 和生成时的 `Config/NameMap.json`。使用兼容档逐项校验新旧哈希，只在隔离镜像恢复原编辑器生成器和测试输入。新图册由项目编辑器预先生成，热更逻辑通过序列化引用读取贴图并核对模板 ID。旧名称表未登记的 `Ef…` 文件只允许首字母与 `ef…` 不同。
+- `HotUpdateBuilder` 只将 GameHome 打入母包。为兼容旧索引，仍记录编辑器设置中 BattleScene 的依赖。只有唯一差异为业务表 `ArtifactCatalog.json` 且实际启动场景、Resources 等所有原生根均无法引用它时才允许随 Yoo 交付。其他差异、原生引用和不兼容的 HybridCLR 调用仍会中止打包。战斗规则变更须随游戏服务端一起维护发布。
 - `.artifacts/Hotfix/History/R版本号/Delivery.json` 必须保留已验签的原始回执，首次从已部署批次按字节复制，后续自动记录。不要重新序列化。日常工具要求正式 Windows、Android ETC2 两端，构建根和发行根分别为 `.artifacts/b`、`.artifacts/Releases`。
 - 保留上一版安卓资源目录或 `.artifacts/Hotfix/Verify` 中对应签名清单的硬链接。安卓纹理检查使用 .NET 10 和仅构建机使用的 AssetsTools.NET 3.0.6，首次使用需还原此包。装备图册检查见[装备卡图](../../Docs/Delivery/GearCards.md)。
 - 可先运行 `./Tools/Hotfix/Build.ps1 -Action Plan` 检查配置和线上版本，不生成新包。完整构建仍需足够的临时空间，在同一 NTFS 卷验签后相同资源通过硬链接复用。历史交付、构建、副本和备份目录均按只读管理，不原地修改文件。

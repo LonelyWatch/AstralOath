@@ -70,7 +70,8 @@ function Restore-HotfixInputs {
     $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $changes = foreach ($rule in $rules.entries) {
         $path = $rule['path']
-        if ($path -isnot [string] -or $path -cnotmatch '\A(Assets|Shared)/([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+\z' -or
+        if ($path -isnot [string] -or ($path -cne 'Config/NameMap.json' -and
+            $path -cnotmatch '\A(Assets|Shared)/([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+\z') -or
             !$seen.Add($path) -or $rule['sourceSha256'] -cnotmatch '^[a-f0-9]{64}$' -or !$rule.Contains('originalSha256')) {
             throw "无效或重复的热更输入路径：$path"
         }
@@ -78,8 +79,10 @@ function Restore-HotfixInputs {
         $hash = $rule.originalSha256
         $source = $rule.sourceSha256
         if ($null -eq $hash) {
-            if ($originals.ContainsKey($path) -or $path -cnotmatch '^Assets/(ThirdParty/FMOD/)?Plugins/') {
-                throw "仅允许移除母包索引外的已核准补发插件：$path"
+            # 神器图册已由编辑器生成，旧母包的原始生成器仍在 ArenaUiBuilder 中。
+            $author = $path -cin 'Assets/Game/Editor/ArtifactArtAuthor.cs','Assets/Game/Editor/ArtifactArtAuthor.cs.meta'
+            if ($originals.ContainsKey($path) -or (!$author -and $path -cnotmatch '^Assets/(ThirdParty/FMOD/)?Plugins/')) {
+                throw "仅允许移除母包索引外的已核准补发插件或神器编辑器生成器：$path"
             }
         } elseif ($hash -cnotmatch '^[a-f0-9]{64}$' -or !$originals.ContainsKey($path) -or
             $originals[$path].path -cne $path -or $originals[$path].sha256 -cne $hash -or
