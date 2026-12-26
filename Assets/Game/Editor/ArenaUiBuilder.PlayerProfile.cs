@@ -47,11 +47,9 @@ namespace AstralOath.Editor
             Paint(column,ProfileArt("RecordColumnRule"),Color.white,false,true).pixelsPerUnitMultiplier=1/1.5f;
             var card=ProfileFixed(content,"Forest personal card",60,79.35f,538.65f,795.15f);
             Paint(card,ProfileArt("Forest"),Color.white);card.gameObject.AddComponent<RectMask2D>();
-            // 00:13's forest card crops the feet. Its dynamic actor is not stored in user_profile.csb;
-            // 1.3 and top31 are the measured composition relative to the already verified forest viewport.
-            // Retain a square RT and enlarge/reposition the square itself, never stretch the actor.
+            // 动图覆盖森林上边缘，实际构图由 FrameToStage 相对卡片定位。保留方形画布及外层裁剪。
             const float portraitSquare=795.15f*1.3f;
-            var portrait=ProfileFixed(card,"Representative hero",(538.65f-portraitSquare)*.5f,31,portraitSquare,portraitSquare).gameObject.AddComponent<RawImage>();portrait.raycastTarget=false;Link("portrait",portrait);
+            var portrait=ProfileFixed(card,"Representative hero",(538.65f-portraitSquare)*.5f,-1,portraitSquare,portraitSquare).gameObject.AddComponent<RawImage>();portrait.raycastTarget=false;Link("portrait",portrait);
             var avatar = Avatar(content, "Account avatar", 0, 0, 0, 0);
             PlaceProfileHeader((RectTransform)avatar.transform, 684, 67.5f, 180, 180);
             var avatarFace = avatar.Require<Image>("portrait");

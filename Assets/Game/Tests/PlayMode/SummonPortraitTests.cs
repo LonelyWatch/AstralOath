@@ -29,6 +29,9 @@ namespace AstralOath.Client.Tests
         [UnityTest,Timeout(90000)] public IEnumerator RaviPosterKeepsVisibleHairInsideTheActualPortraitCamera()=>Check("c1019",true);
         [UnityTest,Timeout(90000)] public IEnumerator IseriaPosterKeepsTheSameSourceScaleAndFacePosition()=>Check("c1024",false);
 
+        // 无参数。返回宽屏实际立绘取景验证过程，允许发梢延伸到屏幕以外。
+        [UnityTest,Timeout(90000)] public IEnumerator KisePosterCoversTheWideViewport()=>Check("c1006",false);
+
         static IEnumerator Check(string id,bool assertCoverage)
         {
             string output=Environment.GetEnvironmentVariable("ASTRAL_RAVI_POSTER_QA");
@@ -71,6 +74,14 @@ namespace AstralOath.Client.Tests
                     var player=(ISkeletonPlayer)typeof(HeroRosterPortrait).GetField("player",Private).GetValue(portrait);
                     var camera=(Camera)typeof(HeroRosterPortrait).GetField("camera",Private).GetValue(portrait);
                     var image=map.Require<RawImage>("upPortrait");
+                    var surface=image.rectTransform;
+                    var panel=(RectTransform)surface.parent;
+                    Assert.That(surface.rect.width,Is.GreaterThanOrEqualTo(panel.rect.width+2f*Mathf.Abs(surface.anchoredPosition.x)-.2f),size.ToString());
+                    Assert.That(camera.aspect,Is.EqualTo(surface.rect.width/surface.rect.height).Within(.001f),size.ToString());
+                    var bounds=new Vector3[4];
+                    surface.GetWorldCorners(bounds);
+                    Assert.That(panel.InverseTransformPoint(bounds[0]).x,Is.LessThanOrEqualTo(panel.rect.xMin+.1f));
+                    Assert.That(panel.InverseTransformPoint(bounds[2]).x,Is.GreaterThanOrEqualTo(panel.rect.xMax-.1f));
                     Assert.That(player,Is.Not.Null);player.Seek(0);
                     Assert.That(player.TryGetBoneSkeletonPosition("ui_face",out var face),Is.True);
                     float nativeSize=face.y*.5f*1.04f;

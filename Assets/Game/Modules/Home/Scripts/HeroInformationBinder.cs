@@ -19,7 +19,7 @@ namespace AstralOath.Client.Home
             var dismiss=map.Require<GameButton>("close");
             dismiss.KeepBrightnessOnPress=true;
             Hook(dismiss,()=>close());
-            var portrait= new HeroRosterPortrait(map.Require<RawImage>("animated"),1024,true,15000,1.19f,.18f);
+            var portrait= new HeroRosterPortrait(view.FitPortrait(scope),1024,true,15000,1.19f,.18f,matchSurfaceAspect:true);
             var images=new HeroArtImages(characterArt,scope);
             portrait.Attach(characterArt,scope);
             portrait.ShowWithFallback(hero,images,map.Require<Image>("illustration"));

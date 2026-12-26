@@ -362,6 +362,9 @@ namespace AstralOath.Client.Summon
                 if (fourHint) Object.Destroy(fourHint.transform.parent.gameObject);
                 fiveHint = fourHint = null;
             });
+            var poster = Raw("upPortrait").GetComponent<AspectRatioFitter>();
+            float authoredAspect = poster.aspectRatio;
+            scope.Add(() => { if (poster) poster.aspectRatio = authoredAspect; });
             var wishDialog = (RectTransform)Text("wishTitle").transform.parent;
             var results = Items("resultItems");
             var portraits = Items("wishPortraitStrip");
@@ -398,7 +401,7 @@ namespace AstralOath.Client.Summon
                 Vector2 size = viewport.rect.size;
                 if (size == lastSize || size.x <= 0f || size.y <= 0f) return;
                 lastSize = size;
-                LayoutTail(Bindings);
+                LayoutTail(Bindings, authoredAspect);
                 if (lastTab) LayoutBannerScroll(lastTab, selectedTab, resized: true);
                 PositionPickupCaption();
                 CoverMoonBackdrop();
@@ -419,7 +422,7 @@ namespace AstralOath.Client.Summon
 
         // Responsive regions share the existing View resize lifecycle; authored nodes keep
         // standard point anchors. Fonts, aspect fitters and the original hierarchy stay owned here.
-        internal static void LayoutTail(BindingMap map)
+        internal static void LayoutTail(BindingMap map, float authoredAspect)
         {
             RectTransform R(string key)
             {
@@ -488,7 +491,11 @@ namespace AstralOath.Client.Summon
             Box(wish,1696.464f,960.12f,((RectTransform)wish.parent).rect.width*-.0005f,24.2999763f);
 
             var portrait=R("upPortrait");float posterWidth=((RectTransform)portrait.parent).rect.width;
-            Box(portrait,1701*portrait.GetComponent<AspectRatioFitter>().aspectRatio,1701,posterWidth*-.084f,-310.500031f);
+            float offset=posterWidth*-.084f;
+            // 相机跟随画布宽高比。用原始宽高比作下限，旋转后也可缩回，头部位置和身高不变。
+            var fitter=portrait.GetComponent<AspectRatioFitter>();
+            fitter.aspectRatio=Mathf.Max(authoredAspect,(posterWidth+2f*Mathf.Abs(offset)+2f)/1701f);
+            Box(portrait,1701*fitter.aspectRatio,1701,offset,-310.500031f);
             var caption=(RectTransform)R("featuredHero").parent;
             Box(caption,459,210,posterWidth*-.332f,PickupCaptionY);
             var artifact=R("artifactFrame");

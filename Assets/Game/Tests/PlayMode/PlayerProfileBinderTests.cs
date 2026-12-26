@@ -386,6 +386,85 @@ namespace AstralOath.Client.Tests
             }
             finally{UnityEngine.Object.DestroyImmediate(canvas);}
         }
+        [UnityTest]
+        public IEnumerator HomeAvatarFitsTheVisibleGoldRing() => Done(CheckRing());
+
+        private async Task CheckRing()
+        {
+            var root = new GameObject("Header ring", typeof(RectTransform), typeof(Canvas));
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            try
+            {
+                var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HomeWindow.prefab");
+                using var scope = new BindingScope(default);
+                var registry = new UIViewRegistry();
+                registry.Register<HomeWindow>();
+                var view = await registry.CreateAsync<HomeWindow>(new Assets { prefab = source }, root.transform, scope);
+                view.Root.SetActive(true);
+                var face = view.ProfileAvatar;
+                var frame = view.ProfileFrame;
+                var binder = new HomeWindowBinder(view, null, null, null, null, default);
+                binder.ApplyPlayerHeader("旅行者", AssetDatabase.LoadAssetAtPath<Sprite>(
+                    "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2062/Ui/List/C2062S.png"),
+                    rank: 20, experience: .28f);
+                Assert.That(face.sprite, Is.Not.Null);
+                Canvas.ForceUpdateCanvases();
+                await Capture(root, "HeaderRing", 2464, 1200);
+                var mask = (RectTransform)face.transform.parent;
+                // ProfileBorderBase 的 148 像素画布中，内径约 106，描边外径约 118。
+                float diameter = frame.rectTransform.rect.height;
+                Assert.That(mask.rect.height, Is.InRange(diameter * 108 / 148, diameter * 115 / 148));
+                Assert.That(face.rectTransform.rect.height, Is.EqualTo(mask.rect.height).Within(.1f));
+                Assert.That(mask.GetComponent<Mask>(), Is.Not.Null);
+                Assert.That(mask.rect.width, Is.EqualTo(mask.rect.height).Within(.1f));
+            }
+            finally { UnityEngine.Object.Destroy(root); }
+        }
+
+        [UnityTest]
+        public IEnumerator ProfileUmbrellaUsesTheWholeForestViewport() => Done(CheckForest());
+
+        private async Task CheckForest()
+        {
+            var root = new GameObject("Profile forest", typeof(RectTransform), typeof(Canvas));
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            try
+            {
+                using var scope = new BindingScope(default);
+                var registry = new UIViewRegistry();
+                registry.Register<ProfileView>();
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+                var view = await registry.CreateAsync<ProfileView>(new Assets { prefab = prefab }, root.transform, scope);
+                var data = Data("self", true);
+                data.avatarId = "c2062";
+                data.displayName = "旅行者";
+                data.rank = new ProfileRank { available = true, value = 20 };
+                using var session = new PlayerProfileSession(new Api { self = data });
+                var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+                var characters = await CharacterUiArt.CreateAsync(new ProfileChatArtTestAssets(), scope);
+                var binder = new PlayerProfileBinder(view, scope, session, () => {}, _ => {}, heroArt: art, characterArt: characters);
+                await binder.OpenAsync(null, default);
+                var image = view.Map.Require<RawImage>("portrait");
+                for (int i = 0; i < 120 && !image.texture; i++) await Task.Yield();
+                Canvas.ForceUpdateCanvases();
+                await Capture(root, "Forest", 1920, 1080);
+                await Capture(root, "ForestWide", 2464, 1200);
+                Assert.That(image.texture, Is.TypeOf<RenderTexture>());
+                var card = (RectTransform)image.transform.parent;
+                var corners = new Vector3[4];
+                image.rectTransform.GetWorldCorners(corners);
+                var min = card.InverseTransformPoint(corners[0]);
+                var max = card.InverseTransformPoint(corners[2]);
+                Assert.That(card.GetComponent<RectMask2D>().enabled, Is.True, "保留卡面外沿的剪裁");
+                Assert.That(max.y, Is.GreaterThanOrEqualTo(card.rect.yMax - .1f), "上方不能有空白带");
+                Assert.That(min.y, Is.LessThanOrEqualTo(card.rect.yMin + .1f));
+                Assert.That(max.x, Is.GreaterThanOrEqualTo(card.rect.xMax - .1f));
+                Assert.That(min.x, Is.LessThanOrEqualTo(card.rect.xMin + .1f));
+                Assert.That(max.x - min.x, Is.EqualTo(max.y - min.y).Within(.1f), "方形画面不能拉伸");
+            }
+            finally { UnityEngine.Object.Destroy(root); }
+        }
+
         private static async Task Capture(GameObject root,string name,int width,int height)
         {
             string folder=Environment.GetEnvironmentVariable("ASTRAL_PROFILE_CAPTURE_DIR");if(string.IsNullOrEmpty(folder))return;Directory.CreateDirectory(folder);

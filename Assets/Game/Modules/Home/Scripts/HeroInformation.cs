@@ -9,6 +9,27 @@ namespace AstralOath.Client.Home
         public const string Address = "home/hero-information";
         public override string PrefabPath => Address;
         internal BindingMap Map => Bindings;
+        // scope 在详情关闭时还原预制布局。返回覆盖可见面板的立绘，偏置和取景高度保持不变。
+        internal RawImage FitPortrait(AstralOath.Client.Core.BindingScope scope)
+        {
+            var image = Bindings.Require<RawImage>("animated");
+            var rect = image.rectTransform;
+            var min = rect.anchorMin;
+            var max = rect.anchorMax;
+            var size = rect.sizeDelta;
+            rect.anchorMin = new Vector2(0, min.y);
+            rect.anchorMax = new Vector2(1, max.y);
+            rect.sizeDelta = new Vector2(2f * Mathf.Abs(rect.anchoredPosition.x) + 2f, size.y);
+            scope.Add(() =>
+            {
+                if (!rect) return;
+                rect.anchorMin = min;
+                rect.anchorMax = max;
+                rect.sizeDelta = size;
+            });
+            return image;
+        }
+
         internal void PlaceRarity(GameText name)
         {
             var rail = Bindings.Require<RectTransform>("stars");

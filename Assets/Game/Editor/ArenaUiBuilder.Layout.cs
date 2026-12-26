@@ -15,6 +15,13 @@ namespace AstralOath.Editor
         private static readonly Color Blue = new Color32(12, 32, 58, 245);
         private static readonly Color Deep = new Color32(7, 13, 24, 240);
 
+        // ProfileBorderBase 的 148 像素画布内，金圈内径约 106，圆心在 (73, 72.5)。
+        // 留两像素压在金边下方，仅校准大厅使用的此款边框。
+        private const float HeaderBorderSize = 163.17f;
+        private const float HeaderBorderUnit = HeaderBorderSize / 148f;
+        private const float HeaderFaceSize = 110f * HeaderBorderUnit;
+        private static readonly Vector2 HeaderBorderOffset = new Vector2(HeaderBorderUnit, -1.5f * HeaderBorderUnit);
+
         [MenuItem("Tools/UI/刷新玩家头像局部样式")]
         public static void RefreshPlayerAvatarOverrides()
         {
@@ -26,7 +33,7 @@ namespace AstralOath.Editor
 
             // Read the current owners, including independent migrations adopted since Before.
             // A whole-page prefab save can rewrite unrelated concrete IDs/property references.
-            // This narrow serialized migration preserves every byte outside eight declared Rects
+            // This narrow serialized migration preserves every byte outside the declared Rects
             // and the corresponding new layout-style values; a second run is identical.
             var candidates = new Dictionary<string, string>();
             string draftPath = Arena + "Res/Prefab/ArenaDraft.prefab";
@@ -45,8 +52,14 @@ namespace AstralOath.Editor
             candidates.Add(draftPath, draft);
             string homePath = Home + "Res/Prefab/HomeWindow.prefab";
             candidates.Add(homePath, PlayerStyleInstance(ReadPlayerStyleOwner(homePath), "7348664816896449237", body =>
-                PlayerStyleValues(PlayerStyleRect(body, "4830646712154257097", Vector2.one * 163.17f, Vector2.zero), id,
-                    new[] { "frameSize.x", "frameSize.y", "framePosition.x", "framePosition.y" }, new[] { 163.17f, 163.17f, 0f, 0f })));
+            {
+                body = PlayerStyleRect(body, "4830646712154257097", Vector2.one * HeaderBorderSize, HeaderBorderOffset);
+                body = PlayerStyleRect(body, "1815612300683818950", Vector2.one * HeaderFaceSize, Vector2.zero);
+                body = PlayerStyleRect(body, "6907738138960529805", Vector2.one * HeaderFaceSize, Vector2.zero);
+                return PlayerStyleValues(body, id,
+                    new[] { "frameSize.x", "frameSize.y", "framePosition.x", "framePosition.y", "plateSize", "clipSize" },
+                    new[] { HeaderBorderSize, HeaderBorderSize, HeaderBorderOffset.x, HeaderBorderOffset.y, HeaderFaceSize, HeaderFaceSize });
+            }));
             string inventoryPath = Home + "Res/Prefab/HeroInventory.prefab";
             candidates.Add(inventoryPath, PlayerStyleInstance(ReadPlayerStyleOwner(inventoryPath), "1162228848346357039", body =>
                 PlayerStyleValues(PlayerStyleRect(body, "8805524695981705611", Vector2.one * 99.44f, Vector2.zero), id,
@@ -145,7 +158,9 @@ namespace AstralOath.Editor
             avatarRect.anchorMin=avatarRect.anchorMax=Vector2.up;avatarRect.pivot=Vector2.one*.5f;avatarRect.anchoredPosition=new Vector2(61,-55.509f)*HomeDesignScale;avatarRect.sizeDelta=Vector2.one*71.68f*HomeDesignScale;
             var face=avatar.Require<Image>("portrait");face.sprite=null;face.enabled=false;
             var avatarFrame=avatar.Require<Image>("frame");avatarFrame.sprite=Load<Sprite>(Home+"Res/Textures/Header/ProfileBorderBase.png");
-            var avatarLayout=avatar.GetComponent<PlayerAvatarLayout>();avatarLayout.SetFrame(Vector2.one*163.17f,Vector2.zero);
+            var avatarLayout=avatar.GetComponent<PlayerAvatarLayout>();
+            avatarLayout.SetFrame(Vector2.one * HeaderBorderSize, HeaderBorderOffset);
+            avatarLayout.SetFaceSizes(HeaderFaceSize, HeaderFaceSize);
             UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(avatarLayout);
             RectTransform HeaderRect(string name,float x,float y,float w,float h){var r=HomeRightRect(profile,name,x,y,w,h,new Vector2(0,1));r.anchorMin=r.anchorMax=Vector2.up;return r;}
             // lobby_ui_renew/txt_top_title uses a 24 pt daum face at 77% scale.

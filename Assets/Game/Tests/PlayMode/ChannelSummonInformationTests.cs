@@ -157,6 +157,9 @@ namespace AstralOath.Client.Tests
                 rows[0].Require<GameButton>("rewardButton").onClick.Invoke();
                 yield return null;
                 var info=opened.Root.GetComponent<BindingMap>();
+                var surface=info.Require<RawImage>("animated").rectTransform;
+                var panel=(RectTransform)surface.parent;
+                Assert.That(surface.rect.width,Is.GreaterThanOrEqualTo(panel.rect.width+2f*Mathf.Abs(surface.anchoredPosition.x)-.2f));
                 Assert.That(info.Require<GameText>("name").text,Is.EqualTo(hero.name));
                 Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(info.Require<Image>("imprintFormation").sprite),Is.EqualTo("hero_dedi_p_1234"));
                 Assert.That(info.Require<GameText>("imprintLabel").text,Does.Contain("攻击力"));
