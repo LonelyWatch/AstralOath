@@ -6,13 +6,13 @@ namespace AstralOath.Admin;
 internal static partial class AdminQueries
 {
     // tx 为 MySqlTransaction 只读快照，id 为 string 玩家编号，ct 为 CancellationToken 超时。
-    // 返回 Task<IResult>，提供档案和登录身份是否存在，不返回登录凭据或联系方式。
+    // 返回 Task<IResult>，仅在已授权的单人档案提供注册邮箱。列表、导出和操作预览不读取邮箱。
     private static async Task<IResult> Player(MySqlTransaction tx,string id,CancellationToken ct)
     {
         var (head,_) = await Load(tx,Lists["players"],1,1,"",id,ct);
         if (head.Rows.Count == 0) return Results.NotFound(new { error = "未找到该玩家。" });
         var player = head.Rows[0];
-        bool hasAccount;
+        string? registrationEmail;
         var summary = head.Columns.Skip(2).Take(6).Select(c => new { label=c.Label,value=player[c.Key] }).ToList();
         using (var cmd = Query(tx,"""
             SELECT COALESCE(g.balance,0),COALESCE(e.balance,0),COALESCE(m.skystones,0),COALESCE(m.mystic_medals,0),
@@ -22,8 +22,9 @@ internal static partial class AdminQueries
                 (SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@id AND realm_id=@realm),
                 (SELECT COUNT(*) FROM inventory_artifact WHERE player_id=@id AND realm_id=@realm),
                 (SELECT COUNT(*) FROM summon_storage WHERE player_id=@id AND realm_id=@realm),
-                EXISTS(SELECT 1 FROM entry_account WHERE player_id=@id) AS hasAccount
+                a.email AS registrationEmail
             FROM arena_player p
+            LEFT JOIN entry_account a ON a.player_id=p.id
             LEFT JOIN inventory_artifact_material g ON g.player_id=p.id AND g.realm_id=@realm AND g.material_id='gold'
             LEFT JOIN inventory_artifact_material e ON e.player_id=p.id AND e.realm_id=@realm AND e.material_id='energy'
             LEFT JOIN summon_wallet_materials m ON m.player_id=p.id AND m.realm_id=@realm
@@ -33,7 +34,8 @@ internal static partial class AdminQueries
             cmd.Parameters.AddWithValue("@id",id);
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             await reader.ReadAsync(ct);
-            hasAccount = reader.GetBoolean(reader.GetOrdinal("hasAccount"));
+            int emailColumn = reader.GetOrdinal("registrationEmail");
+            registrationEmail = reader.IsDBNull(emailColumn) ? null : reader.GetString(emailColumn);
             string[] labels = ["金币","行动力记录值","天空石","神秘奖牌","金光传承石","银河书签","誓约书签","史诗书签",
                 "英雄","装备","神器","召唤暂存"];
             for (int i=0;i<labels.Length;++i)
@@ -53,6 +55,7 @@ internal static partial class AdminQueries
             var (grid,_) = await Load(tx,list,1,20,"",id,ct);
             sections.Add(grid with { Columns=grid.Columns.Where(c => c.Key is not ("playerId" or "realm" or "name")).ToArray() });
         }
-        return Results.Ok(new { playerId=id, name=player["name"], realm=Realm, uid=player["uid"], registered=player["registered"], hasAccount, summary, sections });
+        return Results.Ok(new { playerId=id, name=player["name"], realm=Realm, uid=player["uid"], registered=player["registered"],
+            hasAccount=registrationEmail is not null, registrationEmail, summary, sections });
     }
 }

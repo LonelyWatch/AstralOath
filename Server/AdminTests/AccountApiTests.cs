@@ -69,6 +69,7 @@ public sealed class AccountApiTests
         anon.BaseAddress = new Uri(Url);
         anon.DefaultRequestHeaders.Add("Origin", Url);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anon.PostAsJsonAsync(Execute, new {})).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anon.GetAsync("/api/players/" + new string('a', 32))).StatusCode);
         using var http = await Login(app);
         string playerId = Guid.NewGuid().ToString("N");
         Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsJsonAsync(Preview, new {playerId,action="any"})).StatusCode);
@@ -116,6 +117,14 @@ public sealed class AccountApiTests
         await create.ExecuteNonQueryAsync(ct);
         try
         {
+            using var profile = await http.GetAsync("/api/players/" + playerId, ct);
+            profile.EnsureSuccessStatusCode();
+            Assert.True(profile.Headers.CacheControl?.NoStore);
+            var detail = await profile.Content.ReadFromJsonAsync<JsonElement>(ct);
+            Assert.Equal(name + "@example.test", detail.GetProperty("registrationEmail").GetString());
+            var list = await http.GetStringAsync("/api/list/players?q=" + playerId, ct);
+            Assert.DoesNotContain("registrationEmail", list);
+            Assert.DoesNotContain("@example.test", list);
             // action 为 string 预览动作。返回 Task<string> 一次性确认令牌。
             async Task<string> Token(string action)
             {
@@ -147,6 +156,7 @@ public sealed class AccountApiTests
             playerId = newId;
             var player = await http.GetFromJsonAsync<JsonElement>("/api/players/" + newId, ct);
             Assert.True(player.GetProperty("hasAccount").GetBoolean());
+            Assert.Equal(name + "@example.test", player.GetProperty("registrationEmail").GetString());
             Assert.False(player.GetProperty("registered").GetBoolean());
             token = await Token("delete");
             using (var rename = Sql("UPDATE arena_player SET display_name='changed' WHERE id=@id"))

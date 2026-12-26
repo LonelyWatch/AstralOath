@@ -412,12 +412,15 @@ async function profile(id,area){
     const send=button('给此玩家发邮件',()=>writeTo(p.playerId),'primary','send');
     if(!p.registered){send.disabled=true;send.title='尚未建立区服档案';}
     const tabs=div('tabbar'), content=div('card');
+    const mailbox=p.hasAccount===true && p.playerId===id && p.registrationEmail
+      ?copyButton(p.registrationEmail,false):hint('未绑定邮箱');
+    const contact=div('inline wrap account-email',hint('注册邮箱'),mailbox);
     const actions=div('bar',div('inline wrap',hint('玩家 ID'),copyButton(id,false)));
     if(p.hasAccount===true && p.playerId===id && typeof p.uid==='string' && /^\d{10}$/.test(p.uid)){
       actions.append(div('inline',button('重置进度',()=>previewAccount(p,'reset')),
         button('删除账号',()=>previewAccount(p,'delete'),'danger-link')));
     }
-    $('body').replaceChildren(div('bar',identity,send),actions,summary(p.summary),hint('各分类最多显示 20 条。可在相应列表输入玩家 ID 查看更多。'),tabs,content);
+    $('body').replaceChildren(div('bar',identity,send),actions,contact,summary(p.summary),hint('各分类最多显示 20 条。可在相应列表输入玩家 ID 查看更多。'),tabs,content);
     p.sections.forEach(s=>{
       const tab=button(s.title,()=>{
         [...tabs.children].forEach(b=>b.classList.toggle('active',b===tab));

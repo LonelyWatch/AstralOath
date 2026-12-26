@@ -81,6 +81,8 @@ public sealed class QueryTests
         Assert.Equal(id, detail.GetProperty("playerId").GetString());
         Assert.Equal(player.GetProperty("registered").GetBoolean(),detail.GetProperty("registered").GetBoolean());
         Assert.True(detail.GetProperty("sections").GetArrayLength() >= 10);
+        Assert.Equal(detail.GetProperty("hasAccount").GetBoolean(),
+            detail.GetProperty("registrationEmail").ValueKind == JsonValueKind.String);
         Assert.Equal(1, (await Get("/api/list/players?q=" + id)).GetProperty("total").GetInt64());
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/players/" + new string('0',32))).StatusCode);
     }

@@ -412,6 +412,17 @@ test('失效附件需主动更换或移除，不能直接提交',async()=>{
 });
 
 const player={playerId:'a'.repeat(32),uid:'1098765432',name:'样例',realm:'test',registered:true,hasAccount:true,summary:[],sections:[]};
+// 无参数，返回 Promise<void>。邮箱只在查看单个玩家后出现，游客和未入区账号分开处理。
+test('查看档案时展示完整可复制的注册邮箱，游客不显示地址', async()=>{
+  const email='sample+123456789123456789@example.test';
+  const member=await panel([],null,false,{player:{...player,registered:false,registrationEmail:email}});
+  await member.find('查看档案').onclick();
+  assert.equal(member.find(email).title,'点击复制 '+email);
+  assert.ok(member.walk(member.nodes.body).some(n=>n.children.includes('注册邮箱')));
+  const guest=await panel([],null,false,{player:{...player,hasAccount:false,registrationEmail:null}});
+  await guest.find('查看档案').onclick();
+  assert.ok(guest.walk(guest.nodes.body).some(n=>n.children.includes('未绑定邮箱')));
+});
 // 注册后尚未入区的登录身份仍可删除。无参数，返回 Promise<void>。
 test('未入区正式账号可管理但不能收件，游客即使入区也不能管理',async()=>{
   const {find,calls}=await panel([],null,false,{player:{...player,registered:false}});

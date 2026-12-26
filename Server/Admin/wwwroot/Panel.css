@@ -32,6 +32,9 @@ button:active:not(:disabled){transform:translateY(1px)}
 .danger:hover:not(:disabled){background:#991c2e;border-color:#991c2e;color:white}
 .account-warning{border-radius:8px;color:#922437;background:#fff3f4;padding:12px 14px;line-height:1.75;overflow-wrap:anywhere}
 .account-warning p{margin-top:4px}
+.account-email{margin:8px 0 16px}
+.account-email button.id{white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%;min-width:0;user-select:text}
+.account-email svg{flex-shrink:0}
 .icon,.quiet,.link{border-color:transparent;background:none}
 .icon,.quiet{padding:7px;color:#516580}
 .icon{width:36px;height:36px}
