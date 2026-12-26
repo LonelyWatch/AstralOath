@@ -17,6 +17,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -113,6 +114,94 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => Find<Button>("Tap to start"), "Back must return to the ready page.");
             Assert.That(server.Selections, Is.EqualTo(1));
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
+        }
+
+        // 打开真实注册页并检查首次点击的光标与插入位置。无参数，返回 IEnumerator 驱动逐帧验证。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator RegistrationShowsCaretAndInsertsAtFirstClick()
+        {
+            Boot("", requireAccount: false);
+            yield return Wait(() => Find<Button>("Open registration"), "Login form did not show.");
+            Find<Button>("Open registration").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Send code"), "Registration form did not show.");
+            var account = Find<TMP_InputField>("entry.account");
+            Assert.That(account.caretBlinkRate, Is.GreaterThan(0));
+            account.caretBlinkRate = 0; // 固定光标亮相位，避免截图受测试机帧耗时影响。
+            account.text = "abc123";
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var label = account.textComponent;
+            var glyph = label.textInfo.characterInfo[3];
+            var screenPoint = RectTransformUtility.WorldToScreenPoint(null, label.transform.TransformPoint(
+                new Vector3(glyph.origin + (glyph.xAdvance - glyph.origin) * .15f, glyph.baseLine, 0)));
+            var click = new PointerEventData(EventSystem.current) { position = screenPoint };
+            account.OnPointerDown(click);
+            account.OnPointerUp(click);
+            account.OnPointerClick(click);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            yield return MailPresentationTests.Frame(label.canvas.rootCanvas.gameObject, "RegistrationCaret", 1920, 1080, "ASTRAL_ENTRY_CAPTURE_DIR");
+            var caret = account.textViewport.GetComponentInChildren<TMP_SelectionCaret>();
+            Assert.That(caret, Is.Not.Null, "The active registration field has no insertion caret.");
+            Assert.That(account.isFocused, Is.True);
+            Assert.That(caret.canvasRenderer.GetMesh()?.vertexCount, Is.EqualTo(4));
+            Assert.That(account.stringPosition, Is.EqualTo(3));
+            TypeCharacters(account, "_");
+            Assert.That(account.text, Is.EqualTo("abc_123"));
+            foreach (var input in account.GetComponentInParent<Canvas>().GetComponentsInChildren<TMP_InputField>())
+                Assert.That(input.textViewport.GetComponentInChildren<TMP_SelectionCaret>(), Is.Not.Null);
+
+            var email = Find<TMP_InputField>("entry.email");
+            email.caretBlinkRate = 0;
+            email.ActivateInputField();
+            yield return null;
+            yield return null;
+            Assert.That(email.isFocused, Is.True);
+            var emailCaret = email.textViewport.GetComponentInChildren<TMP_SelectionCaret>();
+            Assert.That(emailCaret.canvasRenderer.GetMesh()?.vertexCount, Is.EqualTo(4));
+            TypeCharacters(email, new string('a', 55) + "+tag@example.org");
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.That(email.textComponent.isTextTruncated, Is.False);
+            Assert.That(email.textComponent.rectTransform.anchoredPosition.x, Is.LessThan(0), "A long address should pan with the caret.");
+            Assert.That(email.stringPosition, Is.EqualTo(email.text.Length));
+            yield return MailPresentationTests.Frame(label.canvas.rootCanvas.gameObject, "LongAddress", 1920, 1080, "ASTRAL_ENTRY_CAPTURE_DIR");
+        }
+
+        // 验证常见中英文邮箱标点、密码原文及验证码。无参数，返回 IEnumerator 等待注册界面加载及输入。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator RegistrationAcceptsPunctuationAndKeepsCodeNumeric()
+        {
+            Boot("", requireAccount: false);
+            yield return Wait(() => Find<Button>("Open registration"), "Login form did not show.");
+            Find<Button>("Open registration").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Send code"), "Registration form did not show.");
+            var email = Find<TMP_InputField>("entry.email");
+            var password = Find<TMP_InputField>("entry.password");
+            var code = Find<TMP_InputField>("entry.code");
+            TypeCharacters(email, "ab.c_1+tag@ex-ample.org");
+            Assert.That(email.text, Is.EqualTo("ab.c_1+tag@ex-ample.org"));
+            email.stringPosition = 1;
+            TypeCharacters(email, ".");
+            Assert.That(email.text, Is.EqualTo("a.b.c_1+tag@ex-ample.org"));
+            email.text = "";
+            TypeCharacters(email, "user＋test＠example。org");
+            Assert.That(email.text, Is.EqualTo("user+test@example.org"));
+            const string symbols = "!@#$%^&*()_+-=.,:;?<>！。＠";
+            TypeCharacters(password, symbols);
+            Assert.That(password.text, Is.EqualTo(symbols));
+            Assert.That(password.textComponent.text.TrimEnd('\u200b'), Is.EqualTo(new string(password.asteriskChar, symbols.Length)));
+            TypeCharacters(code, "-0.123A456");
+            Assert.That(code.text, Is.EqualTo("012345"));
+            yield return MailPresentationTests.Frame(email.textComponent.canvas.rootCanvas.gameObject, "RegistrationFields", 1920, 1080, "ASTRAL_ENTRY_CAPTURE_DIR");
+        }
+
+        // 通过 TMP 的按键处理路径逐字输入。input 为 TMP_InputField 目标框，value 为 string 输入内容，无返回值。
+        private static void TypeCharacters(TMP_InputField input, string value)
+        {
+            foreach (var character in value)
+                input.ProcessEvent(new Event { type = EventType.KeyDown, character = character });
+            input.ForceLabelUpdate();
         }
 
         [UnityTest, Timeout(60000)]

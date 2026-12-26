@@ -62,29 +62,95 @@ namespace AstralOath.Client.Summon
             return portrait;
         }
 
-        internal RectTransform CreatePickupScroll(RectTransform first, Vector2 position, Vector2 pitch)
+        private ScrollRect bannerScroll;
+        private RectTransform lastTab, selectedTab;
+        internal Vector2 BannerPitch { get; private set; }
+
+        // scope 为 BindingScope，关闭召唤页时还原两个原始页签。返回 void，在顶栏以下创建整列滚动区。
+        internal void BindBannerScroll(AstralOath.Client.Core.BindingScope scope)
         {
+            var first = (RectTransform)Button("iseria").transform;
+            var normal = (RectTransform)Button("covenant").transform;
+            var position = first.anchoredPosition;
+            var normalPosition = normal.anchoredPosition;
+            var rule = (RectTransform)Button("help").transform.parent.Find("NativeTopBarRule");
             var viewport = new GameObject(AstralOath.Client.Core.NodeLabel.Format("Pickup viewport"),
-                typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect)).GetComponent<RectTransform>();
+                typeof(RectTransform), typeof(Image), typeof(ScrollRect)).GetComponent<RectTransform>();
             viewport.SetParent(first.parent, false);
             viewport.SetSiblingIndex(first.GetSiblingIndex());
-            viewport.anchorMin = viewport.anchorMax = viewport.pivot = new Vector2(0, 1);
-            viewport.anchoredPosition = position - pitch * .5f;
-            viewport.sizeDelta = new Vector2(first.sizeDelta.x * 1.12f, -pitch.y * 4);
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = viewport.pivot = Vector2.up;
+            viewport.anchoredPosition = new Vector2(0, rule.anchoredPosition.y);
+            viewport.sizeDelta = new Vector2(position.x + first.rect.width * 1.12f, rule.anchoredPosition.y);
+            // 留白和页签间距也可起滑。左侧留出限定角标的空间，保留原按钮的裁剪和点击范围。
+            var hit = viewport.GetComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
+            // 窄屏仅裁掉工具按钮背后的画面，手势范围保持贯通整列。
+            var clip = new GameObject("BannerClip", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            clip.SetParent(viewport, false);
+            clip.anchorMin = Vector2.zero;
+            clip.anchorMax = Vector2.one;
+            clip.sizeDelta = Vector2.zero;
             var content = new GameObject(AstralOath.Client.Core.NodeLabel.Format("Pickup content"),
                 typeof(RectTransform)).GetComponent<RectTransform>();
-            content.SetParent(viewport, false);
-            content.pivot = content.anchorMin = new Vector2(0, 1);
+            content.SetParent(clip, false);
+            content.pivot = content.anchorMin = Vector2.up;
             content.anchorMax = Vector2.one;
             content.anchoredPosition = Vector2.zero;
-            var scroll = viewport.GetComponent<ScrollRect>();
-            scroll.content = content;
-            scroll.viewport = viewport;
-            scroll.horizontal = false;
-            scroll.scrollSensitivity = -pitch.y * .5f;
+            bannerScroll = viewport.GetComponent<ScrollRect>();
+            bannerScroll.content = content;
+            bannerScroll.viewport = viewport;
+            bannerScroll.horizontal = false;
+            bannerScroll.movementType = ScrollRect.MovementType.Clamped;
+            bannerScroll.scrollSensitivity = -BannerPitch.y * .5f;
             first.SetParent(content, false);
-            first.anchoredPosition = pitch * .5f;
-            return viewport;
+            first.anchoredPosition = position - viewport.anchoredPosition;
+            normal.SetParent(content, false);
+            scope.Add(() =>
+            {
+                lastTab = selectedTab = null;
+                bannerScroll = null;
+                if (!viewport) return;
+                first.SetParent(viewport.parent, false);
+                first.SetSiblingIndex(viewport.GetSiblingIndex());
+                first.anchoredPosition = position;
+                normal.SetParent(viewport.parent, false);
+                normal.SetSiblingIndex(viewport.GetSiblingIndex());
+                normal.anchoredPosition = normalPosition;
+                viewport.gameObject.SetActive(false);
+                Object.Destroy(viewport.gameObject);
+            });
+        }
+
+        // last、selected 为 RectTransform，分别指最后一项和当前选中项。resized 为 bool，指示视口尺寸变化。
+        // 返回 void，刷新滚动范围，重排时确保选中项仍可见，普通刷新不打断用户浏览。
+        internal void LayoutBannerScroll(RectTransform last, RectTransform selected, bool resized = false)
+        {
+            if (!bannerScroll) return;
+            var viewport = bannerScroll.viewport;
+            var content = bannerScroll.content;
+            var info = (RectTransform)Button("info").transform;
+            // 窄屏下工具按钮会移入左栏，留出尾部空白让最后一个卡池能滑到工具按钮上方。
+            float footer = info.anchoredPosition.x < viewport.rect.width
+                ? info.anchoredPosition.y + info.rect.height * info.localScale.y : 0f;
+            float bottom = last.rect.height * .6f;
+            float height = -last.anchoredPosition.y + bottom + footer;
+            if (!resized && lastTab == last && selectedTab == selected && Mathf.Approximately(height, content.rect.height)) return;
+            lastTab = last;
+            selectedTab = selected;
+            bannerScroll.StopMovement();
+            var clip = (RectTransform)content.parent;
+            clip.offsetMin = Vector2.up * footer;
+            content.sizeDelta = new Vector2(0, height);
+            float offset = content.anchoredPosition.y;
+            if (selected)
+            {
+                float center = -selected.anchoredPosition.y;
+                offset = Mathf.Clamp(offset, center + bottom + footer - viewport.rect.height,
+                    center + ((RectTransform)Button("iseria").transform).anchoredPosition.y);
+            }
+            content.anchoredPosition = Vector2.up * Mathf.Clamp(offset, 0, Mathf.Max(0, height - viewport.rect.height));
         }
 
         private const float PickupCaptionY = -2.15997219f;
@@ -155,12 +221,23 @@ namespace AstralOath.Client.Summon
             return Mathf.Lerp(270, 360, (t - 1f) / .3333f);
         }
 
+        // 无参数，返回 void。让分类、英雄名与星级避开侧栏，保留宽屏原位。
         private void PositionPickupCaption()
         {
             var caption = (RectTransform)Text("featuredHero").transform.parent;
-            float width = ((RectTransform)caption.parent).rect.width;
-            // On a tall screen the fourth tab ends at x=316 and crosses the mystic category label.
-            float x = moonVisible ? Mathf.Max(width * -.332f, 340f - width * .5f) : width * -.332f;
+            var area = ((RectTransform)caption.parent).rect;
+            float minimum = moonVisible ? 340f : 0f;
+            if (bannerScroll && selectedTab)
+            {
+                // 顶部的选中页签只能向上滑，未触及标题高度时无需为放大效果额外让位。
+                float lowerEdge = -bannerScroll.viewport.anchoredPosition.y - selectedTab.anchoredPosition.y
+                    + selectedTab.rect.height * selectedTab.localScale.y * .5f;
+                float scale = lowerEdge >= area.height * .5f ? selectedTab.localScale.x : 1f;
+                var tag = (RectTransform)Text("bannerTitle").transform.parent;
+                float inset = caption.InverseTransformPoint(tag.TransformPoint(tag.rect.min)).x;
+                minimum = Mathf.Max(minimum, selectedTab.anchoredPosition.x + selectedTab.rect.width * scale - inset + 1f);
+            }
+            float x = Mathf.Max(area.width * -.332f, minimum - area.width * .5f);
             caption.anchoredPosition = new Vector2(x, moonVisible ? -170f : PickupCaptionY);
         }
 
@@ -271,8 +348,12 @@ namespace AstralOath.Client.Summon
             }
         }
 
+        // scope 为 BindingScope，管理自适应布局的订阅。返回 void，按可见画布尺寸刷新页面内容。
         internal void BindCardLayout(AstralOath.Client.Core.BindingScope scope)
         {
+            // 在任何移位之前记录预制间距，静态测量和动态滚动使用同一份布局。
+            BannerPitch = ((RectTransform)Button("covenant").transform).anchoredPosition
+                - ((RectTransform)Button("iseria").transform).anchoredPosition;
             scope.Add(() =>
             {
                 if (fiveHint) Object.Destroy(fiveHint.transform.parent.gameObject);
@@ -316,6 +397,7 @@ namespace AstralOath.Client.Summon
                 if (size == lastSize || size.x <= 0f || size.y <= 0f) return;
                 lastSize = size;
                 LayoutTail(Bindings);
+                if (lastTab) LayoutBannerScroll(lastTab, selectedTab, resized: true);
                 PositionPickupCaption();
                 CoverMoonBackdrop();
                 float sheetScale = Mathf.Min(size.x / (infoSheet.sizeDelta.x + 24f), size.y / 1080f);

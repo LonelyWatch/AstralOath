@@ -48,7 +48,7 @@ namespace AstralOath.Client.Bootstrap
                     ["entry.login"] = "登录",
                     ["entry.account"] = "账号",
                     ["entry.login.account"] = "输入账号或邮箱",
-                    ["entry.register.account"] = "输入账号",
+                    ["entry.register.account"] = "3–24 位字母、数字或下划线",
                     ["entry.password"] = "密码",
                     ["entry.password.input"] = "输入密码",
                     ["entry.register"] = "注册账号",
@@ -233,6 +233,7 @@ namespace AstralOath.Client.Bootstrap
             ResetPanel();
             var prompt = Prompt<EntryAuthAction>(token);
             var form = Dialog(registration ? "Registration dialog" : "Login dialog", L(registration ? "entry.register" : "entry.login"));
+            if (Application.isMobilePlatform) form.gameObject.AddComponent<OnScreenKeyboardInset>();
             var user = RowInput(form, "entry.account", registration ? "entry.register.account" : "entry.login.account", registration ? 24 : 254, TMP_InputField.ContentType.Standard, account);
             var password = RowInput(form, "entry.password", "entry.password.input", 128,
                 TMP_InputField.ContentType.Password, registration ? "" : savedPassword);
@@ -649,11 +650,15 @@ namespace AstralOath.Client.Bootstrap
             layout.Refresh(line);
         }
 
+        // 创建登录或注册用的单行输入框。parent（RectTransform）为表单，titleKey、placeholderKey（string）为标题和提示键，
+        // limit（int）为字符上限，kind（TMP_InputField.ContentType）指定键盘与掩码，value（string）为初值。返回已启用的 TMP_InputField。
         private TMP_InputField RowInput(RectTransform parent, string titleKey, string placeholderKey, int limit, TMP_InputField.ContentType kind, string value = null)
         {
             Label(Box("Field label", parent, EntryLayout.LabelFor(titleKey)), L(titleKey), 27, Pale,
                 TextAlignmentOptions.Left);
             var rect = Box(titleKey, parent);
+            // TMP 只在 OnEnable 创建光标和绑定视口，首次启用之前必须接好文字组件。
+            rect.gameObject.SetActive(false);
             var fieldSprite = Art("InputField");
             var surface = Picture(rect, fieldSprite, fieldSprite ? White : new Color32(233, 237, 242, 255),
                 sliced: true);
@@ -661,6 +666,9 @@ namespace AstralOath.Client.Bootstrap
             var viewport = Box("Input viewport", rect);
             viewport.gameObject.AddComponent<RectMask2D>();
             var edit = Label(Box("Input text", viewport), "", 26, DarkInk, TextAlignmentOptions.Left);
+            edit.enableAutoSizing = false;
+            edit.overflowMode = TextOverflowModes.Overflow;
+            edit.parseCtrlCharacters = false;
             var placeholder = Label(Box("Placeholder", viewport), L(placeholderKey), 25,
                 new Color32(93, 111, 128, 255), TextAlignmentOptions.MidlineLeft);
 
@@ -673,8 +681,27 @@ namespace AstralOath.Client.Bootstrap
             input.contentType = kind;
             input.lineType = TMP_InputField.LineType.SingleLine;
             input.richText = false;
+            input.onFocusSelectAll = false;
+            input.customCaretColor = true;
+            input.caretColor = DarkInk;
+            input.caretWidth = 2;
+            input.shouldHideMobileInput = true;
+            if (kind == TMP_InputField.ContentType.EmailAddress || kind == TMP_InputField.ContentType.Standard)
+                input.onValidateInput = NormalizeAccountCharacter;
+            else if (kind == TMP_InputField.ContentType.IntegerNumber)
+                input.onValidateInput = (_, _, ch) => ch >= '0' && ch <= '9' ? ch : '\0';
+            rect.gameObject.SetActive(true);
             input.SetTextWithoutNotify(value ?? "");
             return input;
+        }
+
+        // 账号和邮箱兼容中文输入法。text（string）为当前内容，index（int）为插入位置，ch（char）为输入字符。
+        // 返回 char，统一全角 ASCII 和中文句号，完整格式由服务端验证，避免 TMP 在地址中间误拒绝合法的点号。
+        private static char NormalizeAccountCharacter(string text, int index, char ch)
+        {
+            if (ch == '。') return '.';
+            if (ch >= '！' && ch <= '～') return (char)(ch - 0xFEE0);
+            return char.IsControl(ch) ? '\0' : ch;
         }
 
         private GameButton Button(RectTransform rect, string title, string artName, Color fallback,

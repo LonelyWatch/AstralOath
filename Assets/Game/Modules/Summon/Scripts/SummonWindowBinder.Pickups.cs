@@ -19,8 +19,8 @@ namespace AstralOath.Client.Summon
         private Task<BattleSkillPreviewDefinition> stageTask;
         private Task<TextAsset> rosterTask;
         private readonly List<GameButton> extraTabs = new();
-        private RectTransform tabViewport;
 
+        // 无参数，返回 void。关闭时释放动态活动页签，原始按钮由 View 还原。
         private void ClearExtraTabs()
         {
             foreach (var button in extraTabs)
@@ -30,18 +30,8 @@ namespace AstralOath.Client.Summon
                 Object.Destroy(button.gameObject);
             }
             extraTabs.Clear();
-            if (tabViewport)
-            {
-                var original = view.Button(Up).transform;
-                original.SetParent(tabViewport.parent, false);
-                original.SetSiblingIndex(tabViewport.GetSiblingIndex());
-                ((RectTransform)original).anchoredPosition = initialTab;
-                Object.Destroy(tabViewport.gameObject);
-                tabViewport = null;
-            }
         }
 
-        private Vector2 initialTab;
         /// <summary>按卡池顺序更新左侧入口，分别设置誓约的本地化标题、选中态和滚动区域。</summary>
         /// <param name="covenant">bool，当前卡池为誓约召唤时为真。</param>
         /// <returns>void，直接刷新页签和点选状态。</returns>
@@ -52,29 +42,14 @@ namespace AstralOath.Client.Summon
             var first = view.Button(Up);
             var normal = view.Button(Covenant);
             var origin = (RectTransform)first.transform;
-            if (!tabViewport) initialTab = origin.anchoredPosition;
-            var pitch = covenantPosition - initialTab;
+            var pitch = view.BannerPitch;
             var galaxy = state?.banners?.FirstOrDefault(IsGalaxy);
-            int rows = galaxy == null ? 4 : 3;
-            bool overflow = pickups.Length > rows;
-            if (tabViewport && !overflow) ClearExtraTabs();
-            if (overflow && !tabViewport)
-            {
-                ClearExtraTabs();
-                tabViewport = view.CreatePickupScroll(origin, initialTab, pitch);
-            }
-            if (tabViewport)
-            {
-                tabViewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, -pitch.y * rows);
-                var content = (RectTransform)origin.parent;
-                content.sizeDelta = new Vector2(0, -pitch.y * pickups.Length);
-                content.anchoredPosition = new Vector2(0, Mathf.Clamp(content.anchoredPosition.y, 0, -pitch.y * (pickups.Length - rows)));
-            }
             first.gameObject.SetActive(pickups.Length > 0);
             first.interactable = pickups.Length > 0;
             normal.interactable = state?.banners?.Any(item => item.id == Covenant) == true;
-            ((RectTransform)normal.transform).anchoredPosition = initialTab + pitch * Mathf.Min(rows, pickups.Length);
+            ((RectTransform)normal.transform).anchoredPosition = origin.anchoredPosition + pitch * pickups.Length;
             RenderGalaxyTab(galaxy, normal, pitch);
+            GameButton activeTab = covenant ? normal : galaxy?.id == bannerId ? galaxyTab : null;
             normal.transform.localScale = Vector3.one * (covenant ? 1.1f : 1f);
             var mark = view.Image("covenantMark");
             bool chinese = locale.TextLocale == "zh-Hans";
@@ -108,6 +83,7 @@ namespace AstralOath.Client.Summon
                 ((RectTransform)button.transform).anchoredPosition = origin.anchoredPosition + i * pitch;
                 var pool = pickups[i];
                 bool selected = pool.id == bannerId;
+                if (selected) activeTab = button;
                 var feature = selected ? CurrentFeature : DisplayFeatures(pool).ElementAtOrDefault(ActiveSide(pool));
                 string hero = feature?.heroId ?? pool.featuredHero;
                 string art = feature?.poster ?? (hero == RaviHero ? "ravi" : hero == IseriaHero ? "iseria" : "hero");
@@ -136,6 +112,8 @@ namespace AstralOath.Client.Summon
             }
             for (int i = Mathf.Max(0, pickups.Length - 1); i < extraTabs.Count; i++)
                 extraTabs[i].gameObject.SetActive(false);
+            view.LayoutBannerScroll((RectTransform)(galaxy != null ? galaxyTab : normal).transform,
+                (RectTransform)activeTab?.transform);
             RenderMoon();
         }
 

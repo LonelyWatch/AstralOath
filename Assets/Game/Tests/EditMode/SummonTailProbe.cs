@@ -30,6 +30,7 @@ namespace AstralOath.Client.Tests
             foreach(var x in scope["candidates"]){string id=(string)x["id"];Assert.That(by.TryGetValue(guid+":"+id,out var found),Is.True);Assert.That(found.Length,Is.EqualTo(1));var r=found[0];Assert.That(Axis(r.anchorMin.x,r.anchorMax.x)&&Axis(r.anchorMin.y,r.anchorMax.y),Is.True,id);}
         }
         static bool Axis(float a,float b)=>a==b&&(a==0||a==.5f||a==1)||a==0&&b==1;
+        // 无参数，返回 void。在原始层级测量四种宽高比下的自适应控件，动态滚动由 PlayMode 验证。
         [Test]
         public void Measure44ResponsiveAndNativeDrivenRegionsAtFourViewports()
         {
@@ -66,7 +67,6 @@ namespace AstralOath.Client.Tests
                     var map=instance.GetComponent<BindingMap>();
                     var backdrop=map.Require<RawImage>("featuredBackdropImage");
                     SummonDataProbe.Set(binder,"images",new HeroArtImages(imageArt,binding));
-                    SummonDataProbe.Set(binder,"covenantPosition",((RectTransform)map.Require<GameButton>("covenant").transform).anchoredPosition);
                     SummonDataProbe.Set(binder,"iseriaBanner",map.Require<Image>("iseriaPoster").sprite);
                     SummonDataProbe.Set(binder,"iseriaBackdrop",backdrop.texture);
                     SummonDataProbe.Set(binder,"iseriaBackdropUv",backdrop.uvRect);

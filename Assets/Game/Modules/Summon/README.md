@@ -1,5 +1,7 @@
 # 召唤
 
+左侧卡池从顶栏分隔线延伸到屏幕底部。限时 UP、组合、神秘、誓约和月光共用一个纵向滚动区，按原页签间距连续排列。可从海报、页签间隙和左侧留白开始拖动或滚轮滚动。切池时只移动到能完整看到选中项的位置，常规刷新保留当前滚动位置。窄屏工具按钮进入左栏时，列表末尾预留对应高度，让最后一项能滚到工具按钮上方。回归入口为 `SummonChoiceTests.AllBannerTabsScrollTogether` 和 `SummonClarityTests.ParallelBannersReachLastOfferAndKeepCovenantAccessible`。
+
 普通 UP 以透明人物卡作封面时，左侧页签在裁剪区内先绘制独立场景，再叠人物、获得状态和选中效果。佛里蒂丝与查尔斯分别使用项目现有蓝色和暖色底图，其他普通 UP 按属性选卡底，缺失属性回退冰色。已有整张海报、组合和神秘召唤走各自的版式。更换大背景不能改变页签内部的底色。
 
 召唤顶栏复用一格显示史诗书签或神秘奖牌。`SummonWindowBinder.RenderSummonUtilities` 在换池时同步 `SharedHeaderItemId` 和对应图标。通用长按入口实时读取这个 ID，与抽卡支付、余额是否足够和报价图标独立。

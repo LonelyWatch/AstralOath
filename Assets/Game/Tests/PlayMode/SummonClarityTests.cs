@@ -617,6 +617,7 @@ namespace AstralOath.Client.Tests
                 Is.EqualTo(((RectTransform)pickup.transform).anchoredPosition));
         }
 
+        // 无参数，返回 IEnumerator，验证无月光池时六期 UP 与誓约一起滚动，末两项仍可切换。
         [UnityTest]
         public IEnumerator ParallelBannersReachLastOfferAndKeepCovenantAccessible()
         {
@@ -629,7 +630,8 @@ namespace AstralOath.Client.Tests
             yield return null;
             var original = page.map.Require<GameButton>("iseria");
             var scroll = original.GetComponentInParent<ScrollRect>();
-            Assert.That(scroll && scroll.content.childCount == 6, Is.True);
+            Assert.That(scroll && scroll.content.childCount == 7, Is.True);
+            Assert.That(page.map.Require<GameButton>("covenant").transform.parent, Is.SameAs(scroll.content));
             scroll.verticalNormalizedPosition = 0;
             var last = scroll.content.GetChild(5).GetComponent<GameButton>();
             last.onClick.Invoke();

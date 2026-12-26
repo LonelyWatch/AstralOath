@@ -341,6 +341,103 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // size 为 Vector2Int 测试分辨率。返回 IEnumerator，验证整栏滚轮、拖动和末尾卡池切换。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator AllBannerTabsScrollTogether([ValueSource(nameof(Sizes))] Vector2Int size)
+        {
+            using var render = new AnchorRenderScope(size);
+            using var page = new Page(state =>
+            {
+                Configure(state, Mystic(false, "c2049", "c2036"));
+                state.banners = state.banners.Concat(Enumerable.Range(2, 3).Select(i => new SummonBanner
+                {
+                    id = "feature" + i, featuredHero = "c1024", bookmarksPerDraw = i + 5,
+                    entries = Array.Empty<SummonEntry>()
+                })).ToArray();
+            }, render, SummonClarityTests.Chinese());
+            var ui = new Screen(page, render);
+            yield return null;
+            ui.Capture("BannerTop");
+            var scroll = ui.Button("iseria").GetComponentInParent<ScrollRect>();
+            var covenant = ui.Button("covenant");
+            var galaxy = ui.Visible("GalaxyTab").GetComponent<GameButton>();
+            Assert.That(scroll, Is.Not.Null);
+            Assert.That(covenant.transform.parent, Is.SameAs(scroll.content));
+            Assert.That(galaxy.transform.parent, Is.SameAs(scroll.content));
+            Assert.That(scroll.content.childCount, Is.EqualTo(7));
+            var viewport = scroll.viewport;
+            var parent = (RectTransform)viewport.parent;
+            var rule = (RectTransform)ui.Visible("NativeTopBarRule");
+            Assert.That(viewport.rect.height, Is.EqualTo(parent.rect.height + rule.anchoredPosition.y).Within(1));
+            // 无参数，返回 void。验证当前处于标题高度的海报都没有挡住普通 UP 分类。
+            void CheckPickupCaption()
+            {
+                var label = (RectTransform)page.map.Require<GameText>("bannerTitle").transform.parent;
+                var bounds = new Vector3[4];
+                label.GetWorldCorners(bounds);
+                float left = bounds[0].x, top = bounds[1].y, bottomEdge = bounds[0].y;
+                foreach (RectTransform tab in scroll.content)
+                {
+                    tab.GetWorldCorners(bounds);
+                    if (bounds[0].y >= top || bounds[1].y <= bottomEdge) continue;
+                    Assert.That(bounds[2].x, Is.LessThanOrEqualTo(left), tab.name);
+                }
+            }
+            CheckPickupCaption();
+            var info = (RectTransform)ui.Button("info").transform;
+            if (info.anchoredPosition.x < viewport.rect.width)
+            {
+                var clip = scroll.content.GetComponentInParent<RectMask2D>().rectTransform;
+                Assert.That(clip.rect.height, Is.LessThanOrEqualTo(viewport.rect.height
+                    - info.anchoredPosition.y - info.rect.height * info.localScale.y + 1));
+                ui.Click("info");
+                yield return null;
+                Assert.That(page.map.Require<GameObject>("infoPanel").activeInHierarchy, Is.True);
+                ui.Click(ui.Button("infoClose"), new Vector2(.5f, .035f));
+                yield return page.WaitForBanner();
+            }
+
+            // 从按钮以外的左下空白处开始，以实际射线命中对象派发输入。
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(render.Camera,
+                    viewport.TransformPoint(viewport.rect.min + new Vector2(6, 40))),
+                scrollDelta = Vector2.down
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            var hit = hits.First(item => item.gameObject.transform.IsChildOf(render.Root.transform));
+            pointer.pointerPressRaycast = hit;
+            Assert.That(ExecuteEvents.ExecuteHierarchy(hit.gameObject, pointer, ExecuteEvents.scrollHandler),
+                Is.SameAs(scroll.gameObject));
+            float afterWheel = scroll.content.anchoredPosition.y;
+            Assert.That(afterWheel, Is.GreaterThan(0));
+            ExecuteEvents.ExecuteHierarchy(hit.gameObject, pointer, ExecuteEvents.beginDragHandler);
+            pointer.position += Vector2.up * size.y * .5f;
+            ExecuteEvents.ExecuteHierarchy(hit.gameObject, pointer, ExecuteEvents.dragHandler);
+            ExecuteEvents.ExecuteHierarchy(hit.gameObject, pointer, ExecuteEvents.endDragHandler);
+            float bottom = scroll.content.anchoredPosition.y;
+            Assert.That(bottom, Is.GreaterThan(afterWheel));
+            Assert.That(bottom, Is.EqualTo(scroll.content.rect.height - viewport.rect.height).Within(1));
+            ui.Click(scroll.content.GetChild(4).GetComponent<GameButton>());
+            yield return page.WaitForBanner();
+            Assert.That(ui.Text("singlePrice"), Is.EqualTo("9"));
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(bottom).Within(1));
+            CheckPickupCaption();
+            ui.Click(covenant);
+            yield return page.WaitForBanner();
+            ui.Click(galaxy);
+            yield return page.WaitForBanner();
+            Assert.That(ui.Visible("GalaxyStage"), Is.Not.Null);
+            ui.Capture("BannerBottom");
+            // 只收窄可用高度，卡池总长度不变时，已选末项也应跟随可见区域移动。
+            var window = (RectTransform)page.view.Root.transform;
+            window.offsetMin += Vector2.up * 80;
+            Canvas.ForceUpdateCanvases();
+            yield return null;
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(bottom + 80).Within(1));
+        }
+
         private static void Configure(SummonState state, SummonBanner mystic)
         {
             state.bookmarks = 226;

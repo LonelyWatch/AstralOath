@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace AstralOath.Client.Common
 {
@@ -23,9 +24,10 @@ namespace AstralOath.Client.Common
             if (owner) canvas = owner.rootCanvas;
         }
 
+        // 每帧在软键盘弹出后避让。无参数，无返回值。单输入框沿用整个面板的底边，多输入框按当前焦点避让。
         private void LateUpdate()
         {
-            if (!Application.isMobilePlatform || !input || !input.isFocused || !canvas || !TouchScreenKeyboard.visible)
+            if (!Application.isMobilePlatform || !canvas || !TouchScreenKeyboard.visible)
             {
                 Apply(0);
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -33,8 +35,24 @@ namespace AstralOath.Client.Common
 #endif
                 return;
             }
+            var target = rect;
+            if (input)
+            {
+                if (!input.isFocused) { Apply(0); return; }
+            }
+            else
+            {
+                var selected = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
+                if (!selected || !selected.transform.IsChildOf(rect) ||
+                    !selected.TryGetComponent<TMP_InputField>(out var field) || !field.isFocused)
+                {
+                    Apply(0);
+                    return;
+                }
+                target = (RectTransform)field.transform;
+            }
             var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            Vector3 bottom = rect.TransformPoint(new Vector3(rect.rect.center.x, rect.rect.yMin, 0));
+            Vector3 bottom = target.TransformPoint(new Vector3(target.rect.center.x, target.rect.yMin, 0));
             bottom -= rect.parent.TransformVector(Vector3.up * inset);
             float baseY = RectTransformUtility.WorldToScreenPoint(camera, bottom).y;
             Apply(Mathf.Max(0, KeyboardTop() - baseY) / canvas.scaleFactor);

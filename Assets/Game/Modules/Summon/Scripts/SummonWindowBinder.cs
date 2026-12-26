@@ -79,7 +79,6 @@ namespace AstralOath.Client.Summon
         private Vector2 pickupOrigin;
         private Texture iseriaBackdrop;
         private Rect iseriaBackdropUv;
-        private Vector2 covenantPosition;
         private bool busy, wantsArtifacts, onlyUnowned;
 
         public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt, CharacterUiArt characterArt,
@@ -109,10 +108,8 @@ namespace AstralOath.Client.Summon
             images=new HeroArtImages(characterArt,scope);
             scope.Add(ReleaseFeaturedSkill);
             notice = new GameToastBinder(GameToast.ForInstance(view.Panel("noticeToast")));
-            var covenantSlot = (RectTransform)view.Button(Covenant).transform;
             var pickupPoster = view.Image(Up + "Poster");
             var pickupBackdrop = view.Raw("featuredBackdropImage");
-            covenantPosition = covenantSlot.anchoredPosition;
             iseriaBanner = pickupPoster.sprite;
             var bannerScene = view.Image("moonBanner");
             mysticBanner = bannerScene.sprite;
@@ -121,7 +118,6 @@ namespace AstralOath.Client.Summon
             iseriaBackdropUv = pickupBackdrop.uvRect;
             scope.Add(() =>
             {
-                if (covenantSlot) covenantSlot.anchoredPosition = covenantPosition;
                 if (pickupPoster)
                 {
                     pickupPoster.sprite = iseriaBanner;
@@ -135,6 +131,7 @@ namespace AstralOath.Client.Summon
             WatchBannerSchedule(scope);
             view.Show();
             view.BindCardLayout(scope);
+            view.BindBannerScroll(scope);
             SummonResultCard.BindStyle(view.Panel("resultCardTemplate").GetComponent<BindingMap>(), scope);
             var comboLayer = GroupBox(view.Root.transform, "GroupLayer", 0, 0, 0, 0);
             comboLayer.anchorMin = Vector2.zero;
