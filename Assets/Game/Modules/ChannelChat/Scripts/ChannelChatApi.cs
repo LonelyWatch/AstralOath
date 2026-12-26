@@ -90,6 +90,24 @@ namespace AstralOath.Client.ChannelChat
             catch(SocketException){throw new IOException("Chat connection unavailable.");}
             catch(JsonException){throw new IOException("Invalid chat request.");}
         }
+        // 从小型 401 响应中读取换端原因。response 为 HTTP 响应，ct 控制超时，返回 Task<string>。
+        // 无法确认的授权失败保留普通未授权语义，不能因为超时、代理错误页或凭据过期将玩家踢回登录。
+        private static async Task<string> SessionReason(HttpResponseMessage response, CancellationToken ct)
+        {
+            if (response.Content == null || response.Content.Headers.ContentLength > 4096) return "unauthorized";
+            using var stream = await response.Content.ReadAsStreamAsync();
+            using var close = ct.Register(() => stream.Dispose());
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            try
+            {
+                var line = await ReadLine(reader, ct);
+                return !string.IsNullOrEmpty(line) && JsonConvert.DeserializeObject<Error>(line)?.code == "session_replaced"
+                    ? "session_replaced" : "unauthorized";
+            }
+            catch (JsonException) { return "unauthorized"; }
+        }
+
+        // channel 为 int 频道，invalidated 为无参刷新回调，token 是取消令牌。返回 Task，结束或换端时释放流。
         public async Task WatchAsync(int channel,Action invalidated,CancellationToken token)
         {
             ValidateChannel(channel);if(invalidated==null)throw new ArgumentNullException(nameof(invalidated));
@@ -98,7 +116,9 @@ namespace AstralOath.Client.ChannelChat
             {
                 using var request=await Request("channels/"+channel+"/events",null,deadline.Token);
                 using var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
-                if(!response.IsSuccessStatusCode)throw new ChannelChatRequestException(response.StatusCode,response.StatusCode==HttpStatusCode.Unauthorized?"unauthorized":"chat_events_failed");
+                if(!response.IsSuccessStatusCode)
+                    throw new ChannelChatRequestException(response.StatusCode,response.StatusCode==HttpStatusCode.Unauthorized
+                        ? await SessionReason(response,deadline.Token) : "chat_events_failed");
                 // The existing mother preserves this virtual formatter, but strips the
                 // separate MediaType getter. Keep the same media-type check without a new AOT call.
                 string contentType=response.Content.Headers.ContentType?.ToString();
@@ -109,6 +129,8 @@ namespace AstralOath.Client.ChannelChat
                 {
                     string line=await ReadLine(reader,deadline.Token);if(line==null)return;deadline.CancelAfter(TimeSpan.FromSeconds(20));
                     Invalidation item;try{item=JsonConvert.DeserializeObject<Invalidation>(line);}catch(JsonException){throw new IOException("Invalid chat event.");}
+                    if(item?.kind=="session_replaced")
+                        throw new ChannelChatRequestException(HttpStatusCode.Unauthorized,"session_replaced");
                     if(item?.kind=="sync"||item?.kind=="chat")invalidated();
                     else if(item?.kind!="heartbeat")throw new IOException("Invalid chat event.");
                 }

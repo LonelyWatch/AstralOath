@@ -25,21 +25,21 @@ internal sealed class FriendStore(string? connectionString, ChannelChatEvents ev
         )
 
         """;
-    private const string People = """
+    private const string People = $"""
         FROM arena_player p
         JOIN player_public_identity u ON u.player_id=p.id
         LEFT JOIN edges e ON e.other=p.id
-        LEFT JOIN player_realm_membership m ON m.player_id=p.id AND m.realm_id=@r
+        LEFT JOIN player_realm_membership m ON m.player_id=p.id AND m.realm_id=@r{PlayerPresence.Join}
         LEFT JOIN player_profile s ON s.player_id=p.id AND s.realm_id=@r
         LEFT JOIN player_rank_progress pr ON pr.player_id=p.id AND pr.realm_id=@r
         WHERE p.id<>@me AND
         """ + PlayerNicknameRegistry.RealmMembershipPredicate;
-    private const string SelectRows = Edges + """
+    private const string SelectRows = Edges + $"""
         SELECT p.id,u.uid,p.display_name,p.avatar_id,COALESCE(s.greeting,''),COALESCE(pr.experience,0),
             CASE WHEN e.other IS NULL THEN 'none' WHEN e.accepted_at IS NOT NULL THEN 'friend'
                  WHEN e.sent THEN 'outgoing' ELSE 'incoming' END,
             COALESCE(e.relation_id,''),
-            TIMESTAMPDIFF(SECOND,COALESCE(m.last_entered_at,p.created_at),UTC_TIMESTAMP(6)),
+            TIMESTAMPDIFF(SECOND,{PlayerPresence.LastActive},UTC_TIMESTAMP(6)),
             COALESCE(TIMESTAMPDIFF(SECOND,'1970-01-01',COALESCE(e.accepted_at,e.requested_at)),0)
 
         """ + People;
@@ -62,8 +62,8 @@ internal sealed class FriendStore(string? connectionString, ChannelChatEvents ev
             var pages = (total + RecommendationCount - 1) / RecommendationCount;
             if (pages > 0) offset = checked((int)(page % pages * RecommendationCount));
         }
-        var recommended = await Rows(db, tx, ranks, player, """
-             AND e.other IS NULL ORDER BY COALESCE(m.last_entered_at,p.created_at) DESC,p.id
+        var recommended = await Rows(db, tx, ranks, player, $"""
+             AND e.other IS NULL ORDER BY {PlayerPresence.LastActive} DESC,p.id
              LIMIT @limit OFFSET @offset
             """, ct, ("@limit", RecommendationCount), ("@offset", offset));
         await tx.CommitAsync(ct);

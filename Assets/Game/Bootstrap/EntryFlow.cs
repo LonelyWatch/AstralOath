@@ -104,45 +104,56 @@ namespace AstralOath.Client.Bootstrap
                     return default;
                 }
 
-                using var display = new BindingScope(lifetime);
-                try
-                {
-                    screen.SetTheme(await ReadThemeAsync(content, display));
-                    if (Debug.isDebugBuild) Debug.Log("ASTRAL_ENTRY_LOGIN_READY");
-                    while (true)
-                    {
-                        var admission = await AuthenticateAsync(lifetime);
-                        if (admission == null)
-                        {
-                            await screen.WaitForLoginAsync(lifetime);
-                            continue;
-                        }
-                        GameAccountSession session;
-                        try
-                        {
-                            screen.ShowAuthBusy();
-                            // The UI list is optional; the admission-token exchange is mandatory.
-                            session = await web.SelectRealmAsync(admission, appVersion, lifetime);
-                        }
-                        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { throw; }
-                        catch (EntryRequestException error)
-                        {
-                            if (error.Code == "client_update_required")
-                            { await screen.ShowForceAsync(null, lifetime); return default; }
-                            if (!await screen.ShowFailureAsync(Message(error.Code), lifetime)) return default;
-                            continue;
-                        }
-                        while (await screen.WaitForStartChoiceAsync(RealmName, lifetime))
-                            await screen.SelectRealmAsync(RealmName, lifetime);
-                        var ready = content;
-                        content = null; // Transfer only the successfully admitted content owner.
-                        return (ready, session);
-                    }
-                }
-                // Stop drawing before the theme scope returns its asset handles.
-                finally { screen.Hide(); }
+                var session = await LoginAsync(content, lifetime, actualVersion);
+                if (session == null) return default;
+                var ready = content;
+                content = null; // Transfer only the successfully admitted content owner.
+                return (ready, session);
             }
             finally { content?.Dispose(); }
+        }
+
+        // content 为已装载并验证的启动资源，lifetime 是应用生命周期。返回 Task<GameAccountSession>。
+        // 换端后依旧需要密码认证和有效选服，资源、补丁和程序集由启动层继续持有。
+        internal async Task<GameAccountSession> LoginAsync(StartupContent content, CancellationToken lifetime, string version = null)
+        {
+            screen.Version = FormatVersion(appVersion, version ?? content.ReleaseVersion?.ToString(CultureInfo.InvariantCulture)
+                ?? (production ? content.PackageVersion : "Editor"));
+            using var display = new BindingScope(lifetime);
+            try
+            {
+                screen.SetTheme(await ReadThemeAsync(content, display));
+                if (Debug.isDebugBuild) Debug.Log("ASTRAL_ENTRY_LOGIN_READY");
+                while (true)
+                {
+                    var admission = await AuthenticateAsync(lifetime);
+                    if (admission == null)
+                    {
+                        await screen.WaitForLoginAsync(lifetime);
+                        continue;
+                    }
+                    GameAccountSession session;
+                    try
+                    {
+                        screen.ShowAuthBusy();
+                        // The UI list is optional; the admission-token exchange is mandatory.
+                        session = await web.SelectRealmAsync(admission, appVersion, lifetime);
+                    }
+                    catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { throw; }
+                    catch (EntryRequestException error)
+                    {
+                        if (error.Code == "client_update_required")
+                        { await screen.ShowForceAsync(null, lifetime); return default; }
+                        if (!await screen.ShowFailureAsync(Message(error.Code), lifetime)) return default;
+                        continue;
+                    }
+                    while (await screen.WaitForStartChoiceAsync(RealmName, lifetime))
+                        await screen.SelectRealmAsync(RealmName, lifetime);
+                    return session;
+                }
+            }
+            // Stop drawing before the theme scope returns its asset handles.
+            finally { screen.Hide(); }
         }
 
         private async Task<string> AuthenticateAsync(CancellationToken lifetime)

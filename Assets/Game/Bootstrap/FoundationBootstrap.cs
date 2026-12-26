@@ -74,9 +74,8 @@ namespace AstralOath.Client.Bootstrap
             Action stopLoading = null;
             try
             {
-                var services = new ServiceRegistry(scope.Token);
-                sessionServices = services;
-                scope.Add(services.Dispose);
+                GameAccountSession account = null;
+                bool firstStartup = true;
                 stopLoading = EntryHintDelay.BindLoading(startupStatus, bootLocale, scope, "foundation.loading");
                 bool recovered = false;
                 bool interactive = home;
@@ -123,8 +122,8 @@ namespace AstralOath.Client.Bootstrap
                         content.Dispose();
                         scope.Token.ThrowIfCancellationRequested();
                     }
-                    if (admission.session != null)
-                        services.Add(admission.session);
+                    account = admission.session;
+                    flow = null;
                     screen.Hide();
                     startupStatus.gameObject.SetActive(true);
                 }
@@ -135,47 +134,87 @@ namespace AstralOath.Client.Bootstrap
                     scope.Token.ThrowIfCancellationRequested();
                 }
 
-                services.Add(content);
-                services.Add(content.Presentation);
-                if(content.ReplayArchives!=null)services.AddBorrowed<IReplayArchives>(content.ReplayArchives);
-                services.AddBorrowed<IAssetService>(content.Assets);
-                services.AddBorrowed<ISceneAssetService>(content.Assets);
-                services.Add<IConfigService>(new JsonConfigService(content.Assets));
-                services.Add<IAnimationService>(new DotweenAnimations());
-                services.Add(server);
-                services.Add<IEchoService>(new ProtobufEchoService(server.Address.AbsoluteUri));
-                entry = content.CreateEntry();
-                scope.Add(entry.Dispose);
+                // 资源和已加载的程序集属于进程，业务实例及所有设备会话服务只属于一次登录。
+                scope.Add(content.Dispose);
                 stopLoading();
-                await entry.StartAsync(new GameLaunchContext(services, scope, viewRoot, open, openLabel,
-                    startupStatus, textLocale, voiceLocale, recovered, home));
-                scope.Token.ThrowIfCancellationRequested();
-                services.Add<IAudioService>(new VoiceService(audioOutput, content.Assets, services.Get<ILocaleService>()));
-                content.ConfirmStartup();
+                Type loadedEntry = null;
+                while (!scope.Token.IsCancellationRequested)
+                {
+                    var session = new BindingScope(scope.Token);
+                    session.Add(scope.Add(session.Dispose));
+                    var services = new ServiceRegistry(session.Token);
+                    sessionServices = services;
+                    session.Add(services.Dispose);
+                    var signal = new LoginReturn();
+                    if (account != null) services.Add(account);
+                    if (interactive) services.AddBorrowed(signal);
+                    services.AddBorrowed(content);
+                    services.Add(content.Presentation);
+                    if(content.ReplayArchives!=null)services.AddBorrowed<IReplayArchives>(content.ReplayArchives);
+                    services.AddBorrowed<IAssetService>(content.Assets);
+                    services.AddBorrowed<ISceneAssetService>(content.Assets);
+                    services.Add<IConfigService>(new JsonConfigService(content.Assets));
+                    services.Add<IAnimationService>(new DotweenAnimations());
+                    services.Add(server);
+                    services.Add<IEchoService>(new ProtobufEchoService(server.Address.AbsoluteUri));
+                    entry = loadedEntry == null ? content.CreateEntry() : (IHotUpdateEntry)Activator.CreateInstance(loadedEntry);
+                    loadedEntry = entry.GetType();
+                    session.Add(entry.Dispose);
+                    await entry.StartAsync(new GameLaunchContext(services, session, viewRoot, open, openLabel,
+                        startupStatus, textLocale, voiceLocale, recovered, home));
+                    scope.Token.ThrowIfCancellationRequested();
+                    services.Add<IAudioService>(new VoiceService(audioOutput, content.Assets, services.Get<ILocaleService>()));
+                    if (firstStartup) content.ConfirmStartup();
+                    firstStartup = false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.Log($"ASTRAL_CODE_BOOT_OK release={content.ReleaseVersion?.ToString() ?? "builtin"} recovered={recovered}");
-                if (content.ReleaseVersion.HasValue)
-                    Debug.Log($"ASTRAL_CONTENT_ACTIVE version={content.ReleaseVersion.Value} recovered={recovered}");
-                if (startupSmoke)
-                {
-                    Quit(0);
-                    return;
-                }
-                if (automation && !scope.Token.IsCancellationRequested)
-                {
-                    EchoResult echo = await entry.EchoAsync();
-                    if (echo == null)
-                        throw new InvalidOperationException("Echo request failed.");
-                    Debug.Log($"ASTRAL_ECHO_OK sequence={echo.Sequence}");
-                    int screenshot = Array.IndexOf(arguments, "-astral-demo-screenshot");
-                    if (screenshot < 0)
+                    Debug.Log($"ASTRAL_CODE_BOOT_OK release={content.ReleaseVersion?.ToString() ?? "builtin"} recovered={recovered}");
+                    if (content.ReleaseVersion.HasValue)
+                        Debug.Log($"ASTRAL_CONTENT_ACTIVE version={content.ReleaseVersion.Value} recovered={recovered}");
+                    if (startupSmoke)
+                    {
                         Quit(0);
-                    else if (screenshot + 1 < arguments.Length)
-                        StartCoroutine(CaptureSmokeScreenshot(arguments[screenshot + 1]));
-                    else
-                        throw new ArgumentException("Provide a PNG path after -astral-demo-screenshot.");
-                }
+                        return;
+                    }
+                    if (automation && !scope.Token.IsCancellationRequested)
+                    {
+                        EchoResult echo = await entry.EchoAsync();
+                        if (echo == null)
+                            throw new InvalidOperationException("Echo request failed.");
+                        Debug.Log($"ASTRAL_ECHO_OK sequence={echo.Sequence}");
+                        int screenshot = Array.IndexOf(arguments, "-astral-demo-screenshot");
+                        if (screenshot < 0)
+                            Quit(0);
+                        else if (screenshot + 1 < arguments.Length)
+                            StartCoroutine(CaptureSmokeScreenshot(arguments[screenshot + 1]));
+                        else
+                            throw new ArgumentException("Provide a PNG path after -astral-demo-screenshot.");
+                    }
 #endif
+                    if (!interactive) return;
+                    using (session.Token.Register(signal.Cancel))
+                        await signal.Requested;
+                    scope.Token.ThrowIfCancellationRequested();
+                    if (quitting) return;
+                    if (services.TryGet<IAppShutdown>(out var business))
+                        await business.ShutdownAsync();
+                    scope.Token.ThrowIfCancellationRequested();
+                    if (quitting) return;
+                    sessionServices = null;
+                    entry = null;
+                    account = null;
+                    session.Dispose();
+                    // 已销毁的 TMP 输入控件、战斗画布与音频在帧末释放，再建立独立登录页。
+                    await Task.Yield();
+                    scope.Token.ThrowIfCancellationRequested();
+                    if (quitting) return;
+                    startupStatus.gameObject.SetActive(false);
+                    open.gameObject.SetActive(false);
+                    using var screen = new EntryScreen(viewRoot, startupStatus);
+                    var login = new EntryFlow(new EntryWebClient(server.Address), screen, Application.version, !Application.isEditor);
+                    account = await login.LoginAsync(content, scope.Token);
+                    if (account == null) { Quit(0); return; }
+                    startupStatus.gameObject.SetActive(true);
+                }
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception error)

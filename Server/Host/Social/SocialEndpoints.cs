@@ -13,6 +13,8 @@ internal static class SocialEndpoints
     internal static IServiceCollection AddSocial(this IServiceCollection services)
     {
         services.AddSingleton<ChannelChatEvents>();
+        services.AddSingleton(p => new PlayerPresence(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),
+            p.GetRequiredService<ILogger<PlayerPresence>>()));
         services.AddSingleton(p => new PlayerProfileStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"), p.GetRequiredService<ChannelChatEvents>()));
         services.AddSingleton(p => new FriendStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"), p.GetRequiredService<ChannelChatEvents>()));
         services.AddSingleton(p=>new ChannelChatStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),p.GetRequiredService<ChannelChatEvents>()));return services;
@@ -28,7 +30,11 @@ internal static class SocialEndpoints
             try
             {
                 var auth=http.RequestServices.GetRequiredService<ArenaStore>();var player=await auth.Authenticate(http.Request.Headers.Authorization.ToString(),http.RequestAborted);
-                if(player is null)return Problem(401,"unauthorized");
+                if(player is null)
+                {
+                    bool replaced = await auth.WasReplaced(http.Request.Headers.Authorization.ToString(), http.RequestAborted);
+                    return Problem(401, replaced ? "session_replaced" : "unauthorized");
+                }
                 await using(var db=await Open(http.RequestServices.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),http.RequestAborted))
                     if(!await PlayerNicknameRegistry.InRealm(db,player.Id,http.RequestAborted))return Problem(403,"invalid_realm");
                 http.Items[typeof(ArenaPlayer)]=player;return await next(context);
@@ -61,7 +67,10 @@ internal static class SocialEndpoints
     }
     private static string Player(HttpContext h)=>((ArenaPlayer)h.Items[typeof(ArenaPlayer)]!).Id;
     private static IResult Problem(int status,string code)=>Results.Json(new{code},statusCode:status);
-    private static async Task<IResult> Stream(int channel,HttpContext http,ArenaStore auth,ChannelChatEvents events,IHostApplicationLifetime lifetime,CancellationToken ct)
+    // channel 为 int 频道号。http 包含已验证账号，auth、events、presence 负责复核、唤醒与活动记录。
+    // lifetime 和 ct 管理服务与请求的生命周期。返回 Task<IResult>，断线释放订阅，异地登录在关闭前说明原因。
+    private static async Task<IResult> Stream(int channel,HttpContext http,ArenaStore auth,ChannelChatEvents events,
+        PlayerPresence presence,IHostApplicationLifetime lifetime,CancellationToken ct)
     {
         Channel(channel);string player=Player(http);
         using var stopped=CancellationTokenSource.CreateLinkedTokenSource(ct,lifetime.ApplicationStopping);ct=stopped.Token;
@@ -69,26 +78,50 @@ internal static class SocialEndpoints
         http.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();http.Response.ContentType="application/x-ndjson";http.Response.Headers["X-Accel-Buffering"]="no";
         try
         {
-            await Send("sync");long due=Environment.TickCount64+15000;
+            // 订阅与最初鉴权之间也可能发生选服。先复查一次，以后收到换端通知或心跳到期才访问数据库。
+            if (!await Current()) return Results.Empty;
+            await Send("sync");
+            await presence.Record(player);
+            long due=Environment.TickCount64+15000, checkpoint=Environment.TickCount64+60000;
             while(!ct.IsCancellationRequested)
             {
                 int remaining=(int)Math.Max(0,due-Environment.TickCount64);
                 if(remaining==0)
                 {
-                    if((await auth.Authenticate(http.Request.Headers.Authorization.ToString(),ct))?.Id!=player)break;
+                    if (!await Current()) break;
                     await using(var db=await Open(http.RequestServices.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),ct))
                         if(!await PlayerNicknameRegistry.InRealm(db,player,ct))break;
-                    await Send("heartbeat");due=Environment.TickCount64+15000;continue;
+                    await Send("heartbeat");
+                    if (Environment.TickCount64 >= checkpoint)
+                    {
+                        await presence.Record(player);
+                        checkpoint=Environment.TickCount64+60000;
+                    }
+                    due=Environment.TickCount64+15000;continue;
                 }
                 using var tick=CancellationTokenSource.CreateLinkedTokenSource(ct);tick.CancelAfter(remaining);
                 try{await subscription.Wait(tick.Token);}catch(OperationCanceledException)when(!ct.IsCancellationRequested){continue;}
+                if (subscription.TakeSessionChange() && !await Current()) break;
                 await Send("chat");
             }
         }
         catch(OperationCanceledException)when(ct.IsCancellationRequested){}
         catch(IOException){}
         catch(MySqlException e){http.RequestServices.GetRequiredService<ILogger<ChannelChatStore>>().LogWarning("Chat stream database operation failed with MySQL error {ErrorNumber}.",e.Number);}
+        finally
+        {
+            if (subscription.Disconnect()) await presence.Record(player);
+        }
         return Results.Empty;
+
+        async Task<bool> Current()
+        {
+            string authorization = http.Request.Headers.Authorization.ToString();
+            if ((await auth.Authenticate(authorization,ct))?.Id == player) return true;
+            if (await auth.WasReplaced(authorization,ct)) await Send("session_replaced");
+            return false;
+        }
+
         async Task Send(string kind){await http.Response.WriteAsync("{\"kind\":\""+kind+"\"}\n",ct);await http.Response.Body.FlushAsync(ct);}
     }
 }

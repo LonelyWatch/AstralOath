@@ -63,6 +63,68 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => Find<BindingMap>("HomeWindow"), "Home did not load after tapping.");
         }
 
+        // 无参数，返回 IEnumerator。通过实际登录页和本机 HTTP 夹具重复换端，核对业务销毁和补丁只检查一次。
+        [UnityTest, Timeout(120000)]
+        public IEnumerator ReplacedSessionWaitsForOneNoticeAndReturnsToFreshLogin()
+        {
+            Boot("");
+            for (int attempt = 1; attempt <= 2; attempt++)
+            {
+                yield return SignIn();
+                yield return Wait(() => Find<Button>("Tap to start"), "登录后应等待进入游戏。");
+                Find<Button>("Tap to start").onClick.Invoke();
+                yield return Wait(() => Find<BindingMap>("HomeWindow"), "未进入首页。");
+                yield return Wait(() => server.Watched >= attempt, "新会话应启动频道长连。");
+                // 战斗会暂时关闭首页画布。用高层可点击画布占据屏幕，必须由换端通知先命中。
+                var homeCanvas = Find<BindingMap>("HomeWindow").GetComponentInParent<Canvas>().rootCanvas;
+                var cover = new GameObject("BusyBattle", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+                SceneManager.MoveGameObjectToScene(cover, scene);
+                var coverCanvas = cover.GetComponent<Canvas>();
+                coverCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                coverCanvas.sortingOrder = 31160;
+                var blocker = new GameObject("Blocker", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+                blocker.SetParent(cover.transform, false);
+                blocker.anchorMin = blocker.offsetMin = Vector2.zero;
+                blocker.anchorMax = Vector2.one;
+                blocker.offsetMax = Vector2.zero;
+                cover.SetActive(attempt == 2);
+                if (attempt == 2) homeCanvas.enabled = false;
+                server.Replace();
+                yield return Wait(() => GameObject.Find("SessionNoticeLayer"), "没有显示异地登录弹板。");
+                var root = GameObject.Find("SessionNoticeLayer");
+                yield return Wait(() => root && root.GetComponentsInChildren<GameText>().Any(t => t.text.Contains("其他设备")),
+                    "通用弹板应解释设备换登。");
+                yield return new WaitForSecondsRealtime(.4f);
+                var dialogs = root.GetComponentsInChildren<BindingMap>().Where(m =>
+                    m.GetComponentsInChildren<GameText>().Any(t => t.text.Contains("其他设备"))).ToArray();
+                Assert.That(dialogs.Length, Is.EqualTo(1));
+                Assert.That(Find<Button>("Submit account form"), Is.Null, "未点击前必须停留在提示上。");
+                UiProof.Save(root.GetComponent<Canvas>(), Environment.GetEnvironmentVariable("ASTRAL_ENTRY_CAPTURE_DIR"),
+                    "OtherDevice" + attempt, 1920, 1080);
+                var dismiss = dialogs.Single().Require<GameButton>("dismiss");
+                yield return null;
+                var current = EventSystem.current;
+                var pointer = new PointerEventData(current)
+                    { position = new Vector2(Screen.width * .5f, Screen.height * .5f), button = PointerEventData.InputButton.Left };
+                var hits = new List<RaycastResult>();
+                current.RaycastAll(pointer, hits);
+                Assert.That(hits, Is.Not.Empty);
+                var hit = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                Assert.That(hit, Is.EqualTo(dismiss.gameObject), "大厅、战斗和已打开的聊天不能挡住换端提示。");
+                ExecuteEvents.Execute(hit, pointer, ExecuteEvents.pointerClickHandler);
+                ExecuteEvents.Execute(hit, pointer, ExecuteEvents.pointerClickHandler);
+                cover.SetActive(false);
+                UnityEngine.Object.Destroy(cover);
+                homeCanvas.enabled = true;
+                yield return Wait(() => Find<Button>("Submit account form"), "确认后应返回原来的登录页。");
+                yield return null;
+                Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
+                Assert.That(GameObject.Find("SessionNoticeLayer"), Is.Null);
+                Assert.That(server.Selections, Is.EqualTo(attempt));
+                Assert.That(server.VersionChecks, Is.EqualTo(1), "回登录页不应重新下载补丁或重载程序集。");
+            }
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator ForcedUpdateBlocksRealmAdmissionAndHome()
         {
@@ -284,7 +346,9 @@ namespace AstralOath.Client.Tests
         {
             private readonly HttpListener listener = new HttpListener();
             private readonly Task serving;
-            private int selections, authorized, accountLogins, versionChecks;
+            private int selections, authorized, accountLogins, versionChecks, watched, replaced;
+            public int Watched => Volatile.Read(ref watched);
+            public void Replace() => Interlocked.Exchange(ref replaced, 1);
             public string Address { get; }
             public int Selections => Volatile.Read(ref selections);
             public int AccountLogins => Volatile.Read(ref accountLogins);
@@ -317,7 +381,16 @@ namespace AstralOath.Client.Tests
                         string reply;
                         switch (request.Request.Url.AbsolutePath)
                         {
-                            case "/api/entry/login":
+                            case "/api/chat/channels/1/events":
+                            Interlocked.Exchange(ref watched, Selections);
+                            if (Interlocked.Exchange(ref replaced, 0) == 1)
+                            {
+                                request.Response.StatusCode = 401;
+                                reply = "{\"code\":\"session_replaced\"}";
+                            }
+                            else { request.Response.StatusCode = 503; reply = "{}"; }
+                            break;
+                        case "/api/entry/login":
                                 Interlocked.Increment(ref accountLogins);
                                 reply = "{\"token\":\"fixture-admission\"}";
                                 break;

@@ -52,21 +52,40 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         return new ArenaSession(Convert.ToHexStringLower(secret), player);
     }
 
-    public async Task<ArenaPlayer?> Authenticate(string authorization, CancellationToken token)
+    // authorization 是 string 授权头。返回 byte[] 凭据摘要，非法输入返回 null，不存放原文。
+    private static byte[]? SessionHash(string authorization)
     {
         const string prefix = "Bearer ";
         if (!authorization.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || authorization.Length != prefix.Length + 64)
             return null;
-        byte[] secret;
-        try { secret = Convert.FromHexString(authorization.AsSpan(prefix.Length)); }
+        try { return SHA256.HashData(Convert.FromHexString(authorization.AsSpan(prefix.Length))); }
         catch (FormatException) { return null; }
+    }
+
+    // authorization 为 string 授权头，token 是 CancellationToken。返回 Task<bool>，只识别选服事务实际替换的凭据。
+    internal async Task<bool> WasReplaced(string authorization, CancellationToken token)
+    {
+        var hash = SessionHash(authorization);
+        if (hash == null) return false;
+        await using var db = await Open(token);
+        using var q = Command(db, null, """
+            SELECT 1 FROM entry_replaced_session WHERE token_hash=@hash AND expires_at>UTC_TIMESTAMP(6);
+            """, ("@hash", hash));
+        return await q.ExecuteScalarAsync(token) != null;
+    }
+
+    // authorization 为 string 授权头，token 是 CancellationToken。返回 Task<ArenaPlayer?>，拒绝已失效的游戏会话。
+    public async Task<ArenaPlayer?> Authenticate(string authorization, CancellationToken token)
+    {
+        var hash = SessionHash(authorization);
+        if (hash == null) return null;
         await using var connection = await Open(token);
         using var command = Command(connection, null, """
             SELECT p.id, p.display_name, p.avatar_id FROM arena_player p
             LEFT JOIN entry_account a ON a.player_id = p.id
             WHERE p.token_hash = @hash AND ((a.player_id IS NULL AND @allowGuests)
                 OR a.arena_expires_at > UTC_TIMESTAMP(6));
-            """, ("@hash", SHA256.HashData(secret)), ("@allowGuests", allowLegacyGuests));
+            """, ("@hash", hash), ("@allowGuests", allowLegacyGuests));
         await using var reader = await command.ExecuteReaderAsync(token);
         return await reader.ReadAsync(token) ? ReadPlayer(reader, 0) : null;
     }

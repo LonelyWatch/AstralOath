@@ -17,7 +17,7 @@
 - `GET /api/friends?page=0` 返回 `{capacity,requestCapacity,friends,incoming,outgoing,recommendations}`。好友容量为 20，项目暂定收到和发出的未处理申请各限 20。好友和申请按添加或申请时间倒序。推荐排除本人、已有好友和双向待处理申请，按最近进服时间倒序，每页最多 10 人。非负 `page` 仅切换推荐，超出末页则循环。
 - `POST /api/friends/search` 发送 `{mode,query}`，返回 `{players}`。仅查询同区其他玩家。模式 `uid` 要求十位 ASCII 数字字符串且首位非零。模式 `nickname` 去掉首尾空白并归一到 NFC，按昵称库的排序规则匹配完整名称，支持 1–24 个 Unicode 标量，历史重名最多返回 20 条。无结果返回空数组。
 - 列表和搜索共用 `{playerId,uid,displayName,avatarId,greeting,rank,relation,relationId,online,lastActiveSeconds,addedAtUnixSeconds}`。此处 `rank` 为账号等级整数。`addedAtUnixSeconds` 是成为好友或发起申请的 UTC 秒数，无关系时为 0。可用于按等级、上线时间和添加时间排序。
-- `online` 取本进程该玩家是否仍持有已认证的公共频道事件连接。任意一条连接存活时 `lastActiveSeconds=0`，否则显示距最近进服的秒数，旧访客按创建时间回退。断开事件流或连接其他实例时无法推断该玩家一定离线。
+- `online` 取本进程该玩家是否仍持有已认证的公共频道事件连接。任意一条连接存活时 `lastActiveSeconds=0`，最后一条连接断开后按断开时刻计时。每分钟记录检查点，首次上线前的旧数据按最近进服或创建时间回退。新设备成功进服时，旧连接收到 `session_replaced` 后结束，重连时返回同名 401 原因。断开事件流或连接其他实例时无法推断该玩家一定离线。
 
 `POST /api/friends/actions` 发送 `{requestId,kind,playerId,relationId}`。操作号和目标玩家内部 ID 采用非空 GUID 的 N 格式。关系均以调用者视角表示。
 

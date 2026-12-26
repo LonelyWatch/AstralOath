@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+[098](Migrations/098Presence.sql) 增加玩家活动时间和被替换的有效会话摘要。迁移只新增表，玩家删除时级联清理。
+
 [097](Migrations/097DungeonSweep.sql) 为历史上至少有一次实战胜利的关卡补发永久扫荡资格，保留原有连胜统计和奖励记录。新服按[首通解锁规则](../Dungeons/README.md#扫荡解锁)处理后续结算。
 
 [096](Migrations/096DungeonStats.sql) 由副本工具生成，随启动迁移链执行。仅更新 `undying-memory` 的副本默认怪物与召唤属性，实际有变化时将配置修订号递增一次。保留账号、关卡经济和战斗快照。升级前备份，升级后按[副本说明](../Dungeons/README.md)核对。

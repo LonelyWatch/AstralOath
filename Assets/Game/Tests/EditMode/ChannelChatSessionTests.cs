@@ -199,6 +199,30 @@ namespace AstralOath.Client.Tests
             using var api=new ChannelChatApi(new Uri("http://localhost:7728"),_=>Task.FromResult("fixture"),handler);var input=new ChatSendRequest{requestId="a",kind="text",text="private fixture"};await api.SendAsync(1,input,default);
             Assert.That(input.dispatched,Is.True);Assert.That(sent,Does.Not.Contain("dispatched"));int count=0;await api.WatchAsync(1,()=>count++,default);Assert.That(count,Is.EqualTo(2));
         }
+        // 无参数，返回 IEnumerator。在在线事件与断线重连两条路径上识别换端，普通过期不会触发换端。
+        [UnityTest] public IEnumerator OnlyExplicitReplacementSignalsLogout()=>Done(Replacement());
+        private static async Task Replacement()
+        {
+            foreach (var sample in new[]
+            {
+                (HttpStatusCode.OK, "{\"kind\":\"session_replaced\"}\n", "session_replaced"),
+                (HttpStatusCode.Unauthorized, "{\"code\":\"session_replaced\"}", "session_replaced"),
+                (HttpStatusCode.Unauthorized, "{\"code\":\"unauthorized\"}", "unauthorized"),
+                (HttpStatusCode.Unauthorized, "not JSON", "unauthorized")
+            })
+            {
+                var handler = new Transport { send = (_, __) => Task.FromResult(new HttpResponseMessage(sample.Item1)
+                    { Content = new StringContent(sample.Item2, Encoding.UTF8, sample.Item1 == HttpStatusCode.OK ? "application/x-ndjson" : "application/json") }) };
+                var api = new ChannelChatApi(new Uri("http://localhost:7728"), _ => Task.FromResult("fixture"), handler);
+                using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+                using var session = new ChannelChatSession(api, cancel.Token);
+                var reasons = new System.Collections.Generic.List<string>();
+                session.Faulted += reasons.Add;
+                await session.ObserveAsync(cancel.Token);
+                Assert.That(reasons, Is.EqualTo(new[] { sample.Item3 }));
+            }
+        }
+
         [UnityTest] public IEnumerator ApiRejectsRedirectAndBoundsEventLines()=>Done(ApiBounds());
         private async Task ApiBounds()
         {

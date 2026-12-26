@@ -200,6 +200,8 @@ namespace AstralOath.Client.FoundationDemo
                 context.ViewRoot, locale, api, inventory, artifacts, equipment, summon, endpoint, name, display);
             navigation.InstallMail(Bearer);
             navigation.InstallSocial(Bearer, account);
+            if (account != null && context.Services.TryGet<LoginReturn>(out var returnToLogin))
+                navigation.WatchSession(returnToLogin);
             navigation.currentPresentation=presentation;
             navigation.InstallTowerShop();
             navigation.InstallDungeons();
@@ -732,7 +734,7 @@ namespace AstralOath.Client.FoundationDemo
         // 无参数，返回 Task。在卸载战斗前恢复副本、回放记录、竞技场塔或仍有权限访问的模拟战页面。
         private async Task ReturnFromBattleAsync()
         {
-            if(suppressDungeonReturning)return;
+            if(replayStopping || suppressDungeonReturning)return;
             if(dungeonBattleId!=null && !token.IsCancellationRequested)
             {
                 string id=dungeonBattleId;dungeonBattleId=null;

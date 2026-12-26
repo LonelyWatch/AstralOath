@@ -13,7 +13,8 @@ internal static class EntryEndpoints
     public static IServiceCollection AddEntry(this IServiceCollection services)
     {
         services.AddSingleton(provider => new EntryStore(provider.GetRequiredService<IConfiguration>()
-            .GetConnectionString("MySql"), provider.GetRequiredService<MailStore>()));
+            .GetConnectionString("MySql"), provider.GetRequiredService<MailStore>(),
+            provider.GetRequiredService<Social.ChannelChatEvents>().RefreshSession));
         services.AddSingleton<RegistrationMail>();
         services.AddRateLimiter(options =>
         {

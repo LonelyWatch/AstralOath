@@ -125,6 +125,55 @@ namespace AstralOath.Client.FoundationDemo
             BindHeaderAvatar(data.avatarId);
         }
 
+        // signal 为本次登录独占的返回信号，返回 void。只响应服务端明确给出的换端原因。
+        private void WatchSession(LoginReturn signal)
+        {
+            bool showing = false;
+            void Fault(string code)
+            {
+                if (code != "session_replaced" || showing || lifetime.Token.IsCancellationRequested) return;
+                showing = true;
+                chatNotices?.Clear();
+                ObserveSocial(ShowReplacementAsync(signal));
+            }
+            chatSession.Faulted += Fault;
+            lifetime.Add(() => chatSession.Faulted -= Fault);
+        }
+
+        // signal 为 LoginReturn，返回 Task。登录级画布独立于战斗期间暂停的大厅，遮罩保持到账号关闭。
+        private async Task ShowReplacementAsync(LoginReturn signal)
+        {
+            var scope = new BindingScope(lifetime.Token);
+            scope.Add(lifetime.Add(scope.Dispose));
+            var layer = new GameObject("SessionNoticeLayer", typeof(RectTransform), typeof(Canvas),
+                typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster), typeof(UnityEngine.UI.Image));
+            UnityEngine.Object.DontDestroyOnLoad(layer);
+            scope.Add(() => { if (layer) { layer.SetActive(false); UnityEngine.Object.Destroy(layer); } });
+            var canvas = layer.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = short.MaxValue;
+            canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1;
+            var scaler = layer.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920,1080);
+            scaler.matchWidthOrHeight = 1f;
+            layer.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+            try
+            {
+                var view = await views.CreateAsync<FeatureNotice>(assets, layer.transform, scope);
+                scope.Token.ThrowIfCancellationRequested();
+                new FeatureNoticeBinder(view).Open(scope, SocialLabels.Text("session.title"),
+                    SocialLabels.Text("session.replaced"), SocialLabels.Text("session.confirm"), signal.Confirm);
+            }
+            catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
+            catch (Exception error)
+            {
+                Debug.LogError("Session notice could not open: " + error.GetType().Name);
+                if (!scope.Token.IsCancellationRequested) signal.Confirm();
+            }
+        }
+
         private async Task PrepareSocialAsync()
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -409,6 +458,8 @@ namespace AstralOath.Client.FoundationDemo
     {
         private static readonly Dictionary<string, string> Zh = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["session.title"] = "登录提示", ["session.confirm"] = "点击返回登录页面",
+            ["session.replaced"] = "您的账号已在其他设备上登录。",
             ["unavailable"] = "功能尚未完成。", ["dismiss"] = "点击关闭", ["feature"] = "功能尚未完成",
             ["realm.undying-memory"] = "不凋零回忆", ["realm"] = "区服", ["chat.guild"] = "骑士团",
             ["chat.guildNotifications"] = "骑士团通知", ["chat.notices"] = "聊天通知",

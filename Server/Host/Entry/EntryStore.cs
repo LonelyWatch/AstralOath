@@ -9,7 +9,7 @@ using MySqlConnector;
 
 namespace AstralOath.Server.Entry;
 
-internal sealed class EntryStore(string? connectionString, MailStore mail)
+internal sealed class EntryStore(string? connectionString, MailStore mail, Action<string>? sessionChanged = null)
 {
     private const int PasswordIterations = 600_000;
     private const int CodeAttempts = 5;
@@ -179,6 +179,10 @@ internal sealed class EntryStore(string? connectionString, MailStore mail)
         catch (FormatException) { throw new EntryProblem(401, "unauthorized"); }
 
         await using var connection = await Open(cancellation);
+        // 过期标记分批清理，不让范围锁进入下面的账号事务。
+        using (var cleanup = Command(connection, null,
+            "DELETE FROM entry_replaced_session WHERE expires_at<=UTC_TIMESTAMP(6) ORDER BY expires_at LIMIT 64;"))
+            await cleanup.ExecuteNonQueryAsync(cancellation);
         await using var transaction = await connection.BeginTransactionAsync(cancellation);
         ArenaPlayer player;
         using (var read = Command(connection, transaction, """
@@ -212,6 +216,14 @@ internal sealed class EntryStore(string? connectionString, MailStore mail)
         }
 
         var (token, tokenHash) = NewToken();
+        // 在持有该账号行锁的同一事务里保留仍有效的旧会话摘要。选服回滚不会挤走正在游玩的设备。
+        using (var mark = Command(connection, transaction, """
+            INSERT INTO entry_replaced_session(token_hash,player_id,expires_at)
+            SELECT p.token_hash,p.id,a.arena_expires_at FROM arena_player p
+            JOIN entry_account a ON a.player_id=p.id
+            WHERE p.id=@id AND a.arena_expires_at>UTC_TIMESTAMP(6);
+            """, ("@id", player.Id)))
+            await mark.ExecuteNonQueryAsync(cancellation);
         using var updatePlayer = Command(connection, transaction, """
             UPDATE arena_player SET token_hash = @hash WHERE id = @id;
             """, ("@hash", tokenHash), ("@id", player.Id));
@@ -231,6 +243,7 @@ internal sealed class EntryStore(string? connectionString, MailStore mail)
         await OperationAudit.Record(connection, transaction, "entry.realm.select", "account", player.Id,
             "realm", EntryEndpoints.RealmId, null, cancellation);
         await transaction.CommitAsync(cancellation);
+        sessionChanged?.Invoke(player.Id);
         return new ArenaSession(token, player);
     }
 

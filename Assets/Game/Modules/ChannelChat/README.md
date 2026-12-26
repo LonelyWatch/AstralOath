@@ -1,5 +1,7 @@
 # 公共频道
 
+账号事件流接收 `session_replaced`，断线重连时也识别服务端明确标记的 401。常规断线走已有重试。未授权、代理错误页及普通到期均不能被当作异地登录。
+
 ## 保存通知选项
 
 保存复选框时，`ChannelChatBinder` 通过 `GameButton.SetAvailability` 临时锁定输入，页头和通知按钮保持原亮度。保存完成根据最新状态恢复，检查 `ChannelChatBinderTests.NotificationSaveKeepsHeaderTint`。

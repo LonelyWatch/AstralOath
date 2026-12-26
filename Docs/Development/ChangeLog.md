@@ -1,5 +1,11 @@
 # 变更与交接日志
 
+## 2026-12-26 最近在线与异地登录
+
+- [服务端](../../Server/Host/Social/README.md)按最后一条登录连接断开计时，好友、搜索和个人资料共用活动记录。选服成功后才作废原会话并通知旧端，断网重连保留明确原因。先执行 [098](../../Server/Host/Foundation/Migrations/098Presence.sql)。
+- [客户端](../Architecture/Adr/SessionReturn.md)收到明确换端消息后只展示一次通用居中弹板。确认后清理业务和战斗，复用进程中已校验的内容重新登录。需同步更新 Windows 和 Android 母包。
+- 本机 `.artifacts/CombatChat` 独立 MySQL 回归 ServerRejoin 30 项通过。KickFix EditMode 24 项、Rejoin2 PlayMode 15 项通过。覆盖两次登录、真实指针命中、模拟高层画布遮挡、过期与未授权区别、心跳后下线和多连接。尚未做双端实机相互换登或线上切换。
+
 ## 2026-12-26 战斗操作、聊天及结算显示
 
 - 打通[战斗](../../Assets/Game/Modules/BattleScene/README.md)右上角与当前账号频道，补齐副本倍速点击、自动箭头和技能面板动效。确认退出时用黑幕覆盖返回过程。压缩胜利徽标尾段，让阵亡烟尘跟随收尾。以文字网格分隔状态图标，长名仅横向缩放，对齐等级与经验条，扩大限定角标的裁切余量。

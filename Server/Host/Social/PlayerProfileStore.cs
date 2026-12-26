@@ -71,12 +71,12 @@ internal sealed class PlayerProfileStore(string? connectionString, ChannelChatEv
     private async Task<PlayerProfileData> Snapshot(MySqlConnection db,MySqlTransaction? tx,string viewer,string target,CancellationToken ct)
     {
         string name,avatar,greeting,uid;bool season,best;long version,experience,lastActive;
-        using(var q=Sql(db,tx,"""
+        using(var q=Sql(db,tx,$"""
             SELECT p.display_name,p.avatar_id,COALESCE(s.greeting,''),COALESCE(s.season_visible,TRUE),
                    COALESCE(s.best_visible,TRUE),COALESCE(s.revision,0),u.uid,COALESCE(pr.experience,0),
-                   TIMESTAMPDIFF(SECOND,COALESCE(m.last_entered_at,p.created_at),UTC_TIMESTAMP(6))
+                   TIMESTAMPDIFF(SECOND,{PlayerPresence.LastActive},UTC_TIMESTAMP(6))
             FROM arena_player p JOIN player_public_identity u ON u.player_id=p.id
-            LEFT JOIN player_realm_membership m ON m.player_id=p.id AND m.realm_id=@r
+            LEFT JOIN player_realm_membership m ON m.player_id=p.id AND m.realm_id=@r{PlayerPresence.Join}
             LEFT JOIN player_rank_progress pr ON pr.player_id=p.id AND pr.realm_id=@r
             LEFT JOIN player_profile s ON s.player_id=p.id AND s.realm_id=@r WHERE p.id=@p AND
             """+PlayerNicknameRegistry.RealmMembershipPredicate,("@p",target),("@r",Realm)))

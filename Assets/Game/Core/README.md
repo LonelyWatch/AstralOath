@@ -1,5 +1,7 @@
 # Core
 
+[LoginReturn](LoginReturn.cs) 是一轮登录独占的确认信号，停止旧业务后即作废。所有者及释放顺序见[会话生命周期](../../../Docs/Architecture/Adr/SessionReturn.md)。
+
 骨骼播放器可选实现 `ISkeletonRegionModifier`。每帧在求出当前附件顶点后回调槽名、骨骼空间坐标缓冲和有效长度。调用方只在回调内原位调整指定槽位，不能保留缓冲、改动源附件或 UV。传入 `null` 或释放播放器时清除回调。
 
 CurrentPresentation 保存当前表现归档标识。只有编辑器编译提供 Workspace 工厂和 IsWorkspace，业务层据此区分本地资源与签名归档。
