@@ -145,7 +145,18 @@ function Test-Case([string]$Name, [scriptblock]$Body) {
     Copy-Item -LiteralPath $tracePath -Destination (Join-Path $caseRoot 'Calls.jsonl')
 }
 
+# 准备一键打包测试环境。无参数，无返回值。使用真实规则指纹，伪造外部 Unity 和签名边界。
 function Enable-BuildHarness {
+    $helper = 'Assets/Game/Editor/ReplayInputs.cs'
+    if (-not ('AstralOath.Editor.ReplayInputs' -as [type])) { Add-Type -Path (Join-Path $repository $helper) }
+    foreach ($relative in [AstralOath.Editor.ReplayInputs]::Paths($repository) + @($helper)) {
+        $path = Join-Path $fixture $relative
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path))
+        [IO.File]::Copy((Join-Path $repository $relative), $path, $true)
+    }
+    $script:rules = [AstralOath.Editor.ReplayInputs]::Fingerprint($fixture)
+    $script:expectedReplay = [AstralOath.Editor.ReplayInputs]::ArchiveId($script:rules)
+    [IO.File]::WriteAllText((Join-Path $fixture 'FixtureRules.txt'),$script:rules)
     $inputHelper = Join-Path $repository 'Tools/Content/PlayerInputs.ps1'
     if (-not [IO.File]::Exists($inputHelper)) { throw 'PlayerInputs.ps1 is unavailable. This is a harness setup error, not a product regression.' }
     $copiedHelper = Join-Path $toolsRoot 'Content/PlayerInputs.ps1'
@@ -179,7 +190,7 @@ $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $project=Join-Path $repo ('.artifacts/'+$ProjectName)
 [IO.Directory]::CreateDirectory($project)|Out-Null
 if ($Mode -eq 'Prepare') {
-    foreach($tree in @('Assets','Packages','ProjectSettings','Config')){
+    foreach($tree in @('Assets','Packages','ProjectSettings','Config','Shared')){
         $source=Join-Path $repo $tree
         if([IO.Directory]::Exists($source)){
             [IO.Directory]::CreateDirectory((Join-Path $project $tree))|Out-Null
@@ -210,6 +221,8 @@ if(-not $BaselineId){$BaselineId=[Guid]::NewGuid().ToString('N')}
 $output=Join-Path $OutputRoot ($variant+'/'+$(if($hot){'hot'}else{'player'})+'-v'+$ContentVersion+'-'+[Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($output)|Out-Null
 $package=@{baselineId=$BaselineId;contentVersion=$ContentVersion;packageDirectory=('bundles/'+$platform+'/Foundation/foundation-'+$ContentVersion);profileId='foundation';packageName='Foundation';entryAssembly='AstralOath.Client.FoundationDemo';entryType='AstralOath.Client.FoundationDemo.FoundationEntry'}
+$package.replayFingerprint=[IO.File]::ReadAllText((Join-Path $repo 'FixtureRules.txt'))
+if($env:WRAPPER_TEST_FAIL_STAGE -eq 'Rules'){$package.replayFingerprint='f'*64}
 [IO.File]::WriteAllText((Join-Path $output 'package.complete.json'),($package|ConvertTo-Json -Depth 10))
 if(-not $hot){
     $player=@{baselineId=$BaselineId;platform=$platform;architecture=$architecture;appVersion=$AppVersion;contentVersion=0;requiresDownloadedContent=$true}
@@ -246,9 +259,10 @@ $receipt=Get-Content -LiteralPath (Join-Path $BuildOutput 'package.complete.json
 $archiveId=if($PresentationArchiveId){$PresentationArchiveId}else{([IO.Path]::GetFileName($BuildOutput) -split '-')[-1]}
 $platform=$receipt.packageDirectory.Split('/')[1]
 if($env:WRAPPER_TEST_FAIL_STAGE -eq 'Archive' -and $platform -eq 'Android'){$archiveId=[guid]::NewGuid().ToString('N')}
-$identity=@{archiveId=$archiveId;baselineId=$receipt.baselineId;platform=$platform;packageVersion='foundation-'+$receipt.contentVersion}
+$identity=@{archiveId=$archiveId;baselineId=$receipt.baselineId;platform=$platform;packageVersion='foundation-'+$receipt.contentVersion;
+    presentationContract=2;presentationPackage='Foundation';architecture=$(if($platform -eq 'Android'){'ARM64'}else{'x64'})}
 [IO.File]::WriteAllText((Join-Path $Release 'ReplayIdentity.json'),($identity | ConvertTo-Json -Compress))
-[IO.File]::WriteAllText((Join-Path $Release 'manifest.json'),'{"files":[{"path":"ReplayIdentity.json"}]}')
+[IO.File]::WriteAllText((Join-Path $Release 'manifest.json'),'{"files":[{"path":"ReplayIdentity.json"},{"path":"yooasset/Foundation/Foundation.version"}]}')
 [IO.File]::WriteAllText((Join-Path $Release 'FixtureSigned.txt'),'fixture marker; not a real signature')
 exit 0
 '@)
@@ -558,10 +572,11 @@ if ($IncludeBuildHarness) {
         $completed = Get-Content -LiteralPath (Join-Path $run 'Complete.json') -Raw | ConvertFrom-Json
         foreach ($i in 0,1) {
             $signed = Get-Content -LiteralPath (Join-Path $packages[$i].release 'ReplayIdentity.json') -Raw | ConvertFrom-Json
-            Assert-Equal $packages[$i].presentationArchiveId $batch 'Send the same batch identity to both signers'
-            Assert-Equal $signed.archiveId $batch 'Both signed packages use the same presentation archive ID'
+            Assert-Equal $packages[$i].presentationArchiveId $script:expectedReplay 'Send the same rule identity to both signers'
+            Assert-Equal $signed.archiveId $script:expectedReplay 'Both signed packages use the same rule ID'
+            Assert-True ($signed.archiveId -cne $batch) 'Run identity cannot override the replay rules'
             Assert-Equal $signed.baselineId $builds[$i].baselineId 'Independent platform baselines must remain pinned'
-            Assert-Equal $completed.targets[$i].archiveId $batch 'Publish both verified archive IDs in the receipt'
+            Assert-Equal $completed.targets[$i].archiveId $script:expectedReplay 'Publish both verified archive IDs in the receipt'
         }
         Assert-True ($builds[0].baselineId -cne $builds[1].baselineId) 'Each platform retains its own mother'
     }
@@ -575,6 +590,13 @@ if ($IncludeBuildHarness) {
         Assert-Equal (Get-FileHash -LiteralPath $profilePath).Hash $before 'Do not advance a partially verified dual release'
     }
 
+    Test-Case 'FullRejectsChangedRulesBeforeSigning' {
+        $null = Set-BuildProfile
+        $result = Invoke-Subject @('-Action','Build','-Platform','Windows','-Kind','Full','-Profile',$profilePath) @{WRAPPER_TEST_FAIL_STAGE='Rules'}
+        Assert-True ($result.ExitCode -ne 0 -and $result.Stderr.Contains('battle rules')) 'Reject a rule change between Prepare and Build'
+        Assert-True (@(Get-Calls | Where-Object stage -eq 'Package').Count -eq 0) 'Refuse to sign the wrong rules'
+    }
+
     Test-Case 'FullUsesNewMinimalMother' {
         $null = Set-BuildProfile
         $result = Invoke-Subject @('-Action','Build','-Platform','Windows','-Kind','Full','-Profile',$profilePath)
@@ -584,25 +606,26 @@ if ($IncludeBuildHarness) {
         Assert-Equal $builds.Count 1 'Full invokes the Windows player build once'
         Assert-True $builds[0].minimal 'Full Windows must build a minimal player'
         $package = @($calls | Where-Object stage -eq 'Package')[0]
-        Assert-True ([string]::IsNullOrEmpty($package.presentationArchiveId)) 'Single-platform signing keeps the build identity'
+        Assert-Equal $package.presentationArchiveId $script:expectedReplay 'Single-platform signing uses the same rules'
         $run = Split-Path -Parent $builds[0].reportRoot
         $completed = Get-Content -LiteralPath (Join-Path $run 'Complete.json') -Raw | ConvertFrom-Json
-        Assert-Equal $completed.targets[0].archiveId (([IO.Path]::GetFileName($package.buildOutput) -split '-')[-1]) 'Single-platform receipt identifies the original build'
+        Assert-Equal $completed.targets[0].archiveId $script:expectedReplay 'Single-platform receipt identifies the same rules'
         Assert-True ([string]::IsNullOrEmpty($builds[0].baselineId)) 'Full must let the real builder allocate a new mother identity'
         $updated = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json -AsHashtable
         $baselinePath = [IO.Path]::GetFullPath($updated.Windows.BaselinePath, $fixture)
         $mother = Get-Content -LiteralPath (Join-Path $baselinePath 'player-baseline.json') -Raw | ConvertFrom-Json -AsHashtable
         Assert-True ($mother.baselineId -match '^[a-f0-9]{32}$' -and $mother.baselineId -cne '11111111111111111111111111111111') 'Full must remember the newly generated mother identity'
         Assert-True ([IO.File]::Exists((Join-Path $baselinePath 'PlayerInputs.json'))) 'Full must freeze the actual stable input index for subsequent hot updates'
-        $copies = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '星轮誓约.exe' | Where-Object { -not $_.FullName.StartsWith($baselinePath + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) })
+        $copies = @(Get-ChildItem -LiteralPath $run -Recurse -File -Filter '星轮誓约.exe')
         Assert-Equal $copies.Count 1 'Full must export one separate usable Windows client directory'
         $clientRoot = $copies[0].DirectoryName
+        Assert-Equal $clientRoot $completed.targets[0].client 'The receipt must name the exported client in this run'
         Assert-Equal (Get-FileHash -LiteralPath $copies[0].FullName).Hash (Get-FileHash -LiteralPath (Join-Path $baselinePath '星轮誓约.exe')).Hash 'The exported Windows executable must retain its built bytes'
         Assert-True ([IO.File]::Exists((Join-Path $clientRoot 'UnityPlayer.dll'))) 'The Windows client must include its native DLL'
         Assert-Equal ([IO.File]::ReadAllText((Join-Path $clientRoot '星轮誓约_Data/Fixture.dat'))) 'fixture player data' 'The Windows client must include the matching Data directory'
         $clientBaseline = Get-Content -LiteralPath (Join-Path $clientRoot 'player-baseline.json') -Raw | ConvertFrom-Json -AsHashtable
         Assert-Equal $clientBaseline.baselineId $mother.baselineId 'The client copy must carry the actual new mother identity'
-        $zips = @(Get-ChildItem -LiteralPath (Join-Path $fixture '.artifacts') -Recurse -File -Filter '*.zip')
+        $zips = @(Get-ChildItem -LiteralPath $run -Recurse -File -Filter '*.zip')
         Assert-Equal $zips.Count 1 'The Windows client must also be exported as a ZIP'
         $zip = [IO.Compression.ZipFile]::OpenRead($zips[0].FullName)
         try {
@@ -808,7 +831,7 @@ if ($IncludeBuildHarness) {
         foreach ($target in $completed.targets) {
             $signed = Get-Content -LiteralPath (Join-Path $target.release 'ReplayIdentity.json') -Raw | ConvertFrom-Json
             $mother = Get-Content -LiteralPath (Join-Path $target.client 'player-baseline.json') -Raw | ConvertFrom-Json
-            Assert-Equal $signed.archiveId $batch 'Share one full release archive ID'
+            Assert-Equal $signed.archiveId $script:expectedReplay 'Share the same rule identity across mother packages'
             Assert-Equal $signed.baselineId $mother.baselineId 'Keep each native baseline ID'
             Assert-Equal $signed.platform $mother.platform 'Keep each native platform'
         }

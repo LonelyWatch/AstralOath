@@ -1,6 +1,8 @@
 # 游戏服只读资源分发
 
-游戏 API、当前版本的资源、历史回放归档共用游戏服现有的 Kestrel 监听器。正式服使用 HTTPS，默认端口为 7728。无需另开文件服务或管理端口。
+游戏 API 和当前版本资源共用游戏服现有的 Kestrel 监听器。正式服使用 HTTPS，默认端口为 7728。无需另开文件服务或管理端口。
+
+R83 起只部署两端当前版本。每端只需签名清单、签名、ReplayIdentity.json 和 yooasset/Foundation。下载目录不放 ZIP、私有配置或回退备份。客户端导入本地 ZIP 时仍向此处查询当前签名清单。下文的 archives 路由仅供旧版兼容。
 
 ## 发布目录
 
@@ -21,9 +23,9 @@
 
 服务只接受与索引完全匹配的 GET 和 HEAD 请求，支持 Range 断点续传。Windows 客户端的清单与签名路径为 `/Windows/manifest.json` 和 `/Windows/manifest.sig`，Android 使用对应纹理平台目录。未列出的文件即便位于发布目录中也不可下载。
 
-双端同批发布共享战斗归档 ID，使用各自的母包、签名清单和载荷。将同批 ID 配置为游戏服的 `BattleReplay__PresentationArchiveId`。升级时把原先各端的完整发行内容分别保存在对应平台的 `archives/<归档 ID>/` 子目录，ID 从原发行内容的 `ReplayIdentity.json` 读取，是 32 位小写十六进制字符串。平台目录可只保留历史归档，此时访问该平台的当前清单返回 404。
+双端同批发布共享规则 ID，使用各自的母包、签名清单和载荷。将同批 ID 配置为游戏服的 `BattleReplay__PresentationArchiveId`。它由签名资源的 `ReplayIdentity.json` 给出，是 32 位小写十六进制字符串。旧版平台目录可只保留历史归档，此时访问该平台的当前清单返回 404。
 
-例如，启动使用 `/Windows/manifest.json` 的客户端从 `/Windows/archives/<归档 ID>/manifest.json` 开始取历史版本。Android 按各自纹理平台使用同样的目录结构。其他启动清单路径沿用旧式的 `/archives/<归档 ID>/manifest.json`，与各平台目录互相独立，不做跨平台回退。
+历史客户端曾从 `/Windows/archives/<归档 ID>/manifest.json` 等路径取旧版资源。R83 客户端不再请求这些路径。
 
 ## 更新和验证
 

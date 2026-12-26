@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
@@ -87,48 +86,41 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator VerifiedHistoricalMotherCanLoadAndReleaseItsScene()
+        public IEnumerator SignedHistoryIsRejectedAndCurrentFoundationStillLoads()
         {
             string source = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PACKAGE");
             string store = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_HISTORY_STORE");
-            string key = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PUBLIC_KEY");
-            if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(store) || string.IsNullOrEmpty(key))
-                Assert.Ignore("Requires a signed current Foundation package, a signed historical release store and the pinned public key.");
-            yield return Wait(OpenHistoricalScene(Path.GetFullPath(source), Path.GetFullPath(store), Path.GetFullPath(key)), 160);
+            if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(store))
+                Assert.Ignore("Requires a current Foundation package and a different historical release store.");
+            yield return Wait(CheckCurrentScene(Path.GetFullPath(source), Path.GetFullPath(store)), 160);
         }
 
 #if UNITY_EDITOR_WIN
         [UnityTest,Timeout(225000)]
-        public IEnumerator MountedHistoricalBattleStepsInFlightAndRewindsAfterFinalSnapshot()
+        public IEnumerator CurrentBattleStepsInFlightAndRewindsAfterFinalSnapshot()
         {
             string source=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PACKAGE");
-            string store=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_HISTORY_STORE");
-            string key=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PUBLIC_KEY");
+
             string tape=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_TOWER_TAPE");
             string detail=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_TOWER_DETAIL");
-            if(new[]{source,store,key,tape,detail}.Any(string.IsNullOrEmpty))
-                Assert.Ignore("Requires the signed historical media and the tape from an actual completed Tower battle.");
-            yield return Wait(StepHistoricalBattle(source,store,key,detail,tape),210);
+            if(new[]{source,tape,detail}.Any(string.IsNullOrEmpty))
+                Assert.Ignore("Requires the current signed Foundation package and the tape from an actual Tower battle of the same presentation.");
+            yield return Wait(StepCurrentBattle(source,detail,tape),210);
         }
 
-        private static async Task StepHistoricalBattle(string source,string store,string keyPath,string detailPath,string tapePath)
+        private static async Task StepCurrentBattle(string source,string detailPath,string tapePath)
         {
             using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(202));
             using var scope=new BindingScope(timeout.Token);
             using var current=new YooAssetService();
             await current.InitializeAsync(scope.Token,source);
-            var currentManifest=HotUpdateManifest.Parse((await current.LoadAsync<TextAsset>("code/manifest",scope)).bytes);
-            var baseline=new PlayerBaseline{baselineId=currentManifest.baselineId,platform=currentManifest.platform,architecture=currentManifest.architecture};
             var active=JsonUtility.FromJson<ArchiveIdentity>(File.ReadAllText(Path.Combine(source,"../../",ReplayArchiveCheck.IdentityFile)));
-            var key=JsonUtility.FromJson<PublicKey>(File.ReadAllText(keyPath));
-            var publicKey=new RSAParameters{Modulus=Convert.FromBase64String(key.modulus),Exponent=Convert.FromBase64String(key.exponent)};
-            string cache=Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/ReplayStep",Guid.NewGuid().ToString("N")));
             var detail=JObject.Parse(File.ReadAllText(detailPath));
             var frames=JArray.Parse(File.ReadAllText(tapePath));
-            string oldId=(string)detail["presentation"]["archiveId"];
-            Assert.That(oldId,Is.Not.EqualTo(active.archiveId));
-            using var archives=new ReplayArchives(current,new CurrentPresentation(active.archiveId),store,baseline,publicKey,cache);
-            var lease=await archives.OpenAsync(oldId,scope.Token);
+            string recordedId=(string)detail["presentation"]["archiveId"];
+            Assert.That(recordedId,Is.EqualTo(active.archiveId));
+            using var archives=new ReplayArchives(current,new CurrentPresentation(active.archiveId));
+            var lease=await archives.OpenAsync(recordedId,scope.Token);
             try
             {
                 var prefab=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
@@ -230,14 +222,14 @@ namespace AstralOath.Client.Tests
             {
                 await BattleOnlineLaunch.ShutdownAsync();
                 await lease.CloseAsync();
-                if(Directory.Exists(cache))Directory.Delete(cache);
+
             }
         }
 #endif
 
-        private static async Task OpenHistoricalScene(string source, string store, string keyPath)
+        // source 为 string 当前 Foundation 根，store 为 string 旧资源目录。返回 Task，完成表示拒绝旧编号后当前场景仍可加载。
+        private static async Task CheckCurrentScene(string source, string store)
         {
-            string cache = Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/HistoricalReplay", Guid.NewGuid().ToString("N")));
             string pointerPath = Path.Combine(store, "active-release");
             byte[] pointer = File.ReadAllBytes(pointerPath);
             long version = long.Parse(File.ReadAllLines(pointerPath)[0], CultureInfo.InvariantCulture);
@@ -245,33 +237,20 @@ namespace AstralOath.Client.Tests
             string activeIdentity = Path.Combine(source, "../../", ReplayArchiveCheck.IdentityFile);
             string activeId = JsonUtility.FromJson<ArchiveIdentity>(File.ReadAllText(activeIdentity)).archiveId;
             Assert.That(archiveId, Is.Not.EqualTo(activeId));
-            var key = JsonUtility.FromJson<PublicKey>(File.ReadAllText(keyPath));
-            var publicKey = new RSAParameters
-            {
-                Modulus = Convert.FromBase64String(key.modulus),
-                Exponent = Convert.FromBase64String(key.exponent)
-            };
 
             using var current = new YooAssetService();
             using var scope = new BindingScope(default);
             await current.InitializeAsync(scope.Token, source);
             var before = await current.LoadAsync<TextAsset>("code/manifest", scope);
-            var currentManifest = HotUpdateManifest.Parse(before.bytes);
-            var baseline = new PlayerBaseline
-            {
-                baselineId = currentManifest.baselineId,
-                platform = currentManifest.platform,
-                architecture = currentManifest.architecture
-            };
-            using var archives = new ReplayArchives(current, new CurrentPresentation(activeId), store, baseline, publicKey, cache);
-            Assert.That(archives.CanOpen(archiveId), Is.True);
-            var lease = await archives.OpenAsync(archiveId, scope.Token);
+            using var archives = new ReplayArchives(current, new CurrentPresentation(activeId));
+            Assert.That(archives.CanOpen(archiveId), Is.False);
+            Assert.Throws<InvalidDataException>(() => archives.OpenAsync(archiveId, scope.Token).GetAwaiter().GetResult());
+            var lease = await archives.OpenAsync(activeId, scope.Token);
             try
             {
-                Assert.That(lease.ArchiveId, Is.EqualTo(archiveId));
+                Assert.That(lease.ArchiveId, Is.EqualTo(activeId));
+                Assert.That(lease.Assets, Is.SameAs(current));
                 using var playback = new BindingScope(scope.Token);
-                var old = await lease.Assets.LoadAsync<TextAsset>("code/manifest", playback);
-                Assert.That(HotUpdateManifest.Parse(old.bytes).baselineId, Is.Not.EqualTo(baseline.baselineId));
                 var prepared = BattleOnlineLaunch.BeginPreload(lease.Assets, lease.Scenes, playback.Token);
                 Assert.That(prepared, Is.Not.Null);
                 try
@@ -285,7 +264,7 @@ namespace AstralOath.Client.Tests
                     }
                     Assert.That(scene.isLoaded && scene.GetRootGameObjects().Length > 0, Is.True);
                     Assert.That(scene.GetRootGameObjects().All(root => !root.activeSelf), Is.True,
-                        "Prepare the real historical scene without starting the standalone preview.");
+                        "Prepare the real current scene without starting the standalone preview.");
                 }
                 finally { await BattleOnlineLaunch.ShutdownAsync(); }
                 Assert.That(SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath).isLoaded, Is.False);
@@ -293,8 +272,6 @@ namespace AstralOath.Client.Tests
             finally
             {
                 await lease.CloseAsync();
-                if (Directory.Exists(cache))
-                    Directory.Delete(cache);
             }
             var after = await current.LoadAsync<TextAsset>("code/manifest", scope);
             Assert.That(after && after.text == before.text, Is.True);
@@ -302,7 +279,6 @@ namespace AstralOath.Client.Tests
         }
 
         [Serializable] private sealed class ArchiveIdentity { public string archiveId; }
-        [Serializable] private sealed class PublicKey { public string modulus; public string exponent; }
 
         private static IEnumerator Wait(Task task, double timeoutSeconds = 45)
         {

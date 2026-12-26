@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
@@ -20,6 +21,10 @@ namespace AstralOath.Client.Bootstrap
         private readonly bool production;
         private readonly string appVersion;
         private readonly LoginMemory memory;
+        private Stream selectedPackage;
+
+        // 无参数，返回 Stream 或 null，原子地把所选 ZIP 的所有权转交给安装线程。
+        internal Stream TakePackage() => Interlocked.Exchange(ref selectedPackage, null);
 
         internal EntryFlow(EntryWebClient web, EntryScreen screen, string appVersion, bool production)
             : this(web, screen, appVersion, production, LoginStore.Create(web.Endpoint)) { }
@@ -199,11 +204,30 @@ namespace AstralOath.Client.Bootstrap
             var clock = new Stopwatch();
             long lastReport = -100, previousBytes = 0, previousTime = 0;
             bool displaying = true;
+            int phase = 0;
+            bool importing = false;
             async Task<bool> ConfirmAsync(long bytes, CancellationToken token)
             {
-                bool proceed = await screen.ConfirmDownloadAsync(bytes, token);
-                if (!proceed) return false;
-                clock.Start();
+                Interlocked.Increment(ref phase);
+                screen.CompletingImport = importing;
+                while (true)
+                {
+                    bool proceed = await screen.ConfirmDownloadAsync(bytes, token);
+                    if (!proceed || !screen.ImportSelected)
+                    {
+                        AndroidResourceFile.DiscardPending();
+                        importing = false;
+                        if (!proceed) return false;
+                        break;
+                    }
+                    importing = true;
+                    screen.ShowDownload(0, bytes, 0);
+                    selectedPackage = await ResourceFile.PickAsync(token);
+                    if (selectedPackage != null) break;
+                }
+                lastReport = -100;
+                previousTime = previousBytes = 0;
+                clock.Restart();
                 screen.ShowDownload(0, bytes, 0);
                 return true;
             }
@@ -215,13 +239,25 @@ namespace AstralOath.Client.Bootstrap
                     ? Math.Max(0, status.Received - previousBytes) * 1000d / (now - previousTime) : 0;
                 previousTime = lastReport = now;
                 previousBytes = status.Received;
+                int reportedPhase = Volatile.Read(ref phase);
                 context.Post(_ =>
                 {
-                    if (displaying && !lifetime.IsCancellationRequested) screen.ShowDownload(status.Received, status.Total, rate);
+                    if (displaying && reportedPhase == phase && !lifetime.IsCancellationRequested)
+                        screen.ShowDownload(status.Received, status.Total, rate);
                 }, null);
             }
             try { return await openContent(ConfirmAsync, Report); }
-            finally { displaying = false; }
+            catch (Exception error) when (importing && !lifetime.IsCancellationRequested &&
+                (error is IOException || error is UnauthorizedAccessException || error is InvalidDataException))
+            {
+                throw new StartupContentUnavailableException(EntryScreen.ImportFailure, error);
+            }
+            finally
+            {
+                displaying = false;
+                screen.CompletingImport = false;
+                TakePackage()?.Dispose();
+            }
         }
 
         private static async Task<Sprite> ReadThemeAsync(StartupContent content, BindingScope display)

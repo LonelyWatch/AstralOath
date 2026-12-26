@@ -34,7 +34,9 @@ namespace AstralOath.Shared.Updates
     public static class ReplayArchiveCheck
     {
         public const string IdentityFile="ReplayIdentity.json";
-        public const int PresentationContract=1;
+        public const int PresentationContract = 2;
+        private const string CurrentPackage = "Foundation";
+        private const int LegacyContract = 1;
         private static readonly Regex BuildId=new Regex(@"\A[a-f0-9]{32}\z",RegexOptions.CultureInvariant);
         private static readonly Regex Version=new Regex(@"\Afoundation-[1-9][0-9]{0,18}\z",RegexOptions.CultureInvariant);
         [DataContract]
@@ -63,6 +65,8 @@ namespace AstralOath.Shared.Updates
         internal static ReplayArchiveInfo ReadHistoricalVerified(ContentRelease release, string archiveId, PlayerBaseline baseline, CancellationToken token) =>
             ReadVerified(release, archiveId, baseline, token, requireCurrentMother: false);
 
+        // release 为已验签 ContentRelease，archiveId 为 string 表现编号，baseline 为 PlayerBaseline 母包身份，
+        // token 为 CancellationToken，requireCurrentMother 为 bool 启动校验模式。返回 ReplayArchiveInfo，包含核对过的实际资源包路径。
         private static ReplayArchiveInfo ReadVerified(ContentRelease release, string archiveId, PlayerBaseline baseline, CancellationToken token,
             bool requireCurrentMother)
         {
@@ -74,16 +78,21 @@ namespace AstralOath.Shared.Updates
             var identity=ParseIdentity(VerifiedFile(release,manifest,IdentityFile,4096));
             bool supportedPlatform = (identity.platform == "StandaloneWindows64" && identity.architecture == "x64") ||
                 (identity.platform == "Android" && identity.architecture == "ARM64");
+            // R82 原签名仍可作为当前安装使用。新契约只认证已启动的 Foundation，不能拿去挂载历史包。
+            bool current = requireCurrentMother && identity.presentationContract == PresentationContract &&
+                identity.presentationPackage == CurrentPackage;
+            bool legacy = identity.presentationContract == LegacyContract && identity.presentationPackage == ReplayArchiveInfo.PackageName;
             if (identity.archiveId != archiveId || !BuildId.IsMatch(identity.baselineId ?? "") || !supportedPlatform ||
                 identity.platform != baseline.platform || identity.architecture != baseline.architecture ||
-                identity.presentationContract != PresentationContract || identity.presentationPackage != ReplayArchiveInfo.PackageName ||
+                (!current && !legacy) ||
                 !Version.IsMatch(identity.packageVersion ?? "") ||
                 identity.packageVersion != "foundation-" + release.Version.ToString(CultureInfo.InvariantCulture))
                 throw new InvalidDataException("Replay presentation identity or contract is incompatible.");
             if (requireCurrentMother && identity.baselineId != baseline.baselineId)
                 throw new InvalidDataException("Current replay presentation does not match the player baseline.");
-            string root=Path.Combine(release.DirectoryPath,"yooasset",ReplayArchiveInfo.PackageName);
-            string version=Encoding.UTF8.GetString(VerifiedFile(release,manifest,"yooasset/"+ReplayArchiveInfo.PackageName+"/"+ReplayArchiveInfo.PackageName+".version",128)).Trim();
+            string package = current ? CurrentPackage : ReplayArchiveInfo.PackageName;
+            string root = Path.Combine(release.DirectoryPath, "yooasset", package);
+            string version=Encoding.UTF8.GetString(VerifiedFile(release,manifest,"yooasset/"+package+"/"+package+".version",128)).Trim();
             if(version!=identity.packageVersion)throw new InvalidDataException("Replay package version differs from its signed identity.");
             token.ThrowIfCancellationRequested();
             return new ReplayArchiveInfo(archiveId, identity.baselineId, version, root, release.ManifestHash, release.StorageRoot);
@@ -100,6 +109,9 @@ namespace AstralOath.Shared.Updates
             string file=Path.Combine(trustedStorageRoot,"releases",releaseVersion.ToString(CultureInfo.InvariantCulture),"files",IdentityFile);
             var identity=ParseIdentity(ReadBytes(trustedStorageRoot,file,4096));RequireId(identity.archiveId);return identity.archiveId;
         }
+        // bytes 为已验签的 ZIP 身份文件字节，baselineId 为 string 预期母包编号。返回 bool 表示母包是否一致。
+        internal static bool MatchesBaseline(byte[] bytes, string baselineId) =>
+            !string.IsNullOrWhiteSpace(baselineId) && ParseIdentity(bytes).baselineId == baselineId;
         private static Identity ParseIdentity(byte[] bytes)
         {
             try{using(var stream=new MemoryStream(bytes))return (Identity)new DataContractJsonSerializer(typeof(Identity)).ReadObject(stream)??throw new InvalidDataException("Missing replay identity.");}

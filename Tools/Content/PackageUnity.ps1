@@ -3,11 +3,11 @@
 param(
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][string]$PackageDirectory,
     [Parameter(Mandatory, ParameterSetName = 'BuildOutput')][string]$BuildOutput,
-    # 同批双端共享战斗表现归档编号。单端省略时按原规则使用构建目录的编号。
+    # 仅用于校验批次预期值，不能覆盖由构建输入决定的兼容标识。
     [Parameter(ParameterSetName = 'BuildOutput')][ValidatePattern('\A(?-i:[a-f0-9]{32})\z')][string]$PresentationArchiveId,
     [string]$Key = $env:ASTRAL_SIGNING_KEY,
     [string]$SourceRoot,
-    [ValidateSet('Foundation','ReplayArchive')][string]$PackageName = 'Foundation',
+    [ValidateSet('Foundation', IgnoreCase = $false)][string]$PackageName = 'Foundation',
     [Parameter(Mandatory)][string]$Release,
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][long]$Version,
     [int]$ProtocolVersion = 1,
@@ -57,10 +57,6 @@ if ($PSCmdlet.ParameterSetName -eq 'BuildOutput') {
     $SchemaVersion = 3
     $Version = $receipt.contentVersion
     $PackageDirectory = Join-Path $output $receipt.packageDirectory
-    if ($PackageName -ceq 'ReplayArchive') {
-        if ($receipt.replayPackageDirectory -isnot [string] -or $receipt.replayPackageDirectory -cnotmatch '\Abundles/(StandaloneWindows64|Android)/ReplayArchive/foundation-[1-9][0-9]*\z') { throw 'Completed build has no independent replay package.' }
-        $PackageDirectory = Join-Path $output $receipt.replayPackageDirectory
-    }
     $snapshot = Join-Path $output 'sources'
     $buildName = [IO.Path]::GetFileName($output)
     $buildMatch = [regex]::Match($buildName,'(?:\A|-)([a-f0-9]{32})\z')
@@ -68,14 +64,22 @@ if ($PSCmdlet.ParameterSetName -eq 'BuildOutput') {
         $receipt.baselineId -isnot [string] -or $receipt.baselineId -cnotmatch '\A[a-f0-9]{32}\z') {
         throw 'Completed build requires its immutable build ID and mother baseline for replay identity.'
     }
-    if ($PresentationArchiveId -and $PackageName -cne 'Foundation') {
-        throw 'Only the signed Foundation release owns ReplayIdentity.json.'
+    # 从签名工具所在仓库加载可信规则，镜像仅提供本次构建的实际输入。
+    if (-not ('AstralOath.Editor.ReplayInputs' -as [type])) {
+        Add-Type -Path (Join-Path $repo 'Assets/Game/Editor/ReplayInputs.cs')
     }
-    $archiveId = if ($PresentationArchiveId) { $PresentationArchiveId } else { $buildMatch.Groups[1].Value }
+    $fingerprint = [AstralOath.Editor.ReplayInputs]::Fingerprint($projectSource)
+    if ($receipt.replayFingerprint -isnot [string] -or $receipt.replayFingerprint -cne $fingerprint) {
+        throw 'Replay fingerprint does not match the completed build. Rebuild using the same battle rules.'
+    }
+    $archiveId = [AstralOath.Editor.ReplayInputs]::ArchiveId($fingerprint)
+    if ($PresentationArchiveId -and $archiveId -cne $PresentationArchiveId) {
+        throw 'The requested replay identity does not match the battle rules.'
+    }
     $platform = if ($receipt.packageDirectory.StartsWith('bundles/StandaloneWindows64/',[StringComparison]::Ordinal)) { 'StandaloneWindows64' } else { 'Android' }
-    $replayIdentity = if ($PackageName -ceq 'Foundation') { @{ archiveId = $archiveId; baselineId = $receipt.baselineId; platform = $platform
-        architecture = $(if ($platform -ceq 'Android') { 'ARM64' } else { 'x64' }); presentationContract = 1
-        packageVersion = "foundation-$Version"; presentationPackage = 'ReplayArchive' } } else { $null }
+    $replayIdentity = @{ archiveId = $archiveId; baselineId = $receipt.baselineId; platform = $platform
+        architecture = $(if ($platform -ceq 'Android') { 'ARM64' } else { 'x64' }); presentationContract = 2
+        packageVersion = "foundation-$Version"; presentationPackage = 'Foundation' }
 } elseif ($SchemaVersion -ge 3) {
     throw 'Schema 3 releases require -BuildOutput and a completed HybridCLR build receipt.'
 }
@@ -125,16 +129,11 @@ if ($report.Summary.BuildPackageName -cne $PackageName -or $report.Summary.Build
     @($report.BundleInfos).Count -lt 1 -or @($report.BundleInfos).Count -gt 4093) {
     throw 'The build report does not describe this Foundation package.'
 }
-if ($PackageName -ceq 'ReplayArchive' -and
-    ($report.Summary.UniqueBundleName -ne $true -or @($report.BundleInfos | Where-Object { -not $_.BundleName.StartsWith('replayarchive_',[StringComparison]::Ordinal) }).Count -gt 0)) {
-    throw 'Replay archive bundles must use an independent internal namespace.'
-}
 
 $registeredSources = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $packageAssets = @($report.BundleInfos.BundleContents | Where-Object { $_.AssetPath -clike 'Packages/*' })
 if ($packageAssets.Count -gt 0 -and $snapshot) {
-    $indexName = if ($PackageName -ceq 'ReplayArchive') { 'ReplaySources.json' } else { 'package-sources.json' }
-    $index = Resolve-ContentSourceFile $snapshot $indexName
+    $index = Resolve-ContentSourceFile $snapshot 'package-sources.json'
     if ((Get-Item -LiteralPath (Resolve-NamePath -Path $index)).Length -gt 8MB) { throw 'YooAsset package source index exceeded its size limit.' }
     $sources = Get-Content -LiteralPath (Resolve-NamePath -Path $index) -Raw | ConvertFrom-Json -AsHashtable
     if ($sources.reportSha256 -cne (Get-FileHash -LiteralPath (Resolve-NamePath -Path $reportFile.FullName)).Hash.ToLowerInvariant() -or
@@ -254,23 +253,13 @@ public static class AstralOathYooCrc32
 if ($actualHash -cne $expectedHash) { throw 'YooAsset manifest hash does not match the staged binary.' }
 
 if ($null -ne $replayIdentity) {
-    $childRelease = Join-Path $work 'ReplayPayload'
-    $childLog = @(& $PSCommandPath -BuildOutput $output -PackageName ReplayArchive -Key $Key -SourceRoot $projectSource -Release $childRelease -ProtocolVersion $ProtocolVersion -SchemaVersion 3 6>&1)
-    $childAuditLine = @($childLog | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('Unity build provenance: ',[StringComparison]::Ordinal) })
-    if ($childAuditLine.Count -ne 1) { throw 'Missing independent replay package provenance.' }
-    $childAudit = Get-Content -LiteralPath $childAuditLine[0].Substring('Unity build provenance: '.Length) -Raw | ConvertFrom-Json -AsHashtable
-    foreach ($entry in $childAudit.files) {
-        if (-not $entry.path.StartsWith('yooasset/ReplayArchive/',[StringComparison]::Ordinal)) { throw 'Replay package provenance escaped its namespace.' }
-        $target = Join-Path $payload $entry.path
-        [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path (Split-Path $target) -Write))
-        [IO.File]::Copy((Resolve-NamePath -Path (Join-Path $childRelease $entry.path)),(Resolve-NamePath -Path $target -Write))
-        $entries += $entry
+    if ([AstralOath.Editor.ReplayInputs]::Fingerprint($projectSource) -cne $fingerprint) {
+        throw 'Battle rules changed while assembling the signed payload.'
     }
     $identityPath = Join-Path $payload 'ReplayIdentity.json'
     $replayIdentity | ConvertTo-Json -Depth 4 -Compress | Set-Content -LiteralPath (Resolve-NamePath -Path $identityPath -Write) -Encoding utf8NoBOM -NoNewline
     $identityEntry = New-Provenance 'ReplayIdentity.json' $buildSource @('Foundation.version')
     $identityEntry.path = 'ReplayIdentity.json'
-    $identityEntry.dependencies += 'yooasset/ReplayArchive/ReplayArchive.version'
     $identityEntry.generatedBy = 'Tools/Content/PackageUnity.ps1'
     $identityEntry.generatorSha256 = (Get-FileHash -LiteralPath $PSCommandPath).Hash.ToLowerInvariant()
     $entries += $identityEntry

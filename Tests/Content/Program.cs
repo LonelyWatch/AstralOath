@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 await using var fixture = await Fixture.StartAsync();
+ReplayIdentityTests.Run();
+await fixture.ImportPackages();
 await fixture.ParallelDownloads();
 await TransferRetryTests.RunAsync(args.Contains("--slow-content"));
 await fixture.ValidInstallAndRestart();

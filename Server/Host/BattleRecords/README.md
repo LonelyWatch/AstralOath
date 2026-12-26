@@ -1,5 +1,7 @@
 # BattleRecords
 
+从 R83 起，`BattleReplay__PresentationArchiveId` 取本轮两个平台签名清单共用的规则标识。开战时冻结，老记录不回填。服务端继续保存原始事件、统计和结算，客户端仅在规则兼容时借用当前资源播放。服务端的 `replayAvailable` 表示记录本身的可用性，客户端还需比对自身标识。见[兼容边界](../../../Docs/Architecture/Adr/PlatformArchives.md)。
+
 ## 收录范围
 
 只收录固定防守竞技场（`tower`）和模拟战（`arena`）。列表在分页前检查模式、区服、完成状态和参与者权限，先选编号再加载摘要，避免把整份冻结配置放入排序缓冲区。历史资源副本记录留在库中，不占列表名额。直接按旧编号请求详情或磁带返回 `404 battle_record_not_found`。资源副本结算由[副本接口](../Dungeons/README.md)按玩家归属读取。

@@ -283,32 +283,36 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(45000)]
-        public IEnumerator ServerReplayIsActionableOnAClientWithoutALocalArchiveHint()
+        public IEnumerator ExpiredReplayIsClickableFromRowAndDetailWithoutReadingTape()
         {
             using var peer=new Peer(records,detail,tape);
             using var api=new BattleRecordApi(peer.Endpoint,"fixture-only-not-a-session");
             using var stage=new Stage();using var scope=new BindingScope(default);
             var view=BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
+            var toast=GameToast.ForInstance(stage.Create("Assets/Game/Common/Res/Prefab/GameToast.prefab"));
+            toast.Hide();
             var map=view.Root.GetComponent<BindingMap>();int plays=0;
-            yield return Await(Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>
-            {
-                plays++;
-                Assert.That(JToken.DeepEquals(d,detail),Is.True);
-                Assert.That(JToken.DeepEquals(JArray.Parse(t),tape),Is.True);
-                return Task.CompletedTask;
-            },_=>false).OpenAsync(scope));
-            Click(RowFor(map,(string)detail["record"]["id"]),"result");
-            yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy,"The cloud-backed result did not open.");
+            yield return Await(Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>{plays++;return Task.CompletedTask;},
+                _=>false,new GameToastBinder(toast)).OpenAsync(scope));
+            var row = RowFor(map,(string)detail["record"]["id"]);
+            Click(row,"replay");
+            yield return Until(()=>toast.Root.activeInHierarchy,"Expired list replay should show the common toast.");
+            Assert.That(toast.Message.text,Is.EqualTo("回放已过期"));
+            Assert.That(map.Require<GameObject>("detail").activeSelf,Is.False);
+            yield return Until(()=>!toast.Root.activeSelf,"The toast must close automatically.");
+            Click(row,"result");
+            yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy,"Result should still open.");
             yield return new WaitForSecondsRealtime(.5f);
-            Assert.That(map.Require<GameButton>("detailReplay").IsInteractable(),Is.True,
-                "A local install hint is not proof that the immutable cloud archive cannot be downloaded.");
-            Click(map,"detailReplay");yield return Until(()=>plays==1,"The server tape was not passed to the archive loading owner.");
-            Assert.That(map.Require<GameButton>("detailReplay").IsInteractable(),Is.True);
+            Click(map,"detailReplay");
+            yield return Until(()=>toast.Root.activeInHierarchy,"Expired detail replay should show the common toast.");
+            Assert.That(toast.Message.text,Is.EqualTo("回放已过期"));
+            Assert.That(plays,Is.Zero);
+            Assert.That(peer.Requests.Any(x=>x.Target.Contains("/replay?")),Is.False);
             AssertReadOnly(peer);
         }
 
         [UnityTest,Timeout(45000)]
-        public IEnumerator ClosingResultCancelsRemoteReplayPreparationBeforeTheSceneOpens()
+        public IEnumerator ClosingResultCancelsCurrentReplayPreparationBeforeTheSceneOpens()
         {
             using var peer=new Peer(records,detail,tape);
             using var api=new BattleRecordApi(peer.Endpoint,"fixture-only-not-a-session");
@@ -316,12 +320,12 @@ namespace AstralOath.Client.Tests
             var view=BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
             var map=view.Root.GetComponent<BindingMap>();bool preparing=false;CancellationToken borrowed=default;
             yield return Await(Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>
-            {preparing=true;borrowed=c;return Task.Delay(Timeout.Infinite,c);},_=>false).OpenAsync(scope));
+            {preparing=true;borrowed=c;return Task.Delay(Timeout.Infinite,c);},_=>true).OpenAsync(scope));
             Click(RowFor(map,(string)detail["record"]["id"]),"result");
             yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy&&map.Require<GameButton>("detailReplay").IsInteractable(),"Replay result did not finish opening.");
             Click(map,"detailReplay");yield return Until(()=>preparing,"The original archive owner did not start preparation.");
             Click(map,"detailClose");
-            Assert.That(borrowed.IsCancellationRequested,Is.True,"Closing a result must cancel the potentially long remote archive load, not open a scene after the player dismissed it.");
+            Assert.That(borrowed.IsCancellationRequested,Is.True,"Closing a result must cancel the in-progress replay preparation, not open a scene after the player dismissed it.");
             yield return Until(()=>!map.Require<GameObject>("detail").activeSelf,"Result did not close.");
             yield return Until(()=>map.Require<GameButton>("mine").IsInteractable(),"Cancellation did not restore the list controls.");
             AssertReadOnly(peer);
@@ -379,6 +383,36 @@ namespace AstralOath.Client.Tests
                 Assert.That(read.IsCanceled||read.IsFaulted,Is.True);if(read.IsFaulted){var observed=read.Exception;}
             }
             finally{if(!disposed)peer.Dispose();if(read?.IsFaulted==true){var observed=read.Exception;}}
+        }
+
+        // 只更换文案与图标的发行版回放应正常进入，改变技能消耗则仍需拒绝。无参数，无返回值。
+        [Test]
+        public void PublishedReplayAllowsTextAndIconChangesOnly()
+        {
+            var frozen = detail["configuration"]["catalog"];
+            var current = frozen.ToObject<AstralOath.Shared.Battle.BattleCatalogData>();
+            current.messages[0].zhCn += " 更新说明";
+            current.skills[0].iconAsset = "updated_icon";
+            var data = BattleReplayData.Parse(detail.ToString(Formatting.None), tape.ToString(Formatting.None),
+                (string)detail["presentation"]["archiveId"]);
+            var type = typeof(BattleReplayData).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession", true);
+            var factory = type.GetMethod("ForReplay", BindingFlags.Static | BindingFlags.NonPublic);
+            // 以当前测试表初始化正式回放。无参数，返回 void，若拒绝则保留原始异常供断言。
+            void Open()
+            {
+                using var session = (IDisposable)factory.Invoke(null, new object[]{data});
+                var asset = new TextAsset(JsonConvert.SerializeObject(current));
+                try
+                {
+                    type.GetMethod("Open", Members).Invoke(session, new object[]{asset, current, (new JObject(), 0d, 0d)});
+                    Assert.That(type.GetProperty("Snapshot", Members).GetValue(session), Is.Not.Null);
+                }
+                finally { Object.DestroyImmediate(asset); }
+            }
+            Assert.DoesNotThrow(Open);
+            current.skills[0].resourceCost++;
+            var error = Assert.Throws<TargetInvocationException>(Open);
+            Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>());
         }
 
         [UnityTest,Timeout(45000)]
@@ -707,7 +741,7 @@ namespace AstralOath.Client.Tests
             public Task ShutdownAsync()=>Task.FromException(new InvalidOperationException("fixture shutdown failed"));
         }
 
-        private BattleRecordsBinder Binder(BattleRecords view,BattleRecordApi api,Func<Task> back,Func<JObject,string,CancellationToken,Task> play,Func<string,bool> available)=>
+        private BattleRecordsBinder Binder(BattleRecords view,BattleRecordApi api,Func<Task> back,Func<JObject,string,CancellationToken,Task> play,Func<string,bool> available,GameToastBinder toast=null)=>
             new BattleRecordsBinder(view,api,locale,null,(result,owner)=>
             {
                 var assets=AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstrOaOnlTransit4EDB.asset");
@@ -716,7 +750,7 @@ namespace AstralOath.Client.Tests
                 owner.Add(panel.Dispose);
                 return Task.CompletedTask;
             },back,play,available,global::AstralOath.Editor.TestCharacterArt.Open(view.Root),
-                AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset"));
+                AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset"),toast);
         private static BindingMap ResultPage(BindingMap map)=>map.GetComponentsInChildren<BindingMap>().SingleOrDefault(m=>m.name=="BattleResult");
         private static BindingMap[] Rows(BindingMap root)=>root.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.gameObject!=root.Require<GameObject>("row")).Select(t=>t.GetComponent<BindingMap>()).Where(m=>m).ToArray();
         private BindingMap RowFor(BindingMap root,string id)=>Rows(root).Single(m=>m.Require<GameText>("number").text.EndsWith(records.OfType<JObject>().Single(r=>(string)r["id"]==id)["number"].ToString(),StringComparison.Ordinal));

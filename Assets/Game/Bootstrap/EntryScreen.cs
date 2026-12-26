@@ -69,7 +69,13 @@ namespace AstralOath.Client.Bootstrap
                     ["entry.patch.wifi"] = "（建议使用 Wi-Fi 下载）",
                     ["entry.patch.verify"] = "下载完成后将自动校验资源。",
                     ["entry.patch.cancel"] = "取消",
-                    ["entry.patch.continue"] = "进行",
+                    ["entry.patch.continue"] = "在线下载",
+                    ["entry.patch.import"] = "导入本地资源包",
+                    ["entry.patch.pending"] = "已收到资源包，点击「导入本地资源包」确认。在线下载将跳过此文件。",
+                    ["entry.patch.verifyZip"] = "可直接导入本平台的完整资源 ZIP，无需解压。",
+                    ["entry.patch.importing"] = "正在导入本地资源包……",
+                    ["entry.patch.importError"] = "无法导入。请检查剩余空间，并选择与客户端匹配的完整资源 ZIP，或改用在线下载。",
+                    ["entry.patch.repair"] = "本地资源包已校验，还有部分文件需要补齐。",
                     ["entry.patch.downloading"] = "正在下载资源",
                     ["entry.patch.validating"] = "正在校验资源……",
                     ["entry.patch.progress"] = "{0} / {1}   {2}/s",
@@ -305,19 +311,28 @@ namespace AstralOath.Client.Bootstrap
             label.gameObject.AddComponent<EntryHintDelay>().Initialize(label, message);
         }
 
+        public bool ImportSelected { get; private set; }
+        internal bool CompletingImport { get; set; }
+        internal static string ImportFailure => L("entry.patch.importError");
+
+        // bytes 是仍需联网下载的字节数，token 随入口取消。返回 Task<bool>，确认后由 ImportSelected 区分来源。
         public Task<bool> ConfirmDownloadAsync(long bytes, CancellationToken token)
         {
             ResetPanel();
+            ImportSelected = false;
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.patch"));
             Label(Box("Download question", band),
-                L("entry.patch.ask"), 32, White, TextAlignmentOptions.Center, wrap: true);
+                L(CompletingImport ? "entry.patch.repair" : "entry.patch.ask"), 32, White, TextAlignmentOptions.Center, wrap: true);
             Label(Box("Download size", band),
                 L("entry.patch.size", Bytes(bytes)), 29, White, TextAlignmentOptions.Center);
             Label(Box("Wi-Fi note", band),
                 L("entry.patch.wifi"), 23, Pale, TextAlignmentOptions.Center);
             Label(Box("Verification note", band),
-                L("entry.patch.verify"), 24, White, TextAlignmentOptions.Center);
+                L(AndroidResourceFile.HasPending() ? "entry.patch.pending" : "entry.patch.verifyZip"), 23, White, TextAlignmentOptions.Center, wrap: true);
+            Button(Box("Import package", band), L("entry.patch.import"),
+                "ButtonGold", new Color32(85, 65, 46, 255), GameUiFeedback.Sound.Confirm,
+                () => { if (!prompt.Task.IsCompleted) { ImportSelected = true; Complete(prompt, true); } }, 26, "ButtonGoldPressed");
             Button(Box("Cancel download", band), L("entry.patch.cancel"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Cancel,
                 () => Complete(prompt, false), 28, "ButtonGreenRoundPressed");
@@ -348,7 +363,8 @@ namespace AstralOath.Client.Bootstrap
                     fill ? White : new Color32(119, 230, 255, 255), sliced: true).rectTransform;
             }
             double fraction = totalBytes > 0 ? Math.Max(0, Math.Min(1, (double)receivedBytes / totalBytes)) : 0;
-            progressStatus.text = L(fraction >= 1 ? "entry.patch.validating" : "entry.patch.downloading");
+            progressStatus.text = L(fraction >= 1 ? "entry.patch.validating" :
+                ImportSelected ? "entry.patch.importing" : "entry.patch.downloading");
             progressAmount.text = L("entry.patch.progress", Bytes(receivedBytes), Bytes(totalBytes), Bytes(bytesPerSecond));
             progressPercent.text = L("entry.patch.percent", Math.Floor(fraction * 100));
             progressFill.anchorMax = new Vector2((float)fraction, 1);

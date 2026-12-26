@@ -98,6 +98,7 @@ namespace AstralOath.Client.FoundationDemo
             lobby = homeView;
             home = new HomeWindowBinder(homeView, locale, OpenTower, OpenMore,
                 ct => OpenInventory(false, ct), display);
+            replayToastTemplate = directoryView.Toast;
             directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, EnterRoomAsync, ReturnHome, playerName);
             room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft, OpenSpectatorAsync, createView, OpenSettings);
             directory.LoadCharacterArt = pages.CharacterArt.Get;

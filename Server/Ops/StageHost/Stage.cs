@@ -11,6 +11,9 @@ namespace AstralOath.Ops;
 
 internal static partial class Program
 {
+    // 新母包只挂载 Foundation，旧母包必须先更新客户端再接收新版签名清单。
+    private const string MinimumPlayer = "0.4.1";
+
     // 与本次发布的游戏程序集核对迁移和内置卡池，避免迁移编号跳号或活动排期变化导致误判。
     private static (HashSet<string> Migrations, HashSet<string> Banners) ReadPackageDefaults()
     {
@@ -75,7 +78,7 @@ internal static partial class Program
                 Utc = DateTimeOffset.UtcNow, Passed = passed, Stopped = stopped, Instance = uuid, Database = version,
                 Migrations = migrations, Players = players, Accounts = accounts, UnknownLoginRejected = unknownLoginRejected,
                 Banners = banners, Campaigns = campaigns, CampaignsAdded = campaignsAdded, AdminLogin = passed,
-                MinimumVersion = "0.4.0", LoopbackOnly = !live, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
+                MinimumVersion = MinimumPlayer, LoopbackOnly = !live, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         try
@@ -163,7 +166,7 @@ internal static partial class Program
             settings["ConnectionStrings__MySql"] = connections["game"];
             settings["Server__BindAddress"] = live ? "0.0.0.0" : "127.0.0.1";
             settings["Server__Port"] = gamePort.ToString();
-            settings["Entry__MinimumAppVersion"] = "0.4.0";
+            settings["Entry__MinimumAppVersion"] = MinimumPlayer;
             var panel = new Dictionary<string, string>
             {
                 ["ASTRAL_ADMIN_PORT"] = adminPort.ToString(), ["ASTRAL_ADMIN_DB"] = connections["panel"],
@@ -231,7 +234,7 @@ internal static partial class Program
             step = "核对游戏健康、版本和开发入口";
             using var gm = await api.GetAsync("/api/development/gm", ct);
             var entry = await api.GetFromJsonAsync<JsonElement>("/api/entry/version", ct);
-            if (gm.StatusCode != HttpStatusCode.NotFound || entry.GetProperty("minimumAppVersion").GetString() != "0.4.0" ||
+            if (gm.StatusCode != HttpStatusCode.NotFound || entry.GetProperty("minimumAppVersion").GetString() != MinimumPlayer ||
                 await api.GetStringAsync("/health/live", ct) != "Healthy" || await api.GetStringAsync("/health/ready", ct) != "Healthy")
                 throw new InvalidDataException();
             if (!live && accounts == 0)

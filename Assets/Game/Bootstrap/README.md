@@ -1,5 +1,11 @@
 # Bootstrap
 
+## 本地资源 ZIP
+
+启动层先读取游戏服的版本策略、目标清单和签名。有待更新文件时，可选择“在线下载”或“导入本地资源包”。Windows 调用系统打开文件窗口。Android 可在应用内选择文档，也可从文件管理器通过带临时读取授权的 ZIP 打开请求进入游戏，再点导入确认。外部请求不会直接安装，无需授予整个存储目录的访问权限。
+
+只读取签名清单列出的对应平台、母包及目标内容。当前版本未变的文件按长度和 SHA-256 复用，缺少或损坏的文件提示剩余下载量，用户确认后在线补齐。导入不替换可信公钥、服务器地址或版本策略。取消不激活半成品，成功后退出重开。参见[完整包导出](../../../Tools/Content/README.md)。
+
 `FoundationBootstrap.Awake` 在登录及资源加载前调用 `ClientPreferences.ApplyFrameRate()`，恢复本机的目标帧率。默认 60，可在显示设置中切到 120。启动组件与偏好实现属于 AOT，首次发布此改动要重建 Windows 与 Android 母包。
 
 ## 日语语音缺段诊断
@@ -58,7 +64,7 @@ Windows Editor 使用签名资源配对时，首次或中断后的安装同样�
 
 `YooAssetService.LoadAsync` 在当前包清单中验证地址后才创建加载句柄；缺少地址仍抛出 `InvalidOperationException`。可选资源的调用方可以沿用其既有回退，而必需资源继续失败。此预检避免 SDK 为同一不存在的资源连续输出映射、加载与卸载错误，不改变有效资源的作用域和释放规则。
 
-Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpaceExW`，查询独立归档的真实暂存目录所在卷。Android 复用主线程 `StatFs`。资源 65 的 Windows Player 曾在首次下载触发 IL2CPP 不支持的 `DriveInfo.GetDriveFormat`，因此本项修复需要新的 Windows 母包。验签缓存命中时直接复用。[实际故障与修复](../../../Docs/Development/HotUpdate.md#2026-12-06-历史回放初次下载的磁盘检查)
+旧版 Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpaceExW`，查询独立归档的真实暂存目录所在卷。Android 复用主线程 `StatFs`。资源 65 的 Windows Player 曾在首次下载触发 IL2CPP 不支持的 `DriveInfo.GetDriveFormat`，因此本项修复需要新的 Windows 母包。验签缓存命中时直接复用。[实际故障与修复](../../../Docs/Development/HotUpdate.md#2026-12-06-历史回放初次下载的磁盘检查)
 
 2026-12-06，普通 Windows Editor Play 可挂载本地开发服务配对的签名 Foundation。`ASTRAL_EDITOR_CONTENT` 显式指定配对文件，普通 Play 也可在 `.artifacts/BattleCompat/EditorContent.json` 发现由本机启动器发布且两个服务仍在运行的配对。已设置 `ASTRAL_FOUNDATION_URL` 时保留调用者选择；自动配对随 Play 停止归还。已配对的 Editor 和 Player 一样验证签名来源、母包与实际 Yoo 版本，再报告表现归档 ID。Editor 执行本地编译程序集。历史租约用原档案签名记录的母包校验归档元数据，只挂载独立的 ReplayArchive。[开战排查](../../../Docs/Delivery/EditorServerFix.md) · [回放安全边界](../../../Docs/Architecture/Adr/BattleReplay.md)
 
@@ -70,7 +76,7 @@ Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpace
 
 ## 编辑器连接与账号准入
 
-正式游戏母包在构建时把游戏 API 根地址写入启动场景副本。正式 Player 启动时只使用该地址，要求非回环 HTTPS 和正常游戏主页。仅编辑器及开发构建编译本机地址覆盖、启动自检、演示回显与截图参数。登录、地址和回放缓存选择属于 AOT，发布这些变更要重新构建母包。
+正式游戏母包在构建时把游戏 API 根地址写入启动场景副本。正式 Player 启动时只使用该地址，要求非回环 HTTPS 和正常游戏主页。仅编辑器及开发构建编译本机地址覆盖、启动自检、演示回显与截图参数。登录、地址和回放资源借用属于 AOT，发布这些变更要重新构建母包。
 
 普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，显式 `ASTRAL_FOUNDATION_URL` 优先。未指定端点时，优先使用本机通过进程身份校验的签名配对地址。没有可用配对时，内置游戏 API 地址为 `http://127.0.0.1:7728`。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均先检查网络和资源，再账号登录、交换默认区服会话并等待轻触进入；区服列表只在主动点击服务器按钮时出现，不根据 debug 构建或缺少测试标志跳过账号。
 
@@ -95,11 +101,11 @@ Play 的 SessionState 保存实际 AssignedEndpoint，停止／重载时仅归�
 
 早期字缘/脉冲Graphics RED4例为3fail/1pass/0skip，原PNG与字体保留纯文件合同为RED1fail/2pass→GREEN3/3，保留历史来源，不代替上述11项。ForceMeshUpdate逐字日志、原片身份与CN边界见[TitlePromptFix](../../../.artifacts/entry-filter-review/TitlePromptFix/Reference.md)。普通Main实际入口、真实设备safeArea、Native、新母包与分发仍未验；稳定AOT文件和Resources须随新母包验证，不外推旧Hot60通过。
 
-稳定 AOT 层负责已验签内容、资源服务及业务入口的所有权。回放身份从签名清单内 `ReplayIdentity.json` 读取；当前资源严格匹配当前母包。历史资源保留其签名源母包身份，按相同平台、架构、受支持表现契约和全部哈希检查后加载独立 `ReplayArchive` Yoo 包，不执行旧业务 DLL。
+稳定 AOT 持有验签内容和资源服务。启动时从签名清单读取 `ReplayIdentity.json` 并核对母包、平台、架构和资源包版本。表现契约 2 只接受 `presentationPackage = Foundation` 和已签名的 `yooasset/Foundation/Foundation.version`。契约 1 仍可校验既有发行的独立包标记，保证旧包身份可识别。
 
-下载固定使用启动时可信内容源的同源 `/archives/<32hex>/`，不跟随重定向，不切换主版本，也不执行旧 DLL。缓存与更新锁独立。归档包需要独立 CAB 身份，简单重命名 manifest 不提供隔离。归档提供器附加失败时释放已经打开的内容，避免启动失败遗留资源。
+回放请求必须与已验证的当前 `archiveId` 完全匹配。匹配时 `ReplayArchives` 只借用当前 Foundation 资源服务和场景服务。借用期间不允许第二个回放，关闭只释放本次借用。编号不同的请求在磁带读取前由战报页提示过期，启动层也拒绝打开。
 
-资源路径检查以启动器已选定的内容 store 或回放 cache 为归属边界，拒绝边界本身及内部链接和越界路径，不继续扫描 OS 安装父目录。合法的系统存储映射不应阻止登录。启动时读取当前 release 的小型身份 hint；历史索引只扫描固定路径、受限大小的小型 hint，不逐个全量重哈希历史包；实际 Open 仍重新验证 RSA、版本、兼容身份与完整 payload。临时回放副本删除前同时检查其精确 GUID 归属及完整子树，遇到链接保留现场并失败。此 Shared/AOT 修订必须随新母包交付；旧 `db79` 候选真实下载后失败的证据保留于本轮报告，不以源码修复代表新包启动通过。
+新客户端不再索引、下载或挂载历史表现包，也不执行旧业务 DLL。当前资源的路径和签名校验仍由更新器完成。历史归档验证接口仅保留给旧格式的独立校验工具。本次 Shared/AOT 修订需要随新母包交付。
 
 正常退出经 `IAppShutdown` 先卸载战斗场景、解除页面绑定，再释放启动层资源；失败卸载保留资源允许重试。Editor 强停有同步停显和 `RuntimeStopped` 回收路径，不等待已经停止的 Unity 帧。
 
@@ -118,6 +124,6 @@ YooAssetService实现战斗分包所需的显式清理与卸载失败重试门�
 
 新母包启动从ContentRelease取得可信存储边界，历史hint使用显式store与版本；hint只用于定位，实际加载仍重新验签及哈希。缓存stage、copy与cleanup检查限制在自有根，允许根外的合法OS父junction，拒绝根本身及内部链接。Bootstrap已在独立UnityPackB06编译及HybridCLR环境检查通过；Player打包与冷启动仍在执行。见[本轮构建](../../../Docs/Delivery/WindowsR61.md)。
 
-## 回放缓存位置
+## 旧版回放缓存位置
 
-正式 Player 把回放缓存放在 `Application.persistentDataPath/ReplayCache`。开发 Player 可用 `ASTRAL_REPLAY_CACHE` 指定回放缓存目录。未配置且存在 D 盘时，Windows 开发包使用短 ASCII 路径 `D:/AstralOathData/ReplayCache`，其余情况沿用持久数据目录。目录不参与资产地址或回放身份。
+旧版 Player 曾将历史回放表现放在 `Application.persistentDataPath/ReplayCache`，开发包也可能使用 `ASTRAL_REPLAY_CACHE` 或 `D:/AstralOathData/ReplayCache`。现行客户端不依赖这些目录，也不会自动删除已有文件。

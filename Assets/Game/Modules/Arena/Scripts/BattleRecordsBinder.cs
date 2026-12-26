@@ -24,6 +24,7 @@ namespace AstralOath.Client.Arena
         private readonly Func<Task> back;
         private readonly Func<JObject,string,CancellationToken,Task> play;
         private readonly Func<string,bool> canLoadArchive;
+        private readonly GameToastBinder expiredToast;
         private readonly List<string> cursors=new List<string>{null};
         private BindingScope owner,rows;
         private CancellationTokenSource request,replayRequest;
@@ -34,12 +35,13 @@ namespace AstralOath.Client.Arena
         private JObject selected;
         public BattleRecordsBinder(BattleRecords view,BattleRecordApi api,ILocaleService locale,
             Func<string,Sprite> portrait,Func<JObject,BindingScope,Task> showStatistics,Func<Task> back,
-            Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive,CharacterUiArt characterArt=null,ArenaDraftArt draftArt=null)
-        {this.draftArt=draftArt;this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.showStatistics=showStatistics;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
+            Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive,CharacterUiArt characterArt=null,ArenaDraftArt draftArt=null,GameToastBinder expiredToast=null)
+        {this.draftArt=draftArt;this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.showStatistics=showStatistics;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;this.expiredToast=expiredToast;}
 
         public async Task OpenAsync(BindingScope scope)
         {
             owner=scope;panels=new UIPanelBase.Panels(scope.Token);
+            if (expiredToast != null) scope.Add(expiredToast.Hide);
             scope.Add(()=>{request?.Cancel();request?.Dispose();request=null;replayRequest?.Cancel();detailScope?.Dispose();detailScope=null;rows?.Dispose();rows=null;selected=null;owner=null;if(view.Root)view.Hide();});
             var m=view.Map;view.Show();m.Require<GameObject>("row").SetActive(false);m.Require<GameObject>("detail").SetActive(false);
             Text("title",L("record.title"));Text("mineLabel",L("record.mine"));Text("allLabel",L("record.all"));
@@ -108,6 +110,22 @@ namespace AstralOath.Client.Arena
             catch(Exception)when(!current.IsCancellationRequested){Text("status",L("record.error"));}
             finally{if(request==current&&!current.IsCancellationRequested)SetBusy(false);}
         }
+        // detail 为 JObject 战报详情，返回 bool，只有当前版本允许加载磁带。
+        private bool MatchesPresentation(JObject detail) =>
+            canLoadArchive?.Invoke((string)detail?["presentation"]?["archiveId"]) == true;
+
+        // 无参数，返回 void。复用战报页的通用底部提示，不改变列表位置或关闭详情。
+        private void ShowExpired()
+        {
+            if (owner == null || owner.Token.IsCancellationRequested) return;
+            string text = L("record.replay.archiveMismatch");
+            if (expiredToast != null) expiredToast.Show(text, owner);
+            else if (view.Map.Require<GameObject>("detail").activeSelf) ReplayStatus(text);
+            else Text("status", text);
+        }
+
+        // id 为 string 战报编号，start 为 bool 是否直接播放，token 为 CancellationToken。
+        // 返回 Task，完成时已展示详情、启动回放或提示过期。
         private async Task OpenResult(string id,bool start,CancellationToken token)
         {
             if(busy)return;SetBusy(true);Text("status","");
@@ -116,6 +134,12 @@ namespace AstralOath.Client.Arena
                 var detail=await DelayedLoadingHint.RunAsync(()=>api.DetailAsync(id,token),
                     ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();
                 if(!Competitive(detail?["record"])) throw new InvalidOperationException("Unexpected battle record mode.");
+                if (start && ReplayAvailable(detail) && !MatchesPresentation(detail))
+                {
+                    Text("status", "");
+                    ShowExpired();
+                    return;
+                }
                 selected=detail;
                 await DelayedLoadingHint.RunAsync(()=>BindTeams(detail,token),
                     ()=>Text("status",L("record.loading")),token);
@@ -124,10 +148,7 @@ namespace AstralOath.Client.Arena
                 var playButton = view.Map.Require<GameButton>("detailReplay");
                 playButton.interactable=available;
                 playButton.Bind(detailScope,ct=>Play(selected,ct),()=>ReplayAvailable(selected));
-                // The tape and presentation identity are server facts. A local capability hint
-                // must not prevent the archive owner from fetching and verifying a remote release.
-                ReplayStatus(available?L(canLoadArchive?.Invoke((string)detail["presentation"]?["archiveId"])==true?
-                    "record.replay.timing":"record.replay.download"):L("record.replay.unavailable"));
+                ReplayStatus(available ? L("record.replay.timing") : L("record.replay.unavailable"));
                 await panels.SetVisibleAsync(view.Map.Require<GameObject>("detail"),true);Text("status","");
                 if(start&&available)await Play(detail,token);
             }
@@ -135,9 +156,12 @@ namespace AstralOath.Client.Arena
             catch(Exception)when(!token.IsCancellationRequested){Text("status",L("record.error"));}
             finally{if(owner!=null&&!token.IsCancellationRequested)SetBusy(false);}
         }
+        // detail 为 JObject 详情，token 为 CancellationToken。返回 Task，仅在身份相符时读取磁带并启动回放。
         private async Task Play(JObject detail,CancellationToken token)
         {
             if(owner==null||!ReplayAvailable(detail)||loadingReplay)return;
+            token.ThrowIfCancellationRequested();
+            if (!MatchesPresentation(detail)) { ShowExpired(); return; }
             using var preparation=CancellationTokenSource.CreateLinkedTokenSource(token,owner.Token);
             replayRequest=preparation;
             var preparing=preparation.Token;
@@ -152,7 +176,15 @@ namespace AstralOath.Client.Arena
                 if(owner!=null&&!preparing.IsCancellationRequested)ReplayStatus(L("record.replay.timing"));
             }
             catch(OperationCanceledException)when(preparing.IsCancellationRequested){}
-            catch(Exception error)when(!preparing.IsCancellationRequested){ReplayStatus(L(error.Message=="record.replay.archiveMismatch"?"record.replay.archiveMismatch":"record.error"));}
+            catch(Exception error)when(!preparing.IsCancellationRequested)
+            {
+                if (error.Message == "record.replay.archiveMismatch")
+                {
+                    ReplayStatus("");
+                    ShowExpired();
+                }
+                else ReplayStatus(L("record.error"));
+            }
             finally
             {
                 if(replayRequest==preparation)replayRequest=null;

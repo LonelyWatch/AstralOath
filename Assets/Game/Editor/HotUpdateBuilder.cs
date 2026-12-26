@@ -67,7 +67,7 @@ namespace AstralOath.Editor
         {
             public string profileId, packageName, entryAssembly, entryType;
             public string packageDirectory;
-            public string replayPackageDirectory;
+            public string replayFingerprint;
             public string baselineId;
             public long contentVersion;
         }
@@ -146,6 +146,9 @@ namespace AstralOath.Editor
         private static void Build(BuildTarget target, int subtarget, bool full) =>
             Build(CharacterLabBuildProfile.Foundation, target, subtarget, full);
 
+        // 从当前工程生成完整或热更内容并冻结规则指纹。profile (CharacterLabBuildProfile) 为构建配置，
+        // target (BuildTarget) 为平台，subtarget (int) 为子平台，full (bool) 是否生成母包，minimal (bool) 是否只内置启动内容。
+        // 无返回值，构建或签名前规则变化时抛出异常。
         internal static void Build(CharacterLabBuildProfile profile, BuildTarget target, int subtarget, bool full, bool minimal = false)
         {
             RequireActiveTarget(target);
@@ -194,12 +197,17 @@ namespace AstralOath.Editor
             {
                 if (target == BuildTarget.Android)
                     EditorUserBuildSettings.androidBuildSubtarget = (MobileTextureSubtarget)subtarget;
+                string project = Directory.GetParent(Application.dataPath).FullName;
+                string replayFingerprint = profile == CharacterLabBuildProfile.Foundation ? ReplayInputs.Fingerprint(project) : null;
                 PackageReceipt receipt;
                 if (full)
                     receipt = BuildPlayer(profile, target, variant, options, config, output, development, minimalContent);
                 else
                     receipt = BuildHotPackage(profile, target, variant, options, config, output, archive);
 
+                if (replayFingerprint != null && replayFingerprint != ReplayInputs.Fingerprint(project))
+                    throw new BuildFailedException("战斗规则在构建期间发生变化，请重新构建。");
+                receipt.replayFingerprint = replayFingerprint;
                 WriteJson(Path.Combine(output, BuildReceiptName), receipt);
                 if (full)
                 {
@@ -578,6 +586,10 @@ namespace AstralOath.Editor
             return archive;
         }
 
+        // 构建唯一运行资源包，回放复用当前战斗资源。profile (CharacterLabBuildProfile) 为包配置，output (string) 为输出目录，
+        // target (BuildTarget) 为平台，variant (string) 为构建变体，contentVersion (long) 为资源版本，player (PlayerBaseline) 为母包，
+        // config (AssemblyConfig) 为入口配置，assemblies (HotUpdateAssembly[]) 为热更程序集，compiled、aot (string) 为编译及 AOT 目录，
+        // metadataNames (IEnumerable<string>) 为所需元数据名，embed (bool) 决定是否内置。返回 PackageReceipt 构建收据。
         private static PackageReceipt BuildPackage(CharacterLabBuildProfile profile, string output, BuildTarget target, string variant, long contentVersion,
             PlayerBaseline player, AssemblyConfig config, HotUpdateAssembly[] assemblies,
             string compiled, string aot, IEnumerable<string> metadataNames, bool embed)
@@ -660,14 +672,12 @@ namespace AstralOath.Editor
                     throw new BuildFailedException(result.ErrorInfo);
                 if (profile == CharacterLabBuildProfile.Foundation)
                     ArchivePackageSources(result.OutputPackageDirectory, packageVersion, Path.Combine(output, "sources"));
-                string replayDirectory=foundation?ReplayArchiveBuild.Build(bundleRoot,target,packageVersion,output,player.baselineId,variant):null;
                 Debug.Log("ASTRAL_YOOASSET_PACKAGE " + result.OutputPackageDirectory);
                 return new PackageReceipt
                 {
                     profileId = profile.Id, packageName = profile.PackageName,
                     entryAssembly = config.entryAssembly, entryType = config.entryType,
                     packageDirectory = Path.GetRelativePath(output, result.OutputPackageDirectory).Replace('\\', '/'),
-                    replayPackageDirectory = replayDirectory,
                     baselineId = player.baselineId,
                     contentVersion = contentVersion
                 };

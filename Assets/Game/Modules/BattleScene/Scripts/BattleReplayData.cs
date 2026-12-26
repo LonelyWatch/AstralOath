@@ -35,16 +35,26 @@ namespace AstralOath.Client.BattleScene
                 { Workspace = true };
         }
 
-        internal static bool MatchesWorkspaceCatalog(JToken frozen, AstralOath.Shared.Battle.BattleCatalogData current)
+#endif
+        // frozen（JToken）是战报中的冻结配表，current（BattleCatalogData）为当前签名资源配表。
+        // 返回 bool，只允许文案和图标路径变化。服务端保存共享 DTO，生成器独有的编辑列不参与比较。
+        internal static bool MatchesReplayCatalog(JToken frozen, AstralOath.Shared.Battle.BattleCatalogData current)
         {
             if (frozen is not JObject || current == null) return false;
-            // The server stores the shared DTO, whereas Luban also exports editor-only columns.
             var source = frozen.ToObject<AstralOath.Shared.Battle.BattleCatalogData>();
-            if (source == null) return false;
+            if (source?.skills == null || current.skills == null || source.skills.Length != current.skills.Length) return false;
             source.messages = current.messages;
+            for (int i = 0; i < source.skills.Length; i++)
+            {
+                var saved = source.skills[i];
+                var active = current.skills[i];
+                if (saved == null || active == null || saved.id != active.id) return false;
+                saved.iconAsset = active.iconAsset;
+                saved.speedUpIconAsset = active.speedUpIconAsset;
+                saved.alternateIconAsset = active.alternateIconAsset;
+            }
             return JToken.DeepEquals(JObject.FromObject(source), JObject.FromObject(current));
         }
-#endif
         private BattleReplayData(JObject detail,JArray frames,string archive)
         {
             if(string.IsNullOrEmpty(archive)||archive.Length!=32||archive.Any(c=>c is not (>= '0' and <= '9') and not (>= 'a' and <= 'f'))||

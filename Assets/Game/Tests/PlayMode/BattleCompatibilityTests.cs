@@ -26,7 +26,7 @@ namespace AstralOath.Client.Tests
             var current = JsonConvert.DeserializeObject<BattleCatalogData>(Catalog.text);
             var frozen = JObject.FromObject(current);
             frozen["messages"][0]["zhCn"] = "Earlier text";
-            var method = typeof(BattleReplayData).GetMethod("MatchesWorkspaceCatalog", Static);
+            var method = typeof(BattleReplayData).GetMethod("MatchesReplayCatalog", Static);
             Assert.That(method, Is.Not.Null, "A text-only catalog change currently blocks all old workspace battles.");
             bool Accepts(JToken catalog) => (bool)method.Invoke(null, new object[] { catalog, current });
             Assert.That(Accepts(frozen), Is.True);

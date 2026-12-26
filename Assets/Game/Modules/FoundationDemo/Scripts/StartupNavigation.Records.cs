@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Core;
+using AstralOath.Client.Common;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace AstralOath.Client.FoundationDemo
 {
     internal sealed partial class StartupNavigation : IAppShutdown
     {
+        private readonly GameObject replayToastTemplate;
         CurrentPresentation currentPresentation;
         IReplayArchives replayArchives;
         IReplayArchiveLease replayLease;
@@ -91,11 +93,15 @@ namespace AstralOath.Client.FoundationDemo
                     preparation = null;
                     var client = new BattleRecordApi(endpoint, bearer);
                     scope.Add(client.Dispose);
-                    bool Available(string id) => !string.IsNullOrEmpty(id) && (id == currentPresentation?.ArchiveId || replayArchives?.CanOpen(id) == true);
+                    // 目录随启动页常驻，战报页实例化相同通用提示，避免依赖未单独发布的资源地址。
+                    var toastRoot = UnityEngine.Object.Instantiate(replayToastTemplate, page.Root.transform, false);
+                    toastRoot.SetActive(false);
+                    var notice = new GameToastBinder(GameToast.ForInstance(toastRoot));
+                    bool Available(string id) => !string.IsNullOrEmpty(id) && id == currentPresentation?.ArchiveId;
                     recordsFromSimulation = fromSimulation;
                     var binder = new BattleRecordsBinder(page, client, labels, null, ShowStatistics,
                         () => ReturnToArenaAsync(fromSimulation, api, () => OpenTower(token), OpenSimulationAsync, scope.Token),
-                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt, art);
+                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt, art, notice);
                     await binder.OpenAsync(scope);
                 }, waitForReadyFrame);
             }
@@ -131,9 +137,10 @@ namespace AstralOath.Client.FoundationDemo
                 workspace = currentPresentation?.IsWorkspace == true && replayArchives == null &&
                     !string.IsNullOrEmpty(currentPresentation.ArchiveId);
 #endif
-                if(!workspace && id!=currentPresentation?.ArchiveId)
+                if(string.IsNullOrEmpty(id) || id!=currentPresentation?.ArchiveId)
+                    throw new InvalidOperationException("record.replay.archiveMismatch");
+                if(!workspace && replayArchives!=null)
                 {
-                    if(replayArchives==null)throw new InvalidOperationException("record.replay.archiveMismatch");
                     lease=await replayArchives.OpenAsync(id,launching.Token);
                     media=lease.Assets;sceneMedia=lease.Scenes;
                 }

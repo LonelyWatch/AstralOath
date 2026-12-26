@@ -395,11 +395,11 @@ namespace AstralOath.Client.Tests
             string release = Path.Combine(store, "releases", "63");
             string files = Path.Combine(release, "files");
             const string identityPath = "ReplayIdentity.json";
-            const string versionPath = "yooasset/ReplayArchive/ReplayArchive.version";
-            Directory.CreateDirectory(Path.Combine(files, "yooasset", "ReplayArchive"));
+            const string versionPath = "yooasset/Foundation/Foundation.version";
+            Directory.CreateDirectory(Path.Combine(files, "yooasset", "Foundation"));
             byte[] identity = Encoding.UTF8.GetBytes("{\"archiveId\":\"" + ArchiveId + "\",\"baselineId\":\"" + signedBaseline +
-                "\",\"platform\":\"StandaloneWindows64\",\"architecture\":\"x64\",\"presentationContract\":1," +
-                "\"packageVersion\":\"foundation-63\",\"presentationPackage\":\"ReplayArchive\"}");
+                "\",\"platform\":\"StandaloneWindows64\",\"architecture\":\"x64\",\"presentationContract\":2," +
+                "\"packageVersion\":\"foundation-63\",\"presentationPackage\":\"Foundation\"}");
             byte[] version = Encoding.UTF8.GetBytes("foundation-63");
             File.WriteAllBytes(Path.Combine(files, identityPath), identity);
             File.WriteAllBytes(Path.Combine(files, versionPath), version);

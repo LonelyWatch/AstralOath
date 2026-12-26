@@ -59,7 +59,7 @@ foreach($pass in 1..$passes) {
     if (!$report.Passed -or !$report.Stopped -or $report.Migrations -ne $migrations -or
         $report.Banners -ne $banners -or $report.Campaigns -ne $expectedCampaigns -or $report.Players -ne 0 -or $report.Accounts -ne 0 -or
         !$report.UnknownLoginRejected -or
-        !$report.AdminLogin -or $report.Database -notlike '8.4.*' -or $report.MinimumVersion -ne '0.4.0') {throw '服务、管理页或独立库检查未通过'}
+        !$report.AdminLogin -or $report.Database -notlike '8.4.*' -or $report.MinimumVersion -ne '0.4.1') {throw '服务、管理页或独立库检查未通过'}
     if ($CampaignFile -and $pass -gt 1 -and ((Test-Path -LiteralPath $pending) -or
         $report.CampaignsAdded -ne $(if ($pass -eq 2) { 5 } else { 0 }))) { throw '活动没有按预期幂等完成' }
     $fingerprint=(Get-FileHash "$state/Access.txt").Hash

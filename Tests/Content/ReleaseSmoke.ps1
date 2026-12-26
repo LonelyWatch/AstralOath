@@ -206,7 +206,10 @@ $guid = '0123456789abcdef0123456789abcdef'
 $snapshotPath = Join-Path $build "sources/$packageAsset"
 New-Item -ItemType Directory -Path $bundleOutput,(Split-Path $snapshotPath) -Force | Out-Null
 Copy-Item -Path "$packageDir/*" -Destination $bundleOutput
-@{ contentVersion = 1; packageDirectory = 'bundles/StandaloneWindows64/Foundation/foundation-1'; replayPackageDirectory = 'bundles/StandaloneWindows64/ReplayArchive/foundation-1'; baselineId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' } |
+if (-not ('AstralOath.Editor.ReplayInputs' -as [type])) { Add-Type -Path (Join-Path $repo 'Assets/Game/Editor/ReplayInputs.cs') }
+$rules = [AstralOath.Editor.ReplayInputs]::Fingerprint($repo)
+$pairId = [AstralOath.Editor.ReplayInputs]::ArchiveId($rules)
+@{ contentVersion = 1; packageDirectory = 'bundles/StandaloneWindows64/Foundation/foundation-1'; replayFingerprint = $rules; baselineId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' } |
     ConvertTo-Json | Set-Content -LiteralPath "$build/package.complete.json"
 $reportPath = Join-Path $bundleOutput 'Foundation_foundation-1.report'
 $buildReport = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json -AsHashtable
@@ -223,33 +226,24 @@ Set-Content -LiteralPath "$snapshotPath.meta" -Value @('fileFormatVersion: 2',"g
         metaSha256 = (Get-FileHash -LiteralPath "$snapshotPath.meta").Hash.ToLowerInvariant()
     })
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$build/sources/package-sources.json"
-$replayOutput = Join-Path $build 'bundles/StandaloneWindows64/ReplayArchive/foundation-1'
-New-Item -ItemType Directory -Path $replayOutput | Out-Null
-foreach ($file in Get-ChildItem -LiteralPath $bundleOutput -File) {
-    $targetName = $file.Name.Replace('Foundation','ReplayArchive')
-    Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $replayOutput $targetName)
-}
-$replayReportPath = Join-Path $replayOutput 'ReplayArchive_foundation-1.report'
-$replayReport = Get-Content -LiteralPath $replayReportPath -Raw | ConvertFrom-Json -AsHashtable
-$replayReport.Summary.BuildPackageName = 'ReplayArchive'
-$replayReport.Summary.UniqueBundleName = $true
-$replayReport.BundleInfos[0].BundleName = 'replayarchive_demo.bundle'
-$replayReport | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $replayReportPath
-$replaySources = Get-Content -LiteralPath "$build/sources/package-sources.json" -Raw | ConvertFrom-Json -AsHashtable
-$replaySources.reportSha256 = (Get-FileHash -LiteralPath $replayReportPath).Hash.ToLowerInvariant()
-$replaySources | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$build/sources/ReplaySources.json"
 & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -Key "$staging/dev/private.key" -Release "$staging/registry-unity-release"
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/registry-unity-release" -SchemaVersion 3
 $identityPath = Join-Path $staging 'registry-unity-release/ReplayIdentity.json'
 if (-not (Test-Path -LiteralPath $identityPath)) { throw 'Signed release is missing its replay identity.' }
 $identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
-if ($identity.archiveId -cne 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' -or $identity.baselineId -cne 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' -or
-    $identity.platform -cne 'StandaloneWindows64' -or $identity.architecture -cne 'x64' -or $identity.presentationContract -ne 1 -or $identity.packageVersion -cne 'foundation-1' -or $identity.presentationPackage -cne 'ReplayArchive') {
+if ($identity.archiveId -cne $pairId -or $identity.baselineId -cne 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' -or
+    $identity.platform -cne 'StandaloneWindows64' -or $identity.architecture -cne 'x64' -or $identity.presentationContract -ne 2 -or $identity.packageVersion -cne 'foundation-1' -or $identity.presentationPackage -cne 'Foundation') {
     throw 'Replay identity differs from the completed build and mother package.'
 }
 $signedEntries = (Get-Content -LiteralPath "$staging/registry-unity-release/manifest.json" -Raw | ConvertFrom-Json).files
 if (@($signedEntries | Where-Object { $_.path -ceq 'ReplayIdentity.json' }).Count -ne 1) { throw 'Replay identity is not in the signed payload.' }
-if (@($signedEntries | Where-Object { $_.path -ceq 'yooasset/ReplayArchive/ReplayArchive.version' }).Count -ne 1) { throw 'Independent replay package is not signed.' }
+if (@($signedEntries | Where-Object { $_.path -like 'yooasset/ReplayArchive/*' }).Count -or
+    'yooasset/Foundation/Foundation.version' -cnotin $signedEntries.path) { throw 'Replay must reuse the current Foundation package.' }
+$rejected = $false
+try {
+    & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -PresentationArchiveId ([Guid]::NewGuid().ToString('N')) -Key "$staging/dev/private.key" -Release "$staging/wrong-id"
+} catch { $rejected = $_.Exception.Message -like '*requested replay identity*' }
+if (-not $rejected) { throw 'The signer allowed a replay identity override.' }
 
 # A separate editor project can contain different bytes at the checkout's identical asset paths.
 $builder = 'Assets/Game/Editor/FoundationBuilder.cs'
@@ -262,8 +256,12 @@ foreach ($project in $mirror,$other) {
         Set-Content -LiteralPath $file -Value "fixture $project/$asset" -NoNewline
     }
 }
-# 双端发布只共享归档编号，实际签名仍保留本平台的母包和架构。
-$pairId = [Guid]::NewGuid().ToString('N')
+# 双端发布只共享规则标识，实际签名仍保留本平台的母包和架构。
+foreach ($relative in [AstralOath.Editor.ReplayInputs]::Paths($repo)) {
+    $file = Join-Path $mirror $relative
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
+    [IO.File]::Copy((Join-Path $repo $relative), $file)
+}
 $log = & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -SourceRoot $mirror -PresentationArchiveId $pairId -Key "$staging/dev/private.key" -Release "$staging/mirror-release" 6>&1
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/mirror-release" -SchemaVersion 3
 $paired = Get-Content -LiteralPath "$staging/mirror-release/ReplayIdentity.json" -Raw | ConvertFrom-Json
@@ -277,6 +275,10 @@ if ($auditLine.Count -ne 1) { throw 'Expected one Unity build provenance record.
 $auditPath = $auditLine[0].Substring('Unity build provenance: '.Length)
 $auditJson = [IO.File]::ReadAllText($auditPath)
 $audit = $auditJson | ConvertFrom-Json -AsHashtable
+$identityAudit = $audit.files | Where-Object path -CEQ 'ReplayIdentity.json'
+if ($identityAudit.dependencies.Count -ne 1 -or $identityAudit.dependencies[0] -cne 'yooasset/Foundation/Foundation.version') {
+    throw 'Replay identity provenance must depend on exactly Foundation.version.'
+}
 if ($auditJson -cne ($audit | ConvertTo-Json -Depth 8 -Compress)) {
     throw 'Unity provenance must be compact JSON so formatting does not exhaust the 8 MiB audit budget.'
 }
@@ -295,6 +297,12 @@ try {
 } catch { $rejected = $_.Exception.Message -like '*Source hash mismatch*' }
 if (-not $rejected -or (Test-Path -LiteralPath "$staging/wrong-project-release")) { throw 'An audit made in a different editor project was signed.' }
 Write-Host 'Isolated editor assets, frozen registry inputs, signature and wrong-project rejection passed.'
+Add-Content -LiteralPath (Join-Path $mirror 'Config/Tables/battle_skills.csv') -Value 'new rule'
+$rejected = $false
+try {
+    & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -SourceRoot $mirror -Key "$staging/dev/private.key" -Release "$staging/wrong-rules"
+} catch { $rejected = $_.Exception.Message -like '*Replay fingerprint*' }
+if (-not $rejected) { throw 'The signer accepted rules changed since the Unity build.' }
 
 Add-Content -LiteralPath $snapshotPath -Value 'tampered'
 $rejected = $false

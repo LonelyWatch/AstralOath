@@ -94,6 +94,7 @@ namespace AstralOath.Client.Bootstrap
                 interactive &= Environment.GetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY") != "1";
 #endif
 
+                EntryFlow flow = null;
                 Task<StartupContent> OpenContent(
                     Func<long, CancellationToken, Task<bool>> confirm,
                     Action<ContentDownloadProgress> report) =>
@@ -101,7 +102,7 @@ namespace AstralOath.Client.Bootstrap
                     {
                         recovered = true;
                         Debug.LogWarning("Foundation content update: " + message);
-                    }, confirm, report);
+                    }, confirm, report, () => flow?.TakePackage());
                 if (interactive)
                 {
                     stopLoading();
@@ -109,7 +110,7 @@ namespace AstralOath.Client.Bootstrap
                     open.gameObject.SetActive(false);
                     if (entryFont) startupStatus.font = entryFont;
                     using var screen = new EntryScreen(viewRoot, startupStatus);
-                    var flow = new EntryFlow(new EntryWebClient(server.Address), screen, Application.version, !Application.isEditor);
+                    flow = new EntryFlow(new EntryWebClient(server.Address), screen, Application.version, !Application.isEditor);
                     var admission = await flow.OpenAsync(OpenContent, scope.Token);
                     content = admission.content;
                     if (content == null)

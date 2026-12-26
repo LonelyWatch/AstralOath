@@ -80,7 +80,7 @@ namespace AstralOath.Client.Bootstrap
         internal static async Task<StartupContent> OpenAsync(string manifest, string signature, TextAsset key,
             CancellationToken lifetime, Action<string> failedUpdate,
             Func<long, CancellationToken, Task<bool>> approveDownload = null,
-            Action<ContentDownloadProgress> downloadProgress = null)
+            Action<ContentDownloadProgress> downloadProgress = null, Func<Stream> takePackage = null)
         {
             bool remote = !string.IsNullOrWhiteSpace(manifest) || !string.IsNullOrWhiteSpace(signature) || key;
 #if UNITY_EDITOR
@@ -89,11 +89,10 @@ namespace AstralOath.Client.Bootstrap
 #if UNITY_EDITOR_WIN
             string editorProfile = Environment.GetEnvironmentVariable("ASTRAL_EDITOR_CONTENT");
             if (!string.IsNullOrEmpty(editorProfile))
-                return await OpenEditorReleaseAsync(editorProfile, lifetime, approveDownload, downloadProgress);
+                return await OpenEditorReleaseAsync(editorProfile, lifetime, approveDownload, downloadProgress, takePackage);
 #endif
             return await LoadAsync(null, null, null, lifetime);
 #else
-            var unityContext = SynchronizationContext.Current;
             var asset = Resources.Load<TextAsset>(PlayerBaseline.ResourceName);
             if (!asset) throw new InvalidDataException("Missing player baseline. Build using Tools/强更包.");
             var baseline = JsonUtility.FromJson<PlayerBaseline>(asset.text);
@@ -113,26 +112,12 @@ namespace AstralOath.Client.Bootstrap
             try
             {
                 content = await OpenVersionedAsync(baseline, storePath, journal, remote, manifest, signature,
-                    key, lifetime, failedUpdate, approveDownload, downloadProgress);
+                    key, lifetime, failedUpdate, approveDownload, downloadProgress, takePackage);
                 if (content != null && !content.RestartRequired)
                 {
                     if(!string.IsNullOrEmpty(content.Presentation.ArchiveId))
                     {
-                        using var replayKey=RSA.Create();
-                        var replaySource=ConfigureSource(replayKey,baseline.requiresDownloadedContent,manifest,signature,key);
-                        string cache = Path.Combine(Application.persistentDataPath, "ReplayCache");
-#if DEVELOPMENT_BUILD
-                        string overrideCache = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_CACHE");
-                        if (!string.IsNullOrWhiteSpace(overrideCache))
-                            cache = overrideCache;
-#if UNITY_STANDALONE_WIN
-                        else if (Directory.Exists("D:/"))
-                            cache = "D:/AstralOathData/ReplayCache";
-#endif
-#endif
-                        content.ReplayArchives=new ReplayArchives(content.Assets,content.Presentation,storePath,baseline,
-                            replayKey.ExportParameters(false),cache,(int)FoundationProtocol.Version,SchemaVersion,replaySource.Item1,
-                            directory=>AvailableBytes(directory,unityContext));
+                        content.ReplayArchives = new ReplayArchives(content.Assets, content.Presentation);
                     }
                     content.startupLease = lease;
                     lease = null;
@@ -150,7 +135,8 @@ namespace AstralOath.Client.Bootstrap
 
 #if UNITY_EDITOR_WIN
         private static async Task<StartupContent> OpenEditorReleaseAsync(string profilePath, CancellationToken lifetime,
-            Func<long, CancellationToken, Task<bool>> approveDownload, Action<ContentDownloadProgress> downloadProgress)
+            Func<long, CancellationToken, Task<bool>> approveDownload, Action<ContentDownloadProgress> downloadProgress,
+            Func<Stream> takePackage)
         {
             lifetime.ThrowIfCancellationRequested();
             var unityContext = SynchronizationContext.Current ?? throw new InvalidOperationException("Start content on the Unity main thread.");
@@ -185,7 +171,6 @@ namespace AstralOath.Client.Bootstrap
                 Modulus = Convert.FromBase64String(key.modulus), Exponent = Convert.FromBase64String(key.exponent)
             });
             string store = EditorLocalPath(profile.storePath);
-            string replayCache = EditorLocalPath(profile.replayCachePath);
             string installed = ContentPathGuard.Check(store, Path.Combine(store, "releases",
                 profile.contentVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
@@ -205,7 +190,7 @@ namespace AstralOath.Client.Bootstrap
                 ? await Task.Run(() => updater.GetRelease(profile.contentVersion, deadline.Token), deadline.Token)
                 : await updater.InstallAsync(manifest, signature, deadline.Token,
                     (release, token) => Task.Run(() => VerifyPresentation(release, token), token),
-                    approveDownload == null ? null : ConfirmAsync, downloadProgress);
+                    approveDownload == null ? null : ConfirmAsync, downloadProgress, takePackage: takePackage, baselineId: baseline.baselineId);
             if (current == null) return null;
             var identity = await Task.Run(() => VerifyPresentation(current, deadline.Token), deadline.Token);
             var content = await LoadAsync(current, baseline, null, deadline.Token);
@@ -213,9 +198,7 @@ namespace AstralOath.Client.Bootstrap
             {
                 if (content.PackageVersion != identity.PackageVersion || content.Presentation.ArchiveId != identity.ArchiveId)
                     throw new InvalidDataException("The mounted Editor Foundation package differs from its signed presentation.");
-                content.ReplayArchives = new ReplayArchives(content.Assets, content.Presentation, store, baseline,
-                    rsa.ExportParameters(false), replayCache, (int)FoundationProtocol.Version, SchemaVersion, manifest,
-                    directory => AvailableBytes(directory, null));
+                content.ReplayArchives = new ReplayArchives(content.Assets, content.Presentation);
                 return content;
             }
             catch
@@ -267,7 +250,8 @@ namespace AstralOath.Client.Bootstrap
         private static async Task<StartupContent> OpenVersionedAsync(PlayerBaseline baseline, string storePath,
             CodeBootJournal journal, bool remote, string manifest, string signature, TextAsset key,
             CancellationToken lifetime, Action<string> failedUpdate,
-            Func<long, CancellationToken, Task<bool>> approveDownload, Action<ContentDownloadProgress> downloadProgress)
+            Func<long, CancellationToken, Task<bool>> approveDownload, Action<ContentDownloadProgress> downloadProgress,
+            Func<Stream> takePackage)
         {
             long? interrupted = journal.RecoverInterruptedBoot();
             if (interrupted.HasValue)
@@ -294,7 +278,7 @@ namespace AstralOath.Client.Bootstrap
                             throw new QuarantinedReleaseException();
                         candidate = await LoadAsync(release, baseline, journal, token);
                     }), approveDownload == null ? null : ConfirmAsync, downloadProgress,
-                    minimal ? 0 : baseline.contentVersion), lifetime);
+                    minimal ? 0 : baseline.contentVersion, takePackage, baseline.baselineId), lifetime);
                 lifetime.ThrowIfCancellationRequested();
                 if (declined)
                     return null;

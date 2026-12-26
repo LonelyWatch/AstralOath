@@ -163,6 +163,8 @@ namespace AstralOath.Client.BattleScene
             Monsters=new BattleMonsterCatalog(JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(asset.text));
         }
 
+        // asset（TextAsset）为当前配表原文，catalog（BattleCatalogData）为解析后的规则，
+        // response（含 JObject 和两个 double 的元组）为开场响应与请求时间。返回 void，校验后初始化快照。
         internal void Open(TextAsset asset, BattleCatalogData catalog, (JObject Payload, double SentAt, double ReceivedAt) response)
         {
             using var hash = SHA256.Create();
@@ -170,16 +172,16 @@ namespace AstralOath.Client.BattleScene
             string localHash = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", "");
             string expectedCatalogHash = !IsReplay && (Mode == OnlineBattleMode.MockArena || IsSpectator)
                 ? (string)response.Payload["catalogHash"] ?? battleContentHash : battleContentHash;
+            bool matchesHash = string.Equals(localHash, expectedCatalogHash, StringComparison.OrdinalIgnoreCase);
 #if UNITY_EDITOR
-            if (IsReplay && replay.Data.Workspace)
+            if (IsReplay && replay.Data.Workspace) matchesHash = false;
+#endif
+            if (!matchesHash)
             {
-                if (!BattleReplayData.MatchesWorkspaceCatalog(replay.Data.Detail["configuration"]?["catalog"], catalog))
+                if (!IsReplay) throw new InvalidDataException("Client and server battle data differ.");
+                if (!BattleReplayData.MatchesReplayCatalog(replay.Data.Detail["configuration"]?["catalog"], catalog))
                     throw new InvalidDataException("record.replay.archiveMismatch");
             }
-            else
-#endif
-            if (!string.Equals(localHash, expectedCatalogHash, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Client and server battle data differ.");
             heroes = catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
             if(IsReplay)
             {

@@ -20,7 +20,7 @@ namespace AstralOath.Client.Bootstrap
             RealmName, RealmDivider, RealmSelect, RealmBack,
             PatchStrip, UpperEdge, LowerEdge, PatchTitle, PatchDivider,
             CheckingMessage, CheckingStatus, DownloadQuestion, DownloadSize, WifiNote,
-            VerificationNote, DownloadCancel, DownloadAccept,
+            VerificationNote, DownloadCancel, DownloadAccept, ImportPackage,
             DownloadStatus, DownloadRate, DownloadPercent, DownloadTrack,
             RestartMessage, RestartQuit, ForceMessage, RequiredVersion, ForceQuit,
             FailureMessage, FailureBack, FailureRetry, ButtonLabel, RealmControl, RealmIcon, RealmCaption, RealmCircle
@@ -135,6 +135,7 @@ namespace AstralOath.Client.Bootstrap
                 case "Verification note": return Role.VerificationNote;
                 case "Cancel download": return Role.DownloadCancel;
                 case "Accept download": return Role.DownloadAccept;
+                case "Import package": return Role.ImportPackage;
                 case "Download status": return Role.DownloadStatus;
                 case "Download throughput": return Role.DownloadRate;
                 case "Download percentage": return Role.DownloadPercent;
@@ -222,8 +223,11 @@ namespace AstralOath.Client.Bootstrap
                 case Role.DownloadSize: Area(r, .25f, .458f, .75f, .546f); break;
                 case Role.WifiNote: Area(r, .25f, .538f, .75f, .603f); break;
                 case Role.VerificationNote: Area(r, .25f, .66f, .75f, .761f); break;
-                case Role.DownloadCancel: case Role.FailureBack: Area(r, .342f, .812f, .490f, .930f); break;
-                case Role.DownloadAccept: case Role.FailureRetry: Area(r, .510f, .812f, .658f, .930f); break;
+                case Role.DownloadCancel: Area(r, .217f, .812f, .355f, .930f); break;
+                case Role.ImportPackage: Area(r, .366f, .812f, .602f, .930f); break;
+                case Role.DownloadAccept: Area(r, .613f, .812f, .783f, .930f); break;
+                case Role.FailureBack: Area(r, .342f, .812f, .490f, .930f); break;
+                case Role.FailureRetry: Area(r, .510f, .812f, .658f, .930f); break;
                 case Role.DownloadStatus: Area(r, .22f, .829f, .78f, .884f); break;
                 case Role.DownloadRate: Area(r, .217f, .878f, .63f, .921f); break;
                 case Role.DownloadPercent: Area(r, .65f, .878f, .783f, .921f); break;

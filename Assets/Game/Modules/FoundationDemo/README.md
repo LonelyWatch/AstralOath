@@ -88,7 +88,7 @@
 
 英雄背包打开时由 `StartupNavigation` 将当前会话的资源服务交给 `HeroInventoryBinder.LevelVoiceAssets`。英雄升级语音使用 `ui/audio/levelja{英雄ID}`，跟随页面作用域释放。
 
-竞技场塔出战时移交编队阶段准备的场景，取消或离开时释放未接管的资源。回放按记录的归档 ID 取历史表现。只有显式工作区启动且没有归档服务时，才在编辑器中校验冻结配置并播放服务器快照。
+竞技场塔出战时移交编队阶段准备的场景，取消或离开时释放未接管的资源。回放必须匹配当前表现编号，匹配后直接借用当前 Foundation 的资源与场景。只有显式工作区启动且没有归档服务时，才在编辑器中校验冻结配置并播放服务器快照。
 
 普通全屏返回大厅调用 `ReturnHome`。已经持有黑幕的启动流程和背包交叠返回直接用 `ShowHome`，避免重复等待。`FeatureNotice` 的遮罩、横幅展开、文字渐入独立计时。参数和对照方法见[页面过渡](../../../../Docs/Delivery/UiMotion.md)。
 
@@ -122,7 +122,7 @@
 
 ## 战斗记录入口
 
-`StartupNavigation.Records` 将已加载的选人资源与角色图像服务传给战斗记录页。页面复用选人卡和头像，关闭时由页面作用域释放。查看详情无需下载旧演出，点击回放仍会检查对应演出归档能否打开。
+`StartupNavigation.Records` 将已加载的选人资源与角色图像服务传给战斗记录页。页面复用选人卡和头像，关闭时由页面作用域释放。战报页复用竞技场目录内的通用 GameToast 预制。列表和详情页点击回放时均核对当前表现编号，不一致时只显示“回放已过期”。
 
 战斗记录记住打开它的页面。普通竞技场打开的记录返回竞技场塔，不请求模拟战房间。模拟战目录打开的记录返回模拟战，服务端确认仍有房间时直接恢复房间。查看哪一类战报都不会改变入口，退出回放重新绑定记录页时也保留原入口。
 
@@ -146,7 +146,7 @@ StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账
 
 动画回调不发奖励。MVP 通过冻结阵位映射库存身份，不能把 ally-N 当作库存 GUID。胜利语音由终局场景的一次性入口拥有，重新打开奖励不重播。
 
-战后库存、综合统计与离开／大厅／再次／下一难度仍走各自原入口及作用域，旧场景卸载后才允许新开场。云记录沿既有回放路由进入相应归档资源；副本回放从 `configuration.stage` 恢复关卡身份及标题，使用只读 `DungeonBattleUi`，不绑定实时放弃／扣费操作。角色和物品以当前作用域持有，换页释放；列表只加载所需小头像，不预取全部大卡。[界面与服务回调约定](../Dungeons/README.md)
+战后库存、综合统计与离开／大厅／再次／下一难度仍走各自原入口及作用域，旧场景卸载后才允许新开场。云记录仅在表现编号相符时使用当前资源；副本回放从 `configuration.stage` 恢复关卡身份及标题，使用只读 `DungeonBattleUi`，不绑定实时放弃／扣费操作。角色和物品以当前作用域持有，换页释放；列表只加载所需小头像，不预取全部大卡。[界面与服务回调约定](../Dungeons/README.md)
 
 备战敌人列表只读`monster/ui`的轻量投影，原`monster/art`保留骨骼、技能图与音频，敌人详情按需持有重资源；两地址在Foundation同一明确collector登记。英雄先读库存／属性元数据，模型复用竞技场的`FormationPresenter`及同一缓存美术入口，四人铭刻／结果头像在实际使用处持有。调试耗时拆分data、art、binding、total，不把依赖文件尺寸当Native加载时间。战后“离开”直接返回该副本难度选择，放弃仍返回准备；类别与选中难度按原路由保留。
 
@@ -390,7 +390,7 @@ R58 的 Windows 开发包可以用 `Tools/LocalPlay/TestR54NativeBattle.ps1 -Con
 
 2026-12-02命名迁移构建复验发现YooAsset序列化CollectPath仍为旧文件名，导致真正新母包校验拒绝。`AssBunCollecSett16F1.asset`中的7378条路径仅替换为当前物理名，7416个CollectorGUID、寻址/打包规则、分组及标签不变。`CollectorPathsTests`直接使用原生AssetDatabase核对所有配置路径及GUID，另以12份真实资产验证原有五类虚拟地址；不借路径适配器隐藏未更新的配置。原构建失败和14项中的1项真实红均保留，修后及新母包结果见本轮交付记录。
 
-12月2日入口导航增加共用原帮助、服务端战斗记录与只读回放：按页面传帮助入口，开窗仍由WindowCoordinator和独立BindingScope管理；回放使用当前已验签CurrentPresentation或独立历史档案，离场取消navigationWork后释放场景与资源租约。模拟战和普通竞技场共享记录目录，ReplayCheck开发探针在FoundationEntry优先于旧arena smoke分发，但其旁路不代表普通登录/轻触流程通过。普通启动、真正历史资源冷下载、音画和最终分发须分别留证；本轮源码/Editor/签名种子与未执行项见[入口与回放复核](../../../../Docs/Delivery/EntryUiReview.md)及[回放方案](../../../../Docs/Plans/ReplayRecords.md)。
+12月2日入口导航增加共用原帮助、服务端战斗记录与只读回放：按页面传帮助入口，开窗仍由WindowCoordinator和独立BindingScope管理；回放使用当前已验签 CurrentPresentation，离场取消navigationWork后释放场景与资源租约。模拟战和普通竞技场共享记录目录，ReplayCheck开发探针在FoundationEntry优先于旧arena smoke分发，但其旁路不代表普通登录/轻触流程通过。普通启动、回放与过期提示、音画和最终分发须分别留证；本轮源码/Editor/签名种子与未执行项见[入口与回放复核](../../../../Docs/Delivery/EntryUiReview.md)及[回放方案](../../../../Docs/Plans/ReplayRecords.md)。
 
 ## 首批十人资源收集
 
@@ -431,7 +431,7 @@ YooAsset设置仅追加十份独立BattleRoster包和CharacterLab遗漏地址，
 
 升级全屏弹板以项目已有的深蓝渐变与成长徽记作主视觉，底部显示该场塔战实收的行动力。体力购买后用已确认回执更新商店余额，并打开和邮件共用的单项领奖条。
 
-开发构建的显式 `-astral-startup-smoke -astral-rank-probe` 入口只播放原升级资源；`-astral-startup-smoke -astral-cloud-replay-probe` 只接受本机已固定哈希的双 HTTP 历史导出，使用正式归档提供器进行空缓存历史下载、逐操作回放，以及真实 Returning／卸载后的升级上下文检查。两者均不登录、不读取账号凭据、不调用游戏 API；普通启动及非开发构建不能进入。验收输入、截图和输出目录属于 D 盘 artifact，不随 Player 或 Git 分发。空间预算复用启动注入的原生平台实现，禁止重新使用已知 IL2CPP 不支持的 `DriveInfo` 路径。通过范围和仍未复现的异常必须在交付记录中分别列出。
+旧版历史下载探针只用于复核旧构建，不能作为当前版本的验收依据。旧开发构建的显式 `-astral-startup-smoke -astral-rank-probe` 入口只播放原升级资源；`-astral-startup-smoke -astral-cloud-replay-probe` 只接受本机已固定哈希的双 HTTP 历史导出，使用正式归档提供器进行空缓存历史下载、逐操作回放，以及真实 Returning／卸载后的升级上下文检查。两者均不登录、不读取账号凭据、不调用游戏 API；普通启动及非开发构建不能进入。验收输入、截图和输出目录属于 D 盘 artifact，不随 Player 或 Git 分发。空间预算复用启动注入的原生平台实现，禁止重新使用已知 IL2CPP 不支持的 `DriveInfo` 路径。通过范围和仍未复现的异常必须在交付记录中分别列出。
 
 升级舞台在 Returning 回调中创建时，战斗场景尚未卸载。`RankUpPlayback` 将独立根舞台显式移到输出 UI 所在场景，保持世界空间投影与原动画；之后仅由升级窗口自身作用域销毁，避免战斗卸载后仍收到 Canvas 渲染回调却已丢失骨骼网格。`RankSceneTests` 覆盖普通／持久 UI 的场景归属、卸载存活、原图形绘制及关闭释放；真实 Native 组合验收结果另记交付文档。
 

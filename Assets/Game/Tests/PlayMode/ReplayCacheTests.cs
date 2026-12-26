@@ -1,66 +1,39 @@
-#if UNITY_EDITOR_WIN
 using System;
-using System.Collections;
 using System.IO;
-using System.Security.Cryptography;
 using System.Threading;
 using AstralOath.Client.Bootstrap;
 using AstralOath.Client.Core;
-using AstralOath.Shared.Updates;
 using NUnit.Framework;
-using UnityEngine;
-using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
 {
     public sealed class ReplayCacheTests
     {
-        [UnityTest]
-        public IEnumerator LinkedCacheRootIsRejectedBeforeHistoryDownloadWrites()
+        // 无参数，返回 void。验证非当前 ID 被拒绝，当前 ID 借用主资源，关闭后可重复打开。
+        [Test]
+        public void OnlyCurrentPresentationCanBorrowFoundation()
         {
-            string parent=Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/ReplayCacheTests"));
-            string root=Path.Combine(parent,Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(root);
-            string target=Path.Combine(root,"Target"),cache=Path.Combine(root,"Cache");
-            Directory.CreateDirectory(target);
-            try
-            {
-                using(var link=new System.Diagnostics.Process())
-                {
-                    link.StartInfo=new System.Diagnostics.ProcessStartInfo("cmd.exe",$"/d /c mklink /J \"{cache}\" \"{target}\"")
-                    {UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
-                    Assert.That(link.Start(),Is.True);
-                    Assert.That(link.WaitForExit(5000),Is.True,"Creating the fixture junction timed out.");
-                    Assert.That(link.ExitCode,Is.Zero,link.StandardError.ReadToEnd());
-                }
-                Assert.That((File.GetAttributes(cache)&FileAttributes.ReparsePoint)!=0,Is.True);
-                using var rsa=new RSACryptoServiceProvider(2048);
-                Assert.That(rsa.ExportParameters(false).Modulus.Length,Is.EqualTo(256),"The fixture needs a real 2048-bit public key.");
-                using var assets=new YooAssetService();
-                using var archives=new ReplayArchives(assets,new CurrentPresentation(new string('a',32)),
-                    Path.Combine(root,"NoContentStore"),new PlayerBaseline{baselineId=new string('b',32),platform="StandaloneWindows64",architecture="x64"},
-                    rsa.ExportParameters(false),cache,trustedManifestSource:new Uri("http://127.0.0.1:1/manifest.json"));
-                using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(8));
-                var open=archives.OpenAsync(new string('c',32),timeout.Token);
-                while(!open.IsCompleted)yield return null;
-                Assert.Throws<InvalidDataException>(()=>open.GetAwaiter().GetResult(),
-                    "Reject the owned cache root before any network attempt, not only later when staging.");
-                Assert.That(Directory.GetFileSystemEntries(target),Is.Empty,"A rejected root must not receive Archives or lock files.");
-            }
-            finally
-            {
-                if(Directory.Exists(cache))
-                {
-                    Assert.That(Path.GetDirectoryName(cache),Is.EqualTo(root));
-                    Assert.That((File.GetAttributes(cache)&FileAttributes.ReparsePoint)!=0,Is.True);
-                    Directory.Delete(cache); // Remove only this fixture link, never recurse through it.
-                }
-                Assert.That(Path.GetDirectoryName(root),Is.EqualTo(parent));
-                foreach(string path in Directory.GetFileSystemEntries(root,"*",SearchOption.AllDirectories))
-                    Assert.That((File.GetAttributes(path)&FileAttributes.ReparsePoint)==0,Is.True);
-                Directory.Delete(root,true);
-            }
+            string current = new string('a', 32), old = new string('b', 32);
+            using var assets = new YooAssetService();
+            using var archives = new ReplayArchives(assets, new CurrentPresentation(current));
+            Assert.That(archives.CanOpen(old), Is.False);
+            Assert.That(archives.CanOpen(""), Is.False);
+            Assert.Throws<InvalidDataException>(() => archives.OpenAsync(old, default).GetAwaiter().GetResult());
+            using var cancelled = new CancellationTokenSource();
+            cancelled.Cancel();
+            Assert.Catch<OperationCanceledException>(() => archives.OpenAsync(current, cancelled.Token).GetAwaiter().GetResult());
+            var first = archives.OpenAsync(current, default).GetAwaiter().GetResult();
+            Assert.That(first.Assets, Is.SameAs(assets));
+            Assert.That(first.Scenes, Is.SameAs(assets));
+            Assert.Throws<InvalidOperationException>(() => archives.OpenAsync(current, default).GetAwaiter().GetResult());
+            first.CloseAsync().GetAwaiter().GetResult();
+            var second = archives.OpenAsync(current, default).GetAwaiter().GetResult();
+            first.CloseAsync().GetAwaiter().GetResult();
+            Assert.Throws<InvalidOperationException>(() => archives.OpenAsync(current, default).GetAwaiter().GetResult());
+            second.CloseAsync().GetAwaiter().GetResult();
+            archives.Dispose();
+            Assert.That(archives.CanOpen(current), Is.False);
+            Assert.Throws<ObjectDisposedException>(() => archives.OpenAsync(current, default).GetAwaiter().GetResult());
         }
     }
 }
-#endif

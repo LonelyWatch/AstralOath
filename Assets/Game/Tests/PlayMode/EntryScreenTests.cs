@@ -66,7 +66,16 @@ namespace AstralOath.Client.Tests.PlayMode
                 Assert.That(prompt.Result, Is.False);
                 yield return null;
 
+                var local = (Task<bool>)consent.Invoke(screen, new object[] { 1048576L, CancellationToken.None });
+                GameButton import = Array.Find(canvas.GetComponentsInChildren<GameButton>(),
+                    candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("Import package"));
+                Assert.That(import, Is.Not.Null);
+                import.onClick.Invoke();
+                Assert.That(local.Result, Is.True);
+                Assert.That(type.GetProperty("ImportSelected").GetValue(screen), Is.True);
+                yield return null;
                 var next = (Task<bool>)consent.Invoke(screen, new object[] { 1048576L, CancellationToken.None });
+                Assert.That(type.GetProperty("ImportSelected").GetValue(screen), Is.False);
                 Assert.That(next.IsCompleted, Is.False);
                 type.GetMethod("Hide").Invoke(screen, null);
                 Assert.That(next.IsCanceled, Is.True);

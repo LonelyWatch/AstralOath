@@ -16,7 +16,13 @@ Windows Editor 的 [工作区模式](../../Tools/LocalPlay/README.md#工作区�
 
 首次发布 Windows x64 和 Android ARM64 ETC2 时，两端都要做 `Full`。在 Unity **Tools → 打包工具** 中填写“正式游戏 API 根地址”，或在本机 `UserSettings/PackageLocal.json` 顶层填写 `GameApiUrl`。正式包将 `Development` 和 `DevelopmentHttp` 都设为 `false`。已有本机配置不会被 `-Action Init` 覆盖，缺少字段时需自行补齐。
 
-同一游戏服同时支持两端时，初次强更和以后热更均用一次 `-Platform Both`。两端的 `Complete.json` 目标条目必须给出同一个 `archiveId`，将它配置到游戏服的 `BattleReplay__PresentationArchiveId`。各自的 `baselineId`、签名和资源目录保持独立。升级时保留各平台的历史资源，参见[归档决策](../Architecture/Adr/PlatformArchives.md)和[双端上线检查](../Delivery/ShipPrep.md)。
+同一游戏服同时支持两端时，初次强更和以后热更均用一次 `-Platform Both`。两端的 `Complete.json` 目标条目必须给出同一个 `archiveId`，将它配置到游戏服的 `BattleReplay__PresentationArchiveId`。各自的 `baselineId`、签名和资源目录保持独立。R83 起编号由战斗规则指纹决定。升级时无需维护旧回放资源。参见[归档决策](../Architecture/Adr/PlatformArchives.md)和[双端上线检查](../Delivery/ShipPrep.md)。
+
+### 本地 ZIP 分发
+
+0.4.1 包含新的 AOT 文件选择和导入流程，Android 增加原生 ZIP 接收入口。旧母包须先升级。使用 [ResourceZip.ps1](../../Tools/Content/README.md) 分别导出 Windows、AndroidEtc2 对应的已签名资源 ZIP，归档根目录直接包含清单与签名。网盘只分发客户端和各自的资源 ZIP，另附文件 SHA-256，禁止上传签名私钥、构建目录或服务器配置。
+
+先安装或解压客户端，保留资源 ZIP 原样。联网启动，选择“导入本地资源包”。安卓还可从文件管理器选择用游戏打开 ZIP，再点导入。应用仅复用与在线签名清单逐文件匹配且验证通过的内容。旧 ZIP 不会使设备回退。完整性不足时先展示剩余下载量。安装后退出重开才能激活业务程序集。
 
 下表以同一台游戏服的 HTTPS 7728 端口为例。**`game.example.invalid` 是不可用的占位符**，请统一替换为两端都能访问且与服务证书匹配的域名。
 
@@ -36,7 +42,6 @@ Windows Editor 的 [工作区模式](../../Tools/LocalPlay/README.md#工作区�
 <Content__Root>/
   Windows/       manifest.json  manifest.sig  ReplayIdentity.json  yooasset/
   AndroidEtc2/   manifest.json  manifest.sig  ReplayIdentity.json  yooasset/
-  archives/<32 位小写十六进制归档 ID>/    （需要保留的历史回放）
 ```
 
 构建变体 `Win64` 对应 `Windows/`，`Android-ETC2` 对应 `AndroidEtc2/`，路径大小写必须一致。游戏服启动时建立下载索引。更新时先准备完整的新目录，切换配置并重启，保留上一份目录以便回滚。未设置 `Content__Root` 时只启动游戏 API 不会开启资源下载。详见[游戏服只读资源分发](../../Server/Host/Content/README.md)和[服务端配置](Server.md)。
@@ -147,7 +152,7 @@ Android 上的 `127.0.0.1` 指设备自身。正式 URL 使用设备可达的 HT
 ## 产物、失败与发布边界
 
 - 母包及完整构建：`OutputRoot`，默认 `.artifacts/b`。须保存 `stripped-aot`、完成收据和输入记录；只留安装包不足以后续热更。
-- 签名资源：`ReleaseRoot`，默认 `.artifacts/Releases`，每次新目录，包含独立 ReplayArchive。
+- 签名资源：`ReleaseRoot`，默认 `.artifacts/Releases`，每次新目录。契约 2 只分发 Foundation 和回放身份。
 - 每轮计划、日志、进度及成功 `Complete.json`／失败 `Failed.json`：`.artifacts/QuickPackage/Run<标识>`。成功 Full 另导出 `Win64Client` 与 ZIP，或 Android Client APK，不把多 GB 业务资源塞进最小客户端。
 
 母包稳定输入检查补充 AOT 实现变化的检测，范围和保守边界见 `Tools/Content/PlayerInputs.ps1`，不替代 HybridCLR 兼容检查或目标 Player 演练。独立签名在 Unity 退出后运行，避免旧内置签名固定 300 秒的限时。失败保留当前日志；只认本轮唯一 `ASTRAL_BUILD_OK`，不扫描“最新目录”拼接结果，也不自动绕过校验或改为另一包类型。

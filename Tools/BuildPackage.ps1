@@ -209,6 +209,11 @@ try {
     Write-Json (Join-Path $runRoot 'Plan.json') $plan
     $trust = Join-Path $runRoot 'Trust.pem'
     [IO.File]::WriteAllText($trust, $trustPem, $utf8)
+    if (-not ('AstralOath.Editor.ReplayInputs' -as [type])) {
+        Add-Type -Path (Join-Path $repository 'Assets/Game/Editor/ReplayInputs.cs')
+    }
+    $expectedFingerprint = [AstralOath.Editor.ReplayInputs]::Fingerprint($repository)
+    $expectedArchiveId = [AstralOath.Editor.ReplayInputs]::ArchiveId($expectedFingerprint)
     foreach ($target in $targets) {
         $mirror = $target.sourceRoot
         Assert-Child $mirror $artifactRoot
@@ -239,6 +244,9 @@ try {
         if ($settings.DevelopmentHttp) { $common += '-DevelopmentHttp' }
         $buildTarget = if ($target.variant -eq 'Win64') {'Win64'} else {'Android'}
         Run-Tool (Join-Path $PSScriptRoot 'InvokeUnity.ps1') (@('-Mode','Prepare') + $common) ($target.variant + 'Prepare')
+        if ([AstralOath.Editor.ReplayInputs]::Fingerprint($mirror) -cne $expectedFingerprint) {
+            throw 'The Unity mirror has different battle rules from this publication.'
+        }
         Write-Json (Join-Path $mirror 'UserSettings/AstralOathBuild.json') @{appVersion=$applicationVersion;androidVersionCode=$code;contentVersion=$version;outputRoot=$outputRoot;signingKey='';development=$settings.Development;developmentHttp=$settings.DevelopmentHttp}
         # Capture author inputs before Install/Build derives HybridCLR settings.
         # Prepare restores those same author bytes on the next run.
@@ -275,21 +283,24 @@ try {
             Copy-Item -LiteralPath $publicPath -Destination (Join-Path $buildOutput 'PlayerTrust.json')
         }
         $release = Join-Path $releaseRoot ($target.variant + '-v' + $version + '-' + [Guid]::NewGuid().ToString('N'))
-        $signArgs = @('-BuildOutput',$buildOutput,'-Key',$privatePath,'-SourceRoot',$mirror,'-Release',$release)
-        # 双端的战斗记录使用相同的逻辑归档编号，各平台仍单独生成母包、资源和签名。
-        $expectedArchiveId = ([IO.Path]::GetFileName($buildOutput) -split '-')[-1]
-        if ($Platform -eq 'Both') {
-            $expectedArchiveId = $runId
-            $signArgs += @('-PresentationArchiveId', $runId)
+        if ($receipt.replayFingerprint -isnot [string] -or $receipt.replayFingerprint -cne $expectedFingerprint) {
+            throw 'Completed battle rules do not match the original publication inputs.'
         }
+        $signArgs = @('-BuildOutput',$buildOutput,'-Key',$privatePath,'-SourceRoot',$mirror,'-Release',$release,
+            '-PresentationArchiveId',$expectedArchiveId)
         Run-Tool (Join-Path $PSScriptRoot 'Content/PackageUnity.ps1') $signArgs ($target.variant + 'Sign')
         Run-Tool (Join-Path $PSScriptRoot 'Content/Release.ps1') @('-Action','Verify','-Key',$trust,'-SourceRoot',$mirror,'-Release',$release,'-SchemaVersion','3') ($target.variant + 'Verify')
         $manifest = Read-Json (Join-Path $release 'manifest.json')
-        if ('ReplayIdentity.json' -cnotin $manifest.files.path) {
-            throw 'The verified release does not include ReplayIdentity.json.'
+        $signedIdentity = @($manifest.files | Where-Object { $_.path -ceq 'ReplayIdentity.json' })
+        $marker = 'yooasset/Foundation/Foundation.version'
+        if ($signedIdentity.Count -ne 1 -or $marker -cnotin $manifest.files.path -or
+            @($manifest.files | Where-Object { $_.path -like 'yooasset/ReplayArchive/*' }).Count) {
+            throw 'ReplayIdentity.json must reference only Foundation in the verified release.'
         }
         $identity = Read-Json (Join-Path $release 'ReplayIdentity.json')
         if ($identity.archiveId -cne $expectedArchiveId -or $identity.baselineId -cne $receipt.baselineId -or
+            $identity.presentationContract -ne 2 -or $identity.presentationPackage -cne 'Foundation' -or
+            $identity.architecture -cne $(if ($target.platform -eq 'Android') {'ARM64'} else {'x64'}) -or
             $identity.platform -cne $target.platform -or $identity.packageVersion -cne "foundation-$version") {
             throw 'ReplayIdentity.json does not match the requested publication, platform, baseline or version.'
         }

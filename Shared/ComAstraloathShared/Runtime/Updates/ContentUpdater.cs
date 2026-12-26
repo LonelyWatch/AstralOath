@@ -90,7 +90,8 @@ namespace AstralOath.Shared.Updates
         public async Task<ContentRelease> InstallAsync(Uri manifestUri, Uri signatureUri, CancellationToken token,
             Func<ContentRelease, CancellationToken, Task> validateCandidate = null,
             Func<long, CancellationToken, Task<bool>> approveDownload = null,
-            Action<ContentDownloadProgress> downloadProgress = null, long bundledVersion = 0)
+            Action<ContentDownloadProgress> downloadProgress = null, long bundledVersion = 0,
+            Func<Stream> takePackage = null, string baselineId = null)
         {
             RequireHttpUri(manifestUri);
             RequireHttpUri(signatureUri);
@@ -179,6 +180,25 @@ namespace AstralOath.Shared.Updates
                     if (availableBytes() < required)
                         throw new IOException("Insufficient disk space for the remaining content and safety reserve.");
                     SafeDirectory(SafeDirectory(SafeDirectory(store, "staging"), Digest(bytes)), "files");
+
+                    // 先征得本地导入许可，再按线上清单决定剩余流量。选择 ZIP 不代表同意用移动网络补丁。
+                    while (total > 0 && takePackage != null && approveDownload != null)
+                    {
+                        using (var input = takePackage())
+                        {
+                            if (input == null) break;
+                            ImportPackage(input, baselineId, staging, payload, downloads, downloadProgress, token);
+                        }
+                        total = retained = 0;
+                        foreach (var item in downloads)
+                        {
+                            total += item.Entry.Size;
+                            retained += item.Have;
+                        }
+                        if (total > 0 && !await approveDownload(total - retained, token).ConfigureAwait(false))
+                            return null;
+                        token.ThrowIfCancellationRequested();
+                    }
 
                     // 复用文件共用中转文件，保持串行。已经校验过的暂存文件在提交前统一复核。
                     foreach (var cached in reuse)
