@@ -375,6 +375,7 @@ namespace AstralOath.Client.BattleScene
         internal void SetAutoEnabled(bool enabled) =>
             auto.targetGraphic.color = enabled ? new Color32(255, 211, 112, 255) : Color.white;
 
+        // 处理战斗中的暂停或返回按钮。无参数，返回 void。结算确认单独走联机退出流程。
         internal void PauseBattle()
         {
             // 只有被服务端明确终止的会话保留原先直接返回入口。暂时断线时仍等待服务端确认。
@@ -386,7 +387,7 @@ namespace AstralOath.Client.BattleScene
             }
             if (onlineBattle)
             {
-                if (!leaving) LeaveOnlineBattle();
+                LeaveOnlineBattle();
                 return;
             }
             if (Simulation == null || Simulation.IsPaused) return;
@@ -394,8 +395,10 @@ namespace AstralOath.Client.BattleScene
             pauseControls.Show(true);
         }
 
-        private async void LeaveOnlineBattle()
+        // 无参数，返回 void。异步通知原入口并卸载战斗，忽略重复点击，退出失败后允许重试。
+        internal async void LeaveOnlineBattle()
         {
+            if (!onlineBattle || leaving) return;
             leaving = true;
             try { await BattleOnlineLaunch.ExitAsync(); }
             catch (Exception error)

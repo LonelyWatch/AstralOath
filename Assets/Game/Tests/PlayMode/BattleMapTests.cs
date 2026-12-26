@@ -151,7 +151,18 @@ namespace AstralOath.Client.Tests
 
         // 无参数，返回 IEnumerator。真实爬塔场景配合隔离的弃权回执，核验暂停、取消、继续和重复确认。
         [UnityTest, Timeout(90000)]
-        public IEnumerator TowerPauseFreezesAndConfirmsSurrender()
+        public IEnumerator TowerPauseFreezesAndConfirmsSurrender() => RunTowerBattle(BattleOutcome.InProgress);
+
+        // 无参数，返回 IEnumerator。验证普通竞技场胜利结算的确认按钮只返回一次。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator TowerVictoryConfirmReturnsOnce() => RunTowerBattle(BattleOutcome.AllyVictory);
+
+        // 无参数，返回 IEnumerator。验证普通竞技场失败结算的确认按钮不会再次投降。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator TowerDefeatConfirmReturnsOnce() => RunTowerBattle(BattleOutcome.EnemyVictory);
+
+        // 在真实竞技场场景中验证退出路径。outcome（BattleOutcome）为战斗中或自然结算的结果，返回 IEnumerator 供 PlayMode 运行。
+        IEnumerator RunTowerBattle(BattleOutcome outcome)
         {
             Assert.That(BattleOnlineLaunch.IsActive, Is.False);
             var source = Assets.LoadAssetAtPath<BattleOnlineTransitionAssets>(TransitionPath);
@@ -194,6 +205,40 @@ namespace AstralOath.Client.Tests
             var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
             var gate = hud.GetComponent<CanvasGroup>();
             gate.alpha = 1; gate.blocksRaycasts = true;
+            if (outcome != BattleOutcome.InProgress)
+            {
+                var initial = match.Snapshot;
+                var terminal = BattlePresentationWire.Snapshot(initial.BattleId, initial.RulesVersion,
+                    initial.LastCommandSequence, initial.LastEventSequence, initial.TurnNumber, null, outcome,
+                    initial.AllySoul, initial.EnemySoul, initial.Units.ToArray(), initial.Frenzy, initial.Mode);
+                sessionType.GetProperty("Snapshot", Instance).SetValue(online, terminal);
+                var simulation = typeof(BattleHudPreview).GetField("simulation", Instance).GetValue(host);
+                Call(simulation, "ShowOnlineResult");
+                var result = hud.GetComponentsInChildren<BindingMap>(true)
+                    .Single(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
+                var finish = result.Require<GameButton>("confirm");
+                Assert.That(finish.isActiveAndEnabled && finish.IsInteractable(), Is.True);
+                int returns = 0, exits = 0;
+                Func<Task> onReturn = () => { returns++; return Task.CompletedTask; };
+                Action onExit = () => exits++;
+                BattleOnlineLaunch.Returning += onReturn;
+                BattleOnlineLaunch.Exited += onExit;
+                try
+                {
+                    finish.onClick.Invoke();
+                    finish.onClick.Invoke();
+                    for (int i = 0; i < 30 && exits == 0; i++) yield return null;
+                    Assert.That(returns, Is.EqualTo(1), "Result confirmation must return to the arena exactly once.");
+                    Assert.That(exits, Is.EqualTo(1));
+                    Assert.That(feed.Requests, Is.Zero, "A finished battle must not be surrendered.");
+                }
+                finally
+                {
+                    BattleOnlineLaunch.Returning -= onReturn;
+                    BattleOnlineLaunch.Exited -= onExit;
+                }
+                yield break;
+            }
             var output = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE");
             var pause = hud.Require<GameButton>("pause");
             yield return null;

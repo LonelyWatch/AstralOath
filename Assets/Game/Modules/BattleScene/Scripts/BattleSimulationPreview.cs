@@ -2169,6 +2169,7 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // 按当前模式展示联机终局，结算确认直接返回原入口。无参数，返回 void。
         private void ShowOnlineResult()
         {
             if(online?.PresentationMode==OnlineBattleMode.Dungeon)
@@ -2198,8 +2199,8 @@ namespace AstralOath.Client.BattleScene
             }
             if(online==null||online.Mode==OnlineBattleMode.ArtifactTrial||Snapshot.Outcome==BattleOutcome.InProgress)return;
             if(online.IsSpectator||online.Mode==OnlineBattleMode.MockArena&&Snapshot.Outcome==BattleOutcome.AllyVictory)
-                mockResultPanel??=new MockResultBinder(hud.transform,onlineAssets,onlineCopy,Snapshot,online.Players,binder.PauseBattle);
-            else resultPanel??=new BattleResultBinder(hud.transform,onlineAssets,onlineCopy,Snapshot,sprites,binder.PauseBattle);
+                mockResultPanel??=new MockResultBinder(hud.transform,onlineAssets,onlineCopy,Snapshot,online.Players,binder.LeaveOnlineBattle);
+            else resultPanel??=new BattleResultBinder(hud.transform,onlineAssets,onlineCopy,Snapshot,sprites,binder.LeaveOnlineBattle);
             HideMockResultHud();
         }
 

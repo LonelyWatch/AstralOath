@@ -1,5 +1,9 @@
 # BattleScene
 
+## 竞技场结算返回
+
+战斗中的暂停按钮由 `BattleHudBinder.PauseBattle` 处理。胜负确定后，结算面板的确认按钮直接调用 `LeaveOnlineBattle`，由 `BattleOnlineLaunch.ExitAsync` 通知原入口并卸载场景。返回期间忽略重复点击，确认结算不会提交投降请求。
+
 ## 战报配表兼容
 
 回放先核对签名包的规则编号。开场若配表摘要不同，再按服务端冻结的共享 DTO 对比，允许消息文本与三种技能图标路径变化。缺失冻结表、技能身份不同、技能消耗或其他规则变化均拒绝。实战和观战始终要求完整配表摘要匹配。回归用例为 `PublishedReplayAllowsTextAndIconChangesOnly`。

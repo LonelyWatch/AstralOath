@@ -1,5 +1,11 @@
 # 变更与交接日志
 
+## 2026-12-26 普通竞技场结算返回
+
+- 结算确认复用了战斗暂停入口。普通竞技场启用暂停菜单后，终局点击会在菜单分支提前返回，未通知原入口或卸载场景。修复前在 Windows Unity PlayMode 中复现，胜利、失败两项用例的返回次数均为 0。
+- `BattleSimulationPreview.ShowOnlineResult` 改为直接绑定 `BattleHudBinder.LeaveOnlineBattle`，将退出防重放在该方法内。战斗中的暂停、投降和服务端结算逻辑保持不变。
+- Windows Unity PlayMode 通过 7 项。独立场景中，`TowerVictoryConfirmReturnsOnce` 与 `TowerDefeatConfirmReturnsOnce` 连点两次均只触发一次返回和一次退出，隔离的投降请求计数为 0。暂停、取消、投降、开局失败和统计面板用例通过。未打包、部署或在 Windows 和 Android 发行客户端复验。
+
 ## 2026-12-26 Android R83 英雄语音修复
 
 - 原 0.4.1（2）APK 缺少 FMOD 的两个 ARM64 动态库和 Java 支持，且将 Core 和 Studio 都指向 Windows 的合并库名。安卓 R83 资源 ZIP 中 10 个相关 bank 与构建源一致。接入原官方 SDK 的同版本安卓组件，按平台区分库名，统一管理预览和战斗期间的设备监听。未更改校验速度或资源格式。
