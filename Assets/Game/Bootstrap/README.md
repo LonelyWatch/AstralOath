@@ -6,6 +6,8 @@
 
 只读取签名清单列出的对应平台、母包及目标内容。当前版本未变的文件按长度和 SHA-256 复用，缺少或损坏的文件提示剩余下载量，用户确认后在线补齐。导入不替换可信公钥、服务器地址或版本策略。取消不激活半成品，成功后退出重开。参见[完整包导出](../../../Tools/Content/README.md)。
 
+Windows 选包只接受本地盘符下的 ZIP，使用 `GetDriveTypeW` 判断卷类型。不要在这条路径上构造 `DriveInfo`，Unity 2022.3 的 Windows IL2CPP 不支持它依赖的卷格式及类型查询。先运行 [Windows 选包测试](../../../Tools/Tests/WindowsFileTests.ps1)，再用正式 IL2CPP 客户端在空缓存下从系统文件对话框选择完整 ZIP，检查资源激活和重启结果。单测更新器不会经过选包入口。
+
 `FoundationBootstrap.Awake` 在登录及资源加载前调用 `ClientPreferences.ApplyFrameRate()`，恢复本机的目标帧率。默认 60，可在显示设置中切到 120。启动组件与偏好实现属于 AOT，首次发布此改动要重建 Windows 与 Android 母包。
 
 ## 日语语音缺段诊断
