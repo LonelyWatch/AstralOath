@@ -1,5 +1,11 @@
 # 变更与交接日志
 
+## 2026-12-26 副本首次通关即开放扫荡
+
+- [副本服务](../../Server/Host/Dungeons/README.md)在每关首次实战胜利时永久解锁该关扫荡，后续失败、放弃和重开只影响连胜统计。[副本客户端](../../Assets/Game/Modules/Dungeons/README.md)按服务端资格显示首通提示和次数选择，原有关卡准入、体力、次数限制与奖励不变。
+- 发布时先停止旧服写入，按序执行 [097 迁移](../../Server/Host/Foundation/Migrations/097DungeonSweep.sql) 为历史首通补齐资格，再启动新服务端并更新客户端。保留已有资格、连胜和奖励记录。
+- 隔离 MySQL 8.4 的副本、每日金币及账号管理测试 36 项通过，Unity EditMode 扫荡测试 20 项通过。报告见本机 `.artifacts/SweepOnce/Green.trx` 和 `.artifacts/DarkReview/TurnRed/EditMode.xml`，后者另含两项独立战斗表现问题的修复前复现。尚未部署正式服。
+
 ## 2026-12-26 英雄快捷换装与整套推荐
 
 - [英雄页](../../Assets/Game/Modules/Home/README.md)接通「一键配戴」「全部解除」。管理页的推荐预览与一键配戴共用六部位评估，考虑职业、技能减益、主副属性、暴击上限和完整套装。推荐保留手选，自动配戴不转移其他英雄的装备。修复单件操作失败退出后重试状态拦截快捷按钮。

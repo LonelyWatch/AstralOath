@@ -10,11 +10,11 @@
     },
     {
       "key": "dungeon.sweep.requirements",
-      "text": "连续通关本关 {1} 次后解锁扫荡。当前连胜 {0}/{1}"
+      "text": "首次通关本关后即可扫荡。"
     },
     {
       "key": "dungeon.sweep.locked",
-      "text": "连续通关本关 {0} 次后解锁扫荡。请重新进入关卡查看进度。"
+      "text": "本关尚未解锁扫荡，请重新进入关卡查看通关状态。"
     },
     {
       "key": "dungeon.sweep.energy",

@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -22,16 +24,16 @@ namespace AstralOath.Client.Tests
         DungeonPageDto page;
         DungeonUiServices services;
 
-        // 创建真实备战预制和包含本关联胜门槛的目录。无参数，返回 void，供每项用例独立使用。
+        // 创建真实备战预制与首次通关后已解锁扫荡的目录。无参数，返回 void，供每项用例独立使用。
         [SetUp] public void SetUp()
         {
             ready = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Path)).GetComponent<BindingMap>();
             ((RectTransform)ready.transform).sizeDelta = new Vector2(1920, 1080);
             scope = new BindingScope(CancellationToken.None);
-            page = JsonUtility.FromJson<DungeonPageDto>(@"{""revision"":73,""sweepRequiredWins"":3,""sweepRank"":1,""sweepLimit"":100,
+            page = JsonUtility.FromJson<DungeonPageDto>(@"{""revision"":73,""sweepRequiredWins"":1,""sweepRank"":1,""sweepLimit"":100,
                 ""rank"":10,""energy"":15,""stages"":[{""id"":""gold_1"",""displayName"":""Gold 1"",""typeId"":""gold"",
                 ""energyCost"":4,""unlockRank"":1,""battleAvailable"":true,""unlocked"":true,
-                ""sweepUnlocked"":true,""sweepStreak"":0,""fixedRewards"":[]}]}");
+                ""cleared"":true,""sweepUnlocked"":true,""sweepStreak"":0,""fixedRewards"":[]}]}");
             services = new DungeonUiServices
             {
                 ReadPage = _ => Task.FromResult(page),
@@ -132,24 +134,23 @@ namespace AstralOath.Client.Tests
             Assert.That(root.InverseTransformPoint(corners[2]).x, Is.EqualTo(root.rect.xMax).Within(.5f));
         }
 
-        // 验证一级玩家本关两连胜只能看进度，第三胜获准后可选次数。无参数，返回 IEnumerator 推进备战页。
-        [UnityTest] public IEnumerator FirstRankUnlocksAfterThreeConsecutiveClears()
+        // 验证一级玩家首次通关前只能看说明，首次通关即能选次数。无参数，返回 IEnumerator 推进备战页。
+        [UnityTest] public IEnumerator FirstRankUnlocksAfterOneClear()
         {
             page.rank = 1;
             var stage = page.stages[0];
-            stage.sweepUnlocked = false;
-            stage.sweepStreak = 2;
+            stage.cleared = stage.sweepUnlocked = false;
             yield return Open();
             Assert.That(ready.Require<Image>("sweepIcon").color.r, Is.LessThan(.5f));
             var panel = ready.Require<BindingMap>("sweepPanel");
             Assert.That(panel.gameObject.activeInHierarchy, Is.True);
-            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("streak 2/3"));
+            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("首次通关本关后即可扫荡。"));
             Assert.That(panel.Require<BindingMap>("quantity").gameObject.activeInHierarchy, Is.False);
             Assert.That(panel.Require<GameButton>("confirm").gameObject.activeInHierarchy, Is.False);
             Assert.That(((RectTransform)panel.Require<GameButton>("cancel").transform).anchoredPosition.x, Is.Zero);
             Assert.That(panel.Require<GameText>("summary"), Is.SameAs(panel.Require<BindingMap>("banner").Require<GameText>("body")));
-            stage.sweepStreak = 3;
-            stage.sweepUnlocked = true;
+            stage.sweepStreak = 1;
+            stage.cleared = stage.sweepUnlocked = true;
             panel.Require<GameButton>("cancel").onClick.Invoke();
             Assert.That(ready.Require<Image>("sweepIcon").color, Is.EqualTo(Color.white));
             ready.Require<GameButton>("sweep").onClick.Invoke();
@@ -160,10 +161,11 @@ namespace AstralOath.Client.Tests
             Assert.That(cancel.anchoredPosition.x, Is.LessThan(0));
         }
 
-        // 验证扫荡解锁后连胜可归零，体力上限仍生效。无参数，返回 IEnumerator 推进备战页。
+        // 验证历史通关资格不依赖连胜相关字段，体力上限仍生效。无参数，返回 IEnumerator 推进备战页。
         [UnityTest] public IEnumerator PreviousUnlockSurvivesStreakResetAndSliderRespectsAvailableEnergy()
         {
             page.rank = 1;
+            page.sweepRequiredWins = 0;
             yield return Open();
             var panel = ready.Require<BindingMap>("sweepPanel");
             var quantity = panel.Require<BindingMap>("quantity");
@@ -196,31 +198,29 @@ namespace AstralOath.Client.Tests
             Assert.That(sweepBounds.center.y, Is.EqualTo(startBounds.center.y).Within(2));
         }
 
-        // 验证高等级无法跳过本关的三连胜，失败后的进度也立即更新。无参数，返回 IEnumerator 推进备战页。
+        // 验证高等级和其他关卡的通关不能解锁本关。无参数，返回 IEnumerator 推进备战页。
         [UnityTest] public IEnumerator CurrentStageMustHaveEarnedItsOwnUnlock()
         {
             page.rank = 70;
-            page.stages[0].sweepUnlocked = false;
-            page.stages[0].sweepStreak = 1;
+            var stage = page.stages[0];
+            stage.cleared = stage.sweepUnlocked = false;
+            page.stages = new[] { stage, new DungeonStageDto { id = "gold_2", cleared = true, sweepUnlocked = true } };
             yield return Open();
             var panel = ready.Require<BindingMap>("sweepPanel");
-            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("streak 1/3"));
+            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("首次通关本关后即可扫荡。"));
             Assert.That(panel.Require<GameButton>("confirm").gameObject.activeSelf, Is.False);
             panel.Require<GameButton>("cancel").onClick.Invoke();
             Assert.That(panel.gameObject.activeSelf, Is.False);
-            page.stages[0].sweepStreak = 0;
-            ready.Require<GameButton>("sweep").onClick.Invoke();
-            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("streak 0/3"));
         }
 
-        // 目录出现旧资格时，服务端拒绝后必须停止购买，不能假定当前连胜。无参数，返回 IEnumerator 推进请求回调。
+        // 目录出现旧资格时，服务端拒绝后必须停止购买并提示刷新。无参数，返回 IEnumerator 推进请求回调。
         [UnityTest] public IEnumerator RejectedUnlockClosesPurchaseAndDoesNotInventProgress()
         {
             services.Sweep = (_, __, ___) => throw new System.IO.IOException("dungeon_sweep_locked");
             yield return Open();
             var panel = ready.Require<BindingMap>("sweepPanel");
             panel.Require<GameButton>("confirm").onClick.Invoke();
-            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("requires 3"));
+            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("本关尚未解锁扫荡，请重新进入关卡查看通关状态。"));
             Assert.That(panel.Require<GameButton>("confirm").gameObject.activeSelf, Is.False);
             Assert.That(panel.Require<BindingMap>("quantity").gameObject.activeSelf, Is.False);
             panel.Require<GameButton>("cancel").onClick.Invoke();
@@ -501,6 +501,7 @@ namespace AstralOath.Client.Tests
 
         sealed class Copy : ILocaleService
         {
+            readonly JToken labels = JObject.Parse(System.IO.File.ReadAllText("Assets/Game/Modules/Dungeons/Configs/Labels.json"))["rows"];
             public string TextLocale => "zh-CN";
             public string VoiceLocale => "ja-JP";
             public event Action TextChanged { add { } remove { } }
@@ -509,8 +510,7 @@ namespace AstralOath.Client.Tests
             // 为测试提供可区分的文案模板。key（string）为稳定键，返回 string 格式串或原键。
             public string Resolve(string key) => key switch
             {
-                "dungeon.sweep.requirements" => "streak {0}/{1}",
-                "dungeon.sweep.locked" => "requires {0}",
+                "dungeon.sweep.requirements" or "dungeon.sweep.locked" => (string)labels.Single(row => (string)row["key"] == key)["text"],
                 "dungeon.sweep.cost" => "{0} / {1}",
                 "dungeon.refund" => "refund {0}",
                 "dungeon.sweep.original" => "original {0} / {1}",

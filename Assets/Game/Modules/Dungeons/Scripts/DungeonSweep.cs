@@ -38,13 +38,13 @@ namespace AstralOath.Client.Dungeons
         // A pending receipt stays reachable even after the original spend depleted the wallet.
         internal bool Available => services.PendingSweeps.ContainsKey(stage.id) || BlockedReason() == null;
 
-        // 检查关卡本身是否开放、服务端永久资格及体力。无参数，返回 string 提示或 null 表示可扫荡。
+        // 检查关卡开放、服务端认定的首次通关资格及体力。无参数，返回 string 提示或 null 表示可扫荡。
         string BlockedReason()
         {
-            if (page.sweepRequiredWins <= 0 || page.sweepLimit <= 0 || page.revision == 0 || stage.energyCost <= 0 ||
+            if (page.sweepLimit <= 0 || page.revision == 0 || stage.energyCost <= 0 ||
                 !DungeonSelection.CanEnter(stage, page.rank)) return Text("unavailable");
-            if (unlockRejected) return Text("locked", page.sweepRequiredWins);
-            if (!stage.sweepUnlocked) return Text("requirements", stage.sweepStreak, page.sweepRequiredWins);
+            if (unlockRejected) return Text("locked");
+            if (!stage.sweepUnlocked) return Text("requirements");
             if (page.energy < stage.energyCost) return Text("energy");
             return null;
         }
@@ -158,7 +158,7 @@ namespace AstralOath.Client.Dungeons
                 {
                     string message = error.Message switch
                     {
-                        "dungeon_sweep_locked" => Text("locked", page.sweepRequiredWins),
+                        "dungeon_sweep_locked" => Text("locked"),
                         "energy_insufficient" => Text("energy"),
                         "equipment_inventory_full" => Text("inventory"),
                         "resource_overflow" => Text("overflow"),

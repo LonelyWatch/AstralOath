@@ -13,7 +13,9 @@ internal sealed record DungeonSweep(string RequestId,int Count,ulong Revision);
 
 internal sealed partial class DungeonStore
 {
-    private const int SweepRequiredWins=3;
+    private const int SweepRequiredWins=1;
+    // 保留原有的管理页连胜统计及 093 的数据库上限。该统计不参与扫荡准入。
+    private const int StreakLimit=3;
     private const int SweepLimit=100;
     private sealed record SweepReceipt(string RequestId,string StageId,ulong Revision,int Count,int EnergyCost,
         int Energy,int NaturalEnergyCap,int Rank,long AccountExperience,RankEnergy.RankUpReceipt? RankUp,DungeonLoot Rewards);
@@ -28,7 +30,7 @@ internal sealed partial class DungeonStore
         return result;
     }
 
-    /// <summary>仅在实战首次结算或放弃时更新该关连胜，达到门槛后永久解锁。
+    /// <summary>实战首次胜利永久解锁该关扫荡，后续失败和放弃仅重置连胜统计。
     /// 参数 db（MySqlConnection）为连接，tx（MySqlTransaction）为已锁定玩家的结算事务，owner（string）为玩家 ID，
     /// stage（string）为关卡 ID，won（bool）表示胜利，ct（CancellationToken）用于取消。返回 Task，完成后进度已写入当前事务。</summary>
     private static async Task RecordProgress(MySqlConnection db,MySqlTransaction tx,string owner,string stage,
@@ -36,10 +38,10 @@ internal sealed partial class DungeonStore
     {
         using var update=Sql(db,tx,owner,"""
             INSERT INTO dungeon_progress(player_id,realm_id,stage_id,streak,unlocked)
-            VALUES(@player,@realm,@stage,@won,0)
-            ON DUPLICATE KEY UPDATE unlocked=unlocked OR (@won AND streak+1>=@required),
-                streak=IF(@won,LEAST(@required,streak+1),0)
-            """,("@stage",stage),("@won",won),("@required",SweepRequiredWins));
+            VALUES(@player,@realm,@stage,@won,@won)
+            ON DUPLICATE KEY UPDATE unlocked=unlocked OR @won,
+                streak=IF(@won,LEAST(@limit,streak+1),0)
+            """,("@stage",stage),("@won",won),("@limit",StreakLimit));
         await update.ExecuteNonQueryAsync(ct);
     }
 

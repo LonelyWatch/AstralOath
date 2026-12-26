@@ -36,14 +36,14 @@ public sealed partial class DungeonHttpTests
             await f.Execute(setEnergy,("@energy",0),("@player",owner));
             await RejectSweep(client,start,request,"energy_insufficient");
             Assert.False((await SocialFixture.Get(client,path+"/result")).GetProperty("finished").GetBoolean());
-            AssertProgress(await SocialFixture.Get(client,Api),"gold_1",2,false,true);
+            AssertProgress(await SocialFixture.Get(client,Api),"gold_1",2,true,true);
             await f.Execute(setEnergy,("@energy",energy),("@player",owner));
             var starts=await Task.WhenAll(PostWithBody(client,start,request),PostWithBody(client,start,request));
             string current=starts[0].GetProperty("roomId").GetString()!;
             Assert.Equal(current,starts[1].GetProperty("roomId").GetString());
             var page=await SocialFixture.Get(client,Api);
-            AssertProgress(page,"gold_1",0,false,true);
-            AssertProgress(page,"equipment_1",1,false,true);
+            AssertProgress(page,"gold_1",0,true,true);
+            AssertProgress(page,"equipment_1",1,true,true);
             Assert.Equal(energy-8,await f.Balance(owner,"energy"));
             var result=await SocialFixture.Get(client,path+"/result");
             Assert.True(result.GetProperty("abandoned").GetBoolean());
@@ -56,7 +56,7 @@ public sealed partial class DungeonHttpTests
             await AssertNoReplay(f,id);
             await Win(client,current,starts[0].GetProperty("contentHash").GetString()!,starts[0].GetProperty("opening").GetProperty("snapshot"));
             Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
-            AssertProgress(await SocialFixture.Get(client,Api),next,next=="gold_1"?1:2,false,true);
+            AssertProgress(await SocialFixture.Get(client,Api),next,next=="gold_1"?1:2,true,true);
             Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
         }
     }
@@ -89,13 +89,13 @@ public sealed partial class DungeonHttpTests
             Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
         }
         var page=await SocialFixture.Get(client,Api);
-        AssertProgress(page,"gold_1",0,false,true);
-        AssertProgress(page,"equipment_1",0,false,true);
+        AssertProgress(page,"gold_1",0,true,true);
+        AssertProgress(page,"equipment_1",0,true,true);
         var untouched=await SocialFixture.Get(other,Api+"/battles/"+foreign.GetProperty("roomId").GetString()+"/result");
         Assert.False(untouched.GetProperty("finished").GetBoolean());
     }
 
-    /// <summary>无参数，返回 Task。断线重连并重发同一开战请求保留两连胜，续打解锁后另开一局仅重置当前进度。</summary>
+    /// <summary>无参数，返回 Task。断线重连并重发同一开战请求保留两连胜，另开一局仅重置连胜统计。</summary>
     [MySqlFact]
     public async Task SweepResumePreservesStreakAndLaterInterruptionKeepsPermanentUnlock()
     {
@@ -113,7 +113,7 @@ public sealed partial class DungeonHttpTests
         var retry=await PostWithBody(resumed,start,request);
         Assert.Equal(id,retry.GetProperty("roomId").GetString());
         Assert.Equal(energy,await f.Balance(owner,"energy"));
-        AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",2,false,true);
+        AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",2,true,true);
         await Win(resumed,id,hash,retry.GetProperty("opening").GetProperty("snapshot"));
         AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",3,true,true);
         await PostWithBody(resumed,start,request with{requestId=SocialFixture.Id()});
@@ -121,7 +121,7 @@ public sealed partial class DungeonHttpTests
         AssertProgress(await SocialFixture.Get(resumed,Api),"gold_1",0,true,true);
     }
 
-    /// <summary>参数 f（Fixture）为隔离数据库，owner（string）为玩家 ID。返回 Task，完成后玩家处于 10 级，用于验证高等级玩家仍需满足连胜条件及升级奖励。</summary>
+    /// <summary>参数 f（Fixture）为隔离数据库，owner（string）为玩家 ID。返回 Task，完成后玩家处于 10 级，用于验证高等级玩家首通条件及升级奖励。</summary>
     private static async Task SetRankTen(Fixture f,string owner)
     {
         long experience=await f.Count("SELECT experience FROM player_rank_level_config WHERE `rank`=10");
@@ -162,15 +162,15 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(unlocked,item.GetProperty("sweepUnlocked").GetBoolean());
     }
 
-    /// <summary>无参数，返回 Task。检查 1 级账号同关三连胜解锁、独立进度、失败重置及永久保留资格，关卡本身的开放等级仍有效。</summary>
+    /// <summary>无参数，返回 Task。检查 1 级账号首通即可扫荡，放弃不撤销资格，其他关卡仍须分别开放和通关。</summary>
     [MySqlFact]
-    public async Task SweepRequiresThreeWinsOfSameStageEvenAtRankOne()
+    public async Task SweepUnlocksOnFirstClearOfEachStageEvenAtRankOne()
     {
         await using var f=await Fixture.Create();await f.UseWaves();
         var (client,owner,heroes)=await f.Player();using var account=client;
         var page=await SocialFixture.Get(client,Api);
         Assert.Equal(1,page.GetProperty("sweepRank").GetInt32());
-        Assert.Equal(3,page.GetProperty("sweepRequiredWins").GetInt32());
+        Assert.Equal(1,page.GetProperty("sweepRequiredWins").GetInt32());
         Assert.Equal(100,page.GetProperty("sweepLimit").GetInt32());
         AssertProgress(page,"gold_1",0,false,false);
         var input=new{requestId=SocialFixture.Id(),count=1,revision=page.GetProperty("revision").GetUInt64()};
@@ -178,33 +178,26 @@ public sealed partial class DungeonHttpTests
         await RejectSweep(client,Api+"/stages/gold_10/sweep",input,"dungeon_stage_locked");
         await SweepAttempt(client,heroes);
         var firstClear=await SocialFixture.Get(client,Api);
-        AssertProgress(firstClear,"gold_1",1,false,true);
+        Assert.Equal(1,firstClear.GetProperty("rank").GetInt32());
+        AssertProgress(firstClear,"gold_1",1,true,true);
         AssertProgress(firstClear,"equipment_1",0,false,false);
+        await PostWithBody(client,SweepGold,input);
         long energy=await f.Balance(owner,"energy");
         await SweepAttempt(client,heroes,abandon:true);
         Assert.Equal(energy-8,await f.Balance(owner,"energy"));
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false,true);
-        await SweepAttempt(client,heroes);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",1,false,true);
-        await SweepAttempt(client,heroes);
         await SweepAttempt(client,heroes,"equipment_1",abandon:true);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",2,false,true);
-        await RejectSweep(client,SweepGold,input,"dungeon_sweep_locked");
-        await SweepAttempt(client,heroes);
-        var third=await SocialFixture.Get(client,Api);
-        Assert.Equal(1,third.GetProperty("rank").GetInt32());
-        AssertProgress(third,"gold_1",3,true,true);
-        await RejectSweep(client,SweepGear,input,"dungeon_sweep_locked");
-        await PostWithBody(client,SweepGold,input);
-        await SweepAttempt(client,heroes);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",3,true,true);
-        await SweepAttempt(client,heroes,abandon:true);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true,true);
+        var afterAbandon=await SocialFixture.Get(client,Api);
+        AssertProgress(afterAbandon,"equipment_1",0,false,false);
+        AssertProgress(afterAbandon,"gold_1",0,true,true);
+        await RejectSweep(client,SweepGear,input with {requestId=SocialFixture.Id()},"dungeon_sweep_locked");
+        await SweepAttempt(client,heroes,"equipment_1");
+        AssertProgress(await SocialFixture.Get(client,Api),"equipment_1",1,true,true);
+        await PostWithBody(client,SweepGear,input with {requestId=SocialFixture.Id()});
         await PostWithBody(client,SweepGold,input with {requestId=SocialFixture.Id()});
         AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true,true);
     }
 
-    /// <summary>无参数，返回 Task。按 065 重建旧进度后重复运行 093，确认三连胜历史保留、两连胜可续打原局补足且旧回执重试不重复发奖。</summary>
+    /// <summary>无参数，返回 Task。重建旧扫荡进度后重复迁移，检查断连胜的首通关卡、未通关关卡及旧回执。</summary>
     [MySqlFact]
     public async Task SweepUpgradeRecomputesFromBattleHistoryWithoutRegrantingOldReceipts()
     {
@@ -220,6 +213,10 @@ public sealed partial class DungeonHttpTests
         }
         await SweepAttempt(client,heroes,"equipment_1",abandon:true);
         var pending=await PostWithBody(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        var (other,_,otherHeroes)=await f.Player();using var second=other;
+        await SweepAttempt(other,otherHeroes);
+        await SweepAttempt(other,otherHeroes,abandon:true);
+        await SweepAttempt(other,otherHeroes,"equipment_1",abandon:true);
         await f.Execute("DELETE FROM dungeon_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner));
         using var previous=new StreamReader(typeof(DatabaseMigrator).Assembly.GetManifestResourceStream(
             "AstralOath.Server.Foundation.Migrations.065DungeonSweep.sql")!);
@@ -237,15 +234,22 @@ public sealed partial class DungeonHttpTests
         await using var db=new MySqlConnection(settings.ConnectionString);
         await db.OpenAsync();
         using var upgrade=new MySqlCommand(sql,db);
+        await upgrade.ExecuteNonQueryAsync();
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",2,false,true);
+        AssertProgress(await SocialFixture.Get(other,Api),"gold_1",0,false,true);
+        string firstClear=DungeonMigration("097DungeonSweep");
         for(int pass=0;pass<2;pass++)
         {
-            await upgrade.ExecuteNonQueryAsync();
+            await f.Execute(firstClear);
             var migrated=await SocialFixture.Get(client,Api);
-            AssertProgress(migrated,"gold_1",2,false,true);
+            AssertProgress(migrated,"gold_1",2,true,true);
             AssertProgress(migrated,"equipment_1",0,true,true);
+            var otherPage=await SocialFixture.Get(other,Api);
+            AssertProgress(otherPage,"gold_1",0,true,true);
+            AssertProgress(otherPage,"equipment_1",0,false,false);
         }
         Assert.True(JsonElement.DeepEquals(receipt,await PostWithBody(client,SweepGold,input)));
-        await RejectSweep(client,SweepGold,input with {requestId=SocialFixture.Id()},"dungeon_sweep_locked");
+        await PostWithBody(other,SweepGold,input with {requestId=SocialFixture.Id()});
         Assert.Equal(energy,await f.Balance(owner,"energy"));
         Assert.Equal(gold,await f.Balance(owner,"gold"));
         await Win(client,pending.GetProperty("roomId").GetString()!,pending.GetProperty("contentHash").GetString()!,
@@ -253,15 +257,13 @@ public sealed partial class DungeonHttpTests
         AssertProgress(await SocialFixture.Get(client,Api),"gold_1",3,true,true);
     }
 
-    /// <summary>无参数，返回 Task。验证高等级玩家两胜仍不可扫荡，解锁后并发重试只扣一次资源，并校验次数及配置版本。</summary>
+    /// <summary>无参数，返回 Task。高等级玩家首通后并发扫荡重试只扣一次资源，并校验次数及配置版本。</summary>
     [MySqlFact]
     public async Task SweepChargesAndGrantsOnceAcrossConcurrentRetriesAndRejectsStaleOrOversizedRequests()
     {
         await using var f=await Fixture.Create();await f.UseWaves();
         var (client,owner,heroes)=await f.Player();using var account=client;
         await SetRankTen(f,owner);
-        await SweepAttempt(client,heroes);
-        await SweepAttempt(client,heroes);
         var page=await SocialFixture.Get(client,Api);
         ulong revision=page.GetProperty("revision").GetUInt64();
         var input=new{requestId=SocialFixture.Id(),count=3,revision};
@@ -289,7 +291,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(energy-24,await f.Balance(owner,"energy"));
         Assert.Equal(gold+15000,await f.Balance(owner,"gold"));
         Assert.Equal(before+3,await f.Count(xp,("@player",owner)));
-        Assert.Equal(3,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player",("@player",owner)));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player",("@player",owner)));
     }
 
     /// <summary>无参数，返回 Task。验证装备扫荡逐场发奖、背包满时不扣体力和不加经验，重试只按本次扫荡场数结算一次。</summary>
@@ -405,7 +407,7 @@ public sealed partial class DungeonHttpTests
     }
 
     [MySqlFact]
-    public async Task SweepProgressResetsOnDefeatAndFrozenOddCostRefundIsCreditedOnlyOnce()
+    public async Task SweepUnlockSurvivesDefeatAndFrozenOddCostRefundIsCreditedOnlyOnce()
     {
         await using var f=await Fixture.Create();await f.UseWaves();
         var (client,owner,heroes)=await f.Player();using var account=client;
@@ -444,6 +446,6 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.refund' AND subject_id=@id",("@id",id)));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@player AND material_id='energy' AND delta=4",("@player",owner)));
         Assert.Equal(gold,await f.Balance(owner,"gold"));
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false,true);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true,true);
     }
 }

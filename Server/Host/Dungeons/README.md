@@ -8,13 +8,13 @@
 
 ## 扫荡解锁
 
-扫荡没有单独的等级门槛。账号能进入该关后，在同一区服、同一关卡连续获得三场胜利即可永久解锁扫荡。每次副本以整场的最终结算为准，清掉一波不计一次。失败、平局、放弃和中途重新挑战会把该关连胜归零，已解锁的资格保留。
+账号能进入该关后，首次实战胜利即永久解锁该关扫荡，无额外等级要求。进度按玩家、区服和关卡保存，各难度分别通关。多波副本以整场最终胜利为准。失败、平局、放弃、重新挑战或另开一局只影响连胜统计，已取得的扫荡资格保留。
 
 同一玩家在同一区服另开一场副本实战时，服务端在新开局的扣费事务中将所有未结算旧局标为放弃。无论下一场是否同关，都只清旧局所属关卡的连胜。旧局不发奖励、不返体，迟到指令和重发旧开局请求会收到 `409 dungeon_abandoned`，原有私有指令仍保留。开局校验或扣费失败时不会中断旧局。
 
 暂停、断线后继续原局、重发相同开局请求或指令、重读奖励、扫荡均不清连胜。正常结算后去其他关卡也保留原关进度。
 
-[093 迁移](../Foundation/Migrations/093DungeonSweep.sql) 替换 065 的两胜约束，按 `completed_at`、`created_at`、`id` 顺序读取实战历史。曾三连胜的关卡保留资格，当前只有两连胜且从未三连胜的关卡显示 2/3，再赢一场即可扫荡。旧扫荡回执仍可按原请求号读取，无重复扣费或发奖。迁移前停止旧服写入，迁移后使用新服。[扫荡回归](../../Tests/DungeonSweepTests.cs) 覆盖低等级解锁、高等级仍须三胜、升级重跑及并发重试。
+[097 迁移](../Foundation/Migrations/097DungeonSweep.sql) 按副本实战记录中 `outcome=1 AND abandoned=0` 的关卡回填永久资格，包括曾首通后连胜归零的玩家。迁移保留已有资格、连胜统计和扫荡回执，可重复执行。旧服停止写入后按序迁移，再使用新服。[扫荡回归](../../Tests/DungeonSweepTests.cs) 覆盖首次获胜、先放弃后获胜、跨关隔离、旧进度升级及并发重试。
 
 ## 精灵首领与高阶副本
 
@@ -70,7 +70,7 @@
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
-- `GET /api/dungeons` 返回 56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为解锁所需连胜数（3），`sweepLimit` 为单次上限（100）。每关返回当前连胜 `sweepStreak`（最多 3）及永久资格 `sweepUnlocked`。旧客户端读取的 `sweepRank` 固定为 1。
+- `GET /api/dungeons` 返回 56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为首通所需胜场数（1），`sweepLimit` 为单次上限（100）。每关的 `sweepUnlocked` 表示永久资格，`sweepStreak` 仅用于连胜统计（最多 3）。旧客户端读取的 `sweepRank` 固定为 1。
 - `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
 - `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。关卡未开放时返回 `409 dungeon_stage_locked`，已开放但未取得扫荡资格时返回 `409 dungeon_sweep_locked`。成功返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。

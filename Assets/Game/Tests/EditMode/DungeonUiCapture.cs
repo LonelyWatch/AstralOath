@@ -175,7 +175,7 @@ namespace AstralOath.Client.Tests
                 throw new InvalidOperationException($"Missing rendered dungeon team ({before} to {Time.frameCount}).");
         }
 
-        // 拍摄本关从两连胜至第三胜解锁的扫荡入口及结算。width（int）为画面像素宽，返回 Task 表示截图完成。
+        // 拍摄本关首次通关前后的扫荡入口及结算。width（int）为画面像素宽，返回 Task 表示截图完成。
         static async Task CaptureSweep(int width)
         {
             Task<bool> firstFrame = null;
@@ -183,8 +183,10 @@ namespace AstralOath.Client.Tests
             var stage = catalog.stages[0];
             catalog.energy = 96;
             catalog.rank = stage.unlockRank;
-            catalog.sweepRequiredWins = 3;
+            catalog.sweepRequiredWins = 1;
             catalog.sweepLimit = 100;
+            stage.cleared = stage.sweepUnlocked = false;
+            stage.sweepStreak = 0;
             foreach (var candidate in catalog.stages) candidate.unlocked = candidate.unlockRank <= catalog.rank;
             var menu = Page("DungeonMenu");
             var copy = new Locale();
@@ -196,8 +198,6 @@ namespace AstralOath.Client.Tests
                 .OpenAsync(scope, stage);
             await Save("SweepLocks" + width);
             var ready = Page("DungeonReady");
-            stage.sweepUnlocked = false;
-            stage.sweepStreak = 2;
             Task notice = null;
             services.Sweep = (selected, request, ct) =>
             {
@@ -220,7 +220,7 @@ namespace AstralOath.Client.Tests
             // This edit-mode camera cannot own persistent audio sources.
             panel.Require<GameButton>("cancel").FeedbackSound = GameUiFeedback.Sound.Silent;
             panel.Require<GameButton>("confirm").FeedbackSound = GameUiFeedback.Sound.Silent;
-            stage.sweepUnlocked = true;
+            stage.cleared = stage.sweepUnlocked = true;
             stage.sweepStreak = catalog.sweepRequiredWins;
             panel.Require<GameButton>("cancel").onClick.Invoke();
             await Save("SweepEntry" + width);
