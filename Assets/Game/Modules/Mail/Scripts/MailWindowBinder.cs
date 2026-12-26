@@ -383,7 +383,9 @@ namespace AstralOath.Client.Mail
                 windows.ShowOverlay("singleReward",toast=>
                 {
                     var single=Get<GameObject>("singleReward");single.transform.SetAsLastSibling();
-                    string kind=L(reward.kind=="energy"?"entryCurrency":reward.kind=="currency"||reward.key=="gold"?"currency":reward.kind=="material"?"enhancementStone":"attachment");
+                    var kind = reward.kind == "material" ? MailItemDescriptions.GetKind(reward) : null;
+                    if (string.IsNullOrEmpty(kind))
+                        kind = L(reward.kind=="energy"?"entryCurrency":reward.kind=="currency"||reward.key=="gold"?"currency":reward.kind=="material"?"enhancementStone":"attachment");
                     singleReward.Play(RewardArt(reward),Number(reward.quantity),kind,reward.name,reward.key);
                     toast.Add(()=>{singleReward.Stop();singleUntil=-1;});singleStarted=Time.unscaledTime;singleUntil=singleStarted+singleReward.Duration;
                 });

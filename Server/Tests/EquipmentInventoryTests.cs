@@ -45,6 +45,17 @@ public sealed class EquipmentInventoryTests
         string other = await InventoryTests.OpenGuest(stranger, "rf_" + Id()[..12], ct);
         try
         {
+            // 无参数，返回该测试账号在开发 GM 中的重铸材料余额，核对零库存目录及设置后的值。
+            async Task<int> CrystalBalance()
+            {
+                var snapshot = await client.GetFromJsonAsync<JsonElement>("/api/development/gm", ct);
+                var item = Assert.Single(snapshot.GetProperty("resources").EnumerateArray(), x => x.GetProperty("key").GetString() == "reforge_crystal");
+                Assert.Equal("星辉熔晶", item.GetProperty("name").GetString());
+                Assert.Equal("reforge_crystal", item.GetProperty("icon").GetString());
+                Assert.Equal(5, item.GetProperty("rarity").GetInt32());
+                return item.GetProperty("value").GetInt32();
+            }
+
             async Task Give(string key, int value)
             {
                 using var response = await client.PostAsJsonAsync("/api/development/gm/actions",
@@ -70,7 +81,9 @@ public sealed class EquipmentInventoryTests
             var request = equip with { RequestId = Id(), Action = "reforge", HeroInstanceId = "", ExpectedVersion = Version(locked) };
             await Give("gold", 350000);
             await Send(client, request, HttpStatusCode.Conflict, ct);
+            Assert.Equal(0, await CrystalBalance());
             await Give("reforge_crystal", 200);
+            Assert.Equal(200, await CrystalBalance());
             async Task CheckBag(int expected)
             {
                 var bag = await client.GetFromJsonAsync<JsonElement>("/api/inventory/growth", ct);

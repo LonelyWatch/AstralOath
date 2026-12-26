@@ -42,9 +42,13 @@ namespace AstralOath.Client.FoundationDemo
         private bool inBattle;
         private const string TowerKey = "towerStage";
         private Func<string, string, Sprite> artwork;
+        private RookieRewardArt rewardIcons;
         private CharacterUiArt characterArt;
         private HeroArtImages heroImages;
         internal void ConfigureCharacterArtwork(CharacterUiArt art) => characterArt = art ?? throw new ArgumentNullException(nameof(art));
+
+        /// <summary>art 为登录期共用的邮件奖励图集，允许未加载。无返回值，材料图标优先按配置键查找。</summary>
+        internal void ConfigureRewardIcons(RookieRewardArt art) => rewardIcons = art;
 
         internal void ConfigureArtwork(Func<string, string, Sprite> resolve) => artwork = resolve ?? throw new ArgumentNullException(nameof(resolve));
 
@@ -363,7 +367,9 @@ namespace AstralOath.Client.FoundationDemo
                 if (icon)
                 {
                     var resource = kind == "set" ? snapshot.resources.FirstOrDefault(item => item.key == key) : null;
-                    icon.sprite = artwork?.Invoke(kind, !string.IsNullOrEmpty(resource?.icon) ? resource.icon : key);
+                    var iconId = !string.IsNullOrEmpty(resource?.icon) ? resource.icon : key;
+                    var registered = resource != null && rewardIcons ? rewardIcons.Icon(iconId) : null;
+                    icon.sprite = registered ? registered : artwork?.Invoke(kind, iconId);
                     bool heroImage = kind == "hero" && heroImages != null;
                     icon.gameObject.SetActive(heroImage || icon.sprite);
                     if (heroImage) characterRows.Add((icon, key));

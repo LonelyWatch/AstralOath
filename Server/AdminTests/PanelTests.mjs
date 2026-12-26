@@ -368,6 +368,27 @@ test('神秘池只换英雄时允许保留原来的空结束时间',async()=>{
   assert.deepEqual(calls.at(-1).body.banner.heroes,['c5','c4']);
 });
 
+// 无参数，返回 Promise<void>。以服务端目录中的材料身份查找星辉熔晶，预览使用材料编号和整次重铸用量。
+test('运营邮件可按名称和编号检索星辉熔晶并预览 200 个',async()=>{
+  const crystal={kind:'material',key:'reforge_crystal',name:'星辉熔晶',maxQuantity:1000000};
+  const {find,calls}=await panel([],null,true,{catalog:{...catalog,resources:[...catalog.resources,crystal]}});
+  find('添加附件').onclick();
+  const filter=find('物品类型'),search=find('搜索名称或编号');
+  filter.value='material';filter.onchange();
+  for(const term of [crystal.name,crystal.key]){
+    search.value=term;search.oninput();
+    find('选择 星辉熔晶（reforge_crystal）');
+  }
+  find('选择 星辉熔晶（reforge_crystal）').onclick();
+  find('数量').value='200';
+  find('最多 120 字').value='重铸材料';
+  find('粘贴 32 位玩家 ID，用空格、逗号或换行分隔').value='a'.repeat(32);
+  await find('form').onsubmit({preventDefault(){}});
+  const request=calls.at(-1);
+  assert.equal(request.url,'/api/mail/preview');
+  assert.deepEqual(request.body.draft.attachments,[{kind:'material',key:'reforge_crystal',quantity:200}]);
+});
+
 // 模拟千项道具，确保检索只渲染当页，改选后保持模板准确性。无参数，返回 Promise<void>。
 test('附件支持分类和名称编号联合检索、翻页、取消、改选与数量上限',async()=>{
   const resources=Array.from({length:1200},(_,i)=>({kind:'equipment',key:'EQ'+i,name:'试用装备 '+i,maxQuantity:10}));

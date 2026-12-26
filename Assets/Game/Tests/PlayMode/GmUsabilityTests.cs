@@ -40,7 +40,8 @@ namespace AstralOath.Client.Tests
                 var resources = Enumerable.Range(0, 35).Select(index => new { key = "resource" + index, value = index, name = "资源" + index, icon = "gold", rarity = 1 }).Cast<object>()
                     .Concat(new[] { new { key = "ma_m8011", value = 0, name = "初始企鹅", icon = "icon_ma_m8011", rarity = 2 },
                         new { key = "ma_m8021", value = 0, name = "老练企鹅", icon = "icon_ma_m8021", rarity = 3 },
-                        new { key = "ma_m8031", value = 0, name = "传说企鹅", icon = "icon_ma_m8031", rarity = 4 } });
+                        new { key = "ma_m8031", value = 0, name = "传说企鹅", icon = "icon_ma_m8031", rarity = 4 },
+                        new { key = "reforge_crystal", value = 0, name = "星辉熔晶", icon = "reforge_crystal", rarity = 5 } });
                 string json = JsonConvert.SerializeObject(new { playerId = "local-owner", realmId = "undying-memory", resources,
                     heroes = Enumerable.Range(0, 40).Select(index => "hero" + index), artifacts = new string[0], equipment = new string[0], towerStage = 1, towerMaxStage = 100,
                     owned = new[] { new { kind = "hero", key = "hero20", count = 7 } } });
@@ -90,6 +91,27 @@ namespace AstralOath.Client.Tests
             fixture.Map.Require<TMPro.TMP_InputField>("filter").text = "企鹅"; yield return null;
             Assert.That(fixture.Rows.Length, Is.EqualTo(3), "Configured zero-balance penguins must be searchable by their Chinese item names, not only raw ma_* IDs.");
             Assert.That(fixture.Rows.All(row => row.GetComponentInChildren<GameText>().text.Contains("企鹅")), Is.True);
+        }
+
+        /// <summary>无参数。返回协程，验证零库存重铸材料在 GM 里可按名称和编号查到，图标与邮件一致。</summary>
+        [UnityTest]
+        public IEnumerator GmFindsReforgeCrystalWithRegisteredIcon()
+        {
+            using var fixture = new Fixture();
+            var rewards = Assets.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var icon = rewards.Icon("reforge_crystal");
+            Assert.That(icon, Is.Not.Null);
+            typeof(DevelopmentGmWindowBinder).GetMethod("ConfigureRewardIcons", Hidden).Invoke(fixture.Binder, new object[] { rewards });
+            yield return fixture.Open();
+            foreach (var search in new[] { "星辉熔晶", "reforge_crystal" })
+            {
+                fixture.Map.Require<TMPro.TMP_InputField>("filter").text = search;
+                yield return null;
+                var row = fixture.Rows.Single();
+                Assert.That(row.GetComponentInChildren<GameText>().text, Is.EqualTo("星辉熔晶"));
+                Assert.That(row.GetComponentsInChildren<Image>().Any(image => image.sprite == icon), Is.True, "GM 重铸材料没有使用邮件目录的物品图标");
+            }
+            Assert.That(fixture.Handler.Writes, Is.Zero);
         }
 
         [UnityTest]

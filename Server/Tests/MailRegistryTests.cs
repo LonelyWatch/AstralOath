@@ -25,6 +25,7 @@ public sealed class MailRegistryTests
         var rows = catalog.GetProperty("resources").EnumerateArray().ToArray();
         var resources = rows.ToDictionary(r => (Kind:r.GetProperty("kind").GetString()!,Key:r.GetProperty("key").GetString()!));
         Assert.Equal("5★月光英雄自选箱",resources[("material","moonlight_hero_choice")].GetProperty("name").GetString());
+        Assert.Equal("星辉熔晶",resources[("material","reforge_crystal")].GetProperty("name").GetString());
         Assert.Contains(("currency","freeCovenant"),resources.Keys);
         Assert.Contains(("bundle","gm_gift"),resources.Keys);
         Assert.All(resources, x => Assert.Equal(x.Key.Kind is "hero" or "artifact" or "equipment" ? 10 : 1_000_000,
@@ -92,7 +93,7 @@ public sealed class MailRegistryTests
                   + (SELECT COUNT(*) FROM inventory_artifact WHERE player_id=@id AND template_id='ef302')
                   + (SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@id AND template_id IN ('eah31w','training_critical_boots'))
                 FROM inventory_artifact_material WHERE player_id=@id AND material_id IN
-                  ('ma_m8011','ma_gradejump_1','ma_elemental_3','ma_est6j','friendship','silverTransmitStones','rookie_hero_choice')
+                  ('ma_m8011','ma_gradejump_1','ma_elemental_3','ma_est6j','friendship','silverTransmitStones','rookie_hero_choice','reforge_crystal')
                 """, db);
             cmd.Parameters.AddWithValue("@id", account.Id);
             return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
@@ -104,12 +105,16 @@ public sealed class MailRegistryTests
             new("material","ma_est6j",1), new("material","friendship",50), new("material","silverTransmitStones",8),
             new("material","rookie_hero_choice",1), new("currency","flags",4), new("currency","conquest",73),
             new("hero","c1112",1), new("artifact","ef302",1), new("equipment","eah31w",1),
-            new("equipment","training_critical_boots",1)]);
+            new("equipment","training_critical_boots",1), new("material","reforge_crystal",200)]);
         var input = new MailOperatorPreviewRequest("undying-memory","qa-registry","ids",[account.Id],[],draft);
         var preview = await store.PreviewOperator(input, ct);
         var rewards = preview.Mail.Rewards;
         Assert.Equal("佛里蒂丝", Assert.Single(rewards, x => x.Key == "c1112").Name);
         Assert.Equal(88, Assert.Single(rewards, x => x.Key == "eah31w").Equipment!.ItemLevel);
+        var crystal = Assert.Single(rewards, x => x.Key == "reforge_crystal");
+        Assert.Equal("星辉熔晶", crystal.Name);
+        Assert.Equal("reforge_crystal", crystal.Icon);
+        Assert.Equal(200, crystal.Quantity);
         var start = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()).AddDays(1);
         var edit = new MailCampaignEdit(Guid.NewGuid().ToString("N"), 0, "活动", "once", start, null, false, draft);
         var campaign = Assert.IsType<MailCampaignView>(await store.Campaign("preview",
@@ -123,7 +128,7 @@ public sealed class MailRegistryTests
         Assert.Equal(receipt.Claimed, (await store.Claim(account.Id, request, ct)).Claimed);
         Assert.Equal(before.Balances!.Flags + 4, receipt.Summary.Balances!.Flags);
         Assert.Equal(before.Balances.ConquestPoints + 73, receipt.Summary.Balances.ConquestPoints);
-        Assert.Equal(initial + 70, await Holdings());
+        Assert.Equal(initial + 270, await Holdings());
         foreach (var invalid in new MailAttachmentInput[] {
             new("material", "no_such_item", 1), new("hero","c1034",1), new("artifact","ef302",11),
             new("material","bookmarks",1), new("material","flags",1), new("material","ef302",1),

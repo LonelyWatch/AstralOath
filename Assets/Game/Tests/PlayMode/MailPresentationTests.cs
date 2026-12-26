@@ -293,6 +293,28 @@ namespace AstralOath.Client.Tests
             Assert.That(api.writes,Is.Zero);
         }
 
+        // 无参数，返回协程。单独领取重铸材料时保留目录分类、传说底图、图标和实际数量。
+        [UnityTest]
+        public IEnumerator SingleReforgeMailUsesMaterialIdentity()
+        {
+            var api = new Replies();
+            var rewards = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var crystal = new MailReward { key="reforge_crystal",icon="reforge_crystal",kind="material",name="星辉熔晶",quantity=200 };
+            api.inbox[0].attachments = api.inbox[0].rewards = new[] { crystal };
+            using var session = new MailSession(api);
+            using var page = new Page(session, binder => binder.ExtraItemIcon = rewards.Icon);
+            yield return new WaitForSecondsRealtime(.35f);
+            page.Row("0");
+            yield return null;
+            var top = page.Get<GameObject>("singleReward").GetComponent<BindingMap>();
+            Assert.That(top.gameObject.activeInHierarchy, Is.True);
+            var tile = top.Require<BindingMap>("item");
+            Assert.That(tile.Require<Image>("frame").sprite, Is.SameAs(top.Require<Image>("rewardGrade5").sprite));
+            Assert.That(tile.Require<Image>("icon").sprite, Is.SameAs(rewards.Icon(crystal.icon)));
+            Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo("200"));
+            Assert.That(top.Require<GameText>("kind").text, Is.EqualTo("重铸材料"));
+        }
+
         // 无参数，返回 IEnumerator。邮件单件回执应复用奖励格并按邮件的物品标识选择底图。
         [UnityTest]
         public IEnumerator SingleReceiptUsesSharedItemGrade()

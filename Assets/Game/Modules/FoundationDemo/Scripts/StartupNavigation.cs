@@ -267,6 +267,7 @@ namespace AstralOath.Client.FoundationDemo
                     .FirstOrDefault(sprite => sprite && SourceAssetKey.Of(sprite) == id);
             }
             binder.ConfigureArtwork(Artwork);
+            binder.ConfigureRewardIcons(await OptionalRookieArt());
             binder.ConfigureCharacterArtwork(await pages.CharacterArt.Get());
             binder.ConfigureMail(mailSession, new DevelopmentGmMailApi(endpoint, bearer));
             binder.Install(lifetime);
