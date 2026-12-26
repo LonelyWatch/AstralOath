@@ -11,8 +11,8 @@ namespace AstralOath.Ops;
 
 internal static partial class Program
 {
-    // 新母包只挂载 Foundation，旧母包必须先更新客户端再接收新版签名清单。
-    private const string MinimumPlayer = "0.4.1";
+    // 入口按应用版本先于资源清单检查强更。与双端公开版本同步，避免旧客户端尝试加载不兼容的启动代码。
+    private const string MinimumPlayer = "0.4.2";
 
     // 与本次发布的游戏程序集核对迁移和内置卡池，避免迁移编号跳号或活动排期变化导致误判。
     private static (HashSet<string> Migrations, HashSet<string> Banners) ReadPackageDefaults()
