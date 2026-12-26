@@ -50,6 +50,63 @@ namespace AstralOath.Client.Bootstrap
         private bool quitting, quitAllowed;
         private int requestedExitCode;
         private Task shutdownTask;
+        private bool displayAwake, displayPaused, displayFocused = true;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        private const uint Continuous = 0x80000000, DisplayRequired = 0x00000002;
+        private uint previousExecution;
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern uint SetThreadExecutionState(uint flags);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        private int previousTimeout;
+#endif
+
+        // 由启动对象统一持有，覆盖资源导入、更新、登录和各业务场景。无参数，无返回值。
+        private void OnEnable()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            displayFocused = Application.isFocused;
+#endif
+            KeepDisplayOn(true);
+        }
+
+        // 暂停标记与焦点事件可能乱序。paused 为平台暂停状态，返回 void。
+        private void OnApplicationPause(bool paused)
+        {
+            displayPaused = paused;
+            KeepDisplayOn(true);
+        }
+
+        // focused 表示窗口焦点。安卓软键盘也会触发失焦，在该端只以暂停判定退后台。返回 void。
+        private void OnApplicationFocus(bool focused)
+        {
+#if !UNITY_ANDROID || UNITY_EDITOR
+            displayFocused = focused;
+#endif
+            KeepDisplayOn(true);
+        }
+
+        // 组件禁用时交还休眠策略。无参数，无返回值。
+        private void OnDisable() => KeepDisplayOn(false);
+
+        // enabled 表示仍持有前台显示请求。只在状态变化时同步，不改动系统电源计划。返回 void。
+        private void KeepDisplayOn(bool enabled)
+        {
+            bool required = enabled && isActiveAndEnabled && !displayPaused && displayFocused && !quitting;
+            if (displayAwake == required) return;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // 只请求显示器保持开启，退出时恢复本线程原有的持续请求，不阻止用户主动休眠。
+            if (required)
+            {
+                previousExecution = SetThreadExecutionState(Continuous | DisplayRequired);
+                if (previousExecution == 0) return;
+            }
+            else SetThreadExecutionState(previousExecution | Continuous);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            if (required) previousTimeout = Screen.sleepTimeout;
+            Screen.sleepTimeout = required ? SleepTimeout.NeverSleep : previousTimeout;
+#endif
+            displayAwake = required;
+        }
 
         // 无参数和返回值。登录画面显示前恢复设备帧率，持有退出事件至当前启动对象销毁。
         private void Awake()
@@ -290,6 +347,7 @@ namespace AstralOath.Client.Bootstrap
         {
             if (quitting) return;
             quitting = true;
+            KeepDisplayOn(false);
             requestedExitCode = exitCode;
             shutdownTask = FinishQuitAsync();
         }
@@ -316,6 +374,7 @@ namespace AstralOath.Client.Bootstrap
                 // Do not destroy content under a scene whose unload failed.
                 // Preserve the error and require an explicit subsequent action.
                 quitting = false;
+                KeepDisplayOn(true);
                 if (viewRoot) viewRoot.gameObject.SetActive(true);
                 Debug.LogException(error);
             }
@@ -330,6 +389,7 @@ namespace AstralOath.Client.Bootstrap
 
         private void Shutdown()
         {
+            KeepDisplayOn(false);
             var scope = lifetime;
             lifetime = null;
             entry = null;

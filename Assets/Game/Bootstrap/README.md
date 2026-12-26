@@ -1,5 +1,9 @@
 # Bootstrap
 
+## 前台常亮
+
+由 FoundationBootstrap 自启动开始持有显示请求。安卓在前台使用 [Screen.sleepTimeout](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Screen-sleepTimeout.html)，系统暂停时恢复原值，软键盘的焦点变化不打断常亮。Windows 在主线程通过 [SetThreadExecutionState](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) 请求显示器常亮，窗口失焦、禁用和退出时恢复原状态。编辑器仅验证生命周期。
+
 ## 换端返回
 
 复用已装载的资源和业务入口类型。每次进服创建新的登录作用域，确认换端后等待战斗与业务退出，再释放该轮服务并显示原账号登录页。不会在同一进程内重复激活热更代码。详见[生命周期决策](../../../Docs/Architecture/Adr/SessionReturn.md)。

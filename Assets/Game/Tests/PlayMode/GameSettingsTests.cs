@@ -30,6 +30,39 @@ namespace AstralOath.Client.Tests
     {
         private const string FrameRateKey = "AstralOath.settings.frameRate";
 
+        // 在首帧更新与登录之前模拟前后台、失焦及禁用。编辑器只测请求生命周期，不改变开发机电源设置。
+        [Test]
+        public void ForegroundKeepsDisplayAwakeAndReleasesWhilePaused()
+        {
+            var root = new GameObject("BootScreenPower");
+            try
+            {
+                var boot = root.AddComponent<FoundationBootstrap>();
+                var member = typeof(FoundationBootstrap).GetField("displayAwake",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(member,Is.Not.Null);
+                bool Requested() => (bool)member.GetValue(boot);
+                Assert.That(Requested(),Is.True);
+                root.SendMessage("OnApplicationPause",true);
+                Assert.That(Requested(),Is.False);
+                root.SendMessage("OnApplicationFocus",true);
+                Assert.That(Requested(),Is.False);
+                root.SendMessage("OnApplicationPause",false);
+                Assert.That(Requested(),Is.True);
+                root.SendMessage("OnApplicationFocus",false);
+                Assert.That(Requested(),Is.False);
+                root.SendMessage("OnApplicationFocus",true);
+                Assert.That(Requested(),Is.True);
+                boot.enabled=false;
+                Assert.That(Requested(),Is.False);
+                boot.enabled=true;
+                Assert.That(Requested(),Is.True);
+                root.SendMessage("OnApplicationQuit");
+                Assert.That(Requested(),Is.False);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         // 参数 expected 为期望帧率。无返回值，创建真实启动组件，在进入首帧登录流程前核对配置并释放组件。
         private static void VerifyBootFrameRate(int expected)
         {
