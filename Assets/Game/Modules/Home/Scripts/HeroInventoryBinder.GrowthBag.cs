@@ -158,6 +158,8 @@ namespace AstralOath.Client.Home
         private Sprite GrowthItemIcon(HeroGrowthItem item)
         {
             if(item==null || !growthBag || string.IsNullOrEmpty(item.icon))return null;
+            if (item.icon == "reforge_crystal")
+                return view.Root.GetComponent<BindingMap>().Require<BindingMap>("reforge").Require<Image>("crystal").sprite;
             var target=growthBag.Require<RectTransform>("icons").Find(global::AstralOath.Client.Core.NodeLabel.Path(item.icon));
             return target ? target.GetComponent<Image>().sprite : ExtraItemIcon?.Invoke(item.icon);
         }

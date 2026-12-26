@@ -350,6 +350,14 @@ namespace AstralOath.Client.FoundationDemo
             owner.Token.ThrowIfCancellationRequested();
             async Task<long> ReadOwned()
             {
+                if(item.id=="reforge_crystal")
+                {
+                    var bag=await ReadFeature<EquipmentInventorySnapshot>("/api/inventory/equipment",null,owner.Token);
+                    var quote=bag.materials?.reforge;
+                    if(quote?.kind!=item.id || quote.available<0)
+                        throw new System.IO.InvalidDataException("Missing reforge balance.");
+                    return quote.available;
+                }
                 var growth=await ReadFeature<HeroGrowthBagState>("/api/inventory/growth",null,owner.Token);
                 if(item.id=="gold")
                 {
@@ -378,8 +386,10 @@ namespace AstralOath.Client.FoundationDemo
             var overlay=BattleOnlineLaunch.IsActive?BattleOnlineLaunch.DungeonOverlayRoot:parent;
             ShowDungeonHold("dungeon-item",prefab,overlay,owner,map=>
             {
-                ItemTooltipBinder.Show(map,anchor,copy.Resolve("dungeon.item.kind"),copy.Resolve("dungeon.item."+item.id),
-                    copy.Resolve("dungeon.item.description"),420,string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
+                var kind=RewardItemText.Kind(item.id);
+                var description=RewardItemText.Description(item.id);
+                ItemTooltipBinder.Show(map,anchor,string.IsNullOrEmpty(kind)?copy.Resolve("dungeon.item.kind"):kind,copy.Resolve("dungeon.item."+item.id),
+                    string.IsNullOrEmpty(description)?copy.Resolve("dungeon.item.description"):description,420,string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
                 map.Require<Image>("tooltipIcon").sprite=art.Material(item.id);
             });
         }

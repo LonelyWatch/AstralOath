@@ -368,6 +368,7 @@ namespace AstralOath.Client.Home
         internal bool Back()
         {
             if (CloseEquipmentReview()) return true;
+            if (activeReforge != null) { activeReforge.Back(); return true; }
             if (CloseEquipmentEnhancement()) return true;
             if (!ui.gameObject.activeInHierarchy) return false;
             if (panels.IsOpen(Get<GameObject>("dialog"))) { if (!busy) CloseDialog(); return true; }
@@ -533,6 +534,7 @@ namespace AstralOath.Client.Home
             EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
             if (organizingBag) return;
             PaintEquipmentLock(bagPane, selected);
+            PaintUpgrade(bagPane.Require<GameButton>("enhance"),selected);
             Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
             Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");
             Pane.Require<GameButton>("remove").interactable = !string.IsNullOrEmpty(selected.equippedHeroId);

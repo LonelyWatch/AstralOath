@@ -79,7 +79,9 @@ internal sealed class DungeonCatalog
                     stage.FixedRewards==null || (stage.EnemyRef!=null && !Key(stage.EnemyRef))) throw Invalid();
                 if(type is "equipment" or "accessory")
                 {
-                    if(stage.FixedRewards.Length!=0 || stage.EquipmentDropTableId==null || !drops.ContainsKey(stage.EquipmentDropTableId)) throw Invalid();
+                    if (stage.EquipmentDropTableId == null || !drops.TryGetValue(stage.EquipmentDropTableId, out var drop)) throw Invalid();
+                    if (stage.FixedRewards.Length != 0 && (stage.FixedRewards is not [{ Id: Inventory.EquipmentReforge.Material, Quantity: >= 1 and <= 1000000000 }] ||
+                        !drop.Rows.Any(row => row.ItemLevel == 85 && row.ProbabilityBp > 0))) throw Invalid();
                 }
                 else if(stage.EquipmentDropTableId!=null || stage.FixedRewards.Length is <1 or >3 ||
                     stage.FixedRewards.Any(r=>r==null || !Families[type].Contains(r.Id) || r.Quantity is <1 or >1000000000) ||

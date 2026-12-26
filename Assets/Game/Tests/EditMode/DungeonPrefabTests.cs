@@ -195,6 +195,20 @@ namespace AstralOath.Client.Tests
             result.Require<GameText>("level");
             result.Require<Image>("setIcon");
         }
+        // 无参数。核对通用材料在副本和邮件使用同一份 84 像素图标，无返回值。
+        [Test]
+        public void ReforgeIconIsSharedAndNativeSize()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            var rewards = AssetDatabase.LoadAssetAtPath<AstralOath.Client.Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var icon = art.Material("reforge_crystal");
+            Assert.That(icon, Is.Not.Null);
+            Assert.That(icon.rect.size, Is.EqualTo(new Vector2(84, 84)));
+            Assert.That(art.FrameForItem("reforge_crystal"), Is.SameAs(art.Frame("quality4")));
+            Assert.That(rewards.Icon("reforge_crystal"), Is.SameAs(icon));
+            Assert.That(RewardItemText.Description("reforge_crystal"), Does.Contain("90"));
+        }
+
         [Test]
         public void MaterialFramesFollowTheActualSourceGrades()
         {

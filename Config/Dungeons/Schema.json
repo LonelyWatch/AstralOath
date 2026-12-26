@@ -225,6 +225,7 @@
           "family": {
             "enum": [
               "currency",
+              "reforge",
               "equipment_stone",
               "accessory_stone",
               "penguin",

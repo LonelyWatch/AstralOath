@@ -69,13 +69,13 @@ internal sealed partial class InventoryStore
                 Changes = changes.OrderBy(c => sale ? c.InstanceId : c.Slot, StringComparer.Ordinal).ToArray()
             }, cancellation);
         }
-        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock" or "sell") || request.Changes is { Length: > 0 })
+        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock" or "sell" or "reforge") || request.Changes is { Length: > 0 })
             throw new EntryProblem(400, "invalid_equipment_operation");
         return EquipmentTransaction(playerId, request with
         {
             RequestId = CanonicalId(request.RequestId),
             InstanceId = CanonicalId(request.InstanceId), Changes = null,
-            HeroInstanceId = request.Action is "lock" or "unlock" or "sell" ? null : CanonicalId(request.HeroInstanceId)
+            HeroInstanceId = request.Action is "lock" or "unlock" or "sell" or "reforge" ? null : CanonicalId(request.HeroInstanceId)
         }, cancellation);
     }
 
@@ -151,7 +151,7 @@ internal sealed partial class InventoryStore
 
         var items = await ReadEquipmentItems(connection, tx, playerId, null, cancellation);
         var result = new EquipmentInventory(capacity, items.Count, version, items,
-            await ReadEquipmentEnhancementBalances(connection, tx, playerId, cancellation));
+            await ReadEquipmentEnhancementBalances(connection, tx, playerId, items, cancellation));
         if (request != null)
         {
             using var save = Command(connection, tx, """
@@ -241,6 +241,8 @@ internal sealed partial class InventoryStore
     private static async Task<bool> ApplyEquipmentAction(MySqlConnection connection, MySqlTransaction tx, string playerId,
         EquipmentMutation request, byte[] digest, CancellationToken ct)
     {
+        if (request.Action == "reforge")
+            return await ApplyReforge(connection, tx, playerId, request, digest, ct);
         if (request.Action == "loadout")
             return await ApplyLoadout(connection, tx, playerId, request.HeroInstanceId!, request.Changes!, ct);
         if (request.Action == "unequipAll")
@@ -447,7 +449,7 @@ internal sealed partial class InventoryStore
         ReadEquipmentItems(connection, transaction, playerId, heroInstanceIds, cancellation);
 
     private static async Task<IReadOnlyList<OwnedEquipment>> ReadEquipmentItems(MySqlConnection connection, MySqlTransaction transaction,
-        string playerId, IReadOnlyList<string>? heroInstanceIds, CancellationToken cancellation)
+        string playerId, IReadOnlyList<string>? heroInstanceIds, CancellationToken cancellation, string? instanceId = null)
     {
         if (heroInstanceIds is { Count: 0 }) return [];
         using var query = Command(connection, transaction, """
@@ -469,6 +471,11 @@ internal sealed partial class InventoryStore
                 query.Parameters.AddWithValue(parameters[i], heroInstanceIds[i]);
             }
             query.CommandText += " AND h.instance_id IN (" + string.Join(", ", parameters) + ")";
+        }
+        if (instanceId != null)
+        {
+            query.CommandText += " AND e.instance_id = @instance";
+            query.Parameters.AddWithValue("@instance", instanceId);
         }
         query.CommandText += " ORDER BY e.acquisition_order, s.position;";
         var items = new List<OwnedEquipment>();

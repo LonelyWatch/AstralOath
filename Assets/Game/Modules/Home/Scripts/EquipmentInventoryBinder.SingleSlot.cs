@@ -121,6 +121,9 @@ namespace AstralOath.Client.Home
             slotVersion = version;
             var worn = WornSlotItem();
             var candidate = CandidateSlotItem();
+            PaintUpgrade(singleView.Map.Require<GameButton>("currentEnhance"),worn);
+            PaintUpgrade(singleView.Map.Require<GameButton>("popupEnhance"),worn);
+            PaintUpgrade(singleView.Map.Require<GameButton>("candidateEnhance"),candidate);
             singleView.Map.Require<GameButton>("currentEnhance").gameObject.SetActive(worn != null);
             singleView.Map.Require<GameButton>("candidateEnhance").gameObject.SetActive(candidate != null);
             if (candidate == null) candidateId = null;

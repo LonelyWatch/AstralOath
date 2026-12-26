@@ -140,6 +140,10 @@ MonoBehaviour:
     image: {fileID: 21300000, guid: de81915fc2a1545ea5e69e18e96ffd0d, type: 3}
     icon: {fileID: 0}
     grade: 5
+  - id: reforge_crystal
+    image: {fileID: 21300000, guid: 7c6cc6befe654d3f987e3cdc230ddadf, type: 3}
+    icon: {fileID: 0}
+    grade: 4
   - id: gold
     image: {fileID: 21300000, guid: 59b51610d5f05f3bbdeeebbf7078d667, type: 3}
     icon: {fileID: 0}

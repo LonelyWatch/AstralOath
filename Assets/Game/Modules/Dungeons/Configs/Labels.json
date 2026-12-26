@@ -273,6 +273,10 @@
       "text": "当前持有{0}个"
     },
     {
+      "key": "dungeon.item.reforge_crystal",
+      "text": "星辉熔晶"
+    },
+    {
       "key": "dungeon.item.gold",
       "text": "金币"
     },

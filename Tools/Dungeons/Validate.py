@@ -115,7 +115,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             require(digest([t for t in catalog["equipmentDropTables"] if t["id"] != "drop_starter"])==schema["x-originalEquipmentDropSha256"], "Original level-grade probabilities differ")
         known_materials = materials(catalog, root)
         seed = source_path(root, catalog["references"]["heroMaterials"]).read_text(encoding="utf-8-sig")
-        known = {"gold": ("currency", None)}
+        known = {"gold": ("currency", None), "reforge_crystal": ("reforge", None)}
         for family, suffix in [("equipment_stone", "e"), ("accessory_stone", "j")]:
             for tier, code in enumerate([2,4,6], 1):
                 ident = f"ma_est{code}{suffix}"
@@ -186,9 +186,12 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             require(len({r["id"] for r in rewards})==len(rewards), "Duplicate fixed reward: "+ident)
             for reward in rewards:
                 item = identities.get(reward["id"])
-                require(item is not None and item["family"]==("currency" if typ=="gold" else typ), "Unknown or wrong-family fixed reward: "+ident)
+                require(item is not None and item["family"]==("currency" if typ=="gold" else "reforge" if typ in SLOTS else typ), "Unknown or wrong-family fixed reward: "+ident)
             if typ in SLOTS:
-                require(not rewards and stage["equipmentDropTableId"] in tables, "Equipment reward/table differs: "+ident)
+                require(stage["equipmentDropTableId"] in tables, "Equipment reward/table differs: "+ident)
+                rows = tables[stage["equipmentDropTableId"]]["rows"]
+                require(not rewards or any(row["itemLevel"] == 85 and row["probabilityBp"] > 0 for row in rows),
+                        "Reforge material requires a level 85 drop: "+ident)
             else:
                 require(1 <= len(rewards) <= 3 and stage["equipmentDropTableId"] is None, "Fixed reward missing or unexpected equipment table: "+ident)
             require(stage["enemyRef"] is None or stage["enemyRef"] in enemy_formations, "Unresolved enemy formation: "+ident)

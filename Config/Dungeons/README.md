@@ -1,5 +1,7 @@
 # 副本配置
 
+装备和饰品副本难度 6、7 的固定奖励分别包含 4、8 颗星辉熔晶（`reforge_crystal`）。按通关次数结算，手打与扫荡共用同一份配置。
+
 装备强化石、饰品强化石、企鹅、精灵之花的入门、难度 1、难度 2 每场分别给 1、2、3 个基础材料，均耗 8 体力。两种强化石和企鹅难度 3 给 1 个基础材料和 1 个中阶材料，两种强化石难度 4 给 2 个基础材料和 1 个中阶材料。金币入门和难度 1 仍为 3,000 和 5,000。装备、饰品沿用原等级和品质区分，账号经验不变。
 
 `Catalog.json` 是副本产出的唯一作者入口，`schema=1`。在 [BossWaves.json](BossWaves.json) 编辑末波首领、第二批守卫和逐档强度，再运行 [AuthorWaves.py](../../Tools/Dungeons/AuthorWaves.py) 生成 `Enemies.json`。`Squads.json` 管理队伍数量与名称模板。`Schema.json` 与 `Tools/Dungeons/Validate.py` 负责结构、跨字段关系、合法资源和敌阵引用校验。

@@ -75,6 +75,11 @@
   ],
   "rewardIdentities": [
     {
+      "id": "reforge_crystal",
+      "family": "reforge",
+      "tier": null
+    },
+    {
       "id": "gold",
       "family": "currency",
       "tier": null
@@ -856,7 +861,12 @@
       "unlockRank": 50,
       "energyCost": 8,
       "accountExperience": 20000,
-      "fixedRewards": [],
+      "fixedRewards": [
+        {
+          "id": "reforge_crystal",
+          "quantity": 4
+        }
+      ],
       "equipmentDropTableId": "drop_50",
       "enemyRef": "equipment_50"
     },
@@ -868,7 +878,12 @@
       "unlockRank": 60,
       "energyCost": 8,
       "accountExperience": 25000,
-      "fixedRewards": [],
+      "fixedRewards": [
+        {
+          "id": "reforge_crystal",
+          "quantity": 8
+        }
+      ],
       "equipmentDropTableId": "drop_60",
       "enemyRef": "equipment_60"
     },
@@ -940,7 +955,12 @@
       "unlockRank": 50,
       "energyCost": 8,
       "accountExperience": 20000,
-      "fixedRewards": [],
+      "fixedRewards": [
+        {
+          "id": "reforge_crystal",
+          "quantity": 4
+        }
+      ],
       "equipmentDropTableId": "drop_50",
       "enemyRef": "accessory_50"
     },
@@ -952,7 +972,12 @@
       "unlockRank": 60,
       "energyCost": 8,
       "accountExperience": 25000,
-      "fixedRewards": [],
+      "fixedRewards": [
+        {
+          "id": "reforge_crystal",
+          "quantity": 8
+        }
+      ],
       "equipmentDropTableId": "drop_60",
       "enemyRef": "accessory_60"
     },

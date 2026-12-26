@@ -16,6 +16,22 @@ namespace AstralOath.Client.Home
     {
         public long gold;
         public EquipmentEnhancementBalance[] items;
+        public ReforgeCatalog reforge;
+    }
+
+    // 费用、余额和所有可用装备的逐条报价取自同一版库存。早期服务端没有该字段时不开放入口。
+    [Serializable, Preserve] public sealed class ReforgeCatalog
+    {
+        public string kind;
+        public int quantity, goldCost;
+        public long available;
+        public ReforgePreview[] previews;
+    }
+    [Serializable, Preserve] public sealed class ReforgePreview
+    {
+        public string instanceId;
+        public int mainValue;
+        public int[] values;
     }
     [Serializable, Preserve] public sealed class EquipmentEnhancementBalance
     {

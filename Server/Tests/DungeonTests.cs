@@ -17,6 +17,25 @@ public sealed class DungeonTests
             "Config", "Dungeons", name));
     }
 
+    /// <summary>无参数。核对固定产出仅随可掉落 85 级装备或饰品的关卡发放，拒绝夹带其他道具。</summary>
+    [Fact]
+    public void ReforgeCrystalsFollowOnlyTheTwoHighestGearTiers()
+    {
+        var catalog = DungeonCatalog.Parse(Source());
+        foreach (var stage in catalog.Stages)
+        {
+            int count = stage.TypeId is "equipment" or "accessory" ? stage.Difficulty switch { 7 => 8, 6 => 4, _ => 0 } : 0;
+            Assert.Equal(count, stage.FixedRewards.SingleOrDefault(x => x.Id == "reforge_crystal")?.Quantity ?? 0);
+        }
+        foreach (var pair in new[] { ("equipment_40","reforge_crystal"), ("accessory_60","gold"), ("gold_60","reforge_crystal") })
+        {
+            var source = Candidate();
+            var row = source["stages"]!.AsArray().Single(x => x!["id"]!.GetValue<string>() == pair.Item1)!;
+            row["fixedRewards"] = new JsonArray(new JsonObject { ["id"] = pair.Item2, ["quantity"] = 8 });
+            Assert.Throws<InvalidDataException>(() => DungeonCatalog.Parse(Encode(source)));
+        }
+    }
+
     private static JsonObject Candidate() => JsonNode.Parse(Source())!.AsObject();
     private static string Encode(JsonObject value) => value.ToJsonString();
 

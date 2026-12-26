@@ -80,7 +80,7 @@ namespace AstralOath.Editor
                 ["to_covenant"]=item+"ToCovenant",["to_crystal"]=item+"ToCrystal",["to_stamina"]=item+"ToStamina",
                 ["token_pvpkey"]=item+"TokenPvpkey",["charm_artifact_1"]=mail+"CharmArtifact1",
                 ["charm_artifact_2"]=mail+"CharmArtifact2",["charm_artifact_3"]=mail+"CharmArtifact3",
-                ["powder"]=mail+"Powder"
+                ["powder"]=mail+"Powder",["reforge_crystal"]=item+"ReforgeCrystal"
             };
             art.items=art.items.Where(x=>!icons.ContainsKey(x.key)).Concat(icons.Select(row=>
                 new RookieRewardArt.Entry{key=row.Key,icon=Load<Sprite>(row.Value+".png")})).ToArray();

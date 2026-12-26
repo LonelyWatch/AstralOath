@@ -203,6 +203,12 @@
       "guid": "de81915fc2a1545ea5e69e18e96ffd0d"
     },
     {
+      "id": "reforge_crystal",
+      "grade": 4,
+      "sourceIcon": "reforge_crystal",
+      "guid": "7c6cc6befe654d3f987e3cdc230ddadf"
+    },
+    {
       "id": "gold",
       "grade": 0,
       "sourceIcon": "token_gold",

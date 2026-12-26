@@ -30,6 +30,7 @@ namespace AstralOath.Client.Home
             for (int i = 0; i < scrolls.Length; ++i)
                 if (scrolls[i] && scrolls[i].content) scrolls[i].content.anchoredPosition = positions[i];
             if (staleQuote) SetEquipmentStatus(L("conflict"));
+            activeReforge?.RefreshExternal(snapshot);
             var enhancement = activeEnhancement;
             if (enhancement != null)
             {

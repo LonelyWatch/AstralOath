@@ -99,7 +99,7 @@ internal sealed partial class InventoryStore
             "inventory_equipment", instanceId, null, ct);
         var items = await ReadEquipmentItems(connection, tx, playerId, null, ct);
         var result = new EquipmentEnhancementReceipt(new EquipmentInventory(capacity, items.Count, version + 1, items,
-            await ReadEquipmentEnhancementBalances(connection, tx, playerId, ct)), plan.Result);
+            await ReadEquipmentEnhancementBalances(connection, tx, playerId, items, ct)), plan.Result);
         using (var save = Command(connection, tx, """
             INSERT INTO inventory_equipment_operation(player_id,realm_id,request_id,fingerprint,receipt)
             VALUES(@player,@realm,@request,@digest,@receipt);
@@ -126,10 +126,11 @@ internal sealed partial class InventoryStore
     }
 
     private static async Task<EquipmentEnhancementBalances> ReadEquipmentEnhancementBalances(MySqlConnection connection,
-        MySqlTransaction tx, string playerId, CancellationToken ct)
+        MySqlTransaction tx, string playerId, IReadOnlyList<OwnedEquipment> items, CancellationToken ct)
     {
         var balances = await ReadMaterialBalances(connection, tx, playerId, ct);
         return new(balances.GetValueOrDefault("gold"), EquipmentEnhancementCatalog.Rules.Materials
-            .Select(m => new EquipmentEnhancementBalance(m.Id, balances.GetValueOrDefault(m.Id))).ToArray());
+            .Select(m => new EquipmentEnhancementBalance(m.Id, balances.GetValueOrDefault(m.Id))).ToArray(),
+            EquipmentReforge.Quotes(items, balances.GetValueOrDefault(EquipmentReforge.Material)));
     }
 }

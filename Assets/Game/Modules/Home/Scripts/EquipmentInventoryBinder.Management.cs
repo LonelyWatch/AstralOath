@@ -31,7 +31,7 @@ namespace AstralOath.Client.Home
             Get<GameText>("managePrompt").Bind(locale,scope,Prefix + "manageSelect");
             loadoutPanel.Enhance.BindForWindow(scope, () =>
             {
-                if (requestId == null && selected?.enhancementSupported == true && selected.enhanceLevel < 15)
+                if (requestId == null && CanUpgrade(selected))
                     OpenEquipmentEnhancement(selected);
             });
             loadoutPanel.Recommend.BindForWindow(scope,RecommendFreeGear);
@@ -277,7 +277,8 @@ namespace AstralOath.Client.Home
             loadoutPanel.Role.sprite = page.Require<Image>("detailRole").sprite;
             loadoutPanel.Role.enabled = loadoutPanel.Role.sprite;
             loadoutPanel.Part.sprite = Get<GameButton>("filter_" + filter).transform.Find("Slot").GetComponent<Image>().sprite;
-            loadoutPanel.Enhance.interactable = selected?.enhancementSupported == true && selected.enhanceLevel < 15 && !loadFailed;
+            PaintUpgrade(loadoutPanel.Enhance,selected);
+            loadoutPanel.Enhance.interactable = CanUpgrade(selected) && !loadFailed;
             loadoutPanel.Recommend.interactable = Recommend(hero, pendingGear).Length > 0;
             var apply = Get<GameButton>("apply");
             apply.interactable = choosing && hero?.instanceId == draftHero && !loadFailed;

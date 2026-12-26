@@ -29,6 +29,105 @@ public sealed class EquipmentInventoryTests
         Assert.Equal(kind, item.SalePowderKind);
     }
 
+    /// <summary>无需参数。返回测试任务，验证穿戴中上锁装备重铸的报价、原子扣费、同请求重放与越权拒绝。</summary>
+    [MySqlFact]
+    public async Task ReforgeChargesOnceAndPreservesEquippedInstance()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(50));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        using var factory = new WebApplicationFactory<Program>();
+        using var app = Configure(factory, database, false);
+        using var client = app.CreateClient();
+        using var stranger = app.CreateClient();
+        string owner = await InventoryTests.OpenGuest(client, "rf_" + Id()[..12], ct);
+        string other = await InventoryTests.OpenGuest(stranger, "rf_" + Id()[..12], ct);
+        try
+        {
+            async Task Give(string key, int value)
+            {
+                using var response = await client.PostAsJsonAsync("/api/development/gm/actions",
+                    new { requestId = Id(), action = "set", key, value }, ct);
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            }
+            string hero = InventoryTests.AssertStarters(await InventoryTests.Read(client, ct))[0];
+            using var forged = await client.PostAsJsonAsync("/api/development/gm/actions", new
+            {
+                requestId = Id(), action = "forgeEquipment", key = "weapon", value = 1,
+                forge = new { itemLevel = 85, enhanceLevel = 15, grade = "epic", setId = "speed", mainKind = "attack",
+                    rulesVersion = EquipmentEnhancementCatalog.Rules.RulesVersion,
+                    substats = new[] { new {kind="attackPct",value=2200,rolls=4}, new {kind="effectivenessBp",value=700,rolls=1},
+                        new {kind="healthPct",value=1000,rolls=2}, new {kind="speed",value=6,rolls=2} } }
+            }, ct);
+            Assert.Equal(HttpStatusCode.OK, forged.StatusCode);
+            var stock = await Read(client, ct);
+            var weapon = Assert.Single(stock.GetProperty("items").EnumerateArray());
+            var equip = Action(weapon, hero, Version(stock));
+            var equipped = await Send(client, equip, HttpStatusCode.OK, ct);
+            var locked = await Send(client, equip with { RequestId = Id(), Action = "lock", HeroInstanceId = "",
+                ExpectedVersion = Version(equipped) }, HttpStatusCode.OK, ct);
+            var request = equip with { RequestId = Id(), Action = "reforge", HeroInstanceId = "", ExpectedVersion = Version(locked) };
+            await Give("gold", 350000);
+            await Send(client, request, HttpStatusCode.Conflict, ct);
+            await Give("reforge_crystal", 200);
+            async Task CheckBag(int expected)
+            {
+                var bag = await client.GetFromJsonAsync<JsonElement>("/api/inventory/growth", ct);
+                var row = bag.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("itemId").GetString() == "reforge_crystal");
+                Assert.Equal("craft", row.GetProperty("subcategory").GetString());
+                Assert.Equal(expected, row.GetProperty("quantity").GetInt32());
+            }
+            await CheckBag(200);
+            await Give("gold", 349999);
+            await Send(client, request, HttpStatusCode.Conflict, ct);
+            await Give("gold", 350000);
+            var before = await Read(client, ct);
+            Assert.Equal(request.ExpectedVersion, Version(before));
+            var quote = before.GetProperty("materials").GetProperty("reforge");
+            Assert.Equal(200, quote.GetProperty("available").GetInt64());
+            Assert.Equal(350000, quote.GetProperty("goldCost").GetInt32());
+            Assert.Equal(200, quote.GetProperty("quantity").GetInt32());
+            var preview = Assert.Single(quote.GetProperty("previews").EnumerateArray());
+            Assert.Equal(equip.InstanceId, preview.GetProperty("instanceId").GetString());
+            Assert.Equal(525, preview.GetProperty("mainValue").GetInt32());
+            int[] expected = [2700, 800, 1300, 7];
+            Assert.Equal(expected, preview.GetProperty("values").EnumerateArray().Select(s => s.GetInt32()));
+            await Send(stranger, request with { ExpectedVersion = Version(await Read(stranger, ct)) }, HttpStatusCode.NotFound, ct);
+            var replies = await Task.WhenAll(Send(client, request, HttpStatusCode.OK, ct), Send(client, request, HttpStatusCode.OK, ct));
+            Assert.Equal(replies[0].ToString(), replies[1].ToString());
+            var after = await Read(client, ct);
+            Assert.Equal(Version(before) + 1, Version(after));
+            Assert.Equal(hero, Owner(after, weapon));
+            var result = Assert.Single(after.GetProperty("items").EnumerateArray());
+            Assert.True(result.GetProperty("locked").GetBoolean());
+            Assert.Equal(90, result.GetProperty("itemLevel").GetInt32());
+            Assert.Equal(15, result.GetProperty("enhanceLevel").GetInt32());
+            Assert.Equal(525, result.GetProperty("mainStat").GetProperty("value").GetInt32());
+            Assert.Equal(expected, result.GetProperty("substats").EnumerateArray().Select(s => s.GetProperty("value").GetInt32()));
+            Assert.Equal(new[] {3,0,1,1}, result.GetProperty("substats").EnumerateArray().Select(s => s.GetProperty("enhancementCount").GetInt32()));
+            Assert.Equal(weapon.GetProperty("xp").GetInt64(), result.GetProperty("xp").GetInt64());
+            Assert.Equal(0, after.GetProperty("materials").GetProperty("gold").GetInt64());
+            var fresh = after.GetProperty("materials").GetProperty("reforge");
+            Assert.Equal(0, fresh.GetProperty("available").GetInt64());
+            Assert.Empty(fresh.GetProperty("previews").EnumerateArray());
+            await CheckBag(0);
+            await Give("reforge_crystal", 200);
+            await Give("gold", 350000);
+            await Send(client, request with { RequestId = Id() }, HttpStatusCode.Conflict, ct);
+            await Send(client, request with { RequestId = Id(), ExpectedVersion = Version(after) }, HttpStatusCode.Conflict, ct);
+            Assert.Equal(350000, (await Read(client, ct)).GetProperty("materials").GetProperty("gold").GetInt64());
+        }
+        finally
+        {
+            await using var db = new MySqlConnection(database);
+            await db.OpenAsync(CancellationToken.None);
+            using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id IN (@a,@b)", db);
+            clean.Parameters.AddWithValue("@a", owner); clean.Parameters.AddWithValue("@b", other);
+            await clean.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
     private const string Equipment = "/api/inventory/equipment";
 
     [MySqlFact]

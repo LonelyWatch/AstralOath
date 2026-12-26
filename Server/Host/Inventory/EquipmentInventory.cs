@@ -47,7 +47,7 @@ internal sealed record EquipmentMutation(string? RequestId, string? Action, stri
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EquipmentChange[]? Changes = null);
 internal sealed record EquipmentChange(string? Slot, string? InstanceId);
 
-internal sealed record EquipmentEnhancementBalances(long Gold, EquipmentEnhancementBalance[] Items);
+internal sealed record EquipmentEnhancementBalances(long Gold, EquipmentEnhancementBalance[] Items, ReforgeCatalog? Reforge = null);
 internal sealed record EquipmentEnhancementBalance(string Kind, long Quantity);
 internal sealed record EquipmentEnhancementRequest(string? RequestId, long? ExpectedVersion,
     EquipmentEnhancementMaterial?[]? Materials);

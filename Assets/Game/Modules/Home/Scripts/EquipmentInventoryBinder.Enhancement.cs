@@ -37,6 +37,11 @@ namespace AstralOath.Client.Home
         private void OpenEquipmentEnhancement(EquipmentInventoryItem item)
         {
             if (busy || item == null || snapshot == null || enhancementLifetime.IsCancellationRequested) return;
+            if (ReforgeBinder.Quoted(snapshot,item))
+            {
+                ShowReforge(item);
+                return;
+            }
             enhancementWindows.ShowOverlay("equipment-enhancement", scope =>
             {
                 var view = new EquipmentEnhancement(page.Require<BindingMap>("gearEnhancement"));
@@ -78,6 +83,11 @@ namespace AstralOath.Client.Home
 
         private bool CloseEquipmentEnhancement()
         {
+            if (activeReforge != null)
+            {
+                enhancementWindows.CloseOverlay("reforge");
+                return true;
+            }
             if (enhancementWindows == null || !enhancementWindows.IsOverlayOpen("equipment-enhancement")) return false;
             enhancementWindows.CloseOverlay("equipment-enhancement");
             return true;

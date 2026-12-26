@@ -197,7 +197,7 @@ def enhancement_budget(catalog, root=ROOT):
 # 参数 catalog 为配置目录字典。按客户端展示顺序逐行返回 dict，供 CSV 和 JSON 审阅。
 def stage_rows(catalog):
     names={t["id"]:t["displayName"] for t in catalog["types"]}
-    labels={"gold":"金币","ma_est2e":"下级装备强化石","ma_est4e":"上级装备强化石","ma_est6e":"传说装备强化石",
+    labels={"gold":"金币","reforge_crystal":"星辉熔晶","ma_est2e":"下级装备强化石","ma_est4e":"上级装备强化石","ma_est6e":"传说装备强化石",
             "ma_est2j":"下级饰品强化石","ma_est4j":"上级饰品强化石","ma_est6j":"传说饰品强化石",
             "ma_m8011":"初始企鹅","ma_m8021":"老练企鹅","ma_m8031":"传说企鹅",
             "ma_elemental_1":"下级精灵之花","ma_elemental_2":"上级精灵之花","ma_elemental_3":"最上级精灵之花"}
@@ -209,7 +209,7 @@ def stage_rows(catalog):
         if table:
             levels=sorted({r["itemLevel"] for r in tables[table]["rows"]})
             items = "2–3件装备，至少1件速度套" if stage["typeId"] == "equipment" else "1件饰品"
-            reward=items+'；等级'+"/".join(map(str,levels))+f'；等级×品质概率见{table}'
+            reward=items+'；等级'+"/".join(map(str,levels))+f'；等级×品质概率见{table}'+("；"+reward if reward else "")
         yield {"关卡ID":stage["id"],"副本类型":names[stage["typeId"]],"难度档位":stage["displayName"],
                "解锁账号等级":stage["unlockRank"],"体力":stage["energyCost"],"账号经验":stage["accountExperience"],
                "该类型实际奖励":reward,"开放规则":"当日解锁，低难度持续可选"}

@@ -98,6 +98,8 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(enhancement.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(enhancement);
             bindings.Add(("gearEnhancement", enhancement.GetComponent<BindingMap>()));
+            BuildReforge();
+            bindings.Add(("reforge", EmbedReforge(root)));
             ApplyHeroRosterPresentation(bindings);
             BuildHeroGrowth(root, bindings);
             Bind(root, bindings.ToArray());
