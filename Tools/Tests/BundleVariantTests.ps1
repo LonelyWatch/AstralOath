@@ -26,4 +26,18 @@ foreach ($format in 'etc2','astc') {
         throw "Unity must be told the Android format before import ($format)."
     }
 }
+# StripAOTDllCommand 调用 Unity BuildPlayer 后可能将安卓子目标重置为默认值。
+# 缓存目录名正确也可能导出 RGB24，必须在写入资源包前恢复真实导入选项。
+$full = $builder.Substring($builder.IndexOf('private static PackageReceipt BuildPlayer('))
+$full = $full.Substring(0,$full.IndexOf('var report = BuildPipeline.BuildPlayer('))
+$gen = $full.IndexOf('PrebuildCommand.GenerateAll();')
+$pack = $full.IndexOf('BuildPackage(profile, output, target, variant,')
+if ($gen -lt 0 -or $pack -le $gen -or
+    !$full.Substring($gen,$pack-$gen).Contains('EditorUserBuildSettings.androidBuildSubtarget = (MobileTextureSubtarget)subtarget;')) {
+    throw 'Full Android must restore the validated texture subtarget after HybridCLR and before bundling.'
+}
+if (!$builder.Contains('BuildPlayer(profile, target, variant, subtarget,') -or
+    !$builder.Contains('subtarget = target == BuildTarget.StandaloneWindows64 ? (int)StandaloneBuildSubtarget.Player : subtarget,')) {
+    throw 'Final Android player must retain the requested texture subtarget.'
+}
 'Bundle variant checks passed (Full, Hot, Foundation only).'

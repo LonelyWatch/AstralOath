@@ -201,7 +201,7 @@ namespace AstralOath.Editor
                 string replayFingerprint = profile == CharacterLabBuildProfile.Foundation ? ReplayInputs.Fingerprint(project) : null;
                 PackageReceipt receipt;
                 if (full)
-                    receipt = BuildPlayer(profile, target, variant, options, config, output, development, minimalContent);
+                    receipt = BuildPlayer(profile, target, variant, subtarget, options, config, output, development, minimalContent);
                 else
                     receipt = BuildHotPackage(profile, target, variant, options, config, output, archive);
 
@@ -269,7 +269,7 @@ namespace AstralOath.Editor
             HotUpdateBuildInputs.RequireRegisteredScriptAssemblies(File.ReadAllText(registry), assets);
         }
 
-        private static PackageReceipt BuildPlayer(CharacterLabBuildProfile profile, BuildTarget target, string variant, HotUpdateBuildSettings options,
+        private static PackageReceipt BuildPlayer(CharacterLabBuildProfile profile, BuildTarget target, string variant, int subtarget, HotUpdateBuildSettings options,
             AssemblyConfig config, string output, bool development, string minimalContent)
         {
             var namedTarget = NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target));
@@ -349,6 +349,17 @@ namespace AstralOath.Editor
                         File.Delete(prior);
                 }
                 PrebuildCommand.GenerateAll();
+                // HybridCLR 的中间 Player 构建会重置安卓纹理子目标。只保留缓存目录名无法保证实际贴图格式。
+                if (target == BuildTarget.Android)
+                {
+                    var afterPrebuild = EditorUserBuildSettings.androidBuildSubtarget;
+                    EditorUserBuildSettings.androidBuildSubtarget = (MobileTextureSubtarget)subtarget;
+                    if ((int)afterPrebuild != subtarget)
+                        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                    if ((int)EditorUserBuildSettings.androidBuildSubtarget != subtarget)
+                        throw new BuildFailedException("HybridCLR 预构建后无法恢复安卓纹理格式：" + variant);
+                    Debug.Log($"ASTRAL_ANDROID_TEXTURE afterPrebuild={afterPrebuild} package={variant}");
+                }
 
                 string generatedAot = SettingsUtil.GetAssembliesPostIl2CppStripDir(target);
                 var assemblies = CheckAssemblies(profile, config, compiled, generatedAot);
@@ -366,7 +377,7 @@ namespace AstralOath.Editor
                 {
                     target = target,
                     targetGroup = BuildPipeline.GetBuildTargetGroup(target),
-                    subtarget = target == BuildTarget.StandaloneWindows64 ? (int)StandaloneBuildSubtarget.Player : 0,
+                    subtarget = target == BuildTarget.StandaloneWindows64 ? (int)StandaloneBuildSubtarget.Player : subtarget,
                     scenes = scenePaths,
                     locationPathName = playerFile,
                     // 正式 API 来自构建进程，场景文件本身没有改动，不能复用其他地址的增量场景。
