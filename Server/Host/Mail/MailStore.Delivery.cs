@@ -144,7 +144,7 @@ internal sealed partial class MailStore
                 delivered = await Deliver(db, tx, player, batch, p.Mail, expires, now, ct);
             }
 
-            var result = new MailSendReceipt(request, batch!, delivered, await Summary(db, tx, player, now, ct));
+            var result = new MailSendReceipt(request, batch!, delivered, await Summary(db, tx, player, ct));
             await SaveReceipt(db, tx, player, request, digest, result, ct);
             await OperationAudit.Record(db, tx, "development.gm.mail.send", "arena_player", player, "mail_batch", batch, null, ct);
             return result;

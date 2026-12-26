@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## 旗帜和行动力
+
+`HeaderItemBinder` 给账号、邮件和商店的相关顶栏绑定 `HeaderRecovery`。按补充周期从左往右绘制数字上方的细金线，满额隐藏。长按复用 ItemTooltip 的持有量样式与小秒表，松手后清除。恢复行由 `ArenaUiBuilder.RefreshTooltipClock` 增量维护，文案源为 `Config/Shop/Labels.json`。
+
 竞技场和战报按页面复用目录中已有的通用 GameToast 模板。模拟战限制提示随页面关闭释放，不创建居中功能缺失弹板。
 
 异地登录通知使用独立于大厅和战斗的全屏层，复用居中 FeatureNotice。确认后将本次 LoginReturn 交给启动层。关闭战斗期间抑制原页面返回和副本放弃请求。

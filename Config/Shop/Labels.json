@@ -45,6 +45,14 @@
       "text": "目前持有{0}个"
     },
     {
+      "key": "commerce.refill",
+      "text": "补充时间：{0}分 {1}秒"
+    },
+    {
+      "key": "commerce.nextRefill",
+      "text": "下次补充：{0}分 {1}秒"
+    },
+    {
       "key": "commerce.remaining",
       "text": "剩余可购买次数：{0}次"
     },

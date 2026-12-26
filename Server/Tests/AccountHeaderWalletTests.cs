@@ -62,6 +62,59 @@ public sealed class AccountHeaderWalletTests(ITestOutputHelper output)
         Assert.Equal(separate, await CheckWallet(other, "other player after exchange", 5, 0));
     }
 
+    // 无参数，返回 Task。跨完整周期后保留未满一轮的时间，未满、满额和溢出都使用服务端时钟。
+    [MySqlFact]
+    public async Task HeaderReportsTheNextEnergyAndFlagTicksFromTheSameSnapshot()
+    {
+        await using var f = await SocialFixture.Create();
+        var (session, player) = await f.Guest();
+        using var client = session;
+        const string path = "/api/mail/summary";
+        var full = await SocialFixture.Get(client, path);
+        var energy = full.GetProperty("energy");
+        var wallet = full.GetProperty("balances");
+        int seconds = energy.GetProperty("recoverySeconds").GetInt32();
+        int amount = energy.GetProperty("recoveryAmount").GetInt32();
+        Assert.True(seconds > 90 && amount > 0);
+        Assert.Equal(3600, wallet.GetProperty("flagRecoverySeconds").GetInt32());
+        Assert.False(wallet.TryGetProperty("nextFlagUtc", out var flag) && flag.ValueKind != JsonValueKind.Null);
+        Assert.False(energy.TryGetProperty("nextRecoveryUtc", out var date) && date.ValueKind != JsonValueKind.Null);
+
+        await SocialFixture.Post(client, "/api/development/gm/actions",
+            new { requestId = SocialFixture.Id(), action = "set", key = "energy", value = 7 });
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var seed = new MySqlCommand("""
+            UPDATE player_energy_clock SET recovery_at=TIMESTAMPADD(SECOND,-(recovery_seconds+90),UTC_TIMESTAMP(6))
+            WHERE player_id=@p;
+            INSERT INTO arena_tower_player(player_id,realm_id,flags,flag_clock)
+            VALUES (@p,'undying-memory',1,UTC_TIMESTAMP(6)-INTERVAL 80 MINUTE)
+            ON DUPLICATE KEY UPDATE flags=1,flag_clock=UTC_TIMESTAMP(6)-INTERVAL 80 MINUTE;
+            """,db);
+        seed.Parameters.AddWithValue("@p",player);
+        await seed.ExecuteNonQueryAsync();
+        var partial = await SocialFixture.Get(client, path);
+        var now = partial.GetProperty("serverUtc").GetDateTimeOffset();
+        wallet = partial.GetProperty("balances");
+        energy = partial.GetProperty("energy");
+        Assert.Equal(2, wallet.GetProperty("flags").GetInt32());
+        Assert.Equal(7 + amount, energy.GetProperty("balance").GetInt32());
+        Assert.InRange((wallet.GetProperty("nextFlagUtc").GetDateTimeOffset() - now).TotalSeconds, 2395d, 2401d);
+        Assert.InRange((energy.GetProperty("nextRecoveryUtc").GetDateTimeOffset() - now).TotalSeconds, seconds - 95d, seconds - 89d);
+        var next = await SocialFixture.Get(client, path);
+        Assert.Equal(wallet.GetProperty("nextFlagUtc").GetString(), next.GetProperty("balances").GetProperty("nextFlagUtc").GetString());
+        Assert.Equal(energy.GetProperty("nextRecoveryUtc").GetString(), next.GetProperty("energy").GetProperty("nextRecoveryUtc").GetString());
+
+        await SocialFixture.Post(client, "/api/development/gm/actions",
+            new { requestId = SocialFixture.Id(), action = "set", key = "energy", value = 700 });
+        using var fill = new MySqlCommand("UPDATE arena_tower_player SET flags=7 WHERE player_id=@p", db);
+        fill.Parameters.AddWithValue("@p", player);
+        await fill.ExecuteNonQueryAsync();
+        var capped = await SocialFixture.Get(client, path);
+        Assert.False(capped.GetProperty("balances").TryGetProperty("nextFlagUtc", out flag) && flag.ValueKind != JsonValueKind.Null);
+        Assert.False(capped.GetProperty("energy").TryGetProperty("nextRecoveryUtc", out date) && date.ValueKind != JsonValueKind.Null);
+    }
+
     private async Task<long> CheckWallet(HttpClient player, string step, int flags, long conquest)
     {
         var wallet = (await SocialFixture.Get(player, "/api/mail/summary")).GetProperty("balances");

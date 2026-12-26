@@ -28,7 +28,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             headerTooltip ??= new HomePagePreparation.Resource<GameObject>(() =>
                 assets.LoadAsync<GameObject>("common/item-tooltip", lifetime));
-            return new HeaderItemBinder(scope, headerTooltip.Get, locale.Resolve);
+            return new HeaderItemBinder(scope, headerTooltip.Get, locale.Resolve, mailSession);
         }
 
         private void BindAccountHeaders(BindingScope scope, BindingMap[] entries)

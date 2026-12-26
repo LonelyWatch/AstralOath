@@ -22,11 +22,55 @@ namespace AstralOath.Editor
                 var root = Root("ItemTooltip");
                 Bind(root, BuildMailTooltip(root));
                 ConfigureItemFrames(root.GetComponent<BindingMap>());
+                ConfigureRecovery(root.GetComponent<BindingMap>());
                 Save(root.gameObject, ItemTooltipPrefabPath);
             }
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(ItemTooltipPrefabPath),parent);
             Place((RectTransform)instance.transform,0,0,1,1);
             return instance.GetComponent<BindingMap>();
+        }
+
+        // 无参数。给已有通用物品弹板补上恢复行，不重建弹板或改动现有节点引用。
+        public static void RefreshTooltipClock()
+        {
+            var root = PrefabUtility.LoadPrefabContents(ItemTooltipPrefabPath);
+            try
+            {
+                ConfigureRecovery(root.GetComponent<BindingMap>());
+                if (!PrefabUtility.SaveAsPrefabAsset(root, ItemTooltipPrefabPath))
+                    throw new InvalidDataException(ItemTooltipPrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // map 为通用弹板绑定表。复用持有量样式及项目已有秒表，默认隐藏，按需显示。
+        private static void ConfigureRecovery(BindingMap map)
+        {
+            var owned = (RectTransform)map.Require<GameObject>("tooltipOwnedFrame").transform;
+            var current = owned.Find("Recovery") as RectTransform;
+            var group = current ? current : Area(owned, "Recovery", 0, 0, 1, 1);
+            group.anchorMin = group.anchorMax = Vector2.one * .5f;
+            group.anchoredPosition = new Vector2(0, -45);
+            group.sizeDelta = new Vector2(426, 40);
+            var clock = current ? map.Require<Image>("recoveryClock") : Picture(group, "Clock",
+                Load<Sprite>(Common + "Textures/Hud/CmIconEtctimeB.png"), 0, 0, 1, 1, true);
+            clock.rectTransform.anchorMin = clock.rectTransform.anchorMax = Vector2.one * .5f;
+            clock.rectTransform.anchoredPosition = Vector2.zero;
+            clock.rectTransform.sizeDelta = new Vector2(32, 37);
+            clock.raycastTarget = false;
+            var time = current ? map.Require<GameText>("recoveryText") :
+                Object.Instantiate(map.Require<GameText>("tooltipOwned"), group, false);
+            time.name = "Countdown";
+            time.rectTransform.anchorMin = Vector2.zero;
+            time.rectTransform.anchorMax = Vector2.one;
+            time.rectTransform.offsetMin = new Vector2(40, 0);
+            time.rectTransform.offsetMax = Vector2.zero;
+            time.raycastTarget = false;
+            clock.color = time.color;
+            group.gameObject.SetActive(false);
+            AddRoomBinding(map, "recoveryText", time);
+            AddRoomBinding(map, "recoveryClock", clock);
+            map.Validate();
         }
 
         // Source: item_tooltip_simple.csb/Layer/frame and the 11/22 mail recording, 25/96/99s.

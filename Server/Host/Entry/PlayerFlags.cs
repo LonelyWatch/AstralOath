@@ -6,6 +6,19 @@ namespace AstralOath.Server.Entry;
 internal static class PlayerFlags
 {
     internal const int NaturalCap = 5;
+    internal const int IntervalSeconds = 3600;
+
+    // balance 为 int 持有数，clock、now 为数据库时间。返回投影后的旗帜数、保留余量的时钟和可空的下次恢复 UTC。
+    internal static (int Flags, DateTime Clock, DateTime? NextUtc) At(int balance, DateTime clock, DateTime now)
+    {
+        if (balance >= NaturalCap) return (balance, clock, null);
+        long intervals = Math.Max(0, (now - clock).Ticks / (TimeSpan.TicksPerSecond * IntervalSeconds));
+        int recovered = (int)Math.Min(NaturalCap - balance, intervals);
+        int current = balance + recovered;
+        if (current >= NaturalCap) return (current, now, null);
+        var anchor = clock.AddSeconds(recovered * IntervalSeconds);
+        return (current, anchor, DateTime.SpecifyKind(anchor.AddSeconds(IntervalSeconds), DateTimeKind.Utc));
+    }
 
     internal static async Task<int> Read(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
     {
@@ -19,13 +32,11 @@ internal static class PlayerFlags
         int balance = row.GetInt32(0);
         DateTime clock = row.GetDateTime(1), now = row.GetDateTime(2);
         await row.DisposeAsync();
-        if (balance >= NaturalCap) return balance;
-        int recovered = (int)Math.Min(NaturalCap - balance, Math.Max(0, (now - clock).TotalHours));
-        if (recovered == 0) return balance;
-        int result = balance + recovered;
+        var (result, anchor, _) = At(balance, clock, now);
+        if (result == balance) return balance;
         using var update = Sql(db, tx, player, "UPDATE arena_tower_player SET flags=@balance,flag_clock=@clock WHERE player_id=@player AND realm_id=@realm;");
         update.Parameters.AddWithValue("@balance", result);
-        update.Parameters.AddWithValue("@clock", result >= NaturalCap ? now : clock.AddHours(recovered));
+        update.Parameters.AddWithValue("@clock", anchor);
         await update.ExecuteNonQueryAsync(ct);
         return result;
     }

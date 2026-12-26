@@ -28,6 +28,11 @@ internal sealed class RankEnergy
     internal int NaturalCap => clock.NaturalCap;
     internal int AbsoluteCap => clock.AbsoluteCap;
     internal long Revision => clock.Revision;
+    internal int RecoverySeconds => clock.Seconds;
+    internal int RecoveryAmount => clock.Amount;
+    internal DateTime CurrentUtc => DateTime.SpecifyKind(now, DateTimeKind.Utc);
+    internal DateTime? NextRecoveryUtc => clock.RecoveryAt is DateTime anchor && Balance < NaturalCap
+        ? DateTime.SpecifyKind(anchor.AddSeconds(clock.Seconds), DateTimeKind.Utc) : null;
     private long Experience { get; }
 
     private RankEnergy(MySqlConnection db, MySqlTransaction tx, string player, DateTime now,

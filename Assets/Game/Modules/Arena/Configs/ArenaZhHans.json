@@ -2966,6 +2966,8 @@
     {"key": "summon.repeat_left", "text": "离保证召唤<color=#196B00>{0}</color>还有<color=#196B00>{1}</color>次"},
     {"key": "summon.repeat_ready", "text": "下次必得<color=#196B00>{0}</color>"},
     {"key": "home.artifacts.maxStats", "text": "查看最高等级性能"},
-    {"key": "commerce.kind.artifact", "text": "神器"}
+    {"key": "commerce.kind.artifact", "text": "神器"},
+    {"key": "commerce.refill", "text": "补充时间：{0}分 {1}秒"},
+    {"key": "commerce.nextRefill", "text": "下次补充：{0}分 {1}秒"}
   ]
 }

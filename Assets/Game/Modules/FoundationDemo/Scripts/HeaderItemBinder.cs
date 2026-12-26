@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,13 +16,19 @@ namespace AstralOath.Client.FoundationDemo
         private readonly Func<Task<GameObject>> load;
         private readonly Func<string, string> resolve;
         private readonly SoftTextShadow balances;
+        private readonly HeaderRecovery recovery;
         private BindingMap tip;
         private GameObject active;
         private int generation;
 
         // scope 管理顶栏事件与临时材质，load 提供通用提示预制体，resolve 解析文案。构造无返回值。
         public HeaderItemBinder(BindingScope scope, Func<Task<GameObject>> load, Func<string, string> resolve)
+            : this(scope, load, resolve, null) { }
+
+        // session 提供本次登录的钱包时钟；未登录时保留普通物品提示。
+        public HeaderItemBinder(BindingScope scope, Func<Task<GameObject>> load, Func<string, string> resolve, MailSession session)
         {
+            recovery = session == null ? null : new HeaderRecovery(session, resolve, scope);
             this.scope = scope;
             balances = new SoftTextShadow(scope);
             this.load = load;
@@ -91,6 +98,7 @@ namespace AstralOath.Client.FoundationDemo
                 "leaf" => "leif", "crystals" => "skystones", "mola" => "ma_moragora1", _ => key
             };
             BindToken(token, () => id);
+            if (id == "flags" || id == "energy") recovery?.Bind(token.Require<GameText>("value"), id);
         }
 
         // token（BindingMap）为顶栏资源格，readId（Func<string>）返回当前物品标识。返回 void，为主按钮和快捷入口绑定同一份提示。
@@ -115,6 +123,7 @@ namespace AstralOath.Client.FoundationDemo
                 if (source != active) return;
                 active = null;
                 ++generation;
+                recovery?.Hide();
                 if (tip) tip.gameObject.SetActive(false);
             }
             HoldTooltipBinding.Bind(source, scope, () =>
@@ -157,13 +166,16 @@ namespace AstralOath.Client.FoundationDemo
                 string amount = label.text.Split('<', '/')[0].Trim();
                 string footer = string.IsNullOrEmpty(amount) || amount == "—" ? null :
                     string.Format(resolve("commerce.ownedTooltip"), amount);
+                float height = HoldTooltipBinding.FitDescription(tip, description, footer);
+                if (recovery != null) height = recovery.Prepare(tip, id, description, height);
                 ItemTooltipBinder.Show(tip, icon.rectTransform, RewardItemText.Kind(id), resolve(nameKey),
-                    description, HoldTooltipBinding.FitDescription(tip, description, footer), footer);
+                    description, height, footer);
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception error)
             {
                 if (version != generation || scope.Token.IsCancellationRequested) return;
+                recovery?.Hide();
                 if (tip) tip.gameObject.SetActive(false);
                 Debug.LogWarning("Header tooltip " + id + ": " + error.Message);
             }

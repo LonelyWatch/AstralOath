@@ -98,7 +98,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         }
     }
 
-    private async Task<MailSummary> Summary(MySqlConnection db, MySqlTransaction tx, string player, DateTime now, CancellationToken ct)
+    private async Task<MailSummary> Summary(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
     {
         long version;
         int count;
@@ -125,17 +125,21 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
                 + (SELECT COUNT(*) FROM commerce_exchange WHERE realm_id=@realm AND player_id=@player),
               COALESCE((SELECT balance FROM inventory_artifact_material WHERE realm_id=@realm AND player_id=@player AND material_id='gold'),0),
               COALESCE((SELECT skystones FROM summon_wallet_materials WHERE realm_id=@realm AND player_id=@player),0),
-              COALESCE((SELECT CASE WHEN flags>=5 THEN flags ELSE LEAST(5,flags+GREATEST(0,TIMESTAMPDIFF(HOUR,flag_clock,UTC_TIMESTAMP(6)))) END
-                FROM arena_tower_player WHERE realm_id=@realm AND player_id=@player),5),
+              (SELECT flags FROM arena_tower_player WHERE realm_id=@realm AND player_id=@player),
               COALESCE((SELECT balance FROM arena_tower_wallet WHERE realm_id=@realm AND player_id=@player AND currency_id='conquest_point'),0),
-              (SELECT expires_at FROM daily_gold_boost WHERE realm_id=@realm AND player_id=@player AND expires_at>UTC_TIMESTAMP(6));
+              (SELECT expires_at FROM daily_gold_boost WHERE realm_id=@realm AND player_id=@player AND expires_at>UTC_TIMESTAMP(6)),
+              (SELECT flag_clock FROM arena_tower_player WHERE realm_id=@realm AND player_id=@player);
             """);
         await using var resourceRows = await resources.ExecuteReaderAsync(ct);
         await resourceRows.ReadAsync(ct);
         long resourceRevision = resourceRows.GetInt64(0);
-        return new(EntryEndpoints.RealmId, player, version, count, 100, now, expiry,
-            new(energy.Balance, energy.NaturalCap, energy.AbsoluteCap, checked(resourceRevision + energy.Revision)),
-            new(resourceRevision, resourceRows.GetInt64(1), resourceRows.GetInt64(2), resourceRows.GetInt32(3), 5, resourceRows.GetInt64(4)),
+        var flags = PlayerFlags.At(resourceRows.IsDBNull(3) ? PlayerFlags.NaturalCap : resourceRows.GetInt32(3),
+            resourceRows.IsDBNull(6) ? energy.CurrentUtc : resourceRows.GetDateTime(6), energy.CurrentUtc);
+        return new(EntryEndpoints.RealmId, player, version, count, 100, energy.CurrentUtc, expiry,
+            new(energy.Balance, energy.NaturalCap, energy.AbsoluteCap, checked(resourceRevision + energy.Revision),
+                energy.RecoverySeconds, energy.RecoveryAmount, energy.NextRecoveryUtc),
+            new(resourceRevision, resourceRows.GetInt64(1), resourceRows.GetInt64(2), flags.Flags, PlayerFlags.NaturalCap,
+                resourceRows.GetInt64(4), PlayerFlags.IntervalSeconds, flags.NextUtc),
             resourceRows.IsDBNull(5) ? null : DateTime.SpecifyKind(resourceRows.GetDateTime(5), DateTimeKind.Utc));
     }
 
@@ -143,7 +147,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         Transaction(player, async (db, tx, now) =>
         {
             if (activeSession) await ApplyLoginCampaigns(db, tx, player, now, false, ct);
-            return await Summary(db, tx, player, now, ct);
+            return await Summary(db, tx, player, ct);
         }, ct);
     private const string SelectItem = "SELECT delivery_id,delivered_at,expires_at,read_at,history_at,outcome,frozen FROM mail_delivery ";
     private static MailItem Item(MySqlDataReader r)
@@ -186,7 +190,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             var remaining = all.Where(x => cursorTime == null || (history ? x.HistoryAt!.Value : x.DeliveredAt) < cursorTime || ((history ? x.HistoryAt!.Value : x.DeliveredAt) == cursorTime && string.CompareOrdinal(x.DeliveryId, cursorId) < 0)).ToArray();
             var items = remaining.Take(limit).ToArray();
             string? next = remaining.Length > limit ? Convert.ToBase64String(Encoding.UTF8.GetBytes((history ? items[^1].HistoryAt!.Value : items[^1].DeliveredAt).Ticks + "|" + items[^1].DeliveryId)) : null;
-            return new MailPage(items, next, await Summary(db, tx, player, now, ct));
+            return new MailPage(items, next, await Summary(db, tx, player, ct));
         }, ct);
     }
 
@@ -287,7 +291,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         await ResumeQueued(db, tx, player, ct);
         await ApplyLoginCampaigns(db, tx, player, now, false, ct);
         var merged = MailCatalog.Merge(rewards);
-        var result = new MailClaimReceipt(request, claimed.ToArray(), skipped.ToArray(), merged, merged.Select(x => x.Kind).Distinct().ToArray(), await Summary(db, tx, player, now, ct), presentation, cover);
+        var result = new MailClaimReceipt(request, claimed.ToArray(), skipped.ToArray(), merged, merged.Select(x => x.Kind).Distinct().ToArray(), await Summary(db, tx, player, ct), presentation, cover);
         await SaveReceipt(db, tx, player, request, digest, result, ct);
         return result;
     }, ct);

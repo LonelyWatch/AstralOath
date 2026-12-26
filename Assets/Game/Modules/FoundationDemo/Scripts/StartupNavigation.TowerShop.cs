@@ -472,11 +472,15 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     balance = energy.balance, naturalCap = energy.naturalCap,
                     revision = energy.revision, absoluteCap = current.energy.absoluteCap,
+                    recoverySeconds = current.energy.recoverySeconds, recoveryAmount = current.energy.recoveryAmount,
+                    nextRecoveryUtc = energy.balance < energy.naturalCap ? current.energy.nextRecoveryUtc : null,
                 } : null,
                 balances = gold != null && crystals != null && flags != null && conquest != null ? new MailBalances
                 {
                     revision = gold.revision, gold = gold.balance, crystals = crystals.balance,
                     flags = flags.balance, flagCap = flags.naturalCap, conquestPoints = conquest.balance,
+                    flagRecoverySeconds = current.balances?.flagRecoverySeconds ?? 0,
+                    nextFlagUtc = flags.balance < flags.naturalCap ? current.balances?.nextFlagUtc : null,
                 } : null,
             });
         }

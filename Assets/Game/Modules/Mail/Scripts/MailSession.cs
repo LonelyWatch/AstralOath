@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace AstralOath.Client.Mail
 {
     // One instance per authenticated login. Write intents outlive page openings, never the login.
-    public sealed class MailSession : IDisposable
+    public sealed partial class MailSession : IDisposable
     {
         private sealed class Intent { public string requestId; public string[] ids; public bool bulk, uncertaintyRaised; public Task<MailClaimReceipt> running; }
         private readonly IMailApi api;
@@ -14,7 +14,8 @@ namespace AstralOath.Client.Mail
         private readonly Dictionary<string, Intent> pending = new Dictionary<string, Intent>(StringComparer.Ordinal);
         private long minimumVersion;
         private bool disposed;
-        public MailSession(IMailApi api) => this.api = api ?? throw new ArgumentNullException(nameof(api));
+        public MailSession(IMailApi api) : this(api, () =>
+            (double)System.Diagnostics.Stopwatch.GetTimestamp() / System.Diagnostics.Stopwatch.Frequency) { }
         public IMailApi Api => api;
         public MailSummary Summary { get; private set; }
         public event Action<MailSummary> Changed;
@@ -25,15 +26,16 @@ namespace AstralOath.Client.Mail
         {
             if (disposed || value == null || (Summary == null && value.version < minimumVersion)) return false;
             bool mailboxFresh = value.version >= minimumVersion && (Summary == null || value.version > Summary.version);
-            bool energyFresh = value.energy != null && (Summary?.energy == null || value.energy.revision > Summary.energy.revision);
-            bool clockFresh = Summary != null && value.version >= Summary.version && DateTimeOffset.TryParse(value.serverUtc, out var newClock) &&
-                (!DateTimeOffset.TryParse(Summary.serverUtc, out var oldClock) || newClock > oldClock);
+            bool clockFresh = Summary != null && value.version >= Summary.version && ParseUtc(value.serverUtc, out var newClock) &&
+                (!ParseUtc(Summary.serverUtc, out var oldClock) || newClock > oldClock);
+            bool energyFresh = value.energy != null && (Summary?.energy == null || value.energy.revision > Summary.energy.revision ||
+                clockFresh && value.energy.revision == Summary.energy.revision);
             bool balancesFresh = value.balances != null && (Summary?.balances == null || value.balances.revision > Summary.balances.revision ||
                 clockFresh && value.balances.revision == Summary.balances.revision);
             if (!mailboxFresh && !energyFresh && !balancesFresh && !clockFresh) return false;
             if (mailboxFresh)
             {
-                if (Summary?.energy != null && (value.energy == null || value.energy.revision < Summary.energy.revision)) value.energy = Summary.energy;
+                if (Summary?.energy != null && !energyFresh) value.energy = Summary.energy;
                 if (Summary?.balances != null && !balancesFresh) value.balances = Summary.balances;
                 if (Summary != null && !clockFresh) value.serverUtc = Summary.serverUtc;
                 Summary = value; minimumVersion = value.version;
@@ -47,6 +49,7 @@ namespace AstralOath.Client.Mail
                     capacity = previous.capacity, energy = energyFresh ? value.energy : previous.energy,
                     balances = balancesFresh ? value.balances : previous.balances };
             }
+            SetRecoveryClock(Summary);
             Changed?.Invoke(Summary); return true;
         }
         public async Task RefreshAsync(CancellationToken token)
