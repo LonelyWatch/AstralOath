@@ -15,7 +15,18 @@ namespace AstralOath.Client.FoundationDemo
 {
     internal sealed partial class StartupNavigation : IAppShutdown
     {
-        private readonly GameObject replayToastTemplate;
+        private readonly GameObject arenaToastTemplate;
+
+        // parent 为当前页面父节点，scope 控制页面生命周期。返回共用的 GameToastBinder，关闭时收回提示与音效。
+        private GameToastBinder CreateArenaToast(Transform parent, BindingScope scope)
+        {
+            var root = UnityEngine.Object.Instantiate(arenaToastTemplate, parent, false);
+            root.SetActive(false);
+            scope.Add(() => { if (root) UnityEngine.Object.Destroy(root); });
+            var toast = new GameToastBinder(GameToast.ForInstance(root));
+            scope.Add(toast.Hide);
+            return toast;
+        }
         CurrentPresentation currentPresentation;
         IReplayArchives replayArchives;
         IReplayArchiveLease replayLease;
@@ -94,9 +105,7 @@ namespace AstralOath.Client.FoundationDemo
                     var client = new BattleRecordApi(endpoint, bearer);
                     scope.Add(client.Dispose);
                     // 目录随启动页常驻，战报页实例化相同通用提示，避免依赖未单独发布的资源地址。
-                    var toastRoot = UnityEngine.Object.Instantiate(replayToastTemplate, page.Root.transform, false);
-                    toastRoot.SetActive(false);
-                    var notice = new GameToastBinder(GameToast.ForInstance(toastRoot));
+                    var notice = CreateArenaToast(page.Root.transform, scope);
                     bool Available(string id) => !string.IsNullOrEmpty(id) && id == currentPresentation?.ArchiveId;
                     recordsFromSimulation = fromSimulation;
                     var binder = new BattleRecordsBinder(page, client, labels, null, ShowStatistics,

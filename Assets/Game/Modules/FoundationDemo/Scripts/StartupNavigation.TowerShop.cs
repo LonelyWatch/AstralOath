@@ -145,7 +145,8 @@ namespace AstralOath.Client.FoundationDemo
 
         // request（CancellationToken）控制切页，waitForReadyFrame（bool）决定是否等待首帧，lastBattleId（string）用于查上一战奖励。
         // 返回 Task，绑定竞技场和出战页，预测预热与正式开战共用场景租约。
-        private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame, string lastBattleId = null)
+        private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame, string lastBattleId = null,
+            bool recheckSimulation = false)
         {
             var window = towerView.Get();
             var artLoad = towerArt.Get();
@@ -199,6 +200,10 @@ namespace AstralOath.Client.FoundationDemo
                     squadCount = result.squads.Length;
                     return result;
                 }
+                GameToastBinder toast = null;
+                void Notice(string text) => (toast ??= CreateArenaToast(view.Root.transform, scope)).Show(text, scope);
+                Task RefreshAccess() => fade.RunAsync(() => ShowTowerAsync(token, waitForReadyFrame: true,
+                    recheckSimulation: true), token);
                 var binder = new ArenaTowerBinder(view,locale,windows,
                     ct => ReadFeature<TowerPageDto>("/api/arena/tower",null,ct),
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
@@ -209,9 +214,9 @@ namespace AstralOath.Client.FoundationDemo
                         await BattleOnlineLaunch.WaitForRetiredPreloadAsync(ct);
                         await StartTowerBattle(stage,heroes,ct,TakePreparation);
                     }, characterArt,
-                    ReturnHome, () => ReturnToArenaAsync(true, api, () => OpenTower(token), OpenSimulationAsync, scope.Token),
+                    ReturnHome, () => ReturnToArenaAsync(true, api, RefreshAccess, OpenSimulationAsync, scope.Token),
                     () => OpenArenaShop(scope.Token, () => OpenTower(token)),
-                    title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
+                    Notice,
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
                     (s,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/"+s.number,JsonUtility.ToJson(s),ct,HttpMethod.Put),
                     (n,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/selected/"+n,null,ct,HttpMethod.Put),AddSquad,
@@ -221,6 +226,7 @@ namespace AstralOath.Client.FoundationDemo
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
                 binder.LastBattleReward = lastReward;
+                binder.RecheckSimulation = recheckSimulation;
                 binder.ClaimRank = (id, division, ct) => ReadFeature<TowerPageDto>(
                     "/api/arena/tower/ranks/" + Uri.EscapeDataString(id) + "/" + division + "/claim", "{}", ct);
                 binder.ConfigureFormationFilter = ConfigureFormationSets;

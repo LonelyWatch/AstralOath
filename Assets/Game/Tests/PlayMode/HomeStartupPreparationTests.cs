@@ -1048,7 +1048,8 @@ namespace AstralOath.Client.Tests
             using var services = new ServiceRegistry(owner.Token);
             using var entry = new FoundationEntry();
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Prepared home test"), typeof(Canvas));
-            if (gm)
+            // 战报返回用实际高度缩放的画布，避免默认 100×100 世界画布误判通用消息栏的排版。
+            if (gm || records)
             {
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var scaler = canvas.AddComponent<CanvasScaler>();
@@ -1162,6 +1163,14 @@ namespace AstralOath.Client.Tests
                     yield return ClickReady(tower, "simulation");
                     yield return null;
                     Assert.That(server.Calls.Count(x => x == "GET /api/arena/rooms/current"), Is.EqualTo(prior));
+                    yield return new WaitForSecondsRealtime(.3f);
+                    var locked = tower.GetComponentsInChildren<GameText>().Single(t => t.text.Contains("不同的可选英雄"));
+                    Assert.That(locked.GetComponentInParent<ToastLayout>(), Is.Not.Null, "模拟战资格通过通用底部弹板提示。");
+                    Canvas.ForceUpdateCanvases();
+                    locked.ForceMeshUpdate();
+                    Assert.That(locked.isTextTruncated, Is.False, $"完整展示模拟战等级和可选英雄数，区域 {locked.rectTransform.rect}，字号 {locked.fontSize}。");
+                    yield return MailPresentationTests.Frame(locked.canvas.rootCanvas.gameObject, "SimulationLocked", 2348, 1320, "ASTRAL_ENTRY_CAPTURE_DIR");
+                    yield return null;
                     // 通过普通战报返回，刷新到合格状态。再次点击之前失去资格，不能让旧快照打开目录。
                     server.SimulationLocked = false;
                     yield return ClickReady(tower, "record");
@@ -1178,6 +1187,9 @@ namespace AstralOath.Client.Tests
                     Assert.That(directory.gameObject.activeInHierarchy, Is.False, "资格失效后不能先展示空目录再处理拒绝。");
                     Assert.That(tower.gameObject.activeInHierarchy, Is.True);
                     Assert.That(server.Calls.Count(x => x == "GET /api/arena/rooms/current"), Is.EqualTo(prior + 1));
+                    Assert.That(tower.GetComponentsInChildren<ToastLayout>().Any(t =>
+                        t.GetComponentsInChildren<GameText>().Any(label => label.text.Contains("不同的可选英雄"))), Is.True,
+                        "已失去资格时刷新本页后也要明确说明原因。");
                     yield break;
                 }
                 if (coverFriends)

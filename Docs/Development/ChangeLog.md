@@ -1,5 +1,9 @@
 # 变更与交接日志
 
+## 2026-12-26 模拟战解锁提示
+
+[竞技场](../../Assets/Game/Modules/Arena/README.md)用通用底部弹板显示进入限制，包括模拟战资格在页面打开后失效的场景。等级、人数和服务端检查保持不变。隔离 PlayMode 回归 5 项通过，包含完整文案、页面刷新和返回路径。截图保存在 `.artifacts/CombatChat/Locked3/Entry/SimulationLocked.png`。未发布。
+
 ## 2026-12-26 最近在线与异地登录
 
 - [服务端](../../Server/Host/Social/README.md)按最后一条登录连接断开计时，好友、搜索和个人资料共用活动记录。选服成功后才作废原会话并通知旧端，断网重连保留明确原因。先执行 [098](../../Server/Host/Foundation/Migrations/098Presence.sql)。

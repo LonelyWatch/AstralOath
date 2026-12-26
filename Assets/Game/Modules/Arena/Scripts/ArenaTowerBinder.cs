@@ -46,6 +46,7 @@ namespace AstralOath.Client.Arena
         public Func<string,int,int,int,CancellationToken,Task> ShowHero { get; set; }
         public Func<string,int,int,int,string,CancellationToken,Task> ShowOwnedHero { get; set; }
         public Func<CancellationToken,Task> OpenRecords { get; set; }
+        public bool RecheckSimulation { private get; set; }
         public TowerRewardDto LastBattleReward { private get; set; }
         public Action<BindingScope, string[]> PrepareBattle { private get; set; }
 
@@ -86,10 +87,7 @@ namespace AstralOath.Client.Arena
             // 只拦截模拟战。名册按服务端选禁规则去重，点击时不再加载装备、神器或逐个计算战力。
             view.Button("simulation").Bind(scope, _ =>
             {
-                if (pageData == null) return Task.CompletedTask;
-                if (pageData.playerRank >= 40 && pageData.simulationHeroCount >= 10) return simulation();
-                view.Text("status").text = locale.Resolve("arena.error.simulation_locked");
-                return Task.CompletedTask;
+                return CanEnterSimulation() ? simulation() : Task.CompletedTask;
             });
             view.Button("record").Bind(scope, ct =>
             {
@@ -114,12 +112,22 @@ namespace AstralOath.Client.Arena
                 var state = await listing(scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
+                if (RecheckSimulation) CanEnterSimulation();
                 previews=new FormationPresenter.PreviewCache(scope);
                 scope.Add(()=>{readyHeroes=null;readySquads=null;previews=null;});
                 if(PrepareBattle!=null && selected?.unlocked==true)_=PrimeFormation(scope,selected);
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
+        }
+
+        // 无参数，返回 bool。统一使用底部提示展示模拟战限制，保留当前关卡及上局奖励文字。
+        private bool CanEnterSimulation()
+        {
+            if (pageData == null) return false;
+            if (pageData.playerRank >= 40 && pageData.simulationHeroCount >= 10) return true;
+            notice(locale.Resolve("arena.error.simulation_locked"));
+            return false;
         }
 
         // state 为竞技场积分与段位配置，返回 void。更新段位名称、徽记与下一档进度。

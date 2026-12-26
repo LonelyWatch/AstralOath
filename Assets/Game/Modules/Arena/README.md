@@ -1,5 +1,7 @@
 # Arena
 
+模拟战要求账号达到 40 级且至少有 10 名不同的可选英雄。点击不满足资格的入口，或服务端拒绝后刷新仍不满足时，使用同一条通用底部提示。保留关卡状态和上局奖励。
+
 共用中文表的 `home.growth.combineHint` 和 `home.growth.materialsChanged` 供英雄升星页提示低级花折算比例和库存变更。比例由共享规则传入。
 
 `ArenaZhHans.json` 的 `home.gear.sale*` 供 Home 背包出售确认、成功提示和粉末详情读取。件数和金币数通过格式参数传入，名称共用物品词条。
