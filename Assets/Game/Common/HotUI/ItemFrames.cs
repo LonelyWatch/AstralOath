@@ -26,7 +26,7 @@ namespace AstralOath.Client.Common
                 "goldTransmitStones" or "ToGoldtransmit" or "TokenHero2" or "epicCharm" or "ma_est6f" or
                 "ma_est6e" or "ma_est6j" or "heroTicket5" or "artifactTicket5" or "rookie_hero_choice" or
                 "moonlight_hero_choice" or "sp_heromselect_3" or "SpHeromselect3" or
-                "ma_gradejump_1" or "ma_awakenjump_1" => 5,
+                "ma_gradejump_1" or "ma_awakenjump_1" or "reforge_crystal" or "ReforgeCrystal" => 5,
             _ => 1
         };
     }

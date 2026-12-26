@@ -1,5 +1,7 @@
 # Dungeons
 
+星辉熔晶在副本 `SourceManifest.json` 中登记为 5 级，和物品目录、通用物品框一致。通过 `DungeonUiAuthor` 生成 `DungeonArt.asset`。
+
 装备、饰品副本的星辉熔晶图标由 `SourceManifest.json` 解析到通用物品资源，预览和结算共用。
 
 ## 结算与返回

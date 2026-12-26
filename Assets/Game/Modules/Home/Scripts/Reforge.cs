@@ -18,9 +18,10 @@ namespace AstralOath.Client.Home
                 Bindings.Require<GameButton>(key);
             foreach (string key in new[] { "confirmation", "outcome", "strike", "preview", "empty", "toast" })
                 Bindings.Require<GameObject>(key);
-            foreach (string key in new[] { "selected", "leftCard", "rightCard", "beforeCard", "afterCard", "template" })
+            foreach (string key in new[] { "selected", "leftCard", "rightCard", "template" })
                 Bindings.Require<BindingMap>(key);
-            foreach (string key in new[] { "crystal", "dial", "hammer", "rays", "check", "protection" })
+            foreach (string key in new[] { "before", "after" }) Bindings.Require<RectTransform>(key);
+            foreach (string key in new[] { "crystal", "dial", "hammer", "rays", "shade", "check", "protection" })
                 Bindings.Require<Image>(key);
             for (int i = 0; i < 6; i++)
             {
@@ -41,6 +42,27 @@ namespace AstralOath.Client.Home
             float size = Mathf.Min(150, Mathf.Floor((width - grid.padding.horizontal - 2 * grid.spacing.x) / 3));
             var cell = new Vector2(size, Mathf.Round(size * 1.27f));
             if (grid.cellSize != cell) grid.cellSize = cell;
+        }
+
+        /// <summary>before、after 为只读的通用装备弹板。按更高的内容计算统一比例，左右卡片等宽对齐。无返回值。</summary>
+        internal void FitReceipt(BindingMap before, BindingMap after)
+        {
+            RectTransform Body(BindingMap preview)
+            {
+                var body = (RectTransform)preview.Require<BindingMap>("popupItem").transform.parent;
+                var bounds = (RectTransform)body.parent;
+                bounds.anchorMin = bounds.offsetMin = Vector2.zero;
+                bounds.anchorMax = Vector2.one;
+                bounds.offsetMax = Vector2.zero;
+                body.anchoredPosition = Vector2.zero;
+                return body;
+            }
+
+            var left = Body(before);
+            var right = Body(after);
+            var area = Bindings.Require<RectTransform>("before").rect;
+            float scale = Mathf.Min(area.width / left.rect.width, area.height / Mathf.Max(left.rect.height, right.rect.height));
+            left.localScale = right.localScale = new Vector3(scale, scale, 1f);
         }
     }
 }

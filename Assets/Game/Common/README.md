@@ -1,5 +1,7 @@
 # Common UI
 
+星辉熔晶以 `reforge_crystal` 和 `ReforgeCrystal` 两种标识匹配 `ItemFrames` 的五级底图。只提供精灵的通用长按弹板同样显示传说品质。
+
 `ListEntrance` 记录视口实际写入的位置，最后不足 0.001 个设计单位的平移直接回到布局原点，退出时恢复输入与透明度。
 
 `ArtifactCardLayout` 的双列模式与 `OwnedBadgeLayout` 共用徽章比例，`ArtifactDetailLayout` 单独排布立绘竖星和技能页签。横星数量由 Home 绑定器决定，通用布局不读取背包数据。

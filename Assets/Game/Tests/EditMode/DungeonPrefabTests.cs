@@ -204,7 +204,7 @@ namespace AstralOath.Client.Tests
             var icon = art.Material("reforge_crystal");
             Assert.That(icon, Is.Not.Null);
             Assert.That(icon.rect.size, Is.EqualTo(new Vector2(84, 84)));
-            Assert.That(art.FrameForItem("reforge_crystal"), Is.SameAs(art.Frame("quality4")));
+            Assert.That(art.FrameForItem("reforge_crystal"), Is.SameAs(art.Frame("quality5")));
             Assert.That(rewards.Icon("reforge_crystal"), Is.SameAs(icon));
             Assert.That(RewardItemText.Description("reforge_crystal"), Does.Contain("90"));
         }

@@ -28,10 +28,11 @@ namespace AstralOath.Client.Home
         private readonly GameToastBinder toast;
         private readonly UiAudioPlayback.OneShots sounds = new UiAudioPlayback.OneShots();
         private readonly Dictionary<string,ReforgePreview> offers = new Dictionary<string,ReforgePreview>();
-        private readonly List<(string Id,EquipmentItemCardBinder Card,Image Check)> cards =
+        private readonly List<(string Id,EquipmentItemCardBinder Card,Image Shade)> cards =
             new List<(string,EquipmentItemCardBinder,Image)>();
         private BindingScope list;
-        private BindingMap tip;
+        private BindingMap tip, before, after;
+        private Image originalShade;
         private GameButton held;
         private EquipmentInventorySnapshot inventory;
         private EquipmentInventoryItem selected, preview;
@@ -118,6 +119,8 @@ namespace AstralOath.Client.Home
                 sounds.FadeOut();
                 ClearCards();
                 if (tip) Object.Destroy(tip.gameObject);
+                if (before) Object.Destroy(before.gameObject);
+                if (after) Object.Destroy(after.gameObject);
             });
             Canvas.willRenderCanvases += Frame;
             Label("title").text = L("header");
@@ -208,11 +211,9 @@ namespace AstralOath.Client.Home
                 card.ShowProtection(row.locked ? Get<Image>("protection") : null);
                 card.Select.BindForWindow(list,() => { if (Browsing) Select(selected?.instanceId == row.instanceId ? null : row); });
                 BindHold(card.Select,() => row,list);
-                var check = Object.Instantiate(Get<Image>("check"),map.transform,false);
-                check.rectTransform.anchorMin = new Vector2(.06f,.26f);
-                check.rectTransform.anchorMax = new Vector2(.94f,.94f);
-                check.rectTransform.offsetMax = check.rectTransform.offsetMin = Vector2.zero;
-                cards.Add((row.instanceId,card,check));
+                var shade = Object.Instantiate(Get<Image>("shade"),map.transform,false);
+                shade.raycastTarget = false;
+                cards.Add((row.instanceId,card,shade));
                 map.gameObject.SetActive(true);
             }
             PaintChecks();
@@ -229,7 +230,7 @@ namespace AstralOath.Client.Home
             {
                 bool chosen = row.Id == selected?.instanceId;
                 row.Card.SetSelected(chosen);
-                row.Check.enabled = chosen;
+                row.Shade.gameObject.SetActive(chosen);
             }
         }
 
@@ -260,7 +261,7 @@ namespace AstralOath.Client.Home
             request = null;
             preview = item == null ? null : Project(item,offers[item.instanceId]);
             Panel("preview").SetActive(item != null);
-            Panel("empty").SetActive(item == null);
+            Panel("empty").SetActive(item == null && !Panel("outcome").activeSelf);
             Get<Image>("dial").color = new Color(0,0,0,item == null ? .23f : 1);
             Button("review").interactable = CanPay;
             Label("reviewCost").color = inventory.materials.gold < Quote.goldCost
@@ -302,8 +303,8 @@ namespace AstralOath.Client.Home
             card.ShowProtection(item.locked ? Get<Image>("protection") : null);
         }
 
-        /// <summary>key 表示确认或结果页中的列，item 是该列的实际数据，result 控制是否显示套装说明。返回 void。</summary>
-        private void Describe(string key,EquipmentInventoryItem item,bool result)
+        /// <summary>key 是确认弹板的列名，item 是该列的报价装备。无返回值。</summary>
+        private void DescribeQuote(string key,EquipmentInventoryItem item)
         {
             Artwork(key+"Card",item);
             Label(key+"Grade").text = Gear(item.grade) + Gear(item.slot);
@@ -319,11 +320,46 @@ namespace AstralOath.Client.Home
             }
             Label(key+"Points").text = ScoreTitle;
             Label(key+"Score").text = Number(EquipmentInventoryBinder.ItemScore(item));
-            if (!result) return;
-            SetImage(key+"Plate",popupSource.Require<Image>("popup_"+item.grade).sprite);
-            SetImage(key+"Set",details.SetArt(item));
-            Label(key+"SetName").text = details.SetProgress(item,setCount(item));
-            Label(key+"Effect").text = EquipmentSets.Contains(item.setId) ? Gear(item.setId+"SetEffect") : "";
+        }
+
+        /// <summary>parent 为展示层。返回独立只读的通用装备预览，所有点击留给父界面。</summary>
+        private BindingMap CreatePreview(Transform parent)
+        {
+            var instance = Object.Instantiate(popupSource,parent,false);
+            instance.Require<GameButton>("dismiss").gameObject.SetActive(false);
+            if (!instance.TryGetComponent<CanvasGroup>(out var group)) group = instance.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = group.blocksRaycasts = false;
+            group.alpha = 1;
+            if (instance.Require<GameObject>("popup").TryGetComponent<CanvasGroup>(out var popup)) popup.alpha = 1;
+            return instance;
+        }
+
+        /// <summary>instance 是可复用的只读预览，key 是左右容器，item 是原件或回执。返回已填好的预览。</summary>
+        private BindingMap PaintReceipt(BindingMap instance,string key,EquipmentInventoryItem item)
+        {
+            if (!instance) instance = CreatePreview(Get<RectTransform>(key));
+            SingleSlotEquipmentBinder.ShowPreview(instance,browser,locale,item,details.Cards,setCount(item));
+            var column = instance.Require<BindingMap>("popupItem");
+            var card = column.Require<BindingMap>("card");
+            new EquipmentItemCardBinder(card).ShowProtection(item.locked ? Get<Image>("protection") : null);
+            for (int i = 0; i < item.substats.Length; ++i)
+                column.Require<BindingMap>("sub"+i).Require<GameText>("label").text = StatName(item.substats[i]);
+            if (key == "before")
+            {
+                // 用原品质面板轮廓压暗全卡，保留底板的不透明度，避免背景文案透过旧装备。
+                var plate = instance.Require<Image>("popupPlate");
+                if (!originalShade)
+                {
+                    originalShade = Object.Instantiate(plate,plate.transform.parent,false);
+                    originalShade.raycastTarget = false;
+                    originalShade.color = new Color(0,0,0,.38f);
+                }
+                originalShade.sprite = plate.sprite;
+                originalShade.rectTransform.sizeDelta = plate.rectTransform.sizeDelta;
+                originalShade.rectTransform.anchoredPosition = plate.rectTransform.anchoredPosition;
+            }
+            instance.gameObject.SetActive(true);
+            return instance;
         }
 
         /// <summary>打开独立装备预览，不变更右侧选中项。button 为触点，read 获取本格装备，scope 管理手势。无返回值。</summary>
@@ -333,20 +369,12 @@ namespace AstralOath.Client.Home
             {
                 var item = read();
                 if (!Browsing || item == null) return;
-                if (!tip)
-                {
-                    tip = Object.Instantiate(popupSource,view.Root.transform,false);
-                    tip.Require<GameButton>("dismiss").gameObject.SetActive(false);
-                    if (!tip.TryGetComponent<CanvasGroup>(out var group)) group = tip.gameObject.AddComponent<CanvasGroup>();
-                    group.interactable = group.blocksRaycasts = false;
-                    group.alpha = 1;
-                }
+                if (!tip) tip = CreatePreview(view.Root.transform);
                 held = button;
                 SingleSlotEquipmentBinder.ShowPreview(tip,browser,locale,item,details.Cards);
                 var column = tip.Require<BindingMap>("popupItem");
                 column.Require<GameText>("set").text = details.SetProgress(item,setCount(item),true);
                 tip.gameObject.SetActive(true);
-                if (tip.Require<GameObject>("popup").TryGetComponent<CanvasGroup>(out var popup)) popup.alpha=1;
                 var body = (RectTransform)column.transform.parent;
                 var area = (RectTransform)body.parent;
                 float scale = Mathf.Min(body.localScale.x,(area.rect.height-24)/body.rect.height);
@@ -369,8 +397,8 @@ namespace AstralOath.Client.Home
         private void Review()
         {
             if (!Browsing || !CanPay) return;
-            Describe("left",selected,false);
-            Describe("right",preview,false);
+            DescribeQuote("left",selected);
+            DescribeQuote("right",preview);
             Panel("confirmation").SetActive(true);
             Button("confirm").interactable = true;
         }
@@ -381,7 +409,12 @@ namespace AstralOath.Client.Home
             if (posting) return;
             if (impactStart >= 0) { ShowReceipt(); return; }
             if (Panel("confirmation").activeSelf) { Panel("confirmation").SetActive(false); return; }
-            if (Panel("outcome").activeSelf) { Panel("outcome").SetActive(false); return; }
+            if (Panel("outcome").activeSelf)
+            {
+                Panel("outcome").SetActive(false);
+                Panel("empty").SetActive(selected == null);
+                return;
+            }
             close();
         }
 
@@ -412,8 +445,9 @@ namespace AstralOath.Client.Home
                 Panel("confirmation").SetActive(false);
                 Receive(fresh);
                 Select(null,false);
-                Describe("before",original,true);
-                Describe("after",result,true);
+                before = PaintReceipt(before,"before",original);
+                after = PaintReceipt(after,"after",result);
+                view.FitReceipt(before,after);
                 firstHit = secondHit = false;
                 impactStart = Time.unscaledTime;
                 Get<Image>("hammer").color = Color.blue;
@@ -470,7 +504,12 @@ namespace AstralOath.Client.Home
         {
             if (owner.Token.IsCancellationRequested || !view.Root.activeInHierarchy) return;
             float width = ((RectTransform)view.Root.transform).rect.width;
-            if (!Mathf.Approximately(width,gridWidth)) { gridWidth = width; view.FitGrid(); }
+            if (!Mathf.Approximately(width,gridWidth))
+            {
+                gridWidth = width;
+                view.FitGrid();
+                if (before && after) view.FitReceipt(before,after);
+            }
             if (impactStart < 0) return;
             float phase = Mathf.Clamp01((Time.unscaledTime-impactStart)/1.72f);
             float color = QualitySettings.activeColorSpace == ColorSpace.Linear ? Mathf.LinearToGammaSpace(phase) : phase;
@@ -485,6 +524,7 @@ namespace AstralOath.Client.Home
         {
             impactStart = -1;
             Panel("strike").SetActive(false);
+            Panel("empty").SetActive(false);
             Panel("outcome").SetActive(true);
             Play("shine");
         }

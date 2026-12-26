@@ -124,6 +124,7 @@ namespace AstralOath.Client.Tests
             {
                 var root = new GameObject("ReforgeProof",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
                 canvas = root.GetComponent<Canvas>();
+                if (!Object.FindObjectOfType<AudioListener>()) root.AddComponent<AudioListener>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 var scale = root.GetComponent<CanvasScaler>();
                 scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -166,6 +167,44 @@ namespace AstralOath.Client.Tests
             public void Dispose() { scope.Dispose(); api.Dispose(); Object.Destroy(canvas.gameObject); }
         }
 
+        [UnityTest]
+        public IEnumerator SmallSelectionMarkShadesOnlyTheChosenCard()
+        {
+            using var reply = new Reply(Inventory(true));
+            using var page = new Page(reply.Endpoint,Inventory(false));
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var map = page.Forge;
+            var cards = map.Require<RectTransform>("cards");
+            var first = (RectTransform)cards.GetChild(0);
+            var second = (RectTransform)cards.GetChild(1);
+            Image Tick(RectTransform card) => card.GetComponentsInChildren<Image>(true)
+                .Single(image => image.sprite == map.Require<Image>("check").sprite);
+            // 开页选中背包当前装备，未必是重铸列表的第一件。
+            if (!first.GetComponent<BindingMap>().Require<Image>("highlight").enabled) (first,second) = (second,first);
+            var mark = Tick(first);
+            var other = Tick(second);
+            Assert.That(mark.rectTransform.rect.width / first.rect.width,Is.InRange(.27f,.36f));
+            Assert.That(mark.raycastTarget,Is.False);
+            var shade = mark.transform.parent.GetComponent<Image>();
+            Assert.That(shade.color.a,Is.InRange(.4f,.65f));
+            Assert.That(shade.raycastTarget,Is.False);
+            Assert.That(mark.isActiveAndEnabled,Is.True);
+            Assert.That(other.isActiveAndEnabled,Is.False);
+            var pick = second.GetComponent<BindingMap>().Require<GameButton>("select");
+            pick.onClick.Invoke();
+            Assert.That(mark.isActiveAndEnabled || shade.isActiveAndEnabled,Is.False);
+            Assert.That(other.isActiveAndEnabled,Is.True);
+            yield return new WaitForSecondsRealtime(.4f);
+            page.Shot("Picked");
+            pick.onClick.Invoke();
+            Assert.That(other.isActiveAndEnabled,Is.False);
+        }
+
+        [TestCase("reforge_crystal")]
+        [TestCase("ReforgeCrystal")]
+        public void ReforgeMaterialUsesLegendaryFrame(string id) => Assert.That(ItemFrames.Grade(id),Is.EqualTo(5));
+
         [UnityTest,Timeout(35000)]
         public IEnumerator BagQuotesConfirmsOnceAndUsesServerReceipt()
         {
@@ -192,6 +231,11 @@ namespace AstralOath.Client.Tests
             gesture = map.Require<GameButton>("materialInfo").GetComponent<GameLongPress>();
             gesture.OnPointerDown(touch);
             yield return new WaitForSecondsRealtime(.68f);
+            var icon = map.Require<Image>("crystal").sprite;
+            var tooltip = map.transform.root.GetComponentsInChildren<Image>()
+                .Single(image => image.sprite == icon && !image.transform.IsChildOf(map.transform));
+            var tip = tooltip.GetComponentInParent<BindingMap>();
+            Assert.That(tip.Require<Image>("tooltipItemBackground").sprite.name,Is.EqualTo("ItembgStuff5"));
             page.Shot("Crystal");
             gesture.OnPointerUp(touch);
             page.Click("slot1");
@@ -228,13 +272,34 @@ namespace AstralOath.Client.Tests
             page.Shot("Strike");
             for (int i = 0; i < 180 && !map.Require<GameObject>("outcome").activeSelf; ++i) yield return new WaitForSecondsRealtime(.02f);
             Assert.That(map.Require<GameObject>("outcome").activeSelf,Is.True);
-            Assert.That(map.Require<GameText>("afterMain").text,Is.EqualTo("525"));
+            void Receipt(string key,string amount,string score)
+            {
+                var panel = map.Require<RectTransform>(key).GetChild(0).GetComponent<BindingMap>();
+                var column = panel.Require<BindingMap>("popupItem");
+                Assert.That(panel.Require<Image>("popupPlate").sprite,Is.SameAs(panel.Require<Image>("popup_epic").sprite));
+                Assert.That(column.Require<BindingMap>("main").Require<GameText>("value").text,Is.EqualTo(amount));
+                Assert.That(column.Require<BindingMap>("score").Require<GameText>("value").text,Is.EqualTo(score));
+                Assert.That(column.Require<GameText>("description").gameObject.activeInHierarchy,Is.False);
+                Assert.That(column.Require<GameText>("set").text,Does.Contain("速度套装"));
+                Assert.That(column.Require<GameObject>("detail").transform.Find("SetEffect").gameObject.activeInHierarchy,Is.True);
+                Assert.That(panel.GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
+                Assert.That(panel.GetComponent<CanvasGroup>().alpha,Is.EqualTo(1));
+                Assert.That(column.Require<BindingMap>("sub0").Require<GameText>("label").text,Does.Contain("(3)"));
+                Assert.That(panel.Require<GameButton>("dismiss").gameObject.activeSelf,Is.False);
+                Assert.That(column.Require<GameButton>("lock").gameObject.activeInHierarchy,Is.False);
+            }
+            Receipt("before","500","75");
+            Receipt("after","525","88");
+            Assert.That(map.Require<GameObject>("empty").activeInHierarchy,Is.False);
             Assert.That(reply.Posts.Count,Is.EqualTo(1));
             page.Shot("Result");
+            page.Shot("Result16",1920,1080);
+            page.Shot("Result43",1440,1080);
             page.Click("dismiss");
             yield return null;
             Assert.That(map.Require<RectTransform>("cards").childCount,Is.EqualTo(1));
             Assert.That(map.Require<GameButton>("review").interactable,Is.False);
+            Assert.That(map.Require<GameObject>("empty").activeInHierarchy,Is.True);
             page.Shot("Empty");
             page.Click("back");
             yield return new WaitForSecondsRealtime(.35f);

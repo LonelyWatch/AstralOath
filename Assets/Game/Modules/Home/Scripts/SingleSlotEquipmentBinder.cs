@@ -55,9 +55,9 @@ namespace AstralOath.Client.Home
 
         public const float PreviewWidth = 313f; // 720-high design canvas
 
-        // Use an independent clone of the embedded SingleSlotEquipment; the live inventory keeps its own selection.
+        // 使用独立副本，保留背包选中项。comparisonSetCount 非空时以对比模式呈现真实套装件数，省略物品简介。
         public static void ShowPreview(BindingMap instance, BindingMap browser, ILocaleService locale,
-            EquipmentInventoryItem item, GearCardArt catalog = null)
+            EquipmentInventoryItem item, GearCardArt catalog = null, int? comparisonSetCount = null)
         {
             var view = new SingleSlotEquipment(instance);
             var details = new Details(browser, locale, null) { Cards = catalog };
@@ -71,7 +71,7 @@ namespace AstralOath.Client.Home
             var column = instance.Require<BindingMap>("popupItem");
             foreach (string key in new[] { "share", "lock", "delete", "extract", "keep", "setInfo" })
                 column.Require<GameButton>(key).gameObject.SetActive(false);
-            details.PaintPopup(view, item, 0, readOnly: true);
+            details.PaintPopup(view, item, comparisonSetCount ?? 0, readOnly: true, comparison: comparisonSetCount.HasValue);
             var body = (RectTransform)column.transform.parent;
             body.ForceUpdateRectTransforms();
             float scale = PreviewWidth * 1.5f / body.rect.width;
@@ -121,7 +121,7 @@ namespace AstralOath.Client.Home
                 this.heroPortrait = heroPortrait;
             }
 
-            internal void PaintPopup(SingleSlotEquipment view, EquipmentInventoryItem item, int count, bool readOnly = false)
+            internal void PaintPopup(SingleSlotEquipment view, EquipmentInventoryItem item, int count, bool readOnly = false, bool comparison = false)
             {
                 view.Map.Require<Image>("popupPlate").sprite = view.Map.Require<Image>("popup_" + item.grade).sprite;
                 PaintSlotColumn(view, "popupItem", item, count);
@@ -130,7 +130,7 @@ namespace AstralOath.Client.Home
                 // and use the full height available to the read-only information panel.
                 bool template=readOnly && string.IsNullOrEmpty(item.instanceId);
                 if(template)view.Map.Require<BindingMap>("popupItem").Require<GameText>("set").text=SetName(item.setId);
-                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect, readOnly ? StatArt(item.mainStat) : null);
+                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect, readOnly ? StatArt(item.mainStat) : null, comparison);
             }
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);

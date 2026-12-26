@@ -90,7 +90,7 @@ namespace AstralOath.Client.Home
             Actions(bag, true, extra);
         }
 
-        internal static void LayoutPopup(BindingMap single, BindingMap browser, bool readOnly, string effect, Sprite templateStat = null)
+        internal static void LayoutPopup(BindingMap single, BindingMap browser, bool readOnly, string effect, Sprite templateStat = null, bool comparison = false)
         {
             var surface = single.Require<Image>("popupPlate");
             if (!readOnly) surface.material = null;
@@ -110,7 +110,9 @@ namespace AstralOath.Client.Home
                 for (int i = 0; i < 4; i++)
                     if (item.Require<BindingMap>("sub" + i).gameObject.activeSelf) ++count;
                 float setTop = templateStat ? 478 + 54 * count + 118 : 392 + 37 * count + 76 + 16;
-                Content(single, item, item, false, 0, setTop, templateStat);
+                // 对比只收起装备简介。沿用同一张详情卡和套装效果的实际行高。
+                if (comparison && templateStat) setTop -= 56;
+                Content(single, item, item, false, 0, setTop, templateStat, comparison);
                 float bottom = setTop + (templateStat ? 78 : 63);
                 var detail = item.Require<GameObject>("detail").transform;
                 var existing = detail.Find("SetEffect");
@@ -132,7 +134,7 @@ namespace AstralOath.Client.Home
                 }
                 else if (existing) existing.gameObject.SetActive(false);
                 var body = (RectTransform)panel.parent;
-                float heightWithPadding = bottom + (templateStat ? 72 : 36);
+                float heightWithPadding = bottom + (comparison ? 96 : templateStat ? 72 : 36);
                 body.sizeDelta = new Vector2(body.sizeDelta.x, heightWithPadding * Unit);
                 Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, heightWithPadding + 2 * InsetY);
                 return;
@@ -154,7 +156,7 @@ namespace AstralOath.Client.Home
 
         static readonly Color32 Muted = new Color32(152,149,148,255);
 
-        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689, Sprite templateStat = null)
+        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689, Sprite templateStat = null, bool comparison = false)
         {
             float x = bag ? InsetX : PopupInset, y = bag ? InsetY : 0;
             var detail = item.Require<GameObject>("detail").transform;
@@ -175,11 +177,12 @@ namespace AstralOath.Client.Home
             }
             else Header(grade, name, x, y);
             var description = item.Require<GameText>("description");
+            if (!bag) description.gameObject.SetActive(!comparison);
             Box(description.rectTransform, x + 46, templateStat ? 237 : y + 214, 558, templateStat ? 136 : 90);
             Text(description, templateStat ? 34 : 21, templateStat ? new Color32(143,117,116,255) : new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
             description.enableWordWrapping = true;
 
-            float mainTop = templateStat ? 378 : y + 311 + extra * .25f;
+            float mainTop = templateStat ? (comparison ? 290 : 378) : y + 311 + extra * .25f;
             float mainHeight = templateStat ? 88 : 65;
             Band(detail, bag ? "MainStatHighlight" : "MainPropertyBand", x + (templateStat ? 36 : 31), mainTop, mainHeight, 10, templateStat ? 583 : 588);
             var main = rows.Require<BindingMap>(bag ? "bagMain" : "main");
@@ -205,7 +208,7 @@ namespace AstralOath.Client.Home
                 main.Require<GameText>("label").margin = Vector4.zero;
             }
 
-            float subTop = templateStat ? 482 : y + 392 + extra * .35f;
+            float subTop = templateStat ? (comparison ? 426 : 482) : y + 392 + extra * .35f;
             for (int i = 0; i < 4; i++)
             {
                 var sub = rows.Require<BindingMap>((bag ? "bagSub" : "sub") + i);

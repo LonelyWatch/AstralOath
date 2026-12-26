@@ -222,20 +222,25 @@ namespace AstralOath.Editor
             var library = Area(root,"Sources",0,0,0,0);
             var template = InstantiateEquipmentItemCard(library,"Card");
             Link("template",template);
-            Link("check",Picture(library,"Tick",Load<Sprite>(Common+"Textures/Buttons/CmCheckicon2.png"),0,0,1,1,true));
+            var shade = Area(library,"Selection",.04f,.04f,.92f,.92f);
+            Link("shade",Paint(shade,null,Black(.5f)));
+            var tick = Picture(shade,"Tick",Load<Sprite>(Common+"Textures/Buttons/CmCheckicon2.png"),.325f,.36f,.35f,.28f,true);
+            tick.raycastTarget = false;
+            var edge = tick.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            edge.effectColor = new Color32(11,16,7,242);
+            edge.effectDistance = new Vector2(1.65f,-1.65f);
+            Link("check",tick);
             Link("protection",Picture(library,"Lock",Art("cm_icon_etclock"),0,0,1,1,true));
             library.gameObject.SetActive(false);
 
-            // 两次对比使用同一套装备卡、名称与属性行，结果页同时展示套装说明。
-            void Details(RectTransform p,string key,bool result,bool gain)
+            // 确认弹板只列报价。完成页由通用装备信息面板渲染两件装备。
+            void QuoteColumn(RectTransform p,string key,bool gain)
             {
-                var face = Paint(p,null,result ? Color.white : Color.clear);
-                if (result) { face.type = Image.Type.Sliced; Link(key+"Plate",face); }
-                var area = Area(p,key+"Info",.04f,.035f,.92f,result?.92f:.955f);
-                Link(key+"Card",SingleSlotThumbnail(area,0,.002f,.335f,result?.216f:.295f));
+                var area = Area(p,key+"Info",.04f,.035f,.92f,.955f);
+                Link(key+"Card",SingleSlotThumbnail(area,0,.002f,.335f,.295f));
                 Label(area,key+"Grade",.366f,.024f,.628f,.084f,26,amber);
                 Label(area,key+"Name",.366f,.109f,.628f,.109f,29,Color.white);
-                var props = Area(area,"Values",.012f,result?.275f:.326f,.976f,result?.497f:.668f);
+                var props = Area(area,"Values",.012f,.326f,.976f,.668f);
                 Rule(props,.01f,0,.98f,.03f);
                 Link(key+"Icon",Picture(props,"Primary",null,.014f,.075f,.079f,.093f,true));
                 Label(props,key+"Label",.104f,.045f,.62f,.145f,30,Color.white);
@@ -249,11 +254,6 @@ namespace AstralOath.Editor
                 Rule(props,.01f,.742f,.98f,.028f);
                 Label(props,key+"Points",.019f,.806f,.68f,.132f,26,gold);
                 Label(props,key+"Score",.69f,.801f,.294f,.144f,30,gold,TextAlignmentOptions.MidlineRight);
-                if (!result) return;
-                Rule(area,.01f,.777f,.98f,.014f);
-                Link(key+"Set",Picture(area,"Set",null,.005f,.797f,.116f,.074f,true));
-                Label(area,key+"SetName",.13f,.798f,.852f,.07f,25,Color.white);
-                Label(area,key+"Effect",.016f,.868f,.97f,.112f,23,mercury,TextAlignmentOptions.TopLeft,true);
             }
             var confirmation = Area(root,"Confirmation",0,0,1,1);
             Link("confirmation",confirmation.gameObject);
@@ -263,8 +263,8 @@ namespace AstralOath.Editor
             Label(dialog,"question",.24f,.028f,.52f,.083f,43,Color.white,TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
             Rule(dialog,.277f,.128f,.446f,.021f);
             Label(dialog,"ask",.194f,.166f,.612f,.112f,29,mercury,TextAlignmentOptions.Center,true);
-            Details(Area(dialog,"Original",.265f,.299f,.205f,.525f),"left",false,false);
-            Details(Area(dialog,"Preview",.530f,.299f,.205f,.525f),"right",false,true);
+            QuoteColumn(Area(dialog,"Original",.265f,.299f,.205f,.525f),"left",false);
+            QuoteColumn(Area(dialog,"Preview",.530f,.299f,.205f,.525f),"right",true);
             Arrow(dialog,.461f,.554f,.078f,.126f);
             ActionButton(dialog,"cancel",.287f,.866f,.139f,.099f,"Gold");
             ActionButton(dialog,"confirm",.437f,.866f,.276f,.099f,"GreenCost");
@@ -281,11 +281,9 @@ namespace AstralOath.Editor
             Label(resultPanel,"complete",.259f,.048f,.482f,.095f,44,Color.white,TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
             Rule(resultPanel,.31f,.14f,.38f,.016f);
             Light(resultPanel,"rays",Color.green,.302f,.048f,.665f,.952f);
-            var old = Area(resultPanel,"Before",.26f,.237f,.214f,.66f);
-            Details(old,"before",true,false);
-            Paint(Area(old,"Dim",.01f,.01f,.98f,.98f),null,Black(.51f));
-            Details(Area(resultPanel,"After",.526f,.237f,.214f,.66f),"after",true,false);
-            Arrow(resultPanel,.454f,.467f,.092f,.17f);
+            Link("before",Area(resultPanel,"Before",.258f,.235f,.22f,.675f));
+            Link("after",Area(resultPanel,"After",.522f,.235f,.22f,.675f));
+            Arrow(resultPanel,.484f,.515f,.032f,.086f);
             resultPanel.gameObject.SetActive(false);
             var toast = CreateDirectoryToast(root);
             if (toast.TryGetComponent<Canvas>(out var canvas))
