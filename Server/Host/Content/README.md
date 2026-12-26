@@ -2,6 +2,8 @@
 
 游戏 API 和当前版本资源共用游戏服现有的 Kestrel 监听器。正式服使用 HTTPS，默认端口为 7728。无需另开文件服务或管理端口。
 
+公网带宽紧张时，可通过独立下载渠道提供分平台资源 ZIP。现有客户端的导入方式、外部托管预算和自动下载换源条件见[资源托管估算](../../../Docs/Delivery/ContentHosting.md)。
+
 R83 起只部署两端当前版本。每端只需签名清单、签名、ReplayIdentity.json 和 yooasset/Foundation。下载目录不放 ZIP、私有配置或回退备份。客户端导入本地 ZIP 时仍向此处查询当前签名清单。下文的 archives 路由仅供旧版兼容。
 
 ## 发布目录
