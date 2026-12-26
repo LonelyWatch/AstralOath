@@ -2,13 +2,16 @@
 using System;
 using System.Collections;
 using System.Linq;
+using System.Net.Http;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -243,6 +246,204 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // render（AnchorRenderScope）、raycaster（GraphicRaycaster）和 events（EventSystem）定位真实命中物体。
+        // expected（GameButton）是目标控件，point（Vector2?）默认取控件中心。返回 void，分发指针事件。
+        private static void TapGear(AnchorRenderScope render, GraphicRaycaster raycaster, EventSystem events,
+            GameButton expected, Vector2? point = null)
+        {
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            var corners = render.Corners((RectTransform)expected.transform);
+            var pointer = new PointerEventData(events) { position = point ?? (corners[0] + corners[2]) / 2f,
+                button = PointerEventData.InputButton.Left };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            raycaster.Raycast(pointer, hits);
+            Assert.That(hits, Is.Not.Empty, $"{expected.name} at {pointer.position}");
+            var hit = hits[0].gameObject;
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit), Is.SameAs(expected.gameObject),
+                $"{expected.name} at {pointer.position} hit {hit.name}");
+            Assert.That(expected.IsInteractable(), Is.True, expected.name);
+            ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerClickHandler);
+        }
+
+        private sealed class GearReply : HttpMessageHandler
+        {
+            internal int Calls;
+            internal int Reads;
+            internal string Updated;
+            internal JObject Request;
+            internal TaskCompletionSource<HttpResponseMessage> Pending;
+
+            // 记录 request（HttpRequestMessage），token（CancellationToken）随窗口关闭而取消。
+            // 返回 Task<HttpResponseMessage>，由测试控制回执时机，全程不访问网络。
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    Reads++;
+                    return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(Updated) };
+                }
+                Calls++;
+                Request = JObject.Parse(await request.Content.ReadAsStringAsync());
+                var pending = Pending = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+                using var cancel = token.Register(() => pending.TrySetCanceled());
+                return await pending.Task;
+            }
+        }
+
+        // 英雄页一键配戴沿用管理页推荐，全部解除后能重新穿满六槽。无参数，返回 IEnumerator 驱动指针和模拟回执。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator QuickGearActionsReuseThePreviewAndRefreshSlots()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2352, 1296));
+            var events = EventSystem.current ? EventSystem.current : render.Root.AddComponent<EventSystem>();
+            var raycaster = render.Root.AddComponent<GraphicRaycaster>();
+            using var scope = new BindingScope(default);
+            using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"), _ => Task.FromResult("offline"), scope.Token);
+            const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+            var reply = new GearReply();
+            var http = typeof(EquipmentInventoryApi).GetField("http", hidden);
+            ((HttpClient)http.GetValue(api)).Dispose();
+            http.SetValue(api, new HttpClient(reply));
+            using var artifactApi = new ArtifactInventoryApi(new Uri("http://127.0.0.1:1/"),
+                _ => throw new InvalidOperationException("Unexpected artifact request"), scope.Token);
+            var catalog = Assets.LoadAssetAtPath<ArtifactArtCatalog>(Home + "Configs/ArtifactArtCatalog.asset");
+            var artifact = catalog.Catalog.Templates.First(t => t.Stars == 3 && catalog.Find(t.Id).combatIcon);
+            var root = Object.Instantiate(Inventory, render.Root.transform, false);
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", hidden).Invoke(view, new object[] { root });
+            var locale = SummonClarityTests.Chinese();
+            var binder = new HeroInventoryBinder(view, ArtData, Art.Open(scope), locale,
+                _ => throw new InvalidOperationException("Unexpected hero request"), () => Task.CompletedTask,
+                artifactArt: catalog, artifactApi: artifactApi, equipmentApi: api);
+            var hero = new HeroInventoryItem { instanceId = Guid.NewGuid().ToString("N"), templateId = "c1001", level = 50, stars = 5 };
+            var artifacts = new ArtifactInventorySnapshot { used = 1, capacity = 400, artifacts = new[] {
+                new ArtifactInventoryItem { instanceId = Guid.NewGuid().ToString("N"), templateId = artifact.Id, heroInstanceId = hero.instanceId } } };
+            var items = new[] { Item("speed", "weapon", hero.instanceId), Item("speed", "helmet"), Item("speed", "armor"),
+                Item("speed", "boots"), Item("health", "necklace"), Item("health", "ring"),
+                Item("attack", "ring", Guid.NewGuid().ToString("N")) };
+            foreach (var item in items) item.instanceId = Guid.NewGuid().ToString("N");
+            items[0].locked = true;
+            items[6].mainStat.value = 9999;
+            var snapshot = new EquipmentInventorySnapshot { version = 9, used = items.Length, capacity = 500, items = items,
+                materials = new EquipmentEnhancementBalances() };
+            var result = JsonUtility.FromJson<EquipmentInventorySnapshot>(JsonUtility.ToJson(snapshot));
+            var load = binder.OpenAsync(true, scope,
+                new HeroInventorySnapshot { heroes = new[] { hero }, used = 1, capacity = 1000 }, artifacts, snapshot);
+            while (!load.IsCompleted) yield return null;
+            load.GetAwaiter().GetResult();
+            var page = root.GetComponent<BindingMap>();
+            var browser = page.Require<BindingMap>("gearBrowser");
+            var detail = page.Require<RectTransform>("rosterDetail");
+            var auto = detail.Find(NodeLabel.Path("roster_auto_equip")).GetComponent<GameButton>();
+            var remove = detail.Find(NodeLabel.Path("roster_remove_all")).GetComponent<GameButton>();
+            var settle = new WaitForSecondsRealtime(.35f);
+            var requests = new System.Collections.Generic.HashSet<Guid>();
+
+            // button（GameButton）为要点击的实际按钮，返回 void。
+            void Tap(GameButton button) => TapGear(render, raycaster, events, button);
+            // 无参数，返回 int 表示英雄详情实际显示的装备数量。
+            int Worn() => new[] { "weapon", "helm", "armor", "neck", "ring", "boots" }.Count(key =>
+                page.Require<BindingMap>("equipmentSlot_" + key).Require<BindingMap>("wornCard").gameObject.activeInHierarchy);
+
+            // button（GameButton）触发 action（string），expected（string[]）为应提交的装备编号，worn（int）为回执后穿戴数。
+            // 返回 IEnumerator，校验请求期间不重复发送且只在成功后刷新。
+            IEnumerator Send(GameButton button, string action, string[] expected, int worn)
+            {
+                int before = Worn();
+                Tap(button);
+                yield return null;
+                Assert.That(reply.Calls, Is.EqualTo(requests.Count + 1), action);
+                Assert.That(requests.Add(Guid.ParseExact((string)reply.Request["requestId"], "N")), Is.True);
+                Assert.That(auto.IsInteractable(), Is.False);
+                Assert.That(remove.IsInteractable(), Is.False);
+                auto.onClick.Invoke();
+                remove.onClick.Invoke();
+                Assert.That(reply.Calls, Is.EqualTo(requests.Count), "重复点击不能发出第二次请求");
+                Assert.That(Worn(), Is.EqualTo(before));
+                Assert.That((string)reply.Request["action"], Is.EqualTo(action));
+                Assert.That((string)reply.Request["heroInstanceId"], Is.EqualTo(hero.instanceId));
+                Assert.That((long)reply.Request["expectedVersion"], Is.EqualTo(result.version));
+                var changes = reply.Request["changes"] as JArray ?? new JArray();
+                CollectionAssert.AreEquivalent(expected, changes.Select(change => (string)change["instanceId"]));
+                foreach (var change in changes)
+                    Assert.That((string)change["slot"], Is.EqualTo(items.Single(item => item.instanceId == (string)change["instanceId"]).slot));
+                result.version++;
+                foreach (var item in result.items.Take(6)) item.equippedHeroId = worn == 0 ? null : hero.instanceId;
+                reply.Pending.SetResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                    { Content = new StringContent(JsonUtility.ToJson(result)) });
+                float deadline = Time.realtimeSinceStartup + 5;
+                while (Worn() != worn && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(Worn(), Is.EqualTo(worn), action);
+                Assert.That(auto.IsInteractable(), Is.EqualTo(worn == 0), "只剩他人的装备时不能继续一键配戴");
+                Assert.That(remove.IsInteractable(), Is.EqualTo(worn > 0));
+                Assert.That(browser.gameObject.activeInHierarchy, Is.False);
+                Assert.That(page.Require<Image>("artifactSlotImage").sprite, Is.SameAs(catalog.Find(artifact.Id).combatIcon));
+                var empty = locale.Resolve("home.hero_inventory.roster_no_set");
+                var sets = Enumerable.Range(0, 3).Select(i => page.Require<GameText>("heroSetLabel" + i).text);
+                CollectionAssert.AreEquivalent(worn == 0 ? new[] { empty, empty, empty } :
+                    new[] { locale.Resolve("home.gear.speedSet"), locale.Resolve("home.gear.healthSet"), empty }, sets);
+            }
+
+            yield return settle;
+            Assert.That(Worn(), Is.EqualTo(1));
+            Capture(render, "QuickBefore");
+            Tap(page.Require<GameButton>("gearManage"));
+            yield return settle;
+            Tap(browser.Require<RectTransform>("manageComposition").Find("RecommendGear").GetComponent<GameButton>());
+            var gear = typeof(HeroInventoryBinder).GetField("equipment", hidden).GetValue(binder);
+            var pending = (EquipmentInventoryItem[])gear.GetType().GetField("pendingGear", hidden).GetValue(gear);
+            var preview = pending.Where(item => item != null).Select(item => item.instanceId).ToArray();
+            CollectionAssert.AreEquivalent(items.Skip(1).Take(5).Select(item => item.instanceId), preview);
+            Assert.That(reply.Calls, Is.Zero);
+            browser.Require<GameButton>("close").onClick.Invoke();
+            yield return settle;
+            yield return Send(auto, "loadout", preview, 6);
+            yield return settle;
+            Capture(render, "QuickEquipped");
+            yield return Send(remove, "unequipAll", Array.Empty<string>(), 0);
+            yield return settle;
+            Capture(render, "QuickRemoved");
+            yield return Send(auto, "loadout", items.Take(6).Select(item => item.instanceId).ToArray(), 6);
+
+            // 模拟另一台设备先移除一个部位。本次整套解除遇到冲突时应重新读取，不能重放请求。
+            result.version++;
+            result.items[0].equippedHeroId = null;
+            reply.Updated = JsonUtility.ToJson(result);
+            Tap(remove);
+            yield return null;
+            reply.Pending.SetResult(new HttpResponseMessage(System.Net.HttpStatusCode.Conflict)
+                { Content = new StringContent("{}") });
+            float end = Time.realtimeSinceStartup + 5;
+            while (Worn() != 5 && Time.realtimeSinceStartup < end) yield return null;
+            Assert.That(Worn(), Is.EqualTo(5));
+            Assert.That(reply.Reads, Is.EqualTo(1));
+            Assert.That(reply.Calls, Is.EqualTo(4));
+            Assert.That(auto.IsInteractable() && remove.IsInteractable(), Is.True);
+
+            // 单件卸下遭拒后退出，不能让旧的重试请求号拦住英雄页的快捷按钮。
+            page.Require<GameButton>("gearOpen_helmet").onClick.Invoke();
+            var single = browser.Require<BindingMap>("singleSlot");
+            single.Require<GameButton>("popupRemove").onClick.Invoke();
+            yield return null;
+            Assert.That((string)reply.Request["action"], Is.EqualTo("unequip"));
+            reply.Pending.SetResult(new HttpResponseMessage(System.Net.HttpStatusCode.BadRequest)
+                { Content = new StringContent("{}") });
+            yield return settle;
+            single.Require<GameButton>("back").onClick.Invoke();
+            yield return settle;
+            Assert.That(browser.gameObject.activeInHierarchy, Is.False);
+            Tap(auto);
+            yield return null;
+            Assert.That((string)reply.Request["action"], Is.EqualTo("loadout"));
+            Assert.That(reply.Calls, Is.EqualTo(6));
+            scope.Dispose();
+            yield return null;
+            Assert.That(reply.Pending.Task.IsCanceled, Is.True);
+        }
+
         // 首次直接进管理页，按实际屏幕坐标选套装、叠加主副属性、逐项清除。无参数，返回 IEnumerator 驱动逐帧交互。
         [UnityTest, Timeout(60000)]
         public IEnumerator ManagementSetFilterAcceptsPointerAndCombinesWithStats()
@@ -277,24 +478,7 @@ namespace AstralOath.Client.Tests
             var settle = new WaitForSecondsRealtime(.35f);
 
             // expected（GameButton）是目标控件，point（Vector2?）默认取控件中心。返回 void，向实际命中物体分发指针事件。
-            void Tap(GameButton expected, Vector2? point = null)
-            {
-                render.Layer();
-                Canvas.ForceUpdateCanvases();
-                var corners = render.Corners((RectTransform)expected.transform);
-                var pointer = new PointerEventData(events) { position = point ?? (corners[0] + corners[2]) / 2f,
-                    button = PointerEventData.InputButton.Left };
-                var hits = new System.Collections.Generic.List<RaycastResult>();
-                raycaster.Raycast(pointer, hits);
-                Assert.That(hits, Is.Not.Empty, $"{expected.name} at {pointer.position}");
-                var hit = hits[0].gameObject;
-                Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit), Is.SameAs(expected.gameObject),
-                    $"{expected.name} at {pointer.position} hit {hit.name}");
-                Assert.That(expected.IsInteractable(), Is.True, expected.name);
-                ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerDownHandler);
-                ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerUpHandler);
-                ExecuteEvents.ExecuteHierarchy(hit, pointer, ExecuteEvents.pointerClickHandler);
-            }
+            void Tap(GameButton expected, Vector2? point = null) => TapGear(render, raycaster, events, expected, point);
 
             // indices（int[]）指定应显示的库存下标。返回 void，校验实际可见卡片。
             void Expect(params int[] indices) => CollectionAssert.AreEquivalent(

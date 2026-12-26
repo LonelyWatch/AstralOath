@@ -152,6 +152,96 @@ public sealed class EquipmentInventoryTests
 
     private sealed record Change(string Slot, string InstanceId);
 
+    /// <summary>无参数，返回 Task。核验全部解除只清指定英雄的六件普通装备，保留神器、锁和其他英雄的穿戴关系，重试只记一次账。</summary>
+    [MySqlFact]
+    public async Task UnequipAllDetachesGearOnceForOnlyTheSelectedHero()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(50));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        using var factory = new WebApplicationFactory<Program>();
+        using var app = Configure(factory, database, true);
+        using var client = app.CreateClient();
+        using var stranger = app.CreateClient();
+        string player = await InventoryTests.OpenGuest(client, "eq_" + Id()[..12], ct);
+        string other = await InventoryTests.OpenGuest(stranger, "eq_" + Id()[..12], ct);
+        await using var db = new MySqlConnection(database);
+        await db.OpenAsync(ct);
+        try
+        {
+            var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, ct));
+            string hero = heroes[0];
+            string foreignHero = InventoryTests.AssertStarters(await InventoryTests.Read(stranger, ct))[0];
+            string artifact = Id();
+            using var seed = new MySqlCommand("""
+                INSERT INTO inventory_artifact (instance_id, player_id, realm_id, template_id, experience, source)
+                VALUES (@instance, @player, 'undying-memory', 'ef317', 0, 'test');
+                """, db);
+            seed.Parameters.AddWithValue("@instance", artifact);
+            seed.Parameters.AddWithValue("@player", player);
+            await seed.ExecuteNonQueryAsync(ct);
+            const string artifacts = "/api/inventory/artifacts";
+            using var attached = await client.PostAsJsonAsync($"{artifacts}/{artifact}/equip",
+                new { requestId = Id(), heroInstanceId = hero }, ct);
+            attached.EnsureSuccessStatusCode();
+            var artifactState = await client.GetStringAsync(artifacts, ct);
+
+            var initial = await Read(client, ct);
+            var items = initial.GetProperty("items").EnumerateArray().ToArray();
+            var picked = items.DistinctBy(i => i.GetProperty("slot").GetString()).ToArray();
+            var spare = items.Last(i => i.GetProperty("slot").GetString() == "weapon");
+            var changes = picked.Select(i => new Change(i.GetProperty("slot").GetString()!, i.GetProperty("instanceId").GetString()!)).ToArray();
+            Assert.Equal(6, changes.Length);
+            var outfit = new { requestId = Id(), action = "loadout", heroInstanceId = hero, expectedVersion = Version(initial), changes };
+            var equipped = await Send(client, outfit, HttpStatusCode.OK, ct);
+            equipped = await Send(client, Action(spare, heroes[1], Version(equipped)), HttpStatusCode.OK, ct);
+            var before = await Send(client, Action(picked[0], "", Version(equipped)) with { Action = "lock" }, HttpStatusCode.OK, ct);
+            Assert.All(picked, item => Assert.Equal(hero, Owner(before, item)));
+            var clear = new { requestId = Id(), action = "unequipAll", heroInstanceId = hero, expectedVersion = Version(before) };
+            var retry = new { clear.requestId, clear.action, clear.heroInstanceId, clear.expectedVersion,
+                instanceId = "", slot = "", changes = Array.Empty<Change>() };
+            await Send(client, retry with { instanceId = changes[0].InstanceId }, HttpStatusCode.BadRequest, ct);
+            await Send(client, retry with { slot = changes[0].Slot }, HttpStatusCode.BadRequest, ct);
+            await Send(client, retry with { changes = changes }, HttpStatusCode.BadRequest, ct);
+            await Send(client, clear with { heroInstanceId = "" }, HttpStatusCode.BadRequest, ct);
+            await Send(client, clear with { heroInstanceId = foreignHero }, HttpStatusCode.NotFound, ct);
+            await Send(client, clear with { expectedVersion = Version(equipped) }, HttpStatusCode.Conflict, ct);
+            Assert.Equal(before.ToString(), (await Read(client, ct)).ToString());
+
+            var results = await Task.WhenAll(Send(client, clear, HttpStatusCode.OK, ct), Send(client, retry, HttpStatusCode.OK, ct));
+            var after = results[0];
+            Assert.Equal(after.ToString(), results[1].ToString());
+            Assert.Equal(Version(before) + 1, Version(after));
+            Assert.Equal(items.Length, after.GetProperty("items").GetArrayLength());
+            Assert.All(picked, item => Assert.Null(Owner(after, item)));
+            Assert.Equal(heroes[1], Owner(after, spare));
+            Assert.True(after.GetProperty("items").EnumerateArray()
+                .Single(i => i.GetProperty("instanceId").GetString() == changes[0].InstanceId).GetProperty("locked").GetBoolean());
+            Assert.Equal(artifactState, await client.GetStringAsync(artifacts, ct));
+            var noop = clear with { requestId = Id(), expectedVersion = Version(after) };
+            Assert.Equal(after.ToString(), (await Send(client, noop, HttpStatusCode.OK, ct)).ToString());
+            await Send(client, clear with { heroInstanceId = heroes[1] }, HttpStatusCode.Conflict, ct);
+            var restored = await Send(client, Action(picked[0], hero, Version(after)), HttpStatusCode.OK, ct);
+            Assert.Equal(after.ToString(), (await Send(client, retry, HttpStatusCode.OK, ct)).ToString());
+            Assert.Equal(restored.ToString(), (await Read(client, ct)).ToString());
+            using var audit = new MySqlCommand("""
+                SELECT COUNT(*) FROM game_operation_audit
+                WHERE actor_id = @player AND operation = 'inventory.equipment.unequip_all' AND subject_id = @hero;
+                """, db);
+            audit.Parameters.AddWithValue("@player", player);
+            audit.Parameters.AddWithValue("@hero", hero);
+            Assert.Equal(1, Convert.ToInt64(await audit.ExecuteScalarAsync(ct)));
+        }
+        finally
+        {
+            using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id IN (@a,@b);", db);
+            clean.Parameters.AddWithValue("@a", player);
+            clean.Parameters.AddWithValue("@b", other);
+            await clean.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
     /// <summary>无参数，返回 Task。经 HTTP 核验多选出售的整批保护、跨部位合并和重复确认只入账一次。</summary>
     [MySqlFact]
     public async Task BatchSaleChecksEveryItemBeforeCreditingBothPowdersOnce()

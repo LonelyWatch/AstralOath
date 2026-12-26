@@ -33,6 +33,16 @@ internal sealed partial class InventoryStore
     {
         if (request.ExpectedVersion is null or < 0)
             throw new EntryProblem(400, "invalid_equipment_operation");
+        if (request.Action == "unequipAll")
+        {
+            if (!string.IsNullOrEmpty(request.InstanceId) || !string.IsNullOrEmpty(request.Slot) || request.Changes is { Length: > 0 })
+                throw new EntryProblem(400, "invalid_equipment_operation");
+            return EquipmentTransaction(playerId, request with
+            {
+                RequestId = CanonicalId(request.RequestId), HeroInstanceId = CanonicalId(request.HeroInstanceId),
+                InstanceId = null, Slot = null, Changes = null
+            }, cancellation);
+        }
         if (request.Action is "loadout" or "sellBatch")
         {
             bool sale = request.Action == "sellBatch";
@@ -131,6 +141,7 @@ internal sealed partial class InventoryStore
                 {
                     "sellBatch" => ("sell_batch", "inventory_request", request.RequestId),
                     "loadout" => ("loadout", "inventory_hero", request.HeroInstanceId),
+                    "unequipAll" => ("unequip_all", "inventory_hero", request.HeroInstanceId),
                     _ => (request.Action, "inventory_equipment", request.InstanceId)
                 };
                 await OperationAudit.Record(connection, tx, "inventory.equipment." + operation, "arena_player",
@@ -232,6 +243,16 @@ internal sealed partial class InventoryStore
     {
         if (request.Action == "loadout")
             return await ApplyLoadout(connection, tx, playerId, request.HeroInstanceId!, request.Changes!, ct);
+        if (request.Action == "unequipAll")
+        {
+            var target = await EquipmentHeroOrder(connection, tx, playerId, request.HeroInstanceId!, ct);
+            using var detach = Command(connection, tx, """
+                DELETE FROM inventory_equipment_loadout
+                WHERE player_id = @player AND realm_id = @realm AND hero_order = @order;
+                """, playerId);
+            detach.Parameters.AddWithValue("@order", target);
+            return await detach.ExecuteNonQueryAsync(ct) > 0;
+        }
         if (request.Action is "sell" or "sellBatch")
         {
             EquipmentChange[] items = request.Changes ?? [new(request.Slot, request.InstanceId)];

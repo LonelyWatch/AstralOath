@@ -38,34 +38,43 @@ namespace AstralOath.Client.Home
             scope.Add(() => loadoutPanel = null);
         }
 
-        private void RecommendFreeGear()
+        internal Func<string, HomeHeroArt.Hero> RecommendationProfile { get; set; }
+        private (EquipmentInventorySnapshot inventory, string hero, string template, int level, int stars,
+            int awakenings, int attack, int health) planKey;
+        private readonly EquipmentInventoryItem[] planPins = new EquipmentInventoryItem[Slots.Length];
+        private EquipmentInventoryItem[] plan;
+
+        // hero（HeroInventoryItem）是当前英雄，pins 是按部位排列的手选装备数组，可为空。
+        // 返回建议替换的空闲装备数组。相同库存、英雄、神器和手选条件复用同一结果，切换筛选时不重复搜索。
+        private EquipmentInventoryItem[] Recommend(HeroInventoryItem hero, EquipmentInventoryItem[] pins)
         {
-            if (busy || requestId != null || loadFailed || currentHero()?.instanceId == null) return;
-            string hero = currentHero().instanceId;
-            var free = Upgrades(hero).ToLookup(item => item.slot);
-            for (int i = 0; i < Slots.Length; i++)
-            {
-                if (pendingGear[i] != null) continue;
-                var best = free[Slots[i]].OrderByDescending(ItemScore).ThenByDescending(item => item.itemLevel)
-                    .ThenBy(item => item.instanceId,StringComparer.Ordinal).FirstOrDefault();
-                if (best != null) pendingGear[i] = best;
-            }
-            draftHero = hero;
-            RestoreDraft();
-            PaintDetail();
+            if (loadFailed || snapshot == null || string.IsNullOrEmpty(hero?.instanceId))
+                return Array.Empty<EquipmentInventoryItem>();
+            var artifact = artifactStats(hero.instanceId);
+            var key = (snapshot, hero.instanceId, hero.templateId, hero.level, hero.stars,
+                hero.awakenings, artifact.attack, artifact.health);
+            bool reuse = plan != null && planKey == key;
+            for (int i = 0; reuse && i < Slots.Length; i++) reuse = planPins[i] == pins?[i];
+            if (reuse) return plan;
+            loadouts.TryGetValue(hero.instanceId, out var worn);
+            plan = GearAdvisor.Recommend(baseStats(hero), RecommendationProfile?.Invoke(hero.templateId),
+                artifact.attack, artifact.health, Items, worn, pins);
+            planKey = key;
+            for (int i = 0; i < Slots.Length; i++) planPins[i] = pins?[i];
+            return plan;
         }
 
-        // A recommendation can only fill an untouched slot with free gear that improves it.
-        private IEnumerable<EquipmentInventoryItem> Upgrades(string hero)
+        // 无参数、无返回值。只填充管理页草稿，保留手选部位，等待玩家确认后才会实装。
+        private void RecommendFreeGear()
         {
-            loadouts.TryGetValue(hero, out var worn);
-            foreach (var item in Items)
-            {
-                if (!string.IsNullOrEmpty(item.equippedHeroId)) continue;
-                int i = Array.IndexOf(Slots,item.slot);
-                if (i < 0 || pendingGear[i] != null) continue;
-                if (worn?[i] == null || ItemScore(item) > ItemScore(worn[i])) yield return item;
-            }
+            if (busy || requestId != null || !Managing) return;
+            var hero = currentHero();
+            var proposed = Recommend(hero, pendingGear);
+            if (proposed.Length == 0) return;
+            foreach (var item in proposed) pendingGear[Array.IndexOf(Slots, item.slot)] = item;
+            draftHero = hero.instanceId;
+            RestoreDraft();
+            PaintDetail();
         }
 
         private void ResetDraft()
@@ -258,6 +267,7 @@ namespace AstralOath.Client.Home
             return tint;
         }
 
+        // 无参数、无返回值。按当前英雄和手选方案刷新管理页与推荐按钮。
         private void PaintManager()
         {
             var hero = currentHero();
@@ -268,7 +278,7 @@ namespace AstralOath.Client.Home
             loadoutPanel.Role.enabled = loadoutPanel.Role.sprite;
             loadoutPanel.Part.sprite = Get<GameButton>("filter_" + filter).transform.Find("Slot").GetComponent<Image>().sprite;
             loadoutPanel.Enhance.interactable = selected?.enhancementSupported == true && selected.enhanceLevel < 15 && !loadFailed;
-            loadoutPanel.Recommend.interactable = !loadFailed && hero?.instanceId != null && Upgrades(hero.instanceId).Any();
+            loadoutPanel.Recommend.interactable = Recommend(hero, pendingGear).Length > 0;
             var apply = Get<GameButton>("apply");
             apply.interactable = choosing && hero?.instanceId == draftHero && !loadFailed;
             apply.targetGraphic.color = apply.interactable ? Color.white : new Color(.46f,.46f,.46f,1f);

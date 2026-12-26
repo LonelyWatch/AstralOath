@@ -56,6 +56,8 @@ namespace AstralOath.Client.Home
         private readonly CharacterUiArt characterArt;
         private HeroArtImages images;
 
+        // view、art、characterArt 和 locale 提供英雄页、图鉴、角色美术及文案，fetch、goHome 负责读取和退出。
+        // 可选的神器、装备和养成接口由窗口注入，推荐读取同份 HomeHeroArt.Hero 职业及技能。构造方法无返回值。
         public HeroInventoryBinder(HeroInventory view, HomeHeroArt art, CharacterUiArt characterArt, ILocaleService locale,
             Func<CancellationToken, Task<HeroInventorySnapshot>> fetch, Func<Task> goHome,
             ArtifactArtCatalog artifactArt = null, ArtifactInventoryApi artifactApi = null,
@@ -88,7 +90,10 @@ namespace AstralOath.Client.Home
                 equipment = new EquipmentInventoryBinder(view.Root.GetComponent<BindingMap>(),locale,equipmentApi,readEquipment,
                     () => snapshot?.heroes ?? Array.Empty<HeroInventoryItem>(), () => selected, EquipmentHeroName,
                     BaseStats, id => artifacts?.EquippedStats(id) ?? (0,0), EquipmentWearerPortrait, OnArtifactsChanged, star, awakenedStar)
-                    { ShowNotice = notice => actionToast.Show(notice, screen) };
+                    {
+                        ShowNotice = notice => actionToast.Show(notice, screen),
+                        RecommendationProfile = id => artwork.TryGetValue(id, out var profile) ? profile : null
+                    };
                 equipment.ConfigureGearCards(art.gearCards);
                 if (artifacts != null)
                     equipment.ConfigureCombatPower(id => artifacts.EquippedProgress(id));

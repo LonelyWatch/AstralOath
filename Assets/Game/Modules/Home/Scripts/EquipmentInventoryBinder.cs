@@ -37,6 +37,7 @@ namespace AstralOath.Client.Home
         private readonly Action changed;
         private readonly WornSlot[] slots;
         private readonly WornSlot[] managerCurrent, managerPreview;
+        private GameButton equipAll, removeAll;
         private readonly Dictionary<string,EquipmentInventoryItem[]> loadouts = new Dictionary<string,EquipmentInventoryItem[]>();
         private readonly List<GameObject> cards = new List<GameObject>(), targets = new List<GameObject>();
         private EquipmentInventorySnapshot snapshot;
@@ -88,6 +89,7 @@ namespace AstralOath.Client.Home
 
         internal void ConfigureGearCards(GearCardArt catalog) => slotDetails.Cards = catalog;
 
+        // scope（BindingScope）统一管理英雄快捷按钮、装备页监听和异步取消，返回 void。
         internal void Bind(BindingScope scope)
         {
             panels = new UIPanelBase.Panels(scope.Token);
@@ -119,6 +121,12 @@ namespace AstralOath.Client.Home
             Listen(Get<GameButton>("manageCancel"), CloseDialog);
             Listen(Get<GameButton>("manageConfirm"), () => { if (!busy && targetId != null) _ = SubmitAsync(scope.Token); });
             Listen(page.Require<GameButton>("gearManage"), () => Show(true,null));
+            var detail = page.Require<RectTransform>("rosterDetail");
+            equipAll = detail.Find(NodeLabel.Path("roster_auto_equip")).GetComponent<BindingMap>().Require<GameButton>("button");
+            removeAll = detail.Find(NodeLabel.Path("roster_remove_all")).GetComponent<BindingMap>().Require<GameButton>("button");
+            equipAll.interactable = removeAll.interactable = false;
+            Listen(equipAll, () => _ = QuickGearAsync(false, scope.Token));
+            Listen(removeAll, () => _ = QuickGearAsync(true, scope.Token));
             Listen(bagPane.Require<GameButton>("sort"), CycleBagOrder);
             Get<GameButton>("close").FeedbackSound = GameUiFeedback.Sound.PageBack;
             Listen(Get<GameButton>("close"), () => Back());
@@ -144,6 +152,10 @@ namespace AstralOath.Client.Home
                 if (bagTools) Object.Destroy(bagTools.gameObject);
                 if (emptySale) Object.Destroy(emptySale.gameObject);
                 dialogScope = null;
+                ReleaseQuote();
+                plan = null;
+                planKey = default;
+                Array.Clear(planPins, 0, planPins.Length);
                 Clear(cards);
                 itemCards.Clear();
                 Clear(targets);
@@ -187,6 +199,7 @@ namespace AstralOath.Client.Home
             }
         }
 
+        // token（CancellationToken）绑定当前页面。返回 Task，重试读取后恢复可用的快捷操作。
         private async Task RetryAsync(CancellationToken token)
         {
             busy = true;
@@ -195,6 +208,7 @@ namespace AstralOath.Client.Home
             if (token.IsCancellationRequested) return;
             busy = false;
             Pane.Require<GameButton>("retry").interactable = true;
+            PaintQuickActions();
             Refresh();
         }
 
@@ -252,10 +266,64 @@ namespace AstralOath.Client.Home
                 ? loadout.Where(item => item != null).Select(item => item.ToPiece()).ToArray()
                 : Array.Empty<EquipmentPiece>();
 
+        // hero（string）为当前英雄实例编号。同步六个部位、套装和快捷按钮，返回 void。
         internal void PaintSlots(string hero)
         {
             PaintWornSlots(slots, hero);
             PaintRosterSets(hero);
+            PaintQuickActions();
+        }
+
+        // 无参数、无返回值。仅在有空闲升级方案或确实有装备可卸下时启用对应按钮。
+        private void PaintQuickActions()
+        {
+            var hero = currentHero();
+            bool ready = !busy && !loadFailed && snapshot != null && !string.IsNullOrEmpty(hero?.instanceId);
+            equipAll.interactable = ready && Recommend(hero, null).Length > 0;
+            removeAll.interactable = ready && loadouts.ContainsKey(hero.instanceId);
+        }
+
+        // remove（bool）区分整套解除和配戴，token（CancellationToken）绑定英雄页生命周期。
+        // 返回 Task，冻结点击时的英雄和库存版本，成功后用权威快照刷新当前正在查看的英雄。
+        private async Task QuickGearAsync(bool remove, CancellationToken token)
+        {
+            if (busy || requestId != null || ui.gameObject.activeInHierarchy || token.IsCancellationRequested ||
+                !(remove ? removeAll : equipAll).IsInteractable()) return;
+            var hero = currentHero();
+            if (loadFailed || snapshot == null || string.IsNullOrEmpty(hero?.instanceId)) return;
+            var changes = remove ? null : Recommend(hero, null);
+            if (remove ? !loadouts.ContainsKey(hero.instanceId) : changes.Length == 0) return;
+            string id = Guid.NewGuid().ToString("N");
+            long version = snapshot.version;
+            busy = true;
+            PaintQuickActions();
+            try
+            {
+                var response = remove
+                    ? await api.ChangeAsync("unequipAll", id, hero.instanceId, null, null, version, token)
+                    : await api.ChangeLoadoutAsync(id, hero.instanceId, changes, version, token);
+                token.ThrowIfCancellationRequested();
+                AcceptSnapshot(response);
+                GameUiFeedback.Play(page, remove ? GameUiFeedback.Sound.EquipRemove : EquipCue(changes[0].slot));
+                changed();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception error)
+            {
+                if (token.IsCancellationRequested) return;
+                bool conflict = error is EquipmentRequestException reject && reject.Status == HttpStatusCode.Conflict;
+                // 超时也可能已经落库，重新读取，不在客户端自行撤销或重放。
+                await LoadAsync(null, token);
+                if (!token.IsCancellationRequested) ShowNotice?.Invoke(L(conflict && !loadFailed ? "conflict" : "failed"));
+            }
+            finally
+            {
+                if (!token.IsCancellationRequested)
+                {
+                    busy = false;
+                    PaintQuickActions();
+                }
+            }
         }
 
         // fromHero（bool）区分英雄换装与背包，slot（string）为初始部位，可为空。返回 void，打开对应页面并从首行展示。
@@ -285,6 +353,8 @@ namespace AstralOath.Client.Home
         /// <summary>离开装备页时取消长按、清理勾选并关闭子窗口。无参数，返回 void。</summary>
         internal void Hide()
         {
+            // 单件操作遭拒时只在本页保留原幂等号供重试，返回英雄页后不能拦截下一次操作。
+            if (!busy) ReleaseQuote();
             ResetBagSale();
             bagCardScope?.Dispose();
             bagCardScope = null;
@@ -646,15 +716,22 @@ namespace AstralOath.Client.Home
             transferPrompt.gameObject.SetActive(true);
         }
 
+        // 无参数、无返回值。清除本次操作的实例与重试信息，不影响已提交的服务端结果。
+        private void ReleaseQuote()
+        {
+            targetId = action = requestId = null;
+            quotedGear = null;
+            saleItems = null;
+        }
+
+        // 无参数、无返回值。关闭确认层并释放已经放弃或完成的报价。
         private void CloseDialog()
         {
             if (busy) return;
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), false);
             Clear(targets);
-            quotedGear = null;
-            saleItems = null;
+            ReleaseQuote();
             if (saleRewards) saleRewards.Require<BindingMap>("tooltip").gameObject.SetActive(false);
-            targetId = action = requestId = null;
         }
 
         /// <summary>提交冻结的操作并按权威回执刷新背包。token 绑定窗口生命周期，返回 Task 表示请求与界面更新完成。</summary>
