@@ -15,6 +15,7 @@ await fixture.ParallelDownloads();
 await TransferRetryTests.RunAsync(args.Contains("--slow-content"));
 await fixture.ValidInstallAndRestart();
 await fixture.ReuseVerifiedPayloadAcrossReleases();
+await fixture.ResumeAfterInterruptedReuse();
 await fixture.ConsentPrecedesPayloadAndKeepsActiveRelease();
 await fixture.BadSignatureAndTraversal();
 await fixture.BadHashAndShortBody();
@@ -231,15 +232,19 @@ sealed partial class Fixture : IAsyncDisposable
         // Restore the fixture to the first release for subsequent failure scenarios.
         SetRelease(1);
     }
+    // 无参数，返回 Task。验证增量先下载、复用及校验进度相互独立，旧版可回退且不会信任损坏缓存。
     public async Task ReuseVerifiedPayloadAcrossReleases()
     {
         var location = Path.Combine(store, "cross-release");
-        var updater = new ContentUpdater(location, http, key, 1, 1);
+        var local = new List<ContentDownloadProgress>();
+        var updater = new ContentUpdater(location, http, key, 1, 1, null, local.Add, null);
         var index = new Uri(server.Urls.Single() + "/manifest.json");
         var sig = new Uri(server.Urls.Single() + "/manifest.sig");
 
         SetRelease(1);
         var first = await Install(updater);
+        Require(!local.Any(p => p.Stage == ContentProgressStage.Reusing), "clean install has no copy stage");
+        local.Clear();
         SetRelease(2, includeReplacement: true);
         int before = contentRequests;
         var progress = new List<ContentDownloadProgress>();
@@ -247,10 +252,32 @@ sealed partial class Fixture : IAsyncDisposable
         {
             Require(bytes == Body.Length && contentRequests == before, "incremental approval counts only the missing file");
             return Task.FromResult(true);
-        }, downloadProgress: progress.Add);
+        }, downloadProgress: update =>
+        {
+            if (update.Received > 0 && progress.All(p => p.Received == 0))
+                Require(!Directory.EnumerateFiles(Path.Combine(location, "staging"), "demo.bundle", SearchOption.AllDirectories).Any(),
+                    "incremental patch must receive data before copying the old release");
+            progress.Add(update);
+        });
         Require(second.WasActivated && contentRequests == before + 1 && progress.Last().Received == Body.Length &&
             progress.Last().Total == Body.Length && File.ReadAllBytes(Path.Combine(second.DirectoryPath, FilePath)).SequenceEqual(Body),
             "incremental transfer reuses the signed unchanged bundle");
+        Require(local.First().Stage == ContentProgressStage.Checking && local.First().Received == 0 &&
+            progress.All(p => p.Stage == ContentProgressStage.Download), "preflight and network counters are independent");
+        var copying = local.Where(p => p.Stage == ContentProgressStage.Reusing).ToArray();
+        Require(copying.First().Received == 0 && copying.Last().Received == 64 && copying.All(p => p.Total == 64),
+            "copy counter covers only the old bundle");
+        var checking = local.Where(p => p.Stage == ContentProgressStage.Verifying).ToArray();
+        Require(checking.First().Received == 0 && checking.Last().Received == 128 && checking.All(p => p.Total == 128),
+            "final verification covers both old and new bytes");
+        local.Clear();
+        await Install(updater);
+        Require(local.First().Stage == ContentProgressStage.Verifying && local.Last().Received == 128,
+            "restart reports active content verification");
+        var badDigest = new ContentUpdater(location, http, key, 1, 1, null, null, (_, _, _) => new string('0', 64));
+        await Expect<InvalidDataException>(() => Task.FromResult(badDigest.GetActiveRelease()));
+        var fallback = new ContentUpdater(location, http, key, 1, 1, null, null, (_, _, _) => null);
+        Require(fallback.GetActiveRelease().Version == 2, "missing platform acceleration falls back to ordinary hashing");
 
         string secondBundle = Path.Combine(second.DirectoryPath, FilePath);
         File.WriteAllBytes(secondBundle, new byte[Body.Length]);
@@ -274,6 +301,29 @@ sealed partial class Fixture : IAsyncDisposable
         Require(contentRequests == before + 1 &&
             File.ReadAllBytes(Path.Combine(fourth.DirectoryPath, FilePath)).SequenceEqual(Body),
             "a damaged cache falls back to the signed network file");
+        SetRelease(1);
+    }
+
+    // 无参数，返回 Task。模拟补丁下载完刚要复用时退出，重开仍使用旧版本且不重复请求完整的补丁。
+    public async Task ResumeAfterInterruptedReuse()
+    {
+        string location = Path.Combine(store, "reuse-interrupted");
+        var updater = new ContentUpdater(location, http, key, 1, 1);
+        SetRelease(1);
+        await Install(updater);
+        SetRelease(2, includeReplacement: true);
+        int before = contentRequests;
+        using var stop = new CancellationTokenSource();
+        var interrupted = new ContentUpdater(location, http, key, 1, 1, null, status =>
+        {
+            if (status.Stage == ContentProgressStage.Reusing && status.Received == 0) stop.Cancel();
+        }, null);
+        await Expect<OperationCanceledException>(() => Install(interrupted, stop.Token));
+        Require(contentRequests == before + 1 && updater.GetActiveRelease().Version == 1,
+            "copy cancellation preserves active pointer and completed download");
+        var next = await Install(updater);
+        Require(next.Version == 2 && next.WasActivated && contentRequests == before + 1,
+            "resuming copy reuses the staged update without a second download");
         SetRelease(1);
     }
 

@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
 using AstralOath.Client.Common;
+using AstralOath.Shared.Updates;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -49,6 +50,47 @@ namespace AstralOath.Client.Tests
             public GameText Hint=>Find<GameText>("Start prompt");
             public void Hide()=>type.GetMethod("Hide").Invoke(Screen,null);
             public void Dispose(){Screen.Dispose();Cancel.Dispose();Object.DestroyImmediate(Canvas);}
+        }
+
+        // 无参数、无返回值。确认本地工作与联网进度分别显示，换阶段不会遗留上一阶段的百分比和速率。
+        [Test]
+        public void LocalProgressAndNetworkProgressUseSeparateCounters()
+        {
+            using var fixture = new Fixture();
+            var render = fixture.Screen.GetType().GetMethod("ShowContentProgress");
+            Assert.That(render, Is.Not.Null);
+            // stage（ContentProgressStage）为当前工作类型，done（long）为已完成字节数。无返回值，同一进度条展示各阶段。
+            void Show(ContentProgressStage stage, long done)
+            {
+                render.Invoke(fixture.Screen, new object[] { stage, done, 4096L, 1024d });
+            }
+            Show(ContentProgressStage.Checking, 1024);
+            var label = fixture.Find<GameText>("Download status");
+            var amount = fixture.Find<GameText>("Download throughput");
+            var percent = fixture.Find<GameText>("Download percentage");
+            Assert.That(label.text, Does.Contain("检查本地资源"));
+            Assert.That(percent.text, Is.EqualTo("25%"));
+            Assert.That(amount.text, Does.Not.Contain("/s"));
+            Show(ContentProgressStage.Reusing, 2048);
+            Assert.That(label.text, Does.Contain("整理本地资源"));
+            Assert.That(percent.text, Is.EqualTo("50%"));
+            Assert.That(amount.text, Does.Not.Contain("/s"));
+            Show(ContentProgressStage.Download, 3072);
+            Assert.That(label.text, Does.Contain("下载资源"));
+            Assert.That(amount.text, Does.Contain("/s"));
+            Show(ContentProgressStage.Download, 4096);
+            Assert.That(label.text, Does.Contain("校验资源"));
+            Assert.That(percent.text, Is.Empty);
+            Assert.That(amount.text, Is.Empty);
+            Show(ContentProgressStage.Verifying, 0);
+            Assert.That(label.text, Does.Contain("校验资源"));
+            Assert.That(percent.text, Is.EqualTo("0%"));
+            Assert.That(amount.text, Does.Not.Contain("/s"));
+            Show(ContentProgressStage.Verifying, 2048);
+            Assert.That(percent.text, Is.EqualTo("50%"));
+            Show(ContentProgressStage.Verifying, 4096);
+            Assert.That(label.text, Does.Contain("加载资源"));
+            Assert.That(percent.text, Is.Empty);
         }
 
         [UnityTest]

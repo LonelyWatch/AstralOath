@@ -196,16 +196,22 @@ namespace AstralOath.Client.Bootstrap
             }
         }
 
+        // openContent（Func）接收下载确认和分阶段进度回调，lifetime（CancellationToken）管理入口生命周期。
+        // 返回 Task<StartupContent>，安装及预检完成后提供启动资源，用户取消时可返回 null。
         private async Task<StartupContent> LoadContentAsync(
             Func<Func<long, CancellationToken, Task<bool>>, Action<ContentDownloadProgress>, Task<StartupContent>> openContent,
             CancellationToken lifetime)
         {
             var context = SynchronizationContext.Current;
             var clock = new Stopwatch();
-            long lastReport = -100, previousBytes = 0, previousTime = 0;
+            clock.Restart();
+            var progressGate = new object();
+            long lastReport = -100, previousBytes = 0;
+            ContentProgressStage lastStage = ContentProgressStage.Download;
             bool displaying = true;
             int phase = 0;
             bool importing = false;
+            // bytes（long）是需传输字节，token（CancellationToken）用于取消选择。Task<bool> 完成时表示是否继续。
             async Task<bool> ConfirmAsync(long bytes, CancellationToken token)
             {
                 Interlocked.Increment(ref phase);
@@ -225,26 +231,31 @@ namespace AstralOath.Client.Bootstrap
                     selectedPackage = await ResourceFile.PickAsync(token);
                     if (selectedPackage != null) break;
                 }
-                lastReport = -100;
-                previousTime = previousBytes = 0;
-                clock.Restart();
+                lock (progressGate) lastReport = -100;
                 screen.ShowDownload(0, bytes, 0);
                 return true;
             }
+            // status（ContentDownloadProgress）是后台阶段快照。无返回值，阶段切换及首尾帧不受节流影响。
             void Report(ContentDownloadProgress status)
             {
-                long now = clock.ElapsedMilliseconds;
-                if (status.Total <= 0 || (now - lastReport < 100 && status.Received < status.Total)) return;
-                double rate = previousTime > 0 && now > previousTime
-                    ? Math.Max(0, status.Received - previousBytes) * 1000d / (now - previousTime) : 0;
-                previousTime = lastReport = now;
-                previousBytes = status.Received;
-                int reportedPhase = Volatile.Read(ref phase);
-                context.Post(_ =>
+                if (status.Total <= 0 || lifetime.IsCancellationRequested) return;
+                lock (progressGate)
                 {
-                    if (displaying && reportedPhase == phase && !lifetime.IsCancellationRequested)
-                        screen.ShowDownload(status.Received, status.Total, rate);
-                }, null);
+                    long now = clock.ElapsedMilliseconds;
+                    bool continuing = lastReport >= 0 && lastStage == status.Stage && status.Received >= previousBytes;
+                    if (continuing && now - lastReport < 100 && status.Received < status.Total) return;
+                    double rate = continuing && status.Stage == ContentProgressStage.Download && now > lastReport
+                        ? (status.Received - previousBytes) * 1000d / (now - lastReport) : 0;
+                    lastStage = status.Stage;
+                    lastReport = now;
+                    previousBytes = status.Received;
+                    int reportedPhase = Volatile.Read(ref phase);
+                    context.Post(_ =>
+                    {
+                        if (displaying && reportedPhase == phase && !lifetime.IsCancellationRequested)
+                            screen.ShowContentProgress(status.Stage, status.Received, status.Total, rate);
+                    }, null);
+                }
             }
             try { return await openContent(ConfirmAsync, Report); }
             catch (Exception error) when (importing && !lifetime.IsCancellationRequested &&

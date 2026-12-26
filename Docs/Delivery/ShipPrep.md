@@ -4,7 +4,9 @@
 
 ## 0.4.1 起的发布顺序
 
-Android 完整构建在导出前运行 [CheckAndroidFmod.ps1](../../Tools/CheckAndroidFmod.ps1)，缺少 ARM64 Core、Studio 或 Java 桥时停止导出。手动交付覆盖包时同样运行 `pwsh -File Tools/CheckAndroidFmod.ps1 -Apk <文件路径>`。真机上要试听英雄列表、战斗技能、返回列表后的语音，检查切换场景后设备音频仍正常。R83 安卓语音修订包保留 0.4.1，内部版本号为 3，下一次发安卓包时递增。
+Android 完整构建在导出前运行 [CheckAndroidFmod.ps1](../../Tools/CheckAndroidFmod.ps1)，缺少 ARM64 Core、Studio 或 Java 桥时停止导出。手动交付覆盖包时同样运行 `pwsh -File Tools/CheckAndroidFmod.ps1 -Apk <文件路径>`。真机上要试听英雄列表、战斗技能、返回列表后的语音，检查切换场景后设备音频仍正常。
+
+安卓 0.4.1 内部版本 4 包含版本 3 的语音修订和本地校验优化。后续 APK 使用更高的内部版本号。对比新旧包的应用 ID 和签名证书，确认 APK 内包含 `AstralDigest` 与选包插件。真机测试时直接覆盖，保留 R83 缓存并在线更新至 R84。确认下载、整理和校验进度分别显示，重启后能进入游戏。另用空缓存验证 ZIP 导入与在线补齐。
 
 1. 双端完整构建完成后，分别核对版本、平台、独立母包、共同规则编号、签名与资源清单。按平台导出 ZIP64 并逐项复验，另附四份文件的 SHA-256。
 2. 仅向玩家分发 Windows 客户端压缩包、Android 安装包与两份对应平台的[资源 ZIP](../Development/HotUpdate.md#本地-zip-分发)。服务端仍须提供当前清单和资源，供首次检查和补齐。

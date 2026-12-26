@@ -247,6 +247,43 @@ namespace AstralOath.Client.Bootstrap
 #endif
 
 #if !UNITY_EDITOR
+#if UNITY_ANDROID
+        // 无参数。在 Unity 主线程解析应用类并返回由本次启动持有的引用，设备不支持时返回 null。
+        private static AndroidJavaClass OpenDigestBridge()
+        {
+            try { return new AndroidJavaClass("com.unity3d.player.AstralDigest"); }
+            catch (AndroidJavaException) { return null; }
+        }
+
+        // bridge 为启动时加载的 Java 类，path 为本地路径，size 为签名长度，token 控制取消。
+        // 在安装工作线程分段校验，返回小写 SHA-256；小文件或平台异常时返回 null 以使用原有校验器。
+        private static string AndroidDigest(AndroidJavaClass bridge, string path, long size, CancellationToken token)
+        {
+            if (bridge == null || size < 128 * 1024 || AndroidJNI.AttachCurrentThread() != 0) return null;
+            try
+            {
+                using var reader = bridge.CallStatic<AndroidJavaObject>("open", path, size);
+                if (reader == null) return null;
+                try
+                {
+                    string digest;
+                    do
+                    {
+                        token.ThrowIfCancellationRequested();
+                        digest = reader.Call<string>("next");
+                    } while (digest == "");
+                    return digest;
+                }
+                finally { reader.Call("close"); }
+            }
+            catch (AndroidJavaException) { return null; }
+            finally { AndroidJNI.DetachCurrentThread(); }
+        }
+#endif
+
+        // baseline、storePath、journal 为母包、缓存和启动记录，remote、manifest、signature、key 指定远端与信任材料。
+        // lifetime 绑定启动生命周期，failedUpdate 报告失败，approveDownload、downloadProgress 和 takePackage 用于确认、进度和本地包。
+        // 返回启动资源任务；拒绝下载时返回 null。等待安装及其所有校验线程退出后才释放平台资源。
         private static async Task<StartupContent> OpenVersionedAsync(PlayerBaseline baseline, string storePath,
             CodeBootJournal journal, bool remote, string manifest, string signature, TextAsset key,
             CancellationToken lifetime, Action<string> failedUpdate,
@@ -263,8 +300,14 @@ namespace AstralOath.Client.Bootstrap
             var (manifestUri, signatureUri) = ConfigureSource(rsa, minimal, manifest, signature, key);
             using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(20) };
             var unityContext = SynchronizationContext.Current ?? throw new InvalidOperationException("Start content on the Unity main thread.");
+            ContentFileDigest fileDigest = null;
+#if UNITY_ANDROID
+            using var bridge = OpenDigestBridge();
+            fileDigest = (path, size, token) => SynchronizationContext.Current == unityContext
+                ? null : AndroidDigest(bridge, path, size, token);
+#endif
             var updater = new ContentUpdater(storePath, http, rsa, (int)FoundationProtocol.Version, SchemaVersion,
-                () => AvailableBytes(storePath, unityContext));
+                () => AvailableBytes(storePath, unityContext), downloadProgress, fileDigest);
             bool declined = false;
             StartupContent candidate = null;
             try

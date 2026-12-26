@@ -27,11 +27,19 @@ namespace AstralOath.Shared.Updates
         internal string ManifestHash { get; }
     }
 
+    public enum ContentProgressStage { Download, Checking, Reusing, Verifying }
+
+    // path 为已检查的文件路径，size 为签名长度，token 控制取消。返回 SHA-256 小写十六进制，null 表示回退到内置算法。
+    public delegate string ContentFileDigest(string path, long size, CancellationToken token);
+
     public readonly struct ContentDownloadProgress
     {
-        internal ContentDownloadProgress(long received, long total) { Received = received; Total = total; }
+        // received、total 为 long 类型的已处理及总字节数，stage 为当前阶段，构造不可变进度快照。
+        internal ContentDownloadProgress(long received, long total, ContentProgressStage stage = ContentProgressStage.Download)
+        { Received = received; Total = total; Stage = stage; }
         public long Received { get; }
         public long Total { get; }
+        public ContentProgressStage Stage { get; }
     }
 
     public sealed partial class ContentUpdater
@@ -44,6 +52,18 @@ namespace AstralOath.Shared.Updates
         private readonly int protocolVersion;
         private readonly int schemaVersion;
         private readonly Func<long> availableBytes;
+        private readonly Action<ContentDownloadProgress> localProgress;
+        private readonly ContentFileDigest fileDigest;
+
+        // storePath 为缓存根，http 为下载客户端，trustedKey 为清单公钥，protocolVersion、schemaVersion 指定兼容版本。
+        // availableBytes 探测空间，localProgress 仅接收磁盘阶段，fileDigest 可选用平台 SHA-256。构造实例，不转移调用方资源所有权。
+        public ContentUpdater(string storePath, HttpClient http, RSA trustedKey, int protocolVersion, int schemaVersion,
+            Func<long> availableBytes, Action<ContentDownloadProgress> localProgress, ContentFileDigest fileDigest)
+            : this(storePath, http, trustedKey, protocolVersion, schemaVersion, availableBytes)
+        {
+            this.localProgress = localProgress;
+            this.fileDigest = fileDigest;
+        }
 
         public ContentUpdater(string storePath, HttpClient http, RSA trustedKey, int protocolVersion, int schemaVersion,
             Func<long> availableBytes = null)
@@ -87,6 +107,8 @@ namespace AstralOath.Shared.Updates
             }
         }
 
+        // manifestUri、signatureUri 为清单和签名地址，token 控制取消；validateCandidate 在切换前验证，approveDownload 征求流量许可。
+        // downloadProgress 只计下载或导入，bundledVersion 为内置版本，takePackage 提供 ZIP，baselineId 限制母包。返回安装结果任务，拒绝或无需更新时为 null。
         public async Task<ContentRelease> InstallAsync(Uri manifestUri, Uri signatureUri, CancellationToken token,
             Func<ContentRelease, CancellationToken, Task> validateCandidate = null,
             Func<long, CancellationToken, Task<bool>> approveDownload = null,
@@ -149,9 +171,16 @@ namespace AstralOath.Shared.Updates
                     var downloads = new List<(ContentEntry Entry, long Have)>();
                     long total = 0;
                     long retained = 0;
+                    long reuseBytes = 0;
+                    long inspected = 0;
+                    long scanBytes = active.files != null || previous.files != null || Directory.Exists(payload)
+                        ? PayloadSize(manifest) : 0;
                     long required = DiskSafetyBytes + bytes.Length + signature.Length;
                     foreach (var entry in manifest.Files)
                     {
+                        if (scanBytes > 0)
+                            localProgress?.Invoke(new ContentDownloadProgress(inspected, scanBytes, ContentProgressStage.Checking));
+                        inspected += entry.Size;
                         token.ThrowIfCancellationRequested();
                         string local = ResolveFile(payload, entry.Path, false);
                         long have = File.Exists(local) ? new FileInfo(local).Length : 0;
@@ -161,6 +190,7 @@ namespace AstralOath.Shared.Updates
                         if (cached != null)
                         {
                             reuse.Add((entry.Path, cached));
+                            reuseBytes += entry.Size;
                             required = checked(required + entry.Size);
                             continue;
                         }
@@ -170,6 +200,8 @@ namespace AstralOath.Shared.Updates
                         retained = checked(retained + have);
                         required = checked(required + entry.Size - have);
                     }
+                    if (scanBytes > 0)
+                        localProgress?.Invoke(new ContentDownloadProgress(inspected, scanBytes, ContentProgressStage.Checking));
                     if (total > 0 && approveDownload != null &&
                         !await approveDownload(total - retained, token).ConfigureAwait(false))
                         return null;
@@ -200,13 +232,7 @@ namespace AstralOath.Shared.Updates
                         token.ThrowIfCancellationRequested();
                     }
 
-                    // 复用文件共用中转文件，保持串行。已经校验过的暂存文件在提交前统一复核。
-                    foreach (var cached in reuse)
-                    {
-                        token.ThrowIfCancellationRequested();
-                        await CopyReusableFileAsync(cached.Source, ResolveFile(payload, cached.Path, true),
-                            pendingCopy, token).ConfigureAwait(false);
-                    }
+                    // 先让差异包落盘，避免在首次请求前静默复制整个旧版本。
                     int next = -1;
                     long received = retained;
                     var progressGate = new object();
@@ -248,6 +274,20 @@ namespace AstralOath.Shared.Updates
                         await RunPairAsync(token, TransferAsync, TransferAsync).ConfigureAwait(false);
                     else
                         await TransferAsync(token).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
+                    if (reuse.Count != 0)
+                    {
+                        long copied = 0;
+                        var buffer = new byte[256 * 1024];
+                        localProgress?.Invoke(new ContentDownloadProgress(0, reuseBytes, ContentProgressStage.Reusing));
+                        foreach (var cached in reuse)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            copied += CopyReusableFile(cached.Source, ResolveFile(payload, cached.Path, true),
+                                pendingCopy, buffer, token);
+                            localProgress?.Invoke(new ContentDownloadProgress(copied, reuseBytes, ContentProgressStage.Reusing));
+                        }
+                    }
                     token.ThrowIfCancellationRequested();
                     WriteDurable(SafePath(staging, "manifest.json"), bytes);
                     WriteDurable(SafePath(staging, "manifest.sig"), signature);
@@ -384,7 +424,8 @@ namespace AstralOath.Shared.Updates
             }
         }
 
-        private static string FindReusableFile((string payload, Dictionary<string, ContentEntry> files) source,
+        // source 为候选版本的路径和清单，entry 为目标项，token 控制取消。返回经摘要验证的源路径或 null。
+        private string FindReusableFile((string payload, Dictionary<string, ContentEntry> files) source,
             ContentEntry entry, CancellationToken token)
         {
             if (source.files == null || !source.files.TryGetValue(entry.Path, out var candidate) ||
@@ -401,14 +442,22 @@ namespace AstralOath.Shared.Updates
             }
         }
 
-        private static async Task CopyReusableFileAsync(string source, string destination, string pending,
-            CancellationToken token)
+        // source、destination、pending 分别为旧文件、目标和暂存路径，buffer 为本次安装复用的块缓冲，token 控制取消。
+        // 在安装工作线程串行复制，返回实际写入的字节数，保留独立文件和刷盘保证。
+        private static long CopyReusableFile(string source, string destination, string pending,
+            byte[] buffer, CancellationToken token)
         {
-            // Keep an interrupted local copy outside the payload so it is never resumed as an HTTP prefix.
+            long copied = 0;
             using (var input = File.OpenRead(source))
-            using (var output = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true))
+            using (var output = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                await input.CopyToAsync(output, 65536, token).ConfigureAwait(false);
+                int read;
+                while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                    output.Write(buffer, 0, read);
+                    copied += read;
+                }
                 output.Flush(true);
             }
             token.ThrowIfCancellationRequested();
@@ -416,6 +465,7 @@ namespace AstralOath.Shared.Updates
                 File.Replace(pending, destination, null);
             else
                 File.Move(pending, destination);
+            return copied;
         }
 
         private ContentRelease ReadRelease(long version, CancellationToken token)
@@ -435,14 +485,27 @@ namespace AstralOath.Shared.Updates
             return new ContentRelease(version, payload,store,manifestHash:Digest(bytes));
         }
 
-        private static void VerifyPayload(string payload, ContentManifest manifest, CancellationToken token)
+        // manifest 为已验证且总量受限的清单，返回 long 类型的文件总字节数。
+        private static long PayloadSize(ContentManifest manifest)
         {
+            long bytes = 0;
+            foreach (var entry in manifest.Files) bytes += entry.Size;
+            return bytes;
+        }
+
+        // payload 为本地目录，manifest 为已验签清单，token 控制取消。逐文件验证并报告实际进度，失败抛出异常，无返回值。
+        private void VerifyPayload(string payload, ContentManifest manifest, CancellationToken token)
+        {
+            long total = PayloadSize(manifest), verified = 0;
+            localProgress?.Invoke(new ContentDownloadProgress(0, total, ContentProgressStage.Verifying));
             ValidateTree(payload, manifest.Files, token);
             foreach (var entry in manifest.Files)
             {
                 token.ThrowIfCancellationRequested();
                 if (!Matches(ResolveFile(payload, entry.Path, false), entry, token))
                     throw new InvalidDataException("Installed payload is corrupt: " + entry.Path);
+                verified += entry.Size;
+                localProgress?.Invoke(new ContentDownloadProgress(verified, total, ContentProgressStage.Verifying));
             }
 
         }

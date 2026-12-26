@@ -247,10 +247,15 @@ namespace AstralOath.Shared.Updates
                 return Hex(hash.ComputeHash(bytes));
         }
 
-        private static bool Matches(string path, ContentEntry entry, CancellationToken token)
+        // path 为受保护的文件路径，entry 为签名条目，token 控制取消。长度与 SHA-256 均一致时才返回 true。
+        private bool Matches(string path, ContentEntry entry, CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
             if (!File.Exists(path) || new FileInfo(path).Length != entry.Size)
                 return false;
+            string digest = fileDigest?.Invoke(path, entry.Size, token);
+            token.ThrowIfCancellationRequested();
+            if (digest != null) return digest == entry.Sha256;
             using (var stream = File.OpenRead(path))
             {
                 return Hex(ContentHash.Compute(stream, token)) == entry.Sha256;

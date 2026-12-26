@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
+using AstralOath.Shared.Updates;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -77,7 +78,11 @@ namespace AstralOath.Client.Bootstrap
                     ["entry.patch.importError"] = "无法导入。请检查剩余空间，并选择与客户端匹配的完整资源 ZIP，或改用在线下载。",
                     ["entry.patch.repair"] = "本地资源包已校验，还有部分文件需要补齐。",
                     ["entry.patch.downloading"] = "正在下载资源",
+                    ["entry.patch.localCheck"] = "正在检查本地资源",
+                    ["entry.patch.localReuse"] = "正在整理本地资源",
                     ["entry.patch.validating"] = "正在校验资源……",
+                    ["entry.patch.loading"] = "正在加载资源……",
+                    ["entry.patch.localProgress"] = "{0} / {1}",
                     ["entry.patch.progress"] = "{0} / {1}   {2}/s",
                     ["entry.patch.percent"] = "{0:0}%",
                     ["entry.patch.restart.title"] = "更新完成",
@@ -342,7 +347,13 @@ namespace AstralOath.Client.Bootstrap
             return prompt.Task;
         }
 
-        public void ShowDownload(long receivedBytes, long totalBytes, double bytesPerSecond)
+        // receivedBytes、totalBytes（long）为传输字节与总量，bytesPerSecond（double）为传输速率。无返回值。
+        public void ShowDownload(long receivedBytes, long totalBytes, double bytesPerSecond) =>
+            ShowContentProgress(ContentProgressStage.Download, receivedBytes, totalBytes, bytesPerSecond);
+
+        // stage（ContentProgressStage）为当前阶段，receivedBytes、totalBytes（long）是本阶段字节计数。
+        // bytesPerSecond（double）仅用于传输阶段。无返回值，各阶段复用进度条。
+        public void ShowContentProgress(ContentProgressStage stage, long receivedBytes, long totalBytes, double bytesPerSecond)
         {
             if (!progressFill)
             {
@@ -363,10 +374,19 @@ namespace AstralOath.Client.Bootstrap
                     fill ? White : new Color32(119, 230, 255, 255), sliced: true).rectTransform;
             }
             double fraction = totalBytes > 0 ? Math.Max(0, Math.Min(1, (double)receivedBytes / totalBytes)) : 0;
-            progressStatus.text = L(fraction >= 1 ? "entry.patch.validating" :
-                ImportSelected ? "entry.patch.importing" : "entry.patch.downloading");
-            progressAmount.text = L("entry.patch.progress", Bytes(receivedBytes), Bytes(totalBytes), Bytes(bytesPerSecond));
-            progressPercent.text = L("entry.patch.percent", Math.Floor(fraction * 100));
+            bool transfer = stage == ContentProgressStage.Download;
+            bool finished = fraction >= 1 && (transfer || stage == ContentProgressStage.Verifying);
+            progressStatus.text = L(stage switch
+            {
+                ContentProgressStage.Checking => "entry.patch.localCheck",
+                ContentProgressStage.Reusing => "entry.patch.localReuse",
+                ContentProgressStage.Verifying => finished ? "entry.patch.loading" : "entry.patch.validating",
+                _ => finished ? "entry.patch.validating" : ImportSelected ? "entry.patch.importing" : "entry.patch.downloading"
+            });
+            progressAmount.text = finished ? "" : transfer
+                ? L("entry.patch.progress", Bytes(receivedBytes), Bytes(totalBytes), Bytes(bytesPerSecond))
+                : L("entry.patch.localProgress", Bytes(receivedBytes), Bytes(totalBytes));
+            progressPercent.text = finished ? "" : L("entry.patch.percent", Math.Floor(fraction * 100));
             progressFill.anchorMax = new Vector2((float)fraction, 1);
         }
 

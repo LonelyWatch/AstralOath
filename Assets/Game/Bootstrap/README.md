@@ -10,6 +10,12 @@ Windows 选包只接受本地盘符下的 ZIP，使用 `GetDriveTypeW` 判断卷
 
 `FoundationBootstrap.Awake` 在登录及资源加载前调用 `ClientPreferences.ApplyFrameRate()`，恢复本机的目标帧率。默认 60，可在显示设置中切到 120。启动组件与偏好实现属于 AOT，首次发布此改动要重建 Windows 与 Android 母包。
 
+## 更新阶段与安卓校验
+
+检查本地文件后，先下载或导入缺失的内容，再将可复用文件复制到独立的暂存目录，最后校验完整目录并激活。每个阶段独立显示已处理字节和总量，只有下载和导入显示速率。整理阶段的总量是本地复制量，不计入下载流量。
+
+Android 在 Unity 主线程加载 `AstralDigest`，后台线程用系统 SHA-256 校验至少 128 KiB 的文件，每处理至多 8 MiB 检查一次取消。小文件或平台桥不可用时继续用托管校验。两条路径都要比对签名清单中的长度及完整摘要。旧版可在安装取消或失败后继续使用，已下载的暂存文件在重试时重新核验。
+
 ## Android 英雄语音
 
 安卓 ARM64 客户端使用 FMOD 2.03.15。首次创建音频服务时，`AstralFmod` 用应用类加载器依次加载 `libfmod.so` 和 `libfmodstudio.so`，然后用应用上下文初始化 Java 端设备监听。预览和战斗各自拥有 Studio 系统，最后一个系统释放后注销监听。Core 接口从 `fmod` 导入，Studio 接口从 `fmodstudio` 导入。Windows 仍使用合并版 DLL。
