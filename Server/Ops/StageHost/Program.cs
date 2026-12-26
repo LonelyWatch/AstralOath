@@ -42,7 +42,8 @@ internal static partial class Program
             };
             if (ports.Distinct().Count() != 3 || ports.Any(p => p is < 1024 or > 65535)) throw new ArgumentException();
             step = "检查文件和启动锁，已运行时请回到原窗口";
-            using var manifest = File.Open(Path.Combine(Root, "Files.sha256"), FileMode.Open, FileAccess.Read, FileShare.None);
+            // 正式进程由 Run.lock 互斥。允许在线验签进程同时只读核对同一程序清单。
+            using var manifest = File.Open(Path.Combine(Root, "Files.sha256"), FileMode.Open, FileAccess.Read, live ? FileShare.Read : FileShare.None);
             CheckFiles(manifest, live);
             // 只读演练允许指定测试目录与临时公钥，不接入正式数据库及证书。
             if (args is ["--check-delivery", var sample, var trust])
@@ -88,7 +89,7 @@ internal static partial class Program
         }
     }
 
-    // 从磁盘反向核对清单并拒绝重解析点。Stream manifest 是持有独占锁的摘要文件，bool live 指示正式包。返回 void，发现污染或缺件时抛错。
+    // 从磁盘反向核对清单并拒绝重解析点。Stream manifest 是只读摘要文件，bool live 指示正式包。返回 void，发现污染或缺件时抛错。
     private static void CheckFiles(Stream manifest, bool live)
     {
         using var reader = new StreamReader(manifest, leaveOpen: true);

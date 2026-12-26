@@ -58,17 +58,17 @@ try{
     Write-Sample "$server\Files.sha256" ($hostLines -join [Environment]::NewLine)
     foreach($file in 'Data\auto.cnf','Instance.txt','Run.lock','Settings.fixture','Admin.fixture'){Write-Sample "$state\$file" 'unchanged'}
     $baselines=@{Windows=[guid]::NewGuid().ToString('N');AndroidEtc2=[guid]::NewGuid().ToString('N')}
-    foreach($version in 101,107){
+    foreach($version in 101,107,108){
         $rows=@()
         $platforms=@()
-        $dir=if($version -eq 101){$state}else{"$work\Release"}
+        $dir=if($version -eq 101){$state}elseif($version -eq 107){"$work\Release"}else{"$work\Release108"}
         foreach($channel in 'Windows','AndroidEtc2'){
             $baseline=$baselines[$channel]
             $native=if($channel -eq 'Windows'){'StandaloneWindows64'}else{'Android'}
             $folder="$dir\Content\$channel"
             Write-Sample "$folder\ReplayIdentity.json" @{baselineId=$baseline;archiveId=$archive;packageVersion="foundation-$version";platform=$native}
             Write-Sample "$folder\yooasset\Foundation\Shared.bundle" "sample-$channel"
-            Write-Sample "$folder\yooasset\Foundation\Delta.bundle" "new-$channel-$version"
+            Write-Sample "$folder\yooasset\Foundation\Delta.bundle" "new-$channel-$([Math]::Min($version,107))"
             $files=foreach($path in 'ReplayIdentity.json','yooasset/Foundation/Shared.bundle','yooasset/Foundation/Delta.bundle'){
                 @{path=$path;size=(Get-Item "$folder\$path").Length;sha256=(Sample-Digest "$folder\$path")}
             }
@@ -169,3 +169,52 @@ if((Sample-Digest "$state\Delivery.json") -ne $oldHash){throw 'Manual rollback f
 foreach($file in 'Data\auto.cnf','Instance.txt','Settings.fixture','Admin.fixture'){if([IO.File]::ReadAllText("$state\$file") -cne 'unchanged'){throw 'State changed'}}
 if([IO.File]::ReadAllText("$state\Started.txt") -cne '107,101,'){throw 'Wrong launch count after rollback'}
 Write-Output 'PASS isolated R101 to R107 and rollback with temporary signature verifier, state unchanged.'
+
+# 运行中的服务保持独占锁，读旧文件的客户端不可被中断。测试替身只在看到原子指针后确认。
+Write-Sample "$state\Applied.txt" '101'
+Test-Action Apply $false $switch 'stale acknowledgment without running server'
+$options108=$options.Clone()
+$options108.PreviousDelivery="$work\Release\Delivery.json"
+$options108.ReleaseRoot="$work\Release108"
+$options108.Output="$work\Transfer108"
+& $export @options108 -OnlineOnly
+if(Test-Path "$work\Transfer108\Rollback.cmd"){throw 'Online packages cannot offer rollback'}
+$switch108=[IO.File]::ReadAllText("$work\Transfer108\Switch.ps1").Replace('[Environment]::GetFolderPath("DesktopDirectory")',"'$desktop'").Replace('[IO.Path]::Combine([Environment]::GetFolderPath("CommonApplicationData"),"AstralOathLive")',"'$state'")
+$switch108=$switch108.Replace('$lines.Length -ne 467','$lines.Length -ne 4').Replace('StageHost.exe','TestHost.ps1')
+if($switch108.Contains('GetFolderPath') -or !$switch108.Contains("'True' -ceq 'True'")){throw 'Online-only export missing'}
+$running=[IO.File]::Open("$state\Run.lock",'Open','ReadWrite','None')
+$reader=[IO.File]::OpenRead("$state\Content\Windows\yooasset\Foundation\Delta.bundle")
+try {
+    Test-Action Preflight $true $switch 'online preflight'
+    Test-Action Rollback $false $switch 'online downgrade refused'
+    $active="$state\Active.txt"
+    $withoutFileHash=$switch.Replace('function Assert-Sum(', "function Get-FileHash { throw 'missing optional module' }`nfunction Assert-Sum(")
+    Test-Action Preflight $true $withoutFileHash 'online launcher without Get-FileHash'
+    if(Test-Path $active){throw 'Preflight activated a release'}
+    $watch=Start-ThreadJob -ArgumentList $state -ScriptBlock {
+        param($root)
+        for($i=0;$i -lt 100;$i++){
+            if([IO.File]::Exists("$root\Active.txt") -and [IO.File]::ReadAllText("$root\Active.txt") -ceq '107'){
+                if(![IO.File]::Exists("$root\Releases\R107\Delivery.json")){throw 'Partial release visible'}
+                [IO.File]::WriteAllText("$root\Applied.txt",'107')
+                return
+            }
+            Start-Sleep -Milliseconds 100
+        }
+        throw 'No release switch'
+    }
+    try { Test-Action Apply $true $switch 'hot publish with active downloads and service lock' }
+    finally { $watch | Stop-Job; $watch | Remove-Job }
+    if([IO.File]::ReadAllText($active) -cne '107' -or (Sample-Digest "$state\Delivery.json") -cne $oldHash -or
+       (Sample-Digest "$state\Releases\R107\Delivery.json") -cne (Sample-Digest "$target\Delivery.json") -or
+       [IO.File]::ReadAllText("$state\Started.txt") -cne '107,101,' -or $reader.ReadByte() -lt 0){throw 'Live publish disturbed original server'}
+    Test-Action Apply $true $switch 'repeat after successful online activation'
+    $target=$options108.Output
+    Test-Action Apply $false ($switch108.Replace('TotalSeconds -lt 90','TotalSeconds -lt 1')) 'unconfirmed switch cannot report success'
+    if([IO.File]::ReadAllText($active) -cne '108' -or [IO.File]::ReadAllText("$state\Applied.txt") -cne '107' -or
+       [IO.File]::ReadAllText("$state\Releases\R108\Content\Windows\yooasset\Foundation\Delta.bundle") -cne 'new-Windows-107'){throw 'Publication did not link the most recent release'}
+    Test-Action Apply $false $switch 'cannot overwrite unconfirmed newer release'
+    Write-Sample "$state\Applied.txt" '108'
+    Test-Action Apply $true $switch108 'late acknowledgment on subsequent release'
+    if([IO.File]::ReadAllText("$state\Started.txt") -cne '107,101,'){throw 'Online release restarted service'}
+} finally { $reader.Dispose();$running.Dispose() }

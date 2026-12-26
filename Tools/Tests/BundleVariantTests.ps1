@@ -17,6 +17,10 @@ if ($builder.Substring($builder.IndexOf('private sealed class FoundationBundleBu
     throw 'Bundle caches cannot infer the variant by reading editor state.'
 }
 $launcher = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../InvokeUnity.ps1')
+$package = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../BuildPackage.ps1')
+if (!$package.Contains('{"Android$Texture"}') -or !$launcher.Contains('$androidVariant = $BuildTarget')) {
+    throw 'Android import, HybridCLR setup and compatibility checks must receive the selected texture variant.'
+}
 foreach ($format in 'etc2','astc') {
     if (-not $launcher.Contains("'-setDefaultPlatformTextureFormat', '$format'")) {
         throw "Unity must be told the Android format before import ($format)."

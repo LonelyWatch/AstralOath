@@ -140,6 +140,8 @@ builder.Services.AddSingleton(services => new EchoStore(services.GetRequiredServ
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(
     "foundation_database", failureStatus: HealthStatus.Unhealthy, tags: ["ready"], timeout: TimeSpan.FromSeconds(3));
 builder.Services.AddRequestTimeouts();
+builder.Services.AddSingleton<OnlineContent>();
+builder.Services.AddHostedService(services => services.GetRequiredService<OnlineContent>());
 builder.Services.AddArena();
 builder.Services.AddSingleton<TowerCatalog>();
 builder.Services.AddSingleton<TowerStore>();

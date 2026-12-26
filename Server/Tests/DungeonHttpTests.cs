@@ -12,7 +12,7 @@ public sealed partial class DungeonHttpTests
     private const string Api="/api/dungeons";
     private const string Realm="undying-memory";
 
-    /// <summary>无参数，返回 Task。用首发英雄和正式怪物表检查 080、091、092 顺序升级、独立进度和培养闭环。</summary>
+    /// <summary>无参数，返回 Task。用首发英雄和正式怪物表检查 080、091、092、096 顺序升级、独立进度和培养闭环。</summary>
     [MySqlFact]
     public async Task StarterDataSurvivesRetryAndFreshPlayersCanEarnAndEnhanceGear()
     {
@@ -61,8 +61,12 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(1, await f.Execute(bossSql));
         Assert.Equal(0, await f.Execute(bossSql));
         Assert.Equal(before+1, await f.Count(revision));
+        string statsSql = DungeonMigration("096DungeonStats");
+        Assert.Equal(1, await f.Execute(statsSql));
+        Assert.Equal(0, await f.Execute(statsSql));
+        Assert.Equal(before+2, await f.Count(revision));
         Assert.True(JsonNode.DeepEquals(catalog, JsonNode.Parse(await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Fixture.Source("../Monsters/Catalog.json")),
+        Assert.True(JsonNode.DeepEquals(DungeonSummons(),
             JsonNode.Parse(await f.Text("SELECT CAST(monsters AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
         Assert.True(JsonNode.DeepEquals(enemies, JsonNode.Parse(await f.Text("SELECT CAST(enemies AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
 

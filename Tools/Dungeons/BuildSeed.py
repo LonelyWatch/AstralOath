@@ -30,7 +30,8 @@ def encoded_documents(catalog,enemies,monsters, *, historical_sets=False):
     return encoded
 
 def render_seed(catalog,enemies,monsters=None):
-    encoded=encoded_documents(catalog,enemies,source_monsters(enemies) if monsters is None else monsters)
+    registry = source_monsters(enemies) if monsters is None else monsters
+    encoded=encoded_documents(catalog,enemies,dungeon_registry(registry))
     return "INSERT INTO dungeon_config(realm_id,revision,catalog,enemies,monsters) VALUES('undying-memory',1,"+','.join(encoded)+");\n"
 
 def render_wave_upgrade(catalog,enemies,monsters=None):
@@ -94,13 +95,27 @@ def historical_roster(catalog, enemies, monsters):
     return enemies, monsters
 
 
+# 只还原副本配置的召唤曲线，保持共享战斗目录和已冻结对局的规则标识不变。
+def dungeon_registry(monsters):
+    _, original, _, boosted = migration_documents("092DungeonBoss.sql")
+    if monsters["statProfiles"] != boosted["statProfiles"]:
+        raise ValueError("Unexpected changes in the shared summon profiles.")
+    return dict(monsters, statProfiles=original["statProfiles"])
+
+
+def boosted_roster(catalog, monsters):
+    from AuthorWaves import compose
+    tuning = json.loads(CATALOG.with_name("BossWaves.json").read_text(encoding="utf-8"))
+    return compose(catalog, monsters, dict(tuning, statPercent=120))
+
+
 # 参数 catalog、enemies 是最新关卡与敌阵字典，monsters 是可选独立怪物目录字典。返回 str，仅原子升级受支持旧配置。
 def render_boss_upgrade(catalog, enemies, monsters=None):
     monsters = source_monsters(enemies) if monsters is None else monsters
-    _, updated, registry = encoded_documents(catalog, enemies, monsters)
     old, prior_registry = historical_roster(catalog, enemies, monsters)
     if old == enemies or prior_registry == monsters:
         raise ValueError("No reviewed boss upgrade found.")
+    _, updated, registry = encoded_documents(catalog, boosted_roster(catalog, monsters), monsters)
     _, baseline, prior = encoded_documents(catalog, old, prior_registry)
     # 按模板 ID 连接并保留运营人员调过的数值，即使是同一模板内的另一属性也分别判断。
     updates = []
@@ -133,6 +148,70 @@ JOIN (
 SET dest.enemies=JSON_SET(patch.bosses,'$.templates',patch.templates),
     dest.monsters=patch.registry, dest.revision=dest.revision+1
 WHERE patch.matches_found=JSON_LENGTH(patch.bosses,'$.templates');
+"""
+
+
+# 096 只改仍为旧默认值的字段。模板按 ID、召唤物按等级定位，保留运营调整和数组原序。
+def render_stat_upgrade(catalog, enemies, monsters=None):
+    from EnemyConfig import STAT_BOUNDS
+    monsters = source_monsters(enemies) if monsters is None else monsters
+    registry = dungeon_registry(monsters)
+    encoded_documents(catalog, enemies, registry)
+    _, _, before, previous = migration_documents("092DungeonBoss.sql")
+    if (document_digest(enemies) != "44bc594632c07d96e3a9d3d48f22a6dda8d6b146903062652510fd736a9b35e8" or
+            before != boosted_roster(catalog, monsters) or previous != monsters):
+        raise ValueError("Only the original dungeon stat budget can be restored.")
+    templates = [[a["id"], a["stats"], b["stats"]]
+                 for a, b in zip(before["templates"], enemies["templates"], strict=True)]
+    anchors = [[a["level"], a, b] for a, b in zip(previous["statProfiles"][0]["anchors"],
+                                                 registry["statProfiles"][0]["anchors"], strict=True)]
+
+    def patch(rows, summons=False):
+        data = json.dumps(rows, sort_keys=True, separators=(",", ":")).encode().hex().upper()
+        prefix = "$." if summons else "$.stats."
+        path = "src.enemies,'$.templates[*]'"
+        join = ""
+        extra = ""
+        key = "id"
+        if summons:
+            key = "level"
+            extra = "p.profile_pos, "
+            join = """JOIN JSON_TABLE(src.monsters,'$.statProfiles[*]' COLUMNS(
+        profile_pos FOR ORDINALITY, profile_id VARCHAR(80) PATH '$.id', anchors JSON PATH '$.anchors'
+    )) AS p ON BINARY p.profile_id=BINARY 'normal'
+    """
+            path = "p.anchors,'$[*]'"
+        updates = []
+        for field in STAT_BOUNDS:
+            attr = f"'{prefix}{field}'"
+            updates.append(f"{attr},IF(JSON_EXTRACT(t.item,{attr})=JSON_EXTRACT(x.old_stats,'$.{field}'),"
+                           f"JSON_EXTRACT(x.new_stats,'$.{field}'),JSON_EXTRACT(t.item,{attr}))")
+        changes = ",\n                    ".join(updates)
+        return f"""SELECT src.realm_id, src.revision, {extra}t.pos,
+        JSON_ARRAYAGG(IF(x.lookup_id IS NULL,t.item,JSON_SET(t.item,
+                    {changes})))
+            OVER (PARTITION BY src.realm_id ORDER BY t.pos
+                  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS items
+    FROM dungeon_config AS src
+    {join}JOIN JSON_TABLE({path} COLUMNS(
+        pos FOR ORDINALITY, item JSON PATH '$', lookup_id VARCHAR(128) PATH '$.{key}')) AS t ON TRUE
+    LEFT JOIN JSON_TABLE(CAST(CONVERT(0x{data} USING utf8mb4) AS JSON),'$[*]' COLUMNS(
+        lookup_id VARCHAR(128) PATH '$[0]', old_stats JSON PATH '$[1]', new_stats JSON PATH '$[2]')) AS x
+        ON BINARY t.lookup_id=BINARY x.lookup_id
+    WHERE src.realm_id='undying-memory'"""
+
+    return f"""UPDATE dungeon_config AS dest
+JOIN (
+    {patch(templates)}
+) AS e ON dest.realm_id=e.realm_id AND dest.revision=e.revision AND e.pos=1
+JOIN (
+    {patch(anchors, True)}
+) AS a ON dest.realm_id=a.realm_id AND dest.revision=a.revision AND a.pos=1
+SET dest.enemies=JSON_SET(dest.enemies,'$.templates',e.items),
+    dest.monsters=JSON_SET(dest.monsters,CONCAT('$.statProfiles[',a.profile_pos-1,'].anchors'),a.items),
+    dest.revision=dest.revision+1
+WHERE JSON_EXTRACT(dest.enemies,'$.templates')<>e.items
+   OR JSON_EXTRACT(dest.monsters,CONCAT('$.statProfiles[',a.profile_pos-1,'].anchors'))<>a.items;
 """
 
 
@@ -471,8 +550,8 @@ def checked_output(path):
 
 
 # output 为制品输出路径，互斥的 *_upgrade 布尔参数指定增量，默认生成完整种子。返回 dict，含路径、模式和摘要。
-def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False, reward_upgrade=False):
-    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade, reward_upgrade)) > 1:
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False, reward_upgrade=False, stat_upgrade=False):
+    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade, reward_upgrade, stat_upgrade)) > 1:
         raise ValueError("Choose only one upgrade mode.")
     output = checked_output(output)
     documents, pins = [], []
@@ -489,7 +568,9 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
     if len(documents[0]["stages"]) == 56 and (xp_upgrade or boss_upgrade):
         documents[0] = before_rewards(documents[0])
         pins[0] = document_digest(documents[0])
-    render = (render_reward_upgrade if reward_upgrade else render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
+    if boss_upgrade or reward_upgrade:
+        pins[1] = document_digest(boosted_roster(documents[0], monsters))
+    render = (render_stat_upgrade if stat_upgrade else render_reward_upgrade if reward_upgrade else render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
               else render_wave_upgrade if wave_upgrade else render_seed)
     if level_upgrade or set_upgrade or starter_upgrade or xp_upgrade:
         documents[1], monsters = historical_roster(*documents, monsters)
@@ -516,7 +597,7 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
             "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,"setUpgrade":set_upgrade,"starterUpgrade":starter_upgrade,"xpUpgrade":xp_upgrade,
-            "bossUpgrade":boss_upgrade, "rewardUpgrade":reward_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
+            "bossUpgrade":boss_upgrade, "rewardUpgrade":reward_upgrade, "statUpgrade":stat_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
 # 无参数，解析命令行指定的导出目标和迁移模式。返回 int，0 为成功，1 为配置或输出异常。
@@ -524,6 +605,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Explicit ASCII .artifacts or absolute D-drive output; never a product migration")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--stat-upgrade', action='store_true', help='Restore default dungeon stats and summon anchors without changing overrides.')
     mode.add_argument('--reward-upgrade',action='store_true',help='Update low-tier material stages still granting original rewards.')
     mode.add_argument('--boss-upgrade',action='store_true',help='Install genuine Spirit bosses and extra guard waves at rank 40 or higher.')
     mode.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
@@ -534,7 +616,7 @@ def main():
     mode.add_argument('--starter-upgrade',action='store_true',help='Append the seven starter stages without replacing the original tiers.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade, reward_upgrade=args.reward_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade, reward_upgrade=args.reward_upgrade, stat_upgrade=args.stat_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

@@ -101,6 +101,11 @@ internal static partial class Program
                 id = value;
             }
             env["Content__Root"] = content;
+            if (File.Exists(deliveryKey))
+            {
+                env["Content__OnlineRoot"] = State;
+                env["Content__DeliveryKey"] = deliveryKey;
+            }
             env["BattleReplay__PresentationArchiveId"] = id!;
         }
         else if (File.Exists(deliveryKey)) throw new InvalidDataException();

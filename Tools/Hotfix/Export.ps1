@@ -7,7 +7,8 @@ param(
     [Parameter(Mandatory)][string]$ReleaseRoot,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z')][string]$HostFolder,
-    [Parameter(Mandatory)][ValidatePattern('\A[0-9a-fA-F]{64}\z')][string]$HostDigest
+    [Parameter(Mandatory)][ValidatePattern('\A[0-9a-fA-F]{64}\z')][string]$HostDigest,
+    [switch]$OnlineOnly
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -97,8 +98,10 @@ foreach($name in 'Windows','AndroidEtc2'){
 if((Get-LocalDigest "$drop\Delivery.json") -cne $next){throw '导出期间交付回执已变化'}
 $script=[IO.File]::ReadAllText("$PSScriptRoot\Switch.ps1").Replace('@OldReceipt@',$prior).Replace('@NewReceipt@',$next).Replace('@ProgramHash@',$HostDigest.ToLowerInvariant())
 $script=$script.Replace('@HostFolder@',$HostFolder).Replace('@Previous@',[string]$old.contentVersion).Replace('@Target@',[string]$new.contentVersion)
+$script=$script.Replace('@OnlineOnly@',$OnlineOnly.IsPresent.ToString())
 [IO.File]::WriteAllText("$drop\Switch.ps1",$script,[Text.UTF8Encoding]::new($true))
 foreach($mode in 'Preflight','Apply','Rollback'){
+    if($OnlineOnly -and $mode -eq 'Rollback'){continue}
     $cmd=@('@echo off','setlocal DisableDelayedExpansion',('"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0Switch.ps1" -Mode '+$mode),'if errorlevel 1 (pause & exit /b 1)','pause')
     [IO.File]::WriteAllLines("$drop\$mode.cmd",$cmd,[Text.Encoding]::ASCII)
 }

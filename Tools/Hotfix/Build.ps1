@@ -80,6 +80,7 @@ if([IO.Path]::GetDirectoryName($run) -ine "$repo\.artifacts\QuickPackage" -or [I
 $batch=[IO.File]::ReadAllText("$run\Complete.json")|ConvertFrom-Json
 $plan=[IO.File]::ReadAllText("$run\Plan.json")|ConvertFrom-Json
 Assert-HotfixBatch $plan $batch $left
+& "$PSScriptRoot/TextureGuard.ps1" -Previous $left -Batch $batch
 $label="R$($plan.contentVersion)"
 $drop="$work\$label\$($label)Update"
 $receipt="$history\$label\Delivery.json"
@@ -93,7 +94,7 @@ if($LASTEXITCODE){throw '正式启动器拒绝该批次，未导出'}
 Assert-PublicRelease (Get-PublicRelease $settings) $left
 [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($drop))
 [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($receipt))
-& "$PSScriptRoot/Export.ps1" -PreviousDelivery $previous -ReleaseRoot $stage -Output $drop -HostFolder $local.HostFolder -HostDigest $pin
+& "$PSScriptRoot/Export.ps1" -PreviousDelivery $previous -ReleaseRoot $stage -Output $drop -HostFolder $local.HostFolder -HostDigest $pin -OnlineOnly
 [IO.File]::Copy("$drop\Delivery.json",$receipt)
 Write-Host "已验签。只需复制整个文件夹到远程桌面 $drop"
-Write-Host '未自动停服或发布。确认无人战斗后在原开服窗口输入 STOP 并回车，正常停服后双击传输目录里的 Apply.cmd。'
+Write-Host '保持新版正式服运行，双击传输目录里的 Apply.cmd 在线发布，服务器确认后在开发机运行 Check.cmd。'

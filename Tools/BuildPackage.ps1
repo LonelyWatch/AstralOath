@@ -253,7 +253,7 @@ try {
         $common = @('-Unity',$unity,'-ProjectName',$target.projectName,'-ReportRoot',$targetReport,'-TimeoutSeconds',"$TimeoutSeconds")
         if ($settings.Development) { $common += '-Development' }
         if ($settings.DevelopmentHttp) { $common += '-DevelopmentHttp' }
-        $buildTarget = if ($target.variant -eq 'Win64') {'Win64'} else {'Android'}
+        $buildTarget = if ($target.variant -eq 'Win64') {'Win64'} else {"Android$Texture"}
         Run-Tool (Join-Path $PSScriptRoot 'InvokeUnity.ps1') (@('-Mode','Prepare') + $common) ($target.variant + 'Prepare')
         # 已分发的修订安装包与初版共用热更母包。仅在隔离镜像中按精确字节还原已审差异，此后仍须完整核验。
         if ($DailyHotfix -and $daily.RestoreInputs) {

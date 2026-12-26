@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Prepare','Compile','ImportTmp','Generate','EditMode','PlayMode','Windows','AndroidAstc','AndroidEtc2','HotWindows','HotAndroidAstc','HotAndroidEtc2','InstallHybridCLR','CheckHybridCLR','CheckCompatibility','CharacterLabWindows','GenerateCharacterLab','ValidateCharacterLab')]
+    [ValidateSet('Prepare','Compile','ImportTmp','Generate','EditMode','PlayMode','Windows','AndroidAstc','AndroidEtc2','HotWindows','HotAndroidAstc','HotAndroidEtc2','InstallHybridCLR','CheckHybridCLR','CheckCompatibility','CharacterLabWindows','GenerateCharacterLab','ValidateCharacterLab','RefreshGearCards')]
     [string]$Mode = 'Compile',
     [string]$Unity = 'C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe',
     [ValidatePattern('^Unity[A-Za-z0-9_-]*$')]
@@ -24,7 +24,7 @@ param(
     [string]$SigningKey,
     [switch]$SkipSigning,
     [string]$OfflinePath,
-    [ValidateSet('Win64','Android')][string]$BuildTarget,
+    [ValidateSet('Win64','Android','AndroidEtc2','AndroidAstc')][string]$BuildTarget,
     [ValidateRange(1, 14400)][int]$TimeoutSeconds = 3600
 )
 # AstralOath naming bootstrap
@@ -111,10 +111,12 @@ if ($Mode -in 'EditMode','PlayMode') {
 $arguments = @('-batchmode','-projectPath',"`"$project`"",'-logFile',"`"$log`"")
 if (-not $Graphics) { $arguments += '-nographics' }
 if ($Mode -in 'Windows','HotWindows','CharacterLabWindows') { $BuildTarget = 'Win64' }
-if ($Mode -in 'AndroidAstc','AndroidEtc2','HotAndroidAstc','HotAndroidEtc2') { $BuildTarget = 'Android' }
+$androidVariant = $BuildTarget
+if ($Mode -in 'AndroidAstc','AndroidEtc2','HotAndroidAstc','HotAndroidEtc2') { $androidVariant = $Mode }
+if ($androidVariant -in 'AndroidAstc','AndroidEtc2','HotAndroidAstc','HotAndroidEtc2') { $BuildTarget = 'Android' }
 if ($BuildTarget) { $arguments += @('-buildTarget', $BuildTarget) }
-if ($Mode -in 'AndroidEtc2','HotAndroidEtc2') { $arguments += @('-setDefaultPlatformTextureFormat', 'etc2') }
-if ($Mode -in 'AndroidAstc','HotAndroidAstc') { $arguments += @('-setDefaultPlatformTextureFormat', 'astc') }
+if ($androidVariant -in 'AndroidEtc2','HotAndroidEtc2') { $arguments += @('-setDefaultPlatformTextureFormat', 'etc2') }
+if ($androidVariant -in 'AndroidAstc','HotAndroidAstc') { $arguments += @('-setDefaultPlatformTextureFormat', 'astc') }
 if ($DevelopmentHttp) { $arguments += '-astral-dev-http' }
 if ($Development) { $arguments += '-astral-development' }
 if ($Minimal) { $arguments += '-astral-minimal' }
@@ -144,6 +146,7 @@ foreach ($name in $bindings.Keys) {
 }
 switch ($Mode) {
     'Compile' { $arguments += '-quit' }
+    'RefreshGearCards' { $arguments += @('-quit','-executeMethod','AstralOath.Editor.GearCardImporter.Refresh') }
     { $_ -in 'EditMode','PlayMode' } {
         $arguments += @('-runTests','-testPlatform',$Mode,'-testResults',"`"$(Join-Path $reports "$Mode.xml")`"")
         if ($TestFilter) { $arguments += @('-testFilter', $TestFilter) }
@@ -170,13 +173,20 @@ switch ($Mode) {
 }
 $oldToolRoot = $env:ASTRAL_BUILD_TOOL_ROOT
 $oldSigningKey = $env:ASTRAL_SIGNING_KEY
+$oldSourceRoot = $env:ASTRAL_SOURCE_ROOT
 try {
     $env:ASTRAL_BUILD_TOOL_ROOT = $repo
+    # 隔离工程不会复制本机 .artifacts，首次导入装备图册前传入同一只读来源。
+    $hint = Join-Path $repo '.artifacts/GearCards/SourceRoot.txt'
+    if ([string]::IsNullOrWhiteSpace($oldSourceRoot) -and [IO.File]::Exists($hint)) {
+        $env:ASTRAL_SOURCE_ROOT = [IO.File]::ReadAllText($hint).Trim()
+    }
     if ($isCharacterLab) { $env:ASTRAL_SIGNING_KEY = $null } elseif ($SigningKey) { $env:ASTRAL_SIGNING_KEY = [IO.Path]::GetFullPath($SigningKey, (Get-Location).ProviderPath) }
     $process = Start-Process -FilePath $Unity -ArgumentList $arguments -WindowStyle Hidden -PassThru
 } finally {
     $env:ASTRAL_BUILD_TOOL_ROOT = $oldToolRoot
     $env:ASTRAL_SIGNING_KEY = $oldSigningKey
+    $env:ASTRAL_SOURCE_ROOT = $oldSourceRoot
 }
 if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
     $process.Kill($true)
@@ -184,6 +194,12 @@ if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
 }
 Write-Output "Unity $Mode exit=$($process.ExitCode); log=$log"
 if ($process.ExitCode -ne 0) { Get-Content -LiteralPath (Resolve-NamePath -Path $log) -Tail 70; exit $process.ExitCode }
+if ($Mode -in 'Windows','AndroidAstc','AndroidEtc2','HotWindows','HotAndroidAstc','HotAndroidEtc2') {
+    . "$PSScriptRoot/GearPackage.ps1"
+    $built = @(Select-String -LiteralPath $log -Pattern '^ASTRAL_BUILD_OK (.+)$')
+    if ($built.Count -ne 1) { throw '无法确定本次构建的资源输出目录。' }
+    Assert-GearPackage (Join-Path $built[0].Matches[0].Groups[1].Value.Trim() 'bundles')
+}
 if ($Mode -in 'EditMode','PlayMode') {
     $result = Join-Path $reports "$Mode.xml"
     if (-not (Test-Path -LiteralPath (Resolve-NamePath -Path $result))) { throw 'Unity did not produce a test report' }

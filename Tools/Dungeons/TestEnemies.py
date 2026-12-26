@@ -152,12 +152,12 @@ class EnemyTests(unittest.TestCase):
             for field in ('id','level','rank'):
                 self.assertEqual(prior[field],current[field])
 
-    # self 为测试上下文。返回 None，核对提档前快照、全部模板的八项属性和同一模板跨波共用时的单次加成。
-    def test_all_monster_templates_receive_twenty_percent_once(self):
+    # self 为测试上下文。返回 None，核对全部模板的八项属性与提档前快照一致，并保留现有跨波编排。
+    def test_all_monster_templates_return_to_original_budget(self):
         from AuthorWaves import compose
         from EnemyConfig import STAT_BOUNDS
         tuning = read_json(CATALOG.with_name('BossWaves.json'))
-        self.assertEqual(120,tuning.get('statPercent'))
+        self.assertEqual(100,tuning.get('statPercent'))
         tuning['statPercent'] = 100
         baseline = compose(read_json(CATALOG), read_json(ROOT / 'Config/Monsters/Catalog.json'), tuning)
         self.assertEqual('44bc594632c07d96e3a9d3d48f22a6dda8d6b146903062652510fd736a9b35e8',
@@ -167,7 +167,7 @@ class EnemyTests(unittest.TestCase):
             self.assertEqual(old['id'],new['id'])
             self.assertEqual(set(STAT_BOUNDS),set(new['stats']))
             for key, value in old['stats'].items():
-                self.assertEqual(min(STAT_BOUNDS[key][1],round(value * 1.2)),new['stats'][key],old['id']+'.'+key)
+                self.assertEqual(value,new['stats'][key],old['id']+'.'+key)
         self.assertEqual(baseline['formations'],self.enemies['formations'])
 
     # self 为测试上下文。返回 None，确保非法倍率被拒绝，高倍率受各字段上限约束且不会把零值抬高。
@@ -269,7 +269,23 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(3, len(encoded))
         self.assertEqual(self.catalog, json.loads(bytes.fromhex(encoded[0]).decode("utf-8")))
         self.assertEqual(self.enemies, json.loads(bytes.fromhex(encoded[1]).decode("utf-8")))
-        self.assertEqual(read_json(ROOT/'Config/Monsters/Catalog.json'),json.loads(bytes.fromhex(encoded[2]).decode('utf-8')))
+        registry=read_json(ROOT/'Config/Monsters/Catalog.json')
+        registry['statProfiles']=BuildSeed.before_bosses()[1]['statProfiles']
+        self.assertEqual(registry,json.loads(bytes.fromhex(encoded[2]).decode('utf-8')))
+
+    def test_stat_reset_preserves_rosters_and_reproduces_migration(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".artifacts") as folder:
+            output = Path(folder) / "096DungeonStats.sql"
+            write_seed(output, stat_upgrade=True)
+            self.assertEqual((MIGRATIONS / output.name).read_text(encoding="ascii"), output.read_text(encoding="ascii"))
+        old, summons = migration_documents("096DungeonStats.sql")
+        self.assertEqual(100, len(old))
+        self.assertEqual(7, len(summons))
+        self.assertEqual([t["stats"] for t in self.enemies["templates"]], [r[2] for r in old])
+        self.assertEqual(BuildSeed.before_bosses()[1]["statProfiles"][0]["anchors"], [r[2] for r in summons])
+        self.enemies["templates"][0]["stats"]["attack"] += 1
+        with self.assertRaises(ValueError):
+            BuildSeed.render_stat_upgrade(self.catalog, self.enemies)
 
     def test_seed_is_independent_of_object_key_insertion_order(self):
         reordered = dict(reversed(list(self.catalog.items())))

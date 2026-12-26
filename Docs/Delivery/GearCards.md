@@ -2,6 +2,14 @@
 
 本文保留首次接入速度与暴击套装时的记录。现行掉落、选图和生效规则见[全部 24 套装备](EquipmentSets.md)。
 
+## 发行包遗漏排查
+
+R83、R84 的打包镜像没有收到主工程的装备图源路径。`GearCards.gearart` 被导成 DefaultAsset，因而丢失英雄图集的装备依赖。实机只能显示少量兜底徽记，同部位装备反复使用竞技场图案。此问题与已获得的装备实例、服务器数值无关。
+
+在打包机配置 `ASTRAL_SOURCE_ROOT` 或主工程私有的 `.artifacts/GearCards/SourceRoot.txt`。镜像继承前者，缺省时由启动脚本在本次进程内读取后者。修复已缓存的错误导入时，对对应镜像执行 `Tools/InvokeUnity.ps1 -Mode RefreshGearCards -ProjectName UnityPackWindows -BuildTarget Win64 -Graphics -NoSync`。安卓改用 `UnityPackEtc2` 和 `AndroidEtc2`。仅对已准备好的本项目打包镜像使用该命令。
+
+构建后检查 Foundation 报告中的 `home/hero-art` 直接依赖，缺图册时中止签名。回归覆盖 24 个套装徽记和 5,760 种套装、档位、部位、品质组合。仍须用实际签名产物检查双端背包和详情。
+
 ## 配置装备名称和默认描述
 
 在[装备图册](../../Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/GearCards.gearart)中绑定文案 ID，在[中文表](../../Assets/Game/Modules/Arena/Configs/ArenaZhHans.json)中写文字。两份配置随客户端内容一起更新。已有的背包实例按最新配置展示，无须重新掉落。

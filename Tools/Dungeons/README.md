@@ -1,5 +1,7 @@
 # 副本校验与仿真
 
+当前副本使用 100% 预算。运行 `python -B Tools/Dungeons/AuthorWaves.py` 生成敌阵，运行 `python -B Tools/Dungeons/BuildSeed.py --stat-upgrade --output .artifacts/096DungeonStats.sql` 复核 [096](../../Server/Host/Foundation/Migrations/096DungeonStats.sql)。从 092 提取原默认值，按模板 ID 和召唤物等级逐项比较。完整种子和迁移均恢复 056 召唤属性，保留共享目录和已冻结的旧战斗。历史 092、094 仍按当时 120% 预算生成。
+
 从仓库根目录运行 `python Tools/Dungeons/BuildSeed.py --reward-upgrade --output .artifacts/094DungeonRewards.sql` 可复核 [094](../../Server/Host/Foundation/Migrations/094DungeonRewards.sql)。生成器按关卡 ID 对照旧默认奖励与当前目录的 13 项调整，旧版迁移仍使用当时的奖励。用 `python -m unittest discover -s Tools/Dungeons -p "Test*.py"` 验证新旧迁移、相邻档位收益及基础配置。
 
 在 [BossWaves.json](../../Config/Dungeons/BossWaves.json) 修改首领、二波守卫或逐档强度后，先运行 `AuthorWaves.py`，再用 `BuildSeed.py --boss-upgrade` 重建 [092 迁移](../../Server/Host/Foundation/Migrations/092DungeonBoss.sql)候选。已应用的迁移不得改写。工具从 056、058、066、080 的历史配置恢复 091 前后未变的数值基线，每次都从同一份预算计算。历史导出校验本期敌阵来源后按当期怪物和波次投影，避免把新首领写进旧脚本。
@@ -43,7 +45,7 @@ python -B Tools/Dungeons/BuildSeed.py --boss-upgrade --output .artifacts/Dungeon
 
 `AuthorWaves.py` 按关卡开放等级生成两波或三波，40 级及以上加入第二波守卫，末波固定一名已登记的精灵首领。各档预算生成后按 `statPercent` 统一缩放八项属性，按模板处理一次。修改倍率时同时核对怪物目录的独立召唤物属性。脚本只输出敌阵和本地校验收据，不写关卡经济字段。`EnemyConfig.py` 逐行校验所有定义、原身份、波次、槽位及配置路径，未知内容不能回退为其他单位。改变编排策略时同时维护作者、消费者与实际波次验收。
 
-`TestEnemies.py` 用 100% 配置重建上调前的 100 个模板并核对原始摘要，再逐项检查 120% 后的属性和跨波共享。测试不读取本地快照。两项旧养成标定保留原断言及默认运行行为，可通过 `Category=DungeonBalance` 单独筛选。
+`TestEnemies.py` 用 100% 配置重建上调前的 100 个模板并核对原始摘要，再逐项检查恢复后的属性、召唤配置和历史迁移。测试不读取本地快照。两项旧养成标定保留原断言及默认运行行为，可通过 `Category=DungeonBalance` 单独筛选。
 
 回归覆盖56关完整性、整万概率、可调门槛与稳定ID、合法资源/家族、可选历史审计、路径边界、布尔冒充整数、全部敌阵定义与引用、半返体、有限战斗时长和低档持续可选。默认校验、来源审计与数据库/客户端验收分开；纯Python通过不能替代权威发奖、回放或Native验证。职责见[配置模块](../../Config/Dungeons/README.md)。
 

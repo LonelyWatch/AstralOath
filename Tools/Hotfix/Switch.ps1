@@ -1,11 +1,15 @@
 #requires -Version 5.1
-# Mode（string）为 Preflight、Apply 或 Rollback。返回退出码。预检不影响服务，离线切换成功且释放锁后启动原服务。
+# Mode 为预检、发布或旧版离线恢复。在线发布只提交本地指针，不启动或停止服务。
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidateSet('Preflight','Apply','Rollback')][string]$Mode)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $desktop=[Environment]::GetFolderPath("DesktopDirectory")
 $state=[IO.Path]::Combine([Environment]::GetFolderPath("CommonApplicationData"),"AstralOathLive")
+$origin=$state
+$appliedFile="$state\Applied.txt"
+$activeFile="$state\Active.txt"
+$release="$state\Releases\R@Target@"
 $new="$desktop\@HostFolder@"
 $backup="$state\R@Previous@BeforeR@Target@"
 $stage="$state\R@Target@Pending"
@@ -28,7 +32,14 @@ function Assert-LocalPath([string]$path) {
 # path（string）为文件，hash（string）为预期 SHA-256。返回 void，确认文件没有被替换。
 function Assert-Sum([string]$path,[string]$hash) {
     Assert-LocalPath $path
-    if($hash -cnotmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ine $hash){throw 'digest'}
+    if($hash -cnotmatch '^[0-9a-f]{64}$'){throw 'digest'}
+    # 从其他 PowerShell 宿主启动的 Windows PowerShell 可能没有加载 Get-FileHash。
+    $sha=[Security.Cryptography.SHA256]::Create()
+    $stream=$null
+    try{
+        $stream=[IO.File]::OpenRead($path)
+        if([BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') -ine $hash){throw 'digest'}
+    }finally{if($stream){$stream.Dispose()};$sha.Dispose()}
 }
 # dir（string）为程序目录，pin（string）为程序清单摘要。返回 void，在执行启动器前核对程序及依赖。
 function Assert-Program([string]$dir,[string]$pin) {
@@ -43,12 +54,12 @@ function Assert-Delivery([string]$root,[string]$hash) {
     & "$new\StageHost.exe" --check-delivery $root "$new\DeliveryKey.json" *> $null
     if($LASTEXITCODE){throw 'delivery check'}
 }
-# online（bool）为真时仅预备新增文件。返回 void。停服后硬链接通过签名核验的未改动文件。
+# online 为真时仅预备新增文件。完整组装时通过硬链接复用旧文件，全程只读旧版。
 function New-Stage([bool]$online) {
-    Assert-Sum "$state\Delivery.json" $prior
+    Assert-Sum "$origin\Delivery.json" $prior
     Assert-Sum "$PSScriptRoot\Delivery.json" $next
     $index=@{}
-    $before=[IO.File]::ReadAllText("$state\Delivery.json")|ConvertFrom-Json
+    $before=[IO.File]::ReadAllText("$origin\Delivery.json")|ConvertFrom-Json
     $after=[IO.File]::ReadAllText("$PSScriptRoot\Delivery.json")|ConvertFrom-Json
     if($before.contentVersion -ne [int]'@Previous@' -or $after.contentVersion -ne [int]'@Target@' -or $after.archiveId -cne $before.archiveId){throw 'version'}
     foreach($row in $before.files){
@@ -70,7 +81,7 @@ function New-Stage([bool]$online) {
         }
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($to))
         if($shared){
-            $from="$state\Content\$($index[$hash])"
+            $from="$origin\Content\$($index[$hash])"
             Assert-LocalPath $from
             New-Item -ItemType HardLink -Path $to -Target $from -ErrorAction Stop|Out-Null
         }else{
@@ -88,6 +99,86 @@ function New-Stage([bool]$online) {
         [IO.File]::Move($temp,"$stage\Delivery.json")
     }
     Assert-Sum "$stage\Delivery.json" $next
+}
+# 仅已启动的新版正式服可以确认发布。不要将上次写入的回执当作正在运行的证明。
+function Assert-Running {
+    Assert-LocalPath "$state\Run.lock"
+    try { $probe=[IO.File]::Open("$state\Run.lock",'Open','ReadWrite','None') }
+    catch [IO.IOException] {
+        if(($_.Exception.HResult -band 65535) -in 32,33){return}
+        throw
+    }
+    $probe.Dispose()
+    throw 'not running'
+}
+function Read-Version([string]$file) {
+    Assert-LocalPath $file
+    $value=[IO.File]::ReadAllText($file).TrimEnd([char[]]@("`r","`n"))
+    if($value -cnotmatch '\A(0|[1-9][0-9]{0,9})\z'){throw 'invalid pointer'}
+    return [int]$value
+}
+function Publish-Online {
+    $script:step='在线发布不允许降级，请将修复内容发布为更高版本'
+    if($Mode -eq 'Rollback'){throw 'no downgrade'}
+    $script:step='请先启动新版正式服并等待资源就绪，检查是否存在旧版未完成的切换'
+    if([IO.File]::Exists($journal)){throw 'unfinished transition'}
+    Assert-Running
+    Assert-LocalPath $release
+    Assert-LocalPath $activeFile
+    $current=Read-Version $appliedFile
+    $requested=if([IO.File]::Exists($activeFile)){Read-Version $activeFile}else{0}
+    $script:step='检查服务器已生效版本与当前待发布版本，禁止覆盖其他批次'
+    if($current -eq [int]'@Target@' -and $requested -eq $current){
+        Assert-Sum "$release\Delivery.json" $next
+        Write-Host '服务器已确认 R@Target@，无需重复发布。'
+        return
+    }
+    if($current -ne [int]'@Previous@' -or $requested -notin @(0,$current,[int]'@Target@')){throw 'version conflict'}
+    $previous="$state\Releases\R@Previous@"
+    Assert-LocalPath $previous
+    if([IO.Directory]::Exists($previous)){$script:origin=$previous}
+    Assert-Sum "$origin\Delivery.json" $prior
+    $script:step='核对正式服启动器和增量文件，请确认已安装在线发布升级包'
+    Assert-Program $new '@ProgramHash@'
+    if(![IO.Directory]::Exists($release)){
+        if($requested -eq [int]'@Target@'){throw 'missing release'}
+        New-Stage ($Mode -eq 'Preflight')
+        if($Mode -eq 'Preflight'){
+            Write-Host '增量预检通过。保持正式服运行，双击 Apply.cmd 完成验签并发布。'
+            return
+        }
+        $script:step='验证双端签名和全量资源'
+        Write-Host '正在校验双端发布目录，当前资源仍可使用。'
+        Assert-Delivery $stage $next
+        [void][IO.Directory]::CreateDirectory("$state\Releases")
+        [IO.Directory]::Move($stage,$release)
+    }else{
+        # 上次发布在写入指针或等待回执时中断，只复用经过核对的完整目录。
+        Assert-Delivery $release $next
+        if($Mode -eq 'Preflight'){Write-Host '已有通过校验的发布目录。';return}
+    }
+    $script:step='原子提交发布请求'
+    Assert-Running
+    if($requested -ne [int]'@Target@'){
+        if((Read-Version $appliedFile) -ne $current){throw 'server changed'}
+        $temp="$state\Hotfix-$([guid]::NewGuid().ToString('N')).tmp"
+        [IO.File]::WriteAllText($temp,'@Target@',$utf)
+        if([IO.File]::Exists($activeFile)){
+            if((Read-Version $activeFile) -ne $requested){throw 'pointer changed'}
+            [IO.File]::Replace($temp,$activeFile,"$temp.bak")
+            [IO.File]::Delete("$temp.bak")
+        }else{[IO.File]::Move($temp,$activeFile)}
+    }
+    $script:step='尚未收到 R@Target@ 生效回执，请检查原开服窗口和公网版本，可再次运行 Apply.cmd 核对'
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    do{
+        if((Read-Version $appliedFile) -eq [int]'@Target@'){
+            Write-Host '服务器已确认双端 R@Target@ 在线生效。请在开发机运行 Check.cmd 核对公网版本。'
+            return
+        }
+        Start-Sleep -Milliseconds 250
+    }while($watch.Elapsed.TotalSeconds -lt 90)
+    throw 'ack timeout'
 }
 # action（string）为中断的切换方向。返回 void，根据同盘目录移动的进度把本次切换前的原件完整移回。
 function Undo-Transition([string]$action) {
@@ -110,6 +201,10 @@ try {
     $step='检查增量目录及切换锁'
     foreach($path in $PSScriptRoot,$new,$backup,$stage,$journal,"$state\Hotfix.lock","$state\Delivery.json"){Assert-LocalPath $path}
     $writer=[IO.File]::Open("$state\Hotfix.lock",'OpenOrCreate','ReadWrite','None')
+    if('@OnlineOnly@' -ceq 'True' -or [IO.File]::Exists($appliedFile) -or [IO.File]::Exists($activeFile)){
+        Publish-Online
+        exit 0
+    }
     if($Mode -eq 'Preflight'){
         if([IO.File]::Exists($journal)){throw 'offline recovery required'}
         $step='核对 R@Previous@、R@Target@ 回执，校验并暂存增量文件'
