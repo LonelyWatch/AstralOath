@@ -83,6 +83,24 @@ public sealed class BattleReactiveSkillTests
     }
 
     [Theory]
+    [InlineData("guardian", false)]
+    [InlineData("ward", true)]
+    public void CrozetChecksTheCasterAfterTheHitBeforeStartingProtection(string target, bool protects)
+    {
+        var catalog = ShippedCatalog();
+        var result = Enumerable.Range(1, 64)
+            .Select(seed => Attack(catalog, "c1036", target, addStun: true, seed: (ulong)seed,
+                woundGuardian: target == "guardian"))
+            .First(r => r.Events.Any(e => e.TargetId == target && e.Kind == BattleFlowEventKind.StatusApplied &&
+                e.StatusKind == BattleStatusKind.Stun));
+        Assert.Equal(protects, result.Events.Any(e => e.Kind == BattleFlowEventKind.Action &&
+            e.SkillId == "c1036.s2" && e.SourceId == "guardian"));
+        Assert.Equal(protects ? 2 : 0, result.Snapshot.GetUnit("guardian").GetCooldown("c1036.s2"));
+        Assert.Equal(protects, result.Snapshot.GetUnit(target).GetStatus(BattleStatusKind.Barrier) != null);
+        Assert.Equal(protects, result.Snapshot.GetUnit(target).GetStatus(BattleStatusKind.DefenseUp) != null);
+    }
+
+    [Theory]
     [InlineData(0, 2, 1500)]
     [InlineData(3, 1, 1950)]
     public void CrozetUsesTargetsMaxHealthAndAwakenedCooldown(int awakening, int cooldown, int barrier)
@@ -172,7 +190,7 @@ public sealed class BattleReactiveSkillTests
     }
 
     private static BattleCommandResult Attack(BattleCatalogData catalog, string hero, string target, int awakenings = 0,
-        int rank = 0, int attackRate = 10000, int wardPosition = 4, bool addStun = false, ulong seed = 7)
+        int rank = 0, int attackRate = 10000, int wardPosition = 4, bool addStun = false, ulong seed = 7, bool woundGuardian = false)
     {
         const string probe = "probe";
         if (catalog.skills.All(s => s.id != probe))
@@ -189,6 +207,7 @@ public sealed class BattleReactiveSkillTests
         var nodes = Enumerable.Range(1, 6).Select(i => new HeroAwakeningStep(i, 20, 60)).ToArray();
         var guardian = BattleUnit.CreateHero("guardian", new HeroDefinition(hero, hero, BattleElement.Dark, "warrior", "leo", form, preset, nodes),
             new BattleSlot(BattleSide.Ally, 1), 60, 6, awakenings);
+        if (woundGuardian) guardian.ApplyDamage(guardian.Stats.MaxHealth / 2);
         var ward = Unit("ward", BattleSide.Ally, wardPosition, 1, probe);
         ward.ApplyDamage(5000);
         var party = new[] { guardian, ward, Unit("enemy", BattleSide.Enemy, 1, 200, probe), Unit("other", BattleSide.Enemy, 2, 1, probe) };

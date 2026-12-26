@@ -245,6 +245,48 @@ public sealed class BattleRoster65AuditTests
     }
 
     [Theory]
+    [InlineData(BattleStatusKind.Stun)]
+    [InlineData(BattleStatusKind.Sleep)]
+    [InlineData(BattleStatusKind.Fear)]
+    public void CrozetCannotCastWhileImmobilizedAndProtectsAgainAfterRecovery(BattleStatusKind control)
+    {
+        var data = Catalog();
+        AddSkill(data, "audit.control", 2, "one_enemy", new[]
+        {
+            Effect("ignore_resistance", "self", value: 1),
+            Effect("apply_status", "targets", control.ToString(), turns: 1)
+        });
+        var ally = Probe("ally", BattleSide.Ally, 4, 1, "audit.hit");
+        ally.ApplyDamage(250000);
+        var battle = Match(data, 3, Hero(data, "guard", "c1036", BattleSide.Ally, 1, 200), ally,
+            Probe("attacker", BattleSide.Enemy, 1, 700, "audit.hit", "audit.control"));
+        var setup = Use(battle, "attacker", "audit.control", "guard");
+        Assert.NotNull(setup.Snapshot.GetUnit("guard").GetStatus(control));
+
+        var blocked = Use(battle, "attacker", "audit.hit", "ally");
+        Assert.NotNull(blocked.Snapshot.GetUnit("guard").GetStatus(control));
+        Assert.DoesNotContain(blocked.Events, e => e.SkillId == "c1036.s2");
+        Assert.Equal(0, blocked.Snapshot.GetUnit("guard").GetCooldown("c1036.s2"));
+        Assert.Null(blocked.Snapshot.GetUnit("ally").GetStatus(BattleStatusKind.Barrier));
+        Assert.Null(blocked.Snapshot.GetUnit("ally").GetStatus(BattleStatusKind.DefenseUp));
+
+        // 控制在守护者的回合结束。恐惧还可能在回合开始时提前解除，保留行动机会。
+        var turn = Use(battle, "attacker", "audit.hit", "ally");
+        Assert.DoesNotContain(turn.Events, e => e.SkillId == "c1036.s2");
+        Assert.Null(turn.Snapshot.GetUnit("guard").GetStatus(control));
+        if (turn.Snapshot.CurrentActorId == "guard")
+        {
+            Assert.Equal(BattleStatusKind.Fear, control);
+            Use(battle, "guard", "c1036.s1", "attacker");
+        }
+        var ready = Use(battle, "attacker", "audit.hit", "ally");
+        Assert.Single(ready.Events, e => e.Kind == BattleFlowEventKind.Action && e.SkillId == "c1036.s2");
+        Assert.Equal(1, ready.Snapshot.GetUnit("guard").GetCooldown("c1036.s2"));
+        Assert.NotNull(ready.Snapshot.GetUnit("ally").GetStatus(BattleStatusKind.Barrier));
+        Assert.NotNull(ready.Snapshot.GetUnit("ally").GetStatus(BattleStatusKind.DefenseUp));
+    }
+
+    [Theory]
     [InlineData(false, 3)]
     [InlineData(true, 2)]
     public void KhawazusPassiveRemovesAtMostNinetyNineDebuffsAndCannotRepeatDuringCooldown(bool enhanced, int cooldown)

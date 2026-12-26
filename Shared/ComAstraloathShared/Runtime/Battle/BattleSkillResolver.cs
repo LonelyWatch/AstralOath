@@ -389,7 +389,8 @@ namespace AstralOath.Shared.Battle
                 var modifiers = owner.ModifiersFor(actor, program);
                 int resourceCost = ResourceCost(skill, modifiers);
                 if (!actor.Alive || actor.ResourceAmount < resourceCost) return skill.presentationId;
-                if (origin != BattleActionOrigin.Primary && !CanActivateOffTurn(actor)) return skill.presentationId;
+                if (origin != BattleActionOrigin.Primary && (!CanReact(actor) || !CanActivateOffTurn(actor)))
+                    return skill.presentationId;
                 // A nested cast begins a new attack before it samples any effective stats.
                 FlushDeathGrowth();
                 FlushReceivedDefense();

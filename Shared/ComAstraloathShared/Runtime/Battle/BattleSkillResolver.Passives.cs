@@ -454,7 +454,9 @@ namespace AstralOath.Shared.Battle
                 foreach (var passive in Passives(guardian))
                 {
                     var trigger = passive.AllyDamagedTrigger;
-                    if (trigger == null || !CanActivateOffTurn(guardian) || guardian.Cooldowns.GetValueOrDefault(passive.Row.id) > 0) continue;
+                    // 先判断施放者能否行动。受控期间不抽取触发概率，也不消耗冷却。
+                    if (trigger == null || !CanReact(guardian) || !CanActivateOffTurn(guardian) ||
+                        guardian.Cooldowns.GetValueOrDefault(passive.Row.id) > 0) continue;
                     var ward = targets.FirstOrDefault(unit => unit.Side == guardian.Side && attacked.Contains(unit.Id) &&
                         (unit.Alive || trigger.condition == "ally_suffered_critical") && MatchesTrigger(unit));
                     if (ward == null || !Roll(random, trigger.chanceBp)) continue;
@@ -466,9 +468,9 @@ namespace AstralOath.Shared.Battle
 
                     bool MatchesTrigger(Unit unit) => trigger.condition switch
                     {
-                        "ally_suffered_critical" => criticallyHit?.Contains(unit.Id) == true && CanReact(guardian),
-                        "back_row_immobilized" => unit.Source.Slot.Position == 4 && unit.Statuses.Any(status => IsImmobilizing(status.Kind)) && CanReact(guardian),
-                        "self_attacked_at_half" => unit == guardian && 2L * unit.Health <= unit.MaximumHealth && CanReact(guardian),
+                        "ally_suffered_critical" => criticallyHit?.Contains(unit.Id) == true,
+                        "back_row_immobilized" => unit.Source.Slot.Position == 4 && unit.Statuses.Any(status => IsImmobilizing(status.Kind)),
+                        "self_attacked_at_half" => unit == guardian && 2L * unit.Health <= unit.MaximumHealth,
                         "self_attacked_debuffed" => unit == guardian && guardian.Statuses.Any(status => IsHarmful(status.Kind)),
                         _ => ConditionMet(trigger, guardian, unit, false)
                     };
