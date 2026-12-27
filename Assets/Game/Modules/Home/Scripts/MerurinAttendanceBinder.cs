@@ -69,6 +69,8 @@ namespace AstralOath.Client.Home
             }
         }
 
+        // settings（AudioSource）与 art（MerurinAttendanceArt）提供音频，scope（BindingScope）管理生命周期。
+        // newlyClaimed（bool）决定是否播领取音效，variantIndex（int）选择片段，voiceLocale（string）筛选语音。返回领取音效组 OneShots。
         internal static UiAudioPlayback.OneShots BeginAudio(AudioSource settings, MerurinAttendanceArt art,
             BindingScope scope, bool newlyClaimed, int variantIndex, string voiceLocale = "ja")
         {
@@ -80,7 +82,7 @@ namespace AstralOath.Client.Home
             var playing = ScopedUiAudio.For(scope);
             int index = (variantIndex & int.MaxValue) % 4;
             if (string.Equals(voiceLocale,art.voiceLocale,StringComparison.OrdinalIgnoreCase))
-                playing.Play(settings,art.courierVoices[index],art.voiceVolume);
+                ScopedUiAudio.For(scope, AudioBus.Voice).Play(settings,art.courierVoices[index],art.voiceVolume);
             if (newlyClaimed) playing.Play(settings,art.claimCues[index],art.claimVolume);
             return playing;
         }

@@ -27,15 +27,16 @@ public sealed class BattleHostModeTests
         Assert.Equal((int)BattleMode.Pvp, wire.GetProperty("snapshot").GetProperty("mode").GetInt32());
     }
 
-    // version 是旧存档的战斗规则号。返回 void，确保原自动选技摘要只能恢复对应版本。
+    // version 为 uint 战斗规则号，targeting 为 string 自动选技版本。返回 void，核对旧局恢复和新局摘要。
     [Theory]
-    [InlineData(39u)]
-    [InlineData(40u)]
-    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtForty(uint version)
+    [InlineData(39u, "targeting.v3")]
+    [InlineData(40u, "targeting.v3")]
+    [InlineData(40u, "targeting.v4")]
+    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtForty(uint version, string targeting)
     {
         var tower = new TowerCatalog();
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
-        var rules = string.Join("|", "tower.v2", tower.BattleHash, version, "targeting.v3",
+        var rules = string.Join("|", "tower.v2", tower.BattleHash, version, targeting,
             EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifact)));
         var oldHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
         Assert.NotEqual(oldHash, tower.RulesHash);

@@ -22,10 +22,13 @@ namespace AstralOath.Shared.Battle
     public sealed class BattleAiPolicy
     {
         // Only rooms that regenerate automatic commands on restore need this identity.
-        public const string TargetingVersion = "targeting.v4";
-        public const string PreviousTargetingVersion = "targeting.v3";
+        public const string TargetingVersion = "targeting.v5";
+        public const string PreviousTargetingVersion = "targeting.v4";
+        public const string LegacyTargetingVersion = "targeting.v3";
         public const string DungeonTargetingVersion = TargetingVersion + ".dungeon.weighted.v1";
         public const string PreviousDungeonTargetingVersion = PreviousTargetingVersion + ".dungeon.weighted.v1";
+        public const string LegacyDungeonTargetingVersion = LegacyTargetingVersion + ".dungeon.weighted.v1";
+        private readonly HashSet<string> allyResets = new HashSet<string>(StringComparer.Ordinal);
         private readonly ulong? dungeonSeed;
         private readonly bool legacyDungeonTargeting;
         private readonly bool legacyRevival;
@@ -40,18 +43,20 @@ namespace AstralOath.Shared.Battle
         public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters = null)
             : this(catalog, dungeonSeed, monsters, legacyDungeonTargeting: false) { }
 
-        /// <summary>用技能目录 catalog、副本种子 dungeonSeed、怪物目录 monsters 构造策略。仅按存档摘要恢复旧怪物选敌 legacyDungeonTargeting 和旧复活选技 legacyRevival。</summary>
+        /// <summary>由 catalog（BattleCatalogData 技能表）、dungeonSeed（ulong 种子）与 monsters（BattleMonsterCatalog 怪物表）构造策略，无返回值。
+        /// legacyDungeonTargeting、legacyRevival、legacyReset 均为 bool，分别恢复旧选敌、复活和重置选择。</summary>
         public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters,
-            bool legacyDungeonTargeting, bool legacyRevival = false)
-            : this(catalog, monsters: monsters, legacyRevival: legacyRevival)
+            bool legacyDungeonTargeting, bool legacyRevival = false, bool legacyReset = false)
+            : this(catalog, monsters: monsters, legacyRevival: legacyRevival, legacyReset: legacyReset)
         {
             this.dungeonSeed = dungeonSeed;
             this.legacyDungeonTargeting = legacyDungeonTargeting;
         }
 
-        /// <summary>按技能目录 catalog、强化查询 enhancementRank 和怪物目录 monsters 构造策略。legacyRevival 仅用于重建旧局自动指令。</summary>
+        /// <summary>由 catalog（BattleCatalogData 技能表）、enhancementRank（按角色和技能 ID 查询强化等级的委托）与 monsters（BattleMonsterCatalog 怪物表）构造策略，无返回值。
+        /// legacyRevival 和 legacyReset 均为 bool，分别指定是否恢复旧复活与重置策略。</summary>
         public BattleAiPolicy(BattleCatalogData catalog, Func<string, string, int> enhancementRank = null,
-            BattleMonsterCatalog monsters = null, bool legacyRevival = false)
+            BattleMonsterCatalog monsters = null, bool legacyRevival = false, bool legacyReset = false)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
             if (catalog.skills == null || catalog.effects == null)
@@ -72,6 +77,13 @@ namespace AstralOath.Shared.Battle
                 .ToLookup(row => row.skillId, StringComparer.Ordinal);
             effects = catalog.effects.Concat(monsters?.Effects??Array.Empty<BattleCatalogData.EffectRow>())
                 .Select(row => row.Copy()).ToLookup(row => row.skillId, StringComparer.Ordinal);
+            // 目录用减 99 回合表示完全重置。普通减冷却技能维持原有优先级。
+            if (!legacyRevival && !legacyReset)
+                foreach (var skill in catalog.skills)
+                    if (skill.target == "one_other_ally" && effects[skill.id].Any(e =>
+                        e.operation == "reduce_cooldown" && e.recipient == "targets" && e.value == 99 &&
+                        e.condition == "none" && e.chanceBp == 10000))
+                        allyResets.Add(skill.id);
             soulWeavers = new HashSet<string>((catalog.heroes ?? Array.Empty<BattleCatalogData.HeroRow>())
                 .Where(row => row.heroClass == "soul_weaver").Select(row => row.id), StringComparer.Ordinal);
         }
@@ -109,6 +121,7 @@ namespace AstralOath.Shared.Battle
             return actor != null && BattleTargeting.ActiveProvoker(snapshot, actor) != null;
         }
 
+        /// <summary>按 snapshot（BattleSnapshot 当前战局）返回自动行动 BattleAiChoice，无合法操作时为 null。</summary>
         public BattleAiChoice ChooseAction(BattleSnapshot snapshot)
         {
             var actor = CurrentActor(snapshot);
@@ -116,7 +129,16 @@ namespace AstralOath.Shared.Battle
             var available = actor.Form.SkillIds.Where(id => IsSkillAvailable(snapshot, id))
                 .Select(id => skills[id]).OrderByDescending(skill => skill.slot).ToArray();
             if (IsForcedAction(snapshot) || !soulWeavers.Contains(actor.DefinitionId))
-                return available.Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
+            {
+                foreach (var skill in available)
+                {
+                    if (!allyResets.Contains(skill.id)) continue;
+                    var reset = ChooseTarget(snapshot, actor, skill, false);
+                    if (reset != null && ResettableTurns(snapshot.GetUnit(reset.TargetId)) > 0) return reset;
+                }
+                return available.Where(skill => !allyResets.Contains(skill.id))
+                    .Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
+            }
 
             // An offensive ultimate that shields the entire team should open at full HP too.
             var protection = available.FirstOrDefault(skill => skill.slot == 3 && skill.target == "all_enemies" &&
@@ -242,9 +264,22 @@ namespace AstralOath.Shared.Battle
             return ranked[pick == tied ? 0 : pick].Unit;
         }
 
+        /// <summary>按 unit（BattleUnitSnapshot 候选队友）返回可被完全重置的剩余冷却回合之和（int）。</summary>
+        private int ResettableTurns(BattleUnitSnapshot unit)
+        {
+            int turns = 0;
+            foreach (var id in unit.Form.SkillIds)
+                if (unit.GetCooldown(id) > 0 && !effects[id].Any(e => e.operation == "cooldown_immune"))
+                    turns += unit.GetCooldown(id);
+            return turns;
+        }
+
+        /// <summary>按 skill（SkillRow 技能）、actor（BattleUnitSnapshot 行动者）和 allies（BattleUnitSnapshot[] 合法候选）选出队友快照，空集返回 null。</summary>
         private BattleUnitSnapshot BestAllyTarget(BattleCatalogData.SkillRow skill, BattleUnitSnapshot actor,
             BattleUnitSnapshot[] allies)
         {
+            if (allyResets.Contains(skill.id))
+                return allies.OrderByDescending(ResettableTurns).ThenBy(HealthRatio).ThenBy(unit => unit.Slot.Position).FirstOrDefault();
             bool heals = effects[skill.id].Any(effect => IsHealing(effect.operation));
             return allies.OrderBy(unit => unit.IsAlive).ThenByDescending(unit => CleanseScore(skill, actor, unit, allies))
                 .ThenBy(unit => heals && unit.GetStatus(BattleStatusKind.Unhealable) != null)

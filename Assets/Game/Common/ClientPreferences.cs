@@ -14,7 +14,16 @@ namespace AstralOath.Client.Common
         public const int HighFrameRate = 120;
         private static readonly string[] VolumeKeys = { Prefix+"master", Prefix+"music", Prefix+"battle", Prefix+"ui", Prefix+"voice" };
         private static readonly string[] MuteKeys = { Prefix+"master.mute", Prefix+"music.mute", Prefix+"battle.mute", Prefix+"ui.mute", Prefix+"voice.mute" };
-        internal static int Revision { get; private set; }
+        public static int Revision { get; private set; }
+
+#if UNITY_EDITOR
+        // 无参数和返回值。批处理测试仅静音当前编辑器进程，不改设备偏好或玩家的音量设置。
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void SilenceBatchListener()
+        {
+            if (Application.isBatchMode) AudioListener.volume = 0f;
+        }
+#endif
 
         // 设备目标帧率，旧版或无效配置统一回退至 60。
         public static int FrameRate => PlayerPrefs.GetInt(FrameRateKey, DefaultFrameRate) == HighFrameRate

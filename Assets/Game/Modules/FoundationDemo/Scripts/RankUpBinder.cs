@@ -11,6 +11,8 @@ namespace AstralOath.Client.FoundationDemo
 
         public RankUpBinder(RankUp view) => this.view = view;
 
+        // scope（BindingScope）管理弹板与提示音，rank（int）和 energyCredit（int?）为等级和补发体力。
+        // art（RankUpArt）提供素材，onContinue（Func<Task>）在关闭后异步执行。无返回值。
         public void Open(BindingScope scope, int rank, int? energyCredit, RankUpArt art, Func<Task> onContinue)
         {
             scope.Token.ThrowIfCancellationRequested();
@@ -30,9 +32,7 @@ namespace AstralOath.Client.FoundationDemo
             });
             _ = new RankUpPlayback(art, view.Background, rank, scope);
             view.OpenScoped(new UIPanelBase.Panels(scope.Token), scope);
-            var audio = view.Audio;
-            scope.Add(() => { if (audio) audio.Stop(); });
-            audio.PlayOneShot(art.cue, ClientPreferences.Gain(AudioBus.UI));
+            ScopedUiAudio.For(scope).Play(view.Audio, art.cue);
         }
     }
 }

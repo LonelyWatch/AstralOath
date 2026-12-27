@@ -111,6 +111,7 @@ namespace AstralOath.Client.BattleScene
         private int selected;
         private bool useSoulBurn;
         private bool autoBattle;
+        private ulong? rejectedAutoSequence;
         private int lastClickedSkill = -1;
         private double lastSkillClickTime;
         private string presentedSkillId;
@@ -816,6 +817,7 @@ namespace AstralOath.Client.BattleScene
             turnFocus.Tick(actor != null && actor.IsAlive && views.TryGetValue(actor.InstanceId,out var view) ? view.Actor : null, delta);
         }
 
+        // delta（float）为当前帧秒数。推进播放和自动行动，拒绝后等待玩家操作或新战局快照。无返回值。
         private void TickBattle(float delta)
         {
             if(IsPaused)return;
@@ -887,8 +889,13 @@ namespace AstralOath.Client.BattleScene
             if (autoBattle || Actor.Slot.Side == BattleSide.Enemy || ai.IsForcedAction(Snapshot))
             {
                 if (online != null && (!CanUseAuto || !online.CanSubmit || onlineInputSuspended)) return;
+                if (rejectedAutoSequence == Snapshot.LastCommandSequence) return;
                 var choice = dungeonAutoSkills!=null?dungeonAutoSkills.Choose(ai,Snapshot):ai.ChooseAction(Snapshot);
-                if (choice != null) Submit(choice.SkillId, choice.TargetId, choice.UseSoulBurn);
+                if (choice != null && !Submit(choice.SkillId, choice.TargetId, choice.UseSoulBurn) && online == null)
+                {
+                    StopRejectedAuto();
+                    Refresh();
+                }
                 return;
             }
             if (CanAct && TrySkill(selected, out var skill) && TryGetWorldPress(out var press))
@@ -1072,6 +1079,7 @@ namespace AstralOath.Client.BattleScene
                 useSoulBurn = false;
                 binder.CancelSimulationBurn();
             }
+            rejectedAutoSequence = null;
             autoBattle = !autoBattle;
             lastClickedSkill = -1;
             binder.SetAutoEnabled(autoBattle);
@@ -1206,6 +1214,16 @@ namespace AstralOath.Client.BattleScene
             return true;
         }
 
+        // 同一快照重复选择只会得到相同拒绝。无参数，无返回值，允许手动改选或显式重启自动。
+        private void StopRejectedAuto()
+        {
+            rejectedAutoSequence = Snapshot.LastCommandSequence;
+            autoBattle = false;
+            binder.SetAutoEnabled(false);
+            UpdateDungeonHudCover();
+        }
+
+        // 无参数，无返回值。接收权威快照与回执，区分等待演出和技能被拒绝。
         private void ReadOnlineEvents()
         {
             // An event batch and its final snapshot must stay paired until all of its visual
@@ -1229,6 +1247,10 @@ namespace AstralOath.Client.BattleScene
                 update.Status != BattleCommandStatus.Duplicate;
             if (rejected)
             {
+                if (autoBattle && !update.PresentationPending &&
+                    previous.LastCommandSequence == update.Snapshot.LastCommandSequence &&
+                    previous.LastEventSequence == update.Snapshot.LastEventSequence)
+                    StopRejectedAuto();
                 rejectedActionMessage = update.PresentationPending ? onlineCopy.presentationPending :
                     update.Status == BattleCommandStatus.SkillOnCooldown ? onlineCopy.skillOnCooldown : onlineCopy.invalidCommand;
                 rejectionRemaining = 2f;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
+using AstralOath.Client.Common;
 using UnityEngine;
 
 namespace AstralOath.Client.Bootstrap
@@ -39,6 +40,7 @@ namespace AstralOath.Client.Bootstrap
             this.locale = locale;
         }
 
+        // address（string）为语音地址，scope（BindingScope）管理取消，返回在播放完成或取消清理后结束的 Task。
         public async Task PlayVoiceAsync(string address, BindingScope scope)
         {
             current?.Dispose();
@@ -48,7 +50,11 @@ namespace AstralOath.Client.Bootstrap
             try
             {
                 var clip = await assets.LoadAsync<AudioClip>(locale.VoiceLocale + "/" + address, voice);
+                voice.Token.ThrowIfCancellationRequested();
+                float initial = output.volume;
+                int revision = ClientPreferences.Revision;
                 output.clip = clip;
+                output.volume = initial * ClientPreferences.Gain(AudioBus.Voice);
                 output.Play();
                 voice.Add(() =>
                 {
@@ -56,6 +62,7 @@ namespace AstralOath.Client.Bootstrap
                     {
                         output.Stop();
                         output.clip = null;
+                        output.volume = initial;
                     }
                 });
 
@@ -63,6 +70,11 @@ namespace AstralOath.Client.Bootstrap
                 while (output && output.isPlaying && Time.realtimeSinceStartupAsDouble < deadline)
                 {
                     voice.Token.ThrowIfCancellationRequested();
+                    if (revision != ClientPreferences.Revision)
+                    {
+                        revision = ClientPreferences.Revision;
+                        output.volume = initial * ClientPreferences.Gain(AudioBus.Voice);
+                    }
                     await Task.Yield();
                 }
             }

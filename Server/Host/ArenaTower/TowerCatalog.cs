@@ -44,7 +44,7 @@ internal sealed class TowerCatalog
     private readonly Dictionary<string, int> nativeStars;
     private readonly Dictionary<string, Dictionary<string, int>> fullRanks;
     internal readonly string BattleHash, RulesHash;
-    private readonly string previousRulesHash, previousTargetingHash;
+    private readonly string previousRulesHash, previousTargetingHash, legacyTargetingHash;
     internal readonly TowerStage[] Stages;
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -77,7 +77,8 @@ internal sealed class TowerCatalog
         var artifactHash = Convert.ToHexString(SHA256.HashData(artifact));
         RulesHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.TargetingVersion);
         previousTargetingHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.PreviousTargetingVersion);
-        previousRulesHash = HashRules(BattlePreviewFactory.PreviousRulesVersion, BattleAiPolicy.PreviousTargetingVersion);
+        legacyTargetingHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.LegacyTargetingVersion);
+        previousRulesHash = HashRules(BattlePreviewFactory.PreviousRulesVersion, BattleAiPolicy.LegacyTargetingVersion);
 
         // 传入战斗规则版本，返回含目录、AI、装备、神器版本信息的完整爬塔摘要。
         string HashRules(uint version, string targeting)
@@ -135,7 +136,7 @@ internal sealed class TowerCatalog
     internal TowerRank RankAt(int score) => Ranks.Last(r => r.RequiredScore <= score);
 
     /// <summary>比对存档摘要 hash，返回本服能否按原规则重建战斗。</summary>
-    internal bool SupportsRules(string? hash) => hash == RulesHash || hash == previousTargetingHash || hash == previousRulesHash;
+    internal bool SupportsRules(string? hash) => hash == RulesHash || hash == previousTargetingHash || hash == legacyTargetingHash || hash == previousRulesHash;
 
     /// <summary>按战斗编号、种子、队伍和关卡创建房间，只有恢复旧局时才由服务端传入存档摘要。</summary>
     internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage, string? restoredRulesHash = null)
@@ -155,7 +156,7 @@ internal sealed class TowerCatalog
             h.Awakenings, FrozenArtifact(h.ArtifactId), h.ArtifactLevel, h.Equipment, h.SkillRanks)).ToArray();
         var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray(),
             mode: BattleMode.Pve, rulesVersion: version);
-        var policy = hash == RulesHash ? ai : new BattleAiPolicy(battle, legacyRevival: true);
+        var policy = hash == RulesHash ? ai : new BattleAiPolicy(battle, legacyRevival: hash != previousTargetingHash, legacyReset: true);
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, hash, policy, automaticEnemy: true);
     }
 }

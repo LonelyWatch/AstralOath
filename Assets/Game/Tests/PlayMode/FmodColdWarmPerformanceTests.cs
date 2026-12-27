@@ -77,6 +77,62 @@ namespace AstralOath.Client.Tests
             finally { Application.logMessageReceived -= collect; }
         }
 
+        // 无参数。返回 void，读取无声输出设备的实际播放实例，校验已开始的事件在静音及取消静音时同步更新。
+        [Test]
+        public void PlayingVoiceFollowsMasterWithoutRestarting()
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var paths = AssetDatabase.GetDependencies(ScenePath, true).Select(global::AstralOath.Editor.AssetNamePaths.Original).ToArray();
+            var json = paths.Single(path => path.EndsWith("/CharacterLab/Configs/catalog.json", StringComparison.Ordinal));
+            var catalog = JsonUtility.FromJson<AudioCatalog>(AssetDatabase.LoadAssetAtPath<TextAsset>(json).text);
+            var actor = catalog.characters.Single(row => row.id == "c2049");
+            var banks = catalog.sharedBanks.Where(key => !key.Contains("/ja/") || key == actor.voiceBankAddress)
+                .ToDictionary(key => key, key => AssetDatabase.LoadAssetAtPath<TextAsset>(
+                    paths.Single(path => Path.GetFileName(path) == Path.GetFileName(key) + ".bytes")));
+            service = new FmodCharacterAudioService(CancellationToken.None);
+            service.InitializeAsync(new SceneBanks(banks), banks.Keys, catalog.missingJapaneseProgrammerKeys, null, 1).GetAwaiter().GetResult();
+            var core = (FMOD.System)typeof(FmodCharacterAudioService).GetField("core", flags).GetValue(service);
+            if (!Application.isBatchMode) Assert.That(core.setOutput(FMOD.OUTPUTTYPE.NOSOUND), Is.EqualTo(FMOD.RESULT.OK));
+            Assert.That(core.getOutput(out var device), Is.EqualTo(FMOD.RESULT.OK));
+            Assert.That(device, Is.EqualTo(FMOD.OUTPUTTYPE.NOSOUND));
+            if (Application.isBatchMode) Assert.That(AudioListener.volume, Is.Zero);
+            var saved = new[] { "master", "master.mute", "voice", "voice.mute" }.Select(k => "AstralOath.settings." + k)
+                .ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null);
+            try
+            {
+                ClientPreferences.SetVolume(AudioBus.Master, 50);
+                ClientPreferences.SetVolume(AudioBus.Voice, 60);
+                ClientPreferences.SetMuted(AudioBus.Master, false);
+                ClientPreferences.SetMuted(AudioBus.Voice, false);
+                var voice = service.PlayEvent(actor.skills.Single(row => row.id == "c_chloe_m_skill_03").voiceEventPath);
+                playing.Add(voice);
+                service.PauseAll(true);
+                var instance = (FMOD.Studio.EventInstance)voice.GetType().GetField("instance", flags).GetValue(voice);
+                Assert.That(instance.getVolume(out float volume), Is.EqualTo(FMOD.RESULT.OK));
+                Assert.That(volume, Is.EqualTo(.3f).Within(.001f));
+                ClientPreferences.SetMuted(AudioBus.Master, true);
+                service.Tick();
+                Assert.That(instance.getVolume(out volume), Is.EqualTo(FMOD.RESULT.OK));
+                Assert.That(volume, Is.Zero);
+                ClientPreferences.SetMuted(AudioBus.Master, false);
+                ClientPreferences.SetVolume(AudioBus.Master, 25);
+                service.Tick();
+                Assert.That(instance.getVolume(out volume), Is.EqualTo(FMOD.RESULT.OK));
+                Assert.That(volume, Is.EqualTo(.15f).Within(.001f));
+                ClientPreferences.SetVolume(AudioBus.Voice, 0);
+                service.Tick();
+                Assert.That(instance.getVolume(out volume), Is.EqualTo(FMOD.RESULT.OK));
+                Assert.That(volume, Is.Zero);
+            }
+            finally
+            {
+                StopOwnedPlaybacks();
+                foreach (var entry in saved)
+                    if (entry.Value.HasValue) PlayerPrefs.SetInt(entry.Key, entry.Value.Value);
+                    else PlayerPrefs.DeleteKey(entry.Key);
+            }
+        }
+
         private static Dictionary<string, TextAsset> PreviewBanks()
         {
             const string sound = "Assets/Game/Modules/CharacterPresentation/Res/Shared/Sounds/Sound/";

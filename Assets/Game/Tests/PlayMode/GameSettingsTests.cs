@@ -241,6 +241,11 @@ namespace AstralOath.Client.Tests
                 Assert.That(map.Require<Image>("fps.120.selected").enabled, Is.False);
                 Click("click.on");
                 Assert.That(ClientPreferences.ClickEffects, Is.True);
+                var fading = track.GetComponent<AudioSource>();
+                track.FadeOut();
+                ClientPreferences.SetMuted(AudioBus.Master, true);
+                yield return null;
+                if (fading) Assert.That(fading.volume, Is.Zero);
             }
             finally
             {

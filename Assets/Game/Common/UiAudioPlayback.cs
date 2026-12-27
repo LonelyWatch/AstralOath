@@ -118,27 +118,32 @@ namespace AstralOath.Client.Common
             else output.UnPause();
         }
 
+        // 无参数，无返回值。关闭时按当前偏好限制淡出起始增益。
         public void FadeOut()
         {
             if (fadeStart >= 0d || !enabled) return;
             if (!IsPlaying) { Release(); return; }
-            startVolume = output.volume;
+            startVolume = Mathf.Min(output.volume, baseVolume * ClientPreferences.Gain(bus));
+            output.volume = startVolume;
             fadeStart = Time.realtimeSinceStartupAsDouble;
             owner = null;
         }
 
+        // 无参数，无返回值。播放及淡出期间都响应音量变化，已淡出的声音不因取消静音而重新变响。
         private void Update()
         {
             bool listenerPaused = output && !output.ignoreListenerPause && AudioListener.pause;
             if (!IsPlaying && !listenerPaused && !paused) { Release(); return; }
+            if (revision != ClientPreferences.Revision)
+            {
+                revision = ClientPreferences.Revision;
+                float volume = baseVolume * ClientPreferences.Gain(bus);
+                if (fadeStart < 0d) output.volume = volume;
+                else startVolume = Mathf.Min(startVolume, volume);
+            }
             if (fadeStart < 0d)
             {
                 if (!owner || !owner.isActiveAndEnabled) FadeOut();
-                else if (revision != ClientPreferences.Revision)
-                {
-                    revision = ClientPreferences.Revision;
-                    output.volume = baseVolume * ClientPreferences.Gain(bus);
-                }
                 return;
             }
             float ratio = (float)((Time.realtimeSinceStartupAsDouble - fadeStart) / FadeSeconds);

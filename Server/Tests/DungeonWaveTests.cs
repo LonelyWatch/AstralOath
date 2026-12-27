@@ -27,12 +27,15 @@ public sealed class DungeonWaveTests
         }
     }
 
-    /// <summary>无参数。返回 void，断言只有副本规则摘要与上一代选敌规则区分，竞技场选敌版本不变。</summary>
+    /// <summary>无参数。返回 void，核对新版选技与上一代副本存档使用独立摘要。</summary>
     [Fact]
     public void NewDungeonRulesDifferFromThePreviousTargetingVersion()
     {
         var battle = new DungeonBattle();
-        Assert.Equal("targeting.v4", BattleAiPolicy.TargetingVersion);
+        Assert.Equal("targeting.v5", BattleAiPolicy.TargetingVersion);
+        var v4 = PreviousRulesHash(battle, "targeting.v4.dungeon.weighted.v1", 40u);
+        Assert.NotEqual(battle.RulesHash, v4);
+        Assert.True(battle.SupportsRules(v4));
         Assert.NotEqual(PreviousRulesHash(battle), battle.RulesHash);
     }
 

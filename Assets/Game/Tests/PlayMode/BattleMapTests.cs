@@ -184,6 +184,7 @@ namespace AstralOath.Client.Tests
             var state = match.Snapshot;
             if (checkAuto)
             {
+                sessionType.GetField("heroes", Instance).SetValue(online, catalog.heroes.ToDictionary(h => h.id, StringComparer.Ordinal));
                 var actor = state.Units.Where(unit => unit.Slot.Side == BattleSide.Ally).OrderBy(unit => unit.Slot.Position).First();
                 state = BattlePresentationWire.Snapshot(state.BattleId, state.RulesVersion, state.LastCommandSequence,
                     state.LastEventSequence, state.TurnNumber, actor.InstanceId, state.Outcome, 20, 10,
@@ -261,9 +262,16 @@ namespace AstralOath.Client.Tests
                 Assert.That((ulong)feed.Attack["sequence"], Is.EqualTo(state.LastCommandSequence + 1));
                 yield return new WaitForSecondsRealtime(.25f);
                 if (!string.IsNullOrEmpty(shots)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerAuto",shots,2348,1320);
-                auto.onClick.Invoke();
-                Assert.That(strip.Require<CanvasGroup>("auto").alpha, Is.Zero);
                 Assert.That(feed.Commands, Is.EqualTo(1), "An outstanding command must never be submitted twice.");
+                var rejection = JObject.FromObject(new { ContentHash = "fixture-content", Snapshot = state,
+                    Events = Array.Empty<BattleFlowEvent>(), Status = BattleCommandStatus.InvalidAction },
+                    JsonSerializer.Create(new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver() }));
+                feed.Reply(HttpStatusCode.OK, rejection.ToString());
+                for (int i = 0; i < 90 && feed.Commands == 1 && strip.Require<CanvasGroup>("auto").alpha > 0f; i++)
+                    yield return null;
+                Assert.That(feed.Commands, Is.EqualTo(1), "A rejected auto command must not loop on the same snapshot.");
+                Assert.That(strip.Require<CanvasGroup>("auto").alpha, Is.Zero);
+                Assert.That((bool)sessionType.GetProperty("CanSubmit", Instance).GetValue(online), Is.True);
                 yield break;
             }
             gate.alpha = 1; gate.blocksRaycasts = true;
@@ -524,6 +532,7 @@ namespace AstralOath.Client.Tests
             TaskCompletionSource<HttpResponseMessage> pending;
             internal int Requests, Commands;
             internal JObject Attack;
+            // request（HttpRequestMessage）是攻防请求，token（CancellationToken）用于关闭时取消。返回等待测试回复的 Task<HttpResponseMessage>。
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 token.ThrowIfCancellationRequested();
@@ -535,6 +544,7 @@ namespace AstralOath.Client.Tests
                         Commands++;
                     }
                     var awaiting = new TaskCompletionSource<HttpResponseMessage>();
+                    if (request.Method == HttpMethod.Post) pending = awaiting;
                     token.Register(() => awaiting.TrySetCanceled());
                     return awaiting.Task;
                 }

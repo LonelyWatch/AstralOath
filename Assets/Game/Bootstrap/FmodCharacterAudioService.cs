@@ -20,6 +20,7 @@ namespace AstralOath.Client.Bootstrap
         private FMOD.System core;
         private readonly List<FMOD.Studio.Bank> banks = new List<FMOD.Studio.Bank>();
         private readonly HashSet<Playback> active = new HashSet<Playback>();
+        private int volumeRevision;
         private readonly HashSet<Playback> callbackOwners = new HashSet<Playback>();
         private readonly List<Playback> finished = new List<Playback>();
         private readonly BindingScope assetsLifetime;
@@ -144,7 +145,8 @@ namespace AstralOath.Client.Bootstrap
             IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed)
             => InitializeBanksAsync(assets, addresses, absentJapaneseKeys, aliases, randomSeed, true);
 
-        // 从 assets 加载 addresses 列出的音频库，注册日语缺段与别名。随机种子和异步加载仅供预览使用。
+        // assets（IAssetService）加载 addresses（字符串序列）中的库。absentJapaneseKeys（字符串序列）与 aliases（JapaneseProgrammerAlias 序列）登记日语缺段与别名。
+        // randomSeed（uint）和 preview（bool）控制预览随机种子及异步加载。
         // 返回的任务在所有库就绪时完成，失败时同时释放 Studio 和已获取的 Android 设备监听。
         private async Task InitializeBanksAsync(IAssetService assets, IEnumerable<string> addresses,
             IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed, bool preview)
@@ -171,6 +173,10 @@ namespace AstralOath.Client.Bootstrap
 #endif
                     Check(FMOD.Studio.System.create(out studio), "create");
                     Check(studio.getCoreSystem(out core), "getCoreSystem");
+#if UNITY_EDITOR
+                    // FMOD 使用独立的输出设备，不受 Unity AudioListener 的音量控制。
+                    if (Application.isBatchMode) Check(core.setOutput(FMOD.OUTPUTTYPE.NOSOUND), "silent test output");
+#endif
                     Check(core.getVersion(out uint version), "getVersion");
                     if (version != FMOD.VERSION.number)
                         throw new InvalidOperationException($"FMOD 版本不符：{version:x8}，需要 {FMOD.VERSION.number:x8}");
@@ -284,6 +290,7 @@ namespace AstralOath.Client.Bootstrap
             }
         }
 
+        // eventPath（string）为事件地址，返回随全局和分组音量变化的 ICharacterAudioPlayback 实例。
         private ICharacterAudioPlayback PlayEventCore(string eventPath)
         {
             RequireReady();
@@ -292,14 +299,14 @@ namespace AstralOath.Client.Bootstrap
             if (!eventPath.StartsWith("event:/", StringComparison.Ordinal)) eventPath = "event:/" + eventPath.TrimStart('/');
             Check(studio.getEvent(eventPath, out var description), eventPath);
             Check(description.createInstance(out var instance), "createInstance");
-            var playback = new Playback(this, instance, japaneseAliases.GetValueOrDefault(eventPath),
+            var bus = eventPath.StartsWith("event:/voc/", StringComparison.Ordinal) ? AudioBus.Voice : AudioBus.Battle;
+            var playback = new Playback(this, instance, bus, japaneseAliases.GetValueOrDefault(eventPath),
                 eventPath == KayronSkillThreeVoice);
             try
             {
                 playback.AttachProgrammerCallback();
                 active.Add(playback);
-                var bus = eventPath.StartsWith("event:/voc/", StringComparison.Ordinal) ? AudioBus.Voice : AudioBus.Battle;
-                Check(instance.setVolume(ClientPreferences.Gain(bus)), "event volume");
+                playback.ApplyVolume();
                 Check(instance.start(), "start " + eventPath);
                 UpdateStudio("update");
                 return playback;
@@ -331,10 +338,11 @@ namespace AstralOath.Client.Bootstrap
             catch { sound.release(); throw; }
         }
 
-        // Pause only this scene-owned audio system, never global Unity or other FMOD sessions.
+        // paused（bool）控制当前场景音频的暂停与恢复。恢复前先应用暂停期间的音量变更，无返回值。
         public void PauseAll(bool paused)
         {
             if (!IsAvailable || disposed) return;
+            if (!paused) RefreshVolumes();
             foreach (var playback in active) playback.Pause(paused);
             UpdateStudio("pause update");
         }
@@ -354,10 +362,20 @@ namespace AstralOath.Client.Bootstrap
             }
         }
 
+        // 仅在偏好变化时更新本场景尚在播放的事件及独立语音通道。无参数，无返回值。
+        private void RefreshVolumes()
+        {
+            if (volumeRevision == ClientPreferences.Revision) return;
+            foreach (var playback in active)
+                if (!playback.HasFinished()) playback.ApplyVolume();
+            volumeRevision = ClientPreferences.Revision;
+        }
+
         // 更新同步音频系统并释放播完的实例。无参数，返回 void，真实回调错误由更新逻辑上报。
         private void TickCore()
         {
             if (!IsAvailable || disposed) return;
+            RefreshVolumes();
             UpdateStudio("update");
             // Collect first: Dispose removes the instance from active. Reuse storage across frames.
             finished.Clear();
@@ -533,6 +551,7 @@ namespace AstralOath.Client.Bootstrap
             private FMOD.Sound sound;
             private FMOD.Channel channel;
             private readonly bool isEvent;
+            private readonly AudioBus bus = AudioBus.Voice;
             private readonly IReadOnlyDictionary<string, string> japaneseAliases;
             private readonly bool mayHaveStuckKayronTake;
             private volatile bool hasStuckKayronTake;
@@ -540,11 +559,14 @@ namespace AstralOath.Client.Bootstrap
             internal bool nativeDestroyed;
             internal bool hasHandle;
             private GCHandle handle;
-            internal Playback(FmodCharacterAudioService owner, FMOD.Studio.EventInstance instance,
+            // owner（FmodCharacterAudioService）管理 instance（FMOD 事件实例）和 bus（AudioBus 音轨）。
+            // japaneseAliases（只读字符串映射）解析日语别名，mayHaveStuckKayronTake（bool）启用异常音轨回收。构造无返回值。
+            internal Playback(FmodCharacterAudioService owner, FMOD.Studio.EventInstance instance, AudioBus bus,
                 IReadOnlyDictionary<string, string> japaneseAliases, bool mayHaveStuckKayronTake)
             {
                 this.owner = owner;
                 this.instance = instance;
+                this.bus = bus;
                 this.japaneseAliases = japaneseAliases;
                 this.mayHaveStuckKayronTake = mayHaveStuckKayronTake;
                 isEvent = true;
@@ -571,6 +593,15 @@ namespace AstralOath.Client.Bootstrap
                 }
                 catch { instance.setUserData(IntPtr.Zero); handle.Free(); hasHandle = false; owner.callbackOwners.Remove(this); throw; }
             }
+            // 无参数，无返回值。只改本实例增益，不重新开始播放或改变播放进度。
+            internal void ApplyVolume()
+            {
+                float gain = ClientPreferences.Gain(bus);
+                var result = isEvent ? instance.setVolume(gain) : channel.setVolume(gain);
+                if (!isEvent && (result == FMOD.RESULT.ERR_INVALID_HANDLE || result == FMOD.RESULT.ERR_CHANNEL_STOLEN)) return;
+                Check(result, "playback volume");
+            }
+
             public void Pause(bool paused)
             {
                 if (disposed) return;

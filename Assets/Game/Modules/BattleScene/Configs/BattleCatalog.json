@@ -31387,7 +31387,7 @@
       "alwaysCritical": false,
       "aoeWhenBuffed": false,
       "aoeOutsideTurn": false,
-      "resourceCost": 0,
+      "resourceCost": 30,
       "resourceGain": 0,
       "resourceGainWhenBuffed": 0,
       "speedUpPresentationId": "",
