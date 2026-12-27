@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using AstralOath.Client.BattleScene;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -138,7 +139,12 @@ namespace AstralOath.Client.Tests
             {
                 var ids=templates??Enumerable.Range(1001,count).Select(n=>"c"+n).ToArray();
                 Heroes=ids.Select(id=>new FormationHero{instanceId=id,templateId=id,elementId="fire",level=10}).ToArray();
-                foreach(string id in ids)Provider.Values[Address(id)]=Fixture.Load(id,"Model");
+                foreach(string id in ids)
+                {
+                    Provider.Values[Address(id)]=Fixture.Load(id,"Model");
+                    var path="Assets/Game/Modules/BattleScene/Res/Formation/"+id.ToUpperInvariant()+".asset";
+                    if(File.Exists(path))Provider.Values["battle/formation/"+id]=AssetDatabase.LoadAssetAtPath<BattleHeroAssets>(path);
+                }
                 index=new TextAsset("{\"schema\":1,\"heroes\":["+string.Join(",",ids.Select(Fixture.Row))+"]}");
                 Provider.Values[CharacterArtIndex.Address]=index;
                 var art=CharacterUiArt.CreateAsync(Provider,library).GetAwaiter().GetResult();
@@ -152,7 +158,8 @@ namespace AstralOath.Client.Tests
                 Tags=Enumerable.Range(0,4).Select(i=>map.Require<GameObject>("allyTag"+i)).ToArray();
                 Canvas.ForceUpdateCanvases();
                 rendering=covered
-                    ? FormationPresenter.BindModels(map,art,null,Page,Heroes,task=>{Opening=task;Publications++;})
+                    ? FormationPresenter.BindModels(map,art,null,Page,Heroes,task=>{Opening=task;Publications++;},
+                        new FormationPresenter.PreviewCache(Page,Provider))
                     : FormationPresenter.BindModels(map,art,null,Page,Heroes);
             }
             internal SkeletonPlayerSource[] Sources =>
@@ -216,6 +223,47 @@ namespace AstralOath.Client.Tests
                 }
                 finally{RenderTexture.active=prior;Object.DestroyImmediate(image);}
             }
+        }
+
+        // 预览必须复用身体的渲染层和动作时钟。换位后不能丢挂件，换人后不能把光球留给新角色。
+        [UnityTest,Timeout(60000)]
+        public IEnumerator FormationIdleAttachmentsFollowSwapAndRelease()
+        {
+            using var f=new Teams(4,true,new[]{"c2050","c1076",A,B});
+            yield return Wait(f.Warm(0,1,2,3));
+            f.Show(0,1,2,3);
+            yield return Wait(f.Opening);
+            Assert.True(f.Opening.Result);
+            Camera Slot(int i)=>Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==f.Outputs[i].texture);
+            var dark=Slot(0);var diene=Slot(1);
+            yield return new WaitForSecondsRealtime(.62f);
+            CheckFrames(f.Outputs,"Hand");
+            MeshRenderer[] Visible(Camera c)=>c.transform.parent.GetComponentsInChildren<MeshRenderer>()
+                .Where(r=>r.enabled&&(c.cullingMask&(1<<r.gameObject.layer))!=0).ToArray();
+            MeshRenderer FindRig(Camera c,string key)=>Visible(c).SingleOrDefault(r=>r.name==NodeLabel.Format(key));
+            var orb=FindRig(dark,"tenebria_idle_eff");
+            Assert.True(orb,"Dark mage idle orb must be drawn by the same offscreen camera.");
+            CollectionAssert.AreEquivalent(new[]{"battle/formation/c2050","battle/formation/c1076"},
+                f.Provider.Reads.Where(address=>address.StartsWith("battle/formation/")));
+            Assert.True(FindRig(diene,"diene_skeff_idle_f")&&FindRig(diene,"diene_skeff_idle_b"));
+            var origin=orb.transform.position;
+            double deadline=Time.realtimeSinceStartupAsDouble+2;
+            while(orb.transform.position==origin&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            Assert.That(orb.transform.position,Is.Not.EqualTo(origin),"Follow the moving eff_pos bone.");
+            f.Show(1,0,2,3);
+            yield return f.Ready();
+            Assert.That(Slot(1),Is.SameAs(dark));
+            Assert.That(FindRig(Slot(1),"tenebria_idle_eff"),Is.SameAs(orb));
+            CheckFrames(f.Outputs,"Swapped");
+            f.Show(1,2,-1,3);
+            yield return f.Ready(3);
+            Assert.False(FindRig(Slot(1),"tenebria_idle_eff"));
+            Assert.False(orb&&orb.gameObject.activeInHierarchy);
+            f.Close();
+            yield return null;
+            Assert.False(orb||dark||diene);
+            CollectionAssert.AreEquivalent(f.Provider.Reads.Where(address=>address.StartsWith("battle/formation/")),
+                f.Provider.Released.Where(address=>address.StartsWith("battle/formation/")));
         }
 
         // 无参数，返回 IEnumerator。用四名真实导入角色复现前页预读、首次进入以及关页回收。

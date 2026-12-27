@@ -33,7 +33,7 @@ namespace AstralOath.Client.Arena
                             string realm = observer.Current.RealmId;
                             players.RealmName = realm != null ? realmName?.Invoke(realm) : null;
                             return BattleOnlineLaunch.LoadSpectatorAsync(assets, scenes, observer, cancellation, players);
-                        });
+                        }, assets);
                 });
                 loading = null;
             }

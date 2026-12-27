@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1076
+  m_EditorClassIdentifier:
+  heroId: c1076
+  skillAssets:
+  - source: model/diene.timeline
+    document: {fileID: 4900000, guid: 4eaabb7d736fdf44b8ae6db3622727b6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_idle_eff.cfx
+    document: {fileID: 4900000, guid: c9e8ef6004fb8d4499712fce44006e8d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skeff_idle_f.scsp
+    document: {fileID: 4900000, guid: dc0eb540b97121e4ba8d6992863fbb2f, type: 3}
+    atlas: {fileID: 4900000, guid: 4f95abc4597d4ce49b76c1bc0dfaaf9d, type: 3}
+    pageNames:
+    - diene_skeff_idle_f.sct
+    pages:
+    - {fileID: 2800000, guid: a7951860fc59a264e9931d72efa7a35e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_idle_b.scsp
+    document: {fileID: 4900000, guid: 669574017a7b7b44185a6ef700e3e3af, type: 3}
+    atlas: {fileID: 4900000, guid: b754b89f8cb864f4296aea966b60f71a, type: 3}
+    pageNames:
+    - diene_skeff_idle_b.sct
+    pages:
+    - {fileID: 2800000, guid: 68d07c5dc2458324a9ae6dedb05faf6e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

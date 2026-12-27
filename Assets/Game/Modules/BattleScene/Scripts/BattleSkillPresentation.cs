@@ -1976,6 +1976,7 @@ namespace AstralOath.Client.BattleScene
                 ((renderer ? renderer.sortingOrder : 55) + (int)Mathf.Sign(Number(part, "globalZ", 1f)) * 2);
             var group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX " + key.Substring(EffectPath.Length))).transform;
             group.SetParent(effectObject ? effectObject : root, false);
+            if (modelOnly) group.gameObject.layer = root.gameObject.layer;
             // STG offsets locate the effect on the formation. Its primitives can retain their authored orientation.
             float visualFacing = disableAutoFlipX ? 1f : side;
             Vector3 translation = new Vector3(offset.x * side + Number(part, "x") * visualFacing,

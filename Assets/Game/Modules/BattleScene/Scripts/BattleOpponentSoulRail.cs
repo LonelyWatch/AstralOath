@@ -72,6 +72,9 @@ namespace AstralOath.Client.BattleScene
             occupied = next;
         }
 
+        // visible（bool）决定敌方魂点与独立光球是否一起展示，返回 void。
+        internal void SetVisible(bool visible) => root.gameObject.SetActive(visible);
+
         internal void Restore(int amount)
         {
             Show(amount, animateGain: false);

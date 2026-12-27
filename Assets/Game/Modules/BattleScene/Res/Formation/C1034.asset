@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1034
+  m_EditorClassIdentifier:
+  heroId: c1034
+  skillAssets:
+  - source: model/strage.timeline
+    document: {fileID: 4900000, guid: 692d006266ca2da43a7e39e13e7a10e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/strageth_skeff_idle.cfx
+    document: {fileID: 4900000, guid: 446f8a45abac63540b42f8c54dddc4d9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/strageth_skeff_bi.scsp
+    document: {fileID: 4900000, guid: eba6d530d34bf9c44ad50aff04e4cfb8, type: 3}
+    atlas: {fileID: 4900000, guid: ce73dbb66ce803440ae491c4c32e8864, type: 3}
+    pageNames:
+    - strageth_skeff_bi.sct
+    pages:
+    - {fileID: 2800000, guid: b2c2ca3c95a05ac46a4802cc85cc4ae4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

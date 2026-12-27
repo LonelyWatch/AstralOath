@@ -93,6 +93,34 @@ namespace AstralOath.Client.Tests
             Assert.That(Rule(ruleName).GetAssetAddress(data), Is.EqualTo(expected), "A physical rename must not rename the runtime address.");
         }
 
+        // 无参数，返回 void。直接读取 Unity 实际导入的编队挂件，检查角色地址、待机时间轴和资源引用。
+        [Test]
+        public void EachFormationPackHasOneAddressAndNoCombatGraphs()
+        {
+            var collector = Collectors().Single(row => row.Group == "FormationEffects").Collector;
+            Assert.That(collector.PackRuleName, Is.EqualTo(nameof(PackSeparately)));
+            var guids = UnityEditor.AssetDatabase.FindAssets("t:BattleHeroAssets", new[] { collector.CollectPath });
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string guid in guids)
+            {
+                var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                var pack = UnityEditor.AssetDatabase.LoadAssetAtPath<BattleScene.BattleHeroAssets>(path);
+                Assert.That(pack, Is.Not.Null, path);
+                Assert.That(ids.Add(pack.heroId), Is.True, path);
+                CurrentPhysicalAssetsKeepTheirLiteralRuntimeAddresses(guid, "BattleRosterRule", "battle/formation/" + pack.heroId);
+                Assert.That(pack.graphs == null || pack.graphs.Length == 0, Is.True, path);
+                Assert.That(pack.skillAssets[0].source, Does.EndWith(".timeline"), path);
+                Assert.That(pack.skillAssets.Any(item => item.source.EndsWith(".cfx", StringComparison.Ordinal)), Is.True, path);
+                foreach (var item in pack.skillAssets)
+                {
+                    Assert.That(item.document || item.texture, Is.True, path + " " + item.source);
+                    if (item.source.EndsWith(".scsp", StringComparison.Ordinal))
+                        Assert.That(item.atlas && item.pages.Length > 0 && item.pages.All(page => page), Is.True, item.source);
+                }
+            }
+            Assert.That(ids, Does.Contain("c2050").And.Contain("c1076"));
+        }
+
         private static IAddressRule Rule(string name)
         {
             switch (name)

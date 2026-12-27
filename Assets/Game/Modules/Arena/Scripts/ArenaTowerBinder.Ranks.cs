@@ -18,6 +18,7 @@ namespace AstralOath.Client.Arena
         private Action updateRankRows;
         private bool claimingRank;
         public Func<string, int, CancellationToken, Task<TowerPageDto>> ClaimRank { private get; set; }
+        public Action<Sprite, int, CancellationToken> RankGranted { private get; set; }
 
         private string RankLabel(string id, int division) =>
             locale.Resolve("tower.rank." + id) + Divisions.ElementAtOrDefault(division);
@@ -56,6 +57,7 @@ namespace AstralOath.Client.Arena
             updateRankRows?.Invoke();
         }
 
+        // 展示段位奖励与领取状态。BindingScope owner 管理本次列表及行绑定，返回 void。
         private void ShowDivisions(BindingScope owner)
         {
             var panel = view.Ranks;
@@ -138,8 +140,21 @@ namespace AstralOath.Client.Arena
                     var tint = rank.claimed ? new Color(.46f,.46f,.46f,.68f) : Color.white;
                     reward.image.color = tint;
                     entry.Require<Image>("crystal").color = tint;
-                    entry.Require<GameText>("value").color = tint;
-                    entry.Require<Image>("tick").gameObject.SetActive(rank.claimed);
+                    // 数量暗化较轻，保持已领数字在深色格子上仍可读。
+                    entry.Require<GameText>("value").color = rank.claimed ? new Color(.65f,.65f,.65f,.85f) : Color.white;
+                    var tick = entry.Require<Image>("tick");
+                    if (rank.claimed && !tick.TryGetComponent<UnityEngine.UI.Outline>(out _))
+                    {
+                        tick.preserveAspect = true;
+                        tick.raycastTarget = false;
+                        // 34×35 原图的绿色图案偏右上，按可见轮廓居中，保留数字上方的空隙。
+                        tick.rectTransform.sizeDelta = new Vector2(36, 37);
+                        tick.rectTransform.anchoredPosition = new Vector2(-2, -5);
+                        var edge = tick.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                        edge.effectColor = new Color32(11, 16, 7, 242);
+                        edge.effectDistance = new Vector2(1.65f, -1.65f);
+                    }
+                    tick.gameObject.SetActive(rank.claimed);
                 }
             };
             updateRankRows();
@@ -152,7 +167,7 @@ namespace AstralOath.Client.Arena
             }
         }
 
-        // Closing the list must not lose an in-flight wallet update. Only the owning page may receive it.
+        // 领取 int index 指定的段位首达奖励。返回 Task，在回执处理完毕后完成，关掉列表不取消页面的在途领取。
         private async Task Collect(int index)
         {
             if (claimingRank || !CanClaim(pageData.ranks[index])) return;
@@ -174,6 +189,8 @@ namespace AstralOath.Client.Arena
                 pageData.division = result.division;
                 RenderRankSummary(pageData);
                 RefreshAccountWallet?.Invoke(lifetime);
+                var row = view.Ranks.Require<GameObject>("row").GetComponent<BindingMap>();
+                RankGranted?.Invoke(row.Require<Image>("crystal").sprite, result.ranks[index].skystones, lifetime);
             }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
             catch (Exception) when (!lifetime.IsCancellationRequested)

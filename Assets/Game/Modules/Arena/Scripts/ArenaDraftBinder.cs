@@ -211,11 +211,17 @@ namespace AstralOath.Client.Arena
         public static Task OpenSpectatorAsync(ArenaDraft view, ArenaDraftArt artwork, CharacterUiArt characterArt, ILocaleService locale,
             SpectatorSession session, BindingScope owner, Func<Task> returnToRoom,
             Func<SpectatorSession, BattleOnlinePlayers, CancellationToken, Task> launch)
+            => OpenSpectatorAsync(view, artwork, characterArt, locale, session, owner, returnToRoom, launch, null);
+
+        // 观战复用原有只读入口，formationAssets 仅按需加载编队挂件。返回 Task，随 owner 取消。
+        internal static Task OpenSpectatorAsync(ArenaDraft view, ArenaDraftArt artwork, CharacterUiArt characterArt, ILocaleService locale,
+            SpectatorSession session, BindingScope owner, Func<Task> returnToRoom,
+            Func<SpectatorSession, BattleOnlinePlayers, CancellationToken, Task> launch, IAssetService formationAssets)
         {
             owner.Token.ThrowIfCancellationRequested();
             var windows = new WindowCoordinator(owner.Token);
             owner.Add(windows.Dispose);
-            var display = new ArenaDraftBinder(view, null, locale, artwork, characterArt, windows, null, null, returnToRoom, observing: true);
+            var display = new ArenaDraftBinder(view, null, locale, artwork, characterArt, windows, formationAssets, null, returnToRoom, observing: true);
             var observer = new SpectatorBinder(view, display, locale, session, returnToRoom, launch);
             owner.Add(observer.Dispose);
             return observer.OpenAsync(owner);
@@ -783,7 +789,7 @@ namespace AstralOath.Client.Arena
                 item.Selection.enabled = index == swapIndex;
                 item.Change.enabled = canAct && swapIndex >= 0 && swapIndex != index;
                 formationArt[index] ??= new ArenaHeroSurface(characterArt, visibleArt, modelSurfaces[index],
-                    item.Portrait, CharacterSkeletonUse.Model);
+                    item.Portrait, CharacterSkeletonUse.Model) { FormationAssets = assets };
                 _ = formationArt[index].ShowAsync(hero?.Id, hero?.Element);
             }
         }

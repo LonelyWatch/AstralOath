@@ -198,7 +198,7 @@ namespace AstralOath.Client.FoundationDemo
             Task<DungeonSquadsDto> initialSquads=null;
             if(preparing && firstFrame!=null)
             {
-                previews=new FormationPresenter.PreviewCache(owner);
+                previews=new FormationPresenter.PreviewCache(owner,assets);
                 initialHeroes=ReadDungeonHeroes(owner);
                 initialSquads=ReadSquads(owner.Token);
                 _=Prime(initialHeroes,initialSquads,previews);

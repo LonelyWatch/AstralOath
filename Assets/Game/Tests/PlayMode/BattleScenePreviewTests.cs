@@ -744,7 +744,7 @@ namespace AstralOath.Client.Tests
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
-            var raycaster = map.GetComponentInParent<GraphicRaycaster>();
+            var raycaster = map.Require<GameButton>("auto").GetComponentInParent<GraphicRaycaster>();
             var eventSystem = roots.Select(root => root.GetComponent<EventSystem>()).Single(item => item);
             var actor = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
             Assert.That(actor.DefinitionId, Is.EqualTo("c1005"));

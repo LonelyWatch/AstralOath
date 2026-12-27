@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C5050
+  m_EditorClassIdentifier:
+  heroId: c5050
+  skillAssets:
+  - source: model/tenebria_a01.timeline
+    document: {fileID: 4900000, guid: daf9e8114d8958e29e8a5c9c15ab42c1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_idle_orb.cfx
+    document: {fileID: 4900000, guid: cd4abd2dc252581fa0c1e991e0d9bebc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_idle_eff.scsp
+    document: {fileID: 4900000, guid: 7f6b8022b07758eb86ec5fcfebbf1c28, type: 3}
+    atlas: {fileID: 4900000, guid: c0020d2c3e17551b90ee56743fb5de41, type: 3}
+    pageNames:
+    - tenebria_a01_idle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: fc87f0fb7f1d5f9cb51b2d689a4245bd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_idle_orb_pati1.particle
+    document: {fileID: 4900000, guid: acad98b23d56be44c8fad2cfae4b0ab5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/aura_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b10e65f22e27fe948936076e6350a1fb, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

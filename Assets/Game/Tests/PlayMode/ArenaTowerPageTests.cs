@@ -117,7 +117,7 @@ namespace AstralOath.Client.Tests
             run.GetAwaiter().GetResult();
         }
 
-        // 演练段位、奖励与编队交互。参数 secondHeroId（string）为测试英雄编号。返回 Task，完成时所有界面断言已执行。
+        // 演练段位、顶部奖励与编队交互。参数 secondHeroId（string）为测试英雄编号。返回 Task，完成时所有界面断言已执行。
         private static async Task ExerciseAsync(string secondHeroId)
         {
             bool checkTieria = secondHeroId == "c3021";
@@ -220,6 +220,19 @@ namespace AstralOath.Client.Tests
                     return pending.Task;
                 };
                 binder.RefreshAccountWallet = _ => walletUpdates++;
+                var rewardAssets = new PurchaseAudioTests.LocalAssets();
+                registry.Register<AstralOath.Client.Mail.SingleItemReward>();
+                var navigationType = AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(a => a.GetType("AstralOath.Client.FoundationDemo.StartupNavigation")).First(t => t != null);
+                var navigation = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(navigationType);
+                const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                navigationType.GetField("parent", fields).SetValue(navigation, canvas.transform);
+                navigationType.GetField("views", fields).SetValue(navigation, registry);
+                navigationType.GetField("assets", fields).SetValue(navigation, rewardAssets);
+                navigationType.GetField("locale", fields).SetValue(navigation, locale);
+                var grant = typeof(ArenaTowerBinder).GetProperty("RankGranted");
+                grant?.SetValue(binder, Delegate.CreateDelegate(typeof(Action<Sprite, int, System.Threading.CancellationToken>),
+                    navigation, navigationType.GetMethod("ShowRankReward", fields)));
                 binder.LastBattleReward = JsonUtility.FromJson<TowerRewardDto>(
                     "{\"stage\":54,\"basePoints\":20,\"streakBonus\":1,\"creditedPoints\":21,\"winStreak\":2,\"scoreGain\":10}");
                 await windows.ShowPageAsync(binder.OpenAsync);
@@ -325,16 +338,36 @@ namespace AstralOath.Client.Tests
                 Division("铜牌IV").Require<GameButton>("claim").onClick.Invoke();
                 Assert.That(posted,Is.EqualTo(2));
                 Assert.That(table.crystals,Is.Zero);
+                Assert.That(rewardAssets.CueLoads, Is.Zero);
                 var offset = rankScroll.content.anchoredPosition;
                 pending.SetResult(receipt);
                 await AdvanceFrames(2);
                 Assert.That(table.crystals,Is.EqualTo(60));
                 Assert.That(walletUpdates,Is.EqualTo(1));
+                if (!checkTieria && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_TOWER_CAPTURE_DIR")))
+                {
+                    float revealAt = Time.realtimeSinceStartup + .45f;
+                    while (Time.realtimeSinceStartup < revealAt) await AdvanceFrames(1);
+                }
+                await Capture("RanksPartial");
+                Assert.That(rewardAssets.CueLoads, Is.EqualTo(1));
+                var topReward = canvas.GetComponentsInChildren<BindingMap>().Single(b => b.GetComponent<CanvasGroup>()
+                    && b.GetComponentsInChildren<GameText>().Any(t => t.text == "天空石")
+                    && b.GetComponentsInChildren<GameText>().Any(t => t.text == "60"));
+                Assert.That(topReward.Require<GameText>("quantity").text, Is.EqualTo("60"));
+                Assert.That(topReward.Require<Image>("icon").sprite, Is.SameAs(bronze.Require<Image>("crystal").sprite));
+                var claimedTick = bronze.Require<Image>("tick");
+                Assert.That(claimedTick.preserveAspect && claimedTick.GetComponent<UnityEngine.UI.Outline>() && !claimedTick.raycastTarget, Is.True);
+                // CmCheckicon2 的可见像素为 x=6..31、y=4..21（从左上计），相对于 34×35 画布中心偏右上。
+                var inkCenter = claimedTick.rectTransform.anchoredPosition +
+                    Vector2.Scale(claimedTick.rectTransform.rect.size, new Vector2(2f / 34, 4.5f / 35));
+                Assert.That(inkCenter.magnitude, Is.LessThan(1f));
+                var amountTint = bronze.Require<GameText>("value").color;
+                Assert.That(amountTint.r * amountTint.a, Is.InRange(.5f, .7f));
                 Assert.That(rankScroll.content.anchoredPosition.y,Is.EqualTo(offset.y).Within(1));
                 Assert.That(Division("铜牌IV").Require<Image>("tick").gameObject.activeInHierarchy, Is.True);
                 Assert.That(halo.gameObject.activeSelf || gift.interactable,Is.False);
                 Assert.That(Division("铜牌III").Require<Image>("halo").gameObject.activeInHierarchy,Is.True);
-                await Capture("RanksPartial");
                 dialog.Require<GameButton>("dismiss").onClick.Invoke();
                 Assert.That(dialog.gameObject.activeSelf,Is.False);
                 page.Require<GameButton>("rankInspect").onClick.Invoke();
@@ -343,6 +376,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(posted,Is.EqualTo(2));
                 Division("铜牌III").Require<GameButton>("claim").onClick.Invoke();
                 Assert.That(walletUpdates,Is.EqualTo(2));
+                Assert.That(rewardAssets.CueLoads, Is.EqualTo(2));
                 Assert.That(table.crystals,Is.EqualTo(120));
                 Assert.That(page.Require<BindingMap>("rankDot").gameObject.activeSelf, Is.False);
                 Assert.That(Division("铜牌III").Require<Image>("halo").gameObject.activeSelf,Is.False);

@@ -40,6 +40,8 @@ namespace AstralOath.Client.Arena
         private string skin;
         private string animation, completionClip;
         private ISkeletonPlayer player;
+        private BattleHeroAssets modelArt;
+        private BattlePreviewActor.IdleAttachments idleAttachments;
         private GameObject stage;
         private Camera camera;
         private RenderTexture target;
@@ -112,11 +114,20 @@ namespace AstralOath.Client.Arena
         }
 
         internal bool Show(SkeletonPlayerSource source, string skin = null, string animation = null)
+            => ShowSource(source, skin, animation, null);
+
+        // source 为身体，skin 为指定皮肤，art 是当前席位的待机挂件清单。返回 bool 表示能否展示。
+        internal bool ShowModel(SkeletonPlayerSource source, string skin, BattleHeroAssets art)
+            => ShowSource(source, skin, null, art);
+
+        // 展示 source 的 skin 和 animation，art 仅供编队使用。返回 bool 表示能否展示。
+        private bool ShowSource(SkeletonPlayerSource source, string skin, string animation, BattleHeroAssets art)
         {
             if (disposed || !Surface) return false;
             if (source == null) { Clear(); return false; }
             bool same = !oneShot && ReferenceEquals(this.source, source) && this.skin == skin && this.animation == animation;
-            if (same && player != null) return true;
+            if (same && player != null && modelArt == art) return true;
+            modelArt = art;
             oneShot = false;
             completionClip = null;
             effectPlacement = null;
@@ -142,6 +153,7 @@ namespace AstralOath.Client.Arena
             if (source == null || string.IsNullOrWhiteSpace(animation)) { Clear(); return false; }
             ResetFeedback();
             this.source = source;
+            modelArt = null;
             this.skin = null;
             this.animation = animation;
             oneShot = true;
@@ -304,6 +316,7 @@ namespace AstralOath.Client.Arena
             if (unscaledDeltaTime > 0)
             {
                 player.Tick(unscaledDeltaTime);
+                idleAttachments?.Tick(unscaledDeltaTime);
                 if (guideMesh) ApplyGuideOpacity();
             }
             foreach (var track in particleTracks)
@@ -358,6 +371,7 @@ namespace AstralOath.Client.Arena
         internal void Clear()
         {
             source = null;
+            modelArt = null;
             skin = null;
             animation = null;
             oneShot = false;
@@ -374,6 +388,15 @@ namespace AstralOath.Client.Arena
             Clear();
         }
 
+        // 无参数、无返回值。挂件仍需读取身体姿态，必须先于身体释放。
+        private void ReleasePlayer()
+        {
+            idleAttachments?.Dispose();
+            idleAttachments = null;
+            player?.Dispose();
+            player = null;
+        }
+
         private bool StartPlayer()
         {
             try
@@ -382,7 +405,7 @@ namespace AstralOath.Client.Arena
                 ReleaseParticles();
                 if (!stage) CreateStage();
                 material.SetFloat("_PreserveBanLight", BanLight || turnGuide || formationLight ? 1f : 0f);
-                player?.Dispose();
+                ReleasePlayer();
                 player = factory.Create(source, stage.transform);
                 player.Root.transform.localScale *= effectScale;
                 var chosenSkin = skin ?? (miniature || nativeEffectSize.HasValue ? null : "normal");
@@ -411,6 +434,8 @@ namespace AstralOath.Client.Arena
                     guideMesh = mesh;
                     ApplyGuideOpacity();
                 }
+                if (modelArt)
+                    idleAttachments = new BattlePreviewActor.IdleAttachments(stage.transform, player, modelArt.skillAssets);
                 framingBounds = mesh.bounds;
                 FrameOutput();
                 if (output)
@@ -709,8 +734,7 @@ namespace AstralOath.Client.Arena
             camera = null;
             ReleaseParticles();
             guideMesh = null;
-            player?.Dispose();
-            player = null;
+            ReleasePlayer();
             if (stage)
             {
                 stage.SetActive(false);

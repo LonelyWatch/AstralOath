@@ -161,6 +161,58 @@ namespace AstralOath.Client.Tests
                 afterXp = 2000, grantedXp = 2000, consumedGold = 22400, successTier = "normal", changes = new[] { new EquipmentEnhancementChange { kind = "defensePct", before = 500, after = 1000 } } } });
         }
 
+        // 无参数，返回 IEnumerator 驱动真实强化回执，验证长增量按列宽压缩、短数值保持原宽。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator LongEnhancementDeltaFitsWithoutClipping()
+        {
+            var fixture = Fixture();
+            var item = fixture.After.inventory.items[0];
+            item.substats[2].value = 3300;
+            item.substats[2].enhancementCountKnown = true;
+            item.substats[2].enhancementCount = 4;
+            fixture.After.result.changes[0].after = 3300;
+            using var replies = new Replies(fixture.Rules, fixture.After);
+            using var life = new BindingScope(CancellationToken.None);
+            using var api = new EquipmentInventoryApi(replies.Endpoint, _ => Task.FromResult("controlled-fixture"), life.Token);
+            using var page = new Page(api, fixture.Before, life.Token);
+            yield return Wait(() => page.Open.IsCompleted);
+            page.Open.GetAwaiter().GetResult();
+            var number = page.Map.Require<GameText>("subValue2");
+            var rect = number.rectTransform;
+            float size = number.fontSize;
+            float edge = rect.anchoredPosition.x + rect.rect.xMax;
+            page.Click("auto"); page.Click("auto3"); page.Click("submit");
+            yield return Wait(() => number.text.Contains("(+28%)"));
+            yield return new WaitForSecondsRealtime(.75f);
+            string captures = Environment.GetEnvironmentVariable("ASTRAL_ENTRY_CAPTURE_DIR");
+            var canvas = page.CanvasRoot.GetComponent<Canvas>();
+            UiProof.Save(canvas, captures, "LongDelta", 2464, 1200);
+            UiProof.Save(canvas, captures, "LongDelta16", 1920, 1080);
+            UiProof.Save(canvas, captures, "LongDelta43", 1440, 1080);
+            number.ForceMeshUpdate();
+            Assert.That(number.GetParsedText(), Is.EqualTo("33% (+28%)"));
+            Assert.That(number.isTextTruncated, Is.False);
+            Assert.That(number.textInfo.lineCount, Is.EqualTo(1));
+            Assert.That(number.fontSize, Is.EqualTo(size));
+            Assert.That(rect.localScale.y, Is.EqualTo(1f));
+            Assert.That(rect.localScale.x, Is.GreaterThan(0f).And.LessThan(1f));
+            Assert.That(rect.anchoredPosition.x + (rect.rect.xMax - number.margin.z) * rect.localScale.x,
+                Is.EqualTo(edge - 18f).Within(.1f));
+            Assert.That(page.Map.Require<GameText>("subValue0").rectTransform.localScale.x, Is.EqualTo(1f));
+            var row = page.Map.Require<BindingMap>("row3");
+            foreach (string key in new[] { "name", "experience" })
+            {
+                var line = row.Require<GameText>(key);
+                line.ForceMeshUpdate();
+                Assert.That(line.GetParsedText(), Is.EqualTo(line.text), key);
+                Assert.That(line.textInfo.lineCount, Is.EqualTo(1), key);
+                Assert.That(line.rectTransform.localScale.y, Is.EqualTo(1f));
+                Assert.That(line.preferredWidth * line.rectTransform.localScale.x, Is.LessThanOrEqualTo(line.rectTransform.rect.width + .1f));
+            }
+            var xp = row.Require<GameText>("experience").rectTransform;
+            Assert.That(xp.localScale.x * xp.GetChild(0).localScale.x, Is.EqualTo(1f).Within(.001f));
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator QuantityCancelAutoRegistrationAndSuccessUseTheSameReceipt()
         {

@@ -48,11 +48,15 @@ namespace AstralOath.Client.Mail
         private bool Closed => scope.Token.IsCancellationRequested;
         private T Get<T>(string key) where T:Object => view.Map.Require<T>(key);
         private string L(string key) => MailLabels.Text(key);
+        // 构造邮箱绑定并准备行模板，无返回值。MailWindow view 是视图，BindingScope scope 是窗口生命周期，
+        // ILocaleService locale 提供本地化，MailSession session 为邮件会话，Action close 关闭窗口，
+        // Func<MailClaimReceipt,CancellationToken,Task> reconcile 在领取回执到达后异步同步账户。
         public MailWindowBinder(MailWindow view, BindingScope scope, ILocaleService locale, MailSession session,
             Action close, Func<MailClaimReceipt,CancellationToken,Task> reconcile)
         {
             panels=new UIPanelBase.Panels(scope.Token);
             this.view=view;this.scope=scope;this.session=session;this.close=close;this.reconcile=reconcile;
+            view.FitSenderPortraits();
             effects=new MailRewardEffects(view.Map);
             itemTooltip=Get<GameObject>("tooltip").GetComponentInChildren<BindingMap>(true);
             singleReward=new SingleItemRewardBinder(SingleItemReward.ForInstance(Get<GameObject>("singleReward")),scope);

@@ -29560,6 +29560,19 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+    - GroupName: FormationEffects
+      GroupDesc:
+      AssetTags:
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Formation
+        CollectorGUID: a11c3eaefa9c4988b8f14a4f857373ae
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
   - PackageName: CharacterLab
     PackageDesc: 
     EnableAddressable: 1

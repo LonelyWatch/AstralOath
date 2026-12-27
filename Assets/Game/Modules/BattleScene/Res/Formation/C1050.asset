@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1050
+  m_EditorClassIdentifier:
+  heroId: c1050
+  skillAssets:
+  - source: model/tenebria.timeline
+    document: {fileID: 4900000, guid: 32bd66ec30e7fb2479ac59444684ce46, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_idle_orb.cfx
+    document: {fileID: 4900000, guid: 06ad312f4ddf2b54b85d6c6a77051116, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_idle_eff.scsp
+    document: {fileID: 4900000, guid: 987a036249010cf41a135e8f40a30f68, type: 3}
+    atlas: {fileID: 4900000, guid: 56b36bfda6593ea4ea2428728c80c23f, type: 3}
+    pageNames:
+    - tenebria_idle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 7b51575171e742246bd3f7574702edbf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_idle_orb_pati1.particle
+    document: {fileID: 4900000, guid: acad98b23d56be44c8fad2cfae4b0ab5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/aura_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b10e65f22e27fe948936076e6350a1fb, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

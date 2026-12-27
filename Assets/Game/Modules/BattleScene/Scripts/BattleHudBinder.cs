@@ -300,8 +300,8 @@ namespace AstralOath.Client.BattleScene
             dungeonPause=new DungeonPauseBinder(hud.transform,art.pausePrefab,label,Simulation.SetPaused,context);
             scope.Add(dungeonPause.Dispose);pause.gameObject.SetActive(true);pause.interactable=true;
             if (tower != null) dungeonPause.ConfigureTower(tower, copy);
-            auto.gameObject.SetActive(tower == null);
-            auto.interactable = tower == null;
+            auto.gameObject.SetActive(true);
+            auto.interactable = Simulation.Snapshot.Outcome == BattleOutcome.InProgress;
         }
 
         internal void ShowOnlineReturn(Sprite normal = null, Sprite pressed = null)

@@ -117,6 +117,7 @@ namespace AstralOath.Client.Tests
             private readonly EquipmentInventoryApi api;
             internal readonly BindingMap PageMap, Bag;
             internal EquipmentInventorySnapshot Updated;
+            internal object ActiveReforge => binder.GetType().GetField("activeReforge", Hidden).GetValue(binder);
             internal BindingMap Forge => PageMap.Require<BindingMap>("reforge");
 
             // url 是只接受本机请求的测试地址，inventory 是初始报价。返回真实页面与实际背包 Binder。
@@ -205,6 +206,7 @@ namespace AstralOath.Client.Tests
         [TestCase("ReforgeCrystal")]
         public void ReforgeMaterialUsesLegendaryFrame(string id) => Assert.That(ItemFrames.Grade(id),Is.EqualTo(5));
 
+        // 无参数，返回 IEnumerator 驱动重铸流程，验证只提交一次并淡入回执。
         [UnityTest,Timeout(35000)]
         public IEnumerator BagQuotesConfirmsOnceAndUsesServerReceipt()
         {
@@ -292,9 +294,32 @@ namespace AstralOath.Client.Tests
             Receipt("after","525","88");
             Assert.That(map.Require<GameObject>("empty").activeInHierarchy,Is.False);
             Assert.That(reply.Posts.Count,Is.EqualTo(1));
+            yield return new WaitForSecondsRealtime(.4f);
             page.Shot("Result");
             page.Shot("Result16",1920,1080);
             page.Shot("Result43",1440,1080);
+            // 对同一次服务端回执采样，避免慢帧或截图耗时跳过短暂的淡入区间。
+            var forge = page.ActiveReforge;
+            var start = forge.GetType().GetField("receiptStart", Hidden);
+            Assert.That(start, Is.Not.Null, "The result must fade in after the strike.");
+            // elapsed（float）为采样秒数，expected（float）为目标透明度，light（bool）表示是否应看到背光。无返回值。
+            void Sample(float elapsed,float expected,bool light)
+            {
+                start.SetValue(forge, Time.unscaledTime - elapsed);
+                Canvas.ForceUpdateCanvases();
+                foreach (var target in new[] { map.Require<GameText>("complete").transform,
+                    map.Require<RectTransform>("before"),map.Require<RectTransform>("after") })
+                    Assert.That(target.GetComponent<CanvasGroup>().alpha, Is.EqualTo(expected).Within(.02f), target.name);
+                Assert.That(map.Require<Image>("rays").color.a > 0, Is.EqualTo(light));
+                Assert.That(map.Require<GameButton>("dismiss").image.color.a, Is.GreaterThan(.8f));
+            }
+            Sample(0,0,false);
+            page.Shot("FadeStart");
+            Sample(.1f,.5f,false);
+            page.Shot("FadeHalf");
+            Sample(.4f,1,true);
+            page.Shot("FadeFull");
+            Assert.That(reply.Posts.Count, Is.EqualTo(1));
             page.Click("dismiss");
             yield return null;
             Assert.That(map.Require<RectTransform>("cards").childCount,Is.EqualTo(1));

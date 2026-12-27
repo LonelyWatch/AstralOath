@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1096
+  m_EditorClassIdentifier:
+  heroId: c1096
+  skillAssets:
+  - source: model/melissa.timeline
+    document: {fileID: 4900000, guid: a6b844e2bc23cc543b2059558898e112, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/melissa_idle.cfx
+    document: {fileID: 4900000, guid: 89cb0275324fa0940b695cc56d92ac5c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/melisa_idleeff.scsp
+    document: {fileID: 4900000, guid: cf385bce47a756e4a93e028abde0392b, type: 3}
+    atlas: {fileID: 4900000, guid: a7119d38dd9d4a64297f19f88d67b5ed, type: 3}
+    pageNames:
+    - melisa_idleeff.sct
+    pages:
+    - {fileID: 2800000, guid: a5a0d1b8978549d479d7c405a4a52cac, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

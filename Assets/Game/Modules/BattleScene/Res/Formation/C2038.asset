@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2038
+  m_EditorClassIdentifier:
+  heroId: c2038
+  skillAssets:
+  - source: model/sez_gaien_m.timeline
+    document: {fileID: 4900000, guid: 4e8858c78b6d42f48871e1c0ef6313e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_idle.cfx
+    document: {fileID: 4900000, guid: 3f87dab8642f514459f0be4d1c00f75f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_b_idle_readyeff_f.scsp
+    document: {fileID: 4900000, guid: 20cad3b8b12d0e9459e9c614bd2463d8, type: 3}
+    atlas: {fileID: 4900000, guid: 7490ec1b7b50db24a852f90a199bae08, type: 3}
+    pageNames:
+    - sez_gaien_m_idle.sct
+    pages:
+    - {fileID: 2800000, guid: d2379ec6d6d9bfe4fa91b871cbffde5f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

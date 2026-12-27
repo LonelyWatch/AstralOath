@@ -279,13 +279,14 @@ namespace AstralOath.Client.BattleScene
             {
                 var intro=hud.Require<BindingMap>("dungeonIntro");
                 waveTransition=new DungeonWaveTransition((RectTransform)hud.transform,waveArt,dungeonStage,intro);
-                dungeonAutoSkills=new DungeonAutoSkills(intro,waveArt,()=>Snapshot,sprites);
                 if(!online.IsReplay)
                 {
                     dungeonSpeed=new DungeonPlaybackSpeed();
                     dungeonSpeed.Bind(hud.Require<GameButton>("speed"),waveArt.speedSprites.ToDictionary(SourceAssetKey.Of,StringComparer.Ordinal));
                 }
             }
+            if (online != null && CanUseAuto && waveArt)
+                dungeonAutoSkills = new DungeonAutoSkills(hud.Require<BindingMap>("dungeonIntro"), waveArt, () => Snapshot, sprites);
             activePortrait = new BattleActivePortrait(hud.Require<Image>("activePortrait"));
             activeResource = new BattleActiveResource(hud,unitPresentation);
             var hpFill = hud.Require<Image>("activeHpFill");
@@ -345,7 +346,7 @@ namespace AstralOath.Client.BattleScene
                 banner.rectTransform.anchoredPosition = new Vector2(0, -423f);
                 sprites.TryGetValue("game_hud_soul_dot", out var soulDot);
                 opponentSouls = new BattleOpponentSoulRail((RectTransform)hud.transform.parent, soulDisplay, soulDot);
-                opponentSouls.Restore(Snapshot.EnemySoul);
+                opponentSouls.SetVisible(false);
             }
             skillBanner = new BattleSkillBanner((RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")), text, sprites,
                 waveTransition != null ? waveArt : null);
@@ -538,12 +539,15 @@ namespace AstralOath.Client.BattleScene
                     " workMs=" + Math.Round(entrySkillSeconds * 1000) + " peakMs=" + Math.Round(maxEntrySkillSeconds * 1000));
         }
 
+        // 无参数，返回 void。进场结束才随 HUD 恢复双方魂力，独立渲染的光球不会提前穿过界面淡入。
         internal void FinishOnlineEntry()
         {
             if (!entering) return;
             RestoreDungeonArrival();
             dungeonHudCover?.ShowEntryTop(false);
             entering = false;
+            opponentSouls?.SetVisible(true);
+            opponentSouls?.Restore(Snapshot.EnemySoul);
             Refresh();
             ShowOpeningEffectWords();
         }
@@ -665,8 +669,10 @@ namespace AstralOath.Client.BattleScene
             dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered,dungeonClearPresented&&!dungeonResultPresented);
             dungeonHudCover?.SetPlayerSkillsVisible(!autoBattle);
             dungeonSpeed?.SetInteractable(!IsPaused&&!dungeonResultPresented&&Snapshot.Outcome==BattleOutcome.InProgress);
-            dungeonAutoSkills?.Refresh(autoBattle,!DungeonMenuCovered&&!dungeonResultPresented&&!cinematicVisible,
-                !online.IsReplay&&!IsPaused&&Snapshot.Outcome==BattleOutcome.InProgress);
+            bool playing = !IsPaused && Snapshot.Outcome == BattleOutcome.InProgress;
+            bool showAutoSkills = !DungeonMenuCovered && !dungeonResultPresented && !cinematicVisible &&
+                (online?.Mode != OnlineBattleMode.Tower || !entering && playing);
+            dungeonAutoSkills?.Refresh(autoBattle, showAutoSkills, playing);
         }
 
         private BattleUnitSnapshot Actor => PresentationUnit(Snapshot.CurrentActorId);
@@ -1053,9 +1059,9 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        private bool CanUseAuto=>online==null || online.Mode==OnlineBattleMode.Dungeon;
+        private bool CanUseAuto => online == null || online.Mode == OnlineBattleMode.Dungeon || online.Mode == OnlineBattleMode.Tower;
 
-        private bool CanSwitchAuto => CanUseAuto && (!useSoulBurn || dungeonSpeed != null);
+        private bool CanSwitchAuto => CanUseAuto && (!useSoulBurn || online != null);
 
         // 切换自动意图。无参数，返回 void。原本只选中、还未提交的烧魂随手动操作取消。
         public void ToggleAuto()
@@ -1071,6 +1077,7 @@ namespace AstralOath.Client.BattleScene
             binder.SetAutoEnabled(autoBattle);
             UpdateDungeonHudCover();
             if (Busy) return;
+            if (online?.Mode == OnlineBattleMode.Tower) SetPlayerControlsVisible(CanAct);
             binder.SetSimulationSelection(CanAct ? selected : -1);
             UpdateSkillAvailability();
             hud.Require<GameButton>("soulBurn").interactable = CanAct && BurnSlot() >= 0;
@@ -1877,7 +1884,7 @@ namespace AstralOath.Client.BattleScene
                 view.PresentSnapshot(state);
                 view.Actor.SetTurnReady(!entering && state.IsAlive && state.InstanceId == Snapshot.CurrentActorId);
             }
-            soulGauge.Show(Snapshot.GetSoul(BattleSide.Ally));
+            if (!entering) soulGauge.Show(Snapshot.GetSoul(BattleSide.Ally));
             turnHud.Refresh(Snapshot);
             var actor = Actor;
             displayedActor = actor;
@@ -1928,8 +1935,10 @@ namespace AstralOath.Client.BattleScene
             ShowPrompt();
         }
 
+        // visible（bool）指定手动技能和烧魂是否可见，返回 void。竞技场托管期间由自动技能栏占用该区域。
         private void SetPlayerControlsVisible(bool visible)
         {
+            if (autoBattle && online?.Mode == OnlineBattleMode.Tower) visible = false;
             SetHudObjectVisible(hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject, visible);
             SetHudObjectVisible(hud.Require<GameButton>("soulBurn").gameObject, visible);
         }

@@ -4,6 +4,12 @@
 
 额外技能图按源行动配置本地化键。法济斯的 `c_fuzzies_skill_03_2` 来自被动反击；光之瑞儿与伊赛丽亚的额外图来自燃魂。日语原始取样名可能含连字符或语言后缀，例如 `voc_c1034_skill1_1(J)`。保留取样 ID 与 FMOD 路径的大小写和标点，仅对界面文案键转小写并规范分隔符；同一角色的两个取样若生成相同文案键，导入失败。[第 31–40 名资源核验](../../Docs/Delivery/Roster3140Assets.md)
 
+## 编队独立待机特效
+
+更新角色模型、时间轴或战斗资源后，在工程根执行 `node Tools/CharacterAssets/IndexFormationFx.mjs`，再执行 `node Tools/CharacterAssets/IndexFormationFx.mjs --check` 检查生成结果。工具按模型实际使用的 `idle` 或 `b_idle` 提取特效，复用项目内战斗资源 GUID。生成的 `BattleScene/Res/Formation/C####.asset` 只持有模型时间轴和待机所需的 CFX、特效骨骼、粒子及贴图。对应的加载地址由 `Arena/Scripts/FormationFx.cs` 索引，未配置独立挂件的角色不产生额外读取。
+
+首次接入时在 Unity 执行 `AstralOath.Editor.BattleRosterCollect.SyncFormation`，为 Foundation 添加按角色独立打包的 `FormationEffects` 文件夹采集组。重建常规主页采集器也会同步该组。席位读取 `battle/formation/c####` 后借用小人的骨骼挂点播放，挂件随换位复用，关闭席位时先释放播放实例再释放资源。回归用例为 `FormationModelTests.FormationIdleAttachmentsFollowSwapAndRelease`，设置 `ASTRAL_FORMATION_SWAP_DIR` 后保存暗法、迪埃妮与换位画面。
+
 ## 固定环境与命令
 
 专用环境 `.tools/character-assets`；依赖由同目录 requirements-lock.txt 固定，禁止安装到全局 Python。Windows 示例（在工程根执行）：

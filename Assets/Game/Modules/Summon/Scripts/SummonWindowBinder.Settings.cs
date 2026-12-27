@@ -34,12 +34,14 @@ namespace AstralOath.Client.Summon
             var sheet = (Texture2D)view.Panel("moonLight").GetComponentInChildren<RawImage>(true).texture;
             float scale = sheet.width / 192f;
             var ring = Sprite.Create(sheet, new Rect(2 * scale, 0, 98 * scale, 98 * scale), Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect);
-            stoneRing = GroupImage(button.transform, "StoneProgress", ring, 0, 0, 139, 139);
+            // GameButton 的按压位移作用于图标。让圆环和计数沿用同一变换，松手或取消时自动一起复位。
+            float centerY = -icon.rectTransform.anchoredPosition.y;
+            stoneRing = GroupImage(icon.transform, "StoneProgress", ring, 0, centerY, 139, 139);
             stoneRing.type = Image.Type.Filled;
             stoneRing.fillMethod = Image.FillMethod.Radial360;
             stoneRing.fillOrigin = (int)Image.Origin360.Top;
             stoneRing.fillClockwise = false;
-            stoneCount = GroupLabel(button.transform, "StoneCount", "", 30, 0, -25, 102, 42);
+            stoneCount = GroupLabel(icon.transform, "StoneCount", "", 30, 0, centerY - 25, 102, 42);
             stoneCount.fontStyle = FontStyles.Bold;
             screen.Add(() =>
             {

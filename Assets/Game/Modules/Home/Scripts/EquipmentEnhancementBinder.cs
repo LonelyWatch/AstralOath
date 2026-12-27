@@ -43,6 +43,7 @@ namespace AstralOath.Client.Home
         private readonly Image experienceFill;
         private int consumed;
         private long previewXp;
+        private float detailWidth;
         private float previewStart;
         private EquipmentInventorySnapshot inventory;
         private EquipmentInventorySnapshot presentedReceipt;
@@ -312,11 +313,12 @@ namespace AstralOath.Client.Home
             return level;
         }
 
-        private void Refresh()
+        /// <summary>在装备变化或列宽重排后适配名称、属性和材料。next（int）为预期强化等级。无返回值。</summary>
+        private void RefreshDetails(int next)
         {
-            if (Closed || target == null) return;
-            bindCard(card, target); bindCard(thumbnail, target);
-            Get<GameText>("grade").text = gradeName(target); Get<GameText>("name").text = itemName(target);
+            detailWidth = Get<GameText>("mainValue").rectTransform.rect.width;
+            view.ShowDetail("grade", gradeName(target));
+            view.ShowDetail("name", itemName(target));
             Get<GameText>("grade").color = target.grade switch
             {
                 "epic" => new Color32(232, 66, 37, 255), "heroic" => new Color32(187, 91, 205, 255),
@@ -329,27 +331,38 @@ namespace AstralOath.Client.Home
             setIcon.enabled = setIcon.sprite;
             var icon = Get<Image>("mainIcon"); icon.sprite = statArt(target.mainStat); icon.enabled = icon.sprite;
             int scoreDelta = resultDisplay?.ScoreDelta(target) ?? 0;
-            Get<GameText>("mainName").text = StatName(target.mainStat.kind);
-            Get<GameText>("mainValue").text = statValue(target.mainStat);
-            long exp = SelectionExperience(); int next = PreviewLevel(target.xp + exp);
-            Get<GameText>("mainGain").text = Supported && next > target.enhanceLevel
-                ? F("increase", statValue(new EquipmentStatValue { kind = target.mainStat.kind, value = profile.mainValues[next] - target.mainStat.value })) : "";
+            view.ShowDetail("mainName", StatName(target.mainStat.kind));
+            view.ShowDetail("mainValue", statValue(target.mainStat));
+            view.ShowDetail("mainGain", Supported && next > target.enhanceLevel
+                ? F("increase", statValue(new EquipmentStatValue { kind = target.mainStat.kind, value = profile.mainValues[next] - target.mainStat.value })) : "", 18f);
             for (int i = 0; i < 4; i++)
             {
                 var stat = i < target.substats.Length ? target.substats[i] : null;
                 int delta = stat == null ? 0 : resultDisplay?.SubstatDelta(stat) ?? 0;
-                Get<GameText>("subName" + i).text = stat == null ? "" : StatName(stat.kind) + EquipmentEnhancementResultDisplay.CountSuffix(stat);
-                Get<GameText>("subValue" + i).text = stat == null ? "" : statValue(stat) + (delta <= 0 ? "" : " <color=#FF7E00>" +
-                    F("delta", statValue(new EquipmentStatValue { kind = stat.kind, value = delta })) + "</color>");
-                Color color = delta <= 0 ? (Color)new Color32(171, 179, 191, 255) : Color.white;
-                Get<GameText>("subName" + i).color = delta > 0 ? Color.white : new Color32(119, 120, 132, 255);
-                var value = Get<GameText>("subValue" + i);
-                value.color = color;
-                value.margin = new Vector4(0, 0, scoreDelta <= 0 ? 18 : delta > 0 ? 18 : 101, 0);
+                var name = view.ShowDetail("subName" + i, stat == null ? "" : StatName(stat.kind) + EquipmentEnhancementResultDisplay.CountSuffix(stat));
+                var value = view.ShowDetail("subValue" + i, stat == null ? "" : statValue(stat) + (delta <= 0 ? "" : " <color=#FF7E00>" +
+                    F("delta", statValue(new EquipmentStatValue { kind = stat.kind, value = delta })) + "</color>"), scoreDelta <= 0 || delta > 0 ? 18f : 101f);
+                name.color = delta > 0 ? Color.white : new Color32(119, 120, 132, 255);
+                value.color = delta > 0 ? Color.white : new Color32(171, 179, 191, 255);
             }
-            Get<GameText>("score").margin = new Vector4(0, 0, scoreDelta > 0 ? 40 : 18, 0);
-            Get<GameText>("score").text = Number(EquipmentScoreCalculator.Calculate(target.ToPiece())) +
-                (scoreDelta <= 0 ? "" : "<color=#FF7E00>" + F("delta", Number(scoreDelta)) + "</color>");
+            string group = target.slot == "ring" || target.slot == "necklace" ? "accessory" : "equipment";
+            for (int i = 0; i < 4 && i < materials.Length; i++)
+            {
+                var row = Get<BindingMap>("row" + i);
+                view.ShowDetail("name", L(group + "Material" + i), row: row);
+                view.ShowDetail("experience", Number(materials[i].experience), row: row);
+            }
+            view.ShowDetail("score", Number(EquipmentScoreCalculator.Calculate(target.ToPiece())) +
+                (scoreDelta <= 0 ? "" : "<color=#FF7E00>" + F("delta", Number(scoreDelta)) + "</color>"), scoreDelta > 0 ? 40f : 18f);
+        }
+
+        /// <summary>刷新强化预览或已结算的装备属性、材料与余额。无参数，无返回值。</summary>
+        private void Refresh()
+        {
+            if (Closed || target == null) return;
+            bindCard(card, target); bindCard(thumbnail, target);
+            long exp = SelectionExperience(); int next = PreviewLevel(target.xp + exp);
+            RefreshDetails(next);
             // During the forge animation the new wallet is already authoritative. Keep the
             // previous attributes and recipe price until the result cue, without a second deduction.
             var wallet = animating ? presentedReceipt : inventory;
@@ -386,8 +399,6 @@ namespace AstralOath.Client.Home
                 var map = Get<BindingMap>("row" + i); var row = i < materials.Length ? materials[i] : null;
                 map.gameObject.SetActive(row != null); if (row == null) continue;
                 map.Require<Image>("icon").sprite = MaterialIcon(row);
-                map.Require<GameText>("name").text = L((target.slot == "ring" || target.slot == "necklace" ? "accessory" : "equipment") + "Material" + i);
-                map.Require<GameText>("experience").text = Number(row.experience);
                 map.Require<GameText>("quantityLabel").text = L("quantityLabel");
                 int reserved = animating ? 0 : Quantity(row.id);
                 long stock = wallet.materials?.items?.FirstOrDefault(item => item.kind == row.id)?.quantity ?? 0;
@@ -466,9 +477,12 @@ namespace AstralOath.Client.Home
         }
 
         private void Play(string key) => sounds.Play(Get<AudioSource>("audio"), Get<AudioSource>(key).clip);
+        /// <summary>更新强化动画和窗口尺寸变化后的属性列宽。无参数，无返回值。</summary>
         private void Animate()
         {
             if (Closed || !view.Root.activeInHierarchy) return;
+            if (target != null && !Mathf.Approximately(detailWidth, Get<GameText>("mainValue").rectTransform.rect.width))
+                RefreshDetails(PreviewLevel(target.xp + SelectionExperience()));
             float idle = Time.unscaledTime - idleStart;
             float elapsed = animating ? Time.unscaledTime - animationStart : -1;
             if (animating && elapsed >= .48f && !startPlayed) { startPlayed = true; Play("startSound"); }

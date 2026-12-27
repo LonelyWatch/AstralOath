@@ -52,9 +52,12 @@ namespace AstralOath.Client.Arena
             internal readonly CharacterUiArt.ModelPreviewCache Decoded;
             bool closed;
 
-            // scope 是页面生命周期，关闭时停止预读并清空待机模型。构造无返回值。
-            public PreviewCache(BindingScope scope)
+            internal IAssetService Effects { get; }
+
+            // scope 是页面生命周期，effects 按席位加载待机挂件。关闭时停止预读并释放模型。构造无返回值。
+            public PreviewCache(BindingScope scope, IAssetService effects = null)
             {
+                Effects=effects;
                 page=scope;
                 Decoded=new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel);
                 scope.Add(FinishOpening);

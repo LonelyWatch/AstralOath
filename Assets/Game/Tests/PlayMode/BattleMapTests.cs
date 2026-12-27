@@ -137,6 +137,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(renderer.sortingOrder, Is.EqualTo(-70));
                 var simulation = typeof(BattleHudPreview).GetField("simulation", Instance).GetValue(host);
                 var routeHud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
+                Assert.That(routeHud.Require<GameButton>("auto").gameObject.activeSelf, Is.EqualTo(route == "Tower"),
+                    route + " must never expose player automation to spectators, replays or live PvP.");
                 Assert.That(routeHud.transform.Find("DungeonPause") != null, Is.EqualTo(route == "Tower"),
                     route + " must not borrow the live tower exit action from the battle backdrop.");
                 foreach (string property in new[] { "StartedSkillVoices", "StartedSkillSounds", "StartedHitSounds" })
@@ -161,8 +163,12 @@ namespace AstralOath.Client.Tests
         [UnityTest, Timeout(90000)]
         public IEnumerator TowerDefeatConfirmReturnsOnce() => RunTowerBattle(BattleOutcome.EnemyVictory);
 
-        // 在真实竞技场场景中验证退出路径。outcome（BattleOutcome）为战斗中或自然结算的结果，返回 IEnumerator 供 PlayMode 运行。
-        IEnumerator RunTowerBattle(BattleOutcome outcome)
+        // 无参数，返回 IEnumerator。核验进场魂力显隐和托管指令，未收到回执时不能重复出手。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator TowerOpeningSoulsAndAutoUsePlayerTurn() => RunTowerBattle(BattleOutcome.InProgress, true);
+
+        // outcome（BattleOutcome）指定对局状态，checkAuto（bool）选择托管或退出流程，返回 IEnumerator 供 PlayMode 运行。
+        IEnumerator RunTowerBattle(BattleOutcome outcome, bool checkAuto = false)
         {
             Assert.That(BattleOnlineLaunch.IsActive, Is.False);
             var source = Assets.LoadAssetAtPath<BattleOnlineTransitionAssets>(TransitionPath);
@@ -175,7 +181,15 @@ namespace AstralOath.Client.Tests
                 new Uri("http://127.0.0.1:1"), Room, Draft, "fixture-content", "fixture", true,
                 Enum.Parse(Type("OnlineBattleMode"), "Tower"), "fixture-content" }, null);
             owners.Add((IDisposable)online);
-            sessionType.GetProperty("Snapshot", Instance).SetValue(online, match.Snapshot);
+            var state = match.Snapshot;
+            if (checkAuto)
+            {
+                var actor = state.Units.Where(unit => unit.Slot.Side == BattleSide.Ally).OrderBy(unit => unit.Slot.Position).First();
+                state = BattlePresentationWire.Snapshot(state.BattleId, state.RulesVersion, state.LastCommandSequence,
+                    state.LastEventSequence, state.TurnNumber, actor.InstanceId, state.Outcome, 20, 10,
+                    state.Units.ToArray(), state.Frenzy, state.Mode);
+            }
+            sessionType.GetProperty("Snapshot", Instance).SetValue(online, state);
             var sceneTests = AppDomain.CurrentDomain.GetAssemblies().Select(assembly =>
                 assembly.GetType("AstralOath.Client.Tests.BattleScenePreviewTests")).Single(type => type != null);
             var scene = (Scene)sceneTests.GetMethod("LoadPlayerOpeningScene", Static).Invoke(null, new object[] {null, false});
@@ -204,6 +218,54 @@ namespace AstralOath.Client.Tests
             Call(host, "PrepareOnline", online, source, catalog);
             var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
             var gate = hud.GetComponent<CanvasGroup>();
+            if (checkAuto)
+            {
+                var shots = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE");
+                var ally = hud.transform.Find(NodeLabel.Path("Soul Gauge/Soul Indicators"));
+                var enemy = hud.transform.parent.Find(NodeLabel.Path("Opponent Soul Rail"));
+                Call(host, "BeginOnlineArrival");
+                yield return null;
+                if (!string.IsNullOrEmpty(shots)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"SoulEntry",shots,2348,1320);
+                Assert.That(gate.alpha, Is.Zero);
+                Assert.That(ally.GetChild(0).gameObject.activeInHierarchy, Is.False, "Soul book orbs leaked through the arrival gate.");
+                Assert.That(enemy.gameObject.activeInHierarchy, Is.False, "Opponent dots and orbs must wait for the HUD.");
+                yield return new WaitForSecondsRealtime(1.55f);
+                Call(host, "FinishOnlineEntry");
+                yield return null;
+                Assert.That(ally.Cast<Transform>().Count(item => item.gameObject.activeInHierarchy), Is.EqualTo(2));
+                Assert.That(enemy.gameObject.activeInHierarchy, Is.True);
+                Assert.That(enemy.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(0));
+                var auto = hud.Require<GameButton>("auto");
+                Assert.That(auto.isActiveAndEnabled && auto.IsInteractable(), Is.True);
+                var rays = auto.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>();
+                var press = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+                {
+                    position = RectTransformUtility.WorldToScreenPoint(rays.eventCamera, auto.transform.position),
+                    button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+                };
+                var top = new List<UnityEngine.EventSystems.RaycastResult>();
+                rays.Raycast(press, top);
+                Assert.That(top.First().gameObject.GetComponentInParent<GameButton>(), Is.EqualTo(auto));
+                var strip = hud.Require<BindingMap>("dungeonIntro");
+                auto.OnPointerClick(press);
+                Assert.That(strip.Require<CanvasGroup>("auto").alpha, Is.EqualTo(1f));
+                auto.onClick.Invoke();
+                Assert.That(strip.Require<CanvasGroup>("auto").alpha, Is.Zero);
+                Assert.That(feed.Attack, Is.Null, "Turning off before the decision must preserve manual control.");
+                auto.onClick.Invoke();
+                strip.Require<GameButton>("autoButton0").onClick.Invoke();
+                for (int i = 0; i < 90 && feed.Attack == null; i++) yield return null;
+                Assert.That(feed.Attack, Is.Not.Null, "The player's automatic choice must reach the tower command endpoint.");
+                Assert.That((string)feed.Attack["actorId"], Is.EqualTo(state.CurrentActorId));
+                Assert.That((string)feed.Attack["skillId"], Is.EqualTo(state.GetUnit(state.CurrentActorId).Form.SkillIds[0]));
+                Assert.That((ulong)feed.Attack["sequence"], Is.EqualTo(state.LastCommandSequence + 1));
+                yield return new WaitForSecondsRealtime(.25f);
+                if (!string.IsNullOrEmpty(shots)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerAuto",shots,2348,1320);
+                auto.onClick.Invoke();
+                Assert.That(strip.Require<CanvasGroup>("auto").alpha, Is.Zero);
+                Assert.That(feed.Commands, Is.EqualTo(1), "An outstanding command must never be submitted twice.");
+                yield break;
+            }
             gate.alpha = 1; gate.blocksRaycasts = true;
             if (outcome != BattleOutcome.InProgress)
             {
@@ -285,7 +347,7 @@ namespace AstralOath.Client.Tests
             Assert.That(host.IsPaused, Is.False);
             Assert.That(feed.Requests, Is.Zero);
             Assert.That(pause.isActiveAndEnabled && pause.IsInteractable(), Is.True, "Tower must expose pause beside chat.");
-            Assert.That(hud.Require<GameButton>("auto").gameObject.activeSelf, Is.False);
+            Assert.That(hud.Require<GameButton>("auto").isActiveAndEnabled, Is.True);
             pause.onClick.Invoke();
             Assert.That(host.IsPaused, Is.True);
             var menu = hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
@@ -460,10 +522,22 @@ namespace AstralOath.Client.Tests
         sealed class TowerExitFeed : HttpMessageHandler
         {
             TaskCompletionSource<HttpResponseMessage> pending;
-            internal int Requests;
+            internal int Requests, Commands;
+            internal JObject Attack;
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 token.ThrowIfCancellationRequested();
+                if (request.Method == HttpMethod.Get || request.RequestUri.AbsolutePath == "/api/arena/tower/battles/" + Room + "/commands")
+                {
+                    if (request.Method == HttpMethod.Post)
+                    {
+                        Attack = JObject.Parse(request.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+                        Commands++;
+                    }
+                    var awaiting = new TaskCompletionSource<HttpResponseMessage>();
+                    token.Register(() => awaiting.TrySetCanceled());
+                    return awaiting.Task;
+                }
                 Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
                 Assert.That(request.RequestUri.AbsolutePath, Is.EqualTo("/api/arena/tower/battles/" + Room + "/surrender"));
                 Assert.That(request.Headers.Authorization.ToString(), Is.EqualTo("Bearer fixture"));

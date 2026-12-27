@@ -49,6 +49,7 @@ namespace AstralOath.Client.Arena
         public bool RecheckSimulation { private get; set; }
         public TowerRewardDto LastBattleReward { private get; set; }
         public Action<BindingScope, string[]> PrepareBattle { private get; set; }
+        public IAssetService FormationAssets { private get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
@@ -113,7 +114,7 @@ namespace AstralOath.Client.Arena
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
                 if (RecheckSimulation) CanEnterSimulation();
-                previews=new FormationPresenter.PreviewCache(scope);
+                previews=new FormationPresenter.PreviewCache(scope,FormationAssets);
                 scope.Add(()=>{readyHeroes=null;readySquads=null;previews=null;});
                 if(PrepareBattle!=null && selected?.unlocked==true)_=PrimeFormation(scope,selected);
             }

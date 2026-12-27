@@ -19,8 +19,33 @@ namespace AstralOath.Editor
             result.Add(IndexPath, "battle/roster/index");
             return result;
         }
+        internal const string FormationRoot = "Assets/Game/Modules/BattleScene/Res/Formation";
+
+        // 无参数、无返回值。仅同步 Foundation 编队挂件采集组，不重建其他组或 UI。
+        public static void SyncFormation()
+        {
+            var setting = AssetBundleCollectorSettingData.Setting;
+            ConfigureFormation(setting.Packages.Single(package => package.PackageName == "Foundation"));
+            EditorUtility.SetDirty(setting);
+            AssetDatabase.SaveAssetIfDirty(setting);
+        }
+
+        // package 为 Foundation 资源包，按角色独立采集待机特效，返回 void。
+        private static void ConfigureFormation(AssetBundleCollectorPackage package)
+        {
+            var group = package.Groups.SingleOrDefault(row => row.GroupName == "FormationEffects")
+                ?? AssetBundleCollectorSettingData.CreateGroup(package, "FormationEffects");
+            group.Collectors.Clear();
+            AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
+            {
+                CollectPath = FormationRoot, CollectorGUID = NameAssetDb.AssetPathToGUID(FormationRoot),
+                AddressRuleName = nameof(BattleRosterRule), PackRuleName = nameof(PackSeparately)
+            });
+        }
+
         public static void Configure(AssetBundleCollectorPackage package)
         {
+            ConfigureFormation(package);
             var entries = Addresses();
             var group = package.Groups.SingleOrDefault(row => row.GroupName == "BattleRoster")
                 ?? AssetBundleCollectorSettingData.CreateGroup(package, "BattleRoster");
@@ -37,6 +62,8 @@ namespace AstralOath.Editor
     {
         public string GetAssetAddress(AddressRuleData data)
         {
+            if (data.AssetPath.StartsWith(BattleRosterCollect.FormationRoot + "/", StringComparison.Ordinal))
+                return "battle/formation/" + System.IO.Path.GetFileNameWithoutExtension(data.AssetPath).ToLowerInvariant();
             var addresses = BattleRosterCollect.Addresses();
             return addresses.TryGetValue(AssetNamePaths.Resolve(data.AssetPath), out string address)
                 ? address : throw new InvalidOperationException("Unregistered battle roster asset: " + data.AssetPath);

@@ -35,6 +35,54 @@ namespace AstralOath.Client.BattleScene
         private ISkeletonPlayer player;
         private BattleSkillPresentation.ModelEffects modelEffects;
         internal string ModelTimelineSource { get; private set; }
+        // 编队预览只借用已经在播放的身体和它的骨骼坐标。无战斗图、相机控制或第二个身体时钟。
+        public sealed class IdleAttachments : IDisposable
+        {
+            private BattlePreviewActor anchor;
+
+            // stage 为编队离屏舞台，body 由编队独占，assets 以模型时间轴为首项。构造无返回值。
+            public IdleAttachments(Transform stage, ISkeletonPlayer body, BattleSkillPresentationAsset[] assets)
+            {
+                var node = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Formation idle anchor"));
+                node.transform.SetParent(stage, false);
+                // 只取挂点，不允许 OnEnable / Update / OnDisable 创建、推进或销毁编队的身体。
+                node.SetActive(false);
+                anchor = node.AddComponent<BattlePreviewActor>();
+                anchor.player = body;
+                anchor.ModelTimelineSource = assets[0].source;
+                try
+                {
+                    anchor.modelEffects = new BattleSkillPresentation.ModelEffects(anchor, stage, assets);
+                    anchor.modelEffects.Animation(assets[0].document, body.CurrentAnimation, false);
+                }
+                catch
+                {
+                    Dispose();
+                    throw;
+                }
+            }
+
+            // 身体更新后传入 float delta 秒，重采手部位置并推进挂件。返回 void。
+            public void Tick(float delta)
+            {
+                if (!anchor) return;
+                anchor.modelEffects.Tick(delta);
+                anchor.modelEffects.RefreshPose();
+            }
+
+            // 无参数，返回 void。换人或关闭预览时先释放特效，再由编队释放身体。
+            public void Dispose()
+            {
+                if (!anchor) return;
+                anchor.modelEffects?.Dispose();
+                anchor.modelEffects = null;
+                anchor.player = null;
+                if (Application.isPlaying) UnityEngine.Object.Destroy(anchor.gameObject);
+                else UnityEngine.Object.DestroyImmediate(anchor.gameObject);
+                anchor = null;
+            }
+        }
+
         internal void EnsureModelEffects(BattleSkillPresentation stage)
         {
             if(modelEffects!=null||player==null)return;

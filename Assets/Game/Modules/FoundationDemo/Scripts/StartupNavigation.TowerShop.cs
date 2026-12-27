@@ -144,7 +144,7 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         // request（CancellationToken）控制切页，waitForReadyFrame（bool）决定是否等待首帧，lastBattleId（string）用于查上一战奖励。
-        // 返回 Task，绑定竞技场和出战页，预测预热与正式开战共用场景租约。
+        // recheckSimulation（bool）决定是否重查模拟战资格。返回 Task，完成竞技场、领奖与出战页绑定，预热与开战共用场景租约。
         private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame, string lastBattleId = null,
             bool recheckSimulation = false)
         {
@@ -227,8 +227,10 @@ namespace AstralOath.Client.FoundationDemo
                     }));
                 binder.LastBattleReward = lastReward;
                 binder.RecheckSimulation = recheckSimulation;
+                binder.RankGranted = ShowRankReward;
                 binder.ClaimRank = (id, division, ct) => ReadFeature<TowerPageDto>(
                     "/api/arena/tower/ranks/" + Uri.EscapeDataString(id) + "/" + division + "/claim", "{}", ct);
+                binder.FormationAssets = assets;
                 binder.ConfigureFormationFilter = ConfigureFormationSets;
                 binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
@@ -483,6 +485,15 @@ namespace AstralOath.Client.FoundationDemo
                     nextFlagUtc = flags.balance < flags.naturalCap ? current.balances?.nextFlagUtc : null,
                 } : null,
             });
+        }
+
+        // 播放段位首达的通用顶部奖励，返回 void。Sprite icon 是天空石图，int quantity 取回执中的数量，
+        // CancellationToken owner 随竞技场页面取消，关闭段位列表不打断领取反馈。
+        private void ShowRankReward(Sprite icon, int quantity, CancellationToken owner)
+        {
+            if (quantity > 0 && !owner.IsCancellationRequested)
+                _ = ShowSingleRewardAsync(_ => Task.FromResult(icon), quantity.ToString("N0"),
+                    locale.Resolve("commerce.kind.currency"), locale.Resolve("gm.res.skystones"), "skystones", owner);
         }
 
         // Sprite icon 为当前召唤页的金光石图，int quantity 为本次实发数，CancellationToken owner 随页面关闭。

@@ -255,7 +255,7 @@ namespace AstralOath.Client.Tests
             yield return Frame(page.root,"Attachments",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
         }
 
-        // 用内存邮件验证真实行布局，长按层与旧服务端数据均不参与。无参数，返回 IEnumerator，指定目录后保存与录屏同尺寸的帧。
+        // 用内存邮件验证真实行布局和寄件人圆形遮罩。无参数，返回 IEnumerator，指定目录后保存与录屏同尺寸的帧。
         [UnityTest]
         public IEnumerator MailAttachmentRowMatchesCalendarRecording()
         {
@@ -285,6 +285,16 @@ namespace AstralOath.Client.Tests
             yield return Frame(page.root,"MailRows",2464,1200,"ASTRAL_MAIL_REVIEW_DIR");
             var rows=page.Get<ScrollRect>("scroll").content;
             Assert.That(rows.GetComponent<VerticalLayoutGroup>().spacing,Is.EqualTo(19.5f).Within(.1f));
+            var courier=rows.Cast<Transform>().Single(t=>t.name==NodeLabel.Format("Mail 3")).GetComponent<BindingMap>();
+            foreach(var face in new[]{courier.Require<Image>("avatar"),page.Get<Image>("detailAvatar")})
+            {
+                var clip=face.transform.parent.GetComponent<Mask>();
+                Assert.That(clip && clip.enabled && clip.GetComponent<Image>().enabled && !clip.showMaskGraphic,Is.True);
+                var frame=face.GetComponentInParent<BindingMap>(true).Require<Image>("frame").rectTransform;
+                var rect=(RectTransform)clip.transform;
+                Assert.That(Vector3.Distance(frame.position,rect.position),Is.LessThan(1f));
+                Assert.That(rect.rect.width*rect.lossyScale.x/(frame.rect.width*frame.lossyScale.x),Is.InRange(.86f,.93f));
+            }
             var row=rows.Cast<Transform>().Single(t=>t.name==NodeLabel.Format("Mail 2")).GetComponent<BindingMap>();
             var amount=row.Require<GameText>("quantity");
             Assert.That(amount.text,Is.EqualTo("300"));

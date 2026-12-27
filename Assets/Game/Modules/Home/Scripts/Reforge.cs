@@ -8,6 +8,8 @@ namespace AstralOath.Client.Home
     {
         public override string PrefabPath => "home/reforge";
         internal BindingMap Map => Bindings;
+        private CanvasGroup[] receiptGroups;
+        private Image receiptRays;
         public Reforge() { }
         internal Reforge(BindingMap map) => BindTo(map.gameObject);
 
@@ -31,6 +33,32 @@ namespace AstralOath.Client.Home
             Bindings.Require<RectTransform>("cards");
             Bindings.Require<ScrollRect>("scroll");
             Bindings.Require<AudioSource>("audio");
+        }
+
+        /// <summary>elapsed（float）为揭示结果后的秒数。标题、箭头和两张对比卡一起淡入，背光稍后出现。返回 bool 表示是否播放完毕。</summary>
+        internal bool FadeReceipt(float elapsed)
+        {
+            if (receiptGroups == null)
+            {
+                // outcome 自身是背景遮罩和关闭热区，始终保持原来的不透明度。
+                var panel = Bindings.Require<GameObject>("outcome").transform;
+                receiptGroups = new CanvasGroup[panel.childCount];
+                for (int i = 0; i < receiptGroups.Length; ++i)
+                {
+                    var part = panel.GetChild(i);
+                    if (!part.TryGetComponent<CanvasGroup>(out var group))
+                        group = part.gameObject.AddComponent<CanvasGroup>();
+                    receiptGroups[i] = group;
+                }
+                receiptRays = Bindings.Require<Image>("rays");
+            }
+            const float reveal = .2f;
+            float alpha = Mathf.Clamp01(elapsed / reveal);
+            foreach (var group in receiptGroups) group.alpha = alpha;
+            var color = receiptRays.color;
+            color.a = Mathf.Clamp01((elapsed - reveal) / .15f);
+            receiptRays.color = color;
+            return color.a >= 1f;
         }
 
         /// <summary>根据右栏实际宽度换算三列装备卡大小。无参数，无返回值。</summary>

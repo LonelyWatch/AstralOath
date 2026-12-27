@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.BattleScene;
 using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
 using UnityEngine;
@@ -16,7 +17,13 @@ namespace AstralOath.Client.Arena
     {
         readonly CharacterUiArt art;
         readonly CharacterSkeletonUse use;
-        readonly CharacterArtBinding<SkeletonPlayerSource> skeleton;
+        sealed class Preview
+        {
+            internal SkeletonPlayerSource Body;
+            internal BattleHeroAssets Effects;
+        }
+        readonly CharacterArtBinding<Preview> skeleton;
+        internal IAssetService FormationAssets { get; set; }
         readonly CharacterArtBinding<Sprite> sprite;
         string element;
         internal bool HasSkeleton { get; private set; }
@@ -37,14 +44,16 @@ namespace AstralOath.Client.Arena
                 fallback.sprite = value;
                 fallback.enabled = value && !HasSkeleton;
             }, Debug.LogException);
-            skeleton = new CharacterArtBinding<SkeletonPlayerSource>(owner, source =>
+            skeleton = new CharacterArtBinding<Preview>(owner, source =>
             {
-                if (source == null)
+                if (source?.Body == null)
                 {
                     renderer.Clear();
                     HasSkeleton = false;
                 }
-                else HasSkeleton = renderer.Show(source, element);
+                else HasSkeleton = use == CharacterSkeletonUse.Model
+                    ? renderer.ShowModel(source.Body, element, source.Effects)
+                    : renderer.Show(source.Body, element);
                 if (fallback) fallback.enabled = use != CharacterSkeletonUse.Model && !HasSkeleton && fallback.sprite;
             }, Debug.LogException);
         }
@@ -68,7 +77,20 @@ namespace AstralOath.Client.Arena
                     : await art.AcquireSkeletonAsync(id, use, request);
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });
                 request.Token.ThrowIfCancellationRequested();
-                return lease.Value;
+                var result = new Preview { Body = lease.Value };
+                var assets = ModelCache?.Effects ?? FormationAssets;
+                string address = use == CharacterSkeletonUse.Model ? FormationFx.Address(id) : null;
+                if (assets != null && address != null)
+                {
+                    // YooAsset 对该席位的读取设有超时，换人或关页会取消并回收句柄。缺挂件时保留身体。
+                    try { result.Effects = await assets.LoadAsync<BattleHeroAssets>(address, request); }
+                    catch (Exception error) when (!request.Token.IsCancellationRequested)
+                    {
+                        Debug.LogWarning($"Formation attachment {id}: {error.Message}");
+                    }
+                    request.Token.ThrowIfCancellationRequested();
+                }
+                return result;
             });
             if (use == CharacterSkeletonUse.Model) return model;
             var image = sprite.BindAsync(id, async request =>

@@ -1,5 +1,7 @@
 # FoundationDemo
 
+普通竞技场段位领取成功后，`StartupNavigation.TowerShop` 把天空石图和回执数量交给通用顶部单件奖励。对局与副本的配队预览都使用当前页面的资源服务。Foundation 的 `FormationEffects` 组按角色收集待机挂件，增量同步入口为 `AstralOath.Editor.BattleRosterCollect.SyncFormation`。
+
 开发 GM 的资源卡先按服务端图标编号读取登录期共享的奖励图集，未命中再找背包和邮件原图。星辉熔晶可按中文名或 `reforge_crystal` 搜索，数量框设置目标余额。
 
 `FeatureNotice` 使用横幅布局的 76% 标题宽度。将多行按钮文案用作标题时合并换行并在单行内自动适配，正文和独立升级面板保留各自的布局。

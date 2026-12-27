@@ -1,5 +1,7 @@
 # Mail
 
+收件箱、历史列表和详情统一开启寄件人的圆形遮罩，裁切区跟随各自头像框，GM 标记保持在框外。参考 11 月 22 日录屏 00:51 的送货员头像，回归入口为 `MailPresentationTests.MailAttachmentRowMatchesCalendarRecording`。
+
 星辉熔晶使用公共物品图标和传说底框。邮件单件回执优先采用材料登记的分类，与附件长按和通用领取面板一致。
 
 ## 钱包恢复时钟

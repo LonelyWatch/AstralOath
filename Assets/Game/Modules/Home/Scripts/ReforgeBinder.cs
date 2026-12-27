@@ -40,6 +40,7 @@ namespace AstralOath.Client.Home
         private bool ascending, posting;
         private string request;
         private float impactStart = -1;
+        private float receiptStart = -1;
         private bool firstHit, secondHit;
         private float gridWidth;
 
@@ -78,7 +79,7 @@ namespace AstralOath.Client.Home
             toast = new GameToastBinder(GameToast.ForInstance(Panel("toast")));
         }
 
-        /// <summary>initial 是同版报价和库存，item 为进入时选中的装备。绑定一次开窗的交互，返回 void。</summary>
+        /// <summary>initial（EquipmentInventorySnapshot）是同版报价和库存，item（EquipmentInventoryItem）为进入时选中的装备。绑定一次开窗的交互，返回 void。</summary>
         internal void Show(EquipmentInventorySnapshot initial,EquipmentInventoryItem item)
         {
             Panel("confirmation").SetActive(false);
@@ -116,6 +117,7 @@ namespace AstralOath.Client.Home
             owner.Add(() =>
             {
                 Canvas.willRenderCanvases -= Frame;
+                receiptStart = -1;
                 sounds.FadeOut();
                 ClearCards();
                 if (tip) Object.Destroy(tip.gameObject);
@@ -411,6 +413,7 @@ namespace AstralOath.Client.Home
             if (Panel("confirmation").activeSelf) { Panel("confirmation").SetActive(false); return; }
             if (Panel("outcome").activeSelf)
             {
+                receiptStart = -1;
                 Panel("outcome").SetActive(false);
                 Panel("empty").SetActive(selected == null);
                 return;
@@ -510,6 +513,7 @@ namespace AstralOath.Client.Home
                 view.FitGrid();
                 if (before && after) view.FitReceipt(before,after);
             }
+            if (receiptStart >= 0 && view.FadeReceipt(Time.unscaledTime - receiptStart)) receiptStart = -1;
             if (impactStart < 0) return;
             float phase = Mathf.Clamp01((Time.unscaledTime-impactStart)/1.72f);
             float color = QualitySettings.activeColorSpace == ColorSpace.Linear ? Mathf.LinearToGammaSpace(phase) : phase;
@@ -525,6 +529,8 @@ namespace AstralOath.Client.Home
             impactStart = -1;
             Panel("strike").SetActive(false);
             Panel("empty").SetActive(false);
+            receiptStart = Time.unscaledTime;
+            view.FadeReceipt(0f);
             Panel("outcome").SetActive(true);
             Play("shine");
         }

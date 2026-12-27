@@ -11,12 +11,18 @@ namespace AstralOath.Client.BattleScene
         // This lightweight instance borrows source caches and their layer-order domain.
         // Its invocation leases own only its effects, never another actor or body clock.
         BattleSkillPresentation(BattlePreviewActor actor,BattleSkillPresentation source)
+            : this(actor,source.worldRoot,source.assets,source.cache) { graphs=source.graphs; }
+
+        // 编队在独立舞台 Transform stage 中使用待机资源表 entries 和会话缓存 session，战斗仍共享原场景实例。
+        BattleSkillPresentation(BattlePreviewActor actor, Transform stage,
+            Dictionary<string,BattleSkillPresentationAsset> entries, SessionCache session)
         {
-            modelOnly=true;worldRoot=source.worldRoot;graphs=source.graphs;assets=source.assets;cache=source.cache;
+            modelOnly=true;worldRoot=stage;assets=entries;cache=session;
             participants=Array.Empty<BattlePreviewActor>();
             targetBodyHolds=new Dictionary<Renderer,TargetBody>();caster=actor;
             root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle Model Effects")).transform;
             root.SetParent(worldRoot,false);
+            root.gameObject.layer=worldRoot.gameObject.layer;
         }
         internal ModelEffects CreateModelEffects(BattlePreviewActor actor)=>new ModelEffects(actor,this);
         internal sealed class ModelEffects:IDisposable
@@ -31,6 +37,15 @@ namespace AstralOath.Client.BattleScene
             TextAsset idleDocument;
             internal ModelEffects(BattlePreviewActor actor,BattleSkillPresentation source)
             {this.actor=actor;runtime=new BattleSkillPresentation(actor,source);}
+
+            // 编队挂点 actor 使用 stage 的渲染层，只登记 assets 内的待机资源。构造无返回值。
+            internal ModelEffects(BattlePreviewActor actor,Transform stage,BattleSkillPresentationAsset[] assets)
+            {
+                this.actor=actor;
+                var cache=new SessionCache();
+                foreach(var entry in assets)if(entry.texture)cache.Textures[entry.source]=entry.texture;
+                runtime=new BattleSkillPresentation(actor,stage,assets.ToDictionary(e=>e.source,StringComparer.Ordinal),cache);
+            }
             // document 是当前骨骼，animation 是动作名，stageOwnsTimeline 表示技能舞台已接管该时间轴。只调度一次，返回 void。
             internal void Animation(TextAsset document,string animation,bool stageOwnsTimeline)
             {

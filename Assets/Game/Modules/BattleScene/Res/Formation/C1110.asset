@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1110
+  m_EditorClassIdentifier:
+  heroId: c1110
+  skillAssets:
+  - source: model/flan.timeline
+    document: {fileID: 4900000, guid: 55b4b93259965bc5bc4cd8584ef4ecb1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/flan_idle_fx.cfx
+    document: {fileID: 4900000, guid: 2e73bca7fab357b5931a670e6dffa3dd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/flan_idle_touch.scsp
+    document: {fileID: 4900000, guid: dac7a50bc5e95d6bb38d59eee5bf89dc, type: 3}
+    atlas: {fileID: 4900000, guid: d467233104fc5df992c87be195ff5ec2, type: 3}
+    pageNames:
+    - flan_idle_touch.sct
+    pages:
+    - {fileID: 2800000, guid: ed1d6f95a6fa5b54891b9d83a5ca54a4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/flan_idle.scsp
+    document: {fileID: 4900000, guid: a95fb68e88ad519187a4db5a51710d23, type: 3}
+    atlas: {fileID: 4900000, guid: 4bebbc56ee5b5c8ab199a11b07b90093, type: 3}
+    pageNames:
+    - flan_idle.sct
+    pages:
+    - {fileID: 2800000, guid: e603ca0a18875452b7b78265148d86e2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/flan_idle_back.scsp
+    document: {fileID: 4900000, guid: 436ba366f5705a67afe4812f393ea944, type: 3}
+    atlas: {fileID: 4900000, guid: 41ba92fa3bfb502094b22322d941ff5e, type: 3}
+    pageNames:
+    - flan_idle_back.sct
+    pages:
+    - {fileID: 2800000, guid: 4aaa56a3792d5a23b9d7411673e9a85a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/flan_idle_intro.scsp
+    document: {fileID: 4900000, guid: ffc3a5bc413650f0b4fa23c6813cf51d, type: 3}
+    atlas: {fileID: 4900000, guid: ad0896e30733524c94b7b2fcd040bc3a, type: 3}
+    pageNames:
+    - flan_idle_intro.sct
+    pages:
+    - {fileID: 2800000, guid: 5401359423f053babecf18bbf8f3aebf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/flan_idle_intro_b.scsp
+    document: {fileID: 4900000, guid: 1a40489b7beb5c52bf91eb88e01173be, type: 3}
+    atlas: {fileID: 4900000, guid: 6ae3985e9a595ed1b29c34a9397dbd4c, type: 3}
+    pageNames:
+    - flan_idle_intro_b.sct
+    pages:
+    - {fileID: 2800000, guid: 2a080d8cba35517e83326f8294876aea, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/flan_idle_rotate_front.scsp
+    document: {fileID: 4900000, guid: 360140afa8665094992c6b43bcda486b, type: 3}
+    atlas: {fileID: 4900000, guid: 8886f672d8d85fa9ac6abe96f5d793e0, type: 3}
+    pageNames:
+    - flan_idle_rotate_front.sct
+    pages:
+    - {fileID: 2800000, guid: a11d2c7ef39350b08ce5b68319cad6b8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/flan_idle_rotate_back.scsp
+    document: {fileID: 4900000, guid: 2dfc14c4cf3355ffbdfc90ea30d53cc4, type: 3}
+    atlas: {fileID: 4900000, guid: d3f2d2ba33fd57d2be456ba2b4973974, type: 3}
+    pageNames:
+    - flan_idle_rotate_back.sct
+    pages:
+    - {fileID: 2800000, guid: c0ef6129cd1a5a1c8aebbb215fe5fe09, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01

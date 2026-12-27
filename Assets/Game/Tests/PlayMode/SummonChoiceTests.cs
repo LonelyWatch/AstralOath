@@ -168,7 +168,7 @@ namespace AstralOath.Client.Tests
             Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1), "保存和查看报价不应发送抽卡请求");
         }
 
-        // size 为画布分辨率，返回 IEnumerator。真实点击顶层召唤按钮，用服务器批量回执验证圈向、余数、余额和通用顶部领奖。
+        // Vector2Int size 为画布分辨率，返回 IEnumerator。按下金光石验证图标、圆环、数量同步移动，再用批量回执验证余数、余额与顶部奖励。
         [UnityTest]
         public IEnumerator StoneBatchShowsUncappedCountAndPresentsOneTopReward([ValueSource(nameof(Sizes))] Vector2Int size)
         {
@@ -185,10 +185,23 @@ namespace AstralOath.Client.Tests
             ui.Capture("StoneBeforeTap");
             var button = ui.Button("epic");
             var label = button.GetComponentInChildren<GameText>();
-            var ring = button.transform.Find("StoneProgress").GetComponent<Image>();
+            var ring = button.GetComponentsInChildren<Image>(true).Single(i => i.name == "StoneProgress");
             Assert.That(label.text, Is.EqualTo("51/20"));
             Assert.That(ring.fillClockwise, Is.False);
             Assert.That(ring.fillAmount, Is.EqualTo(1));
+            var icon = (RectTransform)button.transform.GetChild(0);
+            var rest = icon.anchoredPosition;
+            var ringOffset = icon.InverseTransformPoint(ring.transform.position);
+            var labelOffset = icon.InverseTransformPoint(label.transform.position);
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            yield return null;
+            ui.Capture("StonePressed");
+            Assert.That(icon.anchoredPosition.y, Is.LessThan(rest.y));
+            Assert.That(Vector3.Distance(icon.InverseTransformPoint(ring.transform.position), ringOffset), Is.LessThan(.1f));
+            Assert.That(Vector3.Distance(icon.InverseTransformPoint(label.transform.position), labelOffset), Is.LessThan(.1f));
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
+            Assert.That(icon.anchoredPosition, Is.EqualTo(rest));
             var navigationType = AppDomain.CurrentDomain.GetAssemblies()
                 .Select(a => a.GetType("AstralOath.Client.FoundationDemo.StartupNavigation")).First(t => t != null);
             var navigation = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(navigationType);
