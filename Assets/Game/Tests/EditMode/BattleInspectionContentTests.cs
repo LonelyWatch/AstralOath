@@ -14,6 +14,53 @@ namespace AstralOath.Client.Tests
     {
         private const string Catalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
 
+        // awakening 指联机快照的实例觉醒数，缺失时模拟旧录像。返回 void，核对技能详情与自动战斗读取同一门槛。
+        [TestCase(null)]
+        [TestCase(-1)]
+        [TestCase(7)]
+        [TestCase(0)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(6)]
+        public void OnlineDestinaUsesInstanceAwakeningInsteadOfThePreviewHero(int? awakening)
+        {
+            var data = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var hero = data.heroes.Single(h => h.id == "c2022");
+            var skill = data.skills.Single(s => s.id == "c2022.s3");
+            var sessionType = Type.GetType("AstralOath.Client.BattleScene.BattleOnlineSession, AstralOath.Client.BattleScene", true);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var constructor = sessionType.GetConstructors(flags).Single(c => c.GetParameters().Length == 8);
+            using var session = (IDisposable)constructor.Invoke(new object[]
+            {
+                new Uri("http://localhost"), "room", "battle", "content", "local", true,
+                Enum.Parse(constructor.GetParameters()[6].ParameterType, "Dungeon"), "content"
+            });
+            sessionType.GetField("heroes", flags).SetValue(session, data.heroes.ToDictionary(h => h.id));
+            var row = Newtonsoft.Json.Linq.JObject.FromObject(new
+            {
+                instanceId = "ally-1", definitionId = hero.id, level = 60, element = hero.element,
+                slot = new { side = "Ally", position = 1 },
+                form = new { id = "standard", presentationId = hero.id, skillIds = new[] { "c2022.s1", "c2022.s2", skill.id } },
+                stats = new { attack = 621, maxHealth = 6034, defense = 775, speed = 100, critChanceBp = 1500,
+                    critDamageBp = 15000, effectivenessBp = 0, effectResistanceBp = 0 },
+                cooldowns = new Dictionary<string, int>(), statuses = Array.Empty<object>(),
+                currentHealth = 6034, readinessBp = 10000, injuryAmount = 0, openingAttackBonus = 0
+            });
+            if (awakening.HasValue) row["awakenings"] = awakening.Value;
+            BattleUnitSnapshot Read() => (BattleUnitSnapshot)sessionType.GetMethod("ReadUnit", flags).Invoke(session, new object[] { row, null });
+            if (awakening < 0 || awakening > 6)
+            {
+                Assert.That(Assert.Throws<TargetInvocationException>(() => Read()).InnerException, Is.TypeOf<InvalidDataException>());
+                return;
+            }
+            int actual = Read().Awakenings;
+            Assert.That(actual, Is.EqualTo(awakening ?? 0));
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
+            var content = Activator.CreateInstance(type, data);
+            var description = (string)type.GetMethod("SkillDescriptionAtAwakening").Invoke(content, new object[] { skill, actual });
+            Assert.That(description.Contains("复活"), Is.EqualTo(awakening >= 3));
+        }
+
         [Test]
         public void ResourceHintsFollowTheSkillAndPreserveOriginalAwakeningAndPassiveText()
         {

@@ -70,9 +70,6 @@ namespace AstralOath.Client.BattleScene
             return SkillDescription(skill);
         }
 
-        internal int? PreviewAwakenings(string heroId) =>
-            previewHeroes?.FirstOrDefault(hero => hero.id == heroId)?.awakenings;
-
         internal string StatusName(BattleStatusKind kind) =>
             BattleStatusArt.IsDisplayed(kind) ? Label(StatusKey(kind) + ".name") : string.Empty;
 

@@ -151,7 +151,7 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 
 战斗单位快照可选带 `resource`，记录专注或斗志的类别、当前值与上限；`ResourceChanged` 事件携带更新后的绝对值。行动值仍走原有回合顺序。受击资源消耗按权威攻击计算，客户端源动画可以呈现多个 HIT。[字段与范围](../Docs/Delivery/BattleUnitFeedback.md)。
 
-`UnitRevived` 事件携带复活时的当前及最大生命。复活目标校验、状态周期与追击在共享内核执行。 [本批规则与边界](../Docs/Delivery/Roster2130.md)
+`UnitRevived` 事件携带复活时的当前及最大生命。复活目标校验、状态周期与追击在共享内核执行。联机单位快照的 `awakenings` 是角色实例的觉醒数。副本和竞技场关卡根据存档的完整规则摘要还原自动选技，新局优先考虑可用的群体复活。[判断与续战](../Docs/Development/BattleExecution.md) · [本批规则与边界](../Docs/Delivery/Roster2130.md)
 
 ## 模拟战目录、房间与竞技场聊天
 

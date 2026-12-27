@@ -2100,9 +2100,7 @@ namespace AstralOath.Client.BattleScene
             int rank = unit.SkillRanks != null && unit.SkillRanks.TryGetValue(skill.id, out int current) ? current : 0;
             var variant = SkillVariantForUnit(skill, unit);
             var icon = SkillIcon(skill, variant);
-            // The local preview uses the catalog's roster. Online snapshots and old recordings
-            // omit instance awakening, so their description must not promise the awakened effect.
-            int? awakenings = online == null ? inspectionContent.PreviewAwakenings(unit.DefinitionId) : null;
+            int awakenings = unit.Awakenings;
             string skillDescription = variant switch
             {
                 SkillVariant.Speed when !string.IsNullOrEmpty(skill.speedUpDescriptionKey) => Label(skill.speedUpDescriptionKey),

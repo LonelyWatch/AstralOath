@@ -27,19 +27,23 @@ public sealed class BattleHostModeTests
         Assert.Equal((int)BattleMode.Pvp, wire.GetProperty("snapshot").GetProperty("mode").GetInt32());
     }
 
-    [Fact]
-    public void TowerRestoresOnlyThePreviousFullRulesDigestAndStartsNewRoomsAtForty()
+    // version 是旧存档的战斗规则号。返回 void，确保原自动选技摘要只能恢复对应版本。
+    [Theory]
+    [InlineData(39u)]
+    [InlineData(40u)]
+    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtForty(uint version)
     {
         var tower = new TowerCatalog();
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
-        var rules = string.Join("|", "tower.v2", tower.BattleHash, 39u, BattleAiPolicy.TargetingVersion,
+        var rules = string.Join("|", "tower.v2", tower.BattleHash, version, "targeting.v3",
             EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifact)));
         var oldHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
+        Assert.NotEqual(oldHash, tower.RulesHash);
         TowerHero[] allies = [new("starter", "c1001", 1, 60, 6, 6, null, 0, [])];
         Assert.Equal(40u, tower.CreateRoom("new", 42, allies, tower.Stage(1)).Read(0).Snapshot.RulesVersion);
         var old = tower.CreateRoom("old", 42, allies, tower.Stage(1), oldHash).Read(0);
         Assert.Equal(oldHash, old.ContentHash);
-        Assert.Equal(39u, old.Snapshot.RulesVersion);
+        Assert.Equal(version, old.Snapshot.RulesVersion);
         var error = Assert.Throws<EntryProblem>(() => tower.CreateRoom("bad", 42, allies, tower.Stage(1), "unknown"));
         Assert.Equal("battle_content_mismatch", error.Code);
     }

@@ -490,7 +490,9 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-卡琳「拔刀：一闪」在 0–2 阶觉醒时依然在暴击后尝试施加一回合防御力降低。自 3 阶起暴击另授额外回合，破防被抵抗时仍授予。权威结算及录像协议沿用既有规则。本地战斗预览长按按其配表觉醒阶数显示。现行在线快照和旧录像未提供实例觉醒阶数，长按采用原未觉醒文案及破防说明。服务端门槛定向测试 13/13 通过。[原始文案](../../../../Config/BattleText/OriginalZhs.json) · [定向测试](../../../../.artifacts/DecFinish/BattleKarin.trx)
+卡琳「拔刀：一闪」在 0–2 阶觉醒时依然在暴击后尝试施加一回合防御力降低。自 3 阶起暴击另授额外回合，破防被抵抗时仍授予。长按说明和自动选技均读取当前单位快照的实例觉醒数，缺失该字段的旧录像使用未觉醒说明。服务端门槛定向测试 13/13 通过。[原始文案](../../../../Config/BattleText/OriginalZhs.json) · [定向测试](../../../../.artifacts/DecFinish/BattleKarin.trx)
+
+戴丝蒂娜三觉后的群体复活仍由战斗内核判定。客户端收到每个 `UnitRevived` 后恢复对应角色模型、生命与行动条，保留现有复活文字。联机觉醒信息回归见 `BattleInspectionContentTests`，双人阵亡退场后回场见 `BattleUnitPresentationIntegrationTests`。
 
 萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 

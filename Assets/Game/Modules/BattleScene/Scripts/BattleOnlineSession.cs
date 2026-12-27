@@ -576,7 +576,7 @@ namespace AstralOath.Client.BattleScene
                 (long)totals["healing"], (int)totals["kills"], (int)totals["debuffs"], (int)totals["buffs"],
                 (int)totals["revives"], (int)totals["firstTurn"]);
 
-        // 读取服务端单位数据 row 和当前狂热阶段 frenzy，返回 BattleUnitSnapshot。旧录像可省略技能强化等级。
+        // 读取服务端单位数据 row 和当前狂热阶段 frenzy，返回 BattleUnitSnapshot。旧录像可省略强化和觉醒等级。
         private BattleUnitSnapshot ReadUnit(JObject row,BattleFrenzyStage frenzy=null)
         {
             bool monster=!heroes.TryGetValue((string)row["definitionId"], out var hero);
@@ -624,11 +624,15 @@ namespace AstralOath.Client.BattleScene
             }
             var ranks=(row["skillRanks"] as JObject)?.Properties()
                 .ToDictionary(item=>item.Name,item=>(int)item.Value,StringComparer.Ordinal);
+            // 旧快照缺少实例觉醒数，沿用未觉醒提示，不能用预览目录的六觉替代。
+            var awakening = row["awakenings"];
+            if (awakening != null && (awakening.Type != JTokenType.Integer || (long)awakening < 0 || (long)awakening > 6))
+                throw new InvalidDataException("Invalid battle hero awakening count.");
             return BattlePresentationWire.Unit((string)row["instanceId"],hero,(int)row["level"],element,position,body,stats,
                 (int)row["currentHealth"], (int)row["readinessBp"],
                 cooldowns,statuses,(int?)(row["resource"] as JObject)?["amount"] ?? 0,
                 (int)row["injuryAmount"], (int)row["openingAttackBonus"], (bool?)row["isExtinct"] ?? false,
-                (bool?)row["lethalProtectionConsumed"] ?? false, contribution, frenzy, ranks);
+                (bool?)row["lethalProtectionConsumed"] ?? false, contribution, frenzy, ranks, (int?)awakening ?? 0);
         }
 
         private static BattleFrenzySnapshot ReadFrenzy(JObject row)

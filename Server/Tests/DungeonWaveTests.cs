@@ -32,27 +32,28 @@ public sealed class DungeonWaveTests
     public void NewDungeonRulesDifferFromThePreviousTargetingVersion()
     {
         var battle = new DungeonBattle();
-        Assert.Equal("targeting.v3", BattleAiPolicy.TargetingVersion);
+        Assert.Equal("targeting.v4", BattleAiPolicy.TargetingVersion);
         Assert.NotEqual(PreviousRulesHash(battle), battle.RulesHash);
     }
 
-    /// <summary>用正式目录 battle、选敌版本 targeting 独立重算规则 39 的旧局摘要，返回 string。</summary>
-    private static string PreviousRulesHash(DungeonBattle battle, string targeting = "targeting.v3")
+    /// <summary>用正式目录 battle、选敌版本 targeting 和战斗规则 version 独立重算旧局摘要，返回 string。</summary>
+    private static string PreviousRulesHash(DungeonBattle battle, string targeting = "targeting.v3", uint version = 39u)
     {
         using var artifacts = typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
         using var monsters = typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.MonsterCatalog")!;
-        var rules = string.Join("|", "dungeon.v2.waves", battle.BattleHash, 39u,
+        var rules = string.Join("|", "dungeon.v2.waves", battle.BattleHash, version,
             targeting, EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifacts)),
             Convert.ToHexString(SHA256.HashData(monsters)));
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
     }
 
-    /// <summary>参数 restored39 指示旧战斗规则，legacy 指示旧选敌策略。返回 void，断言还原规则和选敌，角色传入次序变化时可续战。</summary>
+    /// <summary>version 指示原战斗规则，legacy 指示未启用怪物加权，restore 指示还原旧局。返回 void，核对恢复后选敌和续战。</summary>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(bool restored39, bool legacy)
+    [InlineData(40u, false, false)]
+    [InlineData(40u, false, true)]
+    [InlineData(39u, false, true)]
+    [InlineData(39u, true, true)]
+    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(uint version, bool legacy, bool restore)
     {
         var battle = new DungeonBattle();
         var source = Source();
@@ -63,14 +64,15 @@ public sealed class DungeonWaveTests
             new BattleOwnedHero(slot == 1 ? "c1001" : "c1004", 60, 6, 6))).ToArray();
         var ordered = allies.OrderBy(hero => hero.Slot).ToArray();
         var frozen = battle.FreezeMonsters();
-        var hash = restored39 ? PreviousRulesHash(battle, legacy ? BattleAiPolicy.TargetingVersion : BattleAiPolicy.DungeonTargetingVersion) : battle.RulesHash;
+        var hash = restore ? PreviousRulesHash(battle, legacy ? "targeting.v3" : "targeting.v3.dungeon.weighted.v1", version) : battle.RulesHash;
+        Assert.Equal(restore, hash != battle.RulesHash);
         var ai = new BattleAiPolicy(battle.Catalog);
         var slots = new HashSet<int>();
         for (ulong seed = 0; seed < 12; seed++)
         {
-            var room = battle.Create("tie", seed, allies, formation, frozen, restored39 ? hash : null);
+            var room = battle.Create("tie", seed, allies, formation, frozen, restore ? hash : null);
             var opening = room.Read(0);
-            Assert.Equal(restored39 ? 39u : 40u, opening.Snapshot.RulesVersion);
+            Assert.Equal(version, opening.Snapshot.RulesVersion);
             Assert.Equal(hash, opening.ContentHash);
             var target = opening.Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId;
             slots.Add(opening.Snapshot.GetUnit(target).Slot.Position);

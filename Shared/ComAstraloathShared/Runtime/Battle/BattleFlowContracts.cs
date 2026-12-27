@@ -242,7 +242,8 @@ namespace AstralOath.Shared.Battle
         public int ReadinessBp { get; }
         public BattleResourceSnapshot Resource { get; }
         internal BattleResourceDefinition ResourceRules { get; }
-        internal int Awakenings { get; }
+        // 实例觉醒数同时供联机自动选技和长按说明使用，不能从同名英雄的预览模板推断。
+        public int Awakenings { get; }
         public int Barrier => GetStatus(BattleStatusKind.Barrier)?.Strength ?? 0;
         public IReadOnlyDictionary<string, int> Cooldowns { get; }
         // 展示实例的技能强化档数。旧快照、怪物及无实例的模板不提供该字段。
@@ -601,16 +602,16 @@ namespace AstralOath.Shared.Battle
 
         // 用 instanceId、hero、level、element、slot、form、stats 还原实例、模板、等级、属性、站位、形态和面板数值。
         // health、readiness、cooldowns、statuses、resourceAmount、injury、openingAttackBonus 为血量、行动条、冷却、状态、资源、伤势、开场攻击加成。
-        // isExtinct、lethalProtectionConsumed 为灭亡和致死保护消耗标记，contribution、frenzy、skillRanks 表示贡献、狂热及技能强化。返回展示用 BattleUnitSnapshot。
+        // isExtinct、lethalProtectionConsumed 为灭亡和致死保护消耗标记，contribution、frenzy、skillRanks、awakenings 表示贡献、狂热、技能强化和实例觉醒。返回展示用 BattleUnitSnapshot。
         public static BattleUnitSnapshot Unit(string instanceId, BattleCatalogData.HeroRow hero, int level,
             BattleElement element, BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readiness,
             Dictionary<string, int> cooldowns, BattleStatusSnapshot[] statuses,
             int resourceAmount, int injury, int openingAttackBonus, bool isExtinct, bool lethalProtectionConsumed,
             BattleContribution contribution = default, BattleFrenzyStage frenzy = null,
-            Dictionary<string, int> skillRanks = null) =>
+            Dictionary<string, int> skillRanks = null, int awakenings = 0) =>
             new BattleUnitSnapshot(instanceId, hero.id, hero.nameKey, level, element, slot, form, stats, health,
                 readiness, new ReadOnlyDictionary<string, int>(cooldowns), Array.AsReadOnly(statuses),
-                hero.GetResourceDefinition(), resourceAmount, injury, openingAttackBonus, hero.awakenings, true,
+                hero.GetResourceDefinition(), resourceAmount, injury, openingAttackBonus, awakenings, true,
                 Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed, frenzy: frenzy)
             {
                 Contribution = contribution,

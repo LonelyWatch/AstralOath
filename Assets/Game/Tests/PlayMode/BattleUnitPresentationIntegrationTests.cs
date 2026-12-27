@@ -388,6 +388,68 @@ namespace AstralOath.Client.Tests
             host.RestartBattle(); yield return null;
             Assert.That(actor.gameObject.activeInHierarchy, Is.True);
         }
+        // 无参数。返回协程，在真实战斗场景中消费两次真实阵亡与群体复活事件，检查退场后模型、生命和行动条。
+        [UnityTest] public IEnumerator TeamRevivalReturnsBothRetiredActorsAndTheirTurnPortraits()
+        {
+            typeof(BattleHudPreview).GetField("allyHeroIds", Private).SetValue(host,
+                new[] { "c2022", "c1001", "c1018", "c1002" });
+            host.RestartBattle();
+            yield return null;
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var type = simulation.GetType();
+            type.GetMethod("SetPaused").Invoke(simulation, new object[] { true });
+            var views = (IDictionary)type.GetField("views", Private).GetValue(simulation);
+            var hud = type.GetField("turnHud", Private).GetValue(simulation);
+            var portraits = (IDictionary)hud.GetType().GetField("portraits", Private).GetValue(hud);
+            var catalog = Newtonsoft.Json.JsonConvert.DeserializeObject<BattleCatalogData>(
+                File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
+            var match = BattlePreviewFactory.CreateOwnedDuel("group-revival", 17, catalog,
+                new[] { new BattleOwnedHero("c2022", 60, 6, 6), new BattleOwnedHero("c1001", 1, 3, 0),
+                    new BattleOwnedHero("c1018", 1, 3, 0) },
+                new[] { new BattleOwnedHero("c1007", 60, 6, 6) }, mode: BattleMode.Pvp);
+            string[] fallen = { "ally-2", "ally-3" };
+            // 只向场景提交对应的表现事件，战斗的生死和生命值全部由 BattleMatch 判定。
+            void Present(string skill, string target, BattleFlowEventKind kind)
+            {
+                var state = match.Snapshot;
+                var result = match.Submit(new BattleSkillCommand(state.BattleId, state.RulesVersion,
+                    state.LastCommandSequence + 1, skill, state.CurrentActorId, skill, target));
+                Assert.That(result.Status, Is.EqualTo(BattleCommandStatus.Accepted));
+                var events = result.Events.Where(e => e.Kind == kind).ToArray();
+                Assert.That(events.Select(e => e.TargetId), Is.EquivalentTo(fallen));
+                foreach (var item in events)
+                    type.GetMethod("Present", Private).Invoke(simulation, new object[] { item });
+                type.GetField("actionElapsed", Private).SetValue(simulation, 20f);
+                type.GetMethod("ShowDueFeedback", Private).Invoke(simulation, null);
+            }
+            bool Visible(string id) => (bool)portraits[id].GetType().GetProperty("Visible", Private).GetValue(portraits[id]);
+            BattlePreviewActor Actor(object view) => (BattlePreviewActor)view.GetType().GetProperty("Actor").GetValue(view);
+            Present("c1007.s3", "ally-2", BattleFlowEventKind.UnitDefeated);
+            foreach (string id in fallen)
+            {
+                var view = views[id];
+                view.GetType().GetMethod("Show").Invoke(view, new object[] { false });
+                view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { 10f });
+                Assert.That(Actor(view).gameObject.activeInHierarchy, Is.False);
+                Assert.That(Visible(id), Is.False);
+            }
+            yield return null;
+            var action = new BattleAiPolicy(catalog).ChooseAction(match.Snapshot);
+            Assert.That(action.SkillId, Is.EqualTo("c2022.s3"));
+            Present(action.SkillId, action.TargetId, BattleFlowEventKind.UnitRevived);
+            yield return null;
+            foreach (string id in fallen)
+            {
+                var view = views[id];
+                var unit = match.Snapshot.GetUnit(id);
+                Assert.That(Actor(view).gameObject.activeInHierarchy, Is.True);
+                Assert.That(Actor(view).Bounds.size.y, Is.GreaterThan(0f));
+                Assert.That(Visible(id), Is.True);
+                Assert.That(view.GetType().GetProperty("PresentedHealth", Private).GetValue(view), Is.EqualTo(unit.CurrentHealth));
+                Assert.That(view.GetType().GetProperty("PresentedMaximumHealth", Private).GetValue(view), Is.EqualTo(unit.MaximumHealth));
+            }
+        }
+
         [UnityTest] public IEnumerator KiseBarrierTracksAnimatedShadowBoneOnBothFacings()
         {
             typeof(BattleHudPreview).GetField("allyHeroIds", Private)

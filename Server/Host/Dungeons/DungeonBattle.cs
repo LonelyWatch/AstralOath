@@ -38,6 +38,7 @@ internal sealed class DungeonBattle
     private static readonly JsonSerializerOptions MonsterJson=new(DungeonCatalog.Json){IncludeFields=true};
     internal string RulesHash { get; }
     private readonly string previousRulesHash;
+    private readonly string previousTargetingHash;
     private readonly string legacyRulesHash;
     internal string BattleHash { get; }
     internal BattleCatalogData Catalog { get; }
@@ -60,8 +61,9 @@ internal sealed class DungeonBattle
         var artifactHash=Convert.ToHexString(SHA256.HashData(source));
         var monsterHash=monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes));
         RulesHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.DungeonTargetingVersion);
-        previousRulesHash=HashRules(BattlePreviewFactory.PreviousRulesVersion,BattleAiPolicy.DungeonTargetingVersion);
-        legacyRulesHash=HashRules(BattlePreviewFactory.PreviousRulesVersion,BattleAiPolicy.TargetingVersion);
+        previousTargetingHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.PreviousDungeonTargetingVersion);
+        previousRulesHash=HashRules(BattlePreviewFactory.PreviousRulesVersion,BattleAiPolicy.PreviousDungeonTargetingVersion);
+        legacyRulesHash=HashRules(BattlePreviewFactory.PreviousRulesVersion,BattleAiPolicy.PreviousTargetingVersion);
 
         // 参数 version 为战斗规则，targetingVersion 为选敌策略。返回完整规则摘要，其他目录不一致时仍拒绝恢复。
         string HashRules(uint version,string targetingVersion)
@@ -263,7 +265,8 @@ internal sealed class DungeonBattle
         JsonSerializer.SerializeToElement((registry??monsters)!.Export(),MonsterJson);
 
     /// <summary>参数 hash 为副本规则摘要。返回 bool，表示服务端是否支持该摘要，指令还需匹配本局存档。</summary>
-    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==previousRulesHash || hash==legacyRulesHash;
+    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==previousTargetingHash ||
+        hash==previousRulesHash || hash==legacyRulesHash;
 
     /// <summary>按战斗编号 id、种子 seed、我方 allies、敌阵 enemies 和冻结怪物目录 frozenMonsters 创建 BattlePreviewRoom。
     /// restoredRulesHash 仅取自存档，未传时使用新局规则。无法匹配的旧局拒绝恢复。</summary>
@@ -272,7 +275,8 @@ internal sealed class DungeonBattle
     {
         var rulesHash=restoredRulesHash??RulesHash;
         if(!SupportsRules(rulesHash))throw new EntryProblem(409,"battle_content_mismatch");
-        var version=rulesHash==RulesHash?BattlePreviewFactory.RulesVersion:BattlePreviewFactory.PreviousRulesVersion;
+        var version=rulesHash==RulesHash || rulesHash==previousTargetingHash
+            ? BattlePreviewFactory.RulesVersion : BattlePreviewFactory.PreviousRulesVersion;
         var frozenCatalog=frozenMonsters.HasValue?new BattleMonsterCatalog(frozenMonsters.Value.Deserialize<BattleMonsterCatalog.Data>(MonsterJson)
             ?? throw Invalid()):monsters;
         Validate(enemies,frozenCatalog);
@@ -287,7 +291,10 @@ internal sealed class DungeonBattle
             ? BattlePreviewFactory.CreateOwnedEncounter(id,seed,Catalog,attackers,waves?[0].Enemies ?? enemies.Units.Select(u=>Monster(u,frozenCatalog:frozenCatalog)).ToArray(),
                 slots,monsters:frozenCatalog,waves:waves,rulesVersion:version)
             : BattlePreviewFactory.CreateOwnedDuel(id,seed,Catalog,attackers,enemies.Units.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray(),slots,mode:BattleMode.Pve,rulesVersion:version);
-        var policy=monsterEncounter?new BattleAiPolicy(Catalog,seed,frozenCatalog,legacyDungeonTargeting:rulesHash==legacyRulesHash):ai;
+        var policy=monsterEncounter
+            ? new BattleAiPolicy(Catalog,seed,frozenCatalog,legacyDungeonTargeting:rulesHash==legacyRulesHash,
+                legacyRevival:rulesHash!=RulesHash)
+            : rulesHash==RulesHash ? ai : new BattleAiPolicy(Catalog,monsters:monsters,legacyRevival:true);
         return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,rulesHash,policy,automaticEnemy:true);
     }
 

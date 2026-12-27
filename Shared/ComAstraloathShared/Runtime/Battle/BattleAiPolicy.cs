@@ -22,10 +22,13 @@ namespace AstralOath.Shared.Battle
     public sealed class BattleAiPolicy
     {
         // Only rooms that regenerate automatic commands on restore need this identity.
-        public const string TargetingVersion = "targeting.v3";
+        public const string TargetingVersion = "targeting.v4";
+        public const string PreviousTargetingVersion = "targeting.v3";
         public const string DungeonTargetingVersion = TargetingVersion + ".dungeon.weighted.v1";
+        public const string PreviousDungeonTargetingVersion = PreviousTargetingVersion + ".dungeon.weighted.v1";
         private readonly ulong? dungeonSeed;
         private readonly bool legacyDungeonTargeting;
+        private readonly bool legacyRevival;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly ILookup<string, BattleCatalogData.EffectRow> effects;
         private readonly HashSet<string> soulWeavers;
@@ -37,16 +40,18 @@ namespace AstralOath.Shared.Battle
         public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters = null)
             : this(catalog, dungeonSeed, monsters, legacyDungeonTargeting: false) { }
 
-        /// <summary>使用技能目录 catalog、副本种子 dungeonSeed、怪物目录 monsters 构造 BattleAiPolicy。仅恢复旧局时将 legacyDungeonTargeting 设为 true。</summary>
-        public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters, bool legacyDungeonTargeting)
-            : this(catalog, monsters: monsters)
+        /// <summary>用技能目录 catalog、副本种子 dungeonSeed、怪物目录 monsters 构造策略。仅按存档摘要恢复旧怪物选敌 legacyDungeonTargeting 和旧复活选技 legacyRevival。</summary>
+        public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters,
+            bool legacyDungeonTargeting, bool legacyRevival = false)
+            : this(catalog, monsters: monsters, legacyRevival: legacyRevival)
         {
             this.dungeonSeed = dungeonSeed;
             this.legacyDungeonTargeting = legacyDungeonTargeting;
         }
 
+        /// <summary>按技能目录 catalog、强化查询 enhancementRank 和怪物目录 monsters 构造策略。legacyRevival 仅用于重建旧局自动指令。</summary>
         public BattleAiPolicy(BattleCatalogData catalog, Func<string, string, int> enhancementRank = null,
-            BattleMonsterCatalog monsters = null)
+            BattleMonsterCatalog monsters = null, bool legacyRevival = false)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
             if (catalog.skills == null || catalog.effects == null)
@@ -60,6 +65,7 @@ namespace AstralOath.Shared.Battle
                 }
             skills.Add(BattlePreviewFactory.SlimeSkillId, BattleSkillResolver.CreatePreviewSlimeSkill());
             this.enhancementRank = enhancementRank;
+            this.legacyRevival = legacyRevival;
             resourceDiscounts = (catalog.enhancements ?? Array.Empty<BattleCatalogData.EnhancementRow>())
                 .Where(row => row.kind == "resource_cost")
                 .Select(row => new BattleCatalogData.EnhancementRow { skillId = row.skillId, step = row.step, value = row.value })
@@ -119,9 +125,16 @@ namespace AstralOath.Shared.Battle
             if (protection != null) return ChooseTarget(snapshot, actor, protection, false);
 
             var allies = AliveOnSide(snapshot, actor.Slot.Side).ToArray();
-            var resurrection = available.FirstOrDefault(skill => skill.target == "one_ally_including_dead" &&
-                snapshot.Units.Any(unit => unit.Slot.Side == actor.Slot.Side && !unit.IsAlive && !unit.IsExtinct));
-            if (resurrection != null) return ChooseTarget(snapshot, actor, resurrection, false);
+            if (snapshot.Units.Any(unit => unit.Slot.Side == actor.Slot.Side && !unit.IsAlive && !unit.IsExtinct) &&
+                (legacyRevival || !RevivalBlocked(snapshot, actor.Slot.Side)))
+            {
+                var resurrection = available.FirstOrDefault(skill => skill.target == "one_ally_including_dead" ||
+                    !legacyRevival && skill.target == "all_allies" && effects[skill.id].Any(effect =>
+                        effect.phase == "impact" && effect.operation == "revive" && effect.recipient == "dead_allies" &&
+                        (effect.condition == "none" || effect.condition == "caster_skill_awakened" && actor.Awakenings >= 3)));
+                // 群体技仍需以存活队员为主目标，复活对象由结算器从 dead_allies 中选取。
+                if (resurrection != null) return ChooseTarget(snapshot, actor, resurrection, false);
+            }
             // An ally may trigger support without being a legal primary target (e.g. a self-cast team cleanse).
             BattleAiChoice firstSupport = null;
             foreach (var skill in available.Where(skill => TargetsAllies(skill.target)))
@@ -136,6 +149,20 @@ namespace AstralOath.Shared.Battle
                 return firstSupport;
             return available.Where(skill => skill.slot == 1)
                 .Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
+        }
+
+        /// <summary>按当前快照 snapshot 的存活、封印与被动范围判断 side 阵营能否复活，返回 true 表示禁止。</summary>
+        private bool RevivalBlocked(BattleSnapshot snapshot, BattleSide side)
+        {
+            foreach (var holder in snapshot.Units)
+            {
+                if (!holder.IsAlive || holder.GetStatus(BattleStatusKind.Seal) != null) continue;
+                foreach (var id in holder.Form.SkillIds.Concat(holder.Form.HiddenSkillIds))
+                    if (skills.TryGetValue(id, out var skill) && skill.target == "passive" &&
+                        effects[id].Any(effect => effect.phase == "passive" && (effect.operation == "block_all_revive" ||
+                            effect.operation == "block_enemy_revive" && holder.Slot.Side != side))) return true;
+            }
+            return false;
         }
 
         public BattleAiChoice ChooseTarget(BattleSnapshot snapshot, string skillId, bool useSoulBurn = false)
@@ -163,8 +190,10 @@ namespace AstralOath.Shared.Battle
                 case "one_other_ally":
                 case "one_ally_including_dead":
                 case "all_allies":
+                    bool livingOnly = targetRule == "one_ally_including_dead" && !legacyRevival &&
+                        RevivalBlocked(snapshot, actor.Slot.Side);
                     target = BestAllyTarget(skill, actor, snapshot.Units.Where(unit =>
-                        BattleTargeting.CanSelectUnit(snapshot, actor, targetRule, unit)).ToArray());
+                        (!livingOnly || unit.IsAlive) && BattleTargeting.CanSelectUnit(snapshot, actor, targetRule, unit)).ToArray());
                     break;
                 case "one_enemy":
                 case "two_enemies":
