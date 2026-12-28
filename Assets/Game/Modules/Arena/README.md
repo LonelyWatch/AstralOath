@@ -155,6 +155,8 @@
 
 角色目录的复活筛选按效果操作分类，包含直接复活与击杀后随机复活。追加同类效果时维护通用分类，并重新生成Home和Arena两份筛选，避免只更新选人名册。[目录与筛选维护](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
 
+模拟战选人列表的横卡与普通编队共用 `HeroRosterCard.FitPortrait`。每次卡图加载完成后按原图宽度右对齐，保留横卡的 89 单位高度。筛选和重新滚入视口时同样处理，整行的焦点缩放仍由 `FocusedRosterScroll` 管理。双方已选席位继续按席位高度等比缩放。PlayMode 的 `ArenaDraftPreviewTests` 覆盖延迟加载、筛选及复用，设置 `ASTRAL_ARENA_CAPTURE_DIR` 可在图形模式下查看 `DraftPickRoster.png`。
+
 ArenaDraftArt 不持有全体英雄的专属图片与骨骼。BP 横卡按可见范围加一行缓冲加载，编队与预禁揭示只持有实际显示角色。战斗玩家头像由 BattleOnlineLaunch 持有到场景成功卸载；卸载失败保留。角色资源入口见[维护说明](../../../../Docs/Development/HeroArt.md)。
 
 ## 战斗记录与跨端回放

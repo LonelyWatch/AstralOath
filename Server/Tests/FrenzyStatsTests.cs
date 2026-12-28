@@ -22,17 +22,22 @@ public sealed class FrenzyStatsTests
         Assert.Equal(1733, result.Snapshot.GetUnit("ally").Stats.MaxHealth);
     }
 
-    [Fact]
-    public void GlobalHealingIsReducedExactlyOnceBeforeTheMissingHealthCap()
+    [Theory]
+    [InlineData(700, 250)]
+    [InlineData(50, 50)]
+    public void GlobalHealingIsReducedExactlyOnceBeforeTheMissingHealthCap(int missing, int actual)
     {
         var resolver = new Resolver(command => command.Sequence == 1
-            ? new[] { BattleChange.Damage("ally", "enemy", 700) }
+            ? new[] { BattleChange.Damage("ally", "enemy", missing) }
             : new[] { BattleChange.Healing("enemy", "enemy", 500) });
         BattleMatch match = Match(resolver, Profile(healing: 5000));
         Act(match, "wait");
         BattleCommandResult result = Act(match, "wait");
-        Assert.Equal(550, result.Snapshot.GetUnit("enemy").CurrentHealth);
-        Assert.Equal(250, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Healing).Amount);
+        Assert.Equal(1000 - missing + actual, result.Snapshot.GetUnit("enemy").CurrentHealth);
+        var heal = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Healing);
+        Assert.Equal(actual, heal.Amount);
+        var wire = System.Text.Json.JsonSerializer.SerializeToElement(heal, System.Text.Json.JsonSerializerOptions.Web);
+        Assert.Equal(250, wire.GetProperty("calculatedHealing").GetInt32());
     }
 
     [Fact]

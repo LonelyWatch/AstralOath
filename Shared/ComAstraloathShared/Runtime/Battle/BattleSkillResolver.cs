@@ -115,7 +115,8 @@ namespace AstralOath.Shared.Battle
             (actor.Resource?.Amount ?? 0) >= Math.Max(0, skill.resourceCost - resourceDiscount) &&
             (!useSoulBurn || skill.soulBurnCost > 0 && snapshot.GetSoul(actor.Slot.Side) >= skill.soulBurnCost);
 
-        internal static bool IsHarmful(BattleStatusKind kind) =>
+        /// <summary>按战斗规则判断状态是否为减益，供结算与被阻止效果的表现共同使用。</summary>
+        public static bool IsHarmful(BattleStatusKind kind) =>
             IsImmobilizing(kind) || kind == BattleStatusKind.Curse || kind == BattleStatusKind.MagicNail || kind == BattleStatusKind.SpeedDown ||
             kind == BattleStatusKind.AttackDown || kind == BattleStatusKind.DefenseDown ||
             kind == BattleStatusKind.Restrict || kind == BattleStatusKind.Bind || kind == BattleStatusKind.Frostbite || kind == BattleStatusKind.Rupture ||

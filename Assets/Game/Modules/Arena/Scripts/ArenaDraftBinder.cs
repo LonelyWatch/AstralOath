@@ -1313,7 +1313,10 @@ namespace AstralOath.Client.Arena
                     if (!Portrait) return;
                     Portrait.sprite = sprite;
                     Portrait.enabled = sprite;
-                    if (levelVisibility && sprite)
+                    if (!sprite) return;
+                    // 名册横卡的原图宽度各不相同。首次加载和重新入屏均在贴图就绪后保持右边缘。
+                    if (speed) HeroRosterCard.FitPortrait(Portrait);
+                    else if (levelVisibility)
                     {
                         var rect = Portrait.rectTransform;
                         rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
@@ -1501,7 +1504,6 @@ namespace AstralOath.Client.Arena
 
             private void SetRosterDetails(ArenaDraftArt.Hero hero)
             {
-                HeroRosterCard.FitPortrait(Portrait);
                 int value = Mathf.Clamp(hero.Speed, 0, 999);
                 speed.text = value.ToString(CultureInfo.InvariantCulture);
                 PaintGrade(hero.Stars, hero.Awakenings);

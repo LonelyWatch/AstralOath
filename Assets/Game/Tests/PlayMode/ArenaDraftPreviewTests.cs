@@ -586,6 +586,122 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [Test]
+        public void DraftPickRosterKeepsPortraitSizesThroughSearch()
+        {
+            using var screen = new DraftScreen();
+            using var owner = new BindingScope(default);
+            using var panels = new WindowCoordinator(owner.Token);
+            var labels = ArenaLabels.LoadAsync(new DraftAssets(), owner, "zh-Hans", "ja").GetAwaiter().GetResult();
+            var binder = new ArenaDraftBinder(screen.View, null, labels, screen.Art, TestArt.Open(owner), panels, null, null, null);
+            var ids = new[] { "c1001", "c1088", "c3093" };
+            ArenaDraftSeat Seat() => new ArenaDraftSeat {
+                player = new ArenaPlayer { avatarId = ids[0], displayName = "test" },
+                picks = Array.Empty<string>(), prebans = Array.Empty<string>(), formation = Array.Empty<string>()
+            };
+            try
+            {
+                binder.OpenAsync(new ArenaDraftState {
+                    id = "roster", roomId = "room", version = 1, phase = "pick", mySide = "host",
+                    activeSide = "guest", firstPick = "guest", picksRemainingInWindow = 1,
+                    host = Seat(), guest = Seat(), eligibleHeroIds = ids
+                }, owner).GetAwaiter().GetResult();
+                var search = screen.Map.Require<TMPro.TMP_InputField>("search");
+                var list = screen.Map.Require<ScrollRect>("roster").content;
+                var tick = typeof(ArenaDraftBinder).GetMethod("Tick", Internal);
+                Image Portrait(string id) => list.Find(NodeLabel.Format(id)).GetComponent<BindingMap>().Require<Image>("portrait");
+                void UpdateRows()
+                {
+                    Canvas.ForceUpdateCanvases();
+                    tick.Invoke(binder, new object[] { .01f });
+                    Canvas.ForceUpdateCanvases();
+                }
+                var wide = Portrait("c1088");
+                UpdateRows();
+                search.text = "c1001";
+                UpdateRows();
+                Assert.That(wide.sprite, Is.Null, "A filtered row must release its old portrait.");
+                search.text = "";
+                UpdateRows();
+                if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR")) &&
+                    SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    ReadStrike(screen.Camera, "DraftPickRoster");
+                Assert.That(Portrait("c1088"), Is.SameAs(wide), "Filtering must reuse the row.");
+                foreach (string id in ids)
+                {
+                    var image = Portrait(id);
+                    var sprite = TestArt.Sprite(id, CharacterSpriteUse.Card);
+                    Assert.That(image.sprite, Is.SameAs(sprite), id);
+                    Assert.That(image.rectTransform.rect.size, Is.EqualTo(sprite.rect.size), id);
+                }
+            }
+            finally
+            {
+                owner.Dispose();
+                binder.Dispose();
+            }
+        }
+
+        private sealed class DeferredRosterArt : IAssetService
+        {
+            internal readonly TaskCompletionSource<bool> Ready = new();
+
+            public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                if (typeof(T) == typeof(Sprite)) await Ready.Task;
+                scope.Token.ThrowIfCancellationRequested();
+                return TestArt.Read<T>(address);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DraftRosterFitsPortraitAfterLoadingAndReentry()
+        {
+            using var screen = new DraftScreen();
+            using var owner = new BindingScope(default);
+            var assets = new DeferredRosterArt();
+            var art = CharacterUiArt.CreateAsync(assets, owner).GetAwaiter().GetResult();
+            var row = Object.Instantiate(screen.Map.Require<GameObject>("row"), screen.View.Root.transform, false);
+            row.SetActive(true);
+            var map = row.GetComponent<BindingMap>();
+            var face = map.Require<Image>("portrait");
+            var rect = face.rectTransform;
+            float height = rect.rect.height;
+            float Right() => rect.anchoredPosition.x + rect.rect.xMax;
+            float right = Right();
+            var type = typeof(ArenaDraftBinder).GetNestedType("Choice", BindingFlags.NonPublic);
+            var choice = Activator.CreateInstance(type, Internal, null,
+                new object[] { map, screen.Art, false, false, false, true, null }, null);
+            void Visible(bool show) => type.GetMethod("UpdateArt", Internal).Invoke(choice, new object[] { art, owner, show });
+            void Select(string id) => type.GetMethod("Set", Internal).Invoke(choice,
+                new object[] { id, screen.Art.Heroes.Single(hero => hero.Id == id), true, true, false });
+
+            // 旧请求在滚出视口后才完成，不能把旧图和尺寸写回已经换人的横卡。
+            Select("c3093");
+            Visible(true);
+            Assert.That(face.sprite, Is.Null);
+            Visible(false);
+            Select("c1088");
+            Visible(true);
+            assets.Ready.SetResult(true);
+            yield return null;
+
+            foreach (string id in new[] { "c1088", "c3093", "c1001", "c1088" })
+            {
+                Select(id);
+                Visible(true);
+                var expected = TestArt.Sprite(id, CharacterSpriteUse.Card);
+                Assert.That(face.sprite, Is.SameAs(expected), id);
+                Assert.That(face.enabled, Is.True);
+                Assert.That(rect.rect.width, Is.EqualTo(expected.rect.width).Within(.01f), id);
+                Assert.That(rect.rect.height, Is.EqualTo(height).Within(.01f), id);
+                Assert.That(Right(), Is.EqualTo(right).Within(.01f), id + " must stay right aligned.");
+                Visible(false);
+                Assert.That(face.sprite, Is.Null);
+                Assert.That(face.enabled, Is.False);
+            }
+        }
+
         [TestCase("blue2")]
         [TestCase("red2")]
         public void ProtectedSlotKeepsFullPortraitHeightAcrossDifferentSourceWidths(string slot)

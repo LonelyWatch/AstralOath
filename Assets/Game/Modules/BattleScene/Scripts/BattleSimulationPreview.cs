@@ -1644,8 +1644,10 @@ namespace AstralOath.Client.BattleScene
                     string feedbackKey = item.EffectRejection switch
                     {
                         BattleEffectRejection.Resisted => "battle.feedback.effect_resisted",
+                        // 禁疗和禁强化只在施加减益时提示，真正免疫敌方减益仍有反馈。
+                        BattleEffectRejection.Blocked when item.StatusKind.HasValue &&
+                            !BattleSkillResolver.IsHarmful(item.StatusKind.Value) => null,
                         BattleEffectRejection.Blocked => "battle.feedback.effect_blocked",
-                        BattleEffectRejection.HealingPrevented => "battle.feedback.healing_prevented",
                         _ => null
                     };
                     if (feedbackKey != null)
@@ -1832,7 +1834,7 @@ namespace AstralOath.Client.BattleScene
         {
             var view = views[item.TargetId];
             view.AdjustHealth(item.Amount, item.MaximumHealth ?? PresentationUnit(item.TargetId).MaximumHealth);
-            if (item.Amount > 0)
+            if (item.CalculatedHealing > 0)
             {
                 actionFeedback.PresentHealing(item, view.Actor);
                 // 与治疗粒子使用相同的躯干挂点，避免武器、披风或浮空姿态偏移模型包围盒中心。
@@ -1850,8 +1852,7 @@ namespace AstralOath.Client.BattleScene
             if (lastDamageImpact <= impactSeconds) return impactSeconds;
             // 伤害拆段时已经先排入末段扣血。同一时刻按事件顺序挂状态，包含神器和受击方的被动。
             if (item.Kind == BattleFlowEventKind.StatusApplied ||
-                (item.Kind == BattleFlowEventKind.EffectRejected && item.StatusKind.HasValue &&
-                 item.EffectRejection != BattleEffectRejection.HealingPrevented))
+                (item.Kind == BattleFlowEventKind.EffectRejected && item.StatusKind.HasValue))
                 return lastDamageImpact;
             if (item.SourceId != presentedCasterId || string.IsNullOrEmpty(presentedSkillId))
                 return impactSeconds;
@@ -1873,8 +1874,6 @@ namespace AstralOath.Client.BattleScene
                 if (!recipientMatches) continue;
                 bool matches = item.Kind switch
                 {
-                    BattleFlowEventKind.EffectRejected when item.EffectRejection == BattleEffectRejection.HealingPrevented =>
-                        op.StartsWith("heal", StringComparison.Ordinal) || op.EndsWith("lifesteal", StringComparison.Ordinal),
                     BattleFlowEventKind.EffectRejected => op is "reduce_readiness" or "dispel_all",
                     BattleFlowEventKind.StatusRemoved => op is "cleanse" or "cleanse_all" or "dispel_all" or "remove_status" ||
                         op.StartsWith("transfer_debuff", StringComparison.Ordinal),

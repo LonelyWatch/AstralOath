@@ -343,6 +343,110 @@ namespace AstralOath.Client.Tests
             Assert.That(bursts.All(x => !x.gameObject.activeSelf), Is.True);
         }
 
+        [UnityTest]
+        public IEnumerator HealingNumbersAndParticlesUseUncappedAmountsWithoutOverfillingHealth()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var views = (IDictionary)Field(simulation, "views");
+            var numbers = host.GetComponentsInChildren<RectTransform>(true).Single(t =>
+                t.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Feedback"));
+            var mode = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.OnlineBattleMode", true);
+            using var session = (IDisposable)Create("BattleOnlineSession", new Uri("http://127.0.0.1:1"),
+                "fixture", "battle", "content", "fixture", true, Enum.Parse(mode, "Replay"), "catalog");
+            int[] applied = { 0, 7, 42 };
+            for (int i=0; i<applied.Length; i++)
+            {
+                var id="ally-"+(i+1);
+                var max=host.SimulationSnapshot.GetUnit(id).MaximumHealth;
+                Call(views[id],"SetHealth",max-applied[i],max);
+                var row = new Newtonsoft.Json.Linq.JObject
+                {
+                    ["sequence"] = 71 + i, ["turnNumber"] = 1, ["kind"] = "Healing",
+                    ["sourceId"] = "ally-1", ["targetId"] = id, ["amount"] = applied[i],
+                    ["origin"] = "Primary", ["hitKind"] = "None", ["useSoulBurn"] = false,
+                    ["remainingHealth"] = max, ["maximumHealth"] = max
+                };
+                if (i != 2) row["calculatedHealing"] = 3402; // 第三条为旧回放。
+                var item = (BattleFlowEvent)Call(session, "ReadEvent", row);
+                Assert.That(item.Amount, Is.EqualTo(applied[i]));
+                Assert.That(item.CalculatedHealing, Is.EqualTo(i == 2 ? applied[i] : 3402));
+                Call(simulation,"ShowHealing",item);
+            }
+            Call(Field(simulation,"actionFeedback"),"Tick",.18f);
+            Call(Field(simulation,"turnHud"),"TickFeedback",.18f);
+            yield return Capture("uncapped-healing");
+            for(int i=0; i<applied.Length; i++)
+            {
+                var id="ally-"+(i+1);
+                var view=views[id];
+                var actor=(BattlePreviewActor)view.GetType().GetProperty("Actor",Instance).GetValue(view);
+                var health=(Image)view.GetType().GetProperty("Health",Instance).GetValue(view);
+                Assert.That(health.fillAmount,Is.EqualTo(1f).Within(.001f),id);
+                var popup=numbers.Find(global::AstralOath.Client.Core.NodeLabel.Path(id));
+                Assert.That(popup,Is.Not.Null,id+" requires healing digits");
+                Assert.That(popup.GetComponentsInChildren<RawImage>().Length,Is.EqualTo(i==2 ? 3 : 5),id);
+                Assert.That(actor.GetComponentsInChildren<Transform>().Any(t=>t.name==
+                    global::AstralOath.Client.Core.NodeLabel.Format("Native Feedback heal_hp_01")),Is.True,id);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CooldownAndRejectedEffectWordsFollowTheActualOutcome()
+        {
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var roots=scene.GetRootGameObjects();
+            var host=roots.Select(x=>x.GetComponent<BattleHudPreview>()).Single(x=>x);
+            var simulation=Field(host,"simulation");
+            Call(simulation,"SetPaused",true);
+            var hud=roots.SelectMany(root=>root.GetComponentsInChildren<BindingMap>()).Single(candidate=>
+                candidate.name==global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
+            var slots=hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies"));
+            string[] Words(string id)=>slots.GetChild(host.SimulationSnapshot.GetUnit(id).Slot.Position-1)
+                .Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"))
+                .GetComponentsInChildren<GameText>().Select(t=>t.text).Where(t=>t.Length>0).ToArray();
+            void Show(int seq,string id,int reduction,BattleStatusKind? status=null,BattleEffectRejection? rejection=null)
+            {
+                var kind=rejection.HasValue ? BattleFlowEventKind.EffectRejected : BattleFlowEventKind.CooldownChanged;
+                var evt=BattlePresentationWire.Event((ulong)seq,1,kind,"ally-1",id,0,"skill"+seq,null,
+                    BattleActionOrigin.Primary,status,null,null,null,BattleHitKind.None,rejection,false,null,null,
+                    cooldownReduction:reduction);
+                Call(simulation,"Present",evt);
+            }
+            Show(61,"enemy-1",0,BattleStatusKind.Unhealable,BattleEffectRejection.HealingPrevented);
+            Show(62,"enemy-1",0,BattleStatusKind.AttackUp,BattleEffectRejection.Blocked);
+            Show(63,"enemy-2",0,BattleStatusKind.Stun,BattleEffectRejection.Blocked);
+            Show(64,"enemy-3",2);
+            Show(65,"enemy-1",0);
+            simulation.GetType().GetField("actionElapsed",Instance).SetValue(simulation,2f);
+            Call(simulation,"ShowDueFeedback");
+            foreach(var id in new[]{"enemy-1","enemy-2","enemy-3"})
+                Call(((IDictionary)Field(simulation,"views"))[id],"TickEffectWords",.10f);
+            yield return Capture("cooldown-and-rejection");
+            Assert.That(new[] {string.Join("/",Words("enemy-1")),string.Join("/",Words("enemy-2")),string.Join("/",Words("enemy-3"))},
+                Is.EqualTo(new[]{"","免疫","减少2回合"}),"依次为禁疗与禁强化、免疫减益、冷却减少");
+            var debuffs = new[] { BattleStatusKind.Unhealable, BattleStatusKind.Unbuffable };
+            for (int i = 0; i < debuffs.Length; i++)
+            {
+                var id = "enemy-" + (i + 1);
+                var status = BattlePresentationWire.Status(debuffs[i], 2, 0, "ally-1", (ulong)(66 + i));
+                var applied = BattlePresentationWire.Event((ulong)(66 + i), 1, BattleFlowEventKind.StatusApplied,
+                    "ally-1", id, 0, null, null, BattleActionOrigin.Primary, debuffs[i], status,
+                    null, null, BattleHitKind.None, null, false, null, null);
+                Call(simulation, "ShowStatusGain", applied);
+                Call(((IDictionary)Field(simulation, "views"))[id], "TickEffectWords", .1f);
+            }
+            Assert.That(Words("enemy-1"), Does.Contain("无法恢复"));
+            Assert.That(Words("enemy-2"), Does.Contain("无法强化"));
+            yield return Capture("initial-debuffs");
+        }
+
         // 无参数，返回 IEnumerator。实景同时治疗四人，检查躯干定位、十字上浮和光晕范围，并分阶段截取画面。
         [UnityTest]
         public IEnumerator PartyHealingRisesLocallyAndCentersEachAmountOnItsRecipient()

@@ -45,8 +45,8 @@ namespace AstralOath.Client.BattleScene
         {
             if (item.Kind == BattleFlowEventKind.Damage)
                 ShowDamageHit(item.TargetId, item.Amount, item.HitKind, anchor, targetWorld, worldCamera);
-            else if (item.Kind == BattleFlowEventKind.Healing && anchor && item.Amount > 0)
-                ShowNumber(AcquireFeedback(), item.TargetId, item.Amount, BattleHitKind.None, true, anchor, targetWorld, worldCamera);
+            else if (item.Kind == BattleFlowEventKind.Healing && anchor && item.CalculatedHealing > 0)
+                ShowNumber(AcquireFeedback(), item.TargetId, item.CalculatedHealing, BattleHitKind.None, true, anchor, targetWorld, worldCamera);
         }
 
         internal void ShowStandaloneLoss(BattleFlowEvent item, RectTransform anchor, Vector3 targetWorld, Camera worldCamera)

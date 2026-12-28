@@ -173,7 +173,7 @@ namespace AstralOath.Shared.Battle
                     {
                         if (target.Has(BattleStatusKind.Unhealable)) continue;
                         int healing = ReduceReceivedHealing(target, ScaleHealth(target.MaximumHealth, status.Strength));
-                        if (target.Source.Frenzy == null) healing = Math.Min(target.MaximumHealth - target.Health, healing);
+                        // 投影生命按缺口截断，保留完整请求量给 BattleMatch 统一计算治疗事件。
                         target.Health += Math.Min(target.MaximumHealth - target.Health,
                             BattleFrenzyMath.Healing(healing, target.Source.Frenzy));
                         Changes.Add(BattleChange.PeriodicHealing(status, target.Id, healing));

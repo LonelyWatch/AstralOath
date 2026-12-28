@@ -683,7 +683,7 @@ namespace AstralOath.Client.BattleScene
                 ReadEnum<BattleHitKind>(row["hitKind"]), ReadOptional<BattleEffectRejection>(row["effectRejection"]),
                 (bool)row["useSoulBurn"], (int?)row["remainingHealth"], (int?)row["maximumHealth"],
                 (bool?)row["immortalityPreventedLethalDamage"] ?? false, (int?)row["cooldownReduction"] ?? 0,
-                addedUnit:added,wave:wave,waveUnits:waveUnits);
+                addedUnit:added,wave:wave,waveUnits:waveUnits, calculatedHealing:(int?)row["calculatedHealing"] ?? 0);
         }
 
         private BattleSide Side(BattleSide side) => localIsHost ? side :

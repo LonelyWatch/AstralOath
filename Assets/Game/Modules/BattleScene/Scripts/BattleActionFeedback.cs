@@ -45,7 +45,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void PresentHealing(BattleFlowEvent item, BattlePreviewActor recipient)
         {
-            if (!disposed && recipient && item?.Kind == BattleFlowEventKind.Healing && item.Amount > 0 && cues.TryMark(item.Sequence))
+            if (!disposed && recipient && item?.Kind == BattleFlowEventKind.Healing && item.CalculatedHealing > 0 && cues.TryMark(item.Sequence))
                 Show(BattleNativeFeedbackEffect.HealingSource, recipient, "target");
         }
 

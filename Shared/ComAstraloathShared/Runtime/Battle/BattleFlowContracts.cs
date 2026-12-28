@@ -343,10 +343,12 @@ namespace AstralOath.Shared.Battle
             BattleOutcome? outcome = null, BattleHitKind hitKind = BattleHitKind.None,
             BattleEffectRejection? effectRejection = null, bool useSoulBurn = false, int? remainingHealth = null,
             int? maximumHealth = null, bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
-            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null)
+            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null,
+            int calculatedHealing = 0)
         {
             Sequence = sequence; TurnNumber = turn; Kind = kind; SourceId = sourceId; TargetId = targetId;
             Amount = amount; SkillId = skillId; PresentationId = presentationId; Origin = origin;
+            CalculatedHealing = kind == BattleFlowEventKind.Healing ? Math.Max(amount, calculatedHealing) : 0;
             StatusKind = statusKind; Status = status; Side = side; Outcome = outcome; HitKind = hitKind;
             EffectRejection = effectRejection; UseSoulBurn = useSoulBurn; RemainingHealth = remainingHealth; MaximumHealth = maximumHealth;
             ImmortalityPreventedLethalDamage = immortalityPreventedLethalDamage;
@@ -360,6 +362,8 @@ namespace AstralOath.Shared.Battle
         public string SourceId { get; }
         public string TargetId { get; }
         public int Amount { get; }
+        /// <summary>治疗经增减益与狂热修正后的完整数值，仅供表现。旧事件回退到实际恢复量 Amount。</summary>
+        public int CalculatedHealing { get; }
         public string SkillId { get; }
         public string PresentationId { get; }
         public BattleActionOrigin Origin { get; }
@@ -646,9 +650,10 @@ namespace AstralOath.Shared.Battle
             BattleStatusSnapshot status, BattleSide? side, BattleOutcome? outcome, BattleHitKind hitKind,
             BattleEffectRejection? effectRejection, bool useSoulBurn, int? remainingHealth, int? maximumHealth,
             bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
-            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null) =>
+            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null,
+            int calculatedHealing = 0) =>
             new BattleFlowEvent(sequence, turn, kind, sourceId, targetId, amount, skillId, presentationId,
                 origin, statusKind, status, side, outcome, hitKind, effectRejection, useSoulBurn, remainingHealth, maximumHealth,
-                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits);
+                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits, calculatedHealing);
     }
 }

@@ -266,11 +266,12 @@ namespace AstralOath.Shared.Battle
                     Emit(events, change.Kind, source, target, skillId: change.SkillId);
                     break;
                 case BattleFlowEventKind.Healing:
-                    int healing = Math.Min(BattleFrenzyMath.Healing(change.Amount, unit.Frenzy), unit.MaximumHealth - unit.Health);
+                    int calculatedHealing = BattleFrenzyMath.Healing(change.Amount, unit.Frenzy);
+                    int healing = Math.Min(calculatedHealing, unit.MaximumHealth - unit.Health);
                     unit.Health += healing;
                     var healStatus = PeriodicStatus(unit, change);
                     Emit(events, change.Kind, source, target, healing, statusKind: healStatus?.Kind, status: healStatus,
-                        remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
+                        remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth, calculatedHealing: calculatedHealing);
                     break;
                 case BattleFlowEventKind.ReadinessChanged:
                     unit.Readiness = (int)Math.Clamp((long)unit.Readiness + change.Amount, 0L, 1000000L);
@@ -582,7 +583,8 @@ namespace AstralOath.Shared.Battle
             BattleHitKind hitKind = BattleHitKind.None, BattleEffectRejection? rejection = null,
             bool useSoulBurn = false, int? remainingHealth = null, int? maximumHealth = null,
             bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
-            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null)
+            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null,
+            int calculatedHealing = 0)
         {
             if (source != null && byId.TryGetValue(source, out var unit))
             {
@@ -612,7 +614,7 @@ namespace AstralOath.Shared.Battle
             }
             events.Add(new BattleFlowEvent(++eventSequence, turn, kind, source, target, amount, skillId, presentationId,
                 origin, statusKind, status, side, result, hitKind, rejection, useSoulBurn, remainingHealth, maximumHealth,
-                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits));
+                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits, calculatedHealing));
         }
 
         private long Speed(State unit) => unit.Statuses.Any(status => status.Kind == BattleStatusKind.Seal) ? unit.Speed : unit.Speed +
