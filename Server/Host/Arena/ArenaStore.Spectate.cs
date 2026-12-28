@@ -66,7 +66,7 @@ internal sealed partial class ArenaStore
         var cached = catalog.FindBattle(draft.Id, revision);
         if (cached is not null) return cached;
         // LoadBattle also repairs missing record metadata. A read-only observer must never do that write.
-        var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation, draft.BattleRulesVersion);
+        var room = draft.StartBattle(catalog);
         using var query = Command(db, tx, "SELECT side,payload FROM arena_battle_command WHERE draft_id=@draft ORDER BY sequence;",
             ("@draft", draft.Id));
         await using var reader = await query.ExecuteReaderAsync(token);

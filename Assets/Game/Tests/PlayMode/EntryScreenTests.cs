@@ -13,6 +13,30 @@ namespace AstralOath.Client.Tests.PlayMode
 {
     public sealed class EntryScreenTests
     {
+        [TestCase(0L, 0L, "App:0.4.2  R:--")]
+        [TestCase(0L, 86L, "App:0.4.2  R:86")]
+        [TestCase(83L, 86L, "App:0.4.2  R:86")]
+        [TestCase(83L, 0L, "App:0.4.2  R:83")]
+        public void InitialLabelPrefersInstalledReleaseToBundledPlaceholder(long bundled, long active, string expected)
+        {
+            var method = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryFlow")
+                .GetMethod("InitialVersion", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(method);
+            Assert.AreEqual(expected, method.Invoke(null, new object[] { "0.4.2", bundled, active }));
+        }
+
+        [TestCase(85, 86, true)]
+        [TestCase(86, 86, false)]
+        [TestCase(86, 85, false)]
+        [TestCase(0, 0, false)]
+        public void ReleaseNoticeOnlyAdvancesAfterAnAcknowledgedVersion(int seen, int current, bool show)
+        {
+            var method = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryFlow")
+                .GetMethod("ShouldShowNotes", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(method);
+            Assert.AreEqual(show, method.Invoke(null, new object[] { (long)seen,(long)current }));
+        }
+
         [UnityTest]
         public IEnumerator VerifiedUpdateWaitsForRestartConfirmation()
         {

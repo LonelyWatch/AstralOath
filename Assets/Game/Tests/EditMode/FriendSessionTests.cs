@@ -71,6 +71,31 @@ namespace AstralOath.Client.Tests
             Assert.That(task.IsCanceled, Is.False);
         }
 
+        [UnityTest] public IEnumerator IncomingDotsTrackRefreshAndResolution() => Done(Incoming());
+        private static async Task Incoming()
+        {
+            foreach (var action in new[] { "accept", "decline" })
+            {
+                var api = new Api();
+                using var session = new FriendSession(api);
+                var applicant = Row("b", "incoming", "r");
+                api.data.incoming = new[] { applicant };
+                session.Invalidate();
+                Assert.That(session.HasIncoming, Is.True);
+                api.slowWrite = new TaskCompletionSource<FriendReceipt>();
+                var change = session.ActAsync(action, applicant, default);
+                Assert.That(session.HasIncoming, Is.True);
+                api.data.incoming = Array.Empty<FriendRow>();
+                api.slowWrite.SetResult(new FriendReceipt
+                {
+                    playerId = "b", relation = action == "accept" ? "friend" : "none",
+                    relationId = action == "accept" ? "r" : ""
+                });
+                await change;
+                Assert.That(session.HasIncoming, Is.False);
+            }
+        }
+
         [UnityTest] public IEnumerator SocialAuthPathsAndPayloads() => Done(Contract());
         private static async Task Contract()
         {

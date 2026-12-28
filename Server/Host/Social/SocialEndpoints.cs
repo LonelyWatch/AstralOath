@@ -102,7 +102,8 @@ internal static class SocialEndpoints
                 using var tick=CancellationTokenSource.CreateLinkedTokenSource(ct);tick.CancelAfter(remaining);
                 try{await subscription.Wait(tick.Token);}catch(OperationCanceledException)when(!ct.IsCancellationRequested){continue;}
                 if (subscription.TakeSessionChange() && !await Current()) break;
-                await Send("chat");
+                if (subscription.TakeFriendChange()) await Send("heartbeat", friendsChanged: true);
+                if (subscription.TakeChatChange()) await Send("chat");
             }
         }
         catch(OperationCanceledException)when(ct.IsCancellationRequested){}
@@ -122,6 +123,12 @@ internal static class SocialEndpoints
             return false;
         }
 
-        async Task Send(string kind){await http.Response.WriteAsync("{\"kind\":\""+kind+"\"}\n",ct);await http.Response.Body.FlushAsync(ct);}
+        async Task Send(string kind, bool friendsChanged = false)
+        {
+            // 兼容旧客户端，普通心跳和聊天通知的格式保持不变。
+            var extra = friendsChanged ? ",\"friendsChanged\":true" : "";
+            await http.Response.WriteAsync("{\"kind\":\"" + kind + "\"" + extra + "}\n", ct);
+            await http.Response.Body.FlushAsync(ct);
+        }
     }
 }

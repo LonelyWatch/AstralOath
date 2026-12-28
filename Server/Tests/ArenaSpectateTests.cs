@@ -1,7 +1,5 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Reflection;
 using System.Text.Json;
 using AstralOath.Server.Arena;
 using AstralOath.Server.Battle;
@@ -12,6 +10,12 @@ using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 using Xunit;
 
+// Every test host's match worker scans the same schema. In these tests only the
+// explicitly requested maintenance host may race the manual pass.
+[CollectionDefinition("Arena spectator maintenance", DisableParallelization = true)]
+public sealed class ArenaSpectatorMaintenanceCollection { }
+
+[Collection("Arena spectator maintenance")]
 public sealed class ArenaSpectateTests
 {
     [MySqlFact]
@@ -283,7 +287,9 @@ public sealed class ArenaSpectateTests
         await s.Tick();
         using var members=new MySqlCommand("SELECT COUNT(*) FROM arena_room_member WHERE room_id=@room",db);members.Parameters.AddWithValue("@room",s.Room.Split('/')[^1]);
         Assert.Equal(3,Convert.ToInt32(await members.ExecuteScalarAsync()));
-        using var state=JsonDocument.Parse(await s.State());Assert.True(state.RootElement.GetProperty("Version").GetInt32()>initial.GetProperty("version").GetInt32());
+        using var state = JsonDocument.Parse(await s.State());
+        Assert.Equal("pick", state.RootElement.GetProperty("Phase").GetString());
+        Assert.Equal(initial.GetProperty("version").GetInt32() + 2, state.RootElement.GetProperty("Version").GetInt32());
     }
 
     [MySqlFact]
@@ -295,9 +301,31 @@ public sealed class ArenaSpectateTests
     sealed class Scenario:IAsyncDisposable
     {
         readonly SocialFixture data;internal readonly WebApplicationFactory<Program> Factory;internal HttpClient Host=null!,Guest=null!,Observer=null!,Outsider=null!;internal string HostId="",GuestId="",ObserverId="",Room="";readonly int prebans;
-        Scenario(SocialFixture data,int prebans){this.data=data;this.prebans=prebans;Factory=data.Factory.WithWebHostBuilder(builder=>builder.ConfigureServices(services=>{foreach(var d in services.Where(d=>d.ServiceType==typeof(IHostedService)&&d.ImplementationType?.Name=="ArenaMatchTick").ToArray())services.Remove(d);}));}
-        internal static async Task<Scenario>Create(int prebans){var s=new Scenario(await SocialFixture.Create(),prebans);(s.Host,s.HostId)=await s.Login();(s.Guest,s.GuestId)=await s.Login();(s.Observer,s.ObserverId)=await s.Login();(s.Outsider,_)=await s.Login();var room=await SocialFixture.Post(s.Host,"/api/arena/rooms",new{name="观众只读测试",rule="basic",allowChat=true,prebanCount=prebans,firstPick="host",banProtection=false});s.Room="/api/arena/rooms/"+room.GetProperty("room").GetProperty("id").GetString();await SocialFixture.Post(s.Guest,s.Room+"/join",new{});await SocialFixture.Post(s.Observer,s.Room+"/join",new{});return s;}
-        async Task<(HttpClient,string)>Login(){var c=Factory.CreateBattleClient();var result=await SocialFixture.Post(c,"/api/arena/sessions",new{displayName="观众合同"+SocialFixture.Id()[..8]});string id=result.GetProperty("player").GetProperty("id").GetString()!;data.Track(id);await ArenaAdmissionTests.Qualify(data,id);c.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",result.GetProperty("token").GetString());return(c,id);}
+        Scenario(SocialFixture data, int prebans)
+        {
+            this.data = data;
+            this.prebans = prebans;
+            Factory = data.Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            {
+                foreach (var worker in services.Where(d => d.ServiceType == typeof(IHostedService) &&
+                    d.ImplementationType?.Name is "ArenaMatchTick" or "ArenaRoomLeaseWorker").ToArray())
+                    services.Remove(worker);
+            }));
+        }
+        internal static async Task<Scenario>Create(int prebans){var s=new Scenario(await SocialFixture.Create(),prebans);(s.Host,s.HostId)=await s.Login();(s.Guest,s.GuestId)=await s.Login();(s.Observer,s.ObserverId)=await s.Login();(s.Outsider,_)=await s.Login();var room=await SocialFixture.Post(s.Host,"/api/arena/rooms",new{name="观众只读测试",rule="draft",allowChat=true,prebanCount=prebans,firstPick="host",banProtection=false});s.Room="/api/arena/rooms/"+room.GetProperty("room").GetProperty("id").GetString();await SocialFixture.Post(s.Guest,s.Room+"/join",new{});await SocialFixture.Post(s.Observer,s.Room+"/join",new{});return s;}
+        async Task<(HttpClient, string)> Login()
+        {
+            var client = Factory.CreateBattleClient();
+            // Qualifying through data.Factory would also start the background workers
+            // on the original factory, letting them lock a room before the manual tick.
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            await ArenaAdmissionTests.Authorize(Factory, client, "观众合同" + SocialFixture.Id()[..8], deadline.Token);
+            var player = await Factory.Services.GetRequiredService<ArenaStore>()
+                .Authenticate(client.DefaultRequestHeaders.Authorization!.ToString(), deadline.Token);
+            Assert.NotNull(player);
+            data.Track(player.Id);
+            return (client, player.Id);
+        }
         internal Task<JsonElement>Start()=>SocialFixture.Post(Host,Room+"/draft/start",new{requestId=SocialFixture.Id()});
         internal Task<JsonElement>Action(HttpClient actor,JsonElement state,string kind,params string[] heroes)=>SocialFixture.Post(actor,Room+"/draft/actions",new{requestId=SocialFixture.Id(),draftId=state.GetProperty("id").GetString(),version=state.GetProperty("version").GetInt32(),kind,heroIds=heroes});
         internal async Task<JsonElement>Watch(CancellationToken token=default){using var reply=await Observer.GetAsync(Room+"/spectate",token);Assert.Equal(HttpStatusCode.OK,reply.StatusCode);Assert.True(reply.Headers.CacheControl?.NoStore);return await reply.Content.ReadFromJsonAsync<JsonElement>(token);}
@@ -317,7 +345,18 @@ public sealed class ArenaSpectateTests
             clock["CreatedAtUnixMilliseconds"]=presentation-clock["PresentationWaitSeconds"]!.GetValue<int>()*1000L;
             await Update("state=@value",state.ToJsonString());
         }
-        internal async Task Tick(CancellationToken token=default){var store=Factory.Services.GetRequiredService<ArenaStore>();var method=typeof(ArenaStore).GetMethod("AdvanceMatchPage",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);Assert.NotNull(method);await(Task)method.Invoke(store,new object?[]{Factory.Services.GetRequiredService<ArenaBattleCatalog>(),null,token})!;}
+        internal async Task Tick(CancellationToken token = default)
+        {
+            var store = Factory.Services.GetRequiredService<ArenaStore>();
+            var catalog = Factory.Services.GetRequiredService<ArenaBattleCatalog>();
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(8));
+            string? cursor = null;
+            do
+            {
+                cursor = await store.AdvanceMatchPage(catalog, cursor, deadline.Token);
+            } while (cursor is not null);
+        }
         public async ValueTask DisposeAsync()
         {
             using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(8));

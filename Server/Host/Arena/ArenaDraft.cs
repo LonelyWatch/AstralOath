@@ -1,4 +1,5 @@
 using AstralOath.Server.Battle;
+using AstralOath.Shared.Battle;
 
 namespace AstralOath.Server.Arena;
 
@@ -6,11 +7,11 @@ internal sealed record ArenaDraftStartRequest(string? RequestId, bool RequireRea
 internal sealed record ArenaDraftActionRequest(string? RequestId, string? DraftId, int Version, string? Kind, string[]? HeroIds);
 
 internal sealed record ArenaDraftSeatView(ArenaPlayer Player, string[] Prebans, string[] Picks,
-    string? Ban, string[] Formation, bool Submitted, string? ProtectedHeroId);
+    string? Ban, string[] Formation, bool Submitted, string? ProtectedHeroId, ArenaPickedHero[]? PickedHeroes = null);
 internal sealed record ArenaDraftView(string Id, string RoomId, string Phase, int Version, int PrebanCount,
     string FirstPick, string? ActiveSide, string MySide, string[] EligibleHeroIds, ArenaDraftSeatView Host, ArenaDraftSeatView Guest,
     string? BattleId, string ContentHash, DateTimeOffset? DeadlineAt, bool BanProtection, int PicksRemainingInWindow,
-    string? PreviewHeroId, int PreviewSequence);
+    string? PreviewHeroId, int PreviewSequence, ArenaDraftHeroInfo[]? OwnedHeroes = null);
 
 internal sealed class ArenaDraft
 {
@@ -62,7 +63,7 @@ internal sealed class ArenaDraft
         if (!string.Equals(catalog.ContentHash, ContentHash, StringComparison.Ordinal))
             throw new ArenaProblem(409, "battle_content_mismatch");
         if (request.Sequence <= PreviewSequence) return false;
-        if (request.HeroId is { } hero && (!catalog.IsSelectable(hero) || !CanPick(hero)))
+        if (request.HeroId is { } hero && (!(side == "host" ? Host : Guest).Allows(hero, catalog) || !CanPick(hero)))
             throw new ArenaProblem(409, "draft_hero_unavailable");
         PreviewHeroId = request.HeroId;
         PreviewSequence = request.Sequence;
@@ -97,7 +98,7 @@ internal sealed class ArenaDraft
         {
             case "preban":
                 Require(heroes.Length == PrebanCount);
-                if (heroes.Any(hero => !catalog.IsSelectable(hero)))
+                if (heroes.Any(hero => !own.Allows(hero, catalog)))
                     throw new ArenaProblem(409, "draft_hero_unavailable");
                 own.Prebans = heroes;
                 own.Submitted = true;
@@ -106,7 +107,7 @@ internal sealed class ArenaDraft
                 if (body.Version != Version || side != ActiveSide)
                     throw new ArenaProblem(409, "draft_turn");
                 Require(heroes.Length == 1);
-                if (!catalog.IsSelectable(heroes[0]) || !CanPick(heroes[0]))
+                if (!own.Allows(heroes[0], catalog) || !CanPick(heroes[0]))
                     throw new ArenaProblem(409, "draft_hero_unavailable");
                 own.Picks.Add(heroes[0]);
                 break;
@@ -148,14 +149,27 @@ internal sealed class ArenaDraft
         player.Id == Host.Player.Id || player.Id == Guest.Player.Id ? View(player, catalog) : SpectatorView(catalog);
 
     public ArenaDraftView SpectatorView(ArenaBattleCatalog catalog) =>
-        View(Host.Player, catalog) with { MySide = "spectator", Host = SeatView(Host, false) };
+        View(Host.Player, catalog) with
+        {
+            MySide = "spectator", Host = SeatView(Host, false), OwnedHeroes = null,
+            EligibleHeroIds = Host.Roster == null ? catalog.EligibleHeroIds : []
+        };
 
     public ArenaDraftView View(ArenaPlayer player, ArenaBattleCatalog catalog)
     {
         string side = SideOf(player);
+        var seat = side == "host" ? Host : Guest;
         return new ArenaDraftView(Id, RoomId, Phase, Version, PrebanCount, FirstPick, ActiveSide, side,
-            catalog.EligibleHeroIds, SeatView(Host, side == "host"), SeatView(Guest, side == "guest"),
-            BattleId, ContentHash, DeadlineAt, BanProtection, PicksRemainingInWindow, PreviewHeroId, PreviewSequence);
+            seat.Eligible(catalog), SeatView(Host, side == "host"), SeatView(Guest, side == "guest"),
+            BattleId, ContentHash, DeadlineAt, BanProtection, PicksRemainingInWindow, PreviewHeroId, PreviewSequence,
+            seat.Roster?.Values.Select(hero => hero.Info).ToArray());
+    }
+
+    public BattlePreviewRoom StartBattle(ArenaBattleCatalog catalog)
+    {
+        if (Host.Roster == null && Guest.Roster == null)
+            return catalog.Start(Id, Seed, Host.Formation, Guest.Formation, BattleRulesVersion);
+        return catalog.StartOwned(Id, Seed, Host.Restore(catalog), Guest.Restore(catalog), BattleRulesVersion);
     }
 
     public static string NormalizeRequestId(string? id) => Guid.TryParseExact(id, "N", out var parsed) && parsed != Guid.Empty
@@ -166,7 +180,8 @@ internal sealed class ArenaDraft
         bool revealPreban = Phase is "pick" or "ban" or "formation" or "battle";
         bool revealBan = Phase is "formation" or "battle";
         return new ArenaDraftSeatView(seat.Player, own || revealPreban ? seat.Prebans : [], seat.Picks.ToArray(),
-            own || revealBan ? seat.Ban : null, own || Phase == "battle" ? seat.Formation : [], seat.Submitted, ProtectedHero(seat));
+            own || revealBan ? seat.Ban : null, own || Phase == "battle" ? seat.Formation : [], seat.Submitted, ProtectedHero(seat),
+            seat.Roster == null ? null : seat.Picks.Select(id => seat.Roster[id].Info.PublicView()).ToArray());
     }
 
     private string SideForPick()
@@ -178,6 +193,11 @@ internal sealed class ArenaDraft
     private void Advance(string phase, DateTimeOffset now)
     {
         Phase = phase;
+        if (phase is "battle" or "cancelled")
+        {
+            Host.KeepPickedHeroes();
+            Guest.KeepPickedHeroes();
+        }
         PhaseVersion = Version;
         Host.Submitted = Guest.Submitted = false;
         ResetDeadline(now);
@@ -197,8 +217,8 @@ internal sealed class ArenaDraft
             var opponent = seat == Host ? Guest : Host;
             var heroes = phase switch
             {
-                "preban" => catalog.EligibleHeroIds.Except(opponent.Prebans).Take(PrebanCount).ToArray(),
-                "pick" => [catalog.EligibleHeroIds.First(CanPick)],
+                "preban" => seat.Eligible(catalog).Except(opponent.Prebans).Take(PrebanCount).ToArray(),
+                "pick" => [seat.Eligible(catalog).First(CanPick)],
                 "ban" => [opponent.Picks.First(hero => CanBan(opponent, hero))],
                 "formation" => seat.Picks.Where(hero => hero != opponent.Ban).ToArray(),
                 _ => throw new InvalidOperationException("A terminal draft has a deadline.")
@@ -247,6 +267,78 @@ internal sealed class ArenaDraftSeat
     public string? Ban { get; set; }
     public string[] Formation { get; set; } = [];
     public bool Submitted { get; set; }
+
+    // Null is reserved for the unrestricted draft rule and persisted pre-upgrade drafts.
+    public Dictionary<string, ArenaDraftBuild>? Roster { get; set; }
+
+    internal bool Allows(string id, ArenaBattleCatalog catalog) =>
+        catalog.IsSelectable(id) && (Roster == null || Roster.ContainsKey(id));
+
+    internal string[] Eligible(ArenaBattleCatalog catalog) =>
+        Roster == null ? catalog.EligibleHeroIds : catalog.EligibleHeroIds.Where(Roster.ContainsKey).ToArray();
+
+    internal void FreezeRoster(ArenaBattleCatalog catalog, BattleOwnedHero[] heroes)
+    {
+        Roster = heroes.Select(hero => ArenaDraftBuild.Freeze(catalog.GrowthCatalog, hero))
+            .GroupBy(build => build.Info.HeroId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.MaxBy(build => build.Info.Power)!, StringComparer.Ordinal);
+    }
+
+    internal void KeepPickedHeroes()
+    {
+        if (Roster != null) Roster = Picks.ToDictionary(id => id, id => Roster[id], StringComparer.Ordinal);
+    }
+
+    internal ArenaDraftBuild[]? SelectedBuilds() =>
+        Roster == null ? null : Formation.Select(id => Roster[id]).ToArray();
+
+    internal BattleOwnedHero[] Restore(ArenaBattleCatalog catalog) =>
+        SelectedBuilds()?.Select(build => build.Restore(catalog.Artifacts)).ToArray()
+            ?? throw new ArenaProblem(409, "battle_content_mismatch");
+}
+
+internal sealed record ArenaPickedHero(string HeroId, int Level, int Stars, int Awakenings);
+
+internal sealed record ArenaDraftHeroInfo(string HeroId, int Level, int Stars, int Awakenings, int Attack,
+    int Defense, int Health, int Speed, int Power)
+{
+    internal ArenaPickedHero PublicView() => new(HeroId, Level, Stars, Awakenings);
+}
+
+internal sealed record ArenaDraftBuild(ArenaDraftHeroInfo Info, string? ArtifactId, int ArtifactLevel,
+    IReadOnlyList<EquipmentPiece> Equipment, IReadOnlyDictionary<string, int>? SkillRanks, BattleImprint? Imprint)
+{
+    internal static ArenaDraftBuild Freeze(BattleCatalogData data, BattleOwnedHero hero)
+    {
+        var row = data.heroes.First(h => h.id == hero.HeroId);
+        var p = data.growthPresets.First(g => g.id == row.growthPresetId);
+        var preset = new HeroGrowthPreset(p.id, p.nativeStars, p.attackCoefficientMilli,
+            p.healthCoefficientMilli, p.defenseCoefficientMilli, p.speedMilli);
+        var steps = data.awakeningSteps.Where(s => s.heroId == hero.HeroId).OrderBy(s => s.rank)
+            .Select(s => new HeroAwakeningStep(s.rank, s.attackFlat, s.healthFlat, s.attackPercentBp, s.healthPercentBp,
+                s.defensePercentBp, s.speedFlat, s.critChanceBp, s.critDamageBp, s.effectivenessBp, s.effectResistanceBp)).ToArray();
+        var growth = HeroStatCalculator.Calculate(preset, hero.Level, hero.Stars, hero.Awakenings, steps,
+            data.specialties?.FirstOrDefault(s => s.heroId == hero.HeroId)?.ToStats());
+        // 选人阶段尚未定阵位。自身刻印与装备共用基础面板，队伍刻印留到实际布阵时计算。
+        var equipped = EquipmentStatCalculator.Calculate(growth, hero.Equipment,
+            hero.Imprint is { Self: true } focus ? [focus] : null);
+        var panel = new BattleStats(equipped.Attack + (hero.Artifact?.AttackAt(hero.ArtifactLevel) ?? 0),
+            equipped.MaxHealth + (hero.Artifact?.HealthAt(hero.ArtifactLevel) ?? 0), equipped.Defense, equipped.Speed,
+            equipped.CritChanceBp, equipped.CritDamageBp, equipped.EffectivenessBp, equipped.EffectResistanceBp);
+        int power = CombatPowerCalculator.Calculate(panel, hero.Artifact?.Stars ?? 0, hero.ArtifactLevel, 0m, 0m, 0m);
+        var info = new ArenaDraftHeroInfo(hero.HeroId, hero.Level, hero.Stars, hero.Awakenings, panel.Attack,
+            panel.Defense, panel.MaxHealth, panel.Speed, power);
+        return new ArenaDraftBuild(info, hero.Artifact?.Id, hero.ArtifactLevel, hero.Equipment, hero.SkillRanks, hero.Imprint);
+    }
+
+    internal BattleOwnedHero Restore(ArtifactCatalog catalog)
+    {
+        ArtifactTemplate? artifact = null;
+        if (ArtifactId != null && !catalog.TryGet(ArtifactId, out artifact))
+            throw new ArenaProblem(409, "battle_content_mismatch");
+        return new BattleOwnedHero(Info.HeroId, Info.Level, Info.Stars, Info.Awakenings, artifact,
+            ArtifactLevel, Equipment, SkillRanks, Imprint);
+    }
 }
 
 internal sealed record ArenaDraftReceipt(string PlayerId, string RequestId, int Version, string Kind, string[] HeroIds);

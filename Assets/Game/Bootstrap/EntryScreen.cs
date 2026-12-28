@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Shared.Updates;
 using TMPro;
 using UnityEngine;
@@ -203,6 +204,15 @@ namespace AstralOath.Client.Bootstrap
         }
 
         public string Version { get => version.text; set => version.text = value ?? ""; }
+
+        internal async Task ShowNotesAsync(string title, string section, string body, CancellationToken token)
+        {
+            ResetPanel();
+            var prompt = Prompt<bool>(token);
+            using var scope = new BindingScope(token);
+            ReleaseNotesBinder.Open(panel, scope, font, title, section, body, () => Complete(prompt, true));
+            await prompt.Task;
+        }
 
         public void SetTheme(Sprite sprite) => SetBackground(sprite ? sprite : titleBackground);
 

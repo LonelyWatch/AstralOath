@@ -495,6 +495,27 @@ namespace AstralOath.Client.BattleScene
                 player.Tick(Mathf.Min(delta, player.Duration - player.Time));
         }
 
+        // Advance on the same presentation clock as the wings, independently of ambient Update.
+        internal float BeginRevivalPose()
+        {
+            SetPresentationPaused(true);
+            float length = PlayBattleAnimation("rise");
+            return length > 0f ? length : PlayBattleAnimation("appear");
+        }
+
+        internal void TickRevivalPose(float seconds)
+        {
+            if (player == null || seconds <= 0f) return;
+            AdvanceSource(seconds);
+            if (playingBattleAnimation && player.Time >= player.Duration) PlayBattleIdle();
+        }
+
+        internal void EndRevivalPose()
+        {
+            PlayBattleIdle();
+            SetPresentationPaused(false);
+        }
+
         internal void EndDefeatPose()
         {
             if (!defeatPose) return;

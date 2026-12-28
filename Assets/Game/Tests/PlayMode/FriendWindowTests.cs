@@ -57,6 +57,43 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator FriendMenuDotsUseCommonBadgeAndFollowOnlyIncomingRequests()
+        {
+            var server = new Server();
+            using var session = new FriendSession(server);
+            using var scope = new BindingScope(default);
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HomeWindow.prefab"));
+            try
+            {
+                var maps = root.GetComponentsInChildren<BindingMap>(true);
+                var entry = maps.First(map => map.name == NodeLabel.Format("ActionMore"));
+                var source = maps.First(map => map.name == NodeLabel.Format("ChatEntry")).Require<BindingMap>("unreadBadge");
+                var parent = entry.Require<GameButton>("button").transform;
+                var badge = FoundationDemo.StartupNavigation.BindFriendDot(source, parent, session, scope, false);
+                Assert.That(badge.gameObject.activeSelf, Is.False);
+                server.rows[0].relation = "outgoing";
+                session.Invalidate();
+                Assert.That(badge.gameObject.activeSelf, Is.False);
+                server.rows[1].relation = "incoming";
+                session.Invalidate();
+                Assert.That(badge.gameObject.activeSelf, Is.True);
+                Assert.That(badge.Require<GameText>("label").enabled, Is.False);
+                var mark = badge.Require<Image>("mark");
+                Assert.That(mark.sprite, Is.SameAs(source.Require<Image>("mark").sprite));
+                Assert.That(mark.raycastTarget, Is.False);
+                Assert.That(source.gameObject.activeSelf, Is.False);
+                server.rows[1].relation = "none";
+                session.Invalidate();
+                Assert.That(badge.gameObject.activeSelf, Is.False);
+                scope.Dispose();
+                yield return null;
+                Assert.That(!badge, Is.True);
+            }
+            finally { Object.Destroy(root); }
+        }
+
+        [UnityTest]
         public IEnumerator FindSendWithdrawAcceptSortAndConfirmRemoval()
         {
             var test=Exercise();

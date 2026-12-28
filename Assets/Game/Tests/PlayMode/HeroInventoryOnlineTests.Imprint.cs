@@ -119,8 +119,15 @@ namespace AstralOath.Client.Tests
             if(overview)
                 yield return Wait(()=>page.Require<GameText>("heroGrowthXp").text.Length>0,"Growth overview did not finish loading.");
             yield return null;
-            ClickVisibleCenter(page,overview?"growthOpenimprint":"growthInspectImprint");
             var growth=page.Require<BindingMap>("growth");
+            if(overview)
+            {
+                ClickVisibleCenter(page,"growthOpenimprint");
+                GameButton Inspector()=>growth.GetComponentsInChildren<GameButton>().FirstOrDefault(x=>x.name=="MemoryInspect");
+                yield return Wait(()=>Inspector() && Inspector().IsInteractable(),"Memory selector did not open.");
+                Click(Inspector(),"MemoryInspect");
+            }
+            else ClickVisibleCenter(page,"growthInspectImprint");
             yield return Wait(()=>growth.Require<GameObject>("imprintModal").GetComponent<CanvasGroup>()?.alpha>=.999f,"Imprint did not finish opening.");
             yield return Capture(overview?"imprint-from-growth":"imprint-from-equipment",2464,1200);
             Assert.That(page.Require<GameObject>("growthOverview").activeSelf,Is.EqualTo(overview),"Opening an explanation must not switch its underlying tab.");

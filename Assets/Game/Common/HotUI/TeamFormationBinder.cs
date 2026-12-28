@@ -20,6 +20,9 @@ namespace AstralOath.Client.Common
         Func<Task<bool>> fillEmpty;
         Func<bool> busy;
         Action<bool> rosterVisibility;
+        Action refreshStart;
+        // 外部入场条件变化时，仅重新判断开始按钮，不改变队伍、选中项或名册位置。无参数，返回 void。
+        public void RefreshStartAvailability()=>refreshStart?.Invoke();
         public TeamFormationBinder(TeamFormation view,TeamFormationOptions options)
         {ui=view.Map;this.options=options??throw new ArgumentNullException(nameof(options));copy=options.Copy??throw new ArgumentException("Formation copy is required.",nameof(options));}
         public Task<bool> FlushAsync()=>flush?.Invoke()??Task.FromResult(true);
@@ -101,7 +104,7 @@ namespace AstralOath.Client.Common
             var seatArt=ui.Require<Image>("seatAdd").sprite;
             bool adding=false;
             busy=()=>adding;
-            scope.Add(()=>{flush=null;fillEmpty=null;busy=null;rosterVisibility=null;options.RenameBackChanged?.Invoke(null);});
+            scope.Add(()=>{flush=null;fillEmpty=null;busy=null;rosterVisibility=null;refreshStart=null;options.RenameBackChanged?.Invoke(null);});
             var renameDialog=ui.Require<GameObject>("renameDialog");
             var renameRect=(RectTransform)renameDialog.transform;var renameParent=renameRect.parent;int renameIndex=renameRect.GetSiblingIndex();
             var renameMin=renameRect.anchorMin;var renameMax=renameRect.anchorMax;var renamePivot=renameRect.pivot;
@@ -162,6 +165,10 @@ namespace AstralOath.Client.Common
                     owned.TryGetValue(id,out var hero) && !definitions.Add(hero.templateId));
             }
             bool HasMissingHero()=>selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)&&(!owned.TryGetValue(id,out var hero)||string.IsNullOrEmpty(hero.templateId)));
+            bool ReadyToLaunch(bool duplicates)=>!adding && !writes.IsWriting && !duplicates && !HasMissingHero()
+                && selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) && (options.CanStart?.Invoke()??true);
+            bool CanLaunch()=>ReadyToLaunch(HasDuplicates());
+            refreshStart=()=>launch.interactable=CanLaunch();
             void PlaceHero(FormationHero hero,int slot)
             {
                 var next=FormationSelection.Assign(selected.heroInstanceIds,slot+1,hero.instanceId,id=>owned.TryGetValue(id,out var h)?h.templateId:null);
@@ -240,7 +247,7 @@ namespace AstralOath.Client.Common
                 string duplicateMessage=copy.duplicateHero;
                 if(duplicates)feedback.text=duplicateMessage;
                 else if(feedback.text==duplicateMessage)feedback.text="";
-                launch.interactable=!adding && !writes.IsWriting && !duplicates && !HasMissingHero() && selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) && (options.CanStart?.Invoke()??true);
+                launch.interactable=ReadyToLaunch(duplicates);
                 RefreshRosterAction();
                 if(paintedSquad!=selected.number)PaintSquad(paintedSquad);
                 PaintSquad(selected.number);paintedSquad=selected.number;
@@ -578,15 +585,15 @@ namespace AstralOath.Client.Common
             launch.interactable=true;
             launch.Bind(scope,async _=>
             {
-                if(adding || writes.IsWriting || HasDuplicates() || HasMissingHero() || !selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) || !(options.CanStart?.Invoke()??true)){Apply();return;}
+                if(!CanLaunch()){Apply();return;}
                 adding=true;
                 var slots=(string[])selected.heroInstanceIds.Clone();
                 try
                 {
-                    if(await Save()&&options.Start!=null)await options.Start(slots,scope.Token);
+                    if(await Save()&&options.Start!=null&&(options.CanStart?.Invoke()??true))await options.Start(slots,scope.Token);
                 }
                 finally {adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
-            });
+            },CanLaunch);
             flush=Save;
             if(options.BackButton)options.BackButton.BindBack(scope,async ()=>
             {

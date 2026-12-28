@@ -238,7 +238,7 @@ namespace AstralOath.Client.Tests
                     {
                         var group = screen.Require<CanvasGroup>(action + "Group");
                         bool currentBag = action == "bag" && (page == AccountHeaderPage.Bag || page == AccountHeaderPage.ArtifactBag);
-                        bool enabled = !restricted || action == "chat";
+                        bool enabled = !restricted || action == "chat" || action == "more";
                         Assert.That(group.interactable && group.blocksRaycasts, Is.EqualTo(enabled), page + "/" + action);
                         Assert.That(group.alpha, Is.EqualTo(enabled || currentBag ? 1f : .10f).Within(.015f), page + "/" + action);
                     }
@@ -267,8 +267,12 @@ namespace AstralOath.Client.Tests
             var live=picker.Require<RawImage>("live");
             Assert.That(live.material.GetVector("_RightFade").y,Is.LessThanOrEqualTo(1f),
                 "The portrait must fade before its visible right edge.");
-            Assert.That(picker.Require<RectTransform>("skillAnchor0").anchorMax.y,
-                Is.LessThan(picker.Require<Image>("skill0").rectTransform.anchorMin.y));
+            // 固定布局把两个节点的锚点都归一到中心，比较窗口内的实际上下边缘。
+            var skillBounds=new Vector3[4];
+            var tooltipBounds=new Vector3[4];
+            picker.Require<RectTransform>("skillAnchor0").GetWorldCorners(tooltipBounds);
+            picker.Require<Image>("skill0").rectTransform.GetWorldCorners(skillBounds);
+            Assert.That(tooltipBounds[1].y,Is.LessThan(skillBounds[0].y),"技能提示锚点应在技能图标下方。");
             BindingMap[] Rows(BindingMap owner) => owner.Require<GridLayoutGroup>("grid").transform
                 .GetComponentsInChildren<BindingMap>().Where(row => row.transform.parent==owner.Require<GridLayoutGroup>("grid").transform).ToArray();
             var wallet=mail.SummaryAsync(scope.Token);

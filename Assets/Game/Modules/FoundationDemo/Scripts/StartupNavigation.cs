@@ -9,6 +9,7 @@ using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
 using AstralOath.Client.Mail;
+using AstralOath.Client.PlayerProfile;
 using AstralOath.Client.Summon;
 using UnityEngine;
 using UnityEngine.UI;
@@ -278,17 +279,38 @@ namespace AstralOath.Client.FoundationDemo
             if (windows.IsOverlayOpen(MoreOverlay)) { windows.CloseOverlay(MoreOverlay); return; }
             var view = await pages.More.Get();
             cancellation.ThrowIfCancellationRequested();
-            windows.ShowOverlay(MoreOverlay, scope =>
+            if (windows.IsOverlayOpen(MoreOverlay)) return;
+            // Mail and friends are overlays with headers of their own. Replacing
+            // either overlay just to show a drawer loses the user's current page.
+            if (windows.IsOverlayOpen(MailOverlay) || windows.IsOverlayOpen(FriendWindow.Address))
             {
-                var binder = new HomeMoreMenuBinder(view, locale, OpenHeroes, OpenSummon,
-                    () => windows.CloseOverlay(MoreOverlay));
-                binder.ConfigureNavigation(OpenTower, OpenUnavailableAsync, ct => OpenInventory(false, ct));
-                binder.OpenShop = ct => OpenArenaShop(ct,ReturnHome);
-                binder.OpenDungeons = OpenDungeons;
-                binder.OpenSettings = OpenSettings;
-                binder.OpenFriends = OpenFriendsAsync;
-                binder.Open(scope, menus, home.ActiveNavigation);
-            });
+                var nested = new BindingScope(cancellation);
+                nested.Add(cancellation.Register(nested.Dispose).Dispose);
+                try { Show(nested, nested.Dispose, null); }
+                catch { nested.Dispose(); throw; }
+            }
+            else windows.ShowOverlay(MoreOverlay, scope =>
+                Show(scope, () => windows.CloseOverlay(MoreOverlay), home.ActiveNavigation));
+
+            void Show(BindingScope scope, Action close, RectTransform navigation)
+            {
+                // The drawer's button token ends when it closes. Hand off the
+                // requested transition to the login lifetime before changing pages.
+                Func<CancellationToken,Task> Route(Func<CancellationToken,Task> go) => ct =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    close();
+                    return go(token);
+                };
+                var binder = new HomeMoreMenuBinder(view, locale, Route(OpenHeroes), Route(OpenSummon), close);
+                binder.ConfigureNavigation(Route(OpenTower), OpenUnavailableAsync, Route(ct => OpenInventory(false, ct)));
+                binder.OpenShop = Route(ct => OpenArenaShop(ct, ReturnHome, "normal"));
+                binder.OpenDungeons = Route(OpenDungeons);
+                binder.OpenSettings = Route(OpenSettings);
+                binder.OpenFriends = Route(OpenFriendsAsync);
+                binder.Open(scope, menus, navigation, menuLaunchers);
+                BindDrawerFriendDot(view, scope);
+            }
         }
 
         private async Task OpenSettings(CancellationToken request)

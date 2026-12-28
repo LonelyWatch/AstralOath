@@ -1,5 +1,11 @@
 # FoundationDemo
 
+## 备战与跨页面导航
+
+副本备战订阅当前登录会话中的钱包变化，更新体力、出战和扫荡条件，关页解绑。名册按英雄实例计算自身刻印，开放型效果在队伍站位确定后结算。副本效果页和实例资料展示当前档位。
+
+带有快捷菜单的页面共用右侧抽屉。顶栏和好友入口各持有一个通用 NotificationBadge，订阅登录会话收到的好友申请。处理完全部申请后同步隐藏，聊天未读数独立维护。
+
 升级弹板通过 `ScopedUiAudio` 播放界面提示音，播放过程中跟随主音量和界面音量，弹板关闭时按作用域淡出。
 
 普通竞技场段位领取成功后，`StartupNavigation.TowerShop` 把天空石图和回执数量交给通用顶部单件奖励。对局与副本的配队预览都使用当前页面的资源服务。Foundation 的 `FormationEffects` 组按角色收集待机挂件，增量同步入口为 `AstralOath.Editor.BattleRosterCollect.SyncFormation`。

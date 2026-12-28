@@ -53,6 +53,7 @@ internal sealed class ArenaBattleCatalog : IDisposable
         return (catalog, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))));
     }
 
+    internal ArtifactCatalog Artifacts { get; } = ArtifactCatalogReader.Load();
     internal BattleCatalogData GrowthCatalog => catalog;
     public string[] EligibleHeroIds { get; }
     public bool Contains(string? id) => id != null && heroes.Contains(id);
@@ -74,6 +75,14 @@ internal sealed class ArenaBattleCatalog : IDisposable
     public void Dispose() => battleReads.Dispose();
 
     private sealed record BattleRead(ulong Revision, BattlePreviewRoom Room);
+
+    internal BattlePreviewRoom StartOwned(string id, ulong seed, BattleOwnedHero[] host, BattleOwnedHero[] guest,
+        uint rulesVersion)
+    {
+        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, catalog, host, guest,
+            frenzy: FrozenFrenzy.Rules, mode: BattleMode.Pvp, rulesVersion: rulesVersion);
+        return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, ContentHash, ai);
+    }
 
     public BattlePreviewRoom Start(string id, ulong seed, string[] hostFormation, string[] guestFormation,
         uint rulesVersion = BattlePreviewFactory.RulesVersion)

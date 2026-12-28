@@ -2,6 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AstralOath.Server.Foundation;
+using AstralOath.Server.Battle;
+using AstralOath.Server.Arena;
+using AstralOath.Shared.Battle;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -10,6 +14,161 @@ using Xunit;
 
 public sealed class ArenaDraftTests
 {
+    [Fact]
+    public void BasicRosterRanksCopiesByFocusedImprintAndAppliesReleaseOnlyAfterPlacement()
+    {
+        using var catalog = new ArenaBattleCatalog();
+        const string id = "c1006";
+        var seat = new ArenaDraftSeat { Player = new(SocialFixture.Id(), "Host", id), Formation = [id] };
+        var gear = new EquipmentPiece("speed", new EquipmentStat("attack", 320),
+            [new EquipmentStat("attackPct", 1600), new EquipmentStat("speed", 8)]);
+        BattleOwnedHero Copy(int rank, bool self) => new(id, 60, 6, 6, null, 0, [gear], null,
+            AstralOath.Server.Inventory.HeroImprints.Read(id, rank, self));
+        var plain = Copy(0, false);
+        var release = Copy(1, false);
+        var focused = Copy(1, true);
+        var baseline = ArenaDraftBuild.Freeze(catalog.GrowthCatalog, plain).Info;
+        Assert.Equal(baseline, ArenaDraftBuild.Freeze(catalog.GrowthCatalog, release).Info);
+        seat.FreezeRoster(catalog, [plain, release, focused]);
+        var winner = seat.Roster![id];
+        Assert.True(winner.Info.Power > baseline.Power);
+        Assert.True(winner.Imprint!.Self);
+
+        var others = new[] { "c1001", "c1002", "c1003" }
+            .Select(hero => new BattleOwnedHero(hero, 60, 6, 6)).ToArray();
+        BattleSnapshot Start(BattleOwnedHero first) => catalog.StartOwned(SocialFixture.Id(), 17,
+            [first, .. others], [plain, .. others], BattlePreviewFactory.RulesVersion).Read(0).Snapshot;
+        var restored = JsonSerializer.Deserialize<ArenaDraftSeat>(JsonSerializer.Serialize(seat))!;
+        var actual = Start(Assert.Single(restored.Restore(catalog))).GetUnit("ally-1").Stats;
+        Assert.Equal(actual.Attack, winner.Info.Attack);
+        Assert.Equal(CombatPowerCalculator.Calculate(actual, 0, 0, 0m, 0m, 0m), winner.Info.Power);
+
+        var team = Start(release);
+        for (int slot = 1; slot <= 4; ++slot)
+        {
+            var unmarked = team.GetUnit("enemy-" + slot).Stats.Attack;
+            // c1006 的 HeroDediP23 标出下侧和上侧，在实际战斗中是阵位 2 和 3。
+            var expected = slot is 2 or 3 ? unmarked * 105 / 100 : unmarked;
+            Assert.Equal(expected, team.GetUnit("ally-" + slot).Stats.Attack);
+        }
+    }
+
+    [Fact]
+    public void BasicTimeoutKeepsBuildsPrivateAndRestoresGearSkillsArtifactsAndImprints()
+    {
+        using var catalog = new ArenaBattleCatalog();
+        var first = catalog.EligibleHeroIds.Skip(1).Take(12).ToArray();
+        var other = catalog.EligibleHeroIds.Skip(13).Take(12).ToArray();
+        var draft = new ArenaDraft
+        {
+            Id = SocialFixture.Id(), RoomId = SocialFixture.Id(), StartRequestId = SocialFixture.Id(),
+            FirstPick = "host", BanProtection = false, PrebanCount = 1, ContentHash = catalog.ContentHash,
+            Host = new() { Player = new(SocialFixture.Id(), "Host", first[0]) },
+            Guest = new() { Player = new(SocialFixture.Id(), "Guest", other[0]) }
+        };
+        BattleOwnedHero Basic(string hero) => new(hero, 30, 6, 1);
+        var artifact = catalog.Artifacts.Templates.First();
+        var main = new EquipmentPiece("speed", new EquipmentStat("attack", 320), [new EquipmentStat("speed", 12)]);
+        var equipped = new BattleOwnedHero(first[1], 40, 6, 3, artifact, 10, [main],
+            new Dictionary<string, int> { [first[1] + ".s1"] = 2 }, new BattleImprint(2, true, "1234", "attackPct", 300));
+        draft.Host.FreezeRoster(catalog, first.Select(Basic).Append(equipped).ToArray());
+        draft.Guest.FreezeRoster(catalog, other.Select(Basic).ToArray());
+        Assert.Empty(draft.SpectatorView(catalog).EligibleHeroIds);
+        Assert.Null(draft.SpectatorView(catalog).OwnedHeroes);
+        Assert.DoesNotContain(draft.View(draft.Guest.Player, catalog).OwnedHeroes!, h => h.HeroId == first[1]);
+        Assert.Throws<ArenaProblem>(() => draft.Apply(draft.Host.Player,
+            new(SocialFixture.Id(), draft.Id, 1, "preban", [other[0]]), catalog, DateTimeOffset.UtcNow));
+        var now = DateTimeOffset.UtcNow;
+        draft.DeadlineAt = now;
+        Assert.Equal(2, draft.AdvanceExpired(catalog, now));
+        Assert.Equal(first[0], Assert.Single(draft.Host.Prebans));
+        Assert.Equal(other[0], Assert.Single(draft.Guest.Prebans));
+        draft.AdvanceExpired(catalog, now.AddMinutes(1));
+        Assert.Equal(first[1], Assert.Single(draft.Host.Picks));
+        Assert.DoesNotContain("speed", JsonSerializer.Serialize(draft.SpectatorView(catalog)), StringComparison.OrdinalIgnoreCase);
+
+        var restored = JsonSerializer.Deserialize<ArenaDraft>(JsonSerializer.Serialize(draft))!;
+        var hero = restored.Host.Roster![first[1]].Restore(catalog.Artifacts);
+        Assert.Equal(40, hero.Level);
+        Assert.Equal(3, hero.Awakenings);
+        Assert.Equal(artifact.Id, hero.Artifact.Id);
+        Assert.Equal(10, hero.ArtifactLevel);
+        Assert.Equal(2, hero.Imprint.Rank);
+        Assert.Equal(2, hero.SkillRanks[first[1] + ".s1"]);
+        Assert.Equal(320, Assert.Single(hero.Equipment).MainStat.Value);
+        Assert.Equal(12, Assert.Single(hero.Equipment[0].Substats).Value);
+    }
+
+    [MySqlFact]
+    public async Task BasicDraftOnlyUsesOwnedHeroesAndFreezesBothPlayersAtStart()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (a, first) = await fixture.Guest();
+        var (b, second) = await fixture.Guest();
+        using var host = a;
+        using var guest = b;
+        await ArenaAdmissionTests.Qualify(fixture, first, noise: true);
+        await ArenaAdmissionTests.Qualify(fixture, second);
+        var ids = fixture.Factory.Services.GetRequiredService<ArenaBattleCatalog>().EligibleHeroIds;
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var seed = new MySqlCommand("""
+            UPDATE inventory_hero SET stars=6,level=IF(player_id=@host,23,39) WHERE player_id IN (@host,@guest);
+            UPDATE inventory_hero SET template_id=@other WHERE player_id=@guest AND template_id=@first;
+            """, db);
+        seed.Parameters.AddWithValue("@host", first);
+        seed.Parameters.AddWithValue("@guest", second);
+        seed.Parameters.AddWithValue("@first", ids[0]);
+        seed.Parameters.AddWithValue("@other", ids[10]);
+        await seed.ExecuteNonQueryAsync();
+        var created = await SocialFixture.Post(host, "/api/arena/rooms",
+            new { name = "持有英雄", rule = "basic", firstPick = "host", prebanCount = 2, banProtection = false });
+        string room = "/api/arena/rooms/" + created.GetProperty("room").GetProperty("id").GetString();
+        try
+        {
+            await SocialFixture.Post(guest, room + "/join", new { });
+            await SocialFixture.Post(guest, room + "/draft/ready", new { ready = true });
+            var state = await SocialFixture.Post(host, room + "/draft/start", new { requestId = SocialFixture.Id(), requireReady = true });
+            string[] Heroes(JsonElement data) => data.GetProperty("eligibleHeroIds").EnumerateArray().Select(x => x.GetString()!).ToArray();
+            Assert.Equal(ids[..10], Heroes(state));
+            Assert.Equal(ids[1..11], Heroes(await SocialFixture.Get(guest, room + "/draft")));
+            Assert.Equal(0, state.GetProperty("prebanCount").GetInt32());
+            var draftId = state.GetProperty("id").GetString();
+            int Version() => state.GetProperty("version").GetInt32();
+            object Request(string kind, string[] heroIds) => new { requestId = SocialFixture.Id(), draftId, version = Version(), kind, heroIds };
+            using var preview = await host.PostAsJsonAsync(room + "/draft/preview",
+                new { draftId, version = Version(), sequence = 1, heroId = ids[10] });
+            Assert.Equal(HttpStatusCode.Conflict, preview.StatusCode);
+            using var forged = await host.PostAsJsonAsync(room + "/draft/actions", Request("pick", [ids[10]]));
+            Assert.Equal(HttpStatusCode.Conflict, forged.StatusCode);
+            using var mutate = new MySqlCommand("UPDATE inventory_hero SET level=60 WHERE player_id IN (@a,@b)", db);
+            mutate.Parameters.AddWithValue("@a", first);
+            mutate.Parameters.AddWithValue("@b", second);
+            await mutate.ExecuteNonQueryAsync();
+            async Task Submit(HttpClient client, string kind, params string[] heroes) =>
+                state = await SocialFixture.Post(client, room + "/draft/actions", Request(kind, heroes));
+            for (int index=0; index<10; index++)
+                await Submit(state.GetProperty("activeSide").GetString()=="host" ? host : guest,"pick",ids[index]);
+            string[] Picks(string side) => state.GetProperty(side).GetProperty("picks").EnumerateArray().Select(x => x.GetString()!).ToArray();
+            var allies = Picks("host");
+            var foes = Picks("guest");
+            await Submit(host, "ban", foes[0]);
+            await Submit(guest, "ban", allies[0]);
+            await Submit(host, "formation", allies[1..]);
+            await Submit(guest, "formation", foes[1..]);
+            var battle = await SocialFixture.Get(host, room + "/battle");
+            var units = battle.GetProperty("snapshot").GetProperty("units");
+            Assert.Equal(8, units.GetArrayLength());
+            foreach (var unit in units.EnumerateArray())
+                Assert.Equal(unit.GetProperty("slot").GetProperty("side").GetInt32() == 0 ? 23 : 39, unit.GetProperty("level").GetInt32());
+        }
+        finally
+        {
+            using var guestRelease = await guest.PostAsJsonAsync(room + "/leave", new { });
+            using var hostRelease = await host.PostAsJsonAsync(room + "/leave", new { });
+        }
+    }
+
     /// <summary>无参数。返回 Task，异步核对两席选禁隐私和重启后的战斗命令恢复。</summary>
     [MySqlFact]
     public async Task TwoSeatsDraftPrivatelyAndBattleRetainsCommandsAcrossRestart()
@@ -27,7 +186,7 @@ public sealed class ArenaDraftTests
         await ArenaAdmissionTests.Authorize(factory, guest, "测试对手", ct);
         await ArenaAdmissionTests.Authorize(factory, spectator, "测试观众", ct);
 
-        var room = await Send(host, "rooms", new { name = "选禁集成测试", rule = "basic", allowChat = true, prebanCount = 2, firstPick = "host" });
+        var room = await Send(host, "rooms", new { name = "选禁集成测试", rule = "draft", allowChat = true, prebanCount = 2, firstPick = "host" });
         string roomPath = "rooms/" + room.GetProperty("room").GetProperty("id").GetString();
         string draftPath = roomPath + "/draft";
         string battlePath = roomPath + "/battle";
@@ -256,7 +415,7 @@ public sealed class ArenaDraftTests
         await ArenaAdmissionTests.Authorize(factory, host, "设置房主", ct);
         await ArenaAdmissionTests.Authorize(factory, guest, "设置对手", ct);
         await ArenaAdmissionTests.Authorize(factory, outsider, "房外访客", ct);
-        var room = (await Send(host, "rooms", new { name = "房间选禁设置", rule = "basic" })).GetProperty("room");
+        var room = (await Send(host, "rooms", new { name = "房间选禁设置", rule = "draft" })).GetProperty("room");
         string roomPath = "rooms/" + room.GetProperty("id").GetString();
         string settings = roomPath + "/draft/settings";
         string? otherRoomPath = null;

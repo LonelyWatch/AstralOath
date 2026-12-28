@@ -64,12 +64,17 @@ namespace AstralOath.Client.Arena
             var scroll = panel.Require<ScrollRect>("scroll");
             var group = panel.Require<GameObject>("group");
             var row = panel.Require<GameObject>("row");
-            var shadow = Resources.Load<Material>(SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
+            // Use the formation's shipped static digit atlas for the whole quantity,
+            // including the thousands separator, with a shadow from that same atlas.
+            var digits = view.Overlay.Require<GameText>("teamSize").font;
+            var shadows = new SoftTextShadow(owner);
             void Amount(BindingMap entry, string key, int quantity)
             {
                 var label = entry.Require<GameText>(key);
                 label.fontSize *= .86f;
-                if (shadow) label.fontSharedMaterial = shadow;
+                label.font = digits;
+                label.fontSharedMaterial = digits.material;
+                shadows.Bind(label);
                 label.text = ScoreText(quantity);
             }
             var score = panel.Require<GameText>("score");

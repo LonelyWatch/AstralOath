@@ -11,7 +11,8 @@ namespace AstralOath.Server.Inventory;
 
 internal sealed record GrowthMaterial(string ItemId, int Quantity);
 internal sealed record GrowthCommand(string RequestId, string Action, string? ItemId, int Quantity, string? SkillId,
-    GrowthMaterial[]? Materials, string? ExpectedHeroId, string? TargetHeroId, int? ExpectedCost);
+    GrowthMaterial[]? Materials, string? ExpectedHeroId, string? TargetHeroId, int? ExpectedCost,
+    string[]? SourceInstanceIds = null, int? ExpectedImprintRank = null, bool? ImprintSelf = null);
 internal sealed record GrowthItem(string ItemId, string Category, string Action, string Name, string Description,
     string Icon, int Rarity, int Quantity, int Value, int Gold, string Subcategory, string TypeLabel);
 internal sealed record GrowthBag(GrowthItem[] Items, int Gold, [property: JsonIgnore] int SkyStones);
@@ -25,7 +26,12 @@ internal sealed record GrowthAwakening(int Rank, int AttackFlat, int HealthFlat,
 internal sealed record GrowthState(string InstanceId, string HeroId, int Level, int Stars, int Awakenings, int Xp,
     int LevelCap, int[] StarLevelCaps, int Gold, GrowthLevel[] Levels, GrowthPromotion? Promotion, GrowthSkill[] Skills, GrowthItem[] Items,
     GrowthAwakening[] AwakeningSteps, int BaseDualAttackChanceBp,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SpecialtyQuote? Specialty);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SpecialtyQuote? Specialty,
+    int ImprintRank, bool ImprintUnlocked, bool ImprintSelf, int ImprintSourceGold,
+    [property: JsonIgnore] OwnedHero[] ImprintCandidates)
+{
+    public string[] ImprintSources => Array.ConvertAll(ImprintCandidates, copy => copy.InstanceId);
+}
 
 internal sealed partial class InventoryStore
 {
@@ -87,15 +93,20 @@ internal sealed partial class InventoryStore
             string operation = CanonicalId(request.RequestId);
             if (operation == DevelopmentGrantId || request.Materials is { Length: > 3 })
                 throw new EntryProblem(400, "invalid_growth_request");
-            // Preserve the pre-specialty fingerprint, including requests from clients that send new fields as empty values.
-            object payload = request.Action == "specialty" ? request : new
+            // 原有转职和养成回执沿用各自的旧指纹，刻印的素材实例、报价和方向全部参与幂等校验。
+            bool imprint = request.Action is "imprint" or "imprintUnlock" or "imprintSwitch";
+            object payload = imprint ? request : request.Action == "specialty" ? new
+            {
+                request.RequestId, request.Action, request.ItemId, request.Quantity, request.SkillId, request.Materials,
+                request.ExpectedHeroId, request.TargetHeroId, request.ExpectedCost
+            } : new
             {
                 request.RequestId, request.Action, request.ItemId, request.Quantity, request.SkillId, request.Materials
             };
             byte[] digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind = "hero.growth", instanceId, request = payload }));
             if (await BeginOperation(db, tx, player, operation, digest, ct)) return state;
-            var after = request.Action == "specialty"
-                ? await SwitchSpecialty(db, tx, player, operation, request, state, ct)
+            var after = imprint ? await ApplyImprint(db, tx, player, operation, request, state, ct)
+                : request.Action == "specialty" ? await SwitchSpecialty(db, tx, player, operation, request, state, ct)
                 : await ApplyGrowth(db, tx, player, operation, request, state, ct);
             await OperationAudit.Record(db, tx, "inventory.hero." + request.Action, "arena_player", player,
                 "inventory_hero", instanceId, null, ct);
@@ -106,11 +117,12 @@ internal sealed partial class InventoryStore
     private async Task<GrowthState> ReadHeroGrowth(MySqlConnection db, MySqlTransaction tx, string player, string instance, CancellationToken ct)
     {
         string heroId;
-        bool unlocked;
-        int level, stars, xp, awakenings;
+        bool unlocked, imprintUnlocked, imprintSelf;
+        int level, stars, xp, awakenings, imprintRank;
         using (var q = Command(db, tx, """
             SELECT h.template_id,h.level,h.stars,COALESCE(g.experience,0),COALESCE(g.awakenings,0),
-                   u.instance_id IS NOT NULL
+                   u.instance_id IS NOT NULL,COALESCE(g.imprint_rank,0),
+                   COALESCE(g.imprint_unlocked,FALSE),COALESCE(g.imprint_self,FALSE)
             FROM inventory_hero h LEFT JOIN inventory_hero_growth g ON g.instance_id=h.instance_id
             LEFT JOIN inventory_hero_specialty u ON u.instance_id=h.instance_id
             WHERE h.instance_id=@id AND h.player_id=@player AND h.realm_id=@realm;
@@ -123,6 +135,7 @@ internal sealed partial class InventoryStore
             heroId = r.GetString(0); level = r.GetInt32(1); stars = r.GetInt32(2);
             xp = r.GetInt32(3); awakenings = r.GetInt32(4);
             unlocked = r.GetBoolean(5);
+            imprintRank = r.GetInt32(6); imprintUnlocked = r.GetBoolean(7); imprintSelf = r.GetBoolean(8);
         }
 
         var catalog = heroes?.GrowthCatalog ?? throw new EntryProblem(503, "growth_catalog_unavailable");
@@ -195,8 +208,11 @@ internal sealed partial class InventoryStore
         }
         if (caps.Count != 6 || stars < 1 || stars > caps.Count)
             throw new EntryProblem(503, "growth_config_incomplete");
+        var candidates = await QuoteImprint(db, tx, player, instance, catalog, hero, preset.nativeStars,
+            imprintRank, imprintUnlocked, bag.Items, ct);
+        int sourceGold = preset.nativeStars switch { 3 => 600, 4 => 900, 5 => 1200, _ => 0 };
         return new(instance,heroId,level,stars,awakenings,xp,caps[stars - 1],caps.ToArray(),bag.Gold,levels.ToArray(),
             promotion,skills,bag.Items,steps.ToArray(),BattleSkillResolver.DefaultRandomDualChanceBp,
-            QuoteSpecialty(heroId, unlocked, bag.SkyStones));
+            QuoteSpecialty(heroId, unlocked, bag.SkyStones), imprintRank, imprintUnlocked, imprintSelf, sourceGold, candidates);
     }
 }

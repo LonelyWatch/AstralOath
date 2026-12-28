@@ -173,6 +173,7 @@ namespace AstralOath.Shared.Battle
         {
             MonsterRank = unit.MonsterRank;
             SkillRanks = unit.SkillRanks;
+            ImprintDualChance = unit.ImprintDualChance;
             HeroClass = (unit.Definition as HeroDefinition)?.HeroClass;
             equippedSets = unit.EquippedSets;
         }
@@ -247,6 +248,7 @@ namespace AstralOath.Shared.Battle
         public int Barrier => GetStatus(BattleStatusKind.Barrier)?.Strength ?? 0;
         public IReadOnlyDictionary<string, int> Cooldowns { get; }
         // 展示实例的技能强化档数。旧快照、怪物及无实例的模板不提供该字段。
+        internal int ImprintDualChance { get; }
         public IReadOnlyDictionary<string, int> SkillRanks { get; internal set; }
         public IReadOnlyList<BattleStatusSnapshot> Statuses { get; }
         public int GetCooldown(string skillId) => Cooldowns.TryGetValue(skillId, out int turns) ? turns : 0;

@@ -581,6 +581,10 @@ namespace AstralOath.Client.Home
                 ? OwnedHeroStats.BaseStats(hero,art.growth,art.awakeningSteps,heroArt.GetSpecialty(hero.templateId)) : null;
         }
 
+        private BattleImprint[] FocusFor(HeroInventoryItem hero) =>
+            hero!=null && hero.imprintSelf && artwork.TryGetValue(hero.templateId,out var art)
+                ? OwnedHeroStats.Focus(art,true,hero.imprintRank) : null;
+
         private int OwnedHeroPower(HeroInventoryItem hero)
         {
             var basis = BaseStats(hero);
@@ -589,7 +593,7 @@ namespace AstralOath.Client.Home
             if (artifactStars < 0) return 0;
             var (artifactAttack, artifactHealth) = artifacts?.EquippedStats(hero.instanceId) ?? (0, 0);
             var pieces = equipment?.Pieces(hero.instanceId) ?? Array.Empty<EquipmentPiece>();
-            return OwnedHeroStats.CombatPower(OwnedHeroStats.Equipped(basis, pieces, artifactAttack, artifactHealth),
+            return OwnedHeroStats.CombatPower(OwnedHeroStats.Equipped(basis, pieces, artifactAttack, artifactHealth, FocusFor(hero)),
                 artifactStars, artifactLevel);
         }
 
@@ -597,8 +601,8 @@ namespace AstralOath.Client.Home
         {
             var basis = BaseStats(selected);
             var stats = basis;
-            if (stats != null && equipment != null)
-                stats = EquipmentStatCalculator.Calculate(stats,equipment.Pieces(selected.instanceId));
+            if (stats != null)
+                stats = EquipmentStatCalculator.Calculate(stats,equipment?.Pieces(selected.instanceId) ?? Array.Empty<EquipmentPiece>(), FocusFor(selected));
             var (artifactAttack, artifactHealth) = selected == null
                 ? (0, 0) : artifacts?.EquippedStats(selected.instanceId) ?? (0, 0);
             bool artifactKnown = artifacts == null || selected == null || artifacts.EquippedProgress(selected.instanceId).Stars >= 0;

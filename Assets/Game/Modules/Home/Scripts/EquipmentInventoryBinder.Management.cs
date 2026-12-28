@@ -234,7 +234,10 @@ namespace AstralOath.Client.Home
         private int[] PanelValues(string hero, BattleStats plain, EquipmentPiece[] pieces)
         {
             var artifact = artifactStats(hero);
-            var values = OwnedHeroStats.Equipped(plain,pieces,artifact.attack,artifact.health);
+            var owner = heroes().FirstOrDefault(x=>x.instanceId==hero);
+            var focus = owner?.imprintSelf==true
+                ? OwnedHeroStats.Focus(RecommendationProfile?.Invoke(owner.templateId),true,owner.imprintRank) : null;
+            var values = OwnedHeroStats.Equipped(plain,pieces,artifact.attack,artifact.health,focus);
             return new[] { values.Attack, values.Defense, values.MaxHealth,
                 values.Speed, values.CritChanceBp, values.CritDamageBp, values.EffectivenessBp, values.EffectResistanceBp };
         }

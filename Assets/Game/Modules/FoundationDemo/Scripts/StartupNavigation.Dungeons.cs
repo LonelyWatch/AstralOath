@@ -11,6 +11,7 @@ using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
 using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
 using AstralOath.Shared.Battle;
 using UnityEngine;
 using UnityEngine.UI;
@@ -274,6 +275,22 @@ namespace AstralOath.Client.FoundationDemo
                 ReadEnemies=(stage,scope)=>ReadOriginalDungeonEnemies(stage,scope,copy),
                 InspectEnemy=(enemy,scope)=>InspectDungeonEnemy(enemy,scope,copy),
                 ShowEnergy=(map,amount,cap)=>AccountHeader.Amount(map,"energy",amount,cap),
+                BindEnergyChanges=(scope,changed)=>
+                {
+                    var session=mailSession;
+                    if(session==null)return;
+                    // 副本页以自身读取的余额为起点，邮箱或其他货币的通知不得回填旧体力。
+                    var prior=session.Summary?.energy;
+                    void OnWallet(MailSummary summary)
+                    {
+                        var energy=summary?.energy;
+                        if(scope.Token.IsCancellationRequested||energy==null||prior!=null&&energy.revision<=prior.revision)return;
+                        prior=energy;
+                        changed(energy.balance,(int)energy.naturalCap);
+                    }
+                    session.Changed+=OnWallet;
+                    scope.Add(()=>session.Changed-=OnWallet);
+                },
                 BindHeader=(map,scope)=>
                 {
                     AccountHeader.ShowPage(map,AccountHeaderPage.Hero);
@@ -317,7 +334,8 @@ namespace AstralOath.Client.FoundationDemo
                 combatPower = power, activeSets = sets,
                 role = definition.role, element = definition.element, elementId = definition.elementId,
                 classId = definition.heroClass, filterEffects = definition.filterEffects,
-                imprintFormation = definition.imprintFormation
+                imprintFormation = definition.imprintFormation, imprintSelf = hero.imprintSelf,
+                formationEffect = OwnedHeroStats.ImprintBonus(definition,hero.imprintSelf,hero.imprintRank)
             });
 
         private async Task BindDungeonAvatar(DungeonHeroDto hero,Image image,BindingScope scope)

@@ -184,6 +184,7 @@ namespace AstralOath.Client.Dungeons
                 finally
                 {
                     Busy = false;
+                    if (!owner.Token.IsCancellationRequested) refresh();
                     if (!scope.Token.IsCancellationRequested) Ready();
                 }
             });

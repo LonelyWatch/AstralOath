@@ -38,10 +38,36 @@ internal sealed class ChannelChatEvents
                     item.CheckSession(player);
     }
 
+    // realm 为当前区服，player 为申请接收人。只唤醒其已连接的会话，不广播关系或账号数据。
+    internal void RefreshFriends(string realm, string player)
+    {
+        lock (gate)
+        {
+            if (!connected.ContainsKey((realm, player))) return;
+            foreach (var (key, set) in channels)
+                if (key.Item1 == realm)
+                    foreach (var item in set) item.CheckFriends(player);
+        }
+    }
+
     internal sealed class Subscription(ChannelChatEvents owner,(string Realm,int Channel) key,string? player):IDisposable
     {
         private readonly Channel<bool> queue=Channel.CreateBounded<bool>(new BoundedChannelOptions(1){FullMode=BoundedChannelFullMode.DropOldest});
-        internal void Notify()=>queue.Writer.TryWrite(true);
+        // 三种通知共用一个有界唤醒信号，独立保存变更，避免聊天高峰吞掉好友变更。
+        private int chatChanged, friendsChanged;
+        internal bool TakeChatChange() => Interlocked.Exchange(ref chatChanged, 0) != 0;
+        internal bool TakeFriendChange() => Interlocked.Exchange(ref friendsChanged, 0) != 0;
+        internal void Notify()
+        {
+            Interlocked.Exchange(ref chatChanged, 1);
+            queue.Writer.TryWrite(true);
+        }
+        internal void CheckFriends(string id)
+        {
+            if (player != id) return;
+            Interlocked.Exchange(ref friendsChanged, 1);
+            queue.Writer.TryWrite(true);
+        }
         internal async Task Wait(CancellationToken ct)=>await queue.Reader.ReadAsync(ct);
         private int changed;
         internal bool TakeSessionChange() => Interlocked.Exchange(ref changed, 0) != 0;
@@ -51,7 +77,7 @@ internal sealed class ChannelChatEvents
         {
             if (player != id) return;
             Interlocked.Exchange(ref changed, 1);
-            Notify();
+            queue.Writer.TryWrite(true);
         }
 
         public void Dispose() => Disconnect();

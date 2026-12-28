@@ -1,5 +1,7 @@
 # 配置源表与生成
 
+标题主题 `entry_title_themes.csv` 维护登录前的版本公告，`noticeTitle` 为顶部页签，`noticeSection` 为左栏，`noticeBody` 使用字面量 `\n` 分行。编辑后运行配置生成并同步客户端，禁止直接修改生成的 EntryTheme.json。
+
 无回合冷却的主动三技能仍须核对源技能的资源要求。卡威利的 `c1073.s3` 每次消耗 30 点斗志，由 `battle_skills.csv` 的 `resourceCost` 记录。魔力力场的 10 点消耗单独在受击时结算。
 
 ## 佛里蒂丝档期神器

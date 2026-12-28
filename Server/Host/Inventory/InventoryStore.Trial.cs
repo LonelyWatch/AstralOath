@@ -42,6 +42,18 @@ internal sealed partial class InventoryStore
             throw new EntryProblem(503, "database_unavailable");
 
         await EnsureStarters(connection, transaction, playerId, cancellation);
+        var heroes = await ReadBattleLoadouts(connection, transaction, playerId, ids, cancellation);
+        if (heroes.Select(hero => hero.HeroId).Distinct(StringComparer.Ordinal).Count() != ids.Length)
+            throw new EntryProblem(400, "trial_formation_invalid");
+        return heroes;
+    }
+
+    internal async Task<BattleOwnedHero[]> ReadBattleLoadouts(MySqlConnection connection,
+        MySqlTransaction transaction, string playerId, string[] ids, CancellationToken cancellation)
+    {
+        if (artifactCatalog == null)
+            throw new EntryProblem(503, "database_unavailable");
+        if (ids.Length == 0) return [];
         var gear = await ReadEquippedItems(connection, transaction, playerId, ids, cancellation);
         var byHero = gear.ToLookup(item => item.EquippedHeroId!, item =>
             new EquipmentPiece(item.SetId, new EquipmentStat(item.MainStat.Kind, item.MainStat.Value),
@@ -65,7 +77,8 @@ internal sealed partial class InventoryStore
             }
         }
         using (var query = Command(connection, transaction, """
-            SELECT h.instance_id, h.template_id, h.level, h.stars, a.template_id, a.experience, a.limit_breaks, COALESCE(g.awakenings,0)
+            SELECT h.instance_id, h.template_id, h.level, h.stars, a.template_id, a.experience, a.limit_breaks, COALESCE(g.awakenings,0),
+                COALESCE(g.imprint_rank,0), COALESCE(g.imprint_self,0)
             FROM inventory_hero h
             LEFT JOIN inventory_hero_growth g ON g.instance_id=h.instance_id
             LEFT JOIN inventory_artifact_loadout l
@@ -91,14 +104,13 @@ internal sealed partial class InventoryStore
                 }
                 var heroId = reader.GetString(0);
                 selected.Add(heroId, new BattleOwnedHero(reader.GetString(1), reader.GetInt32(2), reader.GetInt32(3),
-                    reader.GetInt32(7), artifact, artifactLevel, byHero[heroId].ToArray(), skillRanks.GetValueOrDefault(heroId)));
+                    reader.GetInt32(7), artifact, artifactLevel, byHero[heroId].ToArray(), skillRanks.GetValueOrDefault(heroId),
+                    HeroImprints.Read(reader.GetString(1), reader.GetInt32(8), reader.GetBoolean(9))));
             }
         }
 
         if (selected.Count != ids.Length)
             throw new EntryProblem(404, "trial_hero_not_found");
-        if (selected.Values.Select(hero => hero.HeroId).Distinct(StringComparer.Ordinal).Count() != ids.Length)
-            throw new EntryProblem(400, "trial_formation_invalid");
         return ids.Select(id => selected[id]).ToArray();
     }
 }

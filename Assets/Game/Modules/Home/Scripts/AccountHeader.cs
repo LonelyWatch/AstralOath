@@ -49,7 +49,7 @@ namespace AstralOath.Client.Home
             {
                 bool bag = page == AccountHeaderPage.Bag || page == AccountHeaderPage.ArtifactBag;
                 bool restricted = bag || page == AccountHeaderPage.Growth || page == AccountHeaderPage.Skill;
-                bool bright = actionsAvailable && (!restricted || key == "chat" || bag && key == "bag");
+                bool bright = actionsAvailable && (!restricted || key == "chat" || key == "more" || bag && key == "bag");
                 var group = map.Require<CanvasGroup>(key + "Group");
                 // The recorded disabled glyph is about 91/255 over the blue header.
                 // A CanvasGroup attenuates linear light in this project.

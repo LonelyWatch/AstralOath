@@ -220,8 +220,8 @@ namespace AstralOath.Client.Home
             if (wornSort == "element")
                 return artwork.TryGetValue(hero.templateId, out var art) ? Array.IndexOf(WornElements, art.elementId) : -1;
             var stats = BaseStats(hero);
-            if (stats != null && equipment != null)
-                stats = EquipmentStatCalculator.Calculate(stats, equipment.Pieces(hero.instanceId));
+            if (stats != null)
+                stats = EquipmentStatCalculator.Calculate(stats, equipment?.Pieces(hero.instanceId) ?? Array.Empty<EquipmentPiece>(), FocusFor(hero));
             return (stats?.Attack ?? 0) + (artifacts?.EquippedStats(hero.instanceId).Attack ?? 0);
         }
     }

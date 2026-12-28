@@ -65,7 +65,7 @@ public sealed class ArenaAdmissionTests
             SELECT @player,@realm,experience FROM player_rank_level_config WHERE `rank`=@rank;
             INSERT INTO inventory_capacity(player_id,realm_id,starter_granted) VALUES(@player,@realm,TRUE);
             INSERT INTO inventory_hero(instance_id,player_id,realm_id,template_id,level,stars)
-            SELECT REPLACE(UUID(),'-',''),@player,@realm,j.id,1,3 FROM JSON_TABLE(@ids,'$[*]' COLUMNS(id CHAR(5) PATH '$')) j;
+            SELECT REPLACE(UUID(),'-',''),@player,@realm,j.id,1,6 FROM JSON_TABLE(@ids,'$[*]' COLUMNS(id CHAR(5) PATH '$')) j;
             """, db);
         seed.Parameters.AddWithValue("@player", player);
         seed.Parameters.AddWithValue("@realm", EntryEndpoints.RealmId);

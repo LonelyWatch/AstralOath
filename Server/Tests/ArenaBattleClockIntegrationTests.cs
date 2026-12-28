@@ -24,7 +24,7 @@ public sealed class ArenaBattleClockIntegrationTests
         using var guest = factory.CreateBattleClient();
         await ArenaAdmissionTests.Authorize(factory, host, "计时房主", ct);
         await ArenaAdmissionTests.Authorize(factory, guest, "计时访客", ct);
-        var created = await Send(host, "rooms", new { name = "计时事务测试", rule = "basic", prebanCount = 0 });
+        var created = await Send(host, "rooms", new { name = "计时事务测试", rule = "draft", prebanCount = 0 });
         string room = "rooms/" + created.GetProperty("room").GetProperty("id").GetString();
         string battle = room + "/battle";
         try

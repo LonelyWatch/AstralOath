@@ -66,8 +66,7 @@ namespace AstralOath.Shared.Battle
                 foreach (var ally in units)
                 {
                     if (ally.Side != actor.Side || ally.Alive || ally.Extinct) continue;
-                    Revive(actor, ally, effect.value);
-                    if (ally.Alive) ApplyStatus(actor, ally, protection, effect.turns, 0);
+                    Revive(actor, ally, effect.value, () => ApplyStatus(actor, ally, protection, effect.turns, 0));
                 }
             }
 

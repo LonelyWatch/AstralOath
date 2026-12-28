@@ -16,6 +16,19 @@ namespace AstralOath.Client.Arena
             public int Level, Stars, Awakenings, BaseStars, Attack, Defense, Health, Speed;
             public string[] FilterEffects = Array.Empty<string>();
             public Sprite ElementIcon, ClassIcon;
+
+            internal Hero WithStats(ArenaDraftHeroInfo stats)
+            {
+                var hero = (Hero)MemberwiseClone();
+                hero.Level = stats.level;
+                hero.Stars = stats.stars;
+                hero.Awakenings = stats.awakenings;
+                hero.Attack = stats.attack;
+                hero.Defense = stats.defense;
+                hero.Health = stats.health;
+                hero.Speed = stats.speed;
+                return hero;
+            }
         }
 
         [Serializable]

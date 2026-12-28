@@ -119,13 +119,16 @@ namespace AstralOath.Shared.Battle
 
             private void ReviveRandomAlly(Unit actor, BattleCatalogData.EffectRow effect)
             {
-                var fallen = units.Where(unit => unit.Side == actor.Side && !unit.Alive && !unit.Extinct).ToArray();
+                var fallen = units.Where(unit => unit.Side == actor.Side && !unit.Alive && !unit.Extinct &&
+                    !HasPendingRevival(unit)).ToArray();
                 if (fallen.Length == 0 || ReviveBlocked(actor)) return;
                 var target = fallen.Length == 1 ? fallen[0] : Choose(fallen);
                 bool awakened = actor.Source.Awakenings >= 3;
-                Revive(actor, target, effect.value);
-                if (awakened) ChangeReadiness(actor, target, Basis);
-                ApplyStatus(actor, target, BattleStatusKind.SkillNullifier, 1, 0);
+                Revive(actor, target, effect.value, () =>
+                {
+                    if (awakened) ChangeReadiness(actor, target, Basis);
+                    ApplyStatus(actor, target, BattleStatusKind.SkillNullifier, 1, 0);
+                });
             }
 
             private void CleanseOnceAfterAttacked(Unit target)

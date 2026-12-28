@@ -40,10 +40,12 @@ namespace AstralOath.Shared.Battle
                 if (passive == null) return;
                 var row = passive.Effects.Single(effect => effect.phase == "on_defeated" && effect.operation == "self_revive");
                 var modifiers = owner.ModifiersFor(target, passive);
-                Revive(target, target, Math.Min(Basis, row.value + modifiers.PassiveStatBp));
-                ChangeCooldown(target, target, passive.Row.id, Math.Max(0, passive.Row.cooldownTurns - modifiers.CooldownTurns));
-                foreach (var effect in passive.Effects.Where(effect => effect.phase == "on_defeated" && effect.operation != "self_revive"))
-                    ApplyEffect(target, target, passive.Row, effect, modifiers, false, BattleHitKind.None, null, false);
+                Revive(target, target, Math.Min(Basis, row.value + modifiers.PassiveStatBp), () =>
+                {
+                    ChangeCooldown(target, target, passive.Row.id, Math.Max(0, passive.Row.cooldownTurns - modifiers.CooldownTurns));
+                    foreach (var effect in passive.Effects.Where(effect => effect.phase == "on_defeated" && effect.operation != "self_revive"))
+                        ApplyEffect(target, target, passive.Row, effect, modifiers, false, BattleHitKind.None, null, false);
+                });
             }
         }
     }

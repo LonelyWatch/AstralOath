@@ -36,7 +36,32 @@ namespace AstralOath.Client.PlayerProfile
         public FriendRow[] SearchResults { get; private set; } = Array.Empty<FriendRow>();
         public bool Loaded => displayedPage >= 0;
         public bool HasPending => pending != null;
+        public bool HasIncoming => Snapshot.incoming.Length != 0;
         public event Action Changed;
+
+        private bool dirty;
+        private Task refreshing;
+
+        // 登录、断线重连或收到好友变化时读取权威列表。请求过程中再次收到通知，只追加一次读取。
+        public void Invalidate()
+        {
+            if (cancellation.IsCancellationRequested) return;
+            dirty = true;
+            if (refreshing == null || refreshing.IsCompleted) refreshing = RefreshIncomingAsync();
+        }
+
+        private async Task RefreshIncomingAsync()
+        {
+            while (dirty && !cancellation.IsCancellationRequested)
+            {
+                dirty = false;
+                try { await ReadPageAsync(true, cancellation); }
+                catch (Exception error) when (error is IOException || error is HttpRequestException || error is OperationCanceledException)
+                {
+                    // 后台请求失败时保留最后的有效状态，下一次更新或重连会再次同步。
+                }
+            }
+        }
 
         public Task RefreshAsync(int page, CancellationToken token)
         {

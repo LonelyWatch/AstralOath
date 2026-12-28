@@ -58,7 +58,10 @@ namespace AstralOath.Client.FoundationDemo
             var socialApi = new PlayerProfileApi(endpoint, bearer);
             profileSession = new PlayerProfileSession(socialApi);
             friends = new FriendSession(socialApi);
-            chatSession = new ChannelChatSession(new ChannelChatApi(endpoint, bearer), token, () => loginPlayerId);
+            var channelApi = new ChannelChatApi(endpoint, bearer);
+            channelApi.FriendsInvalidated += friends.Invalidate;
+            lifetime.Add(() => channelApi.FriendsInvalidated -= friends.Invalidate);
+            chatSession = new ChannelChatSession(channelApi, token, () => loginPlayerId);
             chatNotices = new ChatNoticeHost(views, assets, lifetime, () => chatPanel?.IsOpen == true || room.IsReadingPublicChat)
             { RewardNameAsync=ResolveRewardNameAsync };
             chatSession.MessageReceived += chatNotices.Receive;
@@ -312,8 +315,17 @@ namespace AstralOath.Client.FoundationDemo
                     await Task.WhenAll(view,characterArt,growth);
                     scope.Token.ThrowIfCancellationRequested();
                     var state=await growth;
-                    var ranks=state!=null && state.instanceId==heroInstanceId && state.heroId==id ? state.skills : null;
-                    new HeroInformationBinder(await view,hero,await characterArt,locale,scope,panel.Close,heroLevel,heroStars,awakenings,ranks);
+                    if(state!=null && (state.instanceId!=heroInstanceId || state.heroId!=id)) state=null;
+                    bool self=state?.imprintSelf==true && state.imprintRank>0;
+                    Sprite focus=null;
+                    if(self)
+                    {
+                        var inventory=await pages.Inventory.Get();
+                        scope.Token.ThrowIfCancellationRequested();
+                        focus=inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("growth").Require<UnityEngine.UI.Image>("focusMark").sprite;
+                    }
+                    new HeroInformationBinder(await view,hero,await characterArt,locale,scope,panel.Close,heroLevel,heroStars,awakenings,
+                        state?.skills,state?.imprintRank??0,self,focus);
                 }
                 else
                 {

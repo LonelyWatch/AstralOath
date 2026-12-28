@@ -27,6 +27,8 @@ namespace AstralOath.Client.Home
         public int stars;
         public int awakenings;
         public int skillPlus;
+        public int imprintRank;
+        public bool imprintUnlocked, imprintSelf;
         public bool favorite, representative, locked, canTransfer;
         public int transferGold, transferStones, transferFlowers;
         public string transferFlower;

@@ -1,5 +1,11 @@
 # Bootstrap
 
+## 资源号与版本公告
+
+启动界面先显示磁盘上已激活的资源号，没有记录时尝试内置版本。首次安装且尚未取到版本时显示 `R:--`。校验后显示实际激活版本，开发目录显示 `R:Editor`。登录前加载标题配置中的公告，正文支持触屏拖动及滚轮。关闭后才按设备保存已读版本，取消、重连或回滚不重复覆盖高版本。开发目录按正文变化预览，跳过批处理自动弹出。
+
+公告装饰使用项目内现有小图的独立启动副本，不需要业务程序集。NoticeCorner、NoticeIcon、NoticeBorder 分别来自 Home 的 FrameDeco、RenewIconQuickNotice、BoxWhiteline，NoticeFade 来自 BattleScene 的 ReplayGradient，NoticePanel 来自 PlayerProfile 的 RecordWhite，NoticeClose 来自 Common 的 CmIconEtcclose。
+
 角色音频按语音或战斗分组读取音量。FMOD 服务在设置变化时更新已开始的事件和语音通道，解除暂停前再次同步。编辑器批处理使用 FMOD 的 `NOSOUND` 输出，保留事件时序和回调，正常编辑器和玩家端沿用各自的音频设备。
 
 最小启动包在安装更新时传入当前母包身份。清单版本小于内置的最低资源版本时直接提示等待服务端更新。首次覆盖安装可复用同平台已验签的资源文件，启动与回滚记录仍由各母包独立维护。

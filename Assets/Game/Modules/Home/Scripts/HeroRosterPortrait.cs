@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AstralOath.Client.CharacterPresentation;
@@ -430,7 +431,7 @@ namespace AstralOath.Client.Home
         private bool RenderVisible(bool active)
         {
             visible = active && player != null;
-            if(!visible){circlePlayer?.EndPromotionSweep();zoomElapsed=zoomSeconds;equipmentElapsed=equipmentSeconds;}
+            if(!visible){SetImprintFlash(0);circlePlayer?.EndPromotionSweep();zoomElapsed=zoomSeconds;equipmentElapsed=equipmentSeconds;}
             if (stage) stage.SetActive(visible && output && output.gameObject.activeInHierarchy);
             if (output) output.enabled = visible;
             return visible;
@@ -453,8 +454,66 @@ namespace AstralOath.Client.Home
             ApplyStageFrame();
             if (animated) EnsureTarget();
             player?.Tick(Time.unscaledDeltaTime);
+            if (imprintFlash != null && player != null)
+                imprintFlash.Apply(player, !player.IsPaused && player.CurrentAnimation != null && Time.unscaledDeltaTime > 0);
             circlePlayer?.Tick(Time.unscaledDeltaTime);
             promotionPlayer?.Tick(Time.unscaledDeltaTime);
+        }
+
+        // 角色和法阵共用输出贴图。只在刻印光效期间改当前角色网格的双色染色，
+        // 每次 Spine 重新生成姿势后读取当帧原色；不修改骨架资源、透明度或法阵。
+        private ImprintFlash imprintFlash;
+
+        internal void SetImprintFlash(float strength)
+        {
+            if (strength > 0)
+            {
+                imprintFlash ??= new ImprintFlash();
+                imprintFlash.Strength = Mathf.Clamp01(strength);
+            }
+            else
+            {
+                imprintFlash?.Restore();
+                imprintFlash = null;
+            }
+        }
+
+        private sealed class ImprintFlash
+        {
+            readonly List<Color> light = new(), lit = new();
+            readonly List<Vector4> dark = new(), shade = new();
+            Mesh current;
+            public float Strength;
+
+            public void Apply(ISkeletonPlayer actor, bool redrawn)
+            {
+                var mesh = actor.Root.GetComponent<MeshFilter>().sharedMesh;
+                if (!mesh || mesh.vertexCount == 0) return;
+                if (redrawn || mesh != current || mesh.vertexCount != light.Count)
+                {
+                    mesh.GetColors(light);
+                    mesh.GetUVs(1, dark);
+                    current = mesh;
+                }
+                if (light.Count != mesh.vertexCount || dark.Count != light.Count) return;
+                lit.Clear();
+                shade.Clear();
+                for (int i = 0; i < light.Count; i++)
+                {
+                    var color = light[i];
+                    lit.Add(Color.Lerp(color, new Color(1, 1, 1, color.a), Strength));
+                    shade.Add(Vector4.Lerp(dark[i], new Vector4(1, 1, 1, dark[i].w), Strength));
+                }
+                mesh.SetColors(lit);
+                mesh.SetUVs(1, shade);
+            }
+
+            public void Restore()
+            {
+                if (!current || current.vertexCount != light.Count || dark.Count != light.Count) return;
+                current.SetColors(light);
+                current.SetUVs(1, dark);
+            }
         }
 
         public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RawImage light)

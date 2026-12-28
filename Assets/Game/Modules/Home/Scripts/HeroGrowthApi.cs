@@ -36,6 +36,9 @@ namespace AstralOath.Client.Home
         public int expectedCost;
         public int quantity;
         public HeroGrowthMaterial[] materials;
+        public string[] sourceInstanceIds;
+        public int expectedImprintRank;
+        public bool imprintSelf;
     }
 
     [Serializable, Preserve] public sealed class HeroGrowthLevel { public int level, xp; }
@@ -69,6 +72,9 @@ namespace AstralOath.Client.Home
         public string instanceId, heroId;
         public int level, stars, awakenings, xp, levelCap, baseDualAttackChanceBp;
         public int[] starLevelCaps;
+        public int imprintRank, imprintSourceGold;
+        public bool imprintUnlocked, imprintSelf;
+        public string[] imprintSources;
         public long gold;
         public HeroGrowthLevel[] levels;
         public HeroGrowthPromotion promotion;
@@ -114,7 +120,7 @@ namespace AstralOath.Client.Home
                 result = await ReadGrowth<HeroGrowthState>(GrowthUri(instanceId), command, token);
             }
             catch (HeroGrowthRejectedException) { throw; }
-            catch when (command.action == "specialty")
+            catch when (command.action is "specialty" or "imprint" or "imprintUnlock" or "imprintSwitch")
             {
                 // Evict cached rosters even if the client leaves before receiving the transaction receipt.
                 NotifyGrowthChanged();

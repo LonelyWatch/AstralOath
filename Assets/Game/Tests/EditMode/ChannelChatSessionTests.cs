@@ -194,10 +194,14 @@ namespace AstralOath.Client.Tests
             string sent=null;var handler=new Transport{send=async(request,token)=>
             {
                 if(request.Method==HttpMethod.Post){sent=await request.Content.ReadAsStringAsync();return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("{\"id\":\"1\",\"channel\":1,\"kind\":\"text\",\"player\":{\"id\":\"p\"}}")};}
-                return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("{\"kind\":\"sync\"}\n{\"kind\":\"heartbeat\"}\n{\"kind\":\"chat\"}\n",Encoding.UTF8,"application/x-ndjson")};
+                return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("{\"kind\":\"sync\"}\n{\"kind\":\"heartbeat\"}\n{\"kind\":\"heartbeat\",\"friendsChanged\":true}\n{\"kind\":\"chat\"}\n",Encoding.UTF8,"application/x-ndjson")};
             }};
             using var api=new ChannelChatApi(new Uri("http://localhost:7728"),_=>Task.FromResult("fixture"),handler);var input=new ChatSendRequest{requestId="a",kind="text",text="private fixture"};await api.SendAsync(1,input,default);
-            Assert.That(input.dispatched,Is.True);Assert.That(sent,Does.Not.Contain("dispatched"));int count=0;await api.WatchAsync(1,()=>count++,default);Assert.That(count,Is.EqualTo(2));
+            Assert.That(input.dispatched,Is.True);Assert.That(sent,Does.Not.Contain("dispatched"));int count=0, friends=0;
+            api.FriendsInvalidated+=()=>friends++;
+            await api.WatchAsync(1,()=>count++,default);
+            Assert.That(count,Is.EqualTo(2));
+            Assert.That(friends,Is.EqualTo(2));
         }
         // 无参数，返回 IEnumerator。在在线事件与断线重连两条路径上识别换端，普通过期不会触发换端。
         [UnityTest] public IEnumerator OnlyExplicitReplacementSignalsLogout()=>Done(Replacement());

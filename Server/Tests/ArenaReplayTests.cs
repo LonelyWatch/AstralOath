@@ -17,7 +17,7 @@ public sealed class ArenaReplayTests
         var(g,guestId)=await fixture.Guest();using var guest=g;
         await ArenaAdmissionTests.Qualify(fixture, hostId);
         await ArenaAdmissionTests.Qualify(fixture, guestId);
-        var created=await SocialFixture.Post(host,"/api/arena/rooms",new{name="回放测试",rule="basic",prebanCount=2,firstPick="guest"});
+        var created=await SocialFixture.Post(host,"/api/arena/rooms",new{name="回放测试",rule="draft",prebanCount=2,firstPick="guest"});
         string roomId=created.GetProperty("room").GetProperty("id").GetString()!;
         try
         {

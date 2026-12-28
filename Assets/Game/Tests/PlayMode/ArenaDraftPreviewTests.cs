@@ -261,10 +261,17 @@ namespace AstralOath.Client.Tests
             var state = new ArenaDraftState { id = "preban-test", roomId = "room", version = 1, phase = "preban",
                 mySide = "host", activeSide = "both", firstPick = "host", host = Seat(), guest = Seat(),
                 eligibleHeroIds = heroes.Select(hero => hero.Id).ToArray(), prebanCount = 2 };
+            const string recentKey="arena.draft.recent";
+            var previous=PlayerPrefs.GetString(recentKey,null);
+            string excluded=art.Heroes.First(h=>!state.eligibleHeroIds.Contains(h.Id)).Id;
+            PlayerPrefs.SetString(recentKey,excluded+","+heroes[0].Id);
             try
             {
                 windows.ShowPageAsync(page => binder.OpenAsync(state, page)).GetAwaiter().GetResult();
                 var grid = bindings.Require<ScrollRect>("grid").content;
+                var recent = bindings.Require<GameObject>("recent").transform;
+                Assert.That(recent.Cast<Transform>().Any(t=>t.name==NodeLabel.Format(excluded)),Is.False,
+                    "Recent bans from a full draft must not reintroduce unavailable heroes.");
                 var filters = bindings.Require<GameObject>("rosterFilters").GetComponent<BindingMap>();
                 var expected = heroes.OrderByDescending(hero => hero.BaseStars).ThenBy(hero => hero.Id, StringComparer.Ordinal);
                 Assert.That(grid.Cast<Transform>().Select(row => row.name), Is.EqualTo(
@@ -304,6 +311,8 @@ namespace AstralOath.Client.Tests
             }
             finally
             {
+                if(string.IsNullOrEmpty(previous)) PlayerPrefs.DeleteKey(recentKey);
+                else PlayerPrefs.SetString(recentKey,previous);
                 lifetime.Dispose();
                 binder.Dispose();
                 Object.DestroyImmediate(canvas);
@@ -536,7 +545,16 @@ namespace AstralOath.Client.Tests
                     host = Seat("我方", ownPicks), guest = Seat("对手", enemyPicks), eligibleHeroIds = pool, banProtection = true };
             try
             {
-                binder.OpenAsync(State(1, "host"), lifetime).GetAwaiter().GetResult();
+                int presetLevel = art.Heroes[0].Level;
+                var owned = State(1, "host");
+                owned.ownedHeroes = new[] { new ArenaDraftHeroInfo { heroId = pool[0], level = 24, stars = 5,
+                    awakenings = 2, speed = 199, health = 8300, attack = 1800, defense = 940 } };
+                binder.OpenAsync(owned, lifetime).GetAwaiter().GetResult();
+                var ownStats = (ArenaDraftArt.Hero)typeof(ArenaDraftBinder).GetMethod("GetArt", flags)
+                    .Invoke(binder, new object[] { pool[0] });
+                Assert.That(ownStats.Level, Is.EqualTo(24));
+                Assert.That(ownStats.Speed, Is.EqualTo(199));
+                Assert.That(art.Heroes[0].Level, Is.EqualTo(presetLevel), "Do not mutate the shared unrestricted roster.");
                 Tick(.38f);
                 Assert.That(blue.enabled && blue.texture && !red.enabled, Is.True, "Only the allied first-pick guide is lit.");
                 CheckTrough("blue", blue);

@@ -88,14 +88,36 @@ namespace AstralOath.Client.BattleScene
                 _ => (null, null)
             };
 
-        private void Show(string source, BattlePreviewActor actor, string bone = null)
+        // The resurrection wings have their own clock so a large frame cannot cut them off at a skill handoff.
+        private BattleNativeFeedbackEffect revival;
+
+        internal float BeginRevival(BattlePreviewActor actor)
         {
-            if (source == null || !actor) return;
+            revival = Show("stse_revive", actor, "target");
+            return revival?.Duration ?? 0f;
+        }
+
+        internal void TickRevival(BattlePreviewActor actor, float seconds)
+        {
+            if (revival?.Active != true || !actor) return;
+            Place(actor, revival, "target");
+            revival.Tick(seconds);
+        }
+
+        internal void EndRevival()
+        {
+            revival?.Stop();
+            revival = null;
+        }
+
+        private BattleNativeFeedbackEffect Show(string source, BattlePreviewActor actor, string bone = null)
+        {
+            if (source == null || !actor || disposed) return null;
             // P2 08:05.2 and 08:06.9 show the chain lightning at counter-action onset.
             // stse_counter is a buff-add icon, not this action cue. Dual/extra attack
             // retain the brief chain reuse pending their own video occurrence.
             if (!library.Contains(source) && !(source == BattleNativeFeedbackEffect.CleanseSource &&
-                library.Contains(BattleNativeFeedbackEffect.DispelSource))) return;
+                library.Contains(BattleNativeFeedbackEffect.DispelSource))) return null;
             var key = (actor, source, bone);
             if (!effects.TryGetValue(key, out var effect))
             {
@@ -110,6 +132,7 @@ namespace AstralOath.Client.BattleScene
             effect.Play();
             if (source == "stse_chain" && chainSound) chainCues.Play(chainSound, chainSound.clip);
             Place(actor, effect, bone);
+            return effect;
         }
 
         internal void Tick(float delta)
@@ -117,7 +140,7 @@ namespace AstralOath.Client.BattleScene
             if (disposed) return;
             foreach (var pair in effects)
             {
-                if (!pair.Value.Active) continue;
+                if (!pair.Value.Active || pair.Value == revival) continue;
                 if (!pair.Key.Actor) { pair.Value.Stop(); continue; }
                 Place(pair.Key.Actor, pair.Value, pair.Key.Bone);
                 pair.Value.Tick(delta);
@@ -143,6 +166,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void Clear(ulong lastEventSequence = 0)
         {
+            EndRevival();
             cues.Clear(lastEventSequence);
             chainCues.FadeOut();
             foreach (var effect in effects.Values) effect.Stop();
@@ -154,6 +178,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (disposed) return;
             disposed = true;
+            EndRevival();
             chainCues.FadeOut();
             if (chainSound) UnityEngine.Object.Destroy(chainSound);
             foreach (var effect in effects.Values) effect.Dispose();

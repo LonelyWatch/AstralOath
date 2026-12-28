@@ -97,6 +97,12 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 3d797fcfabfe5dabbbf32f7b2e16f8ab, type: 3}
   - key: reforge_crystal
     icon: {fileID: 21300000, guid: 7c6cc6befe654d3f987e3cdc230ddadf, type: 3}
+  - key: imprintSlate
+    icon: {fileID: 21300000, guid: 933a19a30d084df7945b24037979eb59, type: 3}
+  - key: imprintIlyos
+    icon: {fileID: 21300000, guid: 565b56b6f6ab5b9abb9a5c1037ce2593, type: 3}
+  - key: imprintWorld
+    icon: {fileID: 21300000, guid: cb055c88e1dc54b8812a5c082374fa69, type: 3}
   quality:
   - {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
   - {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}

@@ -22,6 +22,8 @@ namespace AstralOath.Client.Home
         public Func<string,Sprite> LevelBackground;
         public Func<string,CancellationToken,Task<HeroGrowthState>> Read;
         public Func<string,CancellationToken,Task> Apply;
+        // 仅在等待预览时提供取消操作，提交开始后保留原有防重入和幂等重试。
+        public Action CancelPreparation;
         public Func<HeroInventoryItem,CancellationToken,Task> Inspect;
     }
 
@@ -49,6 +51,7 @@ namespace AstralOath.Client.Home
             new Dictionary<string,(HeroGrowthCommand,HeroGrowthState)>();
         private string materialFilter="all";
         private bool potionBusy;
+        private CancellationTokenSource pickerPreparation;
         private RosterFilterControls potionFilters;
         private WindowCoordinator potionWindows;
 
@@ -319,7 +322,8 @@ namespace AstralOath.Client.Home
                 HeroGrowthState before = null, after = null;
                 Task<HeroGrowthState> preview = null;
                 string previewId = null;
-                await OpenPotionChoice(new PotionChoice
+                PotionChoice choice = null;
+                choice = new PotionChoice
                 {
                     Item = item, Heroes = targets, Confirmation = Inv<GameObject>("transferPrompt"),
                     LevelBackground = element => growthBag.Require<Image>("element." + element).sprite,
@@ -335,9 +339,17 @@ namespace AstralOath.Client.Home
                         if (bagItem != item || tab != Tab.Tools || !CanReceivePotion(hero) || after != null)
                             throw new InvalidOperationException("Potion selection changed.");
                         var read = previewId == id && preview != null && !preview.IsFaulted && !preview.IsCanceled ? preview : null;
-                        (before, after) = await ApplyPotionAsync(hero, item, read, ct);
+                        using var preparation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        choice.CancelPreparation = () =>
+                        {
+                            previewId = null;
+                            preparation.Cancel();
+                        };
+                        try { (before, after) = await ApplyPotionAsync(hero, item, read, preparation.Token, choice); }
+                        finally { choice.CancelPreparation = null; }
                     }
-                }, token);
+                };
+                await OpenPotionChoice(choice, token);
                 token.ThrowIfCancellationRequested();
                 if (after == null) return;
                 PaintGrowthBag();
@@ -416,7 +428,12 @@ namespace AstralOath.Client.Home
         /// <summary>无参数。返回 Task，优先关闭筛选层，再淡出选择弹板并释放本次打开的资源。</summary>
         private async Task ClosePotionPicker()
         {
-            if (potionBusy || ticketWindow != null || potionWindows == null || potionWindows.TryCloseOverlay()) return;
+            if ((potionBusy && pendingPotion != null) || ticketWindow != null || potionWindows == null || potionWindows.TryCloseOverlay()) return;
+            if (potionBusy)
+            {
+                pickerPreparation?.Cancel();
+                CancelPotionRankRead();
+            }
             growthTooltip.Hide();
             var window = potionWindows;
             if (await fadePotion(potionPicker.gameObject, false) && potionWindows == window) ReleasePotionPicker();
@@ -439,7 +456,11 @@ namespace AstralOath.Client.Home
         }
 
         private bool CanReceivePotion(HeroInventoryItem hero) => bagItem.action=="ascend" ? hero.stars<bagItem.value :
-            hero.stars>=bagItem.value && hero.awakenings<bagItem.value;
+            CanAwakenWithPotion(bagItem,hero.level,hero.stars,hero.awakenings);
+
+        private static bool CanAwakenWithPotion(HeroGrowthItem item,int level,int stars,int awakenings) =>
+            item?.action=="awaken" && stars>=item.value && awakenings<item.value &&
+            (item.value!=6 || (level==60 && stars==6));
 
         private void PaintPotionHeroes()
         {
@@ -610,19 +631,31 @@ namespace AstralOath.Client.Home
         // hero 是持有实例，item 是灵药，read 是所选实例的预览请求（可空），token 随选择页取消。
         // 返回 Task<(HeroGrowthState before, HeroGrowthState after)>，保留同一笔未确认请求以供断线重试。
         private async Task<(HeroGrowthState before, HeroGrowthState after)> ApplyPotionAsync(
-            HeroInventoryItem hero, HeroGrowthItem item, Task<HeroGrowthState> read, CancellationToken token)
+            HeroInventoryItem hero, HeroGrowthItem item, Task<HeroGrowthState> read, CancellationToken token,
+            PotionChoice choice = null)
         {
             var key = hero.instanceId + "/" + item.itemId;
             if (!potionAttempts.TryGetValue(key, out var intent))
             {
+                // 预览由选人页持有。取消确认不等慢请求完成，也不允许旧结果继续提交。
+                if (read != null && !read.IsCompleted)
+                {
+                    var cancelled = new TaskCompletionSource<bool>();
+                    using var registration = token.Register(() => cancelled.TrySetResult(true));
+                    await Task.WhenAny(read, cancelled.Task);
+                    token.ThrowIfCancellationRequested();
+                }
                 var before = await (read ?? growthApi.FetchGrowthAsync(hero.instanceId, token));
                 token.ThrowIfCancellationRequested();
-                if (before?.instanceId != hero.instanceId || before.heroId != hero.templateId)
+                if (before?.instanceId != hero.instanceId || before.heroId != hero.templateId || item.quantity <= 0 ||
+                    (item.action=="awaken" && !CanAwakenWithPotion(item,before.level,before.stars,before.awakenings)))
                     throw new InvalidOperationException("Potion target changed.");
                 var request = new HeroGrowthCommand { action = item.action, itemId = item.itemId,
                     quantity = 1, requestId = Guid.NewGuid().ToString("N") };
                 potionAttempts[key] = intent = (request, before);
             }
+            token.ThrowIfCancellationRequested();
+            if (choice != null) choice.CancelPreparation = null;
             if (potionWindows != null) pendingPotion = intent.request;
             HeroGrowthState result;
             try { result = await growthApi.ApplyGrowthAsync(hero.instanceId, intent.request, token); }
@@ -650,13 +683,15 @@ namespace AstralOath.Client.Home
             var picker=potionPicker;
             if(potionBusy||potionTarget==null||lifetime==null||!picker)return;
             bool IsCurrentWindow()=>screen==lifetime && picker && !token.IsCancellationRequested && !lifetime.Token.IsCancellationRequested;
+            using var preparation=CancellationTokenSource.CreateLinkedTokenSource(token,lifetime.Token);
+            pickerPreparation=preparation;
             potionBusy=true;
             try
             {
                 var hero=potionTarget;
                 var item=bagItem;
                 var read=potionRankHero==hero.instanceId?potionRankRead:null;
-                var (before,result)=await ApplyPotionAsync(hero,item,read,token);
+                var (before,result)=await ApplyPotionAsync(hero,item,read,preparation.Token);
                 if(!IsCurrentWindow())return;
                 CancelPotionRankRead();
                 if(!await fadePotion(picker.gameObject,false)||!IsCurrentWindow())return;
@@ -664,12 +699,16 @@ namespace AstralOath.Client.Home
                 PaintGrowthBag();
                 await PlayPotionGrowthResult(before,result,item.action,lifetime);
             }
-            catch(OperationCanceledException) when(!IsCurrentWindow()){}
+            catch(OperationCanceledException) when(preparation.IsCancellationRequested || !IsCurrentWindow()){}
             catch(Exception)
             {
                 if(IsCurrentWindow())picker.Require<GameText>("message").text=locale.Resolve("bag.growth.failed");
             }
-            finally{if(screen==lifetime)potionBusy=false;}
+            finally
+            {
+                if(pickerPreparation==preparation)pickerPreparation=null;
+                if(screen==lifetime)potionBusy=false;
+            }
         }
 
         private static void ClearTiles(List<GameObject> tiles)

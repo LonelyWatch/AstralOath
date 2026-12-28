@@ -65,17 +65,24 @@ namespace AstralOath.Shared.Battle
             return sets;
         }
 
-        public static BattleStats Calculate(BattleStats baseStats, IReadOnlyList<EquipmentPiece> equipment)
+        public static BattleStats Calculate(BattleStats baseStats, IReadOnlyList<EquipmentPiece> equipment) =>
+            Calculate(baseStats, equipment, null);
+
+        public static BattleStats Calculate(BattleStats baseStats, IReadOnlyList<EquipmentPiece> equipment,
+            IReadOnlyList<BattleImprint> imprints)
         {
             if (baseStats == null) throw new ArgumentNullException(nameof(baseStats));
             var sets = ActiveSets(equipment);
-            if (equipment.Count == 0) return baseStats;
+            if (equipment.Count == 0 && (imprints == null || imprints.Count == 0)) return baseStats;
             int Count(string id) => sets.TryGetValue(id, out int value) ? value : 0;
             int speed = Count("speed") * 2500 + Count("revenge") * 1200 +
                 (Count("revenant") + Count("weak")) * 1500;
             int health = (Count("health") + Count("opener")) * 2000 - Count("torrent") * 1000;
 
             var totals = new Dictionary<string, long>(StringComparer.Ordinal);
+            if (imprints != null)
+                foreach (var mark in imprints)
+                    if (mark.Kind != "dualChanceBp") Add(new EquipmentStat(mark.Kind, mark.Value));
             foreach (var piece in equipment)
             {
                 Add(piece.MainStat);

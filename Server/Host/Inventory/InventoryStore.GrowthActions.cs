@@ -93,7 +93,8 @@ internal sealed partial class InventoryStore
                 }
                 else
                 {
-                    if (stars < potion.Value || awakened >= potion.Value || state.AwakeningSteps.Length < potion.Value)
+                    if (stars < potion.Value || (potion.Value == 6 && level != 60) ||
+                        awakened >= potion.Value || state.AwakeningSteps.Length < potion.Value)
                         throw new EntryProblem(409, "hero_cannot_awaken");
                     awakened = potion.Value;
                 }

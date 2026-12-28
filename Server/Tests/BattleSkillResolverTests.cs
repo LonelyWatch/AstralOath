@@ -36,16 +36,19 @@ public sealed class BattleSkillResolverTests
         Assert.Equal(2676, EpicSevenCombatMath.Damage(1000, 0, 1, 10000, 10000, 0, 0, 1, BattleHitKind.Crushing, 15000));
     }
 
-    /// <summary>确认吸血规则变更后旧版本指令在修改战斗状态前被拒绝。无参数。</summary>
-    /// <returns>void，无返回值，由断言验证规则版本和快照。</returns>
-    [Fact]
-    public void LifestealRuleRejectsPriorVersionCommandsBeforeAnyMutation()
+    /// <summary>验证旧版吸血、即时复活规则可用于重放，但不得向新版战斗提交指令。</summary>
+    /// <param name="version">uint，旧战斗规则版本。</param>
+    [Theory]
+    [InlineData(39u)]
+    [InlineData(40u)]
+    public void CurrentRulesRejectPriorVersionCommandsBeforeAnyMutation(uint version)
     {
         var match = BattlePreviewFactory.Create("crushing", 1, ReadCatalog());
         var before = match.Snapshot;
-        Assert.Equal(40u, before.RulesVersion);
+        Assert.Equal(41u, before.RulesVersion);
         Assert.False(BattlePreviewFactory.SupportsRules(38));
-        var obsolete = new BattleSkillCommand(before.BattleId, 39, 1, "prior", before.CurrentActorId, "c1001.s1", null);
+        Assert.True(BattlePreviewFactory.SupportsRules(version));
+        var obsolete = new BattleSkillCommand(before.BattleId, version, 1, "prior", before.CurrentActorId, "c1001.s1", null);
         Assert.Equal(BattleCommandStatus.WrongRulesVersion, match.Submit(obsolete).Status);
         Assert.Same(before, match.Snapshot);
     }

@@ -383,6 +383,20 @@ namespace AstralOath.Client.Tests
                 await Capture("RanksCollected");
                 rankScroll.verticalNormalizedPosition = 1;
                 await Capture("RanksTop");
+                var legend = Division("传说I");
+                foreach (var (key, expected) in new[] { ("value", "1,500"), ("weeklySkystones", "1,800") })
+                {
+                    var quantity = legend.Require<GameText>(key);
+                    quantity.ForceMeshUpdate();
+                    Assert.That(quantity.text, Is.EqualTo(expected), key);
+                    Assert.That(quantity.font.name, Is.EqualTo("DinmedNumbers"), key);
+                    Assert.That(quantity.fontSharedMaterial.mainTexture, Is.SameAs(quantity.font.atlasTexture), key);
+                    var comma = quantity.textInfo.characterInfo[1];
+                    Assert.That(comma.character, Is.EqualTo(','), key);
+                    Assert.That(comma.fontAsset, Is.SameAs(quantity.font), key);
+                    Assert.That(comma.isVisible, Is.True, key);
+                    Assert.That(quantity.isTextTruncated, Is.False, key);
+                }
                 dialog.Require<GameButton>("dismiss").onClick.Invoke();
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
                 StageRow(54).Require<GameButton>("defender0").onClick.Invoke();

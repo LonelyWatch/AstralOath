@@ -77,7 +77,7 @@ namespace AstralOath.Client.Tests
             var create = Screen("ArenaCreateRoom");
             string name = "在线选禁" + RequestId()[..8];
             create.Require<TMP_InputField>("name").text = name;
-            Click(create, "rule_basic");
+            Click(create, "rule_draft");
             Click(create, "confirm");
             yield return Wait(() => Screen("ArenaRoom"), "Arena room did not open.");
 
@@ -86,7 +86,7 @@ namespace AstralOath.Client.Tests
             {
                 var room = response["rooms"].Single();
                 Assert.That((string)room["name"], Is.EqualTo(name));
-                Assert.That((string)room["rule"], Is.EqualTo("basic"));
+                Assert.That((string)room["rule"], Is.EqualTo("draft"));
                 Assert.That((int)room["prebanCount"], Is.EqualTo(2));
                 Assert.That((bool)room["banProtection"], Is.True);
                 roomPath = "rooms/" + (string)room["id"];

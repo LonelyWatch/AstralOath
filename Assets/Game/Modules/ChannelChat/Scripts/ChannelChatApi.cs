@@ -21,7 +21,8 @@ namespace AstralOath.Client.ChannelChat
     {
         private const int MaximumResponseCharacters=1024*1024;
         [Serializable,Preserve]private sealed class Error{public string code;}
-        [Serializable,Preserve]private sealed class Invalidation{public string kind;}
+        [Serializable,Preserve]private sealed class Invalidation{public string kind;public bool friendsChanged;}
+        public event Action FriendsInvalidated;
         private readonly Uri endpoint;
         private readonly Func<CancellationToken,Task<string>> bearer;
         private readonly HttpClient http;
@@ -133,6 +134,8 @@ namespace AstralOath.Client.ChannelChat
                         throw new ChannelChatRequestException(HttpStatusCode.Unauthorized,"session_replaced");
                     if(item?.kind=="sync"||item?.kind=="chat")invalidated();
                     else if(item?.kind!="heartbeat")throw new IOException("Invalid chat event.");
+                    deadline.Token.ThrowIfCancellationRequested();
+                    if(item.kind=="sync"||item.friendsChanged)FriendsInvalidated?.Invoke();
                 }
             }
             catch(Exception e)when(deadline.IsCancellationRequested&&(e is IOException||e is HttpRequestException||e is SocketException||e is ObjectDisposedException||e is OperationCanceledException))

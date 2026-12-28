@@ -540,25 +540,26 @@ namespace AstralOath.Client.Arena
             (!SupportsReady || player.id == state.room.host?.id || IsReady(player.id));
         private bool CanUseRoom => screen != null &&
             !screen.Token.IsCancellationRequested && !savingSettings && !starting && !transitioning && !leaving;
-        private bool CanUseDraftSettings => state?.room.rule == "basic" && CanUseRoom;
+        private static bool SupportsDraft(string rule) => rule == "basic" || rule == "draft";
+        private bool CanUseDraftSettings => SupportsDraft(state?.room.rule) && CanUseRoom;
         private bool CanEditDraftSettings => CanUseDraftSettings && IsDraftHost;
 
         private void RenderDraftSettings()
         {
             var room = state.room;
-            bool basic = room.rule == "basic";
-            view.DraftSettings.SetActive(basic);
-            view.FirstPick.gameObject.SetActive(basic && left != null);
-            view.GuestFirstPick.gameObject.SetActive(basic && right != null);
-            view.LeftReady.gameObject.SetActive(basic && IsReady(left?.id));
-            view.GuestReady.gameObject.SetActive(basic && IsReady(right?.id));
-            view.StartLabel.text = locale.Resolve(basic && CanReady
+            bool supported = SupportsDraft(room.rule);
+            view.DraftSettings.SetActive(supported);
+            view.FirstPick.gameObject.SetActive(supported && left != null);
+            view.GuestFirstPick.gameObject.SetActive(supported && right != null);
+            view.LeftReady.gameObject.SetActive(supported && IsReady(left?.id));
+            view.GuestReady.gameObject.SetActive(supported && IsReady(right?.id));
+            view.StartLabel.text = locale.Resolve(supported && CanReady
                 ? IsReady(api.Player.id) ? "arena.draft.room_cancel_ready" : "arena.draft.room_ready"
                 : "arena.start");
             bool canStart = IsDraftHost && ReadyForStart(left) && ReadyForStart(right);
             view.Start.GetComponent<CanvasGroup>().alpha =
-                basic && (canStart || CanReady && left != null && right != null) ? 1f : .55f;
-            if (!basic) return;
+                supported && (canStart || CanReady && left != null && right != null) ? 1f : .55f;
+            if (!supported) return;
 
             // A pending save gates input in the handlers. Changing interactable here
             // would darken unrelated controls and then immediately brighten them again.
@@ -689,7 +690,7 @@ namespace AstralOath.Client.Arena
         {
             var owner = screen;
             if (owner == null || starting || leaving || savingSettings || transitioning) return;
-            if (state.room.rule == "basic" && CanReady)
+            if (SupportsDraft(state.room.rule) && CanReady)
             {
                 if (left == null || right == null) { toast.Show(locale.Resolve("arena.no_player"), owner); return; }
                 bool ready = !IsReady(api.Player.id);
@@ -697,7 +698,7 @@ namespace AstralOath.Client.Arena
                 await SaveDraftSettingAsync(view.Start, (id, token) => api.SetReadyAsync(id, ready, token), guestReadiness: true);
                 return;
             }
-            string denial = state.room.rule != "basic" || openDraft == null ? "arena.error.draft_rule_unsupported"
+            string denial = !SupportsDraft(state.room.rule) || openDraft == null ? "arena.error.draft_rule_unsupported"
                 : state.room.host?.id != api.Player?.id ? "arena.error.draft_host_only"
                 : left == null || right == null ? "arena.no_player"
                 : !ReadyForStart(left) || !ReadyForStart(right) ? "arena.error.draft_guest_not_ready" : null;
@@ -758,7 +759,7 @@ namespace AstralOath.Client.Arena
         private async Task EnterMatchAsync(string id, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
-            if (state.room.rule != "basic" || transitioning || starting || leaving) return;
+            if (!SupportsDraft(state.room.rule) || transitioning || starting || leaving) return;
             if (openSpectator != null && !await EnterSpectatorAsync(id, token)) return;
             if (openDraft == null) return;
             ArenaDraftState draft;

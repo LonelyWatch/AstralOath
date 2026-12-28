@@ -26,6 +26,7 @@ namespace AstralOath.Client.Dungeons
         public Func<DungeonHeroDto,Image,BindingScope,Task> BindAvatar;
         public Action<BindingMap, BindingScope> BindHeader;
         public Action<BindingMap, long, int> ShowEnergy;
+        public Action<BindingScope, Action<long, int>> BindEnergyChanges;
         public Func<RectTransform, BindingScope, Action<string>, Action<Func<DungeonHeroDto, bool>>, Task> MountRosterTools;
         public Func<string, Sprite> RewardIcon, RewardFrame;
         public Func<DungeonItemDto, RectTransform, BindingScope, Task> InspectItem;

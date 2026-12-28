@@ -74,9 +74,9 @@ namespace AstralOath.Client.Dungeons
             {
                 cost.text=DungeonUiBits.Number(stage.energyCost)+"/"+DungeonUiBits.Number(loaded.Page.energy);
                 services.ShowEnergy?.Invoke(view.Get<BindingMap>("header"),loaded.Page.energy,loaded.Page.naturalEnergyCap);
-                if(loaded.Page.energy<stage.energyCost)map.Require<GameButton>("confirm").interactable=false;
+                formation?.RefreshStartAvailability();
+                RefreshSweep();
             }
-            PaintEnergy();
             var controller=formation=new TeamFormationBinder(new TeamFormation(map),new TeamFormationOptions
             {
                 Copy=new FormationCopy{defaultSquad=locale.Resolve("tower.default_squad"),duplicateHero=locale.Resolve("dungeon.duplicate"),
@@ -114,7 +114,14 @@ namespace AstralOath.Client.Dungeons
             }
             sweep=new DungeonSweep(services,locale,loaded.Page,stage,scope,PaintEnergy,
                 ()=>{overlays.CloseOverlay("sweep");RefreshSweep();});
-            RefreshSweep();
+            PaintEnergy();
+            services.BindEnergyChanges?.Invoke(scope,(amount,cap)=>
+            {
+                if(scope.Token.IsCancellationRequested)return;
+                loaded.Page.energy=amount;
+                loaded.Page.naturalEnergyCap=cap;
+                PaintEnergy();
+            });
             sweepButton.gameObject.SetActive(true);
             sweepButton.Bind(scope,_=>{if(!sweep.Busy)OpenPanel("sweep",sweep.Open);return Task.CompletedTask;});
             PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);
@@ -250,7 +257,12 @@ namespace AstralOath.Client.Dungeons
                         var face=avatar.Require<Image>("face");
                         DungeonUiBits.Sprite(face,hero.face?hero.face:hero.card);
                         if(services.BindAvatar!=null)ObserveAvatar(services.BindAvatar(hero,face,scope),scope);
-                        DungeonUiBits.Sprite(map.Require<Image>("mode"+i),hero.imprintFormation);
+                        var release=map.Require<Image>("mode"+i);
+                        DungeonUiBits.Sprite(release,hero.imprintFormation);
+                        var inactive=new Color32(190,190,190,255);
+                        release.color=hero.formationEffect!=null && !hero.imprintSelf ? Color.white : (Color)inactive;
+                        var focus=release.transform.parent.Find("Focus");
+                        if(focus)focus.GetComponent<Image>().color=hero.formationEffect!=null && hero.imprintSelf ? Color.white : (Color)inactive;
                     }
                     map.Require<GameText>("effect"+i).text=hero==null?"":hero.formationEffect??locale.Resolve("dungeon.effectUnavailable");
                 }

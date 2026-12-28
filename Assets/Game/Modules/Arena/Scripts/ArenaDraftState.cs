@@ -11,6 +11,7 @@ namespace AstralOath.Client.Arena
         public string previewHeroId;
         public bool banProtection;
         public string[] eligibleHeroIds;
+        public ArenaDraftHeroInfo[] ownedHeroes;
         public ArenaDraftSeat host, guest;
 
         internal bool IsHost => mySide == "host";
@@ -27,6 +28,14 @@ namespace AstralOath.Client.Arena
         public string[] prebans, picks, formation;
         public string ban, protectedHeroId;
         public bool submitted;
+        public ArenaDraftHeroInfo[] pickedHeroes;
+    }
+
+    [Serializable, Preserve]
+    public sealed class ArenaDraftHeroInfo
+    {
+        public string heroId;
+        public int level, stars, awakenings, attack, defense, health, speed, power;
     }
 
     [Serializable, Preserve]

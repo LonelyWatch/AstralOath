@@ -86,6 +86,7 @@ namespace AstralOath.Shared.Battle
             int soulGain = program.Row.soulGain + modifiers.SoulGain;
             if (soulGain > 0)
                 work.Changes.Add(BattleChange.Soul(actor.Id, actor.Side, soulGain));
+            work.FlushRevivals();
             resolution = new BattleActionResolution(work.Changes, presentationId);
             return true;
         }
@@ -339,6 +340,8 @@ namespace AstralOath.Shared.Battle
             private readonly string activeActorId;
             private readonly BattleMode mode;
             private readonly bool legacyLifesteal;
+            private readonly bool immediateRevival;
+            private List<(Unit Target, Action Restore)> pendingRevivals;
             private ulong nextStatusId;
             internal readonly List<BattleChange> Changes = new List<BattleChange>();
 
@@ -347,7 +350,8 @@ namespace AstralOath.Shared.Battle
                 this.owner = owner;
                 this.random = random;
                 mode = snapshot.Mode;
-                legacyLifesteal = snapshot.RulesVersion == BattlePreviewFactory.PreviousRulesVersion;
+                legacyLifesteal = snapshot.RulesVersion == 39;
+                immediateRevival = snapshot.RulesVersion == 39 || snapshot.RulesVersion == 40;
                 nextStatusId = snapshot.LastEventSequence;
                 activeActorId = snapshot.CurrentActorId;
                 units = snapshot.Units.Select(unit => new Unit(unit, activeActorId)).ToArray();
@@ -1368,7 +1372,9 @@ namespace AstralOath.Shared.Battle
                         if (actor.Has(BattleStatusKind.Laceration)) ApplyInjury(actor, actor, spent, 5000);
                         break;
                     case "revive":
-                        Revive(actor, target, effect.value);
+                        // 旧版立即复活后由原循环处理后置效果。新规则只带走该复活技能明确赋予的保护。
+                        Revive(actor, target, effect.value, immediateRevival || program == null ? (Action)null :
+                            () => ApplyRevivalBenefits(actor, target, program, effect, modifiers, soulBurn));
                         break;
                     case "extend_buffs":
                         if (!Roll(random, chance)) break;
@@ -1735,8 +1741,7 @@ namespace AstralOath.Shared.Battle
                 if (!target.Alive && !target.Extinct && target.Has(BattleStatusKind.SpiritlordProtection))
                 {
                     var protection = target.Status(BattleStatusKind.SpiritlordProtection);
-                    Revive(target, target, protection.Strength);
-                    if (target.Alive) ChangeReadiness(target, target, 5000);
+                    Revive(target, target, protection.Strength, () => ChangeReadiness(target, target, 5000));
                 }
                 if (healthBeforeDamage > 0 && healthBeforeDamage <= damage - absorb) ResolveFatalArtifact(target);
                 if (damage > absorb)
@@ -1806,9 +1811,53 @@ namespace AstralOath.Shared.Battle
                     Changes.Add(BattleChange.Soul(actor.Id, actor.Side, soul));
             }
 
-            private void Revive(Unit actor, Unit target, int rate)
+            // 同一指令内的反击、追加攻击及引爆共享队列。触发时冻结禁复活判定，不让先回来的角色阻断后来的角色。
+            private bool HasPendingRevival(Unit target) => pendingRevivals?.Any(entry => entry.Target == target) == true;
+
+            private void Revive(Unit actor, Unit target, int rate, Action onRevived = null)
             {
-                if (target.Alive || target.Extinct || ReviveBlocked(target)) return;
+                if (target.Alive || target.Extinct || ReviveBlocked(target) || HasPendingRevival(target)) return;
+                if (immediateRevival)
+                {
+                    Restore();
+                    return;
+                }
+                pendingRevivals ??= new List<(Unit, Action)>();
+                pendingRevivals.Add((target, Restore));
+
+                void Restore()
+                {
+                    if (target.Alive || target.Extinct) return;
+                    RestoreLife(actor, target, rate);
+                    onRevived?.Invoke();
+                }
+            }
+
+            public void FlushRevivals()
+            {
+                if (pendingRevivals == null) return;
+                foreach (var entry in pendingRevivals) entry.Restore();
+                pendingRevivals = null;
+            }
+
+            private void ApplyRevivalBenefits(Unit actor, Unit target, Program program, BattleCatalogData.EffectRow revive,
+                Modifiers modifiers, bool soulBurn)
+            {
+                // 光之瑞儿、雅卡泰丝的指定目标保护，女仆克萝爱的复活后全队防御提升。
+                foreach (var benefit in program.Effects)
+                {
+                    if (benefit.phase != revive.phase || benefit.order <= revive.order || benefit.operation != "apply_status") continue;
+                    bool direct = revive.recipient == "targets" && benefit.recipient == "targets";
+                    bool team = revive.recipient == "dead_allies" && benefit.recipient == "allies";
+                    if ((!direct && !team) || IsHarmful(ParseStatus(benefit.status)) ||
+                        !ConditionMet(benefit, actor, target, false, soulBurn: soulBurn, selected: target)) continue;
+                    ApplyEffect(actor, target, program.Row, benefit, modifiers, soulBurn, BattleHitKind.None, null, false,
+                        program: program);
+                }
+            }
+
+            private void RestoreLife(Unit actor, Unit target, int rate)
+            {
                 target.Health = Math.Max(1, ScaleHealth(target.MaximumHealth, rate));
                 target.Readiness = 0;
                 target.Statuses.Clear();

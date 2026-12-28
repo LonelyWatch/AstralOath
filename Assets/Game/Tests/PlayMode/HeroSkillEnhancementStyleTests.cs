@@ -95,7 +95,7 @@ namespace AstralOath.Client.Tests
                 foreach(var key in AccountHeader.ActionKeys)
                 {
                     var group=header.Require<CanvasGroup>(key+"Group");
-                    Assert.That(group.interactable && group.blocksRaycasts,Is.EqualTo(mode==AccountHeaderPage.Hero||key=="chat"),key);
+                    Assert.That(group.interactable && group.blocksRaycasts,Is.EqualTo(mode==AccountHeaderPage.Hero||key=="chat"||key=="more"),key);
                 }
                 if(!string.IsNullOrEmpty(output))
                     render.Capture(new AnchorRenderScope.Frame {state=mode+"Header",crop=new Rect(0,1180,2348,140)},output,null);

@@ -20,6 +20,19 @@ namespace AstralOath.Client.Tests
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        [Test]
+        public void FormationShowsTheActiveImprintOnlyAtItsCurrentRank()
+        {
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var hero=art.heroes.First(h=>h.id=="c1001");
+            string Read(bool self,int rank)=>OwnedHeroStats.ImprintBonus(hero,self,rank);
+            Assert.That(Read(true,0),Is.Null);
+            Assert.That(Read(true,1),Is.EqualTo("生命值 +230"));
+            Assert.That(Read(false,1),Is.EqualTo("生命值 +150"));
+            Assert.That(Read(true,7),Is.EqualTo("生命值 +920"));
+            Assert.That(Read(true,8),Is.Null);
+        }
+
         /// <summary>构造大量同模板英雄，校验逐实例穿戴、预算让帧和关窗取消。无参数。</summary>
         /// <returns>IEnumerator，等待名册按帧返回并核对全部战力。</returns>
         [UnityEngine.TestTools.UnityTest, Timeout(15000)]
@@ -38,6 +51,9 @@ namespace AstralOath.Client.Tests
                 instanceId = "copy" + i, templateId = definition.id, level = 20 + i % 3,
                 stars = 3 + i / 12 % 2, awakenings = i / 24 % 2
             }).ToArray();
+            heroes[4].imprintRank=1;
+            heroes[4].imprintUnlocked=heroes[4].imprintSelf=true;
+            heroes[7].imprintRank=1;
             var gear = Enumerable.Range(0, 4).Select(i => new EquipmentInventoryItem
             {
                 instanceId = "gear" + i, equippedHeroId = heroes[0].instanceId, setId = "speed",
@@ -63,6 +79,8 @@ namespace AstralOath.Client.Tests
                 var basis = OwnedHeroStats.BaseStats(heroes[i], definition.growth, definition.awakeningSteps, art.GetSpecialty(definition.id));
                 var pieces = i == 0 ? gear.Select(item => item.ToPiece()).ToArray() : Array.Empty<EquipmentPiece>();
                 var panel = OwnedHeroStats.Equipped(basis, pieces, i == 3 ? template.AttackAt(0) : 0, i == 3 ? template.HealthAt(0) : 0);
+                if(i==4) panel=new BattleStats(panel.Attack,panel.MaxHealth+230,panel.Defense,panel.Speed,
+                    panel.CritChanceBp,panel.CritDamageBp,panel.EffectivenessBp,panel.EffectResistanceBp);
                 Assert.That(result[i], Is.EqualTo(OwnedHeroStats.CombatPower(panel, i == 3 ? template.Stars : 0, 0)));
             }
 

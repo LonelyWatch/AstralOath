@@ -459,7 +459,9 @@ namespace AstralOath.Client.Home
                 string key=column.Item1;float x=column.Item3;
                 Region(Under(Field(key+"Mark"),face),x,.371f,.071f,.077f);
                 Region(Under(Field(key+"Lock"),face),x+.046f,.411f,.033f,.042f);
-                Region(Child(face,column.Item2+"Title"),x+.080f,.371f,.34f,.075f);
+                var choice=Child(face,key=="release"?"MemoryRelease":"MemorySelf");
+                Region(Child(face,column.Item2+"Title"),x+.080f,.371f,choice ? .17f : .34f,.075f);
+                if(choice)Region(choice,x+.251f,.364f,.184f,.08f);
                 Region(Child(face,column.Item2+"Description"),x,.458f,.442f,.085f);
                 for(int i=0;i<7;i++)
                 {

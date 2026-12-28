@@ -113,7 +113,7 @@ namespace AstralOath.Client.FoundationDemo
                 wornArtifacts.TryGetValue(hero.instanceId, out var worn);
                 var key = (hero.templateId, hero.level, hero.stars, hero.awakenings);
                 var sets = Array.Empty<string>();
-                bool bare = gear == null && worn == null;
+                bool bare = gear == null && worn == null && !hero.imprintSelf;
                 if (!bare || !barePower.TryGetValue(key, out int power))
                 {
                     var basis = OwnedHeroStats.BaseStats(hero, definition.growth, definition.awakeningSteps,
@@ -130,7 +130,8 @@ namespace AstralOath.Client.FoundationDemo
                         int level = worn?.level ?? 0;
                         IReadOnlyList<EquipmentPiece> equipped = gear;
                         var panel = OwnedHeroStats.Equipped(basis, equipped ?? Array.Empty<EquipmentPiece>(),
-                            template?.AttackAt(level) ?? 0, template?.HealthAt(level) ?? 0);
+                            template?.AttackAt(level) ?? 0, template?.HealthAt(level) ?? 0,
+                            OwnedHeroStats.Focus(definition,hero.imprintSelf,hero.imprintRank));
                         power = OwnedHeroStats.CombatPower(panel, template?.Stars ?? 0, level);
                         if (gear != null) sets = EquipmentStatCalculator.ActiveSets(gear).Keys.ToArray();
                     }

@@ -21,6 +21,7 @@ namespace AstralOath.Shared.Battle
         internal int ArtifactLevel { get; }
         internal IReadOnlyDictionary<string, int> SkillRanks { get; private set; }
         internal IReadOnlyDictionary<string, int> EquippedSets { get; private set; }
+        internal int ImprintDualChance { get; private set; }
         public int CurrentHealth { get; private set; }
         public bool IsAlive => CurrentHealth > 0;
 
@@ -57,13 +58,19 @@ namespace AstralOath.Shared.Battle
         // artifact、artifactLevel、equipment 为神器、神器等级及装备，skillRanks 复用开战时冻结的技能等级。返回 BattleUnit 实例。
         internal static BattleUnit CreateHero(string instanceId, HeroDefinition definition, BattleSlot slot,
             int level, int stars, int awakenings, ArtifactTemplate artifact, int artifactLevel,
-            IReadOnlyList<EquipmentPiece> equipment, IReadOnlyDictionary<string, int> skillRanks)
+            IReadOnlyList<EquipmentPiece> equipment, IReadOnlyDictionary<string, int> skillRanks,
+            IReadOnlyList<BattleImprint> imprints = null)
         {
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
             var stats = HeroStatCalculator.Calculate(definition.GrowthPreset, level, stars, awakenings,
                 definition.AwakeningSteps, definition.SpecialtyStats);
-            if (equipment != null && equipment.Count > 0) stats = EquipmentStatCalculator.Calculate(stats, equipment);
+            int dualChance = 0;
+            if (imprints != null)
+                foreach (var mark in imprints)
+                    if (mark.Kind == "dualChanceBp") dualChance += mark.Value;
+            if (equipment?.Count > 0 || imprints?.Count > 0)
+                stats = EquipmentStatCalculator.Calculate(stats, equipment ?? Array.Empty<EquipmentPiece>(), imprints);
             if ((artifact == null && artifactLevel != 0) || artifactLevel < 0 || artifactLevel > 30)
                 throw new ArgumentOutOfRangeException(nameof(artifactLevel));
             if (artifact != null)
@@ -77,6 +84,7 @@ namespace AstralOath.Shared.Battle
             return new BattleUnit(instanceId, definition, slot, stats, level, stars, awakenings, null, artifact, artifactLevel)
             {
                 SkillRanks = skillRanks,
+                ImprintDualChance = dualChance,
                 EquippedSets = equipment?.Count > 0 ? EquipmentStatCalculator.ActiveSets(equipment) : null
             };
         }

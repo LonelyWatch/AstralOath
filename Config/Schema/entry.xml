@@ -2,6 +2,9 @@
   <bean name="TitleTheme">
     <var name="id" type="string"/>
     <var name="backgroundAddress" type="string"/>
+    <var name="noticeTitle" type="string"/>
+    <var name="noticeSection" type="string"/>
+    <var name="noticeBody" type="string"/>
   </bean>
   <table name="TitleThemes" value="TitleTheme" input="entry_title_themes.csv"/>
 </module>

@@ -678,7 +678,9 @@ namespace AstralOath.Client.BattleScene
 
         private BattleUnitSnapshot Actor => PresentationUnit(Snapshot.CurrentActorId);
         private bool IsTurnEntryPlaying => Actor != null && views.TryGetValue(Actor.InstanceId, out var view) && view.Actor.IsTurnEntryPlaying;
-        private bool HasActionPresentation => skippedTurnRemaining > 0f || healthCostRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
+        private BattlePreviewActor reviving;
+        private float revivalRemaining;
+        private bool HasActionPresentation => revivalRemaining > 0f || skippedTurnRemaining > 0f || healthCostRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
             (recoveryStages != null && recoveryStages.Count != 0);
         private const float SkippedTurnSeconds = 1f;
         private float skippedTurnRemaining;
@@ -702,7 +704,9 @@ namespace AstralOath.Client.BattleScene
         }
         private bool onlineCanAct;
 
-        internal bool CanStepReplay(int direction) => !entering && online?.IsReplay==true && online.Replay.CanStep(direction,Busy);
+        internal bool CanStepReplay(int direction) => !entering && online?.IsReplay==true &&
+            revivalRemaining <= 0f && !playback.Any(item => item.Kind == BattleFlowEventKind.UnitRevived) &&
+            online.Replay.CanStep(direction,Busy);
 
         /// <summary>跳转回放步骤，清空之前的命中反馈并以新快照恢复战场。</summary>
         /// <param name="direction">int，负值回退，正值前进。</param>
@@ -934,6 +938,20 @@ namespace AstralOath.Client.BattleScene
                 PresentReadyEvents();
                 ShowDueFeedback();
                 if(waveTransition?.IsRunning==true)return;
+                if (revivalRemaining > 0f)
+                {
+                    float stepSeconds = Mathf.Min(remaining, revivalRemaining);
+                    remaining -= stepSeconds;
+                    revivalRemaining -= stepSeconds;
+                    if (reviving) reviving.TickRevivalPose(stepSeconds);
+                    actionFeedback.TickRevival(reviving, stepSeconds);
+                    foreach (var view in views.Values) view.TickVisual(stepSeconds);
+                    turnHud.Tick(stepSeconds);
+                    skillBanner.Tick(stepSeconds, false);
+                    if (revivalRemaining > 0f) return;
+                    EndRevival();
+                    continue;
+                }
                 if (skippedTurnRemaining > 0f || healthCostRemaining > 0f)
                 {
                     ref float pause = ref (healthCostRemaining > 0f ? ref healthCostRemaining : ref skippedTurnRemaining);
@@ -977,6 +995,14 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        private void EndRevival()
+        {
+            if (reviving) reviving.EndRevivalPose();
+            reviving = null;
+            revivalRemaining = 0f;
+            actionFeedback.EndRevival();
+        }
+
         private void TickRecoveries(float delta)
         {
             if (recoveryStages == null) return;
@@ -992,10 +1018,14 @@ namespace AstralOath.Client.BattleScene
 
         private void PresentReadyEvents()
         {
-            while (skippedTurnRemaining <= 0f && healthCostRemaining <= 0f && playback.Count != 0)
+            while (revivalRemaining <= 0f && skippedTurnRemaining <= 0f && healthCostRemaining <= 0f && playback.Count != 0)
             {
                 var item = playback.Peek();
                 if(waveTransition?.IsRunning==true)return;
+                // Wait for every hit, recovery track and defeat fade before restoring a unit. The next
+                // event (including a protection buff or another revival) stays behind this one.
+                if (item.Kind == BattleFlowEventKind.UnitRevived &&
+                    (HasActionPresentation || views[item.TargetId].BlocksNextAction)) return;
                 if(item.Kind==BattleFlowEventKind.WaveStarted && (HasActionPresentation || views.Values.Any(view=>view.BlocksNextAction)))return;
                 if(item.Kind==BattleFlowEventKind.UnitAdded && item.AddedUnit!=null && views.Any(pair=>
                     presentationRoster.Find(pair.Key)?.Slot.Equals(item.AddedUnit.Slot)==true && pair.Value.BlocksNextAction))return;
@@ -1589,15 +1619,17 @@ namespace AstralOath.Client.BattleScene
                     views[item.SourceId].Actor.SetTurnReady(false);
                     break;
                 case BattleFlowEventKind.UnitRevived:
-                    ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId, () =>
-                    {
-                        var view = views[item.TargetId];
-                        view.Show(true);
-                        view.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
-                        turnHud.RestoreUnit(item.TargetId);
-                        view.ShowEffectWord(EffectWordLabel("battle.feedback.revive"));
-                    });
+                {
+                    var revived = views[item.TargetId];
+                    revived.Show(true);
+                    revived.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
+                    turnHud.RestoreUnit(item.TargetId);
+                    reviving = revived.Actor;
+                    revivalRemaining = Mathf.Max(reviving.BeginRevivalPose(), actionFeedback.BeginRevival(reviving));
+                    revived.ShowEffectWord(EffectWordLabel("battle.feedback.revive"));
+                    if (revivalRemaining <= 0f) EndRevival();
                     break;
+                }
                 case BattleFlowEventKind.UnitDefeated:
                     ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () =>
                     {
@@ -2293,6 +2325,7 @@ namespace AstralOath.Client.BattleScene
                 if (hold) hold.Held = null;
             playback.Clear();
             pendingFeedback.Clear();
+            EndRevival();
             pendingAbsorption = null;
             skillPresentation.Dispose();
             foreach (var tail in recoveryStages) tail.Stage.Dispose();
@@ -2586,13 +2619,35 @@ namespace AstralOath.Client.BattleScene
                 Actor.SetPaused(true);
                 death.Begin();
             }
+            private Renderer hiddenRevivalBody;
+
             public void PrepareRevivalTarget()
             {
-                if (!slot.gameObject.activeSelf) slot.gameObject.SetActive(true);
+                if (slot.gameObject.activeSelf) return;
+                // The skill can address the old target's bones without showing its newly loaded idle pose.
+                slot.gameObject.SetActive(true);
+                var body = Actor.PresentationRenderer;
+                if (body && !body.forceRenderingOff)
+                {
+                    hiddenRevivalBody = body;
+                    body.forceRenderingOff = true;
+                    Actor.SyncModelVisibility();
+                }
+            }
+
+            private void ReleaseRevivalTarget()
+            {
+                if (hiddenRevivalBody)
+                {
+                    hiddenRevivalBody.forceRenderingOff = false;
+                    Actor.SyncModelVisibility();
+                }
+                hiddenRevivalBody = null;
             }
 
             public void Show(bool value)
             {
+                ReleaseRevivalTarget();
                 shown = value;
                 if (!value) effectWords.Clear();
                 bool resurrecting = value && deathStarted;
@@ -2627,6 +2682,7 @@ namespace AstralOath.Client.BattleScene
 
             public void RestoreReplayState(bool alive)
             {
+                ReleaseRevivalTarget();
                 ClearTransientFeedback();
                 Actor.SetTurnReady(false);
                 if(!alive)
@@ -2817,6 +2873,7 @@ namespace AstralOath.Client.BattleScene
 
             public void Restore()
             {
+                ReleaseRevivalTarget();
                 stealthMist?.Dispose();
                 stealthMist = null;
                 death?.Dispose();

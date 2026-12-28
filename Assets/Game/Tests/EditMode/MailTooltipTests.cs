@@ -91,6 +91,26 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void ImprintUnlockUsesTheFiveStarPotentialShardFrame()
+        {
+            Assert.That(ItemFrames.Grade("potentialShard"), Is.EqualTo(5));
+            Assert.That(ItemFrames.Grade("ma_devotion1"), Is.EqualTo(5));
+        }
+
+        [TestCase("imprintSlate",5,"初始 5★")]
+        [TestCase("imprintIlyos",3,"冒险家拉斯")]
+        [TestCase("imprintWorld",4,"外太空的玫勒赛德丝")]
+        public void ImprintMaterialsUseSharedArtworkGradesAndDescriptions(string key, int grade, string target)
+        {
+            var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var reward = new MailReward { kind="material", key=key, icon=key };
+            Assert.That(art.items.Single(item => item.key == reward.icon).icon, Is.Not.Null);
+            Assert.That(ItemFrames.Grade(reward.key), Is.EqualTo(grade));
+            Assert.That(MailItemDescriptions.GetKind(reward), Is.EqualTo("刻印记忆材料"));
+            Assert.That(MailItemDescriptions.GetDescription(reward), Does.Contain(target));
+        }
+
+        [Test]
         public void EnergyAndGiftUseFilmedDescriptionsAndSeparateFixedTemplates()
         {
             var energy = new MailReward { kind = "energy", key = "energy", quantity = 50 };

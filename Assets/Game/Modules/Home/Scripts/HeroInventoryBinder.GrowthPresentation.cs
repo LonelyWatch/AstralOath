@@ -24,6 +24,7 @@ namespace AstralOath.Client.Home
             view.LayoutGrowthPage(growth);
             view.Root.GetComponent<HeroOwnLayout>()?.Arrange();
             if(section=="imprint"){PaintImprint(art);return;}
+            if(section=="memory"){PaintMemoryPage(art);return;}
             if(section==null)return;
             var back=G<GameButton>("back");
             back.KeepBrightnessWhenDisabled=true;
@@ -61,6 +62,7 @@ namespace AstralOath.Client.Home
             Icon("releaseMark",art.imprintFormation);
             int releaseCount=PaintImprintColumn("release",imprint?.stat,imprint?.release);
             int focusCount=PaintImprintColumn("focus",imprint?.selfStat,imprint?.focus);
+            PaintImprintEffects(releaseCount,focusCount);
             var list=G<ScrollRect>("imprintScroll");
             list.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Math.Max(1,Math.Max(releaseCount,focusCount))*90);
             list.verticalNormalizedPosition=1;
@@ -171,8 +173,9 @@ namespace AstralOath.Client.Home
             Caption("capAfterLabel",higherCap?L("levelCap"):"");
             Caption("capAfter",higherCap?nextCap.ToString():"");
             PaintStatComparison(art,state.level,state.stars,preview.level,newStars);
-            Icon("trainingImprint",art.imprintFormation);
-            Caption("trainingImprintStat",L("imprintUnavailable"));
+            Icon("trainingImprint",MemoryMark(growthState.imprintRank));
+            G<Image>("trainingImprint").color=MemoryColor(growthState.imprintRank);
+            Caption("trainingImprintStat",growthState.imprintRank>0 ? MemoryBonus(growthState.imprintRank) : L("imprintUnavailable"));
             Caption("itemHeading",promote?L("bloomHeading"):L("penguinHeading")+"  "+
                 materials.Sum(m=>(decimal)m.quantity).ToString("N0",CultureInfo.InvariantCulture));
             for(int i=0;i<4;i++)
@@ -289,7 +292,8 @@ namespace AstralOath.Client.Home
             var wearer=state.instanceId;
             var (attack,health)=artifacts?.EquippedStats(wearer) ?? (0,0);
             var (artifactStars,artifactLevel)=artifacts?.EquippedProgress(wearer) ?? (0,0);
-            var panel=OwnedHeroStats.Equipped(basis,equipment?.Pieces(wearer) ?? Array.Empty<EquipmentPiece>(),attack,health);
+            var panel=OwnedHeroStats.Equipped(basis,equipment?.Pieces(wearer) ?? Array.Empty<EquipmentPiece>(),attack,health,
+                OwnedHeroStats.Focus(art,state.imprintSelf,state.imprintRank));
             return new[]{OwnedHeroStats.CombatPower(panel,Math.Max(0,artifactStars),Math.Max(0,artifactLevel)),panel.Attack,panel.Defense,panel.MaxHealth,
                 panel.Speed,panel.CritChanceBp,panel.CritDamageBp,panel.EffectivenessBp,panel.EffectResistanceBp};
         }
@@ -514,10 +518,15 @@ namespace AstralOath.Client.Home
             var node=growthState.awakeningSteps.ElementAtOrDefault(chosenNode);
             Caption("awakeningText",node==null?"":L("awakening")+" "+node.rank+"\n\n"+AwakeningDescription(node));
             var item=growthState.items.FirstOrDefault(i=>i.action=="awaken");
-            Icon("awakeningPotionIcon",item==null?null:GrowthItemIcon(item));
-            Caption("awakeningPotionStock",Num(item?.quantity??0));
-            Caption("awakenSubmitLabel",growthState.awakenings==6?L("awakened"):L("usePotion"));
-            G<GameButton>("awakenSubmit").interactable=!sending && item!=null && item.quantity>0 && growthState.stars>=item.value && growthState.awakenings<item.value && growthState.gold>=item.gold;
+            bool complete=growthState.awakenings>=6;
+            Icon("awakeningPotionIcon",complete||item==null?null:GrowthItemIcon(item));
+            G<Image>("awakeningPotionIcon").gameObject.SetActive(!complete && item!=null);
+            Caption("awakeningPotionStock",complete?"":Num(item?.quantity??0));
+            G<GameText>("awakeningPotionStock").gameObject.SetActive(!complete && item!=null);
+            Caption("awakenSubmitLabel",complete?L("awakened"):L("usePotion"));
+            G<GameButton>("awakenSubmit").interactable=!sending &&
+                CanAwakenWithPotion(item,growthState.level,growthState.stars,growthState.awakenings) &&
+                item.quantity>0 && growthState.gold>=item.gold;
         }
         string AwakeningDescription(HeroGrowthAwakening node)
         {
@@ -711,7 +720,12 @@ namespace AstralOath.Client.Home
                         request.materials=costs.Select(x=>new HeroGrowthMaterial{itemId=x.Key,quantity=x.Value}).ToArray();
                     }
                 }
-                if(section=="awakening"){request.action="awaken";request.itemId=old.items.First(i=>i.action=="awaken").itemId;}
+                if(section=="awakening")
+                {
+                    var potion=old.items.FirstOrDefault(i=>i.action=="awaken");
+                    if(!CanAwakenWithPotion(potion,old.level,old.stars,old.awakenings) || potion.quantity<=0 || old.gold<potion.gold)return;
+                    request.action="awaken";request.itemId=potion.itemId;
+                }
                 if(section=="skill")request.skillId=old.skills[chosenSkill].skillId;
                 pendingCommand=request;
             }

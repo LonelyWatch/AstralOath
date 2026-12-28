@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -35,6 +36,8 @@ namespace AstralOath.Client.Home
         private RectTransform Drawer => Bindings.Require<RectTransform>("drawer");
         private CanvasGroup Shade => Bindings.Require<CanvasGroup>("shade");
         private Vector2 DrawerTravel => Vector2.right * (Drawer.rect.height * (377f / 720f));
+        // Above cached pages and the mail overlay (100), below modal prompts and transitions.
+        private const int DrawerOrder = 110;
         private BindingScope motion;
         private RectTransform lobby;
         private GraphicRaycaster lobbyInput;
@@ -53,7 +56,7 @@ namespace AstralOath.Client.Home
             foreach(var id in HomeFeatureLabels.Bottom)_=Feature(id);
         }
 
-        internal void OpenDrawer(UIPanelBase.Panels panels, BindingScope opening, RectTransform navigation)
+        internal void OpenDrawer(UIPanelBase.Panels panels, BindingScope opening, RectTransform navigation, IEnumerable<GameButton> launchers)
         {
             if (opening.Token.IsCancellationRequested || panels.Lifetime.IsCancellationRequested) return;
             if (motion != null && lobby != navigation) ReleaseMotion();
@@ -75,6 +78,9 @@ namespace AstralOath.Client.Home
                 motion = new BindingScope(panels.Lifetime);
                 motion.Add(panels.Lifetime.Register(ReleaseMotion).Dispose);
                 lobby = navigation;
+                if (launchers != null)
+                    foreach (var entry in launchers)
+                        if (entry && entry.gameObject.activeInHierarchy) CoverLauncher(entry, motion);
                 if (lobby)
                 {
                     restingPosition = lobby.anchoredPosition;
@@ -91,35 +97,71 @@ namespace AstralOath.Client.Home
                 _ = SlideAsync(false, ++revision);
             });
             OpenScoped(panels, opening);
+            var canvas = Root.GetComponent<Canvas>();
+            if (!canvas) canvas = Root.AddComponent<Canvas>();
+            if (!Root.GetComponent<GraphicRaycaster>()) Root.AddComponent<GraphicRaycaster>();
+            SortAbovePage(canvas, DrawerOrder);
             _ = SlideAsync(true, mine);
+        }
+
+        private static void SortAbovePage(Canvas canvas, int order)
+        {
+            var host = canvas.transform.parent.GetComponentInParent<Canvas>();
+            if (!host) return;
+            canvas.overrideSorting = true;
+            canvas.sortingLayerID = host.sortingLayerID;
+            canvas.sortingOrder = host.sortingOrder + order;
+            canvas.additionalShaderChannels = host.additionalShaderChannels;
+        }
+
+        private static void CoverLauncher(GameButton entry, BindingScope motion)
+        {
+            // The drawer owns the blue X. Hide both the grid and its badge without
+            // deactivating the page button (deactivation can discard its binding).
+            var group = entry.GetComponent<CanvasGroup>();
+            if (!group) group = entry.gameObject.AddComponent<CanvasGroup>();
+            float alpha = group.alpha;
+            bool hit = group.blocksRaycasts;
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            motion.Add(() =>
+            {
+                if (!group) return;
+                group.alpha = alpha;
+                group.blocksRaycasts = hit;
+            });
         }
 
         private GraphicRaycaster AttachHomeNavigation(RectTransform navigation, BindingScope scope)
         {
             var position = navigation.anchoredPosition;
-            var parentCanvas = navigation.parent.GetComponentInParent<Canvas>();
             var canvas = navigation.GetComponent<Canvas>();
-            if (!canvas) canvas = navigation.gameObject.AddComponent<Canvas>();
             var raycaster = navigation.GetComponent<GraphicRaycaster>();
-            if (!raycaster) raycaster = navigation.gameObject.AddComponent<GraphicRaycaster>();
+            bool addedCanvas = !canvas, addedInput = !raycaster;
+            if (addedCanvas) canvas = navigation.gameObject.AddComponent<Canvas>();
+            if (addedInput) raycaster = navigation.gameObject.AddComponent<GraphicRaycaster>();
             bool overrideSorting = canvas.overrideSorting;
             int sortingOrder = canvas.sortingOrder;
             int sortingLayer = canvas.sortingLayerID;
+            var channels = canvas.additionalShaderChannels;
             bool raycasts = raycaster.enabled;
-            if (parentCanvas)
-            {
-                canvas.overrideSorting = true;
-                canvas.sortingLayerID = parentCanvas.sortingLayerID;
-                canvas.sortingOrder = parentCanvas.sortingOrder + 1;
-            }
+            SortAbovePage(canvas, DrawerOrder + 1);
             scope.Add(() =>
             {
                 if (!navigation) return;
                 navigation.anchoredPosition = position;
-                canvas.sortingLayerID = sortingLayer;
-                canvas.sortingOrder = sortingOrder;
-                canvas.overrideSorting = overrideSorting;
-                raycaster.enabled = raycasts;
+                // Keep drawing and raycasts on the same home canvas after the slide.
+                // Resetting only overrideSorting leaves a second canvas on the strip.
+                if (addedInput) Object.Destroy(raycaster);
+                else raycaster.enabled = raycasts;
+                if (addedCanvas) Object.Destroy(canvas);
+                else
+                {
+                    canvas.sortingLayerID = sortingLayer;
+                    canvas.sortingOrder = sortingOrder;
+                    canvas.overrideSorting = overrideSorting;
+                    canvas.additionalShaderChannels = channels;
+                }
             });
 
             foreach (string key in HomeFeatureLabels.Main)

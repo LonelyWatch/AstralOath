@@ -1239,7 +1239,9 @@ namespace AstralOath.Client.Tests
                 }
                 Assert.That(Page("DevelopmentGmWindow"), Is.Not.Null, "A signed-in Editor account must have a floating GM entry.");
                 Assert.That(Page("DevelopmentGmWindow").Require<GameObject>("panel").activeSelf, Is.False);
-                Assert.That(assets.Loaded.Where(address => !address.StartsWith("character/ui/", StringComparison.Ordinal)).Distinct().Count(), Is.EqualTo(13), "The developer entry and seven first-open dependencies should be resident.");
+                Assert.That(assets.Loaded.Count(address => address == RookieRewardArt.Address), Is.EqualTo(1),
+                    "The GM window preloads the shared reward icons during login.");
+                Assert.That(assets.Loaded.Where(address => address != RookieRewardArt.Address && !address.StartsWith("character/ui/", StringComparison.Ordinal)).Distinct().Count(), Is.EqualTo(13), "The developer entry and seven first-open dependencies should be resident.");
                 Assert.That(server.Calls.Count(x => x == "GET /api/inventory/equipment"), Is.EqualTo(1),
                     "Equipment must load during the login curtain, before the first page opens.");
                 Assert.That(server.Calls.Count, Is.EqualTo(4), string.Join(", ", server.Calls));
@@ -1378,7 +1380,6 @@ namespace AstralOath.Client.Tests
                 yield return WaitForState(() => Page("HeroInventory")?.Require<GameObject>("bag").activeInHierarchy == true,
                     "The bag did not open.");
                 Assert.That(assets.Loaded.Count(address => address == RookieRewardArt.Address), Is.EqualTo(1));
-                beforeClicks++; // Optional inventory reward icons load on the first bag opening.
                 var inventory = Page("HeroInventory");
                 var rows = inventory.Require<ScrollRect>("bagScroll");
                 var sheet = inventory.GetComponent<CanvasGroup>();
@@ -1395,6 +1396,16 @@ namespace AstralOath.Client.Tests
                 Assert.That(entrance, Is.Not.Null, "Reveal the bag list without dimming the header or the full window.");
                 Assert.That(cover.activeInHierarchy, Is.False);
                 yield return WaitForState(() => entrance.alpha == 1f, "Bag entrance did not settle.");
+                if (coverBag)
+                {
+                    var bagHeader=inventory.GetComponentsInChildren<BindingMap>().Single(map =>
+                        AccountHeader.TryGetPage(map,out var page) && page==AccountHeaderPage.Bag);
+                    yield return ClickReady(bagHeader,"more");
+                    var quick=Page("HomeMoreMenu");
+                    yield return ClickReady(quick,"close");
+                    yield return WaitForState(()=>!quick.gameObject.activeInHierarchy,"Drawer did not return to the bag.");
+                    Assert.That(inventory.Require<GameObject>("bag").activeInHierarchy,Is.True);
+                }
                 if (failFirstArtifact)
                 {
                     yield return new WaitUntil(() => server.Calls.Count == 5);

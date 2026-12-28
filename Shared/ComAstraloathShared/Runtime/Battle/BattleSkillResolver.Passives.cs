@@ -136,6 +136,7 @@ namespace AstralOath.Shared.Battle
                     }
                 }
                 if (phase == "battle_start" && !waveStart) ApplyOpeningSets();
+                FlushRevivals();
                 return Changes;
             }
 
@@ -211,6 +212,7 @@ namespace AstralOath.Shared.Battle
                         SetArtifactCounter(target, ArtifactCounter.Stack, 0);
                     StartArtifactTurn(target);
                 }
+                FlushRevivals();
                 return Changes;
             }
 

@@ -43,8 +43,14 @@ namespace AstralOath.Client.Bootstrap
             CancellationToken lifetime)
         {
             var version = Resources.Load<TextAsset>(PlayerBaseline.ResourceName);
-            long bundled = version ? (JsonUtility.FromJson<PlayerBaseline>(version.text)?.contentVersion ?? 0) : 0;
-            screen.Version = FormatVersion(appVersion, bundled.ToString(CultureInfo.InvariantCulture));
+            var baseline = version ? JsonUtility.FromJson<PlayerBaseline>(version.text) : null;
+            long bundled = baseline?.contentVersion ?? 0;
+            string id = baseline?.baselineId;
+            long active = !string.IsNullOrWhiteSpace(id) && id != "." && id != ".." &&
+                id.IndexOfAny(new[] { '/', '\\', ':' }) < 0
+                ? ContentUpdater.ActiveVersionForDisplay(Path.Combine(Application.persistentDataPath, "FoundationContent", id))
+                : 0;
+            screen.Version = InitialVersion(appVersion, bundled, active);
             StartupContent content = null;
             try
             {
@@ -104,7 +110,7 @@ namespace AstralOath.Client.Bootstrap
                     return default;
                 }
 
-                var session = await LoginAsync(content, lifetime, actualVersion);
+                var session = await LoginAsync(content, lifetime, actualVersion, checkNotes: true);
                 if (session == null) return default;
                 var ready = content;
                 content = null; // Transfer only the successfully admitted content owner.
@@ -115,14 +121,17 @@ namespace AstralOath.Client.Bootstrap
 
         // content 为已装载并验证的启动资源，lifetime 是应用生命周期。返回 Task<GameAccountSession>。
         // 换端后依旧需要密码认证和有效选服，资源、补丁和程序集由启动层继续持有。
-        internal async Task<GameAccountSession> LoginAsync(StartupContent content, CancellationToken lifetime, string version = null)
+        internal async Task<GameAccountSession> LoginAsync(StartupContent content, CancellationToken lifetime, string version = null, bool checkNotes = false)
         {
             screen.Version = FormatVersion(appVersion, version ?? content.ReleaseVersion?.ToString(CultureInfo.InvariantCulture)
                 ?? (production ? content.PackageVersion : "Editor"));
             using var display = new BindingScope(lifetime);
             try
             {
-                screen.SetTheme(await ReadThemeAsync(content, display));
+                var theme = await ReadThemeAsync(content, display);
+                screen.SetTheme(theme.image);
+                if (checkNotes && !string.IsNullOrWhiteSpace(theme.settings?.noticeBody))
+                    await ShowNotesOnceAsync(theme.settings, version, lifetime);
                 if (Debug.isDebugBuild) Debug.Log("ASTRAL_ENTRY_LOGIN_READY");
                 while (true)
                 {
@@ -282,20 +291,52 @@ namespace AstralOath.Client.Bootstrap
             }
         }
 
-        private static async Task<Sprite> ReadThemeAsync(StartupContent content, BindingScope display)
+        internal static string InitialVersion(string app, long bundled, long active)
         {
+            long known = active > 0 ? active : bundled;
+            return FormatVersion(app, known > 0 ? known.ToString(CultureInfo.InvariantCulture) : "--");
+        }
+
+        internal static bool ShouldShowNotes(long seen, long current) => current > 0 && current > seen;
+
+        // 一台设备每个激活版本仅确认一次。开发目录没有签名版本，使用公告正文识别本地验收稿。
+        private async Task ShowNotesOnceAsync(Theme theme, string version, CancellationToken token)
+        {
+            if (string.IsNullOrWhiteSpace(theme.noticeTitle) || string.IsNullOrWhiteSpace(theme.noticeSection)) return;
+            bool numbered = long.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out long release);
+            string key = "AstralOath.Entry.Notes." + (numbered ? "release" : "workspace");
+            string marker = numbered ? version : Hash128.Compute(theme.noticeBody).ToString();
+            string previous = PlayerPrefs.GetString(key, "");
+            if (numbered)
+            {
+                long.TryParse(previous, NumberStyles.None, CultureInfo.InvariantCulture, out long seen);
+                if (!ShouldShowNotes(seen, release)) return;
+            }
+            else if (production || Application.isBatchMode || marker == previous) return;
+
+            string body = theme.noticeBody.Replace("\\n", "\n");
+            if (numbered) body = "<color=#F1CF87>R" + version + "</color>　" + body;
+            await screen.ShowNotesAsync(theme.noticeTitle, theme.noticeSection, body, token);
+            token.ThrowIfCancellationRequested();
+            PlayerPrefs.SetString(key, marker);
+            PlayerPrefs.Save();
+        }
+
+        private static async Task<(Sprite image, Theme settings)> ReadThemeAsync(StartupContent content, BindingScope display)
+        {
+            Theme theme = null;
             try
             {
                 var json = await content.Assets.LoadAsync<TextAsset>(ThemeAddress, display);
-                var theme = JsonUtility.FromJson<Theme>(json.text);
+                theme = JsonUtility.FromJson<Theme>(json.text);
                 if (string.IsNullOrEmpty(theme?.backgroundAddress)) throw new InvalidOperationException("Empty title background address.");
-                return await content.Assets.LoadAsync<Sprite>(theme.backgroundAddress, display);
+                return (await content.Assets.LoadAsync<Sprite>(theme.backgroundAddress, display), theme);
             }
             catch (OperationCanceledException) when (display.Token.IsCancellationRequested) { throw; }
             catch (Exception error)
             {
                 Debug.LogWarning("Entry theme unavailable; using built-in background: " + error.GetType().Name);
-                return null;
+                return (null, theme);
             }
         }
 
@@ -321,6 +362,6 @@ namespace AstralOath.Client.Bootstrap
             }
         }
 
-        [Serializable, Preserve] private sealed class Theme { public string backgroundAddress; }
+        [Serializable, Preserve] private sealed class Theme { public string backgroundAddress, noticeTitle, noticeSection, noticeBody; }
     }
 }

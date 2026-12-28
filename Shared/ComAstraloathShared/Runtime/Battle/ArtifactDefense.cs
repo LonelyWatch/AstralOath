@@ -130,12 +130,13 @@ namespace AstralOath.Shared.Battle
                 if (target.Counter(ArtifactCounter.Stack) != 0) return;
                 if (target.ArtifactEffect == "holy_sacrifice")
                 {
-                    if (target.Alive || target.Extinct || ReviveBlocked(target) || !Roll(random, target.ArtifactValue)) return;
+                    if (target.Alive || target.Extinct || HasPendingRevival(target) || ReviveBlocked(target) ||
+                        !Roll(random, target.ArtifactValue)) return;
                     ShowArtifact(target);
                     SetArtifactCounter(target, ArtifactCounter.Stack, 1);
-                    Revive(target, target, 2500);
                     // 原描述未提供防护罩系数，暂按与复活量相同的生命比例处理。
-                    ApplyStatus(target, target, BattleStatusKind.Barrier, 1, ScaleHealth(target.MaximumHealth, 2500));
+                    Revive(target, target, 2500,
+                        () => ApplyStatus(target, target, BattleStatusKind.Barrier, 1, ScaleHealth(target.MaximumHealth, 2500)));
                 }
                 else if (target.ArtifactEffect == "knowledge_seed" && Roll(random, target.ArtifactValue))
                 {

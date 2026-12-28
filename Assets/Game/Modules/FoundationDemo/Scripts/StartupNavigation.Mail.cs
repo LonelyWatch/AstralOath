@@ -256,7 +256,9 @@ namespace AstralOath.Client.FoundationDemo
                 binder.PresentReward = ShowTransferReward;
                 BindMailIcons(binder, scope, rewards);
                 if (cards) binder.ConfigureGearCards(cards.TemplateIcon);
-                BindChatEntries(loaded.Root.GetComponentsInChildren<BindingMap>(true), scope, new HashSet<BindingMap>(), pageHeaders: false);
+                var entries = loaded.Root.GetComponentsInChildren<BindingMap>(true);
+                BindChatEntries(entries, scope, new HashSet<BindingMap>(), pageHeaders: false);
+                BindMenuHeaders(scope, entries, mail: true);
                 initialize = binder.InitializeAsync(scope.Token);
             });
             try { await initialize; }

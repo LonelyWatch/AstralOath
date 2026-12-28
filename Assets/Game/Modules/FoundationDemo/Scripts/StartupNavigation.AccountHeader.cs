@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,8 +32,24 @@ namespace AstralOath.Client.FoundationDemo
             return new HeaderItemBinder(scope, headerTooltip.Get, locale.Resolve, mailSession);
         }
 
+        private readonly HashSet<GameButton> menuLaunchers = new HashSet<GameButton>();
+
+        // Mail lives in its own cached portal. Only its opening may own those buttons.
+        private void BindMenuHeaders(BindingScope scope, BindingMap[] entries, bool mail = false)
+        {
+            var actions = entries.Where(entry => entry.name == NodeLabel.Format("ActionMore") &&
+                (mail || !mailPortal || !entry.transform.IsChildOf(mailPortal.transform))).ToArray();
+            foreach (var entry in actions)
+            {
+                var button = HomeMoreMenuBinder.BindHeader(entry, scope, OpenMore);
+                if (button && menuLaunchers.Add(button)) scope.Add(() => menuLaunchers.Remove(button));
+            }
+            BindFriendMenuDots(actions, scope);
+        }
+
         private void BindAccountHeaders(BindingScope scope, BindingMap[] entries)
         {
+            BindMenuHeaders(scope, entries);
             var headers = entries
                 .Where(map => AccountHeader.TryGetPage(map, out _)).ToArray();
             var items = HeaderItems(scope);

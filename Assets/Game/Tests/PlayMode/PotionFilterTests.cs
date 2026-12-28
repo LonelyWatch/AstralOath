@@ -202,7 +202,7 @@ namespace AstralOath.Client.Tests
         public IEnumerator PotionRetryAppliesOnlyToSelectedInstance([Values(false, true)] bool awakening)
         {
             var roster = new[] { "First", "Second" }.Select(id => new HeroInventoryItem {
-                instanceId = id, templateId = "c1001", level = 50, stars = awakening ? 6 : 5, awakenings = 2
+                instanceId = id, templateId = "c1001", level = awakening ? 60 : 50, stars = awakening ? 6 : 5, awakenings = 2
             }).ToArray();
             var service = new PotionReceipt { Awakening = awakening };
             using var fixture = new Fixture();
@@ -250,8 +250,8 @@ namespace AstralOath.Client.Tests
                 Assert.AreEqual(1, command.quantity);
             }
             Assert.AreEqual(1, fixture.Quantity);
-            Assert.AreEqual((50, awakening ? 6 : 5, 2), (roster[0].level, roster[0].stars, roster[0].awakenings));
-            Assert.AreEqual((50, 6, awakening ? 6 : 2), (roster[1].level, roster[1].stars, roster[1].awakenings));
+            Assert.AreEqual((awakening ? 60 : 50, awakening ? 6 : 5, 2), (roster[0].level, roster[0].stars, roster[0].awakenings));
+            Assert.AreEqual((awakening ? 60 : 50, 6, awakening ? 6 : 2), (roster[1].level, roster[1].stars, roster[1].awakenings));
             var result = fixture.Growth.Require<GameObject>("result");
             var prelude = fixture.Growth.Require<GameObject>("potionPrelude");
             while ((!result.activeInHierarchy || prelude.activeSelf) && Time.realtimeSinceStartupAsDouble < until) yield return null;
@@ -272,7 +272,8 @@ namespace AstralOath.Client.Tests
             bool opened = false;
             fixture.OpenChoice = (_, _) => { opened = true; return Task.CompletedTask; };
             var opening = fixture.Open(awakening, new[] {
-                new HeroInventoryItem { instanceId = "Maxed", templateId = "c1001", level = 60, stars = 6, awakenings = 6 }
+                new HeroInventoryItem { instanceId = "Maxed", templateId = "c1001", level = 60, stars = 6, awakenings = 6 },
+                new HeroInventoryItem { instanceId = "BelowCap", templateId = "c1001", level = 59, stars = 6, awakenings = 5 }
             });
             while (!opening.IsCompleted) yield return null;
             opening.GetAwaiter().GetResult();
@@ -284,9 +285,82 @@ namespace AstralOath.Client.Tests
             Assert.AreEqual(1, fixture.Quantity);
         }
 
+        [UnityTest, Timeout(18000)]
+        public IEnumerator AwakeningStockAndEligibilityFollowTheSelectedHero()
+        {
+            using var fixture = new Fixture();
+            var opening = fixture.Open(true);
+            while (!opening.IsCompleted) yield return null;
+            opening.GetAwaiter().GetResult();
+            var art = ((Dictionary<string, HomeHeroArt.Hero>)typeof(HeroInventoryBinder).GetField("artwork", Members)
+                .GetValue(fixture.Binder))["c1001"];
+            var state = new HeroGrowthState
+            {
+                level = 60, stars = 6, awakenings = 6, skills = Array.Empty<HeroGrowthSkill>(),
+                awakeningSteps = Enumerable.Range(1,6).Select(rank => new HeroGrowthAwakening { rank = rank }).ToArray(),
+                items = new[] { new HeroGrowthItem { itemId = "ma_awakenjump_1", action = "awaken", value = 6, quantity = 1 } }
+            };
+            typeof(HeroInventoryBinder).GetField("growthState", Members).SetValue(fixture.Binder, state);
+            void Paint() => typeof(HeroInventoryBinder).GetMethod("PaintAwakening", Members).Invoke(fixture.Binder, new object[] { art });
+            Paint();
+            var stock = fixture.Growth.Require<GameText>("awakeningPotionStock");
+            var icon = fixture.Growth.Require<Image>("awakeningPotionIcon");
+            var button = fixture.Growth.Require<GameButton>("awakenSubmit");
+            Assert.IsFalse(button.interactable);
+            Assert.IsFalse(stock.gameObject.activeSelf);
+            Assert.IsFalse(icon.gameObject.activeSelf);
+            state.awakenings = 5;
+            state.level = 59;
+            Paint();
+            Assert.IsFalse(button.interactable);
+            state.level = 60;
+            Paint();
+            Assert.IsTrue(button.interactable);
+            Assert.IsTrue(icon.gameObject.activeSelf && stock.gameObject.activeSelf);
+            Assert.AreEqual("1", stock.text);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator PotionConfirmationCanCancelAStalledPreviewAndRetry()
+        {
+            using var fixture = new Fixture();
+            using var page = new SummonClarityTests.Page(null, null, SummonClarityTests.Chinese(), choiceOnly: true);
+            var service = new PotionReceipt { Awakening = true, StallFirstRead = true };
+            Task show = null;
+            fixture.OpenChoice = async (choice, token) =>
+            {
+                using var scope = new BindingScope(token);
+                await (show = page.binder.OpenPotionAsync(scope, choice));
+            };
+            var opening = fixture.Open(true, service: service);
+            while (!opening.IsCompleted) yield return null;
+            opening.GetAwaiter().GetResult();
+            fixture.Use();
+            var root = page.view.Root.transform;
+            var until = Time.realtimeSinceStartupAsDouble + 8;
+            while (!root.Find("ChoiceBox/Selection/Choose") && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            var choose = root.Find("ChoiceBox/Selection/Choose").GetComponent<GameButton>();
+            choose.onClick.Invoke();
+            var popup = root.Find("ChoiceBox/Confirmation");
+            var panel = popup.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
+            var confirm = panel.Require<GameButton>("confirm");
+            confirm.onClick.Invoke();
+            yield return null;
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(popup.gameObject.activeSelf, "Waiting for the skill preview must not trap the confirmation");
+            Assert.Zero(service.Posts.Count);
+            Assert.IsFalse(show.IsCompleted);
+            choose.onClick.Invoke();
+            confirm.onClick.Invoke();
+            while (service.Posts.Count==0 && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.AreEqual(1, service.Posts.Count);
+            Assert.AreEqual(2, fixture.Quantity);
+        }
+
         sealed class PotionReceipt : HttpMessageHandler
         {
-            public bool Awakening;
+            public bool Awakening, StallFirstRead;
             public readonly List<(string route, HeroGrowthCommand command)> Posts = new();
 
             // request 是成长预览或灵药提交请求，token 随窗口关闭取消。返回 Task<HttpResponseMessage>，首次提交模拟 503，重试返回成长回执。
@@ -294,6 +368,11 @@ namespace AstralOath.Client.Tests
             {
                 token.ThrowIfCancellationRequested();
                 bool post = request.Method == HttpMethod.Post;
+                if (!post && StallFirstRead)
+                {
+                    StallFirstRead = false;
+                    await Task.Delay(Timeout.Infinite, token);
+                }
                 if (post)
                 {
                     Posts.Add((request.RequestUri.AbsolutePath, JsonUtility.FromJson<HeroGrowthCommand>(await request.Content.ReadAsStringAsync())));
@@ -301,7 +380,7 @@ namespace AstralOath.Client.Tests
                 }
                 var result = new HeroGrowthState {
                     instanceId = request.RequestUri.Segments[4].TrimEnd('/'), heroId = "c1001",
-                    level = 50, stars = post || Awakening ? 6 : 5, awakenings = post && Awakening ? 6 : 2,
+                    level = Awakening ? 60 : 50, stars = post || Awakening ? 6 : 5, awakenings = post && Awakening ? 6 : 2,
                     awakeningSteps = Enumerable.Range(1, 6).Select(rank => new HeroGrowthAwakening { rank = rank, healthFlat = 60 }).ToArray(),
                     items = new[] { new HeroGrowthItem { itemId = Awakening ? "ma_awakenjump_1" : "ma_gradejump_1",
                         category = "tool", subcategory = "all", action = Awakening ? "awaken" : "ascend", value = 6,

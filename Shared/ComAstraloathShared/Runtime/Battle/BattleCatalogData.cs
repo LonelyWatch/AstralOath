@@ -119,6 +119,36 @@ namespace AstralOath.Shared.Battle
         }
     }
 
+    // 在组队时冻结档位、方向与实际增益。百分比使用万分比单位。
+    public sealed class BattleImprint
+    {
+        public BattleImprint(int rank, bool self, string direction, string kind, int value)
+        {
+            Rank = rank;
+            Self = self;
+            Direction = direction;
+            Kind = kind;
+            Value = value;
+        }
+
+        public int Rank { get; }
+        public bool Self { get; }
+        public string Direction { get; }
+        public string Kind { get; }
+        public int Value { get; }
+
+        // 配表同时提供固定值和百分比。名册与对局按同一规则转换为战斗属性键。
+        public static string CatalogKind(string stat) => stat switch
+        {
+            "攻击力" => "attack", "攻击力 %" => "attackPct", "生命值" => "health", "生命值 %" => "healthPct",
+            "防御力" => "defense", "防御力 %" => "defensePct", "速度" => "speed", "暴击率" => "critChanceBp",
+            "效果命中" => "effectivenessBp", "效果抗性" => "resistanceBp", "夹攻率" => "dualChanceBp",
+            _ => throw new ArgumentException("Unsupported imprint stat " + stat)
+        };
+
+        internal bool Applies(bool owner, int slot) => Self ? owner : !owner && Direction.IndexOf((char)('0' + slot)) >= 0;
+    }
+
     public sealed class BattleOwnedHero
     {
         public BattleOwnedHero(string heroId, int level, int stars, int awakenings,
@@ -127,8 +157,9 @@ namespace AstralOath.Shared.Battle
 
         public BattleOwnedHero(string heroId, int level, int stars, int awakenings,
             ArtifactTemplate artifact, int artifactLevel, IReadOnlyList<EquipmentPiece> equipment,
-            IReadOnlyDictionary<string, int> skillRanks = null)
+            IReadOnlyDictionary<string, int> skillRanks = null, BattleImprint imprint = null)
         {
+            Imprint = imprint;
             SkillRanks = skillRanks == null ? null : new System.Collections.ObjectModel.ReadOnlyDictionary<string,int>(
                 skillRanks.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
             HeroId = heroId;
@@ -147,18 +178,20 @@ namespace AstralOath.Shared.Battle
         public ArtifactTemplate Artifact { get; }
         public int ArtifactLevel { get; }
         public IReadOnlyList<EquipmentPiece> Equipment { get; }
+        public BattleImprint Imprint { get; }
         public IReadOnlyDictionary<string,int> SkillRanks { get; }
     }
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 40;
+        public const uint RulesVersion = 41;
+        public const uint ImmediateRevivalRulesVersion = 40;
         public const uint PreviousRulesVersion = 39;
 
         /// <summary>校验服务端保存的战斗能否按原规则继续。</summary>
         /// <param name="version">uint，已保存的规则版本。</param>
         /// <returns>bool，当前版本和仍可恢复的上一版本返回 true。</returns>
-        public static bool SupportsRules(uint version) => version == RulesVersion || version == PreviousRulesVersion;
+        public static bool SupportsRules(uint version) => version == RulesVersion || version == ImmediateRevivalRulesVersion || version == PreviousRulesVersion;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 
@@ -290,9 +323,13 @@ namespace AstralOath.Shared.Battle
                     definitions.Add(id, hero);
                 }
                 if (ownedHero?.SkillRanks != null) skillRanks.Add(prefix + slot, ownedHero.SkillRanks);
+                var team = side == BattleSide.Ally ? owned : defenders;
+                var bonuses = team?.Where(member => member.Imprint != null)
+                    .Where(member => member.Imprint.Applies(ReferenceEquals(member, ownedHero), slot))
+                    .Select(member => member.Imprint).ToArray();
                 return BattleUnit.CreateHero(prefix + slot, hero, new BattleSlot(side, slot), ownedHero?.Level ?? row.level,
                     ownedHero?.Stars ?? row.stars, ownedHero?.Awakenings ?? row.awakenings, ownedHero?.Artifact,
-                    ownedHero?.ArtifactLevel ?? 0, ownedHero?.Equipment, ownedHero?.SkillRanks);
+                    ownedHero?.ArtifactLevel ?? 0, ownedHero?.Equipment, ownedHero?.SkillRanks, bonuses);
             }
         }
 

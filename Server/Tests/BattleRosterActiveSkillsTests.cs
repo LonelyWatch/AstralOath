@@ -185,7 +185,7 @@ public sealed class BattleRosterActiveSkillsTests
         if (revive)
         {
             var revived = Assert.Single(cast.Events, e => e.Kind == BattleFlowEventKind.UnitRevived && e.TargetId == "enemy1");
-            Assert.True(damage.Sequence < revived.Sequence && revived.Sequence < heal.Sequence);
+            Assert.True(damage.Sequence < heal.Sequence && heal.Sequence < revived.Sequence);
             Assert.Equal(5000, cast.Snapshot.GetUnit("enemy1").CurrentHealth);
         }
         else Assert.Equal(0, cast.Snapshot.GetUnit("enemy1").CurrentHealth);

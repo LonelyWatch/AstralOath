@@ -5,6 +5,7 @@ using AstralOath.Server.Battle;
 using AstralOath.Server.BattleRecords;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
+using AstralOath.Server.Inventory;
 using AstralOath.Shared.Battle;
 using MySqlConnector;
 
@@ -23,7 +24,7 @@ internal sealed partial class ArenaStore
         await RequireMember(connection, transaction, id, player.Id, token);
         await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
-        if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
+        if (room.Rule is not ("basic" or "draft")) throw new ArenaProblem(409, "draft_rule_unsupported");
         var draft = await LoadDraft(connection, transaction, id, token);
         await RequireIdleDraft(connection, transaction, draft, catalog, token);
         var members = await Members(connection, transaction, id, token);
@@ -58,7 +59,7 @@ internal sealed partial class ArenaStore
         await RequireMember(connection, transaction, id, player.Id, token);
         await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
-        if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
+        if (room.Rule is not ("basic" or "draft")) throw new ArenaProblem(409, "draft_rule_unsupported");
         var draft = await LoadDraft(connection, transaction, id, token);
         await RequireIdleDraft(connection, transaction, draft, catalog, token);
 
@@ -108,7 +109,7 @@ internal sealed partial class ArenaStore
         var room = await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
         await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
-        if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
+        if (room.Rule is not ("basic" or "draft")) throw new ArenaProblem(409, "draft_rule_unsupported");
         var draft = await LoadDraft(connection, transaction, id, token);
         await RequireIdleDraft(connection, transaction, draft, catalog, token);
         var members = await Members(connection, transaction, id, token);
@@ -184,7 +185,7 @@ internal sealed partial class ArenaStore
             await Commit(transaction, token);
             return current.StartView(player, catalog);
         }
-        if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
+        if (room.Rule is not ("basic" or "draft")) throw new ArenaProblem(409, "draft_rule_unsupported");
         await RequireIdleDraft(connection, transaction, current, catalog, token);
         var members = await Members(connection, transaction, id, token);
         var left = members.FirstOrDefault(m => m.Seat == 1)?.Player;
@@ -200,15 +201,44 @@ internal sealed partial class ArenaStore
         }
         if (catalog.EligibleHeroIds.Length < MinimumHeroesForDraft + 2 * room.PrebanCount)
             throw new ArenaProblem(409, "draft_catalog_insufficient");
+        var host = new ArenaDraftSeat { Player = left };
+        var guest = new ArenaDraftSeat { Player = right };
+        int prebanCount = room.PrebanCount;
+        if (room.Rule == "basic")
+        {
+            var inventory = new InventoryStore(connectionString, catalog.Artifacts, catalog);
+            try
+            {
+                foreach (var seat in new[] { host, guest }.OrderBy(s => s.Player.Id, StringComparer.Ordinal))
+                {
+                    string owner = seat.Player.Id;
+                    await InventoryStore.LockInventoryOwner(connection, transaction, owner, token);
+                    await SimulationHeroCount(connection, transaction, owner, catalog, true, token);
+                    var ids = new List<string>();
+                    using (var query = Command(connection, transaction, """
+                        SELECT instance_id, template_id FROM inventory_hero
+                        WHERE player_id=@owner AND realm_id=@realm ORDER BY acquisition_order;
+                        """, ("@owner", owner), ("@realm", EntryEndpoints.RealmId)))
+                    await using (var reader = await query.ExecuteReaderAsync(token))
+                        while (await reader.ReadAsync(token))
+                            if (catalog.IsSelectable(reader.GetString(1))) ids.Add(reader.GetString(0));
+                    var heroes = await inventory.ReadBattleLoadouts(connection, transaction, owner, ids.ToArray(), token);
+                    seat.FreezeRoster(catalog, heroes);
+                    // Even if all bans and all ten snake picks overlap this smaller roster, the last pick must remain legal.
+                    prebanCount = Math.Min(prebanCount, (seat.Roster!.Count - MinimumHeroesForDraft) / 2);
+                }
+            }
+            catch (EntryProblem e) { throw new ArenaProblem(e.Status, e.Code); }
+        }
         var draft = new ArenaDraft
         {
             Id = Guid.NewGuid().ToString("N"), RoomId = id, StartRequestId = key, StartedBy = player.Id,
             PresentationArchiveId = catalog.PresentationArchiveId,
-            PrebanCount = room.PrebanCount, FirstPick = room.FirstPick, BanProtection = room.BanProtection,
+            PrebanCount = prebanCount, FirstPick = room.FirstPick, BanProtection = room.BanProtection,
             ContentHash = catalog.ContentHash, BattleRulesVersion = BattlePreviewFactory.RulesVersion,
             Seed = ArenaBattleCatalog.NewSeed(),
-            Phase = room.PrebanCount == 0 ? "pick" : "preban",
-            Host = new ArenaDraftSeat { Player = left }, Guest = new ArenaDraftSeat { Player = right }
+            Phase = prebanCount == 0 ? "pick" : "preban",
+            Host = host, Guest = guest
         };
         draft.ResetDeadline(DateTimeOffset.UtcNow);
         {
@@ -294,7 +324,7 @@ internal sealed partial class ArenaStore
         {
             if (previousPhase != "battle" && draft.Phase == "battle")
             {
-                var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation,draft.BattleRulesVersion);
+                var opening=draft.StartBattle(catalog);
                 SynchronizeClock(draft, opening.Read(0).Snapshot,
                     catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
                 await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);
@@ -388,7 +418,7 @@ internal sealed partial class ArenaStore
     {
         if (draft.ContentHash != catalog.ContentHash || !BattlePreviewFactory.SupportsRules(draft.BattleRulesVersion))
             throw new ArenaProblem(409, "battle_content_mismatch");
-        var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation, draft.BattleRulesVersion);
+        var room = draft.StartBattle(catalog);
         await EnsureBattleRecord(connection, transaction, draft, catalog, room, token);
         using var command = Command(connection, transaction, """
             SELECT side, payload FROM arena_battle_command WHERE draft_id = @draft ORDER BY sequence;
@@ -419,6 +449,7 @@ internal sealed partial class ArenaStore
             new
             {
                 host = draft.Host.Formation, guest = draft.Guest.Formation,
+                hostBuilds = draft.Host.SelectedBuilds(), guestBuilds = draft.Guest.SelectedBuilds(),
                 firstPick = draft.FirstPick,
                 hostPrebans = draft.Host.Prebans, guestPrebans = draft.Guest.Prebans,
                 hostPicks = draft.Host.Picks, guestPicks = draft.Guest.Picks,
@@ -468,7 +499,7 @@ internal sealed partial class ArenaStore
         if (draft.AdvanceExpired(catalog, DateTimeOffset.UtcNow) == 0) return;
         if (draft.Phase == "battle")
         {
-            var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation,draft.BattleRulesVersion);
+            var opening=draft.StartBattle(catalog);
             SynchronizeClock(draft, opening.Read(0).Snapshot,
                 catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);

@@ -50,15 +50,19 @@ public sealed class DungeonWaveTests
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
     }
 
-    /// <summary>version 指示原战斗规则，legacy 指示未启用怪物加权，restore 指示还原旧局。返回 void，核对恢复后选敌和续战。</summary>
+    /// <summary>version 指示战斗规则，targeting 为空表示新局，否则按该版本还原旧局。核对恢复后选敌和续战。</summary>
     [Theory]
-    [InlineData(40u, false, false)]
-    [InlineData(40u, false, true)]
-    [InlineData(39u, false, true)]
-    [InlineData(39u, true, true)]
-    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(uint version, bool legacy, bool restore)
+    [InlineData(41u, null)]
+    [InlineData(40u, "targeting.v5.dungeon.weighted.v1")]
+    [InlineData(40u, "targeting.v4.dungeon.weighted.v1")]
+    [InlineData(40u, "targeting.v3.dungeon.weighted.v1")]
+    [InlineData(39u, "targeting.v3.dungeon.weighted.v1")]
+    [InlineData(39u, "targeting.v3")]
+    public void MonsterOpeningRestoresItsTargetingPolicyAndAcceptsTheNextCommand(uint version, string? targeting)
     {
         var battle = new DungeonBattle();
+        bool restore = targeting != null;
+        bool legacy = targeting == "targeting.v3";
         var source = Source();
         source["definitions"]![0]!["element"] = "Fire";
         source["templates"]![0]!["stats"]!["speed"] = 180;
@@ -67,7 +71,7 @@ public sealed class DungeonWaveTests
             new BattleOwnedHero(slot == 1 ? "c1001" : "c1004", 60, 6, 6))).ToArray();
         var ordered = allies.OrderBy(hero => hero.Slot).ToArray();
         var frozen = battle.FreezeMonsters();
-        var hash = restore ? PreviousRulesHash(battle, legacy ? "targeting.v3" : "targeting.v3.dungeon.weighted.v1", version) : battle.RulesHash;
+        var hash = targeting != null ? PreviousRulesHash(battle, targeting, version) : battle.RulesHash;
         Assert.Equal(restore, hash != battle.RulesHash);
         var ai = new BattleAiPolicy(battle.Catalog);
         var slots = new HashSet<int>();

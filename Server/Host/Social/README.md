@@ -12,6 +12,8 @@
 
 ## 好友
 
+好友申请创建或撤回后，事务提交成功才向接收方当前区服的在线连接发送 `{"kind":"heartbeat","friendsChanged":true}`。通知不携带申请人或数量。聊天、会话复查和好友变化共用有界唤醒信号，各自保留变化标记。客户端收到标记或重连时按 `GET /api/friends` 恢复真实状态，接受或拒绝后由操作者按回执刷新。无需新增数据库表。
+
 启用前应用 [070Friends.sql](../Foundation/Migrations/070Friends.sql)，[运行权限](../Foundation/README.md)与资料查询一并更新。好友接口与资料共用 Bearer 和区服校验，服务端从会话确定操作者。未认证返回 401，操作者跨区返回 403。
 
 - `GET /api/friends?page=0` 返回 `{capacity,requestCapacity,friends,incoming,outgoing,recommendations}`。好友容量为 20，项目暂定收到和发出的未处理申请各限 20。好友和申请按添加或申请时间倒序。推荐排除本人、已有好友和双向待处理申请，按最近进服时间倒序，每页最多 10 人。非负 `page` 仅切换推荐，超出末页则循环。

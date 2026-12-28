@@ -37,7 +37,7 @@ namespace AstralOath.Client.Home
         } : section switch
         {
             "level"=>"growth_1","promotion"=>"growth_1","awakening"=>"growth_2",
-            "imprint"=>"growth_3","skill"=>"growth_4",_=>"infounit1_2"
+            "imprint"=>"growth_3","memory"=>"growth_3","skill"=>"growth_4",_=>"infounit1_2"
         };
         T G<T>(string key) where T:UnityEngine.Object => growth.Require<T>(key);
         T Inv<T>(string key) where T:UnityEngine.Object => inventoryMap.Require<T>(key);
@@ -217,7 +217,10 @@ namespace AstralOath.Client.Home
             });
             Inv<GameButton>("growthHeroTab").BindBack(scope,()=>SwitchOverview(true));
             Inv<GameButton>("growthEquipmentTab").BindBack(scope,()=>SwitchOverview(false));
-            foreach(var id in new[]{"level","skill","imprint","awakening"})
+            BindMemoryPage(scope);
+            BindImprintEffects(scope);
+            Inv<GameButton>("growthOpenimprint").BindBack(scope,()=>OpenGrowth("memory"));
+            foreach(var id in new[]{"level","skill","awakening"})
                 Inv<GameButton>("growthOpen"+id).BindBack(scope,()=>OpenGrowth(id));
             Inv<GameButton>("growthInspectImprint").BindBack(scope,()=>OpenGrowth("imprint"));
             for(int i=0;i<3;i++)
@@ -322,8 +325,21 @@ namespace AstralOath.Client.Home
             PaintSpecialty();
             if(!growth || art==null) return;
             var same=growthState?.instanceId==selected.instanceId && growthState.heroId==selected.templateId;
-            SetSprite(Inv<Image>("growthImprintIcon"),art.imprintFormation);
-            Inv<GameText>("growthImprintTitle").text=(art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
+            int imprintRank = same ? growthState.imprintRank : selected.imprintRank;
+            var mark = Inv<Image>("growthImprintIcon");
+            SetSprite(mark,MemoryMark(imprintRank));
+            mark.color=MemoryColor(imprintRank);
+            var locked=mark.transform.parent.Find(NodeLabel.Path("Imprint locked"));
+            var status=mark.transform.parent.Find(NodeLabel.Path("Imprint state"))?.GetComponent<GameText>();
+            if(locked)locked.gameObject.SetActive(imprintRank==0);
+            if(status)
+            {
+                status.text=imprintRank>0 ? MemoryGrade(imprintRank) : locale.Resolve("home.catalog.imprint.locked");
+                status.color=mark.color;
+            }
+            Inv<GameText>("growthImprintTitle").text=imprintRank>0
+                ? MemoryBonus(imprintRank)
+                : (art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
             for(int i=0;i<3;i++)
             {
                 var skill=art.skills?.ElementAtOrDefault(i);
@@ -423,16 +439,27 @@ namespace AstralOath.Client.Home
             if (selected==null || (destination!="imprint" && growthApi==null) || sending) return;
             var opening=screen;
             string id=selected.instanceId;
-            section=destination;chosenSkill=0;chosenNode=0;allSkillCosts=false;
-            ingredients.Clear();promotionItemId=null;pendingCommand=null;growthTooltip.Hide();
-            string panel=destination=="imprint"?"imprintModal":"page";
-            Node(panel).SetActive(true);
             if(destination=="imprint")
             {
+                if(section!="memory")section="imprint";
+                growthTooltip.Hide();
+                Node("imprintModal").SetActive(true);
                 PaintImprint(artwork[selected.templateId]);
-                await fadeGrowth(Node(panel),true);
+                var enter=fadeGrowth(Node("imprintModal"),true);
+                if(growthApi!=null && growthState?.instanceId!=id)
+                {
+                    await LoadOverview(id);
+                    if(opening==screen && selected?.instanceId==id && Node("imprintModal").activeSelf)
+                        PaintImprint(artwork[selected.templateId]);
+                }
+                await enter;
                 return;
             }
+            if(destination=="memory") _=PrepareMemoryAudioAsync(opening);
+            section=destination;chosenSkill=0;chosenNode=0;allSkillCosts=false;
+            ingredients.Clear();promotionItemId=null;pendingCommand=null;growthTooltip.Hide();
+            string panel="page";
+            Node(panel).SetActive(true);
             int version=++growthRead;
             // Reserve input immediately, but leave the roster visible until the quote can be drawn.
             var page=Node(panel);
@@ -477,6 +504,7 @@ namespace AstralOath.Client.Home
         async Task CloseGrowth()
         {
             if(!growth) return;
+            if(!Node("imprintModal").activeSelf && CloseMemoryOverlay())return;
             string panel=Node("result").activeSelf?"result":Node("imprintModal").activeSelf?"imprintModal":"page";
             if (sending && panel!="result") return;
             if (!Node(panel).activeSelf) return;
@@ -496,6 +524,12 @@ namespace AstralOath.Client.Home
             var surface=Node(panel);
             if(!await fadeGrowth(surface,false) || !surface) return;
             surface.SetActive(false);
+            if(panel=="imprintModal")
+            {
+                HideImprintEffects();
+                if(section=="memory")return;
+            }
+            if(section=="memory")HideMemoryPage();
             if(panel=="result") {resultPortrait.SetVisible(false);PaintGrowth();return;}
             section=null;pendingCommand=null;ingredients.Clear();trainingPortrait.SetVisible(false);
             SetGrowthTopBar("hero",growthState);SetDetail();

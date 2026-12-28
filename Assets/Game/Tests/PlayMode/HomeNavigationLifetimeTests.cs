@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using AstralOath.Client.FoundationDemo;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -105,7 +106,29 @@ namespace AstralOath.Client.Tests
             }
             binder=new HomeWindowBinder(home,locale,_=>Visit("arena"),OpenMenu,_=>Task.CompletedTask,null);
             binder.OpenShop=_=>Visit("shop");
-            binder.ConfigureNavigation(null,_=>Visit("summon"),null);
+            FeatureNotice notice=null;
+            Task Notify(string key,CancellationToken token)
+            {
+                var layer=new GameObject(NodeLabel.Format("Notice"),typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
+                var rect=(RectTransform)layer.transform;
+                rect.SetParent(canvas.transform,false);
+                rect.anchorMin=Vector2.zero;
+                rect.anchorMax=Vector2.one;
+                rect.offsetMin=rect.offsetMax=Vector2.zero;
+                var sorting=layer.GetComponent<Canvas>();
+                sorting.overrideSorting=true;
+                sorting.sortingOrder=220;
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/FeatureNotice.prefab");
+                notice=FeatureNotice.ForInstance(Object.Instantiate(prefab,rect,false));
+                var scope=new BindingScope(token);
+                new FeatureNoticeBinder(notice).Open(scope,HomeFeatureLabels.Text(key),"功能尚未完成","点击关闭",()=>{
+                    scope.Dispose();
+                    Object.Destroy(layer);
+                    notice=null;
+                });
+                return Task.CompletedTask;
+            }
+            binder.ConfigureNavigation(null,_=>Visit("summon"),Notify);
             try
             {
                 binder.OpenAsync(screen).GetAwaiter().GetResult();
@@ -201,6 +224,24 @@ namespace AstralOath.Client.Tests
                     Assert.That(menu.Root.activeInHierarchy,Is.False);
                     Assert.That(navigation.parent,Is.SameAs(originalParent));
                     Assert.That(navigation.anchoredPosition,Is.EqualTo(originalPosition));
+                    // The unavailable feature covers the lobby with a separate sorted canvas.
+                    // Its dismissal must leave the same drawing and input owners as a fresh home.
+                    Click(home.Feature(round==1?"side_story":"episode"));
+                    Assert.That(notice,Is.Not.Null);
+                    yield return new WaitForSecondsRealtime(.2f);
+                    Click(notice.Dismiss);
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Assert.That(notice,Is.Null);
+                    Canvas.ForceUpdateCanvases();
+                    foreach(var id in HomeFeatureLabels.Main)
+                    {
+                        Graphic label=home.Root.GetComponent<BindingMap>().Require<GameText>("featureLabel."+id);
+                        Assert.That(label.canvas,Is.SameAs(canvas.GetComponent<Canvas>()),id+" retained drawer canvas");
+                        Assert.That(label.canvasRenderer.cull,Is.False,id);
+                        Assert.That(label.canvasRenderer.GetInheritedAlpha(),Is.GreaterThan(.01f),id);
+                    }
+                    var input=navigation.GetComponent<GraphicRaycaster>();
+                    Assert.That(input && input.enabled,Is.False,"The drawer's temporary input layer is still active.");
                     yield return Capture(canvas,"home-after-close-"+round);
                     foreach(var route in counts.Keys.ToArray())
                     {
@@ -245,6 +286,76 @@ namespace AstralOath.Client.Tests
                 }
             }
             finally {overlay?.Dispose();Object.Destroy(canvas);if(events)Object.Destroy(events);}
+        }
+
+        [UnityTest]
+        public IEnumerator OtherPagesSlideQuickMenuAboveContentAndReturnToPage()
+        {
+            var canvas=new GameObject(NodeLabel.Format("Quick menu host"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1920,1080);
+            scaler.matchWidthOrHeight=1;
+            var events=EventSystem.current?null:new GameObject(NodeLabel.Format("Quick menu input"),typeof(EventSystem));
+            using var screen=new BindingScope(CancellationToken.None);
+            var panels=new UIPanelBase.Panels(screen.Token);
+            var registry=new UIViewRegistry();
+            registry.Register<HomeMoreMenu>();
+            var loading=registry.CreateAsync<HomeMoreMenu>(new Assets(),canvas.transform,screen);
+            while(!loading.IsCompleted)yield return null;
+            var menu=loading.GetAwaiter().GetResult();
+            menu.Root.SetActive(false);
+            using var opening=new BindingScope(screen.Token);
+            try
+            {
+                // Cached menu precedes later pages and the mail overlay in hierarchy order.
+                var page=new GameObject(NodeLabel.Format("Mail test page"),typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster),typeof(Image));
+                var rect=(RectTransform)page.transform;
+                rect.SetParent(canvas.transform,false);
+                rect.anchorMin=Vector2.zero;
+                rect.anchorMax=Vector2.one;
+                rect.offsetMin=rect.offsetMax=Vector2.zero;
+                var sorting=page.GetComponent<Canvas>();
+                sorting.overrideSorting=true;
+                sorting.sortingOrder=100;
+                yield return null;
+                int visits=0;
+                var menuMap=menu.Root.GetComponent<BindingMap>();
+                var drawer=menuMap.Require<RectTransform>("drawer");
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab");
+                var source=prefab.GetComponentsInChildren<BindingMap>(true).Single(m=>m.name==NodeLabel.Format("ActionMore"));
+                var entry=Object.Instantiate(source,rect,false);
+                entry.name=source.name;
+                var area=(RectTransform)entry.transform;
+                area.anchorMin=area.anchorMax=area.pivot=Vector2.one;
+                area.sizeDelta=new Vector2(102,99);
+                area.anchoredPosition=Vector2.zero;
+                var button=entry.Require<GameButton>("button");
+                Assert.That(button.enabled,Is.False);
+                var binder=new HomeMoreMenuBinder(menu,null,_=>Task.CompletedTask,_=>{visits++;return Task.CompletedTask;},opening.Dispose);
+                HomeMoreMenuBinder.BindHeader(entry,screen,_=>{
+                    binder.Open(opening,panels,null,new[]{button});
+                    return Task.CompletedTask;
+                });
+                yield return null; // The cloned graphic needs its first canvas depth before raycasting.
+                Click(button);
+                Assert.That(button.GetComponent<CanvasGroup>().alpha,Is.Zero,"The grid and its badge must clear the blue X.");
+                Assert.That(drawer.anchoredPosition.x,Is.GreaterThan(0));
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(drawer.anchoredPosition.x,Is.EqualTo(0).Within(.1f));
+                Click(menu.Feature("summon"));
+                Assert.That(visits,Is.EqualTo(1));
+                Click(menuMap.Require<GameButton>("close"));
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(menu.Root.activeSelf,Is.False);
+                Assert.That(page.activeInHierarchy,Is.True);
+                Assert.That(button.GetComponent<CanvasGroup>().alpha,Is.EqualTo(1f));
+                Assert.That(button.GetComponent<CanvasGroup>().blocksRaycasts,Is.True);
+                screen.Dispose();
+                Assert.That(button.enabled || button.targetGraphic.raycastTarget,Is.False);
+            }
+            finally {Object.Destroy(canvas);if(events)Object.Destroy(events);}
         }
 
         static void Click(GameButton button)

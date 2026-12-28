@@ -179,9 +179,9 @@ public sealed class HeroGrowthTests
             new { requestId = SocialFixture.Id(), action = "set", key, value });
         const string penguin = "ma_m8011", awaken = "ma_awakenjump_1", ascend = "ma_gradejump_1", mola = "ma_moragora1";
         await Grant("gold", 1000000);
-        await Grant(penguin, 100);
+        await Grant(penguin, 300);
         await Grant(promotion.GetProperty("itemId").GetString()!, promotion.GetProperty("quantity").GetInt32());
-        await Grant(awaken, 1);
+        await Grant(awaken, 2);
         await Grant(ascend, 1);
         await Grant(mola, 100);
         object action(string kind, string? item = null) => new { requestId = SocialFixture.Id(), action = kind, itemId = item, quantity = 1 };
@@ -203,8 +203,34 @@ public sealed class HeroGrowthTests
         Assert.Equal(maxLevel.GetProperty("gold").GetInt32() - promotion.GetProperty("gold").GetInt32(), promoted.GetProperty("gold").GetInt32());
         var ascended = await SocialFixture.Post(player,path,action("ascend",ascend));
         Assert.Equal(6, ascended.GetProperty("stars").GetInt32());
-        var awakened = await SocialFixture.Post(player,path,action("awaken",awaken));
+        // 飞翔的灵药只升星。用正常升级接口验证六星 59 级与 60 级的觉醒边界。
+        async Task<JsonElement> FeedTo(JsonElement state, int target)
+        {
+            int from = state.GetProperty("level").GetInt32();
+            int remaining = state.GetProperty("levels").EnumerateArray()
+                .Where(x => x.GetProperty("level").GetInt32() >= from && x.GetProperty("level").GetInt32() < target)
+                .Sum(x => x.GetProperty("xp").GetInt32()) - state.GetProperty("xp").GetInt32();
+            var result = await SocialFixture.Post(player, path, new { requestId = SocialFixture.Id(), action = "level",
+                itemId = penguin, quantity = (remaining + value - 1) / value });
+            Assert.Equal(target, result.GetProperty("level").GetInt32());
+            return result;
+        }
+        int Potions(JsonElement state) => state.GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("itemId").GetString() == awaken).GetProperty("quantity").GetInt32();
+        var almost = await FeedTo(ascended, 59);
+        await Reject(player, path, action("awaken", awaken), "hero_cannot_awaken");
+        var rejected = await SocialFixture.Get(player, path);
+        Assert.Equal(2, Potions(rejected));
+        Assert.Equal(0, rejected.GetProperty("awakenings").GetInt32());
+        Assert.Equal(almost.GetProperty("gold").GetInt32(), rejected.GetProperty("gold").GetInt32());
+        await FeedTo(rejected, 60);
+        var use = action("awaken", awaken);
+        var awakened = await SocialFixture.Post(player, path, use);
         Assert.Equal(6, awakened.GetProperty("awakenings").GetInt32());
+        Assert.Equal(1, Potions(awakened));
+        Assert.Equal(1, Potions(await SocialFixture.Post(player, path, use)));
+        await Reject(player, path, action("awaken", awaken), "hero_cannot_awaken");
+        Assert.Equal(1, Potions(await SocialFixture.Get(player, path)));
         var skill = awakened.GetProperty("skills")[0];
         Assert.True(skill.GetProperty("steps").GetArrayLength() > 0);
         var enhanced = await SocialFixture.Post(player,path,new { requestId=SocialFixture.Id(),action="skill",
@@ -228,7 +254,7 @@ public sealed class HeroGrowthTests
         var steps = shared.awakeningSteps.Where(s => s.heroId == rows.id).OrderBy(s => s.rank)
             .Select(s => new AstralOath.Shared.Battle.HeroAwakeningStep(s.rank,s.attackFlat,s.healthFlat,s.attackPercentBp,s.healthPercentBp,
                 s.defensePercentBp,s.speedFlat,s.critChanceBp,s.critDamageBp,s.effectivenessBp,s.effectResistanceBp)).ToArray();
-        var stats = AstralOath.Shared.Battle.HeroStatCalculator.Calculate(growth,cap,6,6,steps);
+        var stats = AstralOath.Shared.Battle.HeroStatCalculator.Calculate(growth,60,6,6,steps);
         Assert.Equal(stats.MaxHealth,actor.GetProperty("stats").GetProperty("maxHealth").GetInt32());
         Assert.Equal(stats.Attack,actor.GetProperty("stats").GetProperty("attack").GetInt32());
         await using var frozenDb = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
@@ -238,7 +264,7 @@ public sealed class HeroGrowthTests
         read.Parameters.AddWithValue("@p",playerId);
         using var frozen = System.Text.Json.JsonDocument.Parse((string)(await read.ExecuteScalarAsync())!);
         Assert.Equal(1,frozen.RootElement[0].GetProperty("skillRanks").GetProperty(skill.GetProperty("skillId").GetString()!).GetInt32());
-        Assert.Equal(cap, actor.GetProperty("level").GetInt32());
+        Assert.Equal(60, actor.GetProperty("level").GetInt32());
     }
 
     [MySqlFact]

@@ -37,7 +37,7 @@ internal sealed partial class InventoryStore
                 {
                     if (selected.Length >= roster.Length || selected.Any(h => !h.CanTransfer))
                         throw new EntryProblem(409, "hero_transfer_blocked");
-                    await TransferHeroes(db, tx, player, request, selected, ct);
+                    await ConsumeHeroCopies(db, tx, player, request, selected, ct, imprint: false);
                 }
                 else await SetHeroFlag(db, tx, player, selected[0], input, ct);
 
@@ -81,15 +81,19 @@ internal sealed partial class InventoryStore
             """, ct, ("@id",hero.InstanceId), ("@enabled",action.Enabled));
     }
 
-    private static async Task TransferHeroes(MySqlConnection db, MySqlTransaction tx, string player,
-        string request, OwnedHero[] selected, CancellationToken ct)
+    // selected 是已校验可消耗的英雄实例。传送和刻印均保留已获取记录、返还花，只有传送发放金币及银光传承石。
+    private static async Task ConsumeHeroCopies(MySqlConnection db, MySqlTransaction tx, string player,
+        string request, OwnedHero[] selected, CancellationToken ct, bool imprint)
     {
         var rewards = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var hero in selected)
         {
-            rewards["gold"] = checked(rewards.GetValueOrDefault("gold") + hero.TransferGold);
-            const string stone = "silverTransmitStones";
-            rewards[stone] = checked(rewards.GetValueOrDefault(stone) + hero.TransferStones);
+            if (!imprint)
+            {
+                rewards["gold"] = checked(rewards.GetValueOrDefault("gold") + hero.TransferGold);
+                const string stone = "silverTransmitStones";
+                rewards[stone] = checked(rewards.GetValueOrDefault(stone) + hero.TransferStones);
+            }
             rewards[hero.TransferFlower] = checked(rewards.GetValueOrDefault(hero.TransferFlower) + hero.TransferFlowers);
             using var remove = Command(db, tx, """
                 DELETE FROM inventory_hero WHERE player_id=@player AND realm_id=@realm AND instance_id=@id;

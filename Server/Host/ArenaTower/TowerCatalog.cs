@@ -22,10 +22,10 @@ internal sealed record TowerStage(int Stage, int Level, int Reward, TowerDefende
 }
 
 internal sealed record TowerHero(string InstanceId, string HeroId, int Slot, int Level, int Stars,
-    int Awakenings, string? ArtifactId, int ArtifactLevel, IReadOnlyList<EquipmentPiece> Equipment, IReadOnlyDictionary<string,int>? SkillRanks = null)
+    int Awakenings, string? ArtifactId, int ArtifactLevel, IReadOnlyList<EquipmentPiece> Equipment, IReadOnlyDictionary<string,int>? SkillRanks = null, BattleImprint? Imprint = null)
 {
     internal static TowerHero Freeze(string id, int slot, BattleOwnedHero hero) =>
-        new(id, hero.HeroId, slot, hero.Level, hero.Stars, hero.Awakenings, hero.Artifact?.Id, hero.ArtifactLevel, hero.Equipment, hero.SkillRanks);
+        new(id, hero.HeroId, slot, hero.Level, hero.Stars, hero.Awakenings, hero.Artifact?.Id, hero.ArtifactLevel, hero.Equipment, hero.SkillRanks, hero.Imprint);
 }
 
 internal sealed class TowerCatalog
@@ -44,7 +44,7 @@ internal sealed class TowerCatalog
     private readonly Dictionary<string, int> nativeStars;
     private readonly Dictionary<string, Dictionary<string, int>> fullRanks;
     internal readonly string BattleHash, RulesHash;
-    private readonly string previousRulesHash, previousTargetingHash, legacyTargetingHash;
+    private readonly string previousRulesHash, previousTargetingHash, legacyTargetingHash, immediateRevivalHash;
     internal readonly TowerStage[] Stages;
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -76,8 +76,9 @@ internal sealed class TowerCatalog
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
         var artifactHash = Convert.ToHexString(SHA256.HashData(artifact));
         RulesHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.TargetingVersion);
-        previousTargetingHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.PreviousTargetingVersion);
-        legacyTargetingHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.LegacyTargetingVersion);
+        immediateRevivalHash = HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion, BattleAiPolicy.TargetingVersion);
+        previousTargetingHash = HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion, BattleAiPolicy.PreviousTargetingVersion);
+        legacyTargetingHash = HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion, BattleAiPolicy.LegacyTargetingVersion);
         previousRulesHash = HashRules(BattlePreviewFactory.PreviousRulesVersion, BattleAiPolicy.LegacyTargetingVersion);
 
         // 传入战斗规则版本，返回含目录、AI、装备、神器版本信息的完整爬塔摘要。
@@ -136,14 +137,15 @@ internal sealed class TowerCatalog
     internal TowerRank RankAt(int score) => Ranks.Last(r => r.RequiredScore <= score);
 
     /// <summary>比对存档摘要 hash，返回本服能否按原规则重建战斗。</summary>
-    internal bool SupportsRules(string? hash) => hash == RulesHash || hash == previousTargetingHash || hash == legacyTargetingHash || hash == previousRulesHash;
+    internal bool SupportsRules(string? hash) => hash == RulesHash || hash == immediateRevivalHash || hash == previousTargetingHash || hash == legacyTargetingHash || hash == previousRulesHash;
 
     /// <summary>按战斗编号、种子、队伍和关卡创建房间，只有恢复旧局时才由服务端传入存档摘要。</summary>
     internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage, string? restoredRulesHash = null)
     {
         var hash = restoredRulesHash ?? RulesHash;
         if (!SupportsRules(hash)) throw new EntryProblem(409, "battle_content_mismatch");
-        var version = hash == previousRulesHash ? BattlePreviewFactory.PreviousRulesVersion : BattlePreviewFactory.RulesVersion;
+        var version = hash == previousRulesHash ? BattlePreviewFactory.PreviousRulesVersion :
+            hash == RulesHash ? BattlePreviewFactory.RulesVersion : BattlePreviewFactory.ImmediateRevivalRulesVersion;
         // Restore only the equipment and artifacts frozen at challenge time, including older unarmed snapshots.
         ArtifactTemplate? FrozenArtifact(string? artifactId)
         {
@@ -153,10 +155,10 @@ internal sealed class TowerCatalog
         var defenders = stage.Defenders.Select(d => new BattleOwnedHero(d.HeroId, stage.Level, d.Stars,
             d.Awakenings, FrozenArtifact(d.ArtifactId), d.ArtifactLevel, d.Equipment, d.SkillRanks)).ToArray();
         var attackers = allies.Select(h => new BattleOwnedHero(h.HeroId, h.Level, h.Stars,
-            h.Awakenings, FrozenArtifact(h.ArtifactId), h.ArtifactLevel, h.Equipment, h.SkillRanks)).ToArray();
+            h.Awakenings, FrozenArtifact(h.ArtifactId), h.ArtifactLevel, h.Equipment, h.SkillRanks, h.Imprint)).ToArray();
         var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray(),
             mode: BattleMode.Pve, rulesVersion: version);
-        var policy = hash == RulesHash ? ai : new BattleAiPolicy(battle, legacyRevival: hash != previousTargetingHash, legacyReset: true);
+        var policy = hash == RulesHash || hash == immediateRevivalHash ? ai : new BattleAiPolicy(battle, legacyRevival: hash != previousTargetingHash, legacyReset: true);
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, hash, policy, automaticEnemy: true);
     }
 }

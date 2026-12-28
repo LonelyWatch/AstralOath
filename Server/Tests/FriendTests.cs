@@ -28,6 +28,33 @@ public sealed class FriendTests
     }
 
     [MySqlFact]
+    public async Task IncomingChangesWakeOnlyTheRecipientWithoutChatInvalidation()
+    {
+        await using var f = await Create();
+        var (first, _) = await f.Guest(); using var alice = first;
+        var (second, b) = await f.Guest(); using var bob = second;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        const string channel = "/api/chat/channels/9081";
+        using var stream = await bob.GetAsync(channel + "/events", HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+        using var other = await alice.GetAsync(channel + "/events", HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+        using var inbox = new StreamReader(await stream.Content.ReadAsStreamAsync(deadline.Token));
+        using var sender = new StreamReader(await other.Content.ReadAsStreamAsync(deadline.Token));
+        Assert.Equal("{\"kind\":\"sync\"}", await inbox.ReadLineAsync(deadline.Token));
+        Assert.Equal("{\"kind\":\"sync\"}", await sender.ReadLineAsync(deadline.Token));
+
+        var relation = await Request(alice, b);
+        const string changed = "{\"kind\":\"heartbeat\",\"friendsChanged\":true}";
+        Assert.Equal(changed, await inbox.ReadLineAsync(deadline.Token));
+        Assert.Single(Rows(await Get(bob, ListPath), "incoming"));
+        await Post(alice, Actions, Act("cancel", b, relation));
+        Assert.Equal(changed, await inbox.ReadLineAsync(deadline.Token));
+        Assert.Empty(Rows(await Get(bob, ListPath), "incoming"));
+        await Post(alice, channel + "/messages", new { requestId = Id(), kind = "text", text = "频道" });
+        Assert.Equal("{\"kind\":\"chat\"}", await sender.ReadLineAsync(deadline.Token));
+        Assert.Equal("{\"kind\":\"chat\"}", await inbox.ReadLineAsync(deadline.Token));
+    }
+
+    [MySqlFact]
     public async Task OnlyTargetCanAcceptAndRetriesCannotResurrectRemovedFriends()
     {
         await using var f = await Create();

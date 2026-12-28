@@ -1,5 +1,9 @@
 # Common UI
 
+## 配队与物品说明
+
+`TeamFormationBinder.RefreshStartAvailability` 仅重算出战条件，保留队伍、排序、滚动位置和存盘状态。钱包通知由调用方随页面生命周期订阅。刻印材料的说明和稀有度底框按物品编号解析。升光音效 `UiAscensionLight.wav` 由刻印页按作用域加载并释放。
+
 音乐、界面音效和语音依据 `ClientPreferences.Revision` 响应音量变化。淡出时可以降低音量，恢复音量不会让已经淡出的声音重新响起。编辑器批处理运行时在场景加载前静音当前进程的监听器。
 
 星辉熔晶以 `reforge_crystal` 和 `ReforgeCrystal` 两种标识匹配 `ItemFrames` 的五级底图。只提供精灵的通用长按弹板同样显示传说品质。

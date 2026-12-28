@@ -114,7 +114,7 @@ namespace AstralOath.Client.Home
                 var basis = BaseStats(hero);
                 if (basis == null) return 0;
                 var (attack, health) = artifacts?.EquippedStats(hero.instanceId) ?? (0, 0);
-                var stats = OwnedHeroStats.Equipped(basis, equipment?.Pieces(hero.instanceId) ?? Array.Empty<EquipmentPiece>(), attack, health);
+                var stats = OwnedHeroStats.Equipped(basis, equipment?.Pieces(hero.instanceId) ?? Array.Empty<EquipmentPiece>(), attack, health, FocusFor(hero));
                 return rosterFilters.Sort switch {
                     "attack" => stats.Attack, "defense" => stats.Defense, "health" => stats.MaxHealth, "speed" => stats.Speed,
                     "critChance" => stats.CritChanceBp, "critDamage" => stats.CritDamageBp,

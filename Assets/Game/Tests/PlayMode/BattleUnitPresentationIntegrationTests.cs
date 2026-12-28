@@ -260,8 +260,12 @@ namespace AstralOath.Client.Tests
                 simulation.GetType().GetMethod("ReconcileRoster", Private).Invoke(simulation, new object[] { roster, false });
                 Assert.That(player.GetValue(actor), Is.Null, "A retained dead slot must not parse its skeleton for each new turn.");
             }
+            Call("PrepareRevivalTarget");
+            var renderer = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(actor);
+            Assert.That(renderer.forceRenderingOff, Is.True, "A resurrection skill may sample a bone before the hero appears.");
             Call("Show", true);
             Assert.That(player.GetValue(actor), Is.Not.Null);
+            Assert.That(renderer.forceRenderingOff, Is.False);
             yield break;
         }
 
@@ -408,6 +412,10 @@ namespace AstralOath.Client.Tests
                     new BattleOwnedHero("c1018", 1, 3, 0) },
                 new[] { new BattleOwnedHero("c1007", 60, 6, 6) }, mode: BattleMode.Pvp);
             string[] fallen = { "ally-2", "ally-3" };
+            var queue = (Queue<BattleFlowEvent>)type.GetField("playback", Private).GetValue(simulation);
+            queue.Clear();
+            void Advance(float seconds) => type.GetMethod("AdvancePresentation", Private).Invoke(simulation, new object[] { seconds });
+            bool Busy() => (bool)type.GetProperty("Busy", Private).GetValue(simulation);
             // 只向场景提交对应的表现事件，战斗的生死和生命值全部由 BattleMatch 判定。
             void Present(string skill, string target, BattleFlowEventKind kind)
             {
@@ -417,6 +425,11 @@ namespace AstralOath.Client.Tests
                 Assert.That(result.Status, Is.EqualTo(BattleCommandStatus.Accepted));
                 var events = result.Events.Where(e => e.Kind == kind).ToArray();
                 Assert.That(events.Select(e => e.TargetId), Is.EquivalentTo(fallen));
+                if (kind == BattleFlowEventKind.UnitRevived)
+                {
+                    foreach (var item in events) queue.Enqueue(item);
+                    return;
+                }
                 foreach (var item in events)
                     type.GetMethod("Present", Private).Invoke(simulation, new object[] { item });
                 type.GetField("actionElapsed", Private).SetValue(simulation, 20f);
@@ -437,6 +450,31 @@ namespace AstralOath.Client.Tests
             var action = new BattleAiPolicy(catalog).ChooseAction(match.Snapshot);
             Assert.That(action.SkillId, Is.EqualTo("c2022.s3"));
             Present(action.SkillId, action.TargetId, BattleFlowEventKind.UnitRevived);
+            string first = queue.Peek().TargetId;
+            string second = queue.Last().TargetId;
+            type.GetField("actionDuration", Private).SetValue(simulation, 21f);
+            Advance(0f);
+            Assert.That(queue.Count, Is.EqualTo(2), "Both revivals wait for the skill's recovery.");
+            type.GetField("actionElapsed", Private).SetValue(simulation, 21f);
+            Advance(.04f);
+            var returned = Actor(views[first]);
+            var effect = returned.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_revive"));
+            Assert.That(effect && effect.gameObject.activeInHierarchy, Is.True, "The revival effect belongs to the fallen hero.");
+            var skeleton = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor).GetField("player", Private).GetValue(returned);
+            Assert.That(skeleton.CurrentAnimation, Is.EqualTo("rise"));
+            Assert.That(Visible(first), Is.True);
+            Assert.That(Visible(second), Is.False, "The second hero waits for the first effect.");
+            Assert.That(Busy(), Is.True);
+            float paused = skeleton.Time;
+            yield return null;
+            Assert.That(skeleton.Time, Is.EqualTo(paused).Within(.001f));
+            for (int i = 0; i < 90 && queue.Count > 0; i++) Advance(.04f);
+            Assert.That(queue.Count, Is.Zero);
+            Assert.That(Visible(second), Is.True);
+            Assert.That(Busy(), Is.True, "Last revival must block input even after the queue emptied.");
+            Advance(4f);
+            Assert.That(Busy(), Is.False);
+            Assert.That(skeleton.CurrentAnimation, Is.Not.EqualTo("rise"));
             yield return null;
             foreach (string id in fallen)
             {
@@ -448,6 +486,39 @@ namespace AstralOath.Client.Tests
                 Assert.That(view.GetType().GetProperty("PresentedHealth", Private).GetValue(view), Is.EqualTo(unit.CurrentHealth));
                 Assert.That(view.GetType().GetProperty("PresentedMaximumHealth", Private).GetValue(view), Is.EqualTo(unit.MaximumHealth));
             }
+        }
+
+        [UnityTest] public IEnumerator SelfRevivalWaitsForDefeatAndBlocksTheNextEventUntilItEnds()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var type = simulation.GetType();
+            type.GetMethod("SetPaused").Invoke(simulation, new object[] { true });
+            var queue = (Queue<BattleFlowEvent>)type.GetField("playback", Private).GetValue(simulation);
+            var views = (IDictionary)type.GetField("views", Private).GetValue(simulation);
+            var victim = views["ally-1"];
+            bool Dead() => (bool)victim.GetType().GetProperty("DeathStarted").GetValue(victim);
+            void Advance(float seconds) => type.GetMethod("AdvancePresentation", Private).Invoke(simulation, new object[] { seconds });
+            queue.Clear();
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.UnitDefeated, "enemy-1", null,
+                null, BattleActionOrigin.Primary, target: "ally-1"));
+            var restore = BattleDualAttackTimingTests.Event(BattleFlowEventKind.UnitRevived, "ally-1", null,
+                null, BattleActionOrigin.Primary, target: "ally-1", remainingHealth: 300);
+            typeof(BattleFlowEvent).GetField("<MaximumHealth>k__BackingField", Private).SetValue(restore, 1000);
+            queue.Enqueue(restore);
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.TurnEnded, "enemy-1", null,
+                null, BattleActionOrigin.Primary));
+            Advance(.05f);
+            Assert.That(Dead(), Is.True, "Auto revive must not cancel the fatal pose.");
+            Assert.That(queue.Count, Is.EqualTo(2));
+            for (int i = 0; i < 60 && Dead(); i++) Advance(.05f);
+            Assert.That(Dead(), Is.False);
+            Assert.That(queue.Count, Is.EqualTo(1), "The event after self revival cannot interrupt the wings.");
+            Assert.That(victim.GetType().GetProperty("PresentedHealth", Private).GetValue(victim), Is.EqualTo(300));
+            Advance(.2f);
+            Assert.That(queue.Count, Is.EqualTo(1));
+            Advance(4f);
+            Assert.That(queue, Is.Empty);
+            yield return null;
         }
 
         [UnityTest] public IEnumerator KiseBarrierTracksAnimatedShadowBoneOnBothFacings()

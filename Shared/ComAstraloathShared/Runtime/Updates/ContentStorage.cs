@@ -157,6 +157,14 @@ namespace AstralOath.Shared.Updates
             return new FileStream(SafePath(store, "install.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
 
+        // 仅供启动画面在校验前显示已激活版本。选择、校验和回退仍完全通过安装器进行。
+        public static long ActiveVersionForDisplay(string storePath)
+        {
+            try { return ReadPointer(storePath).active; }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException ||
+                error is InvalidDataException || error is ArgumentException) { return 0; }
+        }
+
         private (long active, long previous) ReadPointer() => ReadPointer(store);
 
         // root 为已通过路径检查的应用缓存。返回该目录中当前和上一份资源的版本号。

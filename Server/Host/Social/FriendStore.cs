@@ -205,6 +205,7 @@ internal sealed class FriendStore(string? connectionString, ChannelChatEvents ev
         var result = new FriendReceipt(target, next, next == "none" ? "" : relation);
         await SaveReceipt(db, tx, Operations, player, request, fingerprint, result, ct);
         await tx.CommitAsync(ct);
+        if (input.Kind is "request" or "cancel") events.RefreshFriends(Realm, target);
         return result;
     }
 }

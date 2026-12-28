@@ -96,7 +96,9 @@ namespace AstralOath.Client.Summon
             cancelButton.interactable = confirmButton.interactable = true;
             cancelButton.BindForWindow(choice, () =>
             {
-                if (!posting) popup.SetActive(false);
+                if (posting && potion?.CancelPreparation == null) return;
+                popup.SetActive(false);
+                potion?.CancelPreparation?.Invoke();
             });
             confirmButton.BindBack(choice, async () =>
             {
@@ -119,6 +121,7 @@ namespace AstralOath.Client.Summon
                     done.TrySetResult(receipt);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+                catch (OperationCanceledException) when (potion != null && !popup.activeSelf) { posting = false; }
                 catch (Exception) when (!ct.IsCancellationRequested)
                 {
                     posting = false;

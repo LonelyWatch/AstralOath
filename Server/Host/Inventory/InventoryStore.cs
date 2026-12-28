@@ -34,10 +34,14 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
     }
 
     private static async Task<OwnedHero[]> ReadRoster(MySqlConnection connection, MySqlTransaction transaction, string playerId,
-        CancellationToken cancellation, int capacity = DefaultCapacity)
+        CancellationToken cancellation, int capacity = DefaultCapacity, string[]? imprintGroup = null)
     {
         var heroes = new List<OwnedHero>();
-        using (var read = Command(connection, transaction, """
+        // 刻印报价只读取同组的英雄，并排除已有转职权益的实例。与传送共用编队、穿戴及保护检查。
+        string filter = imprintGroup == null ? "" :
+            " AND h.template_id IN (" + string.Join(",", imprintGroup.Select((_, i) => "@form" + i)) +
+            ") AND NOT EXISTS (SELECT 1 FROM inventory_hero_specialty x WHERE x.instance_id=h.instance_id)";
+        using (var read = Command(connection, transaction, $"""
             SELECT h.instance_id, h.template_id, h.level, h.stars, COALESCE(g.awakenings,0),
                 COALESCE(f.protected_hero,FALSE), COALESCE(f.favorite,FALSE), COALESCE(f.representative,FALSE),
                 COALESCE((SELECT SUM(skill_rank) FROM inventory_hero_skill s WHERE s.instance_id=h.instance_id),0),
@@ -46,21 +50,25 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
                   AND NOT EXISTS(SELECT 1 FROM inventory_artifact_loadout l WHERE l.hero_id=h.instance_id)
                   AND NOT EXISTS(SELECT 1 FROM inventory_equipment_loadout e WHERE e.player_id=h.player_id AND e.realm_id=h.realm_id AND e.hero_order=h.acquisition_order),
                 COALESCE(c.base_gold + (h.level-1)*c.gold_per_level,0),COALESCE(c.stones,0),
-                COALESCE(c.flower_id,''),COALESCE(c.flowers,0)
+                COALESCE(c.flower_id,''),COALESCE(c.flowers,0),
+                COALESCE(g.imprint_rank,0),COALESCE(g.imprint_unlocked,FALSE),COALESCE(g.imprint_self,FALSE)
             FROM inventory_hero h
             LEFT JOIN inventory_hero_growth g ON g.instance_id=h.instance_id
             LEFT JOIN inventory_hero_flags f ON f.instance_id=h.instance_id
             LEFT JOIN hero_transfer_config c ON c.stars=h.stars
-            WHERE h.player_id = @player AND h.realm_id = @realm ORDER BY acquisition_order LIMIT 1001;
+            WHERE h.player_id = @player AND h.realm_id = @realm{filter} ORDER BY acquisition_order LIMIT 1001;
             """, playerId))
         {
+            if (imprintGroup != null)
+                for (int i = 0; i < imprintGroup.Length; i++) read.Parameters.AddWithValue("@form" + i, imprintGroup[i]);
             await using var result = await read.ExecuteReaderAsync(cancellation);
             while (await result.ReadAsync(cancellation))
             {
                 bool locked = result.GetBoolean(5), favorite = result.GetBoolean(6), representative = result.GetBoolean(7);
                 heroes.Add(new OwnedHero(result.GetString(0), result.GetString(1), result.GetInt32(2), result.GetInt32(3), result.GetInt32(4),
                     locked, favorite, representative, result.GetInt32(8), result.GetBoolean(9) && !locked && !favorite && !representative,
-                    result.GetInt32(10), result.GetInt32(11), result.GetString(12), result.GetInt32(13)));
+                    result.GetInt32(10), result.GetInt32(11), result.GetString(12), result.GetInt32(13),
+                    result.GetInt32(14), result.GetBoolean(15), result.GetBoolean(16)));
             }
         }
         if (heroes.Count > capacity)
@@ -140,4 +148,5 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
 internal sealed record HeroInventory(int Capacity, int Used, IReadOnlyList<OwnedHero> Heroes);
 internal sealed record OwnedHero(string InstanceId, string TemplateId, int Level, int Stars, int Awakenings = 0,
     bool Locked = false, bool Favorite = false, bool Representative = false, int SkillPlus = 0, bool CanTransfer = false,
-    int TransferGold = 0, int TransferStones = 0, string TransferFlower = "", int TransferFlowers = 0);
+    int TransferGold = 0, int TransferStones = 0, string TransferFlower = "", int TransferFlowers = 0,
+    int ImprintRank = 0, bool ImprintUnlocked = false, bool ImprintSelf = false);

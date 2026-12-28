@@ -229,7 +229,7 @@ namespace AstralOath.Client.Tests
                 var second=new ArenaPlayer { id="two",displayName="云朵",avatarId="c1002" };
                 var third=new ArenaPlayer { id="three",displayName="星辰",avatarId="c1003" };
                 var state=new ArenaRoomState {
-                    room=new ArenaRoomInfo { id="r",name="模拟战",rule="basic",host=host,allowChat=true,capacity=8,memberCount=3,firstPick="host" },
+                    room=new ArenaRoomInfo { id="r",name="模拟战",rule="draft",host=host,allowChat=true,capacity=8,memberCount=3,firstPick="host" },
                     members=new[]{host,second,third},seats=new ArenaRoomSeats {left=host.id,right=second.id},supportsDraftReady=true
                 };
                 transport.Snapshot=JsonUtility.ToJson(state);

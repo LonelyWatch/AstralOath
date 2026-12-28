@@ -127,6 +127,69 @@ public sealed class BattleReviveTests
             cast.Snapshot.GetUnit(unit.InstanceId).CurrentHealth));
     }
 
+    // hero 为复活技能持有者，defending 为我方是否在防守阵营。用真实击杀验证禁复活只持续到罪戾的安洁莉卡阵亡。
+    [Theory]
+    [InlineData("c2022", false)]
+    [InlineData("c2022", true)]
+    [InlineData("c1022", false)]
+    [InlineData("c1022", true)]
+    public void FallenWhileBlockedCanBeRevivedAfterAngelicaDies(string hero, bool defending)
+    {
+        var data = Catalog();
+        var match = AngelicaDuel(data, "c2019", hero, defending);
+        string side = defending ? "enemy-" : "ally-";
+        string blocker = defending ? "ally-2" : "enemy-2";
+        var kill = Use(match, "c2019.s1", blocker);
+        Assert.False(kill.Snapshot.GetUnit(blocker).IsAlive);
+        Assert.False(kill.Snapshot.GetUnit(side + "2").IsAlive);
+        Assert.Equal(side + "3", match.Snapshot.CurrentActorId);
+        var choice = new BattleAiPolicy(data).ChooseAction(match.Snapshot);
+        Assert.Equal(hero + ".s3", choice.SkillId);
+        if (hero == "c1022") Assert.Equal(side + "2", choice.TargetId);
+        var cast = Use(match, choice.SkillId, choice.TargetId);
+        Assert.Equal(side + "2", Assert.Single(cast.Events, e => e.Kind == BattleFlowEventKind.UnitRevived).TargetId);
+        Assert.True(cast.Snapshot.GetUnit(side + "2").IsAlive);
+    }
+
+    // hero 为击杀后复活队友的英雄。击杀禁复活持有者的同一技能即可复活此前倒下的队友。
+    [Theory]
+    [InlineData("c2019")]
+    [InlineData("c2039")]
+    public void KillingAngelicaAllowsRevivalInTheSameAttack(string hero)
+    {
+        var match = AngelicaDuel(Catalog(), hero, "c2022", false);
+        var cast = Use(match, hero + ".s3", "enemy-2");
+        Assert.False(cast.Snapshot.GetUnit("enemy-2").IsAlive);
+        Assert.Equal("ally-2", Assert.Single(cast.Events, e => e.Kind == BattleFlowEventKind.UnitRevived).TargetId);
+        Assert.True(cast.Snapshot.GetUnit("ally-2").IsAlive);
+    }
+
+    // 只调整速度固定出手顺序。席可先击倒执行官维德瑞，罪戾的安洁莉卡在场阻止其自复活，但不能写入灭亡。
+    private static BattleMatch AngelicaDuel(BattleCatalogData data, string attacker, string healer, bool defending)
+    {
+        void Speed(string heroId, int speed)
+        {
+            var preset = data.heroes.Single(hero => hero.id == heroId).growthPresetId;
+            data.growthPresets.Single(row => row.id == preset).speedMilli = speed * 1000;
+        }
+        Speed("c1004", 155);
+        Speed(attacker, 130);
+        Speed("c2007", 50);
+        Speed("c2062", 50);
+        BattleOwnedHero[] party = [new(attacker, 60, 6, 6), new("c2007", 1, 5, 0), new(healer, 60, 6, 6)];
+        BattleOwnedHero[] others = [new("c1004", 60, 6, 6), new("c2062", 1, 4, 0)];
+        var match = BattlePreviewFactory.CreateOwnedDuel("angelica", 17, data, defending ? others : party,
+            defending ? party : others, mode: BattleMode.Pvp);
+        string fallen = defending ? "enemy-2" : "ally-2";
+        var first = Use(match, "c1004.s1", fallen);
+        Assert.False(first.Snapshot.GetUnit(fallen).IsAlive);
+        Assert.False(first.Snapshot.GetUnit(fallen).IsExtinct);
+        Assert.DoesNotContain(first.Events, e => e.Kind == BattleFlowEventKind.UnitRevived);
+        Assert.Equal(defending ? "enemy-1" : "ally-1", match.Snapshot.CurrentActorId);
+        return match;
+    }
+
+
     // 无参数，返回 void。沉默与冷却依旧禁止自动释放复活技。
     [Fact]
     public void SilenceAndCooldownStillRestrictPartyRevival()

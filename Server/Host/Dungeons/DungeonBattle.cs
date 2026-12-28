@@ -8,11 +8,11 @@ using AstralOath.Shared.Battle;
 namespace AstralOath.Server.Dungeons;
 
 internal sealed record DungeonHero(string InstanceId, int Slot, string HeroId, int Level, int Stars, int Awakenings,
-    string? ArtifactId, int ArtifactLevel, EquipmentPiece[] Equipment, Dictionary<string,int> SkillRanks)
+    string? ArtifactId, int ArtifactLevel, EquipmentPiece[] Equipment, Dictionary<string,int> SkillRanks, BattleImprint? Imprint=null)
 {
     internal static DungeonHero Freeze(string id,int slot,BattleOwnedHero hero) => new(id,slot,hero.HeroId,hero.Level,
         hero.Stars,hero.Awakenings,hero.Artifact?.Id,hero.ArtifactLevel,hero.Equipment.ToArray(),
-        hero.SkillRanks?.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal) ?? []);
+        hero.SkillRanks?.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal) ?? [],hero.Imprint);
 }
 internal sealed record DungeonEnemy(int Slot, string HeroId, int Level, int Stars, int Awakenings,
     string? ArtifactId, int ArtifactLevel, EquipmentPiece[] Equipment, Dictionary<string,int> SkillRanks,DungeonMonster? Monster=null);
@@ -37,7 +37,7 @@ internal sealed class DungeonBattle
     private readonly BattleMonsterCatalog? monsters;
     private static readonly JsonSerializerOptions MonsterJson=new(DungeonCatalog.Json){IncludeFields=true};
     internal string RulesHash { get; }
-    private readonly string previousRulesHash;
+    private readonly string previousRulesHash, immediateRevivalHash;
     private readonly string previousTargetingHash;
     private readonly string legacyTargetingHash;
     private readonly string legacyRulesHash;
@@ -62,8 +62,9 @@ internal sealed class DungeonBattle
         var artifactHash=Convert.ToHexString(SHA256.HashData(source));
         var monsterHash=monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes));
         RulesHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.DungeonTargetingVersion);
-        previousTargetingHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.PreviousDungeonTargetingVersion);
-        legacyTargetingHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.LegacyDungeonTargetingVersion);
+        immediateRevivalHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.DungeonTargetingVersion);
+        previousTargetingHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.PreviousDungeonTargetingVersion);
+        legacyTargetingHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.LegacyDungeonTargetingVersion);
         previousRulesHash=HashRules(BattlePreviewFactory.PreviousRulesVersion,BattleAiPolicy.LegacyDungeonTargetingVersion);
         legacyRulesHash=HashRules(BattlePreviewFactory.PreviousRulesVersion,BattleAiPolicy.LegacyTargetingVersion);
 
@@ -242,7 +243,7 @@ internal sealed class DungeonBattle
     }
 
     private BattleOwnedHero Owned(string heroId,int level,int stars,int awakenings,string? artifactId,int artifactLevel,
-        EquipmentPiece[] equipment,Dictionary<string,int> skills)
+        EquipmentPiece[] equipment,Dictionary<string,int> skills,BattleImprint? imprint=null)
     {
         var hero=Catalog.heroes.FirstOrDefault(h=>h.id==heroId) ?? throw Invalid();
         int native=Catalog.growthPresets.Single(p=>p.id==hero.growthPresetId).nativeStars;
@@ -253,7 +254,7 @@ internal sealed class DungeonBattle
             s.Value>Catalog.enhancements.Where(e=>e.skillId==s.Key).Select(e=>e.step).DefaultIfEmpty(0).Max())) throw Invalid();
         ArtifactTemplate? artifact=null;
         if(artifactId==null ? artifactLevel!=0 : !artifacts.TryGet(artifactId,out artifact) || artifactLevel is <0 or >30) throw Invalid();
-        return new BattleOwnedHero(heroId,level,stars,awakenings,artifact,artifactLevel,equipment,skills);
+        return new BattleOwnedHero(heroId,level,stars,awakenings,artifact,artifactLevel,equipment,skills,imprint);
     }
 
     internal DungeonHero Freeze(string id,int slot,BattleOwnedHero hero)
@@ -267,7 +268,7 @@ internal sealed class DungeonBattle
         JsonSerializer.SerializeToElement((registry??monsters)!.Export(),MonsterJson);
 
     /// <summary>参数 hash 为副本规则摘要。返回 bool，表示服务端是否支持该摘要，指令还需匹配本局存档。</summary>
-    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==previousTargetingHash ||
+    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==immediateRevivalHash || hash==previousTargetingHash ||
         hash==legacyTargetingHash || hash==previousRulesHash || hash==legacyRulesHash;
 
     /// <summary>按战斗编号 id、种子 seed、我方 allies、敌阵 enemies 和冻结怪物目录 frozenMonsters 创建 BattlePreviewRoom。
@@ -277,15 +278,17 @@ internal sealed class DungeonBattle
     {
         var rulesHash=restoredRulesHash??RulesHash;
         if(!SupportsRules(rulesHash))throw new EntryProblem(409,"battle_content_mismatch");
-        var legacyRevival=rulesHash!=RulesHash && rulesHash!=previousTargetingHash;
+        var currentPolicy=rulesHash==RulesHash || rulesHash==immediateRevivalHash;
+        var legacyRevival=!currentPolicy && rulesHash!=previousTargetingHash;
         var version=rulesHash==previousRulesHash || rulesHash==legacyRulesHash
-            ? BattlePreviewFactory.PreviousRulesVersion : BattlePreviewFactory.RulesVersion;
+            ? BattlePreviewFactory.PreviousRulesVersion : rulesHash==RulesHash
+                ? BattlePreviewFactory.RulesVersion : BattlePreviewFactory.ImmediateRevivalRulesVersion;
         var frozenCatalog=frozenMonsters.HasValue?new BattleMonsterCatalog(frozenMonsters.Value.Deserialize<BattleMonsterCatalog.Data>(MonsterJson)
             ?? throw Invalid()):monsters;
         Validate(enemies,frozenCatalog);
         if(allies is not {Length:>=1 and <=4} || allies.Any(h=>h==null || h.Slot is <1 or >4) ||
             allies.Select(h=>h.Slot).Distinct().Count()!=allies.Length) throw Invalid();
-        var attackers=allies.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray();
+        var attackers=allies.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks,h.Imprint)).ToArray();
         var slots=allies.Select(h=>h.Slot).ToArray();
         BattleWaveDefinition[]? waves=enemies.Waves?.Select((w,index)=>new BattleWaveDefinition(w.Id,
             w.Units.Select(u=>Monster(u,"enemy-w"+(index+1)+"-",frozenCatalog)),w.IsBoss)).ToArray();
@@ -296,8 +299,8 @@ internal sealed class DungeonBattle
             : BattlePreviewFactory.CreateOwnedDuel(id,seed,Catalog,attackers,enemies.Units.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray(),slots,mode:BattleMode.Pve,rulesVersion:version);
         var policy=monsterEncounter
             ? new BattleAiPolicy(Catalog,seed,frozenCatalog,legacyDungeonTargeting:rulesHash==legacyRulesHash,
-                legacyRevival:legacyRevival,legacyReset:rulesHash!=RulesHash)
-            : rulesHash==RulesHash ? ai : new BattleAiPolicy(Catalog,monsters:monsters,legacyRevival:legacyRevival,legacyReset:true);
+                legacyRevival:legacyRevival,legacyReset:!currentPolicy)
+            : currentPolicy ? ai : new BattleAiPolicy(Catalog,monsters:monsters,legacyRevival:legacyRevival,legacyReset:true);
         return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,rulesHash,policy,automaticEnemy:true);
     }
 

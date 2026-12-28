@@ -13,7 +13,8 @@ namespace AstralOath.Client.Home
     {
         // 构建英雄信息页。view 为界面，hero、characterArt 指定模板和美术，locale 指定语言，scope、close 控制生命周期。
         // level、instanceStars、awakenings、skillRanks 分别为等级、星数、觉醒及该实例的技能进度。未传技能进度时预览零强化。
-        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, CharacterUiArt characterArt, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0, HeroGrowthSkill[] skillRanks=null)
+        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, CharacterUiArt characterArt, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0, HeroGrowthSkill[] skillRanks=null,
+            int imprintRank=0, bool imprintSelf=false, Sprite focusMark=null)
         {
             var map=view.Map;
             var dismiss=map.Require<GameButton>("close");
@@ -46,15 +47,11 @@ namespace AstralOath.Client.Home
             Tag("element",hero.element,hero.elementId);
             Tag("role",hero.role,hero.heroClass);
             Tag("zodiac",hero.zodiacIcon,hero.zodiac);
-            map.Require<Image>("imprintFormation").sprite = hero.imprintFormation;
-            map.Require<Image>("imprintFormation").enabled = hero.imprintFormation;
-            map.Require<Image>("imprintFormation").color = new Color32(94,94,94,255);
             var imprint = hero.imprint;
-            map.Require<GameText>("imprintLock").text = locale.Resolve("home.catalog.imprint.locked");
-            map.Require<GameText>("imprintLabel").text = imprint.stat + "\n" + locale.Resolve("home.catalog.imprint.bonus");
+            PaintCatalogImprint(map,hero,locale,imprintRank,imprintSelf,focusMark);
             var inspectImprint = map.Require<GameButton>("imprintButton");
             Hook(inspectImprint,()=>inspect.Show((RectTransform)inspectImprint.transform,
-                new InfoPanelBinder.Card(hero.imprintFormation, locale.Resolve("home.catalog.imprint.title"),
+                new InfoPanelBinder.Card(map.Require<Image>("imprintFormation").sprite, locale.Resolve("home.catalog.imprint.title"),
                     imprint.stat + "\n" + imprint.release + "\n\n" + imprint.selfStat + "\n" + imprint.focus), preferRight:true));
             for(int i=0;i<3;i++)
             {
@@ -98,6 +95,22 @@ namespace AstralOath.Client.Home
                 button.onClick.AddListener(action);
                 scope.Add(()=>{if(button)button.onClick.RemoveListener(action);});
             }
+        }
+
+        // 仅有有效实例档位才显示当前加成，纯图鉴和未刻印实例均保留锁定预览。
+        static void PaintCatalogImprint(BindingMap map, HomeHeroArt.Hero hero, ILocaleService locale,
+            int rank, bool self, Sprite focus)
+        {
+            var bonus=OwnedHeroStats.ImprintBonus(hero,self,rank);
+            bool active=!string.IsNullOrEmpty(bonus);
+            var icon=map.Require<Image>("imprintFormation");
+            icon.sprite=active && self ? focus : hero.imprintFormation;
+            icon.enabled=icon.sprite;
+            icon.color=active ? Color.white : new Color32(94,94,94,255);
+            icon.transform.parent.Find("LockedImprint").gameObject.SetActive(!active);
+            var state=map.Require<GameText>("imprintLock");
+            state.text=locale.Resolve(active ? (self ? "home.growth.focus" : "home.growth.release") : "home.catalog.imprint.locked");
+            map.Require<GameText>("imprintLabel").text=active ? bonus : hero.imprint.stat + "\n" + locale.Resolve("home.catalog.imprint.bonus");
         }
 
         // 根据 hero 模板、slot 技能槽、awakenings 觉醒数、locale 语言及 upgradeRank 实际强化档数选择技能说明。

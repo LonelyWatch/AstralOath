@@ -17,6 +17,7 @@ namespace AstralOath.Client.Arena
     public sealed class ArenaDraftBinder
     {
         public BattleHudActions BattleActions { get; set; }
+        private readonly HashSet<string> eligible = new(StringComparer.Ordinal);
         private const string RecentKey = "arena.draft.recent";
         private static readonly string[] Empty = Array.Empty<string>();
         private readonly ArenaDraft view;
@@ -193,13 +194,14 @@ namespace AstralOath.Client.Arena
                 int slot = index;
                 Listen(positions[index].Button, () => { Swap(slot); return Task.CompletedTask; });
             }
+            ApplyStats(initial.ownedHeroes);
             foreach (string id in initial.eligibleHeroIds ?? Empty)
             {
-                if (!art.ContainsKey(id)) continue;
+                if (!art.ContainsKey(id) || !eligible.Add(id)) continue;
                 AddHero(roster, "row", view.Scroll("roster").content, id);
                 AddHero(grid, "gridCell", view.Scroll("grid").content, id);
             }
-            foreach (string id in PlayerPrefs.GetString(RecentKey, "").Split(',').Where(art.ContainsKey).Take(8))
+            foreach (string id in PlayerPrefs.GetString(RecentKey, "").Split(',').Where(eligible.Contains).Take(8))
                 AddHero(recent, "gridCell", view.Node("recent").transform, id);
 
             Adopt(initial);
@@ -749,6 +751,9 @@ namespace AstralOath.Client.Arena
                     ? readOnly || enemy ? draft.previewHeroId : candidate
                     : null;
                 var hero = GetArt(id ?? preview);
+                if (hero != null && id != null && (enemy || readOnly) && seat.pickedHeroes != null &&
+                    index < seat.pickedHeroes.Length && seat.pickedHeroes[index]?.heroId == id)
+                    hero = hero.WithStats(seat.pickedHeroes[index]);
                 bool provisional = id == null && hero != null;
                 item.Set(id, hero, asCard: true, tags: true, levelLabel: true);
                 item.UpdateArt(characterArt, visibleArt, !prebanReveal.IsPlaying && draft.phase != "preban");
@@ -862,8 +867,8 @@ namespace AstralOath.Client.Arena
             if (string.IsNullOrEmpty(id) || draft == null || draft.Own.submitted) return false;
             return draft.phase switch
             {
-                "preban" => true,
-                "pick" => !Used(id) && !IsPrebanned(id),
+                "preban" => eligible.Contains(id),
+                "pick" => eligible.Contains(id) && !Used(id) && !IsPrebanned(id),
                 "ban" => (draft.Opponent.picks ?? Empty).Contains(id) && draft.Opponent.protectedHeroId != id,
                 _ => false
             };
@@ -1247,6 +1252,14 @@ namespace AstralOath.Client.Arena
 
         private ArenaDraftArt.Hero[] RevealHeroes(string[] ids) =>
             (ids ?? Empty).Select(GetArt).Where(hero => hero != null).ToArray();
+
+        private void ApplyStats(ArenaDraftHeroInfo[] heroes)
+        {
+            if (heroes == null) return;
+            foreach (var stats in heroes)
+                if (stats?.heroId != null && art.TryGetValue(stats.heroId, out var hero))
+                    art[stats.heroId] = hero.WithStats(stats);
+        }
 
         private ArenaDraftArt.Hero GetArt(string id) => id != null && art.TryGetValue(id, out var hero) ? hero : null;
         private string L(string key) => locale.Resolve(key);
