@@ -14,6 +14,8 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using AstralOath.Client.BattleScene;
+using AstralOath.Client.Bootstrap;
 using AstralOath.Client.CharacterPresentation;
 using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.Common;
@@ -33,8 +35,14 @@ namespace AstralOath.Client.Tests
     {
         private sealed class DraftAssets : IAssetService
         {
+            public int StageRequests;
             public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
             {
+                if (address == BattleSkillPreviewDefinition.StageAddress)
+                {
+                    StageRequests++;
+                    return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>(BattleSkillPreviewDefinition.StagePath));
+                }
                 string path = address switch
                 {
                     ArenaDraft.Address => "Res/Prefab/ArenaDraft.prefab",
@@ -43,6 +51,116 @@ namespace AstralOath.Client.Tests
                 };
                 return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Arena/" + path));
             }
+        }
+
+        private sealed class PendingDraftTransport : System.Net.Http.HttpMessageHandler
+        {
+            // request 为测试请求，token 为窗口令牌。返回仅在取消时结束的 Task，禁止测试轮询真实房间。
+            protected override async Task<System.Net.Http.HttpResponseMessage> SendAsync(
+                System.Net.Http.HttpRequestMessage request, CancellationToken token)
+            {
+                await Task.Delay(Timeout.Infinite, token);
+                throw new InvalidOperationException();
+            }
+        }
+
+        // 无参数，返回 IEnumerator。初次恢复、预选、重复帧和批量追帧保持安静，双方新增锁定各触发一次。
+        [UnityTest]
+        public IEnumerator DraftVoiceOnlyFollowsFreshConfirmedPicks()
+        {
+            using var screen = new DraftScreen();
+            using var owner = new BindingScope(default);
+            using var panels = new WindowCoordinator(owner.Token);
+            using var api = new ArenaApi(new Uri("http://127.0.0.1:1"), owner.Token, null, new PendingDraftTransport());
+            var source = new DraftAssets();
+            var labels = ArenaLabels.LoadAsync(source, owner, "zh-Hans", "ja").GetAwaiter().GetResult();
+            var binder = new ArenaDraftBinder(screen.View, api, labels, screen.Art, TestArt.Open(owner), panels, source, null, null);
+            var pool = new[] { "c5071", "c2074", "c1102", "c1091" }.Concat(screen.Art.Heroes.Select(hero => hero.Id)).Distinct().Take(12).ToArray();
+            // offset、count 为 int 起点和人数，返回 ArenaDraftSeat 的已锁定英雄。
+            ArenaDraftSeat Seat(int offset, int count) => new ArenaDraftSeat
+            {
+                player = new ArenaPlayer { avatarId = pool[offset], displayName = pool[offset] },
+                picks = pool.Skip(offset).Take(count).ToArray(), prebans = Array.Empty<string>(), formation = Array.Empty<string>()
+            };
+            // version、own、guest 为 int 状态版本和双方选人数量，返回 ArenaDraftState。
+            ArenaDraftState State(int version, int own, int guest) => new ArenaDraftState
+            {
+                id = "voice", roomId = "room", version = version, phase = "pick", mySide = "host",
+                activeSide = own > guest ? "guest" : "host", firstPick = "host", picksRemainingInWindow = 1,
+                host = Seat(0, own), guest = Seat(5, guest), eligibleHeroIds = pool
+            };
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
+            // next 为 ArenaDraftState，返回 void。模拟同一房间的下一次应答。
+            void Adopt(ArenaDraftState next) => typeof(ArenaDraftBinder).GetMethod("Adopt", flags).Invoke(binder, new object[] { next });
+            // 无参数，返回 object 实际持有的音频播放器，静默预载后也可以非空。
+            object Playing()
+            {
+                var player = typeof(ArenaDraftBinder).GetField("pickVoice", flags)?.GetValue(binder);
+                var preview = player?.GetType().GetField("audio", flags).GetValue(player);
+                return preview?.GetType().GetField("Voice", flags).GetValue(preview);
+            }
+            // voice 是受检播放器，返回 int 准备语音事件启动次数。
+            int Started(object voice) => (int)voice.GetType().GetProperty("StartedTurnReadyCount").GetValue(voice);
+            // id 是 string 英雄编号，返回 IEnumerator。等到 FMOD 启动，检查真正播放过一次准备语音。
+            IEnumerator Check(string id)
+            {
+                var started = Time.realtimeSinceStartup;
+                while ((Playing() == null || Started(Playing()) == 0) && Time.realtimeSinceStartup - started < 4f)
+                    yield return null;
+                var voice = Playing();
+                Assert.That(voice, Is.Not.Null, "确认选人后未播放对应语音 " + id);
+                Assert.That(Started(voice), Is.EqualTo(1));
+                var ready = (IDictionary)voice.GetType().GetField("readyVoices", flags).GetValue(voice);
+                Assert.That((string)ready[id], Does.EndWith("/ani/b_idle_ready"));
+                TestContext.WriteLine($"draft voice {id} {ready[id]} after {(Time.realtimeSinceStartup - started) * 1000:F1}ms");
+            }
+            try
+            {
+                binder.OpenAsync(State(1, 1, 0), owner).GetAwaiter().GetResult();
+                var preview = State(1, 1, 0);
+                preview.previewHeroId = pool[5];
+                preview.previewSequence = 1;
+                Adopt(preview);
+                Assert.That(source.StageRequests, Is.Zero);
+                Assert.That(Playing(), Is.Null);
+                var until = Time.realtimeSinceStartup + 4f;
+                while (Playing() == null && Time.realtimeSinceStartup < until) yield return null;
+                var warm = Playing();
+                Assert.That(warm, Is.Not.Null, "稳定的预选应预读语音，不等待锁定才加载");
+                Assert.That(Started(warm), Is.Zero);
+                var service = (FmodCharacterAudioService)warm.GetType().GetField("service", flags).GetValue(warm);
+                Assert.That(((ICollection)typeof(FmodCharacterAudioService).GetField("banks", flags).GetValue(service)).Count, Is.EqualTo(4));
+                service.CapturePerformanceDiagnostics = true;
+                double lockedAt = Time.realtimeSinceStartupAsDouble;
+                Adopt(State(2, 1, 1));
+                Assert.That(Playing(), Is.SameAs(warm));
+                Assert.That(Started(warm), Is.Zero, "锁定闪光应先于语音");
+                yield return Check(pool[5]);
+                double lag = Time.realtimeSinceStartupAsDouble - lockedAt;
+                TestContext.WriteLine($"Lock to ready event {lag:F3}s");
+                Assert.That(lag, Is.GreaterThanOrEqualTo(.29d));
+                until = Time.realtimeSinceStartup + 2f;
+                while (!service.DiagnosticSoundKeys.Any() && Time.realtimeSinceStartup < until) yield return null;
+                var samples = string.Join(",", service.DiagnosticSoundKeys);
+                TestContext.WriteLine("Draft Japanese sample " + samples);
+                Assert.That(samples, Does.Contain("voc_" + pool[5] + "_idle_"));
+                Assert.That(service.DiagnosticMissingJapaneseKeys, Is.Empty);
+                var first = Playing();
+                Adopt(State(2, 1, 1));
+                Adopt(State(1, 1, 0));
+                Assert.That(Playing(), Is.SameAs(first));
+                Assert.That(Started(first), Is.EqualTo(1));
+                Adopt(State(3, 2, 1));
+                yield return Check(pool[1]);
+                Assert.That(first.GetType().GetProperty("IsAvailable").GetValue(first), Is.False);
+                Adopt(State(5, 2, 3));
+                Assert.That(Playing(), Is.Null, "多次锁定的补帧不应重播历史台词");
+                Adopt(State(6, 3, 3));
+                owner.Dispose();
+                yield return null;
+                Assert.That(Playing(), Is.Null, "离开页面后，异步加载不能补播");
+            }
+            finally { owner.Dispose(); binder.Dispose(); }
         }
 
         private sealed class DraftScreen : IDisposable

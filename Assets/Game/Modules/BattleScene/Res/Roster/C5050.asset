@@ -112,17 +112,6 @@ MonoBehaviour:
     blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
     premultipliedAlpha: 0
     scale: 0
-  - source: effect/angry_mark.scsp
-    document: {fileID: 4900000, guid: 5ceccee0a8a1c8443bfbe13e46d41aa4, type: 3}
-    atlas: {fileID: 4900000, guid: 68ce0e3550d7cd54a9e43dada0fdd3e7, type: 3}
-    pageNames:
-    - angry_mark.sct
-    pages:
-    - {fileID: 2800000, guid: 2157d0801cb5a01469290d9448fce39f, type: 3}
-    texture: {fileID: 0}
-    blackCurtainShader: {fileID: 0}
-    premultipliedAlpha: 1
-    scale: 0.01
   - source: effect/hit_new_blunt_01.scsp
     document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
     atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
@@ -154,15 +143,6 @@ MonoBehaviour:
     scale: 0
   - source: effect/hit_new_blunt_yellow_nm_pati.particle
     document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
-    atlas: {fileID: 0}
-    pageNames: []
-    pages: []
-    texture: {fileID: 0}
-    blackCurtainShader: {fileID: 0}
-    premultipliedAlpha: 0
-    scale: 0
-  - source: effect/taunt_angry.cfx
-    document: {fileID: 4900000, guid: 8a87655d8160a3943966dcbb325d4e0a, type: 3}
     atlas: {fileID: 0}
     pageNames: []
     pages: []

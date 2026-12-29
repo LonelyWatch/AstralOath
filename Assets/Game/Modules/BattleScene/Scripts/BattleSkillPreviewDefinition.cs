@@ -78,8 +78,23 @@ namespace AstralOath.Client.BattleScene
             internal BattleVoice Voice;
             internal BattleVoice Take() { var result = Voice; Voice = null; return result; }
             public Action PlayAcquisition(string heroId) => Voice?.PlayAcquisition(heroId);
+
+            // heroId 为 string 英雄编号，返回 void。选人沿用其回合准备事件，由 FMOD 选择本次台词。
+            public void PlayTurnReady(string heroId) => Voice?.PlayTurnReady(heroId);
             public void Tick() => Voice?.Tick();
             public void Dispose() => Take()?.Dispose();
+        }
+
+        // heroId 是本手锁定的英雄，token 随选人界面取消。返回 Task<PreviewAudio>，供没有战斗预载场景的页面使用。
+        public Task<PreviewAudio> PreparePickAudioAsync(string heroId, CancellationToken token) =>
+            PreparePickAudioAsync(AudioCatalog, AudioBanks, heroId, token);
+
+        // catalog 和 banks 是关卡或预览的语音资源，heroId 为角色编号，token 控制加载。返回本手独占的预览音频。
+        internal static async Task<PreviewAudio> PreparePickAudioAsync(TextAsset catalog, TextAsset[] banks, string heroId, CancellationToken token)
+        {
+            if (!catalog || string.IsNullOrEmpty(heroId)) return null;
+            var voice = await BattleVoice.PreparePreviewAsync(catalog, banks, new[] { heroId }, token, voiceOnly: true);
+            return new PreviewAudio { Voice = voice };
         }
 
         public async Task<PreviewAudio> PrepareAudioAsync(IEnumerable<string> heroes, CancellationToken token)

@@ -553,6 +553,17 @@ MonoBehaviour:
     blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
+  - source: effect/angry_mark.scsp
+    document: {fileID: 4900000, guid: 5ceccee0a8a1c8443bfbe13e46d41aa4, type: 3}
+    atlas: {fileID: 4900000, guid: 68ce0e3550d7cd54a9e43dada0fdd3e7, type: 3}
+    pageNames:
+    - angry_mark.sct
+    pages:
+    - {fileID: 2800000, guid: 2157d0801cb5a01469290d9448fce39f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
   - source: effect/stse_del_buff.cfx
     document: {fileID: 4900000, guid: 32dbf697594d5d33a67507b8241563be, type: 3}
     atlas: {fileID: 0}
@@ -564,6 +575,15 @@ MonoBehaviour:
     scale: 0
   - source: effect/stse_del_buff.particle
     document: {fileID: 4900000, guid: a6ba5d6d39b753edb4040a235e400d9f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/taunt_angry.cfx
+    document: {fileID: 4900000, guid: 8a87655d8160a3943966dcbb325d4e0a, type: 3}
     atlas: {fileID: 0}
     pageNames: []
     pages: []

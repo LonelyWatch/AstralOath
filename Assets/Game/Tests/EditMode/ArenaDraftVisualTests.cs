@@ -305,6 +305,9 @@ namespace AstralOath.Client.Tests
             Assert.That(enemy.rectTransform.lossyScale.x, Is.GreaterThan(0));
         }
 
+        // 原布局按 720 高度提供坐标，项目预制体按 1080 高度保存。
+        private const float SourceScale = 1080f / 720f;
+
         [Test]
         public void PendingSlotOverlaySharesTheTraySilhouetteOnBothTeams()
         {
@@ -320,13 +323,16 @@ namespace AstralOath.Client.Tests
                 Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(pending.sprite), Is.EqualTo(global::AstralOath.Client.Common.SourceAssetKey.Of(tray.sprite) + "_glow_" + side));
                 Assert.That(Vector2.Distance(Center(pending.rectTransform), center), Is.LessThan(.001f));
                 Assert.That(Vector2.Distance(Center(confirmation.rectTransform), center), Is.LessThan(.001f));
-                Assert.That(pending.rectTransform.anchorMin.x, Is.LessThan(tray.rectTransform.anchorMin.x));
+                Assert.That(pending.rectTransform.rect.width - tray.rectTransform.rect.width, Is.EqualTo(44f * SourceScale).Within(.02f),
+                    "待选光边应比槽底左右各宽 22 个设计单位");
                 Assert.That(pending.rectTransform.localScale.x, Is.GreaterThan(0),
                     "The source red outline is already mirrored.");
                 Assert.That(confirmation.raycastTarget, Is.False);
                 Assert.That(confirmation.transform.GetSiblingIndex(), Is.GreaterThan(pending.transform.GetSiblingIndex()));
 
-                Vector2 Center(RectTransform picture) => (picture.anchorMin + picture.anchorMax) * .5f;
+                // picture 为图片矩形，返回卡槽内的实际中心坐标。中心锚与拉伸锚可以形成同一矩形。
+                Vector2 Center(RectTransform picture) =>
+                    card.transform.InverseTransformPoint(picture.TransformPoint(picture.rect.center));
             }
         }
 
@@ -338,7 +344,15 @@ namespace AstralOath.Client.Tests
             var lower = bindings.Require<BindingMap>("formation1");
             var change = upper.Require<Image>("change");
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(change.sprite), Is.EqualTo("hero_config_btn_change"));
-            Assert.That(((RectTransform)upper.transform).anchorMin.x, Is.LessThan(((RectTransform)lower.transform).anchorMin.x));
+            // map 为站位绑定，返回底圈在编队容器中的中心，固定矩形的锚点均为正中央。
+            Vector2 Center(BindingMap map)
+            {
+                var ring = (RectTransform)map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Floor ring"));
+                return map.transform.parent.InverseTransformPoint(ring.TransformPoint(ring.rect.center));
+            }
+            var gap = (Center(upper) - Center(lower)) / SourceScale;
+            Assert.That(gap.x, Is.EqualTo(-16.8f).Within(.1f));
+            Assert.That(gap.y, Is.EqualTo(126.7f).Within(.1f));
         }
     }
 }

@@ -66,6 +66,7 @@ namespace AstralOath.Client.Arena
 
         private BindingScope scope, visibleArt;
         private BattleOnlineLaunch.Preparation battlePreload;
+        private readonly ArenaPickVoice pickVoice;
         private ArenaDraftState draft;
         private string candidate, featured, featuredBan, loadedBattle;
         private string[] formation = Empty;
@@ -84,6 +85,7 @@ namespace AstralOath.Client.Arena
             this.api = api;
             this.locale = locale;
             this.assets = assets;
+            pickVoice = new ArenaPickVoice(assets);
             this.scenes = scenes;
             this.returnToRoom = returnToRoom;
             this.observing = observing;
@@ -304,7 +306,11 @@ namespace AstralOath.Client.Arena
             // participant presenters and native effect assets, without preban flips.
             if (hostPicked) PlayPicks(true, oldHost, Count(draft.host.picks));
             if (guestPicked) PlayPicks(false, oldGuest, Count(draft.guest.picks));
-            if (hostPicked || guestPicked) _ = PlayFeatureSelectionAsync();
+            if (hostPicked || guestPicked)
+            {
+                _ = PlayFeatureSelectionAsync();
+                if (prior.phase == "pick") AnnouncePick(Count(draft.host.picks) + Count(draft.guest.picks) - oldHost - oldGuest);
+            }
             bool hostBan = !initial && draft.host.ban != null && draft.host.ban != prior.host.ban;
             bool guestBan = !initial && draft.guest.ban != null && draft.guest.ban != prior.guest.ban;
             if (hostBan || guestBan)
@@ -386,6 +392,8 @@ namespace AstralOath.Client.Arena
         private void Tick(float seconds)
         {
             if (scope == null || launching || !view.Root || !view.Root.activeInHierarchy) return;
+            var preview = draft?.phase == "pick" ? (observing || !draft.OwnTurn ? draft.previewHeroId : candidate) : null;
+            pickVoice.Tick(preview, battlePreload, scope.Token);
             view.FitLayout();
             if (observing)
             {
@@ -485,6 +493,7 @@ namespace AstralOath.Client.Arena
         {
             if (launching || string.IsNullOrEmpty(draft.battleId)) return;
             launching = true;
+            pickVoice.Stop();
             Render();
             var match = draft;
             var prepared = battlePreload;
@@ -577,9 +586,20 @@ namespace AstralOath.Client.Arena
             if (!prebanReveal.IsPlaying && (changedPhase || hostPicked || guestPicked)) WarmBattleRoster();
             view.Label("status").text = "";
             Render();
-            if (hostPicked || guestPicked) _ = PlayFeatureSelectionAsync();
+            if (hostPicked || guestPicked)
+            {
+                _ = PlayFeatureSelectionAsync();
+                AnnouncePick(Count(draft.host.picks) + Count(draft.guest.picks) - priorHostPicks - priorGuestPicks);
+            }
             if (hostPicked) PlayPicks(draft.IsHost, priorHostPicks, draft.host.picks.Length);
             if (guestPicked) PlayPicks(!draft.IsHost, priorGuestPicks, draft.guest.picks.Length);
+        }
+
+        // added 是本次状态新增的锁定人数，返回 void。初始快照、预选和跨多手补帧不播报。
+        private void AnnouncePick(int added)
+        {
+            string hero = added == 1 && draft.phase is "pick" or "ban" ? featured : null;
+            pickVoice.Confirm(hero, battlePreload, scope.Token);
         }
 
         private void WarmBattleRoster()
@@ -1221,6 +1241,7 @@ namespace AstralOath.Client.Arena
 
         public void Dispose()
         {
+            pickVoice.Stop();
             foreach (var card in grid) card.ReleasePreban();
             foreach (var card in recent) card.ReleasePreban();
             featureArt?.Dispose();
@@ -1237,6 +1258,7 @@ namespace AstralOath.Client.Arena
 
         private void Close()
         {
+            pickVoice.Stop();
             rosterFilter.Close();
             prebanFilter.Close();
             battlePreload?.Dispose();

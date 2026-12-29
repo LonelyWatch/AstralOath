@@ -159,6 +159,10 @@ namespace AstralOath.Client.BattleScene
             Draw();
         }
 
+        // 无参数，返回 bool。按已展示的状态实例判断挑衅，避免新旧来源交替时提前移除头顶标记。
+        internal bool IsProvoked => statuses.Exists(item =>
+            item.Status.Kind is BattleStatusKind.Provoke or BattleStatusKind.RedirectedProvoke);
+
         internal void CopyPresentedTo(List<BattleStatusSnapshot> target)
         {target.Clear();foreach(var item in statuses)target.Add(item.Status);}
 

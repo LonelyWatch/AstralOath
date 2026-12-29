@@ -70,7 +70,6 @@ namespace AstralOath.Client.BattleScene
             {
                 BattleStatusKind.HitChanceUp => ("stse_accuracy_up", "top"),
                 BattleStatusKind.Fear => ("stse_fear", "top"),
-                BattleStatusKind.RedirectedProvoke => ("taunt_angry", "top"),
                 BattleStatusKind.Seal => ("stse_dizzy", "top"),
                 BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp or BattleStatusKind.Torrent
                     or BattleStatusKind.Vigor or BattleStatusKind.Rage or BattleStatusKind.CriticalDamageUp => ("stse_attackpower_up", "top"),

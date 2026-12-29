@@ -449,6 +449,19 @@ namespace AstralOath.Client.Tests
                     "Cameras, input and the offline simulation must stay hidden during formation.");
                 Assert.That(scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>(true))
                     .Single().SimulationSnapshot, Is.Null);
+                // 模拟战直接复用未激活场景中的音频资源，验证不会额外加载技能预览场景。
+                var pending = prep.PreparePickAudioAsync("c5071", lifetime.Token);
+                while (!pending.IsCompleted && Time.realtimeSinceStartup < expires) yield return null;
+                Assert.That(pending.IsCompleted, Is.True);
+                using (var pick = pending.GetAwaiter().GetResult())
+                {
+                    Assert.That(pick, Is.Not.Null);
+                    pick.PlayTurnReady("c5071");
+                    pick.Tick();
+                    var voice = pick.GetType().GetField("Voice", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(pick);
+                    Assert.That(voice.GetType().GetProperty("StartedTurnReadyCount").GetValue(voice), Is.EqualTo(1));
+                }
+                Assert.That(scene.GetRootGameObjects().All(root => !root.activeSelf), Is.True);
                 Assert.That(services.AssetRequests, Is.EqualTo(1));
                 lifetime.Cancel();
                 prep.Dispose();

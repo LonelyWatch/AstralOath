@@ -249,6 +249,10 @@ namespace AstralOath.Client.BattleScene
             catch (Exception error) { previewFailed = true; Debug.LogException(error, this); }
         }
 
+        // heroId 是已锁定英雄，token 随该次选人取消。返回本页独占的预览播放器，沿用场景内的资源引用。
+        internal Task<BattleSkillPreviewDefinition.PreviewAudio> PreparePickAudioAsync(string heroId, CancellationToken token) =>
+            BattleSkillPreviewDefinition.PreparePickAudioAsync(audioCatalog, audioBanks, heroId, token);
+
         private BattleVoice.DungeonWarmup dungeonAudio;
         internal Task WarmDungeonAudioAsync(string[] ids, CancellationToken token) =>
             dungeonAudio.WarmAsync(gameObject.scene, audioCatalog, audioBanks, impactBank, ids, token);

@@ -292,6 +292,16 @@ namespace AstralOath.Client.BattleScene
                     ObserveFault(WarmRosterAsync(roster, selection));
             }
 
+            // heroId 为已锁定英雄编号，token 控制本手语音加载。返回独立播放器，不取走预载场景的所有权。
+            public async Task<BattleSkillPreviewDefinition.PreviewAudio> PreparePickAudioAsync(string heroId, CancellationToken token)
+            {
+                if (disposed || sceneTaken) return null;
+                var staged = await scene;
+                token.ThrowIfCancellationRequested();
+                if (disposed || sceneTaken || !staged.Host) return null;
+                return await staged.Host.PreparePickAudioAsync(heroId, token);
+            }
+
             public void WarmDungeon(IEnumerable<string> enemies, IEnumerable<string> savedHeroes = null)
             {
                 if (disposed || sceneTaken) return;

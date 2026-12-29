@@ -51,7 +51,7 @@ namespace AstralOath.Client.BattleScene
 
         private async Task InitializeAsync(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank,
             IEnumerable<string> activeHeroIds, bool captureDiagnostics, uint randomSeed, bool stagger, CancellationToken token,
-            bool preview = false)
+            bool preview = false, bool voiceOnly = false)
         {
             try
             {
@@ -114,7 +114,11 @@ namespace AstralOath.Client.BattleScene
                     for (int index = addresses.Count - 1; index >= 0; index--)
                     {
                         string address = addresses[index];
-                        if (!allVoiceBanks.Contains(address) || activeVoiceBanks.Contains(address)) continue;
+                        // 选人只需要主库、语音事件库和当选角色的语音库，跳过技能和通用打击音效。
+                        bool needed = voiceOnly
+                            ? Path.GetFileName(address) is "master.bank" or "master.strings.bank" or "voc.event.bank"
+                            : !allVoiceBanks.Contains(address);
+                        if (needed || activeVoiceBanks.Contains(address)) continue;
                         addresses.RemoveAt(index);
                         bankAssets.RemoveAt(index);
                     }
@@ -139,15 +143,17 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // catalog 和 banks 为音频索引与资源，heroes 为待播角色编号，token 跟随页面，voiceOnly 决定是否仅载入语音。
+        // 返回 Task<BattleVoice>，允许原生资源分帧准备，取消后不持有播放器。
         internal static async Task<BattleVoice> PreparePreviewAsync(TextAsset catalog, TextAsset[] banks,
-            IEnumerable<string> heroes, CancellationToken token)
+            IEnumerable<string> heroes, CancellationToken token, bool voiceOnly = false)
         {
             // Keep bank loading off the first frame of the cast or reward text.
             await Task.Yield();
             token.ThrowIfCancellationRequested();
             var voice = new BattleVoice();
             await voice.InitializeAsync(catalog, banks, null, heroes, false,
-                BattleSkillPreviewSession.CreateAudioSeed(), true, token, preview: true);
+                BattleSkillPreviewSession.CreateAudioSeed(), true, token, preview: true, voiceOnly: voiceOnly);
             if (token.IsCancellationRequested)
             {
                 voice.Dispose();

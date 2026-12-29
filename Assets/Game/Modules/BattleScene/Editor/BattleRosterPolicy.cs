@@ -166,7 +166,6 @@ namespace AstralOath.Client.BattleScene.Editor
                     "Curse" => "stse_bleed",
                     "HitChanceUp" => "stse_accuracy_up",
                     "Fear" => "stse_fear",
-                    "RedirectedProvoke" => "taunt_angry",
                     "Seal" => "stse_dizzy",
                     _ => null
                 }))
@@ -223,13 +222,15 @@ namespace AstralOath.Client.BattleScene.Editor
             shared.AppendLine("  label: Shared\n  skin: default");
             RenderRow(shared, "  model:", new Row { Pma = true, Scale = .01f }, Ref);
             shared.AppendLine("  forms: []\n  graphs: []\n  skillAssets:");
-            // Dispel and cleanse can occur without the hero that first supplied this
-            // effect. Reuse its registered documents and textures, including identical
-            // orb references in existing packs. Keep the shared flash texture canonical.
-            var removal = StatusAssets(new[] { "characterlab/source/effect/stse_del_buff.cfx" }, entries);
-            var removalRows = Assets(Array.Empty<JObject>(), paths, Read, removal)
+            // 驱散和挑衅可以由不同英雄、神器或怪物触发，整场共享同一份依赖，跳过已收集的通用贴图。
+            var sharedStatuses = StatusAssets(new[]
+            {
+                "characterlab/source/effect/stse_del_buff.cfx",
+                "characterlab/source/effect/taunt_angry.cfx"
+            }, entries);
+            var statusRows = Assets(Array.Empty<JObject>(), paths, Read, sharedStatuses)
                 .Where(row => !commonNames.Contains(row.Source));
-            foreach (var row in feedback.Concat(removalRows).Concat(CinematicRows())) RenderRow(shared, "  -", row, Ref);
+            foreach (var row in feedback.Concat(statusRows).Concat(CinematicRows())) RenderRow(shared, "  -", row, Ref);
             Refs(shared, "  sprites", SpritePaths(battle, files).Select(path => Ref(path, 21300000))
                 .Distinct(StringComparer.Ordinal).Except(heroSprites).OrderBy(value => value, StringComparer.Ordinal));
             string sharedPath = Packs + "/Shared.asset";

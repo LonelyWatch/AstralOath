@@ -257,6 +257,10 @@ namespace AstralOath.Client.BattleScene
                 ? BattleStatusSkeletonEffect.Prepare(unitPresentation.StunStars, unitPresentation.StunStarsEffect, defaultSortingOffset: 1)
                 : null;
             var sleepSymbols = BattleStatusSkeletonEffect.Prepare(unitPresentation.SleepSymbols, unitPresentation.SleepSymbolsEffect);
+            // cs_player 的 212 和 233 使用同一个循环。骨架与 CFX 在共享战斗资源中各解析一次。
+            var provokeMark = BattleStatusSkeletonEffect.Prepare(
+                skillAssets?.FirstOrDefault(asset => asset.source == "effect/angry_mark.scsp"),
+                skillAssets?.FirstOrDefault(asset => asset.source == "effect/taunt_angry.cfx")?.document, defaultSortingOffset: 1);
             var frostbite = BattleStatusSkeletonEffect.PrepareOneShot(unitPresentation.FrostbiteApplication, unitPresentation.FrostbiteApplicationEffect);
             var text = hud.Require<GameText>("wave");
             // The wave label becomes a digits-only counter in dungeons. New monster views
@@ -273,7 +277,7 @@ namespace AstralOath.Client.BattleScene
                     {
                         sprites.TryGetValue("game_hud_bar_" + state.Element.ToString().ToLowerInvariant(), out var element);
                         var created=new View(slot, actor, marker, camera, unitPresentation, deathParticles, deathTextures,
-                            statusArt, shieldAura, invincibleAura, stunStars, sleepSymbols, frostbite, element, state.Resource, fallbackWordFont, inspection == null ? null : InspectStatus,
+                            statusArt, shieldAura, invincibleAura, stunStars, sleepSymbols, provokeMark, frostbite, element, state.Resource, fallbackWordFont, inspection == null ? null : InspectStatus,
                             () => ChooseTarget(state.InstanceId));
                         created.SetBossMarkerHidden(state.MonsterRank==MonsterRank.Boss);return created;
                     }
@@ -1816,7 +1820,7 @@ namespace AstralOath.Client.BattleScene
         }
 
         // item 为 BattleFlowEvent 权威追加伤害，absorbed 是 int 护盾已经吸收的部分，返回 void。
-        // 按动作时钟更新血条和独立浮字，不再分摊到主击的动画命中点，不重放受击音效或增加攻击连击数。
+        // 独立落点只播放受伤者的动作与语音，不重放武器打击音效，也不增加主技能的连击数。
         private void ScheduleAdditionalDamage(BattleFlowEvent item, int absorbed)
         {
             additionalWaves.TryGetValue(item.TargetId, out int wave);
@@ -1828,8 +1832,16 @@ namespace AstralOath.Client.BattleScene
             ScheduleFeedback(at, item.TargetId, () =>
             {
                 var view = views[item.TargetId];
+                var unit = PresentationUnit(item.TargetId);
+                if (item.Amount > 0 || absorbed > 0)
+                {
+                    voice.PlayHit(unit.DefinitionId);
+                    if (!skillPresentation.OwnsNodeAnimationPose(view.Actor))
+                        view.Actor.PlayBattleAnimation("attacked");
+                    turnHud.PlayReadinessHit(item.TargetId);
+                }
                 if (absorbed > 0) view.AbsorbShield(absorbed);
-                view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? PresentationUnit(item.TargetId).MaximumHealth, releaseTrail);
+                view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? unit.MaximumHealth, releaseTrail);
                 if (item.StatusKind == BattleStatusKind.Invincible)
                     view.ShowEffectWord(inspectionContent.StatusName(BattleStatusKind.Invincible));
                 var bounds = view.Actor.Bounds;
@@ -2464,7 +2476,7 @@ namespace AstralOath.Client.BattleScene
             private int maximumHealth;
             private readonly BattleStatusIcons statusIcons;
             private readonly BattleEffectWords effectWords;
-            private readonly BattleStatusSkeletonEffect shieldAura, invincibleAura, stunStars, sleepSymbols, frostbite;
+            private readonly BattleStatusSkeletonEffect shieldAura, invincibleAura, stunStars, sleepSymbols, provokeMark, frostbite;
             private bool stunned, sleeping;
             private bool invincible;
             private readonly BattleUnitLevelBadge levelBadge;
@@ -2484,7 +2496,7 @@ namespace AstralOath.Client.BattleScene
                 TextAsset deathParticles, IReadOnlyDictionary<string, Texture2D> deathTextures, BattleStatusArt statusArt,
                 BattleStatusSkeletonEffect.Definition auraDefinition, BattleStatusSkeletonEffect.Definition invincibleDefinition,
                 BattleStatusSkeletonEffect.Definition stunDefinition, BattleStatusSkeletonEffect.Definition sleepDefinition,
-                BattleStatusSkeletonEffect.Definition frostbiteDefinition,
+                BattleStatusSkeletonEffect.Definition provokeDefinition, BattleStatusSkeletonEffect.Definition frostbiteDefinition,
                 Sprite element, BattleResourceSnapshot resource, TMP_FontAsset fallbackWordFont,
                 Action<BattleStatusSnapshot, Image> inspectStatus, UnityEngine.Events.UnityAction targetClick)
             {
@@ -2519,6 +2531,7 @@ namespace AstralOath.Client.BattleScene
                     Actor.PresentationRenderer, "Battle invincibility aura");
                 stunStars = new BattleStatusSkeletonEffect(stunDefinition, null, Actor.PresentationRenderer, "Battle stun stars");
                 sleepSymbols = new BattleStatusSkeletonEffect(sleepDefinition, null, Actor.PresentationRenderer, "Battle sleep symbols");
+                provokeMark = new BattleStatusSkeletonEffect(provokeDefinition, null, Actor.PresentationRenderer, "ProvokeMark");
                 frostbite = new BattleStatusSkeletonEffect(frostbiteDefinition, null, Actor.PresentationRenderer, "Battle frostbite application");
                 if (element) elementBadge.sprite = element;
                 if (profile)
@@ -2543,7 +2556,7 @@ namespace AstralOath.Client.BattleScene
                 catch
                 {
                     effectWords.Dispose();
-                    shieldAura.Dispose(); invincibleAura.Dispose(); stunStars.Dispose(); sleepSymbols.Dispose(); frostbite.Dispose(); statusIcons.Dispose(); status.Dispose(); levelBadge.Dispose();
+                    shieldAura.Dispose(); invincibleAura.Dispose(); stunStars.Dispose(); sleepSymbols.Dispose(); provokeMark.Dispose(); frostbite.Dispose(); statusIcons.Dispose(); status.Dispose(); levelBadge.Dispose();
                     throw;
                 }
             }
@@ -2921,6 +2934,7 @@ namespace AstralOath.Client.BattleScene
             {
                 if (kind == BattleStatusKind.Stun) SetControlStates(active, sleeping);
                 else if (kind == BattleStatusKind.Sleep) SetControlStates(stunned, active);
+                else if (kind is BattleStatusKind.Provoke or BattleStatusKind.RedirectedProvoke) SyncStatusEffects(0f);
             }
 
             private void SetControlStates(bool stun, bool sleep)
@@ -2972,11 +2986,13 @@ namespace AstralOath.Client.BattleScene
                     if (visible) stealthMist ??= new BattleStealthMist(profile, body);
                     stealthMist?.Sync(body, visible, anchor ?? Vector2.zero, delta);
                 }
-                // Both source status rows bind their own effect to the animated top bone.
-                Vector2? head = shown && !deathStarted && (stunned || sleeping) && Actor.TryGetSkeletonAnchor("top", out var top)
+                // 头顶状态跟随当前骨骼。挑衅只控制标记，不会让角色失去行动能力。
+                bool provoked = statusIcons.IsProvoked;
+                Vector2? head = shown && !deathStarted && (stunned || sleeping || provoked) && Actor.TryGetSkeletonAnchor("top", out var top)
                     ? top : (Vector2?)null;
                 stunStars.Sync(body, stunned && head.HasValue, delta, head);
                 sleepSymbols.Sync(body, sleeping && head.HasValue, delta, head);
+                provokeMark.Sync(body, provoked && head.HasValue, delta, head);
                 if (frostbite.IsPlaying)
                 {
                     bool present = shown && !deathStarted;
@@ -3004,7 +3020,7 @@ namespace AstralOath.Client.BattleScene
                 shieldAura.Dispose();
                 invincibleAura.Dispose();
                 stunStars.Dispose();
-                sleepSymbols.Dispose(); frostbite.Dispose();
+                sleepSymbols.Dispose(); provokeMark.Dispose(); frostbite.Dispose();
                 statusIcons.Dispose();
                 effectWords.Dispose();
                 UpdateTargetSelection(null, 0, false);

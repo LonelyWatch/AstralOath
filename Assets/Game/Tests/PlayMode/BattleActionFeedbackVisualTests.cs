@@ -14,7 +14,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.Bootstrap;
 using AstralOath.Client.Common;
+using AstralOath.Client.Skeletons;
 using AstralOath.Shared.Battle;
 using NUnit.Framework;
 using UnityEditor;
@@ -435,6 +437,45 @@ namespace AstralOath.Client.Tests
             Debug.Log($"Extra turn cue visible for {frames} frames at 60 fps.");
         }
 
+        // 无参数，返回 IEnumerator。实际应用两种挑衅，核对头顶循环、实例解除和复用时的显隐。
+        [UnityTest]
+        public IEnumerator ProvokeFollowsTheHeadUntilItsLastInstanceLeaves()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var views = (IDictionary)Field(simulation, "views");
+            foreach (var id in new[] { "ally-1", "enemy-1" })
+            {
+                var view = views[id];
+                var actor = (BattlePreviewActor)view.GetType().GetProperty("Actor", Instance).GetValue(view);
+                var normal = BattlePresentationWire.Status(BattleStatusKind.Provoke, 2, 0, "enemy-2", 76);
+                var redirected = BattlePresentationWire.Status(BattleStatusKind.RedirectedProvoke, 2, 0, "ally-2", 77);
+                Call(view, "ApplyStatus", normal);
+                Call(view, "SyncStatusEffects", .18f);
+                var mark = actor.GetComponentsInChildren<MeshRenderer>().SingleOrDefault(x => x.name == "ProvokeMark");
+                Assert.That(mark, Is.Not.Null, "普通挑衅应在目标头顶显示愤怒动画");
+                var head = new object[] { "top", Vector2.zero };
+                Assert.That(Call(actor, "TryGetSkeletonAnchor", head), Is.True);
+                Assert.That(Vector2.Distance(mark.transform.localPosition, (Vector2)head[1] + new Vector2(-.5f, -.6f)), Is.LessThan(.001f));
+                yield return Capture("provoke-" + id);
+                Call(view, "SyncStatusEffects", 1.2f);
+                Assert.That(mark.gameObject.activeInHierarchy, Is.True);
+                Call(view, "ApplyStatus", redirected);
+                Call(view, "RemoveStatusInstance", normal);
+                Assert.That(mark.gameObject.activeInHierarchy, Is.True);
+                Call(view, "RemoveStatusInstance", redirected);
+                Assert.That(mark.gameObject.activeSelf, Is.False);
+                Call(view, "ApplyStatus", redirected);
+                Assert.That(mark.gameObject.activeSelf, Is.True);
+                Call(view, "RefreshStatuses", host.SimulationSnapshot.Units.Single(unit => unit.InstanceId == id));
+                Assert.That(mark.gameObject.activeSelf, Is.False, "回放或重连快照不应遗留旧标记");
+            }
+        }
+
         // 无参数。返回 IEnumerator，驱动水扇群攻和独立的追加伤害，检查主击后血条、浮字及连击数。
         [UnityTest]
         public IEnumerator AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo() => CheckAdditionalDamage(false);
@@ -495,10 +536,25 @@ namespace AstralOath.Client.Tests
             // label 为飘字对象，返回控制该笔伤害显隐的 CanvasGroup。
             CanvasGroup Opacity(object label) => (CanvasGroup)label.GetType().GetProperty("Alpha", Instance).GetValue(label);
             var alpha = Opacity(Field(totals[victims[0]], "Label"));
+            var sound = Field(simulation, "voice");
+            // 无参数，返回 int。读出启动过的受击语音和普通打击音效总数。
+            int HitCount() => (int)sound.GetType().GetProperty("StartedHitCount").GetValue(sound);
+            // id 是 string 目标实例标识，返回该角色的 BattlePreviewActor。
+            BattlePreviewActor Actor(string id) => (BattlePreviewActor)views[id].GetType().GetProperty("Actor", Instance).GetValue(views[id]);
+            // id 是目标编号，返回该目标的骨骼播放器。
+            ISkeletonPlayer Body(string id) => (ISkeletonPlayer)Field(Actor(id), "player");
+            // 无参数，返回 void。手动推演时同步运行通常由角色 Update 驱动的受击和回待机动作。
+            void StepBodies()
+            {
+                foreach (string id in victims) Call(Actor(id), "StepPreviewAmbient", fast ? frameTime * 2f : frameTime);
+            }
+            int primarySounds = HitCount();
+            Assert.That(primarySounds, Is.Positive, "场景需要加载受击音频库");
             int intervalFrames = fast ? 27 : 54;
             for (int frame = 1; frame < intervalFrames; ++frame)
             {
                 Call(simulation, "Tick", frameTime);
+                StepBodies();
                 if (frame == intervalFrames / 3 || frame == intervalFrames - 1)
                 {
                     Call(simulation, "SetPaused", true);
@@ -510,8 +566,15 @@ namespace AstralOath.Client.Tests
             }
             Assert.That(alpha.gameObject.activeSelf, Is.True);
             Assert.That(alpha.alpha, Is.InRange(.01f, .60f));
+            foreach (var victim in victims)
+                Assert.That(Body(victim).CurrentAnimation, Is.Not.EqualTo("attacked"), "主击受伤动作必须已结束");
+            var service = (FmodCharacterAudioService)Field(sound, "service");
+            service.CapturePerformanceDiagnostics = true;
+            service.ResetPerformanceDiagnostics();
             Call(simulation, "Tick", frameTime);
             Assert.That(alpha.alpha, Is.LessThan(.40f));
+            Assert.That(HitCount(), Is.EqualTo(primarySounds + victims.Length), "每名追加目标仅播放自身受击语音");
+            foreach (var id in victims) Assert.That(Body(id).CurrentAnimation, Is.EqualTo("attacked"), id);
             foreach (var victim in victims)
             {
                 Assert.That(Health(victim), Is.EqualTo(initial[victim] - 160));
@@ -522,10 +585,18 @@ namespace AstralOath.Client.Tests
             var firstWave = popups.Where(p => (int)Field(p, "GlyphCount") == 2).Select(Opacity)
                 .Where(group => group.gameObject.activeSelf).ToArray();
             Assert.That(firstWave.Length, Is.EqualTo(2));
+            for (int attempt = 0; attempt < 8 && service.ProgrammerCreateSoundCount < victims.Length; ++attempt) service.Tick();
+            TestContext.WriteLine("Additional Japanese samples " + service.ProgrammerCreateSoundCount + " " + string.Join(",", service.DiagnosticSoundKeys));
+            Assert.That(service.ProgrammerCreateSoundCount, Is.GreaterThanOrEqualTo(victims.Length));
+            Assert.That(service.DiagnosticMissingJapaneseKeys, Is.Empty);
             Call(simulation, "SetPaused", true);
             if (!fast) yield return Capture("additional-after-final");
             Call(simulation, "SetPaused", false);
-            for (int frame = 1; frame <= 4; ++frame) Call(simulation, "Tick", frameTime);
+            for (int frame = 1; frame <= 4; ++frame)
+            {
+                Call(simulation, "Tick", frameTime);
+                StepBodies();
+            }
             Assert.That(Field(totals[victims[0]], "Label"), Is.Null);
             Assert.That(firstWave.All(group => group.gameObject.activeSelf && group.alpha > .95f), Is.True);
             if (!fast)
@@ -535,11 +606,17 @@ namespace AstralOath.Client.Tests
             }
             else
             {
-                for (int frame = 5; frame < intervalFrames; ++frame) Call(simulation, "Tick", frameTime);
+                for (int frame = 5; frame < intervalFrames; ++frame)
+                {
+                    Call(simulation, "Tick", frameTime);
+                    StepBodies();
+                }
                 var previous = firstWave.Single(group => group.gameObject.activeSelf);
                 Assert.That(previous.alpha, Is.InRange(.01f, .60f));
                 Assert.That(Health(victims[0]), Is.EqualTo(initial[victims[0]] - 160));
                 Call(simulation, "Tick", frameTime);
+                Assert.That(HitCount(), Is.EqualTo(primarySounds + victims.Length + 1));
+                Assert.That(Body(victims[0]).CurrentAnimation, Is.EqualTo("attacked"));
                 Assert.That(Health(victims[0]), Is.EqualTo(initial[victims[0]] - 183));
                 Assert.That(Health(victims[1]), Is.EqualTo(initial[victims[1]] - 160));
                 Assert.That(Field(hud, "hitCount"), Is.EqualTo(combo));

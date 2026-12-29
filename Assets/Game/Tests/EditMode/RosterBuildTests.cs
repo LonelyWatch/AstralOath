@@ -18,12 +18,25 @@ namespace AstralOath.Client.Tests
     {
         private const string Index = "Assets/Game/Modules/BattleScene/Configs/BattleRoster.json";
 
+        // 无参数，返回 void。挑衅也能由神器或怪物施加，不能依赖特定英雄上阵。
+        [Test]
+        public void ProvokeAnimationIsSharedAndOwnedByTheStatus()
+        {
+            var index = JObject.Parse(File.ReadAllText(Index));
+            var shared = File.ReadAllText((string)index["sharedPath"]);
+            var previous = File.ReadAllText((string)index["heroes"].Single(h => (string)h["id"] == "c5050")["path"]);
+            foreach (string source in new[] { "effect/taunt_angry.cfx", "effect/angry_mark.scsp", "angry_mark.sct" })
+            {
+                Assert.That(Regex.Matches(shared, Regex.Escape(source)).Count, Is.EqualTo(1), source);
+                Assert.That(previous, Does.Not.Contain(source));
+            }
+        }
+
         [TestCase("Curse", "stse_bleed", "target")]
         [TestCase("EffectResistanceUp", "stse_defense_up", "top")]
         [TestCase("HitChanceUp", "stse_accuracy_up", "top")]
         [TestCase("Torrent", "stse_attackpower_up", "top")]
         [TestCase("Fear", "stse_fear", "top")]
-        [TestCase("RedirectedProvoke", "taunt_angry", "top")]
         [TestCase("Seal", "stse_dizzy", "top")]
         public void StatusGainUsesTheConfiguredEffectAndBone(string kind, string source, string bone)
         {
@@ -68,7 +81,6 @@ namespace AstralOath.Client.Tests
         }
 
         [TestCase("c1104", "stse_fear.cfx", "stse_fear.scsp")]
-        [TestCase("c5050", "taunt_angry.cfx", "angry_mark.scsp")]
         [TestCase("c5004", "stse_dizzy.cfx", "stse_dizzy.scsp")]
         public void HeroPackKeepsOneStatusCueWithItsSpineDependency(string heroId, string cue, string spine)
         {
