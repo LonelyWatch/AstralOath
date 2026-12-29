@@ -32,6 +32,7 @@ namespace AstralOath.Shared.Battle
         private readonly ulong? dungeonSeed;
         private readonly bool legacyDungeonTargeting;
         private readonly bool legacyRevival;
+        private readonly bool legacyReset;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly ILookup<string, BattleCatalogData.EffectRow> effects;
         private readonly HashSet<string> soulWeavers;
@@ -71,6 +72,7 @@ namespace AstralOath.Shared.Battle
             skills.Add(BattlePreviewFactory.SlimeSkillId, BattleSkillResolver.CreatePreviewSlimeSkill());
             this.enhancementRank = enhancementRank;
             this.legacyRevival = legacyRevival;
+            this.legacyReset = legacyReset;
             resourceDiscounts = (catalog.enhancements ?? Array.Empty<BattleCatalogData.EnhancementRow>())
                 .Where(row => row.kind == "resource_cost")
                 .Select(row => new BattleCatalogData.EnhancementRow { skillId = row.skillId, step = row.step, value = row.value })
@@ -128,10 +130,14 @@ namespace AstralOath.Shared.Battle
             if (actor == null) return null;
             // 规则 43 起仅调整自动选技。卡琳先破甲，克劳乌保留大招至低于半血。
             bool proactive = snapshot.RulesVersion > BattlePreviewFactory.RetainedProvokeRulesVersion;
+            bool extraTurnFirst = snapshot.RulesVersion > BattlePreviewFactory.SlotFirstRulesVersion &&
+                !legacyReset && !legacyRevival && !actor.MonsterRank.HasValue;
             var available = actor.Form.SkillIds.Where(id => IsSkillAvailable(snapshot, id))
                 .Where(id => !proactive || id != "c1070.s3" || IsBelowHalf(actor))
-                .Select(id => skills[id]).OrderByDescending(skill => proactive && skill.id == "c1011.s2"
-                    ? int.MaxValue : skill.slot).ToArray();
+                .Select(id => skills[id])
+                .OrderByDescending(skill => (proactive && skill.id == "c1011.s2") ||
+                    (extraTurnFirst && GrantsExtraTurn(skill, actor)))
+                .ThenByDescending(skill => skill.slot).ToArray();
             if (IsForcedAction(snapshot) || !soulWeavers.Contains(actor.DefinitionId))
             {
                 foreach (var skill in available)
@@ -161,7 +167,7 @@ namespace AstralOath.Shared.Battle
                 // 群体技仍需以存活队员为主目标，复活对象由结算器从 dead_allies 中选取。
                 if (resurrection != null) return ChooseTarget(snapshot, actor, resurrection, false);
             }
-            // 技能位从高到低。先保留可用的普通治疗，让后续能实际净化的技能优先。
+            // 按自动施法顺序保留可用的普通治疗，让后续能实际净化的技能优先。
             bool needsHealing = allies.Any(unit => IsBelowHalf(unit) && unit.GetStatus(BattleStatusKind.Unhealable) == null);
             BattleAiChoice firstSupport = null;
             foreach (var skill in available)
@@ -185,6 +191,15 @@ namespace AstralOath.Shared.Battle
             return available.Where(skill => skill.slot == 1)
                 .Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
         }
+
+        // skill 是当前可用的主动技能，actor 是施法者。返回是否能按当前觉醒直接获得额外回合。
+        // 自动不烧魂，也不假定会暴击、击杀或触发概率效果。完全重置仍需队友有技能正在冷却。
+        private bool GrantsExtraTurn(BattleCatalogData.SkillRow skill, BattleUnitSnapshot actor) =>
+            !allyResets.Contains(skill.id) && effects[skill.id].Any(row =>
+                (row.phase == "impact" || row.phase == "after_attack") &&
+                row.operation == "grant_extra_turn" && row.recipient == "self" && row.chanceBp == 10000 &&
+                (row.condition == "none" || row.condition == "caster_skill_awakened" && actor.Awakenings >= 3 ||
+                 row.condition == "caster_skill_not_awakened" && actor.Awakenings < 3));
 
         /// <summary>判断是否有可立即生效的群体增益或变身。skill（SkillRow）为技能，actor、target（BattleUnitSnapshot）为施法者和选中单位，
         /// allies（BattleUnitSnapshot[]）为存活友方，heals（out bool）指当前形态是否附带治疗。返回 bool，true 时可在满血施放。</summary>

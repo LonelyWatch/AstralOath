@@ -424,6 +424,73 @@ public sealed class BattleAiPolicyTests
         if (status == BattleStatusKind.Provoke) Assert.Equal("enemy2", action.TargetId);
     }
 
+    // 无参数，返回 void。使用实表执行尤贝乌斯两次自动决策，验证全队获得暴击强化后本人立即接大招。
+    [Fact]
+    public void FuriousOpensWithCritBuffThenUsesUltimateOnTheGrantedTurn()
+    {
+        var match = BattleBatch02Tests.Encounter("c1087", awakening: 3);
+        var policy = new BattleAiPolicy(BattleBatch02Tests.Catalog());
+        Assert.True(policy.CanSelectTarget(match.Snapshot, "c1087.s3", "enemy1"));
+        var first = policy.ChooseAction(match.Snapshot);
+        Assert.Equal("c1087.s2", first.SkillId);
+        Assert.False(first.UseSoulBurn);
+        var result = Submit(match, first);
+        Assert.Equal(BattleCommandStatus.Accepted, result.Status);
+        Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.ExtraTurnGranted);
+        Assert.Equal("hero", result.Snapshot.CurrentActorId);
+        Assert.NotNull(result.Snapshot.GetUnit("ally").GetStatus(BattleStatusKind.CriticalChanceUp));
+        Assert.False(policy.IsSkillAvailable(result.Snapshot, "c1087.s2"));
+        var next = policy.ChooseAction(result.Snapshot);
+        Assert.Equal("c1087.s3", next.SkillId);
+        Assert.Equal(BattleCommandStatus.Accepted, Submit(match, next).Status);
+    }
+
+    // hero 是英雄模板，awakening 是已觉醒次数，slot 是预期首发技能位。返回 void。
+    [Theory]
+    [InlineData("c1087", 2, 3)]
+    [InlineData("c1087", 6, 2)]
+    [InlineData("c2046", 2, 3)]
+    [InlineData("c2046", 3, 2)]
+    [InlineData("c1074", 0, 2)]
+    [InlineData("c1079", 0, 2)]
+    [InlineData("c2003", 0, 2)]
+    [InlineData("c2082", 0, 2)]
+    [InlineData("c3102", 0, 2)]
+    [InlineData("c2072", 6, 3)]
+    [InlineData("c1024", 6, 3)]
+    public void OnlyAvailableExtraTurnsOverrideNormalSkillOrder(string hero, int awakening, int slot)
+    {
+        var data = BattleBatch02Tests.Catalog();
+        var side = new[] { new BattleOwnedHero(hero, 60, 6, awakening) };
+        var match = BattlePreviewFactory.CreateOwnedDuel("opener", 73, data, side, side);
+        var policy = new BattleAiPolicy(data);
+        Assert.True(policy.IsSkillAvailable(match.Snapshot, hero + ".s3"));
+        Assert.Equal($"{hero}.s{slot}", policy.ChooseAction(match.Snapshot).SkillId);
+    }
+
+    // status 是限制施法的减益。返回 void，确保优先级不会使额外回合技能越过施法限制。
+    [Theory]
+    [InlineData(BattleStatusKind.Silence)]
+    [InlineData(BattleStatusKind.Provoke)]
+    public void FuriousCannotBypassForcedBasics(BattleStatusKind status)
+    {
+        var match = BattleBatch02Tests.Encounter("c1087", 6);
+        BattleB08RulesTests.Seed(match, "hero", status, 2, source: "enemy2");
+        var action = new BattleAiPolicy(BattleBatch02Tests.Catalog()).ChooseAction(match.Snapshot);
+        Assert.Equal("c1087.s1", action.SkillId);
+        if (status == BattleStatusKind.Provoke) Assert.Equal("enemy2", action.TargetId);
+    }
+
+    // 无参数，返回 void。旧对局按规则 43 复用原指令顺序，避免恢复时改变行动者。
+    [Fact]
+    public void PreviousBattleKeepsItsSlotFirstOpening()
+    {
+        var data = BattleBatch02Tests.Catalog();
+        var side = new[] { new BattleOwnedHero("c1087", 60, 6, 3) };
+        var match = BattlePreviewFactory.CreateOwnedDuel("slot", 73, data, side, side, rulesVersion: 43u);
+        Assert.Equal("c1087.s3", new BattleAiPolicy(data).ChooseAction(match.Snapshot).SkillId);
+    }
+
     // 验证卡琳先破甲、克劳乌半血以下才用大招，保留手动施法、光暗变体和旧规则。
     // hero（string）为英雄，health（int）为生命百分比，first、next（int）为两次行动的预期技能位。返回 void。
     [Theory]

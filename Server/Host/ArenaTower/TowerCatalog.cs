@@ -77,10 +77,10 @@ internal sealed class TowerCatalog
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
         var artifactHash = Convert.ToHexString(SHA256.HashData(artifact));
         RulesHash = HashRules(BattlePreviewFactory.RulesVersion, BattleAiPolicy.TargetingVersion);
-        // 这些版本共用当前选敌策略，仍须按原局摘要恢复各自的挑衅、限伤与复活规则。
+        // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules = new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
             BattlePreviewFactory.SharedDamageLimitRulesVersion, BattlePreviewFactory.ImmediateRevivalRulesVersion
         }.ToDictionary(version => HashRules(version, BattleAiPolicy.TargetingVersion), StringComparer.Ordinal);
         previousTargetingHash = HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion, BattleAiPolicy.PreviousTargetingVersion);

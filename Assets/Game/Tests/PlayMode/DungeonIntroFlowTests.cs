@@ -126,15 +126,17 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        [Test]
-        public void DisablingAHeroAutomaticSkillsSelectsItsRealFirstSkillWithoutChangingAuthority()
+        // hero 为上阵模板，opening 为开启自动技能时的首发槽位。返回 void，关闭技能时仍只普攻。
+        [TestCase("c1001", 3)]
+        [TestCase("c1087", 2)]
+        public void DisablingAHeroAutomaticSkillsSelectsItsRealFirstSkillWithoutChangingAuthority(string hero, int opening)
         {
             var source=Assets.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json");
             var catalog=JsonUtility.FromJson<BattleCatalogData>(source.text);
-            var snapshot=BattlePreviewFactory.CreateOwned("auto-toggle",73,catalog,new[]{new BattleOwnedHero("c1001",60,6,6)}).Snapshot;
+            var snapshot=BattlePreviewFactory.CreateOwned("auto-toggle",73,catalog,new[]{new BattleOwnedHero(hero,60,6,6)}).Snapshot;
             var actor=snapshot.GetUnit(snapshot.CurrentActorId);Assert.That(actor.Slot.Side,Is.EqualTo(BattleSide.Ally));
             var ai=new BattleAiPolicy(catalog);var normal=ai.ChooseAction(snapshot);
-            Assert.That(normal.SkillId,Is.Not.EqualTo(actor.Form.SkillIds[0]),"The fixture must actually distinguish enabled higher skills from S1.");
+            Assert.That(normal.SkillId,Is.EqualTo(hero+".s"+opening));
             var type=typeof(DungeonWaveArt).Assembly.GetType("AstralOath.Client.BattleScene.DungeonAutoSkills",true);
             var choose=type.GetMethod("Choose",BindingFlags.Static|BindingFlags.NonPublic);
             string before=Newtonsoft.Json.JsonConvert.SerializeObject(snapshot);

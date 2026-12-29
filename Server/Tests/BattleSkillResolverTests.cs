@@ -43,11 +43,12 @@ public sealed class BattleSkillResolverTests
     [InlineData(40u)]
     [InlineData(41u)]
     [InlineData(42u)]
+    [InlineData(43u)]
     public void CurrentRulesRejectPriorVersionCommandsBeforeAnyMutation(uint version)
     {
         var match = BattlePreviewFactory.Create("crushing", 1, ReadCatalog());
         var before = match.Snapshot;
-        Assert.Equal(43u, before.RulesVersion);
+        Assert.Equal(44u, before.RulesVersion);
         Assert.False(BattlePreviewFactory.SupportsRules(38));
         Assert.True(BattlePreviewFactory.SupportsRules(version));
         var obsolete = new BattleSkillCommand(before.BattleId, version, 1, "prior", before.CurrentActorId, "c1001.s1", null);

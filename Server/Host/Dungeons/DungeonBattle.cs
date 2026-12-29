@@ -63,10 +63,10 @@ internal sealed class DungeonBattle
         var artifactHash=Convert.ToHexString(SHA256.HashData(source));
         var monsterHash=monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes));
         RulesHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.DungeonTargetingVersion);
-        // 这些版本共用当前选敌策略，仍须按原局摘要恢复各自的挑衅、限伤与复活规则。
+        // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules=new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
             BattlePreviewFactory.SharedDamageLimitRulesVersion, BattlePreviewFactory.ImmediateRevivalRulesVersion
         }.ToDictionary(version=>HashRules(version,BattleAiPolicy.DungeonTargetingVersion),StringComparer.Ordinal);
         previousTargetingHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.PreviousDungeonTargetingVersion);

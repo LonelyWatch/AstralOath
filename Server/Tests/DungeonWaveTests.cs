@@ -52,7 +52,8 @@ public sealed class DungeonWaveTests
 
     /// <summary>version 指示战斗规则，targeting 为空表示新局，否则按该版本还原旧局。核对恢复后选敌和续战。</summary>
     [Theory]
-    [InlineData(43u, null)]
+    [InlineData(44u, null)]
+    [InlineData(43u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(42u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(41u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(40u, "targeting.v5.dungeon.weighted.v1")]
