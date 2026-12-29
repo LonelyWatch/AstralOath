@@ -106,6 +106,31 @@ public sealed class RookieChoiceTests
         Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM summon_storage WHERE player_id=@p", player));
     }
 
+    /// <summary>无参数，返回 Task。验证自选箱预览、非法目标拒绝与塔玛林尔重复请求只扣发一次。</summary>
+    [MySqlFact]
+    public async Task RookieBoxCanGrantTamarinneOnceButCannotGrantPolitis()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (client, player) = await fixture.Guest();
+        using var session = client;
+        await SocialFixture.Get(client, "/api/inventory/heroes");
+        await Seed(player);
+        var preview = await SocialFixture.Get(client, Root + Hero);
+        var ids = preview.GetProperty("templateIds").Deserialize<string[]>()!;
+        Assert.Contains("c1067", ids);
+        Assert.DoesNotContain("c1112", ids);
+        await Rejected(client, Hero, new { requestId = SocialFixture.Id(), templateId = "c1112" }, HttpStatusCode.BadRequest);
+        Assert.Equal(1, await Balance(client, Hero));
+        var request = new { requestId = SocialFixture.Id(), templateId = "c1067" };
+        for (int i = 0; i < 2; i++)
+        {
+            var receipt = await SocialFixture.Post(client, Root + Hero, request);
+            Assert.Equal("c1067", receipt.GetProperty("templateId").GetString());
+        }
+        Assert.Equal(0, await Balance(client, Hero));
+        Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM inventory_hero WHERE player_id=@p AND template_id='c1067' AND stars=5", player));
+    }
+
     private static async Task<int> Balance(HttpClient client, string item) =>
         (await SocialFixture.Get(client, Root + item)).GetProperty("quantity").GetInt32();
 

@@ -49,7 +49,9 @@
 
 ## 萌新签到自选箱
 
-第 7 天的 `rookie_hero_choice` 和第 14 天的 `rookie_artifact_choice` 在领取邮件后进入背包。物品定义见 [068 迁移](../Foundation/Migrations/068RookieCheckIn.sql)，须保留 `category=tool` 和 `action_id=choice`。候选使用 [普通誓约召唤](../Summon/README.md) 的完整五星愿望单候选集，英雄按开放时间过滤，排除光暗以及召唤配置中列出的限定和联动英雄。神器须开启普通召唤。
+第 7 天的 `rookie_hero_choice` 和第 14 天的 `rookie_artifact_choice` 在领取邮件后进入背包。物品定义见 [068 迁移](../Foundation/Migrations/068RookieCheckIn.sql)，须保留 `category=tool` 和 `action_id=choice`。候选使用 [普通誓约召唤](../Summon/README.md) 的完整五星愿望单候选集，英雄按开放时间及常驻资格过滤，排除光暗、限定、联动、专属获取及暂缓入池的英雄。神器须开启普通召唤。
+
+[本期常驻范围](../../../Docs/Delivery/CovenantPool.md)中，普通五星自选和 `heroTicket5` 共用 44 名候选，独立于玩家勾选的 7 名愿望。`heroTicket45` 与 `sp_herobox_3` 均从 26 名四星和 44 名五星中按星级概率抽取。月光六选一仍按固定名单发放。
 
 - `GET /api/inventory/choices/{itemId}` 返回 `itemId`、`kind`、库存 `quantity` 及 `templateIds`。空箱仍可预览候选。
 - `POST /api/inventory/choices/{itemId}` 仅提交非空的 32 位十六进制 GUID `requestId` 和一个 `templateId`，固定消耗 1 箱并获得 1 个五星实例。响应为 `requestId`、`itemId`、`kind`、`templateId`、`stars`。通信中断时原样重试可恢复同一回执，改选须换请求 ID。领取后重新查询库存。

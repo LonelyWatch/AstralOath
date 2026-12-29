@@ -33,7 +33,9 @@ public sealed class SummonStoneTests
         var config = rules with
         {
             DevelopmentBooks = 500,
-            Heroes = rules.Heroes.Where(id => source.HeroGrades[id] != 3 || id == hero).ToArray(),
+            // 保留已配置的排除项，以免缩减测试卡池时生成悬空引用。实际可抽的三星仍只有一名。
+            Heroes = rules.Heroes.Where(id => source.HeroGrades[id] != 3 || id == hero ||
+                rules.CovenantExcludedHeroes?.Contains(id) == true).ToArray(),
             Banners = [
                 basis with { Id = "heroes", Groups = [new("hero", 3, "all", 10000)] },
                 basis with { Id = "artifacts", FeaturedArtifact = artifact.Id, Groups = [new("artifact", 4, "featured", 10000)] }

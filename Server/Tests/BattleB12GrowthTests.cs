@@ -11,8 +11,9 @@ public sealed class BattleB12GrowthTests
     private static readonly string[] Covenant = ["c3026", "c1103", "c2074", "c2024", "c1101", "c2070"];
     private static readonly string[] OutsideCovenant = ["c1107", "c5016", "c4073", "c1109"];
 
+    /// <summary>无参数，返回 void。验证本批六个已配置模板中只有缘分专属黛莉亚不能随机获得。</summary>
     [Fact]
-    public void OnlyTheSixOrdinaryAndMoonlightTemplatesJoinCovenant()
+    public void ConnectionOnlyTieriaStaysOutOfOrdinaryAndMoonlightDraws()
     {
         var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
         using var stream = typeof(SummonCatalog).Assembly.GetManifestResourceStream("AstralOath.SummonBanners")!;
@@ -25,7 +26,11 @@ public sealed class BattleB12GrowthTests
         });
         var banner = Assert.Single(catalog.Active(DateTimeOffset.UtcNow), b => b.Id == "covenant");
         var entries = catalog.Entries(banner, wish);
-        foreach (string id in Covenant)
+        Assert.DoesNotContain(entries, row => row.TemplateId == "c3026");
+        var galaxy = catalog.Active(DateTimeOffset.UtcNow).Single(b => b.Id == "galaxy");
+        Assert.DoesNotContain(catalog.Entries(galaxy, wish), row => row.TemplateId == "c3026");
+        Assert.DoesNotContain(catalog.BonusEntries(galaxy, wish), row => row.TemplateId == "c3026");
+        foreach (string id in Covenant.Where(id => id != "c3026"))
         {
             var entry = Assert.Single(entries, row => row.Kind == "hero" && row.TemplateId == id);
             Assert.True(entry.Weight > 0);

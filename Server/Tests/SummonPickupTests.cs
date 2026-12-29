@@ -19,7 +19,7 @@ public sealed class SummonPickupTests
         var from = new DateTimeOffset(2026, 12, 25, 16, 0, 0, TimeSpan.Zero);
         var end = from.AddDays(14);
         Assert.DoesNotContain("c1112", catalog.WishHeroCandidates);
-        Assert.Contains("c1112", catalog.HeroTicketCandidates());
+        Assert.DoesNotContain("c1112", catalog.HeroTicketCandidates());
         Assert.Contains("c1027", catalog.WishHeroCandidates);
         var wishes = catalog.DefaultWishlist();
         var stale = wishes with { Heroes = ["c1112", ..wishes.Heroes!.Skip(1)] };
@@ -35,6 +35,9 @@ public sealed class SummonPickupTests
             var active = catalog.Active(time);
             var covenant = active.Single(b => b.Id == "covenant");
             Assert.DoesNotContain(catalog.Entries(covenant, stale), x => x.TemplateId == "c1112");
+            var mystic = catalog.Entries(active.Single(b => b.Id == "moonlight"), wishes);
+            Assert.DoesNotContain(mystic, x => x.TemplateId == "c1112");
+            Assert.Contains(mystic, x => x.TemplateId == "c1067" && !x.Featured);
             Assert.Equal(new[] { "c2049", "c2036" }, active.Single(b => b.Id == "moonlight").FeaturedHeroes!.Select(h => h.HeroId));
             var pools = active.Where(b => b.Id is "politis" or "charles").ToArray();
             Assert.DoesNotContain(active, b => b.Id == "ravi");

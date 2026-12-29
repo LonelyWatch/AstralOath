@@ -50,13 +50,14 @@ internal sealed partial class SummonCatalog
         var excluded = (config.CovenantExcludedHeroes ?? []).ToHashSet(StringComparer.Ordinal);
         if (excluded.Count != (config.CovenantExcludedHeroes?.Length ?? 0) || !excluded.IsSubsetOf(config.Heroes))
             throw new InvalidDataException("Covenant exclusions must be unique configured heroes.");
-        // 誓约排除名单只参与愿望单和对应卡池的计算，保留召唤券等共用候选。
-        candidates = configuredHeroes.Where(hero => !limited.Contains(hero.Id) && HeroLaunchPolicy.Current.Allows(hero.Id))
+        // 常驻、陪跑、愿望单、普通自选箱和召唤券共用资格。明确指定的 UP 由 Entries 单独构造。
+        candidates = configuredHeroes.Where(hero => !limited.Contains(hero.Id) && !excluded.Contains(hero.Id)
+                && HeroLaunchPolicy.Current.Allows(hero.Id))
             .Select(hero => new SummonCandidate("hero", hero.Id, hero.BaseStars, hero.Element is "light" or "dark"))
             .Concat(artifacts.Templates.Where(item => item.CanSummon)
                 .Select(item => new SummonCandidate("artifact", item.Id, item.Stars, false)))
             .OrderBy(item => item.TemplateId, StringComparer.Ordinal).ToArray();
-        WishHeroCandidates = candidates.Where(x => x.Kind == "hero" && x.Stars == 5 && !x.Moonlight && !excluded.Contains(x.TemplateId))
+        WishHeroCandidates = candidates.Where(x => x.Kind == "hero" && x.Stars == 5 && !x.Moonlight)
             .Select(x => x.TemplateId).ToArray();
         WishArtifactCandidates = candidates.Where(x => x.Kind == "artifact" && x.Stars == 5)
             .Select(x => x.TemplateId).ToArray();
@@ -236,7 +237,6 @@ internal sealed partial class SummonCatalog
             .Where(x => !banner.SelectByStars || x.HeroId == picks.Five || x.HeroId == picks.Four)
             .Select(x => new SummonCandidate("hero", x.HeroId, HeroGrades[x.HeroId], false)).ToArray();
         var ids = banner.FeaturedHeroes!.Select(x => x.HeroId).ToHashSet(StringComparer.Ordinal);
-        if (banner.UsesWishlist) ids.UnionWith(config.CovenantExcludedHeroes ?? []);
         foreach (var group in banner.Groups)
         {
             if (group.BasisPoints is <= 0 or > 10_000)
