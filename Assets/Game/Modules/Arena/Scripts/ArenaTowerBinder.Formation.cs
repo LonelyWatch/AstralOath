@@ -17,8 +17,10 @@ namespace AstralOath.Client.Arena
     {
         public Action<RosterFilterControls> ConfigureFormationFilter { private get; set; }
         public Action<CancellationToken> RefreshAccountWallet { private get; set; }
+        public Action<BindingScope,Action<long>> BindFlagChanges { private get; set; }
         public Func<BindingScope,BindingMap,string[],Action<string,int>,Task> ShowImprints { private get; set; }
 
+        // ui 为备战 BindingMap，stage 为对手 TowerStageDto。返回 void，显示当前对手与玩家的旗帜等信息。
         private void PaintFormationFooter(BindingMap ui,TowerStageDto stage)
         {
             void Set(string key,string value)=>ui.Require<GameText>(key).text=value;
@@ -33,7 +35,7 @@ namespace AstralOath.Client.Arena
                 ? Format("tower.score_gain", pageData.scorePerClear)
                 : Format("tower.formation_bonus", pageData.nextWinBonus));
             Set("rewardTotal",Format("tower.formation_total",stage.reward+pageData.nextWinBonus));
-            Set("flagCost",Format("tower.flag_cost",pageData.flags));
+            PaintFlagCost(ui);
             Set("feedback","");
 
             void SetRank(string key,int rank,bool right)
@@ -48,7 +50,11 @@ namespace AstralOath.Client.Arena
             }
         }
 
-        private TeamFormationBinder sharedFormation;
+        // ui 为备战 BindingMap。返回 void，仅刷新出战费用，保留队伍编辑和反馈状态。
+        private void PaintFlagCost(BindingMap ui) =>
+            ui.Require<GameText>("flagCost").text=Format("tower.flag_cost",pageData.flags);
+
+        private Action refreshFormationFlags;
         private FormationPresenter.PreviewCache previews;
         private Task<TowerHeroDto[]> readyHeroes;
         private Task<TowerSquadsDto> readySquads;
@@ -83,7 +89,6 @@ namespace AstralOath.Client.Arena
         private async Task BindFormation(BindingScope scope,BindingMap ui,TowerStageDto stage,TowerHeroDto[] heroes,
             TowerSquadsDto saved,Action<string[]> showTeam,Action<Task<bool>> first)
         {
-            RefreshAccountWallet?.Invoke(scope.Token);
             var records=heroes.Select(hero=>
             {
                 art.TryGetValue(hero.heroId,out var source);
@@ -95,7 +100,9 @@ namespace AstralOath.Client.Arena
             }).ToArray();
             var shared=ui.Require<BindingMap>("formation");
             var rendering=FormationPresenter.BindModels(shared,characterArt,draftArt,scope,records,first,previews);
-            var render=rendering.ShowTeam;rendering.ShowTeam=ids=>{render(ids);showTeam(ids);};
+            var render=rendering.ShowTeam;
+            string[] currentSlots=null;
+            rendering.ShowTeam=ids=>{currentSlots=ids;render(ids);showTeam(ids);};
             var native=view.Root.GetComponent<TowerNativeLayout>();if(native)native.BeginFormation();
             var labels=new[]{"playerRank","playerName","playerTier"}.Select(k=>ui.Require<GameText>(k).rectTransform).ToArray();
             var origins=labels.Select(r=>r.anchoredPosition).ToArray();
@@ -129,8 +136,17 @@ namespace AstralOath.Client.Arena
                     if(native)native.PlacePlayerLabels(inset);else for(int i=0;i<labels.Length;i++)labels[i].anchoredPosition=origins[i]+Vector2.right*inset;
                 }
             };
-            controller=sharedFormation=new TeamFormationBinder(new TeamFormation(shared),options);
-            scope.Add(()=>{if(ReferenceEquals(sharedFormation,controller))sharedFormation=null;});
+            controller=new TeamFormationBinder(new TeamFormation(shared),options);
+            // 无参数，返回 void。旗帜补足后，同步按钮并为当前阵容补做先前跳过的预热。
+            void RefreshFlags()
+            {
+                PaintFlagCost(ui);
+                controller.RefreshStartAvailability();
+                if(currentSlots!=null)showTeam(currentSlots);
+            }
+            refreshFormationFlags=RefreshFlags;
+            scope.Add(()=>{if(refreshFormationFlags==RefreshFlags)refreshFormationFlags=null;});
+            RefreshAccountWallet?.Invoke(scope.Token);
             await controller.OpenAsync(scope,records,FormationRows(saved));
             foreach(string action in new[]{"bag","more","notifications","help"})
                 ui.Require<GameButton>(action).Bind(scope,async _=>{if(!controller.IsBusy&&await controller.FlushAsync())headerAction?.Invoke(action);});

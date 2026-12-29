@@ -533,6 +533,9 @@ namespace AstralOath.Client.Home
             promotionPlayer??=new HeroPromotionStarPlayback(pendingStar,stage.transform,promotionRingShader,pendingLight,output.material);
         }
 
+        // 无参数，返回 void。仅回放刻印法阵，避免再次触发石板入槽时的光效。
+        internal void ReplayImprintSweep() => circlePlayer?.PlayImprintSweep();
+
         public void ReplayPromotionStar()
         {
             circlePlayer?.PlayPromotionSweep();

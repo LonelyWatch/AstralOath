@@ -12,6 +12,7 @@ namespace AstralOath.Client.Home
         internal const string EmptyHeroes = "暂无可用于刻印记忆的英雄。";
         internal const string EmptyItems = "暂无可用于刻印记忆的材料。";
         internal const string RewardCount = "{0} × {1}";
+        internal const string Up = "Up!";
         internal const string Hero = "英雄";
         internal const string AddMaterial = "请添加材料。";
         internal const string Stock = "刻印记忆材料";

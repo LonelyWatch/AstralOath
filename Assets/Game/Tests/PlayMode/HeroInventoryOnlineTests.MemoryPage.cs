@@ -57,6 +57,29 @@ namespace AstralOath.Client.Tests
             Assert.That(changes,Is.EqualTo(expected));
         }
 
+        // 无参数，返回 void。按录屏时间轴验证起飞前悬停、回摆和收束位置，不依赖测试机帧率。
+        [Test]
+        public void MemoryOfferingHoversThenSweepsToThePortraitAboveTheGrid()
+        {
+            var page = typeof(HeroInventoryBinder).GetNestedType("MemoryPage", BindingFlags.NonPublic);
+            var flight = page.GetNestedType("OfferingFlight", BindingFlags.NonPublic);
+            var method = flight.GetMethod("PositionAt", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, "The comet head and the whole trail must use the same time sampler.");
+            var position = (Func<Vector2, float, Vector2>)method.CreateDelegate(typeof(Func<Vector2, float, Vector2>));
+            var first = new Vector2(-171, -70);
+            var last = new Vector2(191, -310);
+            Assert.That(position(first, -.04f), Is.EqualTo(first), "Staggered slots stay at rest until launch.");
+            Assert.That(position(first, .26f).y, Is.GreaterThan(first.y + 60));
+            Assert.That(position(first, .53f).x, Is.LessThan(first.x - 28));
+            Assert.That(position(first, .53f).y, Is.LessThan(first.y + 35), "Ease back before the upward arc.");
+            Assert.That(position(last, .53f).x, Is.GreaterThan(last.x + 28));
+            Assert.That(position(first, .73f).y, Is.GreaterThan(145), "The trail should already cross the upper body.");
+            var impact = position(first, .86f);
+            Assert.That(impact.y, Is.InRange(175f, 240f), "The impact stays well above the material grid.");
+            Assert.That(position(last, .86f), Is.EqualTo(impact));
+            Assert.That(position(new Vector2(0, -133), 1.3f), Is.EqualTo(impact), "Slates converge on the same impact.");
+        }
+
         [Test]
         public void CatalogImprintFollowsTheRequestedHeroInstance()
         {
@@ -101,8 +124,13 @@ namespace AstralOath.Client.Tests
             public JObject Request;
             public int Writes;
             public bool EnableEffects, EnableMaterials;
+            public int ExtraCopies;
             public HeroInventorySnapshot Heroes => new HeroInventorySnapshot
-                { heroes = new[] { Hero, Copy }, used = 2, capacity = 100 };
+            {
+                heroes = new[] { Hero, Copy }.Concat(Enumerable.Range(1, ExtraCopies).Select(index =>
+                    new HeroInventoryItem { instanceId = "other" + index, templateId = Copy.templateId, level = index + 1,
+                        stars = 5, locked = index == ExtraCopies, canTransfer = index != ExtraCopies })).ToArray(), used = 2 + ExtraCopies, capacity = 100
+            };
 
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
@@ -138,7 +166,7 @@ namespace AstralOath.Client.Tests
                             ["icon"] = "ma_devotion1", ["quantity"] = done ? 0 : 1, ["rarity"] = 4
                         });
                     }
-                    quote["imprintSources"] = done ? new JArray() : new JArray(Copy.instanceId);
+                    quote["imprintSources"] = done ? new JArray() : new JArray(Heroes.heroes.Skip(1).Where(h => h.canTransfer).Select(h => h.instanceId));
                     json = quote.ToString();
                 }
                 else
@@ -162,6 +190,7 @@ namespace AstralOath.Client.Tests
                 onCreated: binder => binder.ExtraItemIcon = art.Icon);
         }
 
+        // 无参数。返回 IEnumerator，逐帧检查石板脉冲复用、消退，以及提交的数量和费用。
         [UnityTest, Timeout(30000)]
         public IEnumerator MemoryPageConsumesOnlyTheQuotedItemAndQuantity()
         {
@@ -185,14 +214,31 @@ namespace AstralOath.Client.Tests
             Assert.That(Button("MemorySubmit").IsInteractable(), Is.False, "A hero must never mix with an item.");
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("0"));
             Tap("MemoryMaterial0");
+            var pulse = Find("SlatePulse");
+            Assert.That(pulse, Is.Not.Null);
+            Assert.That(pulse.GetComponentsInChildren<UnityEngine.UI.RawImage>().All(x => x.enabled && !x.raycastTarget), Is.True);
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("600"));
             Tap("MemoryMaterial0");
+            Assert.That(Find("SlatePulse"), Is.SameAs(pulse), "A second slate restarts the same pulse.");
             Assert.That(Button("MemoryMaterial0").IsInteractable(), Is.False, "Stock limit");
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("1,200"));
             Tap("MemoryWithdraw");
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("600"));
             Assert.That(Find("MemoryQuantity").GetComponent<GameText>().text, Does.Contain("× 1"));
-            yield return new WaitForSecondsRealtime(.35f);
+            var slateStart = Time.realtimeSinceStartupAsDouble;
+            var frames = new System.Collections.Generic.Dictionary<string, Texture2D>();
+            try
+            {
+                foreach (var (ms, name) in new[] { (75, "SlateWhite"), (310, "SlateRim") })
+                {
+                    while (Time.realtimeSinceStartupAsDouble - slateStart < ms / 1000d) yield return null;
+                    var capture = Capture(name, 2464, 1200, frames);
+                    while (capture.MoveNext()) yield return capture.Current;
+                }
+                yield return Wait(() => pulse.GetComponentsInChildren<UnityEngine.UI.RawImage>().All(x => !x.enabled), "Slate light released");
+                foreach (var frame in frames) System.IO.File.WriteAllBytes(frame.Key, frame.Value.EncodeToPNG());
+            }
+            finally { foreach (var image in frames.Values) UnityEngine.Object.Destroy(image); }
             yield return Capture("MemoryMaterial", 2464, 1200);
             Tap("MemorySubmit");
             var prompt = roster.Require<BindingMap>("transferQuestion");
@@ -367,6 +413,7 @@ namespace AstralOath.Client.Tests
             yield return Capture("MemoryRelease", 2464, 1200);
         }
 
+        // 无参数。返回 IEnumerator，检查预选、确认、成功回执后演出及结果展示时的光层回收。
         [UnityTest, Timeout(30000)]
         public IEnumerator MemoryPagePreviewsRemovesConfirmsAndWaitsForTheReceipt()
         {
@@ -395,7 +442,7 @@ namespace AstralOath.Client.Tests
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("1,200"));
             Assert.That(Find("MemoryBeforeValue").GetComponent<GameText>().text, Does.Contain("+0%"));
             Assert.That(Find("MemoryAfterValue").GetComponent<GameText>().text, Does.Contain("5%"));
-            Assert.That(Button("MemorySource0").IsInteractable(), Is.False);
+            Assert.That(Find("MemorySource0"), Is.Null, "The chosen copy leaves the candidate list.");
             yield return Wait(() => growth.Require<GameObject>("page").GetComponent<CanvasGroup>().alpha > .999f, "Page visible");
             yield return Capture("MemoryPreview", 2464, 1200);
             Tap("MemoryChosen0");
@@ -420,17 +467,34 @@ namespace AstralOath.Client.Tests
             Assert.That((int)wire.Request["expectedCost"], Is.EqualTo(1200));
             Assert.That(wire.Request["sourceInstanceIds"].Values<string>(), Is.EqualTo(new[] { "duplicate" }));
             Assert.That(Find("MemoryResult"), Is.Null);
+            Assert.That(Find("MemoryLight"), Is.Null, "The transfer starts only after a successful receipt.");
             wire.Accept.TrySetResult(true);
-            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR")))
+            yield return Wait(() => Find("MemoryLight"), "Material animation");
+            var flight = Find("MemoryLight");
+            var start = Time.realtimeSinceStartupAsDouble;
+            Assert.That(Find("MemoryStreak"), Is.Not.Null);
+            Assert.That(Find("MemoryFlash"), Is.Not.Null);
+            Assert.That(flight.GetComponentsInChildren<UnityEngine.UI.RawImage>()
+                .All(x => x.texture && x.material && !x.raycastTarget), Is.True);
+            // 先读取各帧，等结果出现再编码，防止 PNG 压缩错过拖尾、十字光或耽误转场。
+            var frames = new System.Collections.Generic.Dictionary<string, Texture2D>();
+            try
             {
-                yield return Wait(() => Find("MemoryLight"), "Material animation");
-                var start = Time.realtimeSinceStartup;
-                while (Time.realtimeSinceStartup - start < .56f) yield return null;
-                yield return Capture("MemoryFlight", 2464, 1200);
-                while (Time.realtimeSinceStartup - start < 1.5f) yield return null;
-                yield return Capture("MemoryFlash", 2464, 1200);
+                if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR")))
+                {
+                    foreach (var (ms, name) in new[] { (137, "MemoryIgnition"), (676, "MemoryFlight"),
+                        (821, "MemoryImpact"), (1140, "MemorySweep"), (1520, "MemoryFlash") })
+                    {
+                        while (Time.realtimeSinceStartupAsDouble - start < ms / 1000d) yield return null;
+                        var capture = Capture(name, 2464, 1200, frames);
+                        while (capture.MoveNext()) yield return capture.Current;
+                    }
+                }
+                yield return Wait(() => Button("MemoryDismiss") && Button("MemoryDismiss").IsInteractable(), "Result");
+                foreach (var frame in frames) System.IO.File.WriteAllBytes(frame.Key, frame.Value.EncodeToPNG());
             }
-            yield return Wait(() => Button("MemoryDismiss") && Button("MemoryDismiss").IsInteractable(), "Result");
+            finally { foreach (var image in frames.Values) UnityEngine.Object.Destroy(image); }
+            Assert.That(Find("MemoryLight"), Is.Null, "No light or input interceptors can cover the result.");
             Assert.That(Find("ResultFromValue").GetComponent<GameText>().text, Is.EqualTo("无刻印记忆"));
             Assert.That(Find("ResultToValue").GetComponent<GameText>().rectTransform.anchoredPosition.x, Is.GreaterThan(75));
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("0"));

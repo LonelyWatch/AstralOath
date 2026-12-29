@@ -138,10 +138,35 @@ namespace AstralOath.Editor
         [Serializable] private sealed class StatusArtworkTable { public StatusArtwork[] statuses; }
         [Serializable] private sealed class StatusArtwork { public string kind, group, asset; }
 
+        private static BattleCatalogData ReadHomeBattleCatalog() =>
+            JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
+
+        // 与 InventoryStore.ImprintFamily 一致，以稳定名称键合并月光、转职和限定形态，魔神的暗影独立成组。
+        private static string ImprintFamily(BattleCatalogData.HeroRow hero)
+        {
+            if (hero.id == "c5004") return hero.id;
+            foreach (string suffix in new[] { "_m.name", "_c.name", "_a01.name" })
+                if (hero.nameKey.EndsWith(suffix, StringComparison.Ordinal))
+                    return hero.nameKey.Substring(0, hero.nameKey.Length - suffix.Length) + ".name";
+            return hero.nameKey;
+        }
+
+        // 只更新英雄索引的刻印分组，无参数，无返回值。材料可用性仍以服务端的实例清单为准。
+        [MenuItem("Tools/游戏主页/同步英雄刻印分组")]
+        public static void SyncImprintFamilies()
+        {
+            var catalog = Load<HomeHeroArt>(HomeHeroArtPath);
+            var families = ReadHomeBattleCatalog().heroes.ToDictionary(hero => hero.id, ImprintFamily, StringComparer.Ordinal);
+            var groups = catalog.heroes.Select(hero => families[hero.id]).ToArray();
+            if (catalog.heroes.Select(hero => hero.imprintFamily).SequenceEqual(groups)) return;
+            for (int i = 0; i < groups.Length; i++) catalog.heroes[i].imprintFamily = groups[i];
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssetIfDirty(catalog);
+        }
+
         private static void BuildHomeHeroArt()
         {
-            const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
-            var source = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(battleCatalog));
+            var source = ReadHomeBattleCatalog();
             var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(HomeHeroArtPath);
             if (!catalog)
             {
@@ -197,8 +222,7 @@ namespace AstralOath.Editor
         {
             var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(HomeHeroArtPath);
             if (!catalog) throw new InvalidOperationException("Existing HomeHeroArt is required for hero sync.");
-            const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
-            var source = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(battleCatalog));
+            var source = ReadHomeBattleCatalog();
             PopulateHomeHeroes(catalog, source);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssetIfDirty(catalog);
@@ -233,6 +257,7 @@ namespace AstralOath.Editor
                     zodiacIcon = HeroZodiacArt(hero.zodiac),
                     growth = growth[hero.growthPresetId],
                     awakeningSteps = source.awakeningSteps.Where(step => step.heroId == hero.id).OrderBy(step => step.rank).ToArray(),
+                    imprintFamily = ImprintFamily(hero),
                     imprint = imprints[hero.id],
                     imprintFormation = InventoryArt("Catalog/hero_dedi_p_" + imprints[hero.id].direction),
                     skills = source.skills.Where(skill => skill.heroId == hero.id && !skill.hidden).OrderBy(skill => skill.slot)

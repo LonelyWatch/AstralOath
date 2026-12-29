@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -34,11 +35,26 @@ namespace AstralOath.Client.Home
 
         HeroGrowthCommand pendingMemory;
         string pendingMemoryId;
+
+        // 先列出本次报价允许消耗的英雄，再按名册顺序显示同组受保护的实例。旧索引仅匹配同模板。
         HeroInventoryItem[] MemorySources()
         {
-            var allowed = growthState.imprintSources ?? Array.Empty<string>();
-            return (snapshot?.heroes ?? Array.Empty<HeroInventoryItem>())
-                .Where(hero => hero.instanceId != selected.instanceId && allowed.Contains(hero.instanceId)).ToArray();
+            var allowed = new HashSet<string>(growthState.imprintSources ?? Array.Empty<string>(), StringComparer.Ordinal);
+            var available = new List<HeroInventoryItem>();
+            var protectedCopies = new List<HeroInventoryItem>();
+            bool showProtected = growthState.imprintRank < MemoryLimit();
+            string family = artwork[selected.templateId].imprintFamily;
+            foreach (var hero in snapshot?.heroes ?? Array.Empty<HeroInventoryItem>())
+            {
+                if (hero.instanceId == selected.instanceId) continue;
+                if (allowed.Contains(hero.instanceId)) available.Add(hero);
+                else if (showProtected && (hero.templateId == selected.templateId ||
+                         !string.IsNullOrEmpty(family) && artwork.TryGetValue(hero.templateId, out var art) &&
+                         art.imprintFamily == family))
+                    protectedCopies.Add(hero);
+            }
+            available.AddRange(protectedCopies);
+            return available.ToArray();
         }
 
         HeroGrowthItem[] MemoryMaterials() =>

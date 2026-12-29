@@ -100,6 +100,16 @@ namespace AstralOath.Client.Home
             }
         }
 
+        // 无参数，返回 void。刻印使用法阵自身的 0.83 秒展开及淡出，结束后接回待机。
+        // 升星会额外保持高亮并放大法阵，两种演出分开计时。
+        internal void PlayImprintSweep()
+        {
+            EndPromotionSweep();
+            elapsed = 0;
+            looping = false;
+            skeleton.Play("intro", false);
+        }
+
         public void PlayPromotionSweep()
         {
             // In the recording the engraved seal expands while the dotted

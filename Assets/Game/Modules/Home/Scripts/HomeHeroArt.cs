@@ -32,6 +32,7 @@ namespace AstralOath.Client.Home
             public BattleCatalogData.GrowthRow growth;
             public BattleCatalogData.AwakeningRow[] awakeningSteps;
             public Skill[] skills;
+            public string imprintFamily;
             public Imprint imprint;
             public Sprite imprintFormation;
             public Sprite element, cardElement, role, zodiacIcon;

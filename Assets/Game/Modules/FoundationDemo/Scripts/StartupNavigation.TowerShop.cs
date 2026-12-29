@@ -235,6 +235,7 @@ namespace AstralOath.Client.FoundationDemo
                 binder.ShowImprints = (owner,map,ids,refresh) => ShowTowerImprints(owner,map,ids,refresh,Notice);
                 binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
+                binder.BindFlagChanges = (owner, changed) => BindTowerFlags(mailSession, owner, changed);
                 binder.OpenRecords = ct => OpenBattleRecords(ct, fromSimulation: false);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
@@ -242,6 +243,25 @@ namespace AstralOath.Client.FoundationDemo
                     OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings, heroInstanceId: instanceId);
                 return binder.OpenAsync(scope);
             }, waitForReadyFrame);
+        }
+
+        // session 为当前登录的 MailSession，scope 为竞技场列表的 BindingScope，changed 接收 long 旗帜余额。
+        // 返回 void，以列表数据为初值，转发会话确认的余额变动，切页自动取消订阅。
+        internal static void BindTowerFlags(MailSession session, BindingScope scope, Action<long> changed)
+        {
+            if (session == null) return;
+            var previous = session.Summary?.balances;
+            // summary 为 MailSession 已按版本和时钟合并的 MailSummary。返回 void，保留同版本的自然恢复。
+            void OnWallet(MailSummary summary)
+            {
+                var balances = summary?.balances;
+                if (scope.Token.IsCancellationRequested || balances == null) return;
+                if (previous != null && balances.revision == previous.revision && balances.flags == previous.flags) return;
+                previous = balances;
+                changed(balances.flags);
+            }
+            session.Changed += OnWallet;
+            scope.Add(() => session.Changed -= OnWallet);
         }
 
         [Serializable,Preserve] private sealed class SquadNumber { public int number; }
@@ -446,14 +466,16 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
+        // grant 为 ShopGrant 成交回执，owner 为页面 CancellationToken。返回 Task，先同步余额，再请求展示奖励。
         private Task PresentShopGrantAsync(ShopGrant grant, CancellationToken owner)
         {
-            UpdateAccountFromShop(grant.Receipt.page.currencies);
+            UpdateAccountFromShop(mailSession, grant.Receipt.page.currencies);
             if (!owner.IsCancellationRequested) _ = ShowShopRewardAsync(grant, owner);
             return Task.CompletedTask;
         }
 
-        private void UpdateAccountFromShop(ShopCurrencyDto[] currencies)
+        // mailSession 为当前登录的 MailSession，currencies 为商店回执中的 ShopCurrencyDto[]。返回 void，按钱包版本合并余额。
+        internal static void UpdateAccountFromShop(MailSession mailSession, ShopCurrencyDto[] currencies)
         {
             var current = mailSession?.Summary;
             if (current == null) return;

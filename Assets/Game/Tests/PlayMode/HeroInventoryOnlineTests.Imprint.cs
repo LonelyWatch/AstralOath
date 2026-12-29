@@ -81,6 +81,114 @@ namespace AstralOath.Client.Tests
             Assert.That(Find("MemoryHint").GetComponent<GameText>().text, Does.Contain("暂无"));
         }
 
+        // 同名候选沿焦点线滑动，拖动不入槽，选中后紧排且可原位撤回。无参数，返回 IEnumerator 等待真实布局和吸附完成。
+        [UnityTest, Timeout(35000)]
+        public IEnumerator MemoryRosterScrollPreservesTheFocusedRow()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => System.Threading.Tasks.Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire { ExtraCopies = 9, EnableMaterials = true };
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            Transform Find(string name) => roster.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == NodeLabel.Format(name));
+            GameButton Button(string name) => Find(name)?.GetComponentInChildren<GameButton>();
+            void Tap(string name) => Click(Button(name), name);
+            Click(roster, "growthHeroTab");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
+            Click(roster, "growthOpenimprint");
+            yield return Wait(() => Button("MemorySource0") && Button("MemorySource0").IsInteractable(), "Source");
+            yield return Wait(() => roster.Require<BindingMap>("growth").Require<GameObject>("page").GetComponent<CanvasGroup>().alpha > .999f, "Page visible");
+            yield return Capture("RosterStart", 2464, 1200);
+            var scroll = Find("MemoryViewport").GetComponent<ScrollRect>();
+            var focus = scroll.GetComponent<FocusedRosterScroll>();
+            Assert.That(focus, Is.Not.Null);
+            Assert.That(Find("MemoryHalo").GetComponent<Image>().sprite.name, Is.EqualTo("Grow"));
+            var mark = (RectTransform)Find("MemorySource0").Find("MemoryUp");
+            Assert.That(mark, Is.Not.Null);
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, mark);
+            Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(scroll.viewport.rect.xMin),
+                "The focused Up marker must fit inside the left clipping edge.");
+            Assert.That(Find("RosterCount").GetComponent<GameText>().text, Is.EqualTo("+ 10/100"));
+            Assert.That(focus.Nearest, Is.Zero);
+            Assert.That(Button("MemorySource9").IsInteractable(), Is.False, "Protected copies cannot be consumed");
+            Button("MemorySource9").onClick.Invoke();
+            Assert.That(Button("MemorySubmit").IsInteractable(), Is.False);
+            Assert.That(Find("MemorySource9"), Is.Not.Null);
+            Assert.That(Find("MemorySource0").lossyScale.x, Is.GreaterThan(Find("MemorySource2").lossyScale.x));
+            var wheel = new PointerEventData(EventSystem.current) { scrollDelta = new Vector2(0, -4.2f) };
+            ExecuteEvents.Execute(scroll.gameObject, wheel, ExecuteEvents.scrollHandler);
+            yield return new WaitForSecondsRealtime(.44f);
+            Assert.That(focus.Nearest, Is.EqualTo(4));
+            Assert.That(Button("MemorySubmit").IsInteractable(), Is.False);
+            Assert.That(Find("MemorySource4").GetSiblingIndex(), Is.GreaterThan(Find("MemorySource3").GetSiblingIndex()));
+            yield return Capture("RosterScroll", 2464, 1200);
+            float offset = scroll.content.anchoredPosition.y;
+            Tap("MemorySource4");
+            Assert.That(Find("MemorySource4"), Is.Null);
+            Assert.That(Find("RosterCount").GetComponent<GameText>().text, Is.EqualTo("+ 9/100"));
+            Assert.That(Find("MemoryBurst"), Is.Not.Null);
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(offset).Within(.5f));
+            yield return new WaitForSecondsRealtime(.125f);
+            yield return Capture("RosterBurst", 2464, 1200);
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture("RosterPick", 2464, 1200);
+            Tap("MemoryChosen0");
+            Assert.That(Button("MemorySource4").IsInteractable(), Is.True);
+            Assert.That(Find("RosterCount").GetComponent<GameText>().text, Is.EqualTo("+ 10/100"));
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(offset).Within(.5f));
+            Tap("MemoryMode");
+            Assert.That(Find("MemoryMaterial0").GetComponentInParent<ScrollRect>(), Is.Not.Null);
+            Assert.That(Find("MemoryGradient").GetComponent<Image>().sprite, Is.Not.Null);
+            Tap("MemoryMode");
+            Assert.That(focus.Nearest, Is.EqualTo(4));
+            Assert.That(wire.Writes, Is.Zero);
+            yield return new WaitForSecondsRealtime(.32f);
+            Assert.That(scroll.content.anchoredPosition.x, Is.EqualTo(0).Within(.5f));
+            Tap("MemorySource4");
+            Tap("MemorySource5");
+            // 等待刚启用的第二张卡更新 CanvasRenderer 裁剪，再模拟下一次指针点击。
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var second = Button("MemoryChosen1");
+            var slot = (RectTransform)second.transform;
+            var point = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(null, slot.TransformPoint(slot.rect.center))
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(point, hits);
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits.First().gameObject),
+                Is.EqualTo(second.gameObject), "Withdrawal hit path: " + string.Join(", ", hits.Select(hit => hit.gameObject.name)));
+            Tap("MemoryChosen1");
+            Tap("MemoryChosen0");
+            yield return Capture("RosterNarrow", 1600, 1000);
+            yield return Capture("RosterWide", 2400, 1080);
+            var swipe = new PointerEventData(EventSystem.current) { position = new Vector2(400, 200) };
+            ExecuteEvents.Execute(scroll.gameObject, swipe, ExecuteEvents.beginDragHandler);
+            swipe.position += new Vector2(0, 1500);
+            ExecuteEvents.Execute(scroll.gameObject, swipe, ExecuteEvents.dragHandler);
+            ExecuteEvents.Execute(scroll.gameObject, swipe, ExecuteEvents.endDragHandler);
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(focus.Nearest, Is.EqualTo(9));
+            Assert.That(Button("MemorySubmit").IsInteractable(), Is.False);
+            yield return Capture("RosterEnd", 2464, 1200);
+        }
+
+        // 读取本地英雄索引验证同组形态，避免把不同角色当作同组。无参数，无返回值。
+        [Test]
+        public void MemoryFamiliesIncludeProtectedAlternateHeroes()
+        {
+            var art = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<HomeHeroArt>(
+                "Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            string Family(string id) => art.heroes.Single(hero => hero.id == id).imprintFamily;
+            Assert.That(Family("c1071"), Is.Not.Null.And.Not.Empty);
+            Assert.That(Family("c5071"), Is.EqualTo(Family("c1071")));
+            Assert.That(Family("c5001"), Is.EqualTo(Family("c1001")));
+            Assert.That(Family("c1005"), Is.EqualTo(Family("c2005")));
+            Assert.That(Family("c5004"), Is.Not.EqualTo(Family("c1005")));
+        }
+
         private static HeroInventoryApi ImprintApi(BindingScope scope)
         {
             string token=Environment.GetEnvironmentVariable("ASTRAL_GROWTH_FIXTURE");

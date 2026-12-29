@@ -113,6 +113,12 @@ namespace AstralOath.Client.Arena
                 var state = await listing(scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
+                BindFlagChanges?.Invoke(scope, flags =>
+                {
+                    if (scope.Token.IsCancellationRequested || state.flags == flags) return;
+                    state.flags = flags;
+                    refreshFormationFlags?.Invoke();
+                });
                 if (RecheckSimulation) CanEnterSimulation();
                 previews=new FormationPresenter.PreviewCache(scope,FormationAssets);
                 scope.Add(()=>{readyHeroes=null;readySquads=null;previews=null;});

@@ -20,6 +20,8 @@
 
 ## 旗帜和行动力
 
+`StartupNavigation.BindTowerFlags` 订阅本次登录的 `MailSession`，转发新版本的钱包数据，以及服务端时钟推进后同一版本内自然恢复的旗帜。快捷购买回执与后台钱包读取都经过同一合并逻辑，过期回执不会覆盖后续消费。订阅随竞技场列表关闭释放。
+
 `HeaderItemBinder` 给账号、邮件和商店的相关顶栏绑定 `HeaderRecovery`。按补充周期从左往右绘制数字上方的细金线，满额隐藏。长按复用 ItemTooltip 的持有量样式与小秒表，松手后清除。恢复行由 `ArenaUiBuilder.RefreshTooltipClock` 增量维护，文案源为 `Config/Shop/Labels.json`。
 
 竞技场和战报按页面复用目录中已有的通用 GameToast 模板。模拟战限制提示随页面关闭释放，不创建居中功能缺失弹板。

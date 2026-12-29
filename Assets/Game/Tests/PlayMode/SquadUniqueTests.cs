@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.FoundationDemo;
+using AstralOath.Client.Mail;
+using AstralOath.Client.Shop;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -22,6 +25,56 @@ namespace AstralOath.Client.Tests
             public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object => Task.FromResult(
                 AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Arena/" + (address == ArenaTower.Address
                     ? "Res/Prefab/ArenaTower.prefab" : "Configs/ArenaZhHans.json")));
+        }
+
+        // 无参数，返回 IEnumerator。零旗帜进入备战后购买、扣减和再补充均立即重算，不写队伍，不绕过阵容检查。
+        [UnityTest]
+        public IEnumerator ArenaFlagRefillRefreshesFormationInPlace() => Run(f =>
+        {
+            var confirm=f.Overlay.Require<GameButton>("confirm");
+            var cost=f.Overlay.Require<GameText>("flagCost");
+            Assert.That(cost.text,Is.EqualTo("1/0"));
+            f.ReceiveFlags(5,2);
+            Assert.That(cost.text,Is.EqualTo("1/5"));
+            Assert.That(confirm.IsInteractable(),Is.True);
+            Assert.That(f.Saves,Is.Zero);
+            f.Wallet.ApplySummary(new MailSummary {balances=new MailBalances {revision=3,flags=0}});
+            f.ReceiveFlags(5,2);
+            Assert.That(cost.text,Is.EqualTo("1/0"),"过期购买回执不能恢复已消耗的旗帜");
+            Assert.That(confirm.interactable,Is.False);
+            f.Click("confirm");
+            Assert.That(f.Starts,Is.Zero);
+            f.Choose(2);
+            f.ReceiveFlags(1,4);
+            Assert.That(cost.text,Is.EqualTo("1/1"));
+            Assert.That(confirm.interactable,Is.False,"相同英雄重复出战时仍需修复队伍");
+            f.Choose(1);
+            f.Click("confirm");
+            Assert.That(f.Starts,Is.EqualTo(1));
+        },initialFlags:0);
+
+        // 无参数，返回 IEnumerator。战斗扣尽旗帜回到列表后，重新进入备战并等到同版本自然恢复。
+        [UnityTest]
+        public IEnumerator ArenaFlagRecoveryAfterLastSpendUsesServerClock()
+        {
+            using var f=new Fixture();
+            var opening=f.Open(1);
+            while(!opening.IsCompleted)yield return null;
+            opening.GetAwaiter().GetResult();
+            f.Click("confirm");
+            Assert.That(f.Starts,Is.EqualTo(1));
+            Assert.That(f.Overlay.gameObject.activeSelf,Is.False);
+            f.Wallet.ApplySummary(new MailSummary {serverUtc="2026-12-29T00:00:00Z",balances=new MailBalances {revision=2,flags=0}});
+            var returning=f.OpenFormation();
+            while(!returning.IsCompleted)yield return null;
+            returning.GetAwaiter().GetResult();
+            var cost=f.Overlay.Require<GameText>("flagCost");
+            var confirm=f.Overlay.Require<GameButton>("confirm");
+            Assert.That(cost.text,Is.EqualTo("1/0"));
+            Assert.That(confirm.interactable,Is.False);
+            f.Wallet.ApplySummary(new MailSummary {serverUtc="2026-12-29T01:00:00Z",balances=new MailBalances {revision=2,flags=1}});
+            Assert.That(cost.text,Is.EqualTo("1/1"));
+            Assert.That(confirm.IsInteractable(),Is.True);
         }
 
         // 无参数，返回 IEnumerator。队伍刻印入口交给当前编队的实例，刷新战力不产生队伍写请求。
@@ -82,8 +135,8 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Overlay.Require<GameButton>("confirm").interactable, Is.True);
         });
 
-        // exercise（Action<Fixture>）为页面开启后的同步检查。返回 IEnumerator，等待异步装载并传递断言异常。
-        private static IEnumerator Run(Action<Fixture> exercise)
+        // exercise（Action<Fixture>）为页面开启后的同步检查，initialFlags（long）为开页旗帜余额。返回 IEnumerator，等待异步装载并传递断言异常。
+        private static IEnumerator Run(Action<Fixture> exercise,long initialFlags=5)
         {
             var work = Exercise();
             while (!work.IsCompleted) yield return null;
@@ -92,7 +145,7 @@ namespace AstralOath.Client.Tests
             async Task Exercise()
             {
                 using var f = new Fixture();
-                await f.Open();
+                await f.Open(initialFlags);
                 exercise(f);
             }
         }
@@ -107,13 +160,29 @@ namespace AstralOath.Client.Tests
                 new TowerSquadDto { number=3,name="three",heroInstanceIds=new[]{"ras","copy","third","mercedes"} }
             }};
             private WindowCoordinator windows;
+            private BindingMap map;
             public BindingMap Overlay;
             public ILocaleService Locale;
             public int Saves, Starts;
             public string[] ImprintSlots;
             public string[] Slots => squads.squads[squads.selectedSquad-1].heroInstanceIds;
 
-            public async Task Open()
+            public readonly MailSession Wallet=new MailSession(new MailApi(new Uri("https://localhost/"), _=>throw new InvalidOperationException()));
+
+            // flags、revision 为 long 类型的购买后余额与版本。返回 void，走与快捷购买相同的商店回执合并路径。
+            public void ReceiveFlags(long flags,long revision)
+            {
+                StartupNavigation.UpdateAccountFromShop(Wallet,new[]
+                {
+                    new ShopCurrencyDto {id="flags",balance=flags,naturalCap=5,revision=revision},
+                    new ShopCurrencyDto {id="gold",revision=revision},
+                    new ShopCurrencyDto {id="skystones",revision=revision},
+                    new ShopCurrencyDto {id="conquest_point",revision=revision}
+                });
+            }
+
+            // initialFlags 为 long 类型的初始旗帜数量。返回 Task，完成竞技场与当前队伍的加载。
+            public async Task Open(long initialFlags)
             {
                 canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
                 var scaler=canvas.GetComponent<CanvasScaler>();
@@ -129,7 +198,7 @@ namespace AstralOath.Client.Tests
                     .Select((h,i)=>new TowerHeroDto {instanceId=h.Item1,heroId=h.Item2,displayName=h.Item1,
                         level=1,stars=4,combatPower=2000-i}).ToArray();
                 var stage=new TowerStageDto {stage=1,level=1,unlocked=true,heroIds=new[]{"c1001"},heroStars=new[]{3}};
-                var page=new TowerPageDto {currentStage=1,flags=5,rankId="bronze",playerRank=1,stages=new[]{stage}};
+                var page=new TowerPageDto {currentStage=1,flags=initialFlags,rankId="bronze",playerRank=1,stages=new[]{stage}};
                 var binder=new ArenaTowerBinder(view,Locale,windows,_=>Task.FromResult(page),
                     (_,__)=>Task.FromResult(new TowerTeamDto()),_=>Task.FromResult(heroes),
                     (_,__,___)=>{Starts++;return Task.CompletedTask;},global::AstralOath.Editor.TestCharacterArt.Open(life),
@@ -137,6 +206,8 @@ namespace AstralOath.Client.Tests
                     loadSquads:_=>Task.FromResult(squads),
                     saveSquad:(s,_)=>{squads.squads[s.number-1]=s;Saves++;return Task.CompletedTask;},
                     selectSquad:(n,_)=>{squads.selectedSquad=n;return Task.CompletedTask;});
+                Wallet.ApplySummary(new MailSummary {balances=new MailBalances {revision=1,flags=initialFlags}});
+                binder.BindFlagChanges=(scope,changed)=>StartupNavigation.BindTowerFlags(Wallet,scope,changed);
                 binder.ShowImprints = (scope,map,slots,refresh) =>
                 {
                     ImprintSlots=slots;
@@ -144,14 +215,21 @@ namespace AstralOath.Client.Tests
                     return Task.CompletedTask;
                 };
                 await windows.ShowPageAsync(binder.OpenAsync);
-                var map=view.Root.GetComponent<BindingMap>();
+                map=view.Root.GetComponent<BindingMap>();
+                await OpenFormation();
+                Assert.That(Overlay.Require<GameButton>("confirm").interactable,Is.EqualTo(initialFlags>=1));
+            }
+
+            // 无参数，返回 Task，点击挑战并等待备战页进入可操作状态。
+            public async Task OpenFormation()
+            {
                 map.Require<GameButton>("challenge").onClick.Invoke();
                 Overlay=map.Require<GameObject>("overlay").GetComponent<BindingMap>();
                 var group=Overlay.GetComponent<CanvasGroup>();
                 double deadline=Time.realtimeSinceStartupAsDouble+4;
                 while(!group.interactable&&Time.realtimeSinceStartupAsDouble<deadline)await Task.Yield();
                 Canvas.ForceUpdateCanvases();
-                Assert.That(Overlay.Require<GameButton>("confirm").interactable,Is.True);
+                Assert.That(group.interactable,Is.True);
             }
 
             public void Focus(string instance)
@@ -164,7 +242,8 @@ namespace AstralOath.Client.Tests
             public void Click(string key)=>Overlay.Require<GameButton>(key).onClick.Invoke();
             public void Choose(int number)=>Overlay.Require<ScrollRect>("squads").content.GetChild(number-1)
                 .GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
-            public void Dispose(){windows?.Dispose();life.Dispose();Object.DestroyImmediate(canvas);}
+            // 无参数，返回 void，释放测试页面和登录钱包。
+            public void Dispose(){windows?.Dispose();life.Dispose();Wallet.Dispose();Object.DestroyImmediate(canvas);}
         }
     }
 }
