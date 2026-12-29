@@ -21,6 +21,8 @@ using AstralOath.Client.Core;
 using AstralOath.Shared.Battle;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Newtonsoft.Json.Linq;
+using AstralOath.Client.Home;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -580,6 +582,86 @@ namespace AstralOath.Client.Tests
                 lease.Dispose();
                 await (Task)lease.GetType().GetProperty("Cleanup", Members).GetValue(lease);
             }
+        }
+
+        // 构建只读录像首帧，校验同一持有者连续触发两件神器时，两个图标分别位于对应名称左侧。
+        // 无参数，返回 IEnumerator，等待实际回放场景入场与释放。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator ReplayShowsEachArtifactCombatIconBeforeItsName()
+        {
+            var task = VerifyReplayArtifactIcons();
+            while (!task.IsCompleted) yield return null;
+            task.GetAwaiter().GetResult();
+        }
+
+        // 无参数，返回 Task，使用当前工作区配表及实际战斗图标。
+        private static async Task VerifyReplayArtifactIcons()
+        {
+            var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(AssetDatabase.LoadAssetAtPath<TextAsset>(CatalogPath).text);
+            var match = BattlePreviewFactory.Create("artifact-replay", 7723, catalog,
+                new[] { "c1001", "c1002", "c1008", "c1005" },
+                new[] { "c1003", "c1004", "c1062", "c1007" }, duel: true);
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver() });
+            var state = JObject.FromObject(match.Snapshot, serializer);
+            var events = JArray.FromObject(match.OpeningEvents, serializer);
+            var gallery = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var ids = new[] { "efm01", "efr02" };
+            foreach (var id in ids)
+            {
+                var cue = JObject.FromObject(BattleDualAttackTimingTests.Event(BattleFlowEventKind.ArtifactTriggered,
+                    "ally-1", id, null, BattleActionOrigin.Primary, target: "ally-1"), serializer);
+                cue["sequence"] = events.Count + 1;
+                events.Add(cue);
+            }
+            state["lastEventSequence"] = events.Count;
+            var hash = new string('b', 64);
+            var detail = JObject.FromObject(new {
+                record = new { mode = "arena", replayAvailable = true, replayVersion = 1, rulesVersion = match.Snapshot.RulesVersion, contentHash = hash },
+                presentation = new { archiveId = new string('a', 32), catalogHash = hash },
+                configuration = new { catalog }, initial = state, result = state
+            });
+            var tape = new JArray(JObject.FromObject(new {
+                index = 0, decisionMilliseconds = 0, totalWaitMilliseconds = 0,
+                update = new { contentHash = hash, snapshotReset = false, snapshot = state, events }
+            }));
+            var replay = BattleReplayData.ParseWorkspace(detail.ToString(), tape.ToString());
+            var controls = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
+            var labels = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Game/Modules/Arena/Configs/BattleRecordText.json").text)["rows"]
+                .ToDictionary(row => (string)row["key"], row => (string)row["text"]);
+            using var players = new BattleOnlinePlayers("QA 01", "QA 02", "c1001", "c1003",
+                global::AstralOath.Editor.TestCharacterArt.Thumb("c1001"), global::AstralOath.Editor.TestCharacterArt.Thumb("c1003"));
+            var services = new EditorBattlePreload();
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            Assert.That(BattleOnlineLaunch.IsActive, Is.False);
+            try
+            {
+                await BattleOnlineLaunch.LoadReplayAsync(services, services, replay, controls, key => labels[key], deadline.Token,
+                    players, gallery.BattleCue);
+                var host = services.Scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>(true)).Single();
+                var hud = host.GetComponentInChildren<BindingMap>();
+                var words = hud.transform.Find(NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
+                Canvas.ForceUpdateCanvases();
+                foreach (var id in ids)
+                {
+                    var entry = gallery.Find(id);
+                    var caption = words.GetComponentsInChildren<GameText>(true).Single(t => t.text == entry.template.Name);
+                    var icon = caption.transform.parent.GetComponentInChildren<UnityEngine.UI.Image>(true);
+                    Assert.That(icon.isActiveAndEnabled, Is.True, id);
+                    Assert.That(icon.sprite, Is.SameAs(entry.combatIcon), id);
+                    Assert.That(icon.rectTransform.anchoredPosition.x + icon.rectTransform.rect.xMax,
+                        Is.LessThan(caption.rectTransform.rect.xMin), id);
+                }
+                var folder = Environment.GetEnvironmentVariable("ASTRAL_ACTION_FEEDBACK_CAPTURE_DIR");
+                if (!string.IsNullOrEmpty(folder))
+                {
+                    await Task.Delay(150, deadline.Token);
+                    var capture = BattleActionFeedbackVisualTests.CaptureScene(services.Scene, "replay-artifacts", folder);
+                    using var dispose = capture as IDisposable;
+                    while (capture.MoveNext()) { deadline.Token.ThrowIfCancellationRequested(); await Task.Yield(); }
+                }
+            }
+            finally { await BattleOnlineLaunch.ShutdownAsync(); }
         }
 
         private sealed class EditorBattlePreload : IAssetService, ISceneAssetService, ILoadedScene

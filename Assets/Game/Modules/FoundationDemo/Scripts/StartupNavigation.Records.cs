@@ -164,7 +164,11 @@ namespace AstralOath.Client.FoundationDemo
                 owner.Add(mediaWork.Dispose);
                 launching.Token.ThrowIfCancellationRequested();
                 var controls=await assets.LoadAsync<GameObject>(ReplayBar.Address,owner);
+                // 图标与回放控制栏使用当前客户端资源，录像只提供神器标识。
                 var characterArt = await pages.CharacterArt.Get();
+                launching.Token.ThrowIfCancellationRequested();
+                var artifactArt = await pages.Artifacts.Get();
+                launching.Token.ThrowIfCancellationRequested();
                 var record=detail["record"];
                 string ally=(string)record["ally"]?["avatarId"],enemy=(string)record["enemy"]?["avatarId"];
                 var avatarOwner = new BindingScope(CancellationToken.None);
@@ -172,7 +176,7 @@ namespace AstralOath.Client.FoundationDemo
                 var faces = await characterArt.AcquireThumbnailsAsync(new[] { ally, enemy }.Where(id => !string.IsNullOrEmpty(id)), avatarOwner);
                 using var players=new BattleOnlinePlayers((string)record["ally"]?["name"],(string)record["enemy"]?["name"],ally,enemy,faces.Get(ally),faces.Get(enemy)).OwnArtwork(avatarOwner);
                 launching.Token.ThrowIfCancellationRequested();sceneAttempted=true;
-                await BattleOnlineLaunch.LoadReplayAsync(media,sceneMedia,data,controls,labels.Resolve,launching.Token,players);
+                await BattleOnlineLaunch.LoadReplayAsync(media,sceneMedia,data,controls,labels.Resolve,launching.Token,players,artifactArt.BattleCue);
                 launching.Token.ThrowIfCancellationRequested();
                 replayLease=lease;lease=null;replayScope=owner;owner=null;returnToRecords=true;transferred=true;
             }

@@ -343,6 +343,98 @@ namespace AstralOath.Client.Tests
             Assert.That(bursts.All(x => !x.gameObject.activeSelf), Is.True);
         }
 
+        // 无参数。返回 IEnumerator，验证被动派生的群攻在发动者头顶只提示一次。
+        [UnityTest]
+        public IEnumerator PolitisResponseAnnouncesItsPassiveOnce() =>
+            CheckPassiveWord("c1112", "c_politis_skill_02", "行星的引导者", "enemy-1");
+
+        // 无参数。返回 IEnumerator，验证群体治疗显示被动名而非派生技能名。
+        [UnityTest]
+        public IEnumerator ElenaResponseAnnouncesItsPassiveOnce() =>
+            CheckPassiveWord("c1091", "c_elena_skill_02", "守护权能", "ally-1");
+
+        // 无参数。返回 IEnumerator，普通技能的派生攻击不应冒充被动。
+        [UnityTest]
+        public IEnumerator ActiveFollowUpDoesNotAnnounceAPassive() =>
+            CheckPassiveWord("c1100", "c_alensia_skill_02", null, "enemy-1");
+
+        // hero、graph、expected、target 分别为英雄、派生演出、被动名与目标标识。返回 IEnumerator。
+        private IEnumerator CheckPassiveWord(string hero, string graph, string expected, string target)
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene(hero);
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var caster = host.SimulationSnapshot.CurrentActorId;
+            var unit = ((IDictionary)Field(simulation, "views"))[caster];
+            var words = Field(unit, "effectWords");
+            Call(words, "Clear");
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action, caster,
+                hero + ".s4", graph, BattleActionOrigin.ExtraAttack, target: target));
+            var layer = (RectTransform)Field(words, "layer");
+            var labels = layer.GetComponentsInChildren<GameText>(true).Where(t => t.gameObject.activeSelf).ToArray();
+            if (expected == null)
+            {
+                Assert.That(((IList)Field(words, "active")).Count, Is.Zero);
+                yield break;
+            }
+            Assert.That(labels.Select(t => t.text), Does.Contain(expected));
+            Assert.That(((IList)Field(words, "active")).Count, Is.EqualTo(1));
+            Assert.That(layer.GetComponentsInChildren<Image>(true).Any(i => i.enabled && i.sprite), Is.True);
+            for (int i = 0; i < 12; ++i) Call(simulation, "Tick", 1f / 60f);
+            Call(simulation, "SetPaused", true);
+            yield return Capture("passive-" + hero);
+        }
+
+        // 无参数。返回 IEnumerator，先收到额外回合事件也必须等技能演完，金环结束前不能切入新回合。
+        [UnityTest]
+        public IEnumerator ExtraTurnWaitsForActionAndBlocksTurnStartUntilRingEnds()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var caster = host.SimulationSnapshot.CurrentActorId;
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var actorView = ((IDictionary)Field(simulation, "views"))[caster];
+            var actor = (BattlePreviewActor)actorView.GetType().GetProperty("Actor", Instance).GetValue(actorView);
+            // 直接检查原生特效根节点，避免资源子节点改名造成误判。
+            bool Ring() => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_addturn"))
+                ?.gameObject.activeInHierarchy == true;
+            var start = Event(303, BattleFlowEventKind.TurnStarted, BattleActionOrigin.Primary, false, sourceId: caster);
+            queue.Enqueue(Event(301, BattleFlowEventKind.ExtraTurnGranted, BattleActionOrigin.Primary, false, sourceId: caster, targetId: caster));
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Damage, caster, "c1001.s1", null, BattleActionOrigin.Primary));
+            queue.Enqueue(Event(302, BattleFlowEventKind.TurnEnded, BattleActionOrigin.Primary, false, sourceId: caster));
+            queue.Enqueue(start);
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action, caster,
+                "c1001.s1", "c_ras_skill_01", BattleActionOrigin.Primary));
+            const float dt = 1f / 60f;
+            for (int frame = 0; frame < 480 && !Ring(); ++frame) Call(simulation, "Tick", dt);
+            Assert.That(Ring(), Is.True, "Expected native ONE MORE TURN.");
+            Assert.That((float)Field(simulation, "actionElapsed"), Is.GreaterThanOrEqualTo((float)Field(simulation, "actionDuration")));
+            Assert.That(queue.Contains(start), Is.True);
+            for (int i = 0; i < 12; ++i) Call(simulation, "Tick", dt);
+            Call(simulation, "SetPaused", true);
+            Call(simulation, "Tick", 2f);
+            Assert.That(Ring(), Is.True);
+            yield return Capture("turn-ring");
+            Call(simulation, "SetPaused", false);
+            int frames = 12;
+            while (Ring() && frames++ < 180)
+            {
+                Assert.That(queue.Contains(start), Is.True);
+                Assert.That(simulation.GetType().GetProperty("CanAct", Instance).GetValue(simulation), Is.False);
+                Call(simulation, "Tick", dt);
+            }
+            Assert.That(Ring(), Is.False);
+            Call(simulation, "Tick", dt);
+            Assert.That(queue.Contains(start), Is.False);
+            Assert.That(frames, Is.InRange(32, 120));
+            Debug.Log($"Extra turn cue visible for {frames} frames at 60 fps.");
+        }
+
         // 无参数。返回 IEnumerator，驱动水扇群攻和独立的追加伤害，检查主击后血条、浮字及连击数。
         [UnityTest]
         public IEnumerator AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo() => CheckAdditionalDamage(false);

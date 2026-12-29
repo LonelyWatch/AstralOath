@@ -56,6 +56,7 @@ namespace AstralOath.Client.BattleScene
         private readonly BindingMap hud;
         private readonly Camera camera;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
+        private readonly Dictionary<string, BattleCatalogData.SkillRow> passiveSources;
         private readonly HashSet<string> openingResources;
         private readonly ILookup<string, BattleCatalogData.EffectRow> openingBuffs;
         private readonly ILookup<string, BattleCatalogData.EffectRow> afterAttackEffects;
@@ -123,7 +124,25 @@ namespace AstralOath.Client.BattleScene
         private string forcedActorId;
         private bool cinematicVisible;
         private bool presentingNextTurn;
+        private BattleFlowEvent pendingExtraTurn;
         private readonly Dictionary<GameObject, bool> cinematicHudStates = new Dictionary<GameObject, bool>();
+
+        // catalog 为战斗目录。按同英雄的派生技能槽反查被动，多个触发阶段共用一个名称。
+        private static Dictionary<string, BattleCatalogData.SkillRow> IndexPassiveSources(BattleCatalogData catalog)
+        {
+            var result = new Dictionary<string, BattleCatalogData.SkillRow>(StringComparer.Ordinal);
+            var sources = catalog.skills.Where(s => s.target == "passive").ToDictionary(s => s.id, StringComparer.Ordinal);
+            var responses = catalog.skills.Where(s => s.hidden).ToDictionary(s => (s.heroId, s.slot));
+            foreach (var rule in catalog.effects)
+            {
+                if (rule.operation is not ("trigger_skill" or "trigger_area_response" or "trigger_random_skill" or
+                    "focus_response" or "trigger_full_resource" or "trigger_hidden" or "trigger_taunted_attack")) continue;
+                if (sources.TryGetValue(rule.skillId, out var passive) &&
+                    responses.TryGetValue((passive.heroId, rule.value), out var response))
+                    result[response.id] = passive;
+            }
+            return result;
+        }
 
         private static Dictionary<string, Sprite> IndexSprites(Sprite[] icons)
         {
@@ -188,6 +207,7 @@ namespace AstralOath.Client.BattleScene
             if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
+            passiveSources = IndexPassiveSources(catalog);
             openingResources = new HashSet<string>(catalog.skills.Where(row =>
                 row.resourceGain > 0 || row.resourceGainWhenBuffed > 0 || row.resourceCost > 0)
                 .Select(row => row.id), StringComparer.Ordinal);
@@ -738,6 +758,7 @@ namespace AstralOath.Client.BattleScene
             additionalWaves.Clear();
             firstAdditionalImpact=lastDamageImpact=0f;
             presentingNextTurn=false;
+            pendingExtraTurn=null;
             onlineInputSuspended=false;
             resultPanel?.Dispose();resultPanel=null;
             mockResultPanel?.Dispose();mockResultPanel=null;
@@ -1026,7 +1047,22 @@ namespace AstralOath.Client.BattleScene
             while (revivalRemaining <= 0f && skippedTurnRemaining <= 0f && healthCostRemaining <= 0f && playback.Count != 0)
             {
                 var item = playback.Peek();
-                if(waveTransition?.IsRunning==true)return;
+                if (waveTransition?.IsRunning == true || actionFeedback.PlayingExtraTurn) return;
+                // 获得事件可能早于同次行动的伤害或反击。只在权威回合交接时播金环，保留队首直至播完。
+                if (item.Kind == BattleFlowEventKind.TurnStarted && pendingExtraTurn != null)
+                {
+                    if (HasActionPresentation) return;
+                    var grant = pendingExtraTurn;
+                    pendingExtraTurn = null;
+                    if (grant.TargetId == item.SourceId && views.TryGetValue(item.SourceId, out var recipient) &&
+                        !recipient.DeathStarted)
+                    {
+                        SetPlayerControlsVisible(false);
+                        actionFeedback.PresentExtraTurn(grant, recipient.Actor);
+                        recipient.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
+                        if (actionFeedback.PlayingExtraTurn) return;
+                    }
+                }
                 // Wait for every hit, recovery track and defeat fade before restoring a unit. The next
                 // event (including a protection buff or another revival) stays behind this one.
                 if (item.Kind == BattleFlowEventKind.UnitRevived &&
@@ -1320,6 +1356,7 @@ namespace AstralOath.Client.BattleScene
             if (update.Reset)
             {
                 waveTransition?.Cancel();RestoreDungeonArrival();presentationRoster.Reset(Snapshot);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition((Snapshot.Wave?.Index??1)-1);
+                pendingExtraTurn = null;
                 actionFeedback.Clear(Snapshot.LastEventSequence);
                 onlineHud?.ClearFeedback();
                 opponentSouls?.Restore(Snapshot.EnemySoul);
@@ -1364,6 +1401,7 @@ namespace AstralOath.Client.BattleScene
             switch (item.Kind)
             {
                 case BattleFlowEventKind.WaveStarted:
+                    pendingExtraTurn = null;
                     hud.Require<GameText>("wave").text=item.Wave.Index+"/"+item.Wave.Count;
                     // 换波演出交接时创建新阵容。无参数，返回 void，仅更新表现。
                     void EnterWave()
@@ -1494,11 +1532,13 @@ namespace AstralOath.Client.BattleScene
                     banner.text = "";
                     skillBanner.Show(Label(caster.NameKey), name, icon);
                     ShowOpeningBuffs(item, actionEvents);
+                    if (item.Origin == BattleActionOrigin.Passive || skill?.target == "passive")
+                        casterView.ShowEffectWord(name, icon, passive: true);
+                    else if (item.Origin == BattleActionOrigin.ExtraAttack && skill != null &&
+                        passiveSources.TryGetValue(skill.id, out var passive))
+                        casterView.ShowEffectWord(Label(passive.nameKey), SkillIcon(passive, SkillVariant.Base), passive: true);
                     switch (item.Origin)
                     {
-                        case BattleActionOrigin.Passive:
-                            casterView.ShowEffectWord(name, icon, passive: true);
-                            break;
                         case BattleActionOrigin.Counter:
                             if (item.StatusKind == BattleStatusKind.Counter) ShowStatusWord(casterView, BattleStatusKind.Counter);
                             else casterView.ShowEffectWord(inspectionContent.StatusName(BattleStatusKind.Counter));
@@ -1617,12 +1657,10 @@ namespace AstralOath.Client.BattleScene
                     });
                     break;
                 case BattleFlowEventKind.ExtraTurnGranted:
-                    ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
-                    {
-                        var view = views[item.TargetId];
-                        actionFeedback.PresentExtraTurn(item, view.Actor);
-                        view.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
-                    });
+                    pendingExtraTurn = item;
+                    break;
+                case BattleFlowEventKind.BattleEnded:
+                    pendingExtraTurn = null;
                     break;
                 case BattleFlowEventKind.TurnEnded:
                     views[item.SourceId].Actor.SetTurnReady(false);
@@ -1918,7 +1956,6 @@ namespace AstralOath.Client.BattleScene
                         op.StartsWith("transfer_debuff", StringComparison.Ordinal),
                     BattleFlowEventKind.ReadinessChanged => op.Contains("readiness"),
                     BattleFlowEventKind.CooldownChanged => op.Contains("cooldown") || op == "reduce_third_on_mark",
-                    BattleFlowEventKind.ExtraTurnGranted => op is "grant_extra_turn" or "debuff_extra_turn",
                     _ => false
                 };
                 if (matches) return lastDamageImpact;

@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 2026-12-29 被动提示、额外回合与回放神器图标
+
+Unity 主工程已通过本机工作区登录页和战斗表现测试。被动触发时显示来源技能名，额外回合在动作结束和金环播放完毕后才接受操作。战报回放的神器名称前已恢复战斗徽记。首击致死后的夹攻规则保持原状。见[实战对照与适用范围](Delivery/BattleActionFeedback.md#被动技能与回合交接)和本地 `.artifacts/ReadyEditor/Report.html`。未发布正式包。
+
 ## 2026-12-29 额外伤害时序
 
 主击数字进入淡出末段时显示追加，常速间隔 0.90 秒，二倍速 0.45 秒。仅调整客户端战斗表现。详见[播放规则与实战依据](../Assets/Game/Modules/BattleScene/README.md#额外伤害播放)及本地 `.artifacts/DamageBeat/Report.html`。Unity PlayMode 通过 35 项，未更新正式包。

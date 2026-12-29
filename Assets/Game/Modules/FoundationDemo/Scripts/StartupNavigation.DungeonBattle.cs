@@ -46,7 +46,7 @@ namespace AstralOath.Client.FoundationDemo
                 dungeonBattleId=invitation.opening.snapshot.battleId;
                 await BattleOnlineLaunch.LoadDungeonAsync(assets,scenes,endpoint,invitation.roomId,dungeonBattleId,
                     invitation.contentHash,invitation.battleContentHash,await socialBearer(ct),ct,
-                    id=>{var item=artifactArt.Find(id);return(item?.template.Name,item?.combatIcon);},currentPresentation,
+                    artifactArt.BattleCue,currentPresentation,
                     new DungeonBattleUi(stage.displayName,request=>EndDungeonForNavigation(false,request),
                         request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle)
                         {RankBeforeClear=CreateDungeonRankPreview(dungeonBattleId)},dungeonPreparation,curtain,CreateBattleActions());

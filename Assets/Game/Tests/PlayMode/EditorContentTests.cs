@@ -294,7 +294,7 @@ namespace AstralOath.Client.Tests
         {
             var type = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.StartupContent", true);
             var open = type.GetMethod("OpenAsync", BindingFlags.Static | BindingFlags.NonPublic);
-            return (Task)open.Invoke(null, new object[] { null, null, null, token, null, approve, progress });
+            return (Task)open.Invoke(null, new object[] { null, null, null, token, null, approve, progress, null });
         }
 
         private sealed class ColdRelease : IDisposable

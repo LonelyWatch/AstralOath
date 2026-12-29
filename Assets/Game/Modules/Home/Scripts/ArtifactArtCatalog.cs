@@ -44,6 +44,13 @@ namespace AstralOath.Client.Home
             return !string.IsNullOrEmpty(id) && entries.TryGetValue(id, out var entry) ? entry : null;
         }
 
+        // id 为触发事件的神器标识。实战与回放共用战斗徽记，未收录时交给战斗场景按名称回退。
+        public (string Name, Sprite Icon) BattleCue(string id)
+        {
+            var entry = Find(id);
+            return (entry?.template.Name, entry?.combatIcon);
+        }
+
         public void Configure(TextAsset data, Sprite[] art, Sprite[] fullCards, Sprite[] icons)
         {
             source = data;

@@ -28,7 +28,7 @@ namespace AstralOath.Client.Tests
     {
         private const string ScenePath = "Assets/Game/Modules/Home/Scenes/GameHome.unity";
         private Scene scene;
-        private string oldEndpoint, oldSkip, oldRequireAccount, oldMemory;
+        private string oldEndpoint, oldSkip, oldRequireAccount, oldMemory, oldContent;
         private EntryServer server;
 
         [UnityTest, Timeout(60000)]
@@ -297,16 +297,52 @@ namespace AstralOath.Client.Tests
             Find<Button>("Submit account form").onClick.Invoke();
         }
 
+        // 无参数。返回 IEnumerator。只读验证当前工作区配对的本机服，停在登录页，不读取已保存的玩家登录信息。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator LiveWorkspaceOpensHomeLoginWithCurrentEditorContent()
+        {
+            if (Environment.GetEnvironmentVariable("ASTRAL_EDITOR_SERVER_QA") != "1")
+                Assert.Ignore("Explicit local workspace smoke test.");
+            string path = Environment.GetEnvironmentVariable("ASTRAL_EDITOR_CONTENT");
+            Assert.That(path, Is.EqualTo(Bootstrap.EditorLocalProfile.DefaultPath));
+            var profile = JsonUtility.FromJson<Bootstrap.EditorLocalProfile>(File.ReadAllText(path));
+            Assert.That(profile.mode, Is.EqualTo("workspace"));
+            var endpoint = new Uri(profile.apiUrl);
+            Assert.That(endpoint.IsLoopback && endpoint.Scheme == Uri.UriSchemeHttp, Is.True);
+            OpenHome(profile.apiUrl, true);
+            yield return Wait(() => Find<Button>("Submit account form"), "Workspace startup did not reach account entry.");
+            var version = Find<GameText>("Client version");
+            Assert.That(version.text, Does.Contain("App:" + Application.version));
+            Assert.That(version.text, Does.Contain("R:Editor"));
+            Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
+            yield return MailPresentationTests.Frame(version.canvas.rootCanvas.gameObject, "WorkspaceLogin",
+                1920, 1080, "ASTRAL_ENTRY_CAPTURE_DIR");
+        }
+
         private void Boot(string minimum, bool requireAccount = true, bool hasVersionRoute = true)
         {
             server = new EntryServer(minimum, hasVersionRoute);
+            Environment.SetEnvironmentVariable("ASTRAL_EDITOR_CONTENT", null);
+            OpenHome(server.Address, requireAccount);
+        }
+
+        // 无参数，返回 void，记录本次用例之前的编辑器启动配置，供退出时还原。
+        [SetUp]
+        public void SaveEntryEnvironment()
+        {
             oldEndpoint = Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL");
             oldSkip = Environment.GetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY");
             oldRequireAccount = Environment.GetEnvironmentVariable("ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY");
             oldMemory = Environment.GetEnvironmentVariable("ASTRAL_TEST_LOGIN_MEMORY");
+            oldContent = Environment.GetEnvironmentVariable("ASTRAL_EDITOR_CONTENT");
+        }
+
+        // endpoint 为服务根地址，requireAccount 控制账号入口标志。返回 void，使用独立的登录记忆目录。
+        private void OpenHome(string endpoint, bool requireAccount)
+        {
             Environment.SetEnvironmentVariable("ASTRAL_TEST_LOGIN_MEMORY", Path.GetFullPath(Path.Combine(
                 Application.dataPath, "..", ".artifacts", "EntryFlowTests", Guid.NewGuid().ToString("N"))));
-            Environment.SetEnvironmentVariable("ASTRAL_FOUNDATION_URL", server.Address);
+            Environment.SetEnvironmentVariable("ASTRAL_FOUNDATION_URL", endpoint);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY", null);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY", requireAccount ? "1" : null);
             scene = EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
@@ -322,6 +358,7 @@ namespace AstralOath.Client.Tests
             Environment.SetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY", oldSkip);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY", oldRequireAccount);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_LOGIN_MEMORY", oldMemory);
+            Environment.SetEnvironmentVariable("ASTRAL_EDITOR_CONTENT", oldContent);
             yield return null;
         }
 

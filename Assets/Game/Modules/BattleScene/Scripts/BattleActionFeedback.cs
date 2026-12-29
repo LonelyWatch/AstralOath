@@ -16,6 +16,8 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<(BattlePreviewActor Actor, string Source, string Bone), BattleNativeFeedbackEffect> effects =
             new Dictionary<(BattlePreviewActor, string, string), BattleNativeFeedbackEffect>();
         private bool disposed;
+        private BattleNativeFeedbackEffect extraTurn;
+        internal bool PlayingExtraTurn => extraTurn?.Active == true;
 
         internal BattleActionFeedback(BattleSkillPresentationAsset[] assets, Transform soundHost, AudioClip chainFlash)
         {
@@ -40,7 +42,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (disposed || item == null || item.Kind != BattleFlowEventKind.ExtraTurnGranted) return;
             if (cues.TryTake(item.Sequence, item.Kind, item.Origin, false, out var cue, out _))
-                Show(BattleFeedbackCueTracker.SourceFor(cue), actor);
+                extraTurn = Show(BattleFeedbackCueTracker.SourceFor(cue), actor);
         }
 
         internal void PresentHealing(BattleFlowEvent item, BattlePreviewActor recipient)
@@ -167,6 +169,7 @@ namespace AstralOath.Client.BattleScene
         internal void Clear(ulong lastEventSequence = 0)
         {
             EndRevival();
+            extraTurn = null;
             cues.Clear(lastEventSequence);
             chainCues.FadeOut();
             foreach (var effect in effects.Values) effect.Stop();

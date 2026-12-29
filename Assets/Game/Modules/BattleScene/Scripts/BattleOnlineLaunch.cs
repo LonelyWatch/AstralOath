@@ -488,7 +488,8 @@ namespace AstralOath.Client.BattleScene
                 OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi,curtain:curtain,actions:actions);
 
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
-            GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
+            GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null,
+            Func<string, (string Name, Sprite Icon)> artifactCueLookup=null)
         {
             if(replay==null||!controlPrefab||label==null)
             {
@@ -496,7 +497,7 @@ namespace AstralOath.Client.BattleScene
                 throw new ArgumentException("Replay requires validated data and owned controls.");
             }
             return LoadCoreAsync(assets,scenes,new Uri("http://replay.invalid"),replay.BattleId,replay.BattleId,replay.ContentHash,
-                "readonly",true,token,players,null,OnlineBattleMode.Replay,replay.CatalogHash,null,replay,controlPrefab,label,
+                "readonly",true,token,players,null,OnlineBattleMode.Replay,replay.CatalogHash,artifactCueLookup,replay,controlPrefab,label,
                 dungeonUi:replay.IsDungeon?new DungeonBattleUi(replay.DungeonStageTitle,stageId:replay.DungeonStageId):null);
         }
 

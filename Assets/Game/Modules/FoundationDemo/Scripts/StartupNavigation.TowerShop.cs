@@ -308,7 +308,7 @@ namespace AstralOath.Client.FoundationDemo
                 double launching = Time.realtimeSinceStartupAsDouble;
                 await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
-                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation,takePreparation(),
+                    bearer,ct,art.BattleCue,players,currentPresentation,takePreparation(),
                     actions: CreateBattleActions());
                 if (Debug.isDebugBuild)
                     Debug.Log($"ASTRAL_TOWER_INPUT_READY stage={stage.stage} challengeMs={(accepted-started)*1000:F0} " +

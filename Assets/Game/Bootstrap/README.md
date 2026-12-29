@@ -112,6 +112,8 @@ Windows Editor 使用签名资源配对时，首次或中断后的安装同样�
 
 ## 编辑器连接与账号准入
 
+工作区连通性验收使用 `ASTRAL_EDITOR_SERVER_QA=1`，将 `ASTRAL_EDITOR_CONTENT` 设为本工程配对文件的绝对路径，`ASTRAL_FOUNDATION_URL` 设为其中的回环地址。运行 `LiveWorkspaceOpensHomeLoginWithCurrentEditorContent`，从 GameHome 场景检查账号入口和版本标记 `R:Editor`。用例隔离登录记忆，不提交账号，可用 `ASTRAL_ENTRY_CAPTURE_DIR` 保存截图。普通 Play 无需设置上述测试变量。
+
 正式游戏母包在构建时把游戏 API 根地址写入启动场景副本。正式 Player 启动时只使用该地址，要求非回环 HTTPS 和正常游戏主页。仅编辑器及开发构建编译本机地址覆盖、启动自检、演示回显与截图参数。登录、地址和回放资源借用属于 AOT，发布这些变更要重新构建母包。
 
 普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，显式 `ASTRAL_FOUNDATION_URL` 优先。未指定端点时，优先使用本机通过进程身份校验的签名配对地址。没有可用配对时，内置游戏 API 地址为 `http://127.0.0.1:7728`。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均先检查网络和资源，再账号登录、交换默认区服会话并等待轻触进入；区服列表只在主动点击服务器按钮时出现，不根据 debug 构建或缺少测试标志跳过账号。
