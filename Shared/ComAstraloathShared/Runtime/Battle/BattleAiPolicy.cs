@@ -126,8 +126,12 @@ namespace AstralOath.Shared.Battle
         {
             var actor = CurrentActor(snapshot);
             if (actor == null) return null;
+            // 规则 43 起仅调整自动选技。卡琳先破甲，克劳乌保留大招至低于半血。
+            bool proactive = snapshot.RulesVersion > BattlePreviewFactory.RetainedProvokeRulesVersion;
             var available = actor.Form.SkillIds.Where(id => IsSkillAvailable(snapshot, id))
-                .Select(id => skills[id]).OrderByDescending(skill => skill.slot).ToArray();
+                .Where(id => !proactive || id != "c1070.s3" || IsBelowHalf(actor))
+                .Select(id => skills[id]).OrderByDescending(skill => proactive && skill.id == "c1011.s2"
+                    ? int.MaxValue : skill.slot).ToArray();
             if (IsForcedAction(snapshot) || !soulWeavers.Contains(actor.DefinitionId))
             {
                 foreach (var skill in available)
@@ -157,20 +161,67 @@ namespace AstralOath.Shared.Battle
                 // 群体技仍需以存活队员为主目标，复活对象由结算器从 dead_allies 中选取。
                 if (resurrection != null) return ChooseTarget(snapshot, actor, resurrection, false);
             }
-            // An ally may trigger support without being a legal primary target (e.g. a self-cast team cleanse).
+            // 技能位从高到低。先保留可用的普通治疗，让后续能实际净化的技能优先。
+            bool needsHealing = allies.Any(unit => IsBelowHalf(unit) && unit.GetStatus(BattleStatusKind.Unhealable) == null);
             BattleAiChoice firstSupport = null;
-            foreach (var skill in available.Where(skill => TargetsAllies(skill.target)))
+            foreach (var skill in available)
             {
+                bool support = TargetsAllies(skill.target);
+                if (!support && (!proactive || skill.slot == 1)) continue;
                 var choice = ChooseTarget(snapshot, actor, skill, false);
                 if (choice == null) continue;
-                firstSupport ??= choice;
-                if (CleanseScore(skill, actor, snapshot.GetUnit(choice.TargetId), allies) > 0)
-                    return choice;
+                if (!support) return firstSupport ?? choice;
+                var target = snapshot.GetUnit(choice.TargetId);
+                if (CleanseScore(skill, actor, target, allies) > 0) return choice;
+                if (proactive)
+                {
+                    if (CanOpenWithSupport(skill, actor, target, allies, out bool heals)) return firstSupport ?? choice;
+                    // 全队无法强化时，未觉醒的罗安纳等纯增益技能没有治疗收益。
+                    if (skill.target == "all_allies" && !heals) continue;
+                }
+                if (needsHealing) firstSupport ??= choice;
             }
-            if (firstSupport != null && allies.Any(unit => IsBelowHalf(unit) && unit.GetStatus(BattleStatusKind.Unhealable) == null))
-                return firstSupport;
+            if (firstSupport != null) return firstSupport;
             return available.Where(skill => skill.slot == 1)
                 .Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
+        }
+
+        /// <summary>判断是否有可立即生效的群体增益或变身。skill（SkillRow）为技能，actor、target（BattleUnitSnapshot）为施法者和选中单位，
+        /// allies（BattleUnitSnapshot[]）为存活友方，heals（out bool）指当前形态是否附带治疗。返回 bool，true 时可在满血施放。</summary>
+        private bool CanOpenWithSupport(BattleCatalogData.SkillRow skill, BattleUnitSnapshot actor,
+            BattleUnitSnapshot target, BattleUnitSnapshot[] allies, out bool heals)
+        {
+            heals = false;
+            foreach (var effect in effects[skill.id])
+            {
+                // 自动不烧魂，不把开场被动、变身后的效果或三觉新增效果算在当前技能上。
+                if (effect.phase != "impact" && effect.phase != "after_attack" || effect.chanceBp <= 0 ||
+                    effect.condition == "soul_burn" ||
+                    effect.condition == "caster_skill_awakened" && actor.Awakenings < 3 ||
+                    effect.condition == "caster_skill_not_awakened" && actor.Awakenings >= 3 ||
+                    effect.condition == "caster_idol" && actor.GetStatus(BattleStatusKind.Idol) == null) continue;
+                if (IsHealing(effect.operation) || effect.operation == "heal_caster_attack" || effect.operation == "heal_target_health_fixed")
+                {
+                    heals = true;
+                    continue;
+                }
+                if (effect.operation == "apply_status")
+                {
+                    if (effect.recipient == "self" && effect.status == "Idol") return true;
+                    if (!Enum.TryParse<BattleStatusKind>(effect.status, out var kind) || BattleSkillResolver.IsHarmful(kind)) continue;
+                }
+                else if (effect.operation != "caster_health_barrier" && effect.operation != "target_health_barrier" &&
+                    effect.operation != "random_statuses") continue;
+
+                foreach (var ally in allies)
+                {
+                    if (ally.GetStatus(BattleStatusKind.Unbuffable) != null) continue;
+                    if (effect.recipient == "allies" || effect.recipient == "targets" && skill.target == "all_allies" ||
+                        effect.recipient == "other_allies" && ally != actor ||
+                        effect.recipient == "allies_except_selected" && ally != target) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>按当前快照 snapshot 的存活、封印与被动范围判断 side 阵营能否复活，返回 true 表示禁止。</summary>

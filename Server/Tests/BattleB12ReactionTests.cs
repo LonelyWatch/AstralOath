@@ -72,6 +72,15 @@ public sealed class BattleB12ReactionTests
         Seed(m, "ally0", BattleStatusKind.ReviveBuff, 3, 3000);
         var result = Cast(m, sweep.id, "hero");
         Assert.Equal(ordinary ? 2 : 0, result.Events.Count(x => x.Kind == BattleFlowEventKind.UnitRevived));
+        var notices = result.Events.Where(IsRevivalBlocked).ToArray();
+        Assert.Equal(ordinary ? 0 : 2, notices.Length);
+        if (!ordinary)
+        {
+            var deaths = result.Events.Where(e => e.Kind == BattleFlowEventKind.UnitDefeated).ToArray();
+            Assert.Equal(deaths.Select(e => e.TargetId), notices.Select(e => e.TargetId));
+            Assert.True(deaths[0].Sequence < notices[0].Sequence && notices[0].Sequence < deaths[1].Sequence);
+            Assert.True(deaths[1].Sequence < notices[1].Sequence);
+        }
     }
 
     [Theory]

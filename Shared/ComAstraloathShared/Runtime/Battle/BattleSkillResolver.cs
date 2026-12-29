@@ -342,18 +342,27 @@ namespace AstralOath.Shared.Battle
             private readonly BattleMode mode;
             private readonly bool legacyLifesteal;
             private readonly bool independentAdditionalDamage;
+            private readonly uint currentRulesVersion;
+            private readonly bool releaseProvokeOnDefeat;
             private readonly bool immediateRevival;
             private List<(Unit Target, Action Restore)> pendingRevivals;
             private ulong nextStatusId;
             internal readonly List<BattleChange> Changes = new List<BattleChange>();
 
+            /// <summary>按战斗快照保留本局规则版本，构建此次技能结算所需的单位和被动状态。</summary>
+            /// <param name="owner">BattleSkillResolver，技能及强化配置的解析器。</param>
+            /// <param name="snapshot">BattleSnapshot，结算前的对局状态与规则版本。</param>
+            /// <param name="random">BattleRandom，本次结算的确定性随机源。</param>
+            /// <returns>构造函数，无返回值，初始化 Execution 对象。</returns>
             public Execution(BattleSkillResolver owner, BattleSnapshot snapshot, BattleRandom random)
             {
                 this.owner = owner;
                 this.random = random;
                 mode = snapshot.Mode;
+                currentRulesVersion = snapshot.RulesVersion;
                 legacyLifesteal = snapshot.RulesVersion == 39;
                 independentAdditionalDamage = snapshot.RulesVersion > BattlePreviewFactory.SharedDamageLimitRulesVersion;
+                releaseProvokeOnDefeat = snapshot.RulesVersion > BattlePreviewFactory.RetainedProvokeRulesVersion;
                 immediateRevival = snapshot.RulesVersion == 39 || snapshot.RulesVersion == 40;
                 nextStatusId = snapshot.LastEventSequence;
                 activeActorId = snapshot.CurrentActorId;
@@ -1476,7 +1485,9 @@ namespace AstralOath.Shared.Battle
                         {
                             if (!CheckEffect(actor, target, null, chance, lastHit, hostile: true, checksImmunity: true, ignoresResistance)) continue;
                             foreach (var id in target.Source.Form.SkillIds.Skip(1))
-                                if (owner.skills.TryGetValue(id, out var delayed) && delayed.Row.cooldownTurns > 0 && !IsCooldownImmune(id))
+                                // 规则 43 起，敌方延长冷却只作用于主动技能。被动仍在自身触发后进入冷却。
+                                if (owner.skills.TryGetValue(id, out var delayed) && delayed.Row.cooldownTurns > 0 &&
+                                    (currentRulesVersion <= BattlePreviewFactory.RetainedProvokeRulesVersion || delayed.Row.target != "passive") && !IsCooldownImmune(id))
                                     ChangeCooldown(actor, target, id, turnsPerAttempt);
                         }
                         break;
@@ -1604,10 +1615,14 @@ namespace AstralOath.Shared.Battle
                 if (!IsHarmful(kind) && kind != BattleStatusKind.MagicBarrier && kind != BattleStatusKind.SpiritlordProtection && kind != BattleStatusKind.SpiritBlessing && kind != BattleStatusKind.Idol &&
                     !IsExclusiveTimedStatus(kind) && !IsIntrinsicStatus(kind) && target.Has(BattleStatusKind.Unbuffable))
                 {
-                    Changes.Add(BattleChange.EffectRejected(actor.Id, target.Id, kind, BattleEffectRejection.Blocked));
+                    // 禁强化拦截的是己方增益，不能借用敌方减益被免疫的反馈。
+                    var reason = currentRulesVersion > BattlePreviewFactory.RetainedProvokeRulesVersion
+                        ? BattleEffectRejection.BuffPrevented : BattleEffectRejection.Blocked;
+                    Changes.Add(BattleChange.EffectRejected(actor.Id, target.Id, kind, reason));
                     return;
                 }
                 sourceId ??= actor.Id;
+                if (releaseProvokeOnDefeat && IsProvoke(kind) && Get(sourceId)?.Alive != true) return;
                 if (kind == BattleStatusKind.Venom && (!target.Source.IsHero || target.Statuses.Count(s => s.Kind == kind) >= 10)) return;
                 if (BattleStatusSnapshot.IsStackable(kind))
                 {
@@ -1770,7 +1785,14 @@ namespace AstralOath.Shared.Battle
                     target.Extinct = true;
                     Changes.Add(BattleChange.Extinction(source.Id, target.Id));
                 }
-                if (healthBeforeDamage > 0 && !target.Alive) ResolveActualDefeat(target);
+                if (healthBeforeDamage > 0 && !target.Alive)
+                {
+                    // 各复活途径共用本次阵亡提示，不写入永久灭亡，也不为灭亡重复发送。
+                    if (currentRulesVersion > BattlePreviewFactory.RetainedProvokeRulesVersion && !target.Extinct && ReviveBlocked(target))
+                        Changes.Add(BattleChange.EffectRejected(periodic?.SourceId ?? source.Id, target.Id, null,
+                            BattleEffectRejection.RevivalBlocked));
+                    ResolveActualDefeat(target);
+                }
                 if (!target.Alive && !target.Extinct && !ReviveBlocked(target)) TrySelfRevive(target);
                 if (!target.Alive && !target.Extinct && target.Has(BattleStatusKind.ReviveBuff))
                     Revive(target, target, target.Strength(BattleStatusKind.ReviveBuff));

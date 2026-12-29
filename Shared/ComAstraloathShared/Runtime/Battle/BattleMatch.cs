@@ -197,6 +197,13 @@ namespace AstralOath.Shared.Battle
                 }
                 return;
             }
+            // 禁复活提示发生在阵亡之后，普通效果拒绝仍然不能作用于死者。
+            if (change.Kind == BattleFlowEventKind.EffectRejected && change.Rejection == BattleEffectRejection.RevivalBlocked)
+            {
+                if (version > BattlePreviewFactory.RetainedProvokeRulesVersion && unit.Health == 0 && !unit.IsExtinct)
+                    Emit(events, change.Kind, source, target, rejection: change.Rejection);
+                return;
+            }
             if (change.Kind == BattleFlowEventKind.UnitRevived)
             {
                 if (unit.Health != 0 || unit.IsExtinct) return;
@@ -284,6 +291,8 @@ namespace AstralOath.Shared.Battle
                     break;
                 case BattleFlowEventKind.StatusApplied:
                     var kind = change.Status.Value;
+                    if (version > BattlePreviewFactory.RetainedProvokeRulesVersion && BattleSkillResolver.IsProvoke(kind) &&
+                        (!byId.TryGetValue(change.StatusSourceId ?? source, out var provoker) || provoker.Health <= 0)) break;
                     bool stackable = BattleStatusSnapshot.IsStackable(kind);
                     ulong instanceId = change.StatusInstanceId;
                     if (stackable && instanceId == 0) instanceId = eventSequence + 1;
@@ -339,6 +348,13 @@ namespace AstralOath.Shared.Battle
             if (unit.Health == 0)
             {
                 Emit(events, BattleFlowEventKind.UnitDefeated, source, unit.Id, statusKind: periodic?.Kind, status: periodic);
+                if (version > BattlePreviewFactory.RetainedProvokeRulesVersion)
+                {
+                    foreach (var recipient in units)
+                    foreach (var status in recipient.Statuses.Where(item =>
+                        item.SourceId == unit.Id && BattleSkillResolver.IsProvoke(item.Kind)).ToArray())
+                        RemoveStatus(recipient, unit.Id, status.Kind, events, status.InstanceId);
+                }
                 foreach (var status in unit.Statuses.Where(status => BattleSkillResolver.IsResetOnDefeat(status.Kind)).ToArray())
                     RemoveStatus(unit, source, status.Kind, events, status.InstanceId);
             }
@@ -468,7 +484,9 @@ namespace AstralOath.Shared.Battle
             var source = byId[change.SourceId].Unit;
             var target = byId[change.TargetId];
             if (source.Slot.Side != target.Unit.Slot.Side) return false;
-            if (rejection && change.Rejection == BattleEffectRejection.Blocked && change.Status.HasValue)
+            if (rejection && change.Status.HasValue &&
+                change.Rejection == (version > BattlePreviewFactory.RetainedProvokeRulesVersion
+                    ? BattleEffectRejection.BuffPrevented : BattleEffectRejection.Blocked))
                 return target.Statuses.Any(status => status.Kind == BattleStatusKind.Unbuffable);
             if (rejection && (change.Status != BattleStatusKind.Unhealable ||
                 change.Rejection != BattleEffectRejection.HealingPrevented)) return false;

@@ -8,8 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace AstralOath.Client.BattleScene
 {
-    // Normal captions inherit marker scale and visibility. Bosses project the same
-    // caption layer independently, because their health plate lives in the top bar.
+    // 普通提示跟随血条。首领和阵亡提示可独立投影，避免血条隐藏时截断提示。
     internal sealed class BattleEffectWords : IDisposable
     {
         internal const string LayerName = "Effect Words";
@@ -54,15 +53,17 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        internal void UseBossHeader(bool useHeader)
+        // detached 为 true 时将提示投影到独立层，不受血条透明度控制。无返回值。
+        internal void SetDetached(bool detached)
         {
             // Never add a caption sibling to the team's slot-indexed markers.
-            layer.SetParent(useHeader ? marker.parent.parent : marker, false);
-            if (!useHeader) layer.localScale = Vector3.one;
-            layer.gameObject.SetActive(!useHeader);
+            layer.SetParent(detached ? marker.parent.parent : marker, false);
+            if (!detached) layer.localScale = Vector3.one;
+            layer.gameObject.SetActive(!detached);
         }
 
-        internal void ShowBossLayer(bool visible)
+        // visible 指本帧投影是否可见，同时沿用单位缩放。无返回值。
+        internal void ShowDetachedLayer(bool visible)
         {
             if (layer.gameObject.activeSelf != visible) layer.gameObject.SetActive(visible);
             if (visible) layer.localScale = marker.localScale;
@@ -155,7 +156,7 @@ namespace AstralOath.Client.BattleScene
             if (ownsLayer && layer) Destroy(layer.gameObject);
             else
             {
-                if (layer && marker && layer.parent != marker) UseBossHeader(false);
+                if (layer && marker && layer.parent != marker) SetDetached(false);
                 if (sortingCanvas) Destroy(sortingCanvas);
             }
         }

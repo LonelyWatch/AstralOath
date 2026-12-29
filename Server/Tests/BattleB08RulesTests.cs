@@ -263,7 +263,7 @@ public sealed class BattleB08RulesTests
             Assert.Equal(2, result.Snapshot.GetUnit(id).Statuses.Count(s => s.Kind == BattleStatusKind.Bleed));
     }
 
-    internal static void Seed(BattleMatch match, string id, BattleStatusKind kind, int turns, int strength = 0)
+    internal static void Seed(BattleMatch match, string id, BattleStatusKind kind, int turns, int strength = 0, string? source = null)
     {
         // Explicit fixture state only: the mechanism under test still runs through Submit and typed changes.
         var byId = (System.Collections.IDictionary)typeof(BattleMatch).GetField("byId", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(match)!;
@@ -271,7 +271,7 @@ public sealed class BattleB08RulesTests
         var statuses = (List<BattleStatusSnapshot>)state.GetType().GetProperty("Statuses")!.GetValue(state)!;
         ulong instance = (ulong)match.Snapshot.Units.Sum(u => u.Statuses.Count) + 100;
         var status = (BattleStatusSnapshot)Activator.CreateInstance(typeof(BattleStatusSnapshot), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
-            null, [kind, turns, strength, id, instance], null)!;
+            null, [kind, turns, strength, source ?? id, instance], null)!;
         statuses.Add(status);
         var snapshot = typeof(BattleMatch).GetMethod("Capture", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(match, null);
         typeof(BattleMatch).GetProperty("Snapshot")!.SetValue(match, snapshot);

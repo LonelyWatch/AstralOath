@@ -8,6 +8,8 @@
   "battle.feedback.readiness_down": "速攻值降低",
   "battle.feedback.readiness_up": "速攻值提升",
   "battle.feedback.revive": "复活",
+  "battle.feedback.extinction": "灭亡",
+  "battle.feedback.revival_blocked": "无法复活",
   "battle.feedback.unable_to_act": "无法行动",
   "battle.hud.cooldown_turns": "{0}回合",
   "battle.inspect.gain.focus": "获得 {0} 点专注力。",

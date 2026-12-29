@@ -310,6 +310,160 @@ public sealed class BattleAiPolicyTests
         }
     }
 
+    // 验证群盾与苏醒独立于治疗。awakening（int）为觉醒等级，healthPercent（int）为队友血量百分比，unhealable（bool）指禁疗。返回 void。
+    [Theory]
+    [InlineData(0, 100, false)]
+    [InlineData(3, 100, false)]
+    [InlineData(3, 50, false)]
+    [InlineData(3, 30, true)]
+    public void RoanaProtectsLivingAlliesWithoutWaitingForHealing(int awakening, int healthPercent, bool unhealable)
+    {
+        var match = BattleBatch02Tests.Encounter("c1102", awakening,
+            allySetup: unit => unit.ApplyDamage(unit.CurrentHealth * (100 - healthPercent) / 100));
+        if (unhealable) BattleB08RulesTests.Seed(match, "ally", BattleStatusKind.Unhealable, 2);
+        var policy = new BattleAiPolicy(BattleBatch02Tests.Catalog());
+        var action = policy.ChooseAction(match.Snapshot);
+        Assert.Equal("c1102.s3", action.SkillId);
+        var result = Submit(match, action);
+        Assert.Equal(BattleCommandStatus.Accepted, result.Status);
+        var ally = result.Snapshot.GetUnit("ally");
+        Assert.NotNull(ally.GetStatus(BattleStatusKind.Barrier));
+        Assert.NotNull(ally.GetStatus(BattleStatusKind.ReviveBuff));
+        Assert.Equal("c1102.s1", policy.ChooseAction(result.Snapshot).SkillId);
+    }
+
+    // 验证全队无法强化时的选技。hero（string）为施法者，awakening（int）为觉醒等级，wounded（bool）指有残血队友，slot（int）为预期技能位。返回 void。
+    [Theory]
+    [InlineData("c1102", 0, true, 1)]
+    [InlineData("c1102", 3, false, 1)]
+    [InlineData("c1102", 3, true, 3)]
+    [InlineData("c2049", 3, false, 3)]
+    public void BlockedTeamBuffNeedsEffectiveHealingOrCleanse(string hero, int awakening, bool wounded, int slot)
+    {
+        var match = BattleBatch02Tests.Encounter(hero, awakening,
+            allySetup: unit => unit.ApplyDamage(wounded ? unit.CurrentHealth * 3 / 4 : 0));
+        foreach (var id in new[] { "hero", "ally" })
+            BattleB08RulesTests.Seed(match, id, BattleStatusKind.Unbuffable, 2);
+        var action = new BattleAiPolicy(BattleBatch02Tests.Catalog()).ChooseAction(match.Snapshot);
+        Assert.Equal($"{hero}.s{slot}", action.SkillId);
+        if (hero == "c2049")
+        {
+            var ally = Submit(match, action).Snapshot.GetUnit("ally");
+            Assert.Null(ally.GetStatus(BattleStatusKind.Unbuffable));
+            Assert.NotNull(ally.GetStatus(BattleStatusKind.ReviveBuff));
+        }
+    }
+
+    // 验证满血开场。hero（string）为精灵师，slot（int）为预期技能位，enemyTarget（bool）为是否对敌施放。返回 void。
+    [Theory]
+    [InlineData("c2049", 3, false)]
+    [InlineData("c1076", 3, false)]
+    [InlineData("c1054", 3, false)]
+    [InlineData("c3044", 2, false)]
+    [InlineData("c1018", 3, false)]
+    [InlineData("c1060", 3, true)]
+    [InlineData("c3053", 3, true)]
+    [InlineData("c3075", 3, true)]
+    [InlineData("c2039", 3, true)]
+    [InlineData("c3105", 3, true)]
+    [InlineData("c1091", 3, true)]
+    [InlineData("c2021", 2, true)]
+    [InlineData("c3042", 1, true)]
+    [InlineData("c2022", 1, true)]
+    public void WeaverOpensWithLegalTeamSupportOrOffense(string hero, int slot, bool enemyTarget)
+    {
+        var data = BattleBatch02Tests.Catalog();
+        var policy = new BattleAiPolicy(data);
+        var state = new BattleMatch("ai", BattlePreviewFactory.RulesVersion, 0,
+            new BattleFormation(new[] { Unit("actor", hero, Enemy, 1, Ice, speed: 500),
+                Unit("foe", "c1001", Ally, 1, Fire) }), new BattleSkillResolver(data)).Snapshot;
+        var choice = policy.ChooseAction(state);
+        Assert.Equal(($"{hero}.s{slot}", enemyTarget ? "foe" : "actor"), (choice.SkillId, choice.TargetId));
+        Assert.True(policy.CanSelectTarget(state, choice.SkillId, choice.TargetId));
+    }
+
+    // 开场变身冷却中应保留普通治疗，变身后可直接开群体攻击强化。无参数，返回 void。
+    [Fact]
+    public void TamarinneWaitsForTransformationThenUsesIdolBuffAtFullHealth()
+    {
+        var match = BattleBatch02Tests.Encounter("c1067");
+        var policy = new BattleAiPolicy(BattleBatch02Tests.Catalog());
+        int remaining = match.Snapshot.GetUnit("hero").GetCooldown("c1067.s3");
+        Assert.True(remaining > 0);
+        for (int i = 0; i < remaining && match.Snapshot.GetUnit("hero").GetCooldown("c1067.s3") > 0; i++)
+        {
+            var action = policy.ChooseAction(match.Snapshot);
+            Assert.Equal("c1067.s1", action.SkillId);
+            Assert.Equal(BattleCommandStatus.Accepted, Submit(match, action).Status);
+        }
+        var show = policy.ChooseAction(match.Snapshot);
+        Assert.Equal("c1067.s3", show.SkillId);
+        var transformed = Submit(match, show);
+        Assert.NotNull(transformed.Snapshot.GetUnit("hero").GetStatus(BattleStatusKind.Idol));
+        var song = policy.ChooseAction(transformed.Snapshot);
+        Assert.Equal("c1067.s2", song.SkillId);
+        Assert.NotNull(Submit(match, song).Snapshot.GetUnit("ally").GetStatus(BattleStatusKind.AttackUp));
+    }
+
+    // 新策略保留合法性检查与旧战局选技。status（BattleStatusKind）为限制行动的状态，返回 void。
+    [Theory]
+    [InlineData(BattleStatusKind.Silence)]
+    [InlineData(BattleStatusKind.Provoke)]
+    public void ProactiveBuffStillRespectsRestrictionsAndLegacyRules(BattleStatusKind status)
+    {
+        var data = BattleBatch02Tests.Catalog();
+        var policy = new BattleAiPolicy(data);
+        var legacy = new BattleMatch("ai", BattlePreviewFactory.RetainedProvokeRulesVersion, 0,
+            new BattleFormation(new[] { Unit("actor", "c1102", Ally, 1, Ice, speed: 500),
+                Unit("foe", "c1001", Enemy, 1, Fire) }), new BattleSkillResolver(data));
+        Assert.Equal("c1102.s1", policy.ChooseAction(legacy.Snapshot).SkillId);
+        var match = BattleBatch02Tests.Encounter("c1102");
+        BattleB08RulesTests.Seed(match, "hero", status, 2, source: "enemy2");
+        var action = policy.ChooseAction(match.Snapshot);
+        Assert.Equal("c1102.s1", action.SkillId);
+        if (status == BattleStatusKind.Provoke) Assert.Equal("enemy2", action.TargetId);
+    }
+
+    // 验证卡琳先破甲、克劳乌半血以下才用大招，保留手动施法、光暗变体和旧规则。
+    // hero（string）为英雄，health（int）为生命百分比，first、next（int）为两次行动的预期技能位。返回 void。
+    [Theory]
+    [InlineData("c1011", 100, 2, 3)]
+    [InlineData("c1070", 100, 2, 1)]
+    [InlineData("c1070", 50, 2, 1)]
+    [InlineData("c1070", 49, 3, 2)]
+    [InlineData("c2011", 100, 3, 1)]
+    [InlineData("c2070", 100, 3, 1)]
+    public void KarinAndKrauUseTheirOwnOpeningPriorities(string hero, int health, int first, int next)
+    {
+        var data = BattleBatch02Tests.Catalog();
+        var policy = new BattleAiPolicy(data);
+        // rules（uint）为规则版本，返回 BattleMatch，双方技能与属性固定。
+        BattleMatch Duel(uint rules) => new("ai", rules, 0, new BattleFormation(new[]
+        {
+            Unit("actor", hero, Ally, 1, Ice, health, speed: 500),
+            Unit("foe", "c1001", Enemy, 1, Fire, health: 100000, maximum: 100000)
+        }), new BattleSkillResolver(data));
+        Assert.Equal(hero + ".s3", policy.ChooseAction(Duel(BattlePreviewFactory.RetainedProvokeRulesVersion).Snapshot).SkillId);
+        var match = Duel(BattlePreviewFactory.RulesVersion);
+        Assert.True(policy.CanSelectTarget(match.Snapshot, hero + ".s3", "foe"));
+        var action = policy.ChooseAction(match.Snapshot);
+        Assert.Equal(($"{hero}.s{first}", "foe"), (action.SkillId, action.TargetId));
+        Assert.Equal(BattleCommandStatus.Accepted, Submit(match, action).Status);
+        Assert.Equal($"{hero}.s{next}", policy.ChooseAction(match.Snapshot).SkillId);
+    }
+
+    // 验证非群增益的普通治疗严格低于半血才使用。health（int）为队友生命百分比，slot（int）为预期技能位，返回 void。
+    [Theory]
+    [InlineData(49, 3)]
+    [InlineData(50, 1)]
+    public void CurrentWeaverStillSavesOrdinaryHealing(int health, int slot)
+    {
+        var match = BattleBatch02Tests.Encounter("c1017",
+            allySetup: unit => unit.ApplyDamage(unit.CurrentHealth * (100 - health) / 100));
+        var choice = new BattleAiPolicy(BattleBatch02Tests.Catalog()).ChooseAction(match.Snapshot);
+        Assert.Equal($"c1017.s{slot}", choice.SkillId);
+    }
+
     [Fact]
     public void PreviewSlimeAndPassiveOrSilencedActionsHaveUsableFallbacks()
     {

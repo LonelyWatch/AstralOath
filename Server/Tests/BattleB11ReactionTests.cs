@@ -8,7 +8,8 @@ public sealed class BattleB11ReactionTests
     internal static BattleMatch Start(BattleCatalogData data, string first = "hero", int allies = 0,
         int enemies = 0, int heroHealth = 10000, int enemyHealth = 10000, int allyHealth = 10000,
         int otherHealth = 10000, int defense = 0, int resistance = 0, ulong seed = 17,
-        int heroSpeed = 1, int enemySpeed = 1, bool wind = false, bool mixed = false, int allyMaxHealth = 10000)
+        int heroSpeed = 1, int enemySpeed = 1, bool wind = false, bool mixed = false, int allyMaxHealth = 10000,
+        uint rulesVersion = BattlePreviewFactory.RulesVersion)
     {
         BattleUnit Make(string id, BattleSide side, int position, int hp, int speed)
         {
@@ -31,7 +32,7 @@ public sealed class BattleB11ReactionTests
         };
         for (int i = 0; i < allies; i++) units.Add(Make("ally" + i, BattleSide.Ally, i + 2, allyHealth, 1));
         for (int i = 0; i < enemies; i++) units.Add(Make("other" + i, BattleSide.Enemy, i + 2, otherHealth, 1));
-        return new BattleMatch("b11-reactions", BattlePreviewFactory.RulesVersion, seed, new BattleFormation(units),
+        return new BattleMatch("b11-reactions", rulesVersion, seed, new BattleFormation(units),
             new BattleSkillResolver(data, enhancementRank: (_, id) => data.enhancements.Count(row => row.skillId == id),
                 randomDualChanceBp: 0), new BattleFlowRules(openingReadinessMaxBp: 0, initialAllySoul: 30));
     }
@@ -145,9 +146,63 @@ public sealed class BattleB11ReactionTests
         var result = Cast(m, hit.id, "enemy");
         Assert.Equal(!blocked, result.Snapshot.GetUnit("enemy").IsAlive);
         Assert.False(result.Snapshot.GetUnit("enemy").IsExtinct);
+        Assert.Equal(blocked ? 1 : 0, result.Events.Count(IsRevivalBlocked));
         if (!blocked) return;
         Assert.DoesNotContain(result.Events, x => x.TargetId == "enemy" &&
             (x.Kind == BattleFlowEventKind.ReadinessChanged || x.Kind == BattleFlowEventKind.CooldownChanged));
+    }
+
+    // item 为战斗事件。返回 bool，区分临时禁止复活和永久灭亡。
+    internal static bool IsRevivalBlocked(BattleFlowEvent item) =>
+        item.Kind == BattleFlowEventKind.EffectRejected && item.EffectRejection == BattleEffectRejection.RevivalBlocked;
+
+    // aura 为禁止范围，holder 为施加者状态，version 为战斗规则号，expected 为是否提示。未携带复活能力也应在阵亡时提示一次。
+    [Theory]
+    [InlineData("block_enemy_revive", "active", 43u, true)]
+    [InlineData("block_all_revive", "active", 43u, true)]
+    [InlineData("block_enemy_revive", "dead", 43u, false)]
+    [InlineData("block_all_revive", "dead", 43u, false)]
+    [InlineData("block_enemy_revive", "sealed", 43u, false)]
+    [InlineData("block_all_revive", "sealed", 43u, false)]
+    [InlineData("block_enemy_revive", "active", 42u, false)]
+    [InlineData("block_all_revive", "active", 42u, false)]
+    public void RevivalNoticeUsesTheEffectiveBanAtDeath(string aura, string holder, uint version, bool expected)
+    {
+        var hit = S("hero.s1", 1, "one_enemy", true);
+        var passive = S("ally0.s2", 2, "passive");
+        var data = D([hit, passive], [E(hit.id, 1, "impact", "damage"), E(passive.id, 1, "passive", aura, "self")]);
+        var m = Start(data, allies: 1, enemies: 1, enemyHealth: 1, allyHealth: holder == "dead" ? 0 : 10000, rulesVersion: version);
+        if (holder == "sealed") Seed(m, "ally0", BattleStatusKind.Seal, 2);
+        var result = Cast(m, hit.id, "enemy");
+        var death = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.UnitDefeated);
+        Assert.False(result.Snapshot.GetUnit("enemy").IsExtinct);
+        Assert.Equal(expected ? 1 : 0, result.Events.Count(IsRevivalBlocked));
+        if (!expected) return;
+        var notice = result.Events.Single(IsRevivalBlocked);
+        Assert.Equal(death.SourceId, notice.SourceId);
+        Assert.Equal(death.TargetId, notice.TargetId);
+        Assert.True(notice.Sequence > death.Sequence);
+        Assert.Null(notice.StatusKind);
+        Assert.Null(notice.Status);
+    }
+
+    // extinct 指明技能是否附带灭亡。灭亡覆盖临时禁复活，不死未触发阵亡，两者均不重复提示。
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RevivalNoticeSkipsExtinctionAndPreventedDeath(bool extinct)
+    {
+        var hit = S("hero.s1", 1, "one_enemy", true);
+        var aura = S("hero.s2", 2, "passive");
+        var data = D([hit, aura], [E(hit.id, 1, "impact", "damage"), E(hit.id, 2, "impact", "extinction", value: 1),
+            E(aura.id, 1, "passive", "block_enemy_revive", "enemies")]);
+        var m = Start(data, enemyHealth: 1, enemies: 1);
+        if (!extinct) Seed(m, "enemy", BattleStatusKind.Immortality, 2);
+        var result = Cast(m, hit.id, "enemy");
+        Assert.Equal(extinct, result.Snapshot.GetUnit("enemy").IsExtinct);
+        Assert.Equal(!extinct, result.Snapshot.GetUnit("enemy").IsAlive);
+        Assert.Equal(extinct ? 1 : 0, result.Events.Count(e => e.Kind == BattleFlowEventKind.UnitExtinct));
+        Assert.DoesNotContain(result.Events, IsRevivalBlocked);
     }
 
     [Theory]

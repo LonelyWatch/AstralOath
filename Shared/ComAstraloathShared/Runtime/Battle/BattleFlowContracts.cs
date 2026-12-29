@@ -9,7 +9,7 @@ namespace AstralOath.Shared.Battle
     public enum BattleMode { Pve, Pvp }
     public enum BattleActionOrigin { Primary, DualAttack, Counter, ExtraAttack, Passive }
     public enum BattleHitKind { None, Miss, Normal, Crushing, Critical }
-    public enum BattleEffectRejection { Blocked, Resisted, ChanceFailed, Missed, HealingPrevented }
+    public enum BattleEffectRejection { Blocked, Resisted, ChanceFailed, Missed, HealingPrevented, RevivalBlocked, BuffPrevented }
     public enum BattleStatusKind
     {
         AttackUp, DefenseUp, Immunity, Barrier, Stun, Counter,

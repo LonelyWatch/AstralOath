@@ -598,6 +598,71 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 用同一末击时间检查施加者阵亡、灭亡双提示和单独的禁复活提示。
+        [UnityTest]
+        public IEnumerator DefeatFeedbackWaitsForTheHitAndOutlivesTheHealthPlate()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var views = (IDictionary)Field(simulation, "views");
+            var victim = views["ally-1"];
+            var provoke = BattlePresentationWire.Status(BattleStatusKind.Provoke, 2, 0, "enemy-1", 77);
+            Call(victim, "ApplyStatus", provoke);
+            bool Provoked()
+            {
+                var statuses = new List<BattleStatusSnapshot>();
+                Call(victim, "CopyPresentedStatuses", statuses);
+                return statuses.Any(status => status.Kind == BattleStatusKind.Provoke);
+            }
+            ulong sequence = 77;
+            void Present(BattleFlowEventKind kind, string id, BattleEffectRejection? reason = null, BattleStatusSnapshot status = null)
+            {
+                Call(simulation, "Present", BattlePresentationWire.Event(++sequence, 1, kind,
+                    status?.SourceId ?? "ally-2", id, 0, null, null, BattleActionOrigin.Primary,
+                    status?.Kind, status, null, null, BattleHitKind.None, reason, false, null, null));
+            }
+            void Advance(float time)
+            {
+                simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, time);
+                Call(simulation, "ShowDueFeedback");
+            }
+            foreach (var id in new[] { "enemy-1", "enemy-2", "enemy-3" })
+            {
+                Call(simulation, "ScheduleFeedback", 1f, id, (Action)(() => { }));
+                Present(BattleFlowEventKind.UnitDefeated, id);
+            }
+            Present(BattleFlowEventKind.StatusRemoved, "ally-1", status: provoke);
+            Present(BattleFlowEventKind.UnitExtinct, "enemy-1");
+            Present(BattleFlowEventKind.EffectRejected, "enemy-2", BattleEffectRejection.RevivalBlocked);
+            Advance(.5f);
+            Assert.That(Provoked(), Is.True, "末击前不应提前解除挑衅");
+            Advance(1f);
+            Assert.That(Provoked(), Is.False);
+            string[] Captions(string id)
+            {
+                var view = views[id];
+                Call(view, "TickDeath", .55f, 0f, float.PositiveInfinity);
+                Call(view, "LateTick", Field(simulation, "camera"));
+                Call(view, "TickEffectWords", .1f);
+                var layer = (RectTransform)Field(Field(view, "effectWords"), "layer");
+                return layer.GetComponentsInChildren<GameText>().Where(t => t.isActiveAndEnabled).Select(t => t.text).ToArray();
+            }
+            Assert.That(Captions("enemy-1"), Is.EquivalentTo(new[] { "灭亡", "无法复活" }));
+            Assert.That(Captions("enemy-2"), Is.EqualTo(new[] { "无法复活" }));
+            Assert.That(Captions("enemy-3"), Is.Empty);
+            yield return Capture("revival-banned");
+            foreach (var id in new[] { "enemy-1", "enemy-2" })
+            {
+                var view = views[id];
+                Call(view, "TickEffectWords", 1.2f);
+                Assert.That(Captions(id), Is.Empty, "提示应正常回收");
+            }
+        }
+
         [UnityTest]
         public IEnumerator CooldownAndRejectedEffectWordsFollowTheActualOutcome()
         {
@@ -627,6 +692,8 @@ namespace AstralOath.Client.Tests
             Show(63,"enemy-2",0,BattleStatusKind.Stun,BattleEffectRejection.Blocked);
             Show(64,"enemy-3",2);
             Show(65,"enemy-1",0);
+            Show(66,"enemy-1",0,null,BattleEffectRejection.BuffPrevented);
+            Show(67,"enemy-1",0,BattleStatusKind.Immunity,BattleEffectRejection.BuffPrevented);
             simulation.GetType().GetField("actionElapsed",Instance).SetValue(simulation,2f);
             Call(simulation,"ShowDueFeedback");
             foreach(var id in new[]{"enemy-1","enemy-2","enemy-3"})

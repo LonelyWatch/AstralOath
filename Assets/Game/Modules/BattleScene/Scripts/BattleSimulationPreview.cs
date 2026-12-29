@@ -1576,8 +1576,10 @@ namespace AstralOath.Client.BattleScene
                     {
                         // Turn-end expiry keeps the marker visible through the attacking unit's last hit.
                         bool dispel = IsDispel(item, out bool buff);
-                        float at = item.SourceId == item.TargetId && !dispel
-                            ? AfterLastHitAt(item.TargetId) : EffectTriggerAt(item);
+                        bool released = (item.StatusKind is BattleStatusKind.Provoke or BattleStatusKind.RedirectedProvoke) &&
+                            item.SourceId != null && item.SourceId != item.TargetId && item.Status?.SourceId == item.SourceId;
+                        float at = released ? LastFeedbackAt(item.SourceId)
+                            : item.SourceId == item.TargetId && !dispel ? AfterLastHitAt(item.TargetId) : EffectTriggerAt(item);
                         ScheduleFeedback(at, item.TargetId, () =>
                         {
                             var view = views[item.TargetId];
@@ -1687,11 +1689,20 @@ namespace AstralOath.Client.BattleScene
                         waveTransition?.PlayUnitDeath();
                     });
                     break;
+                case BattleFlowEventKind.UnitExtinct:
+                case BattleFlowEventKind.EffectRejected when item.EffectRejection == BattleEffectRejection.RevivalBlocked:
+                    // 同一时刻先开始死亡动作，再显示原因。灭亡本身即禁止复活，服务端不会为它再发一次拒绝。
+                    ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () =>
+                        views[item.TargetId].ShowDefeatWords(item.Kind == BattleFlowEventKind.UnitExtinct
+                            ? EffectWordLabel("battle.feedback.extinction") : null,
+                            EffectWordLabel("battle.feedback.revival_blocked")));
+                    break;
                 case BattleFlowEventKind.EffectRejected:
                     string feedbackKey = item.EffectRejection switch
                     {
                         BattleEffectRejection.Resisted => "battle.feedback.effect_resisted",
-                        // 禁疗和禁强化只在施加减益时提示，真正免疫敌方减益仍有反馈。
+                        BattleEffectRejection.BuffPrevented or BattleEffectRejection.HealingPrevented => null,
+                        // 旧规则的禁强化与真正的免疫共用 Blocked。
                         BattleEffectRejection.Blocked when item.StatusKind.HasValue &&
                             !BattleSkillResolver.IsHarmful(item.StatusKind.Value) => null,
                         BattleEffectRejection.Blocked => "battle.feedback.effect_blocked",
@@ -2444,7 +2455,8 @@ namespace AstralOath.Client.BattleScene
             private readonly TextAsset deathParticles;
             private readonly IReadOnlyDictionary<string, Texture2D> deathTextures;
             private BattleDeathPresentation death;
-            private bool warnedAnchor, deathStarted;
+            private bool warnedAnchor, deathStarted, showingDefeatWords;
+            private Vector3 defeatWordAnchor;
             private Bounds defeatTargetBounds;
             private bool shown = true;
             private long presentedHealth;
@@ -2555,7 +2567,7 @@ namespace AstralOath.Client.BattleScene
             {
                 if (status.UsesBossHeader == value) return;
                 status.UsesBossHeader = value;
-                effectWords.UseBossHeader(value);
+                effectWords.SetDetached(value || showingDefeatWords);
             }
 
             private Vector3 StatusAnchor()
@@ -2572,7 +2584,7 @@ namespace AstralOath.Client.BattleScene
                 UpdateStatusVisibility(body);
                 SyncTargetDimming(body);
                 if (marker.activeInHierarchy || targetBadge.IsShown && deathStarted ||
-                    status.UsesBossHeader && effectWords.ActiveLayer && effectWords.ActiveLayer.gameObject.activeInHierarchy)
+                    (status.UsesBossHeader || showingDefeatWords) && effectWords.ActiveLayer && effectWords.ActiveLayer.gameObject.activeInHierarchy)
                 {
                     status.ScaleAnchor = body ? body.transform : Actor.transform;
                     status.ModelScale = body ? Actor.BattleDisplayScale : 1f;
@@ -2580,7 +2592,8 @@ namespace AstralOath.Client.BattleScene
                     if (effectWords.ActiveLayer)
                     {
                         // Wide weapons and capes skew the mesh bounds away from the torso.
-                        var torso = Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : Actor.Bounds.center;
+                        var torso = showingDefeatWords ? defeatWordAnchor :
+                            Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : Actor.Bounds.center;
                         status.PlaceCaptions(effectWords.ActiveLayer, camera.WorldToScreenPoint(torso));
                     }
                     if (deathStarted && targetBadge.IsShown)
@@ -2597,7 +2610,9 @@ namespace AstralOath.Client.BattleScene
                 // Renderer.isVisible or the presence of auxiliary particles/shadows.
                 bool keepMarker = deathStarted ? death.StatusOpacity > 0f : shown;
                 bool bodyVisible = keepMarker && BattlePreviewActor.IsBodyVisible(body);
-                if (status.UsesBossHeader) effectWords.ShowBossLayer(bodyVisible && effectWords.ActiveLayer);
+                if (showingDefeatWords)
+                    effectWords.ShowDetachedLayer(death.BodyComplete || BattlePreviewActor.IsBodyVisible(body));
+                else if (status.UsesBossHeader) effectWords.ShowDetachedLayer(bodyVisible && effectWords.ActiveLayer);
                 bool visible = bodyVisible && !status.UsesBossHeader;
                 if (marker.activeSelf != visible) marker.SetActive(visible);
             }
@@ -2724,8 +2739,8 @@ namespace AstralOath.Client.BattleScene
             {
                 ReleaseRevivalTarget();
                 shown = value;
-                if (!value) effectWords.Clear();
                 bool resurrecting = value && deathStarted;
+                if (resurrecting || (!value && !showingDefeatWords)) ClearWords();
                 if (resurrecting)
                 {
                     // A disabled slot has destroyed its skeleton renderers. Rebind only after
@@ -2748,10 +2763,34 @@ namespace AstralOath.Client.BattleScene
                 if (shown && !deathStarted) effectWords.Show(text, icon, passive);
             }
 
-            public void TickEffectWords(float delta) => effectWords.Tick(delta);
-            public void ClearTransientFeedback()
+            // extinction 为可选灭亡文案，blocked 为禁止复活文案。无返回值，复用本角色的浮字队列，独立于血条淡出。
+            public void ShowDefeatWords(string extinction, string blocked)
+            {
+                if (!deathStarted || showingDefeatWords) return;
+                showingDefeatWords = true;
+                defeatWordAnchor = Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : defeatTargetBounds.center;
+                effectWords.SetDetached(true);
+                if (extinction != null) effectWords.Show(extinction, null, false);
+                effectWords.Show(blocked, null, false);
+            }
+
+            public void TickEffectWords(float delta)
+            {
+                effectWords.Tick(delta);
+                if (showingDefeatWords && !effectWords.ActiveLayer) ClearWords();
+            }
+
+            private void ClearWords()
             {
                 effectWords.Clear();
+                if (!showingDefeatWords) return;
+                showingDefeatWords = false;
+                effectWords.SetDetached(status.UsesBossHeader);
+            }
+
+            public void ClearTransientFeedback()
+            {
+                ClearWords();
                 frostbite.StopOneShot();
             }
 

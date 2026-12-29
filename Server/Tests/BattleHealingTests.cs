@@ -85,6 +85,7 @@ public sealed class BattleHealingTests
         Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.EffectRejected &&
             e.StatusKind == BattleStatusKind.Unhealable && e.EffectRejection == BattleEffectRejection.HealingPrevented);
         Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.EffectRejected &&
-            e.StatusKind == BattleStatusKind.AttackUp && e.EffectRejection == BattleEffectRejection.Blocked);
+            e.StatusKind == BattleStatusKind.AttackUp && e.EffectRejection == BattleEffectRejection.BuffPrevented);
+        Assert.DoesNotContain(result.Events, e => e.EffectRejection == BattleEffectRejection.Blocked);
     }
 }

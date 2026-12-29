@@ -30,6 +30,7 @@ public sealed class GearBattleTests
     [InlineData(40u, false)]
     [InlineData(41u, false)]
     [InlineData(42u, true)]
+    [InlineData(43u, true)]
     public void AdditionalDamageHasIndependentSkillAndDrinkHits(uint version, bool independent)
     {
         var battle = Duel(area: true, artifact: "efr10", artifactLevel: 30, rulesVersion: version,

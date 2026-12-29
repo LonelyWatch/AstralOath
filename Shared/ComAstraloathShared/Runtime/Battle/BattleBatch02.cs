@@ -10,6 +10,10 @@ namespace AstralOath.Shared.Battle
         internal const string AnyDefeatCooldownPrefix = "defeat-cooldown:";
         internal const string LightAttackGatePrefix = "light-attack:";
 
+        // 普通挑衅与转移挑衅都依赖原施加者存活，转移挑衅的攻击目标不一定是施加者。
+        internal static bool IsProvoke(BattleStatusKind kind) =>
+            kind == BattleStatusKind.Provoke || kind == BattleStatusKind.RedirectedProvoke;
+
         internal static bool IsExclusiveTimedStatus(BattleStatusKind kind) =>
             kind == BattleStatusKind.KirisFocus || kind == BattleStatusKind.Lovely;
 
@@ -47,6 +51,10 @@ namespace AstralOath.Shared.Battle
             private void ResolveActualDefeat(Unit defeated)
             {
                 defeated.Statuses.RemoveAll(status => IsResetOnDefeat(status.Kind));
+                // 同一指令内的追击和复活会先读取推演状态，移除事件由 BattleMatch 在阵亡时发出。
+                if (releaseProvokeOnDefeat)
+                    foreach (var recipient in units)
+                        recipient.Statuses.RemoveAll(status => status.SourceId == defeated.Id && IsProvoke(status.Kind));
                 // Capture eligible living listeners at the actual death, before any immediate revive.
                 foreach (var holder in units.Where(unit => unit.Alive))
                 foreach (var program in Passives(holder))

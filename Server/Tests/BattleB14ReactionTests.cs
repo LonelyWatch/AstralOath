@@ -7,7 +7,7 @@ public sealed class BattleB14ReactionTests
 {
     private static BattleMatch Encounter(string id, bool enemyFirst = false, int rank = 0, int awakening = 3,
         ulong seed = 17, int resistance = 0, bool enemyIsHero = true, int otherHealth = 10000, Action<BattleCatalogData>? tune = null,
-        int initialFocus = 0, string opponent = "c1001")
+        int initialFocus = 0, string opponent = "c1001", uint version = BattlePreviewFactory.RulesVersion)
     {
         var data = BattleBatch02Tests.Catalog();
         tune?.Invoke(data);
@@ -28,7 +28,7 @@ public sealed class BattleB14ReactionTests
                 Enumerable.Range(1, 6).Select(n => new HeroAwakeningStep(n, 0, 0)),
                 template == "c5004" ? new BattleResourceDefinition(BattleResourceKind.Focus, 5, openingGain: initialFocus) : null), slot, 60, 6, key == "hero" ? awakening : 0);
         }
-        return new BattleMatch("reactions", BattlePreviewFactory.RulesVersion, seed, new BattleFormation([
+        return new BattleMatch("reactions", version, seed, new BattleFormation([
             Actor("hero", id, BattleSide.Ally, 1, enemyFirst ? 1 : 500, 900000),
             Actor("ally", "c1001", BattleSide.Ally, 2, 1, 1400000),
             Actor("enemy", opponent, BattleSide.Enemy, 1, enemyFirst ? 500 : 1, 1100000),
@@ -36,6 +36,68 @@ public sealed class BattleB14ReactionTests
         ]), new BattleSkillResolver(data, enhancementRank: (_, skill) =>
             Math.Min(rank, data.enhancements.Count(r => r.skillId == skill)), randomDualChanceBp: 0),
             new BattleFlowRules(initialAllySoul: 40, openingReadinessMaxBp: 0));
+    }
+
+    // kind 为普通或转移挑衅，revive 控制施加者是否在同一次行动末复活。返回 void，核对退场、追击与状态事件。
+    [Theory]
+    [InlineData(BattleStatusKind.Provoke, false)]
+    [InlineData(BattleStatusKind.Provoke, true)]
+    [InlineData(BattleStatusKind.RedirectedProvoke, false)]
+    [InlineData(BattleStatusKind.RedirectedProvoke, true)]
+    public void ProvokerDefeatReleasesEveryVictimBeforeResponsesAndRevival(BattleStatusKind kind, bool revive)
+    {
+        var match = Encounter("c5050", enemyFirst: true);
+        BattleB09DeathTests.SetHealth(match, "ally", 1);
+        if (revive) Seed(match, "ally", BattleStatusKind.ReviveBuff, 2, 3000);
+        Seed(match, "enemy", kind, 3, source: "ally");
+        Seed(match, "other", kind, 3, source: "ally");
+        Seed(match, "other", BattleStatusKind.AttackDown, 3, 5000, source: "ally");
+        var before = match.Snapshot;
+        var result = Cast(match, "c1001.s1", "ally");
+        var death = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.UnitDefeated && e.TargetId == "ally");
+        Assert.Equal(revive, result.Snapshot.GetUnit("ally").IsAlive);
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.Action && e.SkillId == "c5050.s4");
+        foreach (var id in new[] { "enemy", "other" })
+        {
+            Assert.Null(result.Snapshot.GetUnit(id).GetStatus(kind));
+            var removal = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.StatusRemoved && e.StatusKind == kind && e.TargetId == id);
+            Assert.Equal("ally", removal.SourceId);
+            Assert.Equal(before.GetUnit(id).GetStatus(kind).InstanceId, removal.Status.InstanceId);
+            Assert.True(removal.Sequence > death.Sequence);
+            if (revive) Assert.True(removal.Sequence < result.Events.Single(e => e.Kind == BattleFlowEventKind.UnitRevived).Sequence);
+        }
+        Assert.NotNull(result.Snapshot.GetUnit("other").GetStatus(BattleStatusKind.AttackDown));
+    }
+
+    // 无参数。返回 void，挑衅的施加者与实际承伤的高生命角色并非同一人。
+    [Fact]
+    public void RedirectedProvokeSurvivesDeathOfTheForcedTargetWhenItsSourceLives()
+    {
+        var match = Encounter("c5050", enemyFirst: true);
+        BattleB09DeathTests.SetHealth(match, "ally", 1);
+        Seed(match, "enemy", BattleStatusKind.RedirectedProvoke, 3, source: "hero");
+        Seed(match, "other", BattleStatusKind.Provoke, 3, source: "ally");
+        var result = Cast(match, "c1001.s1", "ally");
+        Assert.False(result.Snapshot.GetUnit("ally").IsAlive);
+        Assert.Equal("hero", result.Snapshot.GetUnit("enemy").GetStatus(BattleStatusKind.RedirectedProvoke).SourceId);
+        Assert.Null(result.Snapshot.GetUnit("other").GetStatus(BattleStatusKind.Provoke));
+        Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.Action && e.SkillId == "c5050.s4");
+    }
+
+    // version 为规则号，immortal 控制不死保护。返回 void，验证存活和旧存档仍保留挑衅。
+    [Theory]
+    [InlineData(42u, false)]
+    [InlineData(BattlePreviewFactory.RulesVersion, true)]
+    public void ProvokeRemainsForLegacyRulesOrIfCasterSurvives(uint version, bool immortal)
+    {
+        var match = Encounter("c5050", enemyFirst: true, version: version);
+        BattleB09DeathTests.SetHealth(match, "ally", 1);
+        if (immortal) Seed(match, "ally", BattleStatusKind.Immortality, 2);
+        Seed(match, "enemy", BattleStatusKind.Provoke, 3, source: "ally");
+        var result = Cast(match, "c1001.s1", "ally");
+        Assert.Equal(immortal, result.Snapshot.GetUnit("ally").IsAlive);
+        Assert.Equal("ally", result.Snapshot.GetUnit("enemy").GetStatus(BattleStatusKind.Provoke).SourceId);
+        Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.Action && e.SkillId == "c5050.s4");
     }
 
     [Fact]
