@@ -344,10 +344,11 @@ namespace AstralOath.Shared.Battle
             BattleEffectRejection? effectRejection = null, bool useSoulBurn = false, int? remainingHealth = null,
             int? maximumHealth = null, bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
             BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null,
-            int calculatedHealing = 0)
+            int calculatedHealing = 0, bool isAdditionalDamage = false)
         {
             Sequence = sequence; TurnNumber = turn; Kind = kind; SourceId = sourceId; TargetId = targetId;
             Amount = amount; SkillId = skillId; PresentationId = presentationId; Origin = origin;
+            IsAdditionalDamage = kind == BattleFlowEventKind.Damage && isAdditionalDamage;
             CalculatedHealing = kind == BattleFlowEventKind.Healing ? Math.Max(amount, calculatedHealing) : 0;
             StatusKind = statusKind; Status = status; Side = side; Outcome = outcome; HitKind = hitKind;
             EffectRejection = effectRejection; UseSoulBurn = useSoulBurn; RemainingHealth = remainingHealth; MaximumHealth = maximumHealth;
@@ -364,6 +365,8 @@ namespace AstralOath.Shared.Battle
         public int Amount { get; }
         /// <summary>治疗经增减益与狂热修正后的完整数值，仅供表现。旧事件回退到实际恢复量 Amount。</summary>
         public int CalculatedHealing { get; }
+        /// <summary>一笔攻击后追加伤害，独立于主击。分摊、反射和周期伤害同样没有命中判定，不能靠 HitKind 推断。</summary>
+        public bool IsAdditionalDamage { get; }
         public string SkillId { get; }
         public string PresentationId { get; }
         public BattleActionOrigin Origin { get; }
@@ -446,8 +449,9 @@ namespace AstralOath.Shared.Battle
             BattleHitKind hitKind = default, BattleEffectRejection rejection = default, ulong statusInstanceId = 0,
             bool immortalityPreventedLethalDamage = false, string statusSourceId = null,
             MonsterDefinition spawnDefinition = null, int spawnLevel = 0, MonsterRank spawnRank = default, BattleStats spawnStats = null,
-            bool requiresDefeatedSlot = false)
+            bool requiresDefeatedSlot = false, bool isAdditionalDamage = false)
         {
+            IsAdditionalDamage = isAdditionalDamage;
             Kind = kind; SourceId = source; TargetId = target; Amount = amount; SkillId = skillId;
             StatusSourceId = statusSourceId;
             PresentationId = presentationId; Origin = origin; Status = status; Turns = turns;
@@ -470,6 +474,7 @@ namespace AstralOath.Shared.Battle
         internal string StatusSourceId { get; }
         internal BattleSide Side { get; }
         internal BattleHitKind HitKind { get; }
+        internal bool IsAdditionalDamage { get; }
         internal BattleEffectRejection Rejection { get; }
         internal bool ImmortalityPreventedLethalDamage { get; }
         internal MonsterDefinition SpawnDefinition { get; }
@@ -497,9 +502,9 @@ namespace AstralOath.Shared.Battle
         public static BattleChange Damage(string source, string target, int amount, BattleHitKind hitKind = BattleHitKind.Normal) =>
             Damage(source, target, amount, hitKind, false);
         internal static BattleChange Damage(string source, string target, int amount, BattleHitKind hitKind,
-            bool immortalityPreventedLethalDamage) =>
+            bool immortalityPreventedLethalDamage, bool isAdditionalDamage = false) =>
             new BattleChange(BattleFlowEventKind.Damage, source, target, amount, hitKind: hitKind,
-                immortalityPreventedLethalDamage: immortalityPreventedLethalDamage);
+                immortalityPreventedLethalDamage: immortalityPreventedLethalDamage, isAdditionalDamage: isAdditionalDamage);
         internal static BattleChange UpdateStatusDuration(string source, string target, BattleStatusSnapshot status) =>
             new BattleChange(BattleFlowEventKind.StatusDurationChanged, source, target, status.Strength, status: status.Kind,
                 turns: status.RemainingTurns, statusInstanceId: status.InstanceId);
@@ -651,9 +656,9 @@ namespace AstralOath.Shared.Battle
             BattleEffectRejection? effectRejection, bool useSoulBurn, int? remainingHealth, int? maximumHealth,
             bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
             BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null,
-            int calculatedHealing = 0) =>
+            int calculatedHealing = 0, bool isAdditionalDamage = false) =>
             new BattleFlowEvent(sequence, turn, kind, sourceId, targetId, amount, skillId, presentationId,
                 origin, statusKind, status, side, outcome, hitKind, effectRejection, useSoulBurn, remainingHealth, maximumHealth,
-                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits, calculatedHealing);
+                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits, calculatedHealing, isAdditionalDamage);
     }
 }

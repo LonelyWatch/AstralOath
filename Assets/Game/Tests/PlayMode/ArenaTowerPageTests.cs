@@ -557,13 +557,15 @@ namespace AstralOath.Client.Tests
                 var order=overlay.Require<GameText>("order");
                 order.ForceMeshUpdate();
                 Assert.That(order.isTextTruncated,Is.False);
-                Assert.That(overlay.Require<Image>("orderPowerIcon").isActiveAndEnabled,Is.True);
+                Assert.That(order.text, Is.EqualTo(locale.Resolve("arena.draft.filter.name")));
+                Assert.That(overlay.Require<Image>("orderPowerIcon").isActiveAndEnabled,Is.False);
                 overlay.Require<GameButton>("sort").onClick.Invoke();
                 var filters=overlay.Require<BindingMap>("filters");
                 Assert.That(filters.gameObject.activeInHierarchy,Is.True);
                 filters.Require<GameButton>("sort_level").onClick.Invoke();
                 Assert.That(overlay.Require<Image>("orderPowerIcon").enabled,Is.False);
                 filters.Require<GameButton>("sort_power").onClick.Invoke();
+                Assert.That(overlay.Require<Image>("orderPowerIcon").isActiveAndEnabled,Is.True);
                 filters.Require<GameButton>("close").onClick.Invoke();
                 Assert.That(order.color.maxColorComponent,Is.InRange(.69f,.80f),"切换排序后仍保留名册的灰色文字");
                 Assert.That(overlay.Require<Image>("orderPowerIcon").color,Is.EqualTo(order.color));

@@ -226,7 +226,7 @@ namespace AstralOath.Shared.Battle
                 case BattleFlowEventKind.Damage:
                     if (change.HitKind != BattleHitKind.None) byId[source].MightReady = false;
                     ApplyDamage(unit, source, change.Amount, change.HitKind, events, PeriodicStatus(unit, change),
-                        change.ImmortalityPreventedLethalDamage);
+                        change.ImmortalityPreventedLethalDamage, change.IsAdditionalDamage);
                     break;
                 case BattleFlowEventKind.ResourceChanged:
                     ChangeResource(unit, source, change.Amount, events);
@@ -320,8 +320,10 @@ namespace AstralOath.Shared.Battle
             }
         }
 
+        // unit 为 State 承伤者，source 为 string 来源，amount 是 int 伤害，hit 为 BattleHitKind，events 为 List<BattleFlowEvent> 事件队列。
+        // periodic 为持续状态，projectedImmortalitySave 和 isAdditionalDamage 分别标识不死与独立追加。返回 void，先减盾，再扣生命并记录事件。
         private void ApplyDamage(State unit, string source, int amount, BattleHitKind hit, List<BattleFlowEvent> events,
-            BattleStatusSnapshot periodic = null, bool projectedImmortalitySave = false)
+            BattleStatusSnapshot periodic = null, bool projectedImmortalitySave = false, bool isAdditionalDamage = false)
         {
             int floor = unit.Statuses.Any(item => item.Kind == BattleStatusKind.Immortality) ? 1 : 0;
             bool invincible = unit.Statuses.Any(item => item.Kind == BattleStatusKind.Invincible);
@@ -333,7 +335,7 @@ namespace AstralOath.Shared.Battle
             Emit(events, BattleFlowEventKind.Damage, source, unit.Id, damage,
                 statusKind: periodic?.Kind ?? (invincible ? BattleStatusKind.Invincible : (BattleStatusKind?)null),
                 status: periodic, hitKind: hit, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth,
-                immortalityPreventedLethalDamage: immortalityPreventedLethalDamage);
+                immortalityPreventedLethalDamage: immortalityPreventedLethalDamage, isAdditionalDamage: isAdditionalDamage);
             if (unit.Health == 0)
             {
                 Emit(events, BattleFlowEventKind.UnitDefeated, source, unit.Id, statusKind: periodic?.Kind, status: periodic);
@@ -584,7 +586,7 @@ namespace AstralOath.Shared.Battle
             bool useSoulBurn = false, int? remainingHealth = null, int? maximumHealth = null,
             bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
             BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null,
-            int calculatedHealing = 0)
+            int calculatedHealing = 0, bool isAdditionalDamage = false)
         {
             if (source != null && byId.TryGetValue(source, out var unit))
             {
@@ -614,7 +616,7 @@ namespace AstralOath.Shared.Battle
             }
             events.Add(new BattleFlowEvent(++eventSequence, turn, kind, source, target, amount, skillId, presentationId,
                 origin, statusKind, status, side, result, hitKind, rejection, useSoulBurn, remainingHealth, maximumHealth,
-                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits, calculatedHealing));
+                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits, calculatedHealing, isAdditionalDamage));
         }
 
         private long Speed(State unit) => unit.Statuses.Any(status => status.Kind == BattleStatusKind.Seal) ? unit.Speed : unit.Speed +

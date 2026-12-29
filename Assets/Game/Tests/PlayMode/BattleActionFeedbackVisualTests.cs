@@ -343,6 +343,71 @@ namespace AstralOath.Client.Tests
             Assert.That(bursts.All(x => !x.gameObject.activeSelf), Is.True);
         }
 
+        // 无参数。返回 IEnumerator，驱动水扇群攻和独立的追加伤害，检查主击后血条、浮字及连击数。
+        [UnityTest]
+        public IEnumerator AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var views = (IDictionary)Field(simulation, "views");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var caster = host.SimulationSnapshot.CurrentActorId;
+            const string skill = "c5071.s3";
+            var mode = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.OnlineBattleMode", true);
+            using var session = (IDisposable)Create("BattleOnlineSession", new Uri("http://127.0.0.1:1"),
+                "fixture", "battle", "content", "fixture", true, Enum.Parse(mode, "Replay"), "catalog");
+            var victims = new[] { "enemy-1", "enemy-2" };
+            // id 为 string 目标标识，返回 long 当前展示血量。
+            long Health(string id) => (long)views[id].GetType().GetProperty("PresentedHealth", Instance).GetValue(views[id]);
+            var initial = victims.ToDictionary(id => id, Health);
+            int sequence = 70;
+            foreach (bool bonus in new[] { false, true })
+            foreach (string id in victims)
+            {
+                var wire = new Newtonsoft.Json.Linq.JObject
+                {
+                    ["sequence"] = ++sequence, ["turnNumber"] = 1, ["kind"] = "Damage",
+                    ["sourceId"] = caster, ["targetId"] = id, ["amount"] = bonus ? 37 : 123,
+                    ["origin"] = "Primary", ["hitKind"] = bonus ? "None" : "Critical", ["useSoulBurn"] = false
+                };
+                if (bonus) wire["isAdditionalDamage"] = true;
+                queue.Enqueue((BattleFlowEvent)Call(session, "ReadEvent", wire));
+            }
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action, caster,
+                skill, "c_bellona_a01_skill_03", BattleActionOrigin.Primary));
+            var hits = (float[])Field(simulation, "hitTimes");
+            var hud = Field(simulation, "turnHud");
+            // dt 为 float 目标技能时钟，返回 void，按技能计时前进并限制最大帧数。
+            void AdvanceTo(float dt)
+            {
+                for (int frame=0; frame<900 && (float)Field(simulation, "actionElapsed") < dt; ++frame)
+                    Call(simulation, "Tick", 1f / 60f);
+                Assert.That((float)Field(simulation, "actionElapsed"), Is.GreaterThanOrEqualTo(dt));
+            }
+            AdvanceTo(hits.Last() + .24f);
+            Call(simulation, "SetPaused", true);
+            yield return Capture("additional-before");
+            Call(simulation, "SetPaused", false);
+            foreach (var victim in victims) Assert.That(Health(victim), Is.EqualTo(initial[victim] - 123));
+            int combo = (int)Field(hud, "hitCount");
+            AdvanceTo(hits.Last() + .39f);
+            foreach (var victim in victims)
+            {
+                Assert.That(Health(victim), Is.EqualTo(initial[victim] - 160));
+                var total = ((IDictionary)Field(hud, "damageTotals"))[victim];
+                Assert.That(Field(total, "Amount"), Is.EqualTo(123));
+            }
+            Assert.That(Field(hud, "hitCount"), Is.EqualTo(combo));
+            var popups = ((IEnumerable)Field(hud, "impactLabels")).Cast<object>();
+            Assert.That(popups.Count(p => ((RectTransform)p.GetType().GetProperty("Root", Instance).GetValue(p)).gameObject.activeSelf
+                && (int)Field(p, "GlyphCount") == 2), Is.EqualTo(2));
+            Call(simulation, "SetPaused", true);
+            yield return Capture("additional-after-final");
+        }
+
         [UnityTest]
         public IEnumerator HealingNumbersAndParticlesUseUncappedAmountsWithoutOverfillingHealth()
         {

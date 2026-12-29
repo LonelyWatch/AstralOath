@@ -159,6 +159,20 @@ namespace AstralOath.Client.Tests
                 {
                     yield return new WaitForSecondsRealtime(.35f);
                     Capture("ChooserPanel");
+                    var skill = panel.Find("Skill1").GetComponentInChildren<BindingMap>().Require<GameButton>("button");
+                    var target = Hit(RectTransformUtility.WorldToScreenPoint(render.Camera, skill.transform.position));
+                    Assert.That(target.GetComponentInParent<GameButton>(), Is.SameAs(skill));
+                    pointer.eligibleForClick = true;
+                    ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerDownHandler);
+                    yield return new WaitForSecondsRealtime(.38f);
+                    var tip = panel.parent.Find(AstralOath.Client.Core.NodeLabel.Path("Battle Inspection"));
+                    Assert.That(tip.gameObject.activeInHierarchy, Is.True);
+                    Capture("ChooserSkill");
+                    ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerUpHandler);
+                    Assert.That(pointer.eligibleForClick, Is.False);
+                    yield return new WaitForSecondsRealtime(.35f);
+                    Assert.That(tip.gameObject.activeInHierarchy, Is.False);
+                    Assert.That(panel.gameObject.activeInHierarchy, Is.True);
                     var inner=Hit(RectTransformUtility.WorldToScreenPoint(render.Camera,panel.TransformPoint(new Vector3(-510,300,0))));
                     Assert.AreEqual("Frame",inner.name);
                     Tap(inner);

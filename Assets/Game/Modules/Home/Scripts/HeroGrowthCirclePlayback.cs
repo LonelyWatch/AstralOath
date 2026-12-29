@@ -20,7 +20,7 @@ namespace AstralOath.Client.Home
         readonly float inversePortraitRadius;
         Vector3 previewCenter;
         readonly Vector3 previewScale;
-        bool skillFraming;
+        bool skillFraming, imprintFraming;
         double sweepStarted=-1;
         float elapsed;
         bool looping;
@@ -81,13 +81,20 @@ namespace AstralOath.Client.Home
 
         // On the skill page the outer orbit centres on (819, 654) at radius
         // 551 in a 2348x1320 capture. It does not follow the portrait offset.
-        public void SetSkillFraming(Camera camera,bool skill)
+        // camera 是立绘相机，skill 与 imprint 分别表示技能和刻印取景。按相机高度校准法阵并支持回切，无返回值。
+        public void SetSkillFraming(Camera camera,bool skill,bool imprint)
         {
-            if(!skill && !skillFraming)return;
+            if(!skill && !skillFraming && !imprint && !imprintFraming)return;
             skillFraming=skill;
+            imprintFraming=imprint;
             var centre=camera.transform.localPosition;
             float radius=camera.orthographicSize;
-            if(skill)
+            if(imprint)
+            {
+                root.transform.localPosition=new Vector3(centre.x,centre.y+radius*.146f,1);
+                root.transform.localScale=previewScale*1.066f;
+            }
+            else if(skill)
             {
                 root.transform.localPosition=new Vector3(centre.x-radius*.016f,centre.y+radius*.015f,1);
                 root.transform.localScale=previewScale*1.161f;

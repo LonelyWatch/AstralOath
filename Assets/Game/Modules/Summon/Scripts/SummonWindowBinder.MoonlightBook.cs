@@ -61,6 +61,7 @@ namespace AstralOath.Client.Summon
             var choice = new BindingScope(scope.Token);
             scope.Add(choice.Dispose);
             var faces = artifact ? null : await characterArt.AcquireThumbnailsAsync(ids, choice);
+            var info = artifact ? null : await assets.LoadAsync<GameObject>(HeroInformation.Address, choice);
             scope.Token.ThrowIfCancellationRequested();
             var root = view.Root.transform;
             var layer = GroupBox(root, "ChoiceBox", 0, 0, 0, 0);
@@ -138,7 +139,7 @@ namespace AstralOath.Client.Summon
             GroupTap(shade, _ => { Cancel(); return Task.CompletedTask; });
             var entries = ids.Select(id => artifact ? new GroupCandidate { artifactId = id } :
                 new GroupCandidate { heroId = id }).ToArray();
-            BindSelection(stage, entries, faces, owned, title, Cancel, id =>
+            BindSelection(stage, entries, faces, info, owned, title, Cancel, id =>
             {
                 if (posting || popup.activeSelf || done.Task.IsCompleted) return;
                 current = id;

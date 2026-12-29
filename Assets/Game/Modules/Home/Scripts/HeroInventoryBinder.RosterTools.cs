@@ -18,6 +18,7 @@ namespace AstralOath.Client.Home
         private WindowCoordinator rosterWindows;
         private static readonly string[] RosterSortKeys = { "stars", "level", "name", "acquired", "power", "attack", "defense", "health", "speed", "critChance", "critDamage", "effectiveness", "resistance" };
 
+        // owner 为 BindingScope 英雄页作用域。绑定英雄名册筛选和搜索，无返回值。
         private void BindRosterTools(BindingScope owner)
         {
             rosterTools = view.RosterTools;
@@ -36,7 +37,7 @@ namespace AstralOath.Client.Home
             filters.SetActive(false);
             rosterFilters = new RosterFilterControls(filters.GetComponent<BindingMap>(), view.RosterFilterButton,
                 view.RosterSortCaption, locale, rosterWindows, RefreshRosterFilters,
-                "home/hero-roster-filter", "level", RosterSortKeys,view.Root.GetComponent<BindingMap>().Require<UnityEngine.UI.Image>("rosterPowerIcon"));
+                "home/hero-roster-filter", RosterFilterControls.HeroListDefaultSort, RosterSortKeys,view.Root.GetComponent<BindingMap>().Require<UnityEngine.UI.Image>("rosterPowerIcon"));
             Listen(view.RosterFilterButton, () =>
             {
                 view.Search.DeactivateInputField();
@@ -103,7 +104,7 @@ namespace AstralOath.Client.Home
             if (rosterFilters.Sort == "acquired") return rosterFilters.Ascending ? matches : matches.Reverse();
             if (rosterFilters.Sort == "name")
             {
-                var names = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("zh-Hans"), true);
+                var names = RosterFilterControls.HeroNameComparer;
                 return rosterFilters.Ascending ? matches.OrderBy(Name, names) : matches.OrderByDescending(Name, names);
             }
             int Value(HeroInventoryItem hero)

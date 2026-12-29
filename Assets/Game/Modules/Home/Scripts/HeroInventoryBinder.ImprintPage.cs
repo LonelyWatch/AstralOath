@@ -16,8 +16,22 @@ namespace AstralOath.Client.Home
         const string MemoryPrompt = "home/imprint-confirm";
         MemoryPage memoryPage;
 
-        // 养成窗口拥有刻印页。退出时清理候选栏、临时头像和正在播放的光效。
-        void BindMemoryPage(BindingScope owner) => owner.Add(HideMemoryPage);
+        ScrollRect memoryRosterTemplate;
+
+        // owner 为英雄窗口的 BindingScope。在主名册填充前留存预制的空白滚动模板，避免复制在用的头像和卡片。无返回值。
+        void BindMemoryPage(BindingScope owner)
+        {
+            var template = Object.Instantiate(view.RosterScroll, Node("page").transform, false);
+            template.gameObject.SetActive(false);
+            template.name = "MemoryListTemplate";
+            memoryRosterTemplate = template;
+            owner.Add(() =>
+            {
+                HideMemoryPage();
+                if (template) Object.Destroy(template.gameObject);
+                memoryRosterTemplate = null;
+            });
+        }
 
         void HideMemoryPage()
         {
@@ -40,7 +54,7 @@ namespace AstralOath.Client.Home
             var layout = view.Root.GetComponent<HeroOwnLayout>();
             if (layout) layout.SetPortrait(false);
             else HeroOwnLayout.PortraitFrame(stage, false);
-            trainingPortrait.FrameToStage((RectTransform)Node("page").transform, 720, new Vector2(.5f, 0), new Vector2(11, 0));
+            trainingPortrait.FrameToStage((RectTransform)Node("page").transform, 720, new Vector2(.5f, 0), new Vector2(11, 0), imprint: true);
             trainingPortrait.ShowWithFallback(art, images, G<Image>("portrait"));
             trainingPortrait.ShowPromotionStar(null, G<RawImage>("promotionLight"));
             memoryPage = new MemoryPage(this);
@@ -75,7 +89,7 @@ namespace AstralOath.Client.Home
             static readonly Color32 ActiveGold = new Color32(255, 204, 111, 255);
             static readonly Color32 Muted = new Color32(175, 174, 183, 255);
             RectTransform current, projected, comparison, choices, offered, sourcesPanel, itemPanel, result;
-            Image itemIcon;
+            Image itemIcon, socketInfo;
             GameText[] stock;
             GameButton[] itemButtons;
             int Count => itemMode ? quantity : chosen.Count;
@@ -138,28 +152,58 @@ namespace AstralOath.Client.Home
             // art 为 HomeHeroArt.Hero 英雄资源。创建刻印页，返回 void。
             internal void Build(HomeHeroArt.Hero art)
             {
-                footShade = Shade("FootShade", root, new Vector2(742, 1300), new Vector2(0, -244), new Color(0, 0, 0, .83f), false);
+                var training = owner.Node("training").transform.Find("TrainingShade").GetComponent<Image>();
+                footShade = Picture("MemoryFoot", root, training.sprite, 0, -283, 1190, 860);
+                footShade.material = training.material;
+                footShade.color = new Color32(255, 255, 255, 160);
+                // 只改变刻印模式中的星空和左侧遮光，退出即恢复培养、技能页的原始实例色。
+                var page = owner.Node("page").transform;
+                var sky = page.Find("NightSky").GetComponent<Image>();
+                var shade = page.Find("SourceVignettes/LeftNativeStage/LeftSourceShade").GetComponent<Image>();
+                var oldSky = sky.color;
+                var oldShade = shade.color;
+                sky.color = new Color32(211, 213, 232, 255);
+                shade.color = new Color32(255, 255, 255, 212);
+                lifetime.Add(() =>
+                {
+                    if (sky) sky.color = oldSky;
+                    if (shade) shade.color = oldShade;
+                });
                 var info = Rect("MemoryDetails", root, 257, 0, 438, 962, new Vector2(0, .5f));
                 var state = owner.growthState;
                 Picture("Element", info, art.element, -191, 387, 34, 36);
-                Label("ElementName", info, owner.DetailLabel("element", art.elementId), -141, 387, 63, 39, 26);
-                Picture("Role", info, art.role, -86, 387, 37, 37);
-                Label("RoleName", info, owner.DetailLabel("role", art.heroClass), -4, 387, 116, 39, 26);
-                var name = Label("HeroName", info, art.name, -98, 327, 218, 65, 51);
+                Label("ElementName", info, owner.DetailLabel("element", art.elementId), -135, 387, 72, 39, 27);
+                Picture("Role", info, art.role, -78, 387, 37, 37);
+                Label("RoleName", info, owner.DetailLabel("role", art.heroClass), 4, 387, 116, 39, 27);
+                var name = Label("HeroName", info, art.name, -101, 327, 219, 69, 54);
                 name.fontStyle = FontStyles.Bold;
                 var grade = Object.Instantiate(owner.G<RectTransform>("currentGrade"), info, false);
-                Position(grade, -104 + Mathf.Min(218, name.preferredWidth), 326, 190, 48);
+                grade.name = "MemoryStars";
+                float nameWidth = Mathf.Min(name.rectTransform.rect.width, name.GetPreferredValues(art.name).x);
+                Position(grade, -110 + nameWidth, 321, 190, 48);
+                for (int i = 0; i < grade.childCount; i++)
+                    Position((RectTransform)grade.GetChild(i), -72 + i * 28.5f, 0, 45, 45);
                 grade.gameObject.SetActive(true);
                 HeroGradeStars.Show(grade, state.stars, state.awakenings, owner.star, owner.awakenedStar);
                 Divider(info, 277, 430);
-                var levelText = owner.Level(owner.selected) + (state.levelCap > 0 ? "/" + state.levelCap : "");
-                var level = Label("CurrentLevel", info, levelText, -35, 228, 349, 54, 45);
-                level.color = new Color32(255, 148, 32, 255);
-                level.fontStyle = FontStyles.Bold;
+                // 养成页位图字库同时含数字与斜杠。Lv. 前缀是独立精灵，不走普通字体回退。
+                var levelText = state.level.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                    (state.levelCap > 0 ? "/" + state.levelCap.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+                var template = owner.G<GameText>("level");
+                var level = Label("CurrentLevel", info, levelText, -36, 228, 349, 54, 47);
+                level.font = template.font;
+                level.fontSharedMaterial = template.fontSharedMaterial;
+                level.enableAutoSizing = false;
+                level.alignment = TextAlignmentOptions.MidlineLeft;
+                var prefix = Object.Instantiate(template.transform.Find("LevelPrefix").GetComponent<Image>(), level.transform, false);
+                prefix.name = "LevelPrefix";
+                prefix.enabled = true;
+                prefix.rectTransform.sizeDelta = new Vector2(66, 46);
+                level.margin = new Vector4(65, 0, 0, 0);
                 current = Mark(info, "MemoryBefore", -112, 113);
                 projected = Mark(info, "MemoryAfter", 104, 113);
                 comparison = Picture("MemoryArrow", info, owner.G<Image>("gradeArrow").sprite, -1, 131, 27, 43).rectTransform;
-                comparison.GetComponent<Image>().color = level.color;
+                comparison.GetComponent<Image>().color = new Color32(255, 141, 15, 255);
                 var inspectSource = owner.Inv<GameButton>("growthInspectImprint");
                 var inspect = Picture("MemoryInspect", info, inspectSource.image.sprite, 0, -55, 418, 66);
                 Clickable(inspect, () => { if (!busy) _ = owner.OpenGrowth("imprint"); });
@@ -167,6 +211,7 @@ namespace AstralOath.Client.Home
                 Picture("Magnifier", inspect.transform, lens.sprite, -172, 0, 38, 38).color = lens.color;
                 var caption = Label("InspectText", inspect.transform, ImprintLabels.Inspect, 28, 0, 328, 47, 25);
                 caption.alignment = TextAlignmentOptions.Center;
+                caption.color = new Color32(198, 197, 206, 255);
                 Divider(info, -114, 438);
                 var power = owner.G<GameText>("powerLabel").transform.parent.Find(NodeLabel.Path("Combat power"));
                 if (power) Picture("PowerIcon", info, power.GetComponent<Image>().sprite, -189, -157, 38, 38);
@@ -174,10 +219,10 @@ namespace AstralOath.Client.Home
                 {
                     float y = i == 0 ? -157 : -173 - i * 35;
                     var label = Label("StatName" + i, info, owner.GrowthStatTitle(i),
-                        i == 0 ? -58 : -101, y, 211, 40, i == 0 ? 33 : 25);
-                    var value = values[i] = Label("StatValue" + i, info, "", 112, y, 185, 41, i == 0 ? 38 : 26);
+                        i == 0 ? -58 : -101, y, 211, 40, i == 0 ? 34 : 26);
+                    var value = values[i] = Label("StatValue" + i, info, "", 112, y, 185, 41, i == 0 ? 39 : 27);
                     value.alignment = TextAlignmentOptions.Right;
-                    if (i > 0) label.color = value.color = new Color32(202, 206, 220, 255);
+                    if (i > 0) label.color = value.color = new Color32(190, 191, 196, 255);
                     else value.fontStyle = label.fontStyle = FontStyles.Bold;
                 }
 
@@ -272,50 +317,19 @@ namespace AstralOath.Client.Home
                 return lines.Count == 0 ? "" : string.Format(ImprintLabels.Refund, string.Join("　", lines));
             }
 
-            // 复制培养槽，改为刻印装饰和可撤回按钮。无参数，无返回值。
+            // 无参数，无返回值。石板沿用刻印的双月饰纹和独立底座，撤回点击只覆盖中央圆盘。
             void BuildOffering()
             {
-                // 培养页共用的刻印装饰、圆环与底座，点击已放入的道具撤下一份。
                 offered = Rect("MemoryOffering", root, 0, -139, 680, 386);
-                var socket = Object.Instantiate(owner.G<Image>("promotionIcon").transform.parent.gameObject,
-                    offered, false);
-                Position((RectTransform)socket.transform, -13.5f, 6, 780, 412.5f);
-                socket.SetActive(true);
-                var map = socket.GetComponent<BindingMap>();
-                itemIcon = map.Require<Image>("item");
                 var decoration = owner.promotionStar?.imprintDecoration;
                 if (decoration)
-                {
-                    // 只替换刻印页副本的升星外框，金环与两侧装饰沿用刻印原图比例。
-                    foreach (string name in new[] { "Left ornament", "Right ornament", "Star frame" })
-                    {
-                        var part = socket.transform.Find(NodeLabel.Path(name));
-                        if (part) part.gameObject.SetActive(false);
-                    }
-                    var border = Picture("ImprintOrnament", offered, decoration, 0, 10,
-                        decoration.rect.width * 1.5f, decoration.rect.height * 1.5f);
-                    border.transform.SetAsFirstSibling();
-                    if (owner.growthCircle?.page)
-                    {
-                        // 刻印底座保留金色刻纹、蓝色内缘。取 HeroEnchantCircle 的独立外圈，不叠加升星五角星。
-                        var centre = new Vector2(13.5f, 4.5f);
-                        var inner = Glow(itemIcon.transform.parent, "SlateGlow", 231);
-                        inner.uvRect = SoftRingUv;
-                        inner.rectTransform.anchoredPosition = centre;
-                        inner.color = new Color(.04f, .67f, 1, .83f);
-                        var rim = Glow(itemIcon.transform.parent, "SlateRim", 218, true);
-                        rim.color = new Color(1, .86f, .36f, 1);
-                        rim.rectTransform.anchoredPosition = centre;
-                        var engraving = Glow(itemIcon.transform.parent, "SlateEngraving", 210);
-                        engraving.uvRect = new Rect(772f / 1396, 2f / 999, 383f / 1396, 383f / 999);
-                        engraving.rectTransform.anchoredPosition = centre;
-                        engraving.color = new Color(1, .89f, .52f, 1);
-                        var edge = Glow(itemIcon.transform.parent, "SlateGold", 205, true);
-                        edge.rectTransform.anchoredPosition = centre;
-                        edge.color = new Color(1, .89f, .39f, 1);
-                    }
-                }
-                map.Require<RawImage>("light").enabled = false;
+                    Picture("ImprintOrnament", offered, decoration, 0, 12, decoration.rect.width * 1.5f, decoration.rect.height * 1.5f);
+                Picture("MemorySocket", offered, owner.heroArt.imprintSocket, 0, 12, 324, 291.6f);
+                itemIcon = Picture("Item", offered, null, 0, 12, 163, 163);
+                itemIcon.preserveAspect = true;
+                var info = owner.Node("training").transform.Find("Information").GetComponent<Image>();
+                socketInfo = Picture("SocketInfo", offered, info.sprite, 0, -152, 33, 33);
+                socketInfo.color = info.color;
                 var hit = Picture("MemoryWithdraw", offered, null, 0, 10, 244, 238);
                 hit.color = Color.clear;
                 removeItem = Clickable(hit, () =>
@@ -325,19 +339,16 @@ namespace AstralOath.Client.Home
                     Refresh();
                 });
                 removeItem.FeedbackSound = GameUiFeedback.Sound.Normal;
-                itemCount = Label("MemoryQuantity", offered, "", 0, -168, 476, 49, 27);
+                itemCount = Label("MemoryQuantity", offered, "", 0, -176, 476, 49, 28);
                 itemCount.alignment = TextAlignmentOptions.Center;
             }
 
-            readonly List<Card> copies = new();
             readonly List<int> visible = new();
             readonly List<CanvasGroup> badges = new();
             FocusedRosterScroll focus;
             ScrollRect rosterScroll;
             float pitch;
             int front = -1;
-            Sprite upMark;
-            Material badgeInk;
 
             // 分别复用培养页底光与技能栏渐变，两个视口按各自标题和底栏留白。无参数，无返回值。
             void BuildLists()
@@ -351,29 +362,24 @@ namespace AstralOath.Client.Home
                 var backing = owner.Node("training").transform.Find("TrainingShade").GetComponent<Image>();
                 var halo = Picture("MemoryHalo", sourcesPanel, backing.sprite, 150, -69, 844, 1831);
                 halo.material = backing.material;
-                halo.color = new Color32(255, 255, 255, 166);
+                halo.color = new Color32(255, 255, 255, 138);
                 capacity = Label("RosterCount", sourcesPanel, "", 33, 402, 377, 41, 26);
                 capacity.alignment = TextAlignmentOptions.Right;
                 capacity.color = new Color32(209, 214, 231, 255);
-                rosterScroll = VerticalList(sourcesPanel, "MemoryViewport", "MemoryRows", 0, -12, 564, 771, 771);
-                // 公共名册按父容器左边缘修正留白。横向拉伸保证 offsetMin.x 为零，徽记也在裁剪范围内。
-                var viewport = rosterScroll.viewport;
-                viewport.anchorMin = new Vector2(0, .5f);
-                viewport.anchorMax = new Vector2(1, .5f);
-                viewport.sizeDelta = new Vector2(0, viewport.sizeDelta.y);
-                viewport.GetComponent<Image>().raycastPadding = new Vector4(144, 0, 0, 0);
+                rosterScroll = Object.Instantiate(owner.memoryRosterTemplate, sourcesPanel, false);
+                rosterScroll.name = "MemoryViewport";
+                Position((RectTransform)rosterScroll.transform, 0, -18, 564, 771);
+                // 视口向左保留徽记宽度，但透明留白不接收点击，以便在窄屏上撤回已选材料。
+                rosterScroll.viewport.GetComponent<Image>().raycastPadding = new Vector4(144, 0, 0, 0);
+                rosterScroll.gameObject.SetActive(true);
                 // 停稳只吸附，不把滚动解释为选择素材。
                 focus = FocusedRosterScroll.Bind(rosterScroll, lifetime, null, _ => { });
                 rosterScroll.onValueChanged.AddListener(PlaceCopies);
                 lifetime.Add(() => rosterScroll.onValueChanged.RemoveListener(PlaceCopies));
-                upMark = owner.Inv<GameButton>("growthOpenimprint").GetComponent<BindingMap>().Require<Image>("icon").sprite;
                 for (int i = 0; i < sources.Length; ++i)
                 {
                     var source = sources[i];
-                    var row = Rect("MemorySource" + i, rosterScroll.content, 0, 0, 361, 112);
-                    var group = row.gameObject.AddComponent<CanvasGroup>();
-                    availableCards.Add(group);
-                    var card = NewCard(row, () =>
+                    var card = NewCard(rosterScroll.content, () =>
                     {
                         if (busy || itemMode || !Eligible(source) || chosen.Contains(source) ||
                             Count >= Remaining || Count >= slots.Length) return;
@@ -383,10 +389,10 @@ namespace AstralOath.Client.Home
                         if (owner.growthCircle?.page)
                             (rims[Count - 1] ??= new SlotLight(this, Count - 1)).Start();
                     });
-                    copies.Add(card);
-                    card.Root.pivot = Vector2.one * .5f;
-                    card.Root.localScale = Vector3.one;
                     Show(card, source);
+                    var row = card.Root;
+                    row.name = NodeLabel.Format("MemorySource" + i);
+                    availableCards.Add(row.gameObject.AddComponent<CanvasGroup>());
                     if (source.locked)
                         Picture("MemoryLock", card.Root, owner.G<Image>("releaseLock").sprite, 121, 18, 28, 28).preserveAspect = true;
                     badges.Add(UpBadge(row, -185, -13, .69f));
@@ -396,12 +402,12 @@ namespace AstralOath.Client.Home
                 var gradient = owner.Node("skillPage").transform.Find(NodeLabel.Path("Right skill column") + "/SkillGradient").GetComponent<Image>();
                 var curtain = Picture("MemoryGradient", itemPanel, gradient.sprite, 214.5f, -51, 750, 978);
                 curtain.material = gradient.material;
-                curtain.color = new Color32(0, 0, 0, 110);
+                curtain.color = new Color32(8, 9, 17, 212);
                 var edge = Picture("PanelDivider", itemPanel, owner.G<Image>("skillHeadDivider").sprite, -161, -51, 978, 6);
                 edge.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
-                edge.color = new Color32(162, 146, 117, 120);
+                edge.color = new Color32(182, 155, 114, 169);
                 Divider(itemPanel, 367, 393, 65);
-                Label("MemoryStock", itemPanel, ImprintLabels.Stock, 64, 402, 392, 51, 25).color = new Color32(226, 192, 120, 255);
+                Label("MemoryStock", itemPanel, ImprintLabels.Stock, 64, 402, 392, 51, 26).color = new Color32(226, 192, 120, 255);
                 var items = VerticalList(itemPanel, "ItemViewport", "ItemRows", 66, -89, 423, 904, materials.Length * 183);
                 stock = new GameText[materials.Length];
                 itemButtons = new GameButton[materials.Length];
@@ -422,9 +428,9 @@ namespace AstralOath.Client.Home
                     });
                     itemButtons[i].BlockedFeedback = true;
                     itemButtons[i].FeedbackSound = GameUiFeedback.Sound.Normal;
-                    Picture("ItemIcon", frame.transform, owner.GrowthItemIcon(item), -117, 0, 119, 119).preserveAspect = true;
-                    Label("ItemName", frame.transform, item.name, 73, 24, 220, 48, 27).color = new Color32(226, 192, 120, 255);
-                    stock[i] = Label("ItemStock", frame.transform, "", 71, -29, 220, 48, 28);
+                    Picture("ItemIcon", frame.transform, owner.GrowthItemIcon(item), -117, 3, 125, 125).preserveAspect = true;
+                    Label("ItemName", frame.transform, item.name, 73, 22, 220, 48, 26).color = new Color32(226, 192, 120, 255);
+                    stock[i] = Label("ItemStock", frame.transform, "", 72, -33, 220, 48, 29);
                     stock[i].richText = true;
                 }
                 itemMode = !sources.Any(Eligible) && materials.Any(item => item.quantity > 0);
@@ -472,56 +478,43 @@ namespace AstralOath.Client.Home
                 PlaceCopies(Vector2.zero);
             }
 
-            // position 为 ScrollRect 通知的归一化位置，排布使用实际像素偏移；无返回值。
+            // position 为 Vector2 归一化位置，用名册通用组件按实际偏移设置卡片缩放、层级与遮挡。无返回值。
             void PlaceCopies(Vector2 position)
             {
                 if (pitch <= 0) return;
-                float line = rosterScroll.content.anchoredPosition.y / pitch;
                 for (int i = 0; i < visible.Count; ++i)
                 {
-                    int index = visible[i];
-                    var row = availableCards[index];
-                    float distance = line - i;
-                    float opacity = Mathf.Clamp01((2.5f - distance) * 2f);
-                    row.alpha = opacity;
-                    row.blocksRaycasts = opacity > 0;
-                    focus.PlaceCard((RectTransform)row.transform, i);
-                    FocusedRosterPresentation.SetDepth(copies[index].Root, distance, !row.interactable);
+                    var row = availableCards[visible[i]];
+                    FocusedRosterPresentation.Place(focus, (RectTransform)row.transform, i, pitch, !row.interactable);
                 }
                 if (focus.Nearest == front) return;
                 front = focus.Nearest;
                 FocusedRosterScroll.RaiseNearest(visible.Count, front, i => availableCards[visible[i]].transform.SetAsLastSibling());
             }
 
-            // 以同一枚四菱徽记组合列表与入槽提示。parent 为所属卡片，x、y 为中心，scale 为相对 80×92 设计图比例。
-            // 返回 CanvasGroup，透明度独立于卡片，图层不参与点击。
+            // parent 为卡片父节点，x、y 是局部坐标，scale 是缩放比例。返回不参与交互的徽记组。
             CanvasGroup UpBadge(Transform parent, float x, float y, float scale)
             {
-                var badge = Rect("MemoryUp", parent, x, y, 80, 92);
-                badge.localScale = Vector3.one * scale;
-                var group = badge.gameObject.AddComponent<CanvasGroup>();
+                var tag = Picture("MemoryUp", parent, owner.heroArt.imprintTag, x, y, 80, 92);
+                tag.rectTransform.localScale = Vector3.one * scale;
+                var group = tag.gameObject.AddComponent<CanvasGroup>();
                 group.blocksRaycasts = false;
-                var icon = Picture("Glyph", badge, upMark, 0, 15, 69, 56);
-                icon.color = new Color32(255, 167, 22, 255);
-                var line = icon.gameObject.AddComponent<UnityEngine.UI.Outline>();
-                line.effectColor = new Color32(91, 31, 8, 225);
-                line.effectDistance = new Vector2(2, -2);
-                var up = Label("Up", badge, ImprintLabels.Up, 0, -24, 90, 57, 42);
-                up.fontStyle = FontStyles.Bold | FontStyles.Italic;
-                up.alignment = TextAlignmentOptions.Center;
-                up.color = new Color32(255, 221, 129, 255);
-                if (!badgeInk)
-                {
-                    up.outlineWidth = .31f;
-                    up.outlineColor = new Color32(104, 31, 5, 255);
-                    badgeInk = up.fontMaterial;
-                    lifetime.Add(() => Object.Destroy(badgeInk));
-                }
-                else up.fontSharedMaterial = badgeInk;
-                var star = Picture("Glint", badge, owner.star, 35, 0, 17, 17);
-                star.preserveAspect = true;
-                badge.localRotation = Quaternion.Euler(0, 0, -8);
                 return group;
+            }
+
+            // x 为归一化时间，控制点 a、b 为归一化时间轴和亮度轴坐标。返回三次曲线的亮度或位移。
+            static float Curve(float x, Vector2 a, Vector2 b)
+            {
+                if (x <= 0 || x >= 1) return Mathf.Clamp01(x);
+                float lo = 0, hi = 1;
+                for (int i = 0; i < 9; i++)
+                {
+                    float t = (lo + hi) * .5f, inv = 1 - t;
+                    if (t * (3 * inv * (inv * a.x + t * b.x) + t * t) < x) lo = t;
+                    else hi = t;
+                }
+                float u = (lo + hi) * .5f, v = 1 - u;
+                return u * (3 * v * (v * a.y + u * b.y) + u * u);
             }
 
             float showCopiesAt = -1;
@@ -535,7 +528,11 @@ namespace AstralOath.Client.Home
                 {
                     if (!itemMode && !busy && !result)
                     {
-                        float light = Mathf.Lerp(1, .09f, Mathf.PingPong((Time.unscaledTime - start) * 1.5f, 1));
+                        float phase = Mathf.Repeat((Time.unscaledTime - start) * 1.5f, 2);
+                        float strength = phase < 1
+                            ? 1 - Curve(phase, new Vector2(.65f, .04f), new Vector2(.83f, .99f))
+                            : Curve(phase - 1, new Vector2(.19f, .03f), new Vector2(.35f, .97f));
+                        float light = Mathf.Lerp(.09f, 1, strength);
                         for (int i = Mathf.Max(0, front - 3); i < Mathf.Min(visible.Count, front + 8); i++)
                         {
                             int index = visible[i];
@@ -572,16 +569,16 @@ namespace AstralOath.Client.Home
                 public readonly Image Edge;
                 readonly RawImage glow, streak, spark;
                 readonly CanvasGroup badge;
+                readonly Image shine;
                 double litAt;
 
                 // page 为所属刻印页，index 为材料槽序号。构造独立光层，构造函数无返回值。
                 internal SlotLight(MemoryPage page, int index)
                 {
                     Root = Rect("MemoryBurst", page.plates[index], 0, 0, 362, 107);
-                    var mask = page.slots[index].Root.GetComponent<BindingMap>().Require<Image>("portrait").transform.parent.GetComponent<Image>();
-                    Edge = Picture("SlotEdge", page.plates[index], mask.sprite, -5, 0, 384, 104);
+                    var mask = page.slots[index].Root.GetComponent<BindingMap>().Require<Image>("focusShade");
+                    Edge = Picture("SlotEdge", page.plates[index], mask.sprite, 0, 0, 380, 106);
                     Edge.transform.SetAsFirstSibling();
-                    Edge.material = page.Additive;
                     var contour = Edge.gameObject.AddComponent<UnityEngine.UI.Outline>();
                     contour.effectColor = new Color(1, .78f, .34f, .93f);
                     contour.effectDistance = new Vector2(3, -3);
@@ -589,7 +586,12 @@ namespace AstralOath.Client.Home
                     glow = page.Glow(Root, "SlotFlash", 248);
                     streak = page.Glow(Root, "Streak", 0);
                     streak.rectTransform.sizeDelta = new Vector2(455, 97);
-                    badge = page.UpBadge(Root, -16, -4, .94f);
+                    badge = page.UpBadge(Root, -16, -4, .90f);
+                    var face = badge.GetComponent<Image>();
+                    shine = Picture("BadgeGlint", badge.transform, face.sprite, 0, 0, 80, 92);
+                    shine.material = page.Additive;
+                    glow.transform.SetAsLastSibling();
+                    glow.rectTransform.anchoredPosition = new Vector2(-18, 0);
                     spark = page.Glow(Root, "Spark", 56);
                 }
 
@@ -609,10 +611,13 @@ namespace AstralOath.Client.Home
                     float flare = Ease(0, .1f, t) * (1 - Ease(.2f, .34f, t));
                     float wave = Mathf.PingPong(t * 1.5f, 1);
                     Edge.color = new Color(1, .82f, .56f, .18f + .24f * wave + .46f * (1 - Ease(.3f, 1, t)));
-                    glow.color = new Color(1, .87f, .52f, flare * .96f);
+                    glow.color = new Color(1, .87f, .52f, flare * .98f);
                     streak.color = new Color(1, .66f, .28f, .89f * flare);
-                    badge.alpha = Ease(.065f, .1f, t) * (1 - Ease(1, 1.33f, t));
-                    ((RectTransform)badge.transform).anchoredPosition = new Vector2(-16, -39 + 45 * Ease(.05f, .52f, t) + 62 * Ease(1, 1.33f, t));
+                    float lift = Curve(t * 1.5f, new Vector2(.25f, .87f), new Vector2(.34f, .97f));
+                    float end = Curve((t - 1) * 3, new Vector2(.50f, .06f), new Vector2(.76f, .44f));
+                    badge.alpha = Mathf.Clamp01((t - .067f) * 30) * (1 - Mathf.Clamp01((t - 1) * 3));
+                    shine.color = new Color(1, .83f, .56f, flare);
+                    ((RectTransform)badge.transform).anchoredPosition = new Vector2(-16, -16 + 29 * lift + 25 * end);
                     float u = Mathf.Repeat(t * .67f, 1);
                     spark.color = new Color(1, .85f, .46f, Mathf.Sin(u * Mathf.PI));
                     spark.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-163, 167, u), 48);
@@ -647,48 +652,31 @@ namespace AstralOath.Client.Home
                 return card;
             }
 
-            // 同组卡沿用名册的透明边距。整页共用一张橙色选中层，随窗口释放。
-            Sprite goldPlate;
-            // width、height 为原名册选中纹理像素宽高。返回保留头像遮罩区与斜边的金色卡底精灵。
-            Sprite GoldPlate(int width, int height)
-            {
-                var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
-                    { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-                var pixels = new Color32[width * height];
-                for (int y = 0; y < height; y++)
-                {
-                    float v = y - height * .5f;
-                    for (int x = 0; x < width; x++)
-                    {
-                        float u = x - width * .5f;
-                        float dx = Mathf.Max(0, Mathf.Abs(u - 4 - .16f * v) - 141), dy = Mathf.Max(0, Mathf.Abs(v) - 29);
-                        float distance = 16 - Mathf.Sqrt(dx * dx + dy * dy);
-                        Color fill = Color.Lerp(new Color32(239, 119, 0, 255), new Color32(186, 68, 10, 255),
-                            Mathf.Clamp01(.16f + Mathf.Abs(u) / 390 + v / 105));
-                        fill = Color.Lerp(new Color32(255, 157, 42, 255), fill, Mathf.InverseLerp(.5f, 3, distance));
-                        fill.a *= Mathf.Clamp01(distance + .5f);
-                        pixels[y * width + x] = fill;
-                    }
-                }
-                texture.SetPixels32(pixels);
-                texture.Apply(false, true);
-                var sprite = Sprite.Create(texture, new Rect(0, 0, width, height), Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect);
-                lifetime.Add(() => { Object.Destroy(sprite); Object.Destroy(texture); });
-                return sprite;
-            }
-
-            // card 为名册卡，hero 为持有实例，按实例等级与星级显示。无返回值。
+            // card 为 HeroInventoryBinder.Card 通用名册卡，hero 为 HeroInventoryItem 持有实例。
+            // 刻印使用同组卡底和预制上的等级排版，M 对应等级字库的完整 Max 字形。无返回值。
             void Show(Card card, HeroInventoryItem hero)
             {
                 owner.artwork.TryGetValue(hero.templateId, out var art);
                 card.Display(hero, owner.Name(hero), owner.Level(hero), art, owner.star, owner.awakenedStar, true, hero.level);
-                var selection = card.Root.GetComponent<BindingMap>().Require<Image>("selection");
-                if (!goldPlate)
-                {
-                    var bounds = selection.sprite.rect;
-                    goldPlate = GoldPlate((int)bounds.width, (int)bounds.height);
-                }
-                selection.sprite = goldPlate;
+                var map = card.Root.GetComponent<BindingMap>();
+                var plate = map.Require<Image>("selection");
+                plate.sprite = owner.heroArt.imprintPlate;
+                var level = map.Require<GameText>("rosterLevel");
+                bool max = hero.level == (hero.stars == 1 ? 15 : hero.stars * 10);
+                var template = owner.view.RosterRow.GetComponent<BindingMap>().Require<GameText>("rosterLevel").rectTransform;
+                map.Require<GameText>("power").enabled = false;
+                level.enabled = true;
+                level.text = max ? "M" : hero.level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var baseline = template.anchoredPosition + Vector2.right * (max ? 15 : 0);
+                level.rectTransform.anchoredPosition = baseline;
+                // 以预制等级右缘为基准，将属性图标、星轨与强化角标移至同一行。
+                var element = baseline + Vector2.right * (template.sizeDelta.x * .5f + 16);
+                map.Require<Image>("element").rectTransform.anchoredPosition = element - Vector2.up * 1.5f;
+                var firstStar = element + Vector2.right * 29;
+                for (int index = 0; index < 6; ++index)
+                    map.Require<Image>("star" + index).rectTransform.anchoredPosition = firstStar + Vector2.right * (index * 10);
+                var bonus = (RectTransform)map.Require<BindingMap>("skillPlus").transform;
+                bonus.anchoredPosition = firstStar + Vector2.right * (10 * Mathf.Clamp(hero.stars - 1, 0, 5) + 30);
             }
 
             // 在石板和同组英雄之间切换，清除当前报价预选但保留列表位置。无参数，无返回值。
@@ -741,15 +729,17 @@ namespace AstralOath.Client.Home
                     var item = materials[i];
                     int used = item == material ? quantity : 0;
                     string remaining = Num(item.quantity - used) + (used > 0 ? "(-" + Num(used) + ")" : "");
-                    stock[i].text = "<color=" + (item.quantity == 0 ? "#E84F38" : "#A1DE53") + ">" + remaining + "</color> /1";
+                    stock[i].text = "<color=" + (item.quantity == 0 ? "#FA3A31" : "#8DD62D") + ">" + remaining + "</color>/1";
                     bool eligible = (material == null || material == item) && quantity < item.quantity && quantity < Remaining;
                     var group = itemButtons[i].GetComponent<CanvasGroup>();
                     group.interactable = eligible;
                     group.alpha = item.quantity == 0 || material != null && material != item ? .45f : 1;
                 }
                 SetSprite(itemIcon, material == null ? null : owner.GrowthItemIcon(material));
-                itemCount.text = material == null ? ImprintLabels.AddMaterial : material.name + " × " + quantity;
-                itemCount.color = material == null ? Muted : new Color32(161, 222, 83, 255);
+                socketInfo.enabled = quantity == 0;
+                itemCount.rectTransform.anchoredPosition = Vector2.down * (quantity == 0 ? 200 : 176);
+                itemCount.text = material == null ? ImprintLabels.AddMaterial : material.name + " " + Num(quantity) + "/1";
+                itemCount.color = material == null ? Muted : new Color32(151, 224, 40, 255);
                 removeItem.gameObject.SetActive(quantity > 0);
                 cost.text = Num(Price);
                 submit.interactable = Count > 0 && Count <= Remaining && Price <= owner.growthState.gold;
@@ -851,7 +841,8 @@ namespace AstralOath.Client.Home
             static readonly Rect SoftRingUv = new Rect(1157f / 1396, 233f / 999, 152f / 1396, 152f / 999);
             PenguinLight slatePulse;
             RawImage slateGlow, slateRing;
-            Graphic footShade;
+            readonly RawImage[] slateRays = new RawImage[12];
+            Image footShade;
             int pulseId;
 
             // 无参数。返回 Task，石板白芯与青色光环熄灭、重放或离开页面时完成。
@@ -865,7 +856,9 @@ namespace AstralOath.Client.Home
                     var face = Rect("SlatePulse", itemIcon.transform, 0, 0, 138, 138);
                     slatePulse = new PenguinLight(face, owner.growthCircle.page, Additive) { Strength = 1 };
                     slateGlow = Glow(face, "SlateCentre", 368);
-                    slateRing = Glow(face, "SlateEdge", 209, true);
+                    slateRing = Glow(face, "SlateEdge", 218, true);
+                    for (int i = 0; i < slateRays.Length; i++)
+                        slateRays[i] = Glint(face, "LightRay" + i, 140, true);
                 }
                 slateGlow.enabled = slateRing.enabled = true;
                 double start = Time.realtimeSinceStartupAsDouble;
@@ -876,13 +869,24 @@ namespace AstralOath.Client.Home
                     {
                         slatePulse.Hide();
                         slateGlow.enabled = slateRing.enabled = false;
+                        foreach (var ray in slateRays) ray.enabled = false;
                         return;
                     }
                     // 01:23.5 连续放入石板时，白芯先消退，青蓝边缘保留至约 0.7 秒。
                     float fade = 1 - Ease(.23f, .69f, t);
-                    slatePulse.Show(1 - Ease(.12f, .34f, t), fade);
+                    slatePulse.Show(1 - Ease(.13f, .35f, t), fade);
+                    for (int i = 0; i < slateRays.Length; i++)
+                    {
+                        float angle = i * 30 + 4 * Mathf.Sin(i * 7) + t * 20;
+                        var ray = slateRays[i];
+                        ray.enabled = true;
+                        ray.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+                        ray.rectTransform.anchoredPosition = ray.rectTransform.localRotation *
+                            new Vector3(110 + 11 * Mathf.Sin(i * 5) + 19 * Ease(.05f, .63f, t), 0, 0);
+                        ray.color = new Color(1, .83f, .41f, fade * (.74f + .25f * Mathf.Sin(i + t * 14)));
+                    }
                     slateGlow.color = Color.Lerp(new Color(1, .85f, .55f, fade), new Color(.02f, .61f, 1, fade), Ease(.05f, .26f, t));
-                    slateRing.color = new Color(1, .81f, .48f, fade);
+                    slateRing.color = new Color(.16f, .83f, 1, fade);
                     await Task.Yield();
                 }
             }
@@ -1078,8 +1082,7 @@ namespace AstralOath.Client.Home
                 var trail = Rect("MemoryLight", root, 0, 0, 0, 0);
                 var portrait = owner.trainingPortrait;
                 var token = lifetime.Token;
-                var gradient = footShade as RawImage;
-                var originalUv = gradient ? gradient.uvRect : default;
+                var originalScale = footShade.rectTransform.localScale;
                 var originalShade = footShade ? footShade.color : default;
                 try
                 {
@@ -1121,9 +1124,8 @@ namespace AstralOath.Client.Home
                         float peak = Ease(.765f, 1.34f, t) * (1 - Ease(1.935f, 2.09f, t));
                         portrait.SetImprintFlash(peak);
                         // 人物下方保持底色。仅调整原有渐变，名称、材料槽和操作按钮不跟随闪白。
-                        if (gradient && gradient.texture && gradient.texture.height == 1)
-                            gradient.uvRect = new Rect(originalUv.x, originalUv.y, originalUv.width * (1 + 1.48f * peak), originalUv.height);
-                        if (footShade) footShade.color = Color.Lerp(originalShade, Color.black, peak * .56f);
+                        if (footShade) footShade.rectTransform.localScale = new Vector3(1, 1 + .46f * peak, 1);
+                        if (footShade) footShade.color = Color.Lerp(originalShade, Color.white, peak * .56f);
                         if (t >= 2.4f) break;
                         await Task.Yield();
                     }
@@ -1131,7 +1133,7 @@ namespace AstralOath.Client.Home
                 finally
                 {
                     portrait.SetImprintFlash(0);
-                    if (gradient) gradient.uvRect = originalUv;
+                    if (footShade) footShade.rectTransform.localScale = originalScale;
                     if (footShade) footShade.color = originalShade;
                     if (trail) Object.Destroy(trail.gameObject);
                 }
@@ -1257,6 +1259,8 @@ namespace AstralOath.Client.Home
             {
                 var label = Rect(name, parent, x, y, width, height).gameObject.AddComponent<GameText>();
                 label.font = font;
+                var outlined = owner.G<GameText>("statBefore1");
+                if (font == outlined.font) label.fontSharedMaterial = outlined.fontSharedMaterial;
                 label.text = text;
                 label.raycastTarget = false;
                 label.alignment = TextAlignmentOptions.Left;

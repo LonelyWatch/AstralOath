@@ -28,13 +28,14 @@ namespace AstralOath.Client.Summon
             try
             {
                 var faces = await characterArt.AcquireThumbnailsAsync(candidates.Select(p => p.heroId), owner);
+                var info = await assets.LoadAsync<GameObject>(HeroInformation.Address, owner);
                 if (screen.Token.IsCancellationRequested || pool != Banner?.group || pool.locked) return;
                 groupDraft.Clear();
                 groupDraft.AddRange(pool.heroIds ?? Array.Empty<string>());
                 var stage = OpenGroupPanel("GroupSelect");
                 groupScope.Add(owner.Dispose);
                 owner = null;
-                BindSelection(stage, candidates, faces, state.ownedWishIds, L("group.heading"), null, null);
+                BindSelection(stage, candidates, faces, info, state.ownedWishIds, L("group.heading"), null, null);
             }
             finally { owner?.Dispose(); }
         }
@@ -85,7 +86,8 @@ namespace AstralOath.Client.Summon
         // faces（CharacterThumbLease）为整批头像，owned（string[]）为持有编号，title（string）为本地化标题。
         // cancel（Action）和 choose（Action<string>）用于关闭或确认一项，两者为空时启用三选草稿。
         // potion（PotionChoice）为可选的灵药实例信息。返回 void。
-        private void BindSelection(RectTransform stage, GroupCandidate[] entries, CharacterThumbLease faces,
+        // info 为已随选人窗口加载的英雄详情预制，借用内嵌技能说明，纯神器列表不加载。
+        private void BindSelection(RectTransform stage, GroupCandidate[] entries, CharacterThumbLease faces, GameObject info,
             string[] owned, string title, Action cancel, Action<string> choose, PotionChoice potion = null)
         {
             bool trio = choose == null, relicOnly = faces == null, byArtifact = relicOnly, unowned = false;
@@ -239,6 +241,14 @@ namespace AstralOath.Client.Summon
             GroupTap(inspect,Inspect);
             GroupTap(imprint,Inspect);
             GroupTap(art,Inspect);
+            InspectionPanel tooltip = null;
+            if (!relicOnly)
+            {
+                tooltip = new InspectionPanel(info.GetComponent<BindingMap>().Require<GameObject>("skillTemplate"),
+                    layer, groupScope.Token);
+                Canvas.willRenderCanvases += tooltip.Tick;
+                groupScope.Add(() => { Canvas.willRenderCanvases -= tooltip.Tick; tooltip.Dispose(); });
+            }
             for (int i=0;i<abilities.Length;i++)
             {
                 float size=trio?69:79;
@@ -246,7 +256,19 @@ namespace AstralOath.Client.Summon
                 var map=UnityEngine.Object.Instantiate(presentation.selectionSkill,slot,false);
                 var skill=new HeroSkillButton(map);
                 skill.SetRank(0);
-                map.Require<GameButton>("button").onClick.AddListener(()=>RunClick(Inspect,false));
+                var button = map.Require<GameButton>("button");
+                button.onClick.AddListener(()=>RunClick(Inspect,false));
+                int index = i;
+                var icon = map.Require<Image>("icon");
+                GameLongPress hold = null;
+                hold = HoldTooltipBinding.Bind(button.gameObject, groupScope, () =>
+                {
+                    if (busy || previewed == null || !button.IsInteractable()) return;
+                    var hero = heroes[previewed.heroId];
+                    if (hero.skills?.ElementAtOrDefault(index) == null) return;
+                    HeroInformationBinder.ShowSkill(tooltip, icon.rectTransform, hero, index,
+                        instances?[previewed].awakenings ?? 0, locale, hold, icon.sprite, skill.Rank);
+                });
                 abilities[i]=(map,skill);
             }
             var item = GroupImage(stage,"Paired",null,-481,-124,97,103);
@@ -675,6 +697,7 @@ namespace AstralOath.Client.Summon
                 else confirm.interactable=!empty.activeSelf;
                 // 空名单保留查看区域的背景，但不能继续选择或查看被过滤掉的对象。
                 bool hasPreview = !empty.activeSelf;
+                if ((!hasPreview || previewed != selected) && tooltip?.IsOpen == true) tooltip.Hide();
                 if (!hasPreview || previewed == null)
                 {
                     clip.gameObject.SetActive(hasPreview);

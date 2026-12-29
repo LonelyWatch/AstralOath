@@ -9,7 +9,7 @@ namespace AstralOath.Shared.Battle
     {
         private sealed partial class Execution
         {
-            // 在最后一击之后按目标结算。额外伤害复用同一次行动的承伤上限和光环快照，不递归发动攻击。
+            // 在最后一击之后按目标结算。额外伤害复用行动的光环快照，规则 42 起独立限伤，不递归发动攻击。
             private void AfterArtifactAttack(Unit actor, Program program, Unit[] targets,
                 IReadOnlyDictionary<string, BattleHitKind> hits, HashSet<string> defeated, BattleActionOrigin origin,
                 bool single, bool area, Dictionary<string, int> limitedDamage, AttackAuras auras)

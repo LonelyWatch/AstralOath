@@ -37,7 +37,7 @@ internal sealed class DungeonBattle
     private readonly BattleMonsterCatalog? monsters;
     private static readonly JsonSerializerOptions MonsterJson=new(DungeonCatalog.Json){IncludeFields=true};
     internal string RulesHash { get; }
-    private readonly string previousRulesHash, immediateRevivalHash;
+    private readonly string previousRulesHash, immediateRevivalHash, sharedDamageHash;
     private readonly string previousTargetingHash;
     private readonly string legacyTargetingHash;
     private readonly string legacyRulesHash;
@@ -62,6 +62,7 @@ internal sealed class DungeonBattle
         var artifactHash=Convert.ToHexString(SHA256.HashData(source));
         var monsterHash=monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes));
         RulesHash=HashRules(BattlePreviewFactory.RulesVersion,BattleAiPolicy.DungeonTargetingVersion);
+        sharedDamageHash=HashRules(BattlePreviewFactory.SharedDamageLimitRulesVersion,BattleAiPolicy.DungeonTargetingVersion);
         immediateRevivalHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.DungeonTargetingVersion);
         previousTargetingHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.PreviousDungeonTargetingVersion);
         legacyTargetingHash=HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion,BattleAiPolicy.LegacyDungeonTargetingVersion);
@@ -268,7 +269,7 @@ internal sealed class DungeonBattle
         JsonSerializer.SerializeToElement((registry??monsters)!.Export(),MonsterJson);
 
     /// <summary>参数 hash 为副本规则摘要。返回 bool，表示服务端是否支持该摘要，指令还需匹配本局存档。</summary>
-    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==immediateRevivalHash || hash==previousTargetingHash ||
+    internal bool SupportsRules(string? hash)=>hash==RulesHash || hash==sharedDamageHash || hash==immediateRevivalHash || hash==previousTargetingHash ||
         hash==legacyTargetingHash || hash==previousRulesHash || hash==legacyRulesHash;
 
     /// <summary>按战斗编号 id、种子 seed、我方 allies、敌阵 enemies 和冻结怪物目录 frozenMonsters 创建 BattlePreviewRoom。
@@ -278,11 +279,12 @@ internal sealed class DungeonBattle
     {
         var rulesHash=restoredRulesHash??RulesHash;
         if(!SupportsRules(rulesHash))throw new EntryProblem(409,"battle_content_mismatch");
-        var currentPolicy=rulesHash==RulesHash || rulesHash==immediateRevivalHash;
+        var currentPolicy=rulesHash==RulesHash || rulesHash==sharedDamageHash || rulesHash==immediateRevivalHash;
         var legacyRevival=!currentPolicy && rulesHash!=previousTargetingHash;
         var version=rulesHash==previousRulesHash || rulesHash==legacyRulesHash
             ? BattlePreviewFactory.PreviousRulesVersion : rulesHash==RulesHash
-                ? BattlePreviewFactory.RulesVersion : BattlePreviewFactory.ImmediateRevivalRulesVersion;
+                ? BattlePreviewFactory.RulesVersion : rulesHash==sharedDamageHash
+                    ? BattlePreviewFactory.SharedDamageLimitRulesVersion : BattlePreviewFactory.ImmediateRevivalRulesVersion;
         var frozenCatalog=frozenMonsters.HasValue?new BattleMonsterCatalog(frozenMonsters.Value.Deserialize<BattleMonsterCatalog.Data>(MonsterJson)
             ?? throw Invalid()):monsters;
         Validate(enemies,frozenCatalog);

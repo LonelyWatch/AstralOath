@@ -23,6 +23,7 @@ public sealed class BattleHostModeTests
         Assert.Equal(BattlePreviewFactory.RulesVersion, update.Snapshot.RulesVersion);
         Assert.Equal(39u, catalog.Start("previous", seed, formation, formation, 39u).Read(0).Snapshot.RulesVersion);
         Assert.Equal(40u, catalog.Start("immediate", seed, formation, formation, 40u).Read(0).Snapshot.RulesVersion);
+        Assert.Equal(41u, catalog.Start("sharedBudget", seed, formation, formation, 41u).Read(0).Snapshot.RulesVersion);
         Assert.Throws<ArgumentOutOfRangeException>(() => catalog.Start("invalid", seed, formation, formation, 38u));
         var wire = JsonSerializer.SerializeToElement(update, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.Equal((int)BattleMode.Pvp, wire.GetProperty("snapshot").GetProperty("mode").GetInt32());
@@ -34,7 +35,8 @@ public sealed class BattleHostModeTests
     [InlineData(40u, "targeting.v3")]
     [InlineData(40u, "targeting.v4")]
     [InlineData(40u, "targeting.v5")]
-    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtFortyOne(uint version, string targeting)
+    [InlineData(41u, "targeting.v5")]
+    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtFortyTwo(uint version, string targeting)
     {
         var tower = new TowerCatalog();
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
@@ -43,7 +45,7 @@ public sealed class BattleHostModeTests
         var oldHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
         Assert.NotEqual(oldHash, tower.RulesHash);
         TowerHero[] allies = [new("starter", "c1001", 1, 60, 6, 6, null, 0, [])];
-        Assert.Equal(41u, tower.CreateRoom("new", 42, allies, tower.Stage(1)).Read(0).Snapshot.RulesVersion);
+        Assert.Equal(42u, tower.CreateRoom("new", 42, allies, tower.Stage(1)).Read(0).Snapshot.RulesVersion);
         var old = tower.CreateRoom("old", 42, allies, tower.Stage(1), oldHash).Read(0);
         Assert.Equal(oldHash, old.ContentHash);
         Assert.Equal(version, old.Snapshot.RulesVersion);

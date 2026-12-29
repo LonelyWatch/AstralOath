@@ -164,6 +164,14 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(catalog);
         }
 
+        // catalog 为 HomeHeroArt 英雄资源索引。绑定同组卡片底图和提升标记，无返回值。
+        static void BindImprintArt(HomeHeroArt catalog)
+        {
+            catalog.imprintPlate = Load<Sprite>(InventoryTextures + "Growth/ImprintPlate.png");
+            catalog.imprintTag = Load<Sprite>(InventoryTextures + "Growth/ImprintTag.png");
+            catalog.imprintSocket = Load<Sprite>(InventoryTextures + "Growth/ImprintSocket.png");
+        }
+
         private static void BuildHomeHeroArt()
         {
             var source = ReadHomeBattleCatalog();
@@ -173,6 +181,7 @@ namespace AstralOath.Editor
                 catalog = ScriptableObject.CreateInstance<HomeHeroArt>();
                 AssetDatabase.CreateAsset(catalog, HomeHeroArtPath);
             }
+            BindImprintArt(catalog);
             catalog.gearCards = Load<GearCardArt>(GearCardImporter.PathName);
             catalog.star = CommonArt("HeroRoster/cm_icon_star");
             catalog.awakenedStar = CommonArt("HeroRoster/cm_icon_star_j");
@@ -205,13 +214,13 @@ namespace AstralOath.Editor
 
         static Sprite ImprintDecoration() => InventoryArt("Standalone/Growth/MemoryImprintBg3");
 
-        // 只更新已导入的刻印材料槽装饰引用，无参数，无返回值。保留英雄索引、觉醒及升星资源。
+        // 同步刻印材料槽和候选列表的素材引用，无参数，无返回值。保留英雄索引、觉醒及升星资源。
         [MenuItem("Tools/游戏主页/同步刻印材料槽装饰")]
         public static void SyncImprintArt()
         {
             var catalog = Load<HomeHeroArt>(HomeHeroArtPath);
             var decoration = ImprintDecoration();
-            if (catalog.promotionStar.imprintDecoration == decoration) return;
+            BindImprintArt(catalog);
             catalog.promotionStar.imprintDecoration = decoration;
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssetIfDirty(catalog);

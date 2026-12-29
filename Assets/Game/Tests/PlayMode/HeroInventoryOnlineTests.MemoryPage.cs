@@ -125,11 +125,14 @@ namespace AstralOath.Client.Tests
             public int Writes;
             public bool EnableEffects, EnableMaterials;
             public int ExtraCopies;
+            public HeroInventoryItem[] Candidates;
             public HeroInventorySnapshot Heroes => new HeroInventorySnapshot
             {
-                heroes = new[] { Hero, Copy }.Concat(Enumerable.Range(1, ExtraCopies).Select(index =>
+                heroes = Candidates != null ? new[] { Hero }.Concat(Candidates).ToArray() :
+                    new[] { Hero, Copy }.Concat(Enumerable.Range(1, ExtraCopies).Select(index =>
                     new HeroInventoryItem { instanceId = "other" + index, templateId = Copy.templateId, level = index + 1,
-                        stars = 5, locked = index == ExtraCopies, canTransfer = index != ExtraCopies })).ToArray(), used = 2 + ExtraCopies, capacity = 100
+                        stars = 5, locked = index == ExtraCopies, canTransfer = index != ExtraCopies })).ToArray(),
+                used = Candidates == null ? 2 + ExtraCopies : 1 + Candidates.Length, capacity = 100
             };
 
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
@@ -211,6 +214,13 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => Button("MemorySource0") && Button("MemorySource0").IsInteractable(), "Source");
             Tap("MemorySource0");
             Tap("MemoryMode");
+            var socket = Find("MemorySocket");
+            Assert.That(socket, Is.Not.Null, "The slate page must not use a promotion star.");
+            Assert.That(socket.GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("ImprintSocket"));
+            Assert.That(Find("MemoryOffering").GetComponentsInChildren<Transform>().Any(n => n.name == NodeLabel.Format("Star frame")), Is.False);
+            // 等成长页的切换淡出和法阵入场完成，再记录未选择材料的正常画面。
+            yield return new WaitForSecondsRealtime(.92f);
+            yield return Capture("SlateEmpty", 2464, 1200);
             Assert.That(Button("MemorySubmit").IsInteractable(), Is.False, "A hero must never mix with an item.");
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("0"));
             Tap("MemoryMaterial0");
@@ -224,7 +234,15 @@ namespace AstralOath.Client.Tests
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("1,200"));
             Tap("MemoryWithdraw");
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("600"));
-            Assert.That(Find("MemoryQuantity").GetComponent<GameText>().text, Does.Contain("× 1"));
+            var growth = roster.Require<BindingMap>("growth");
+            var digits = Find("CurrentLevel").GetComponent<GameText>();
+            Assert.That(digits.font, Is.SameAs(growth.Require<GameText>("level").font));
+            Assert.That(digits.transform.Find("LevelPrefix")?.GetComponent<UnityEngine.UI.Image>().sprite,
+                Is.SameAs(growth.Require<GameText>("level").transform.Find("LevelPrefix").GetComponent<UnityEngine.UI.Image>().sprite));
+            Assert.That(Find("MemoryStars").GetChild(0).GetComponent<RectTransform>().rect.width, Is.GreaterThanOrEqualTo(39));
+            Assert.That(Find("MemoryGradient").GetComponent<UnityEngine.UI.Image>().color.a, Is.GreaterThan(.65f));
+            Assert.That(Find("MemoryQuantity").GetComponent<GameText>().text, Does.EndWith(" 1/1"));
+            Assert.That(Find("ItemStock").GetComponent<GameText>().text, Does.Contain("1(-1)").And.EndWith("/1"));
             var slateStart = Time.realtimeSinceStartupAsDouble;
             var frames = new System.Collections.Generic.Dictionary<string, Texture2D>();
             try

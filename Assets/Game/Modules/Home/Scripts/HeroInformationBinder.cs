@@ -17,6 +17,7 @@ namespace AstralOath.Client.Home
             int imprintRank=0, bool imprintSelf=false, Sprite focusMark=null)
         {
             var map=view.Map;
+            view.FitDismissArea();
             var dismiss=map.Require<GameButton>("close");
             dismiss.KeepBrightnessOnPress=true;
             Hook(dismiss,()=>close());
@@ -115,7 +116,7 @@ namespace AstralOath.Client.Home
 
         // 根据 hero 模板、slot 技能槽、awakenings 觉醒数、locale 语言及 upgradeRank 实际强化档数选择技能说明。
         // panel 为弹板，anchor 为定位点，hold 为长按来源，icon 为技能图标。返回 void。
-        internal static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Hero hero, int slot,
+        public static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Hero hero, int slot,
             int awakenings, ILocaleService locale, GameLongPress hold, Sprite icon, int upgradeRank=0)
         {
             var skill = hero.skills[slot];

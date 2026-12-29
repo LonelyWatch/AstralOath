@@ -36,7 +36,7 @@ namespace AstralOath.Client.Home
         private readonly HomeHeroArt.GrowthCircle growthCircle;
         private readonly Shader promotionRingShader;
         private HeroGrowthCirclePlayback circlePlayer;
-        private bool skillFraming;
+        private bool skillFraming, imprintFraming;
         private HeroPromotionStarPlayback promotionPlayer;
         private GameObject stage;
         private Camera camera;
@@ -52,14 +52,16 @@ namespace AstralOath.Client.Home
         private float equipmentFrom=1f, equipmentTo=1f, equipmentSeconds, equipmentElapsed;
         private readonly Vector3[] stageCorners=new Vector3[4];
 
-        /// <summary>Keep the original layout's source-pixel origin, independently of each hero's mesh bounds.</summary>
-        public void FrameToStage(RectTransform layout,float height,Vector2 originAnchor,Vector2 originOffset,bool skill=false)
+        // layout 为布局 RectTransform，height 为源画布高度，originAnchor、originOffset 为原点锚点与位移。
+        // skill 与 imprint 决定法阵取景，不改人物骨骼。无返回值。
+        public void FrameToStage(RectTransform layout,float height,Vector2 originAnchor,Vector2 originOffset,bool skill=false,bool imprint=false)
         {
             if(!layout || height<=0)throw new ArgumentException("A source stage with positive height is required.");
             authoredStage=layout;sourceHeight=height;stageAnchor=originAnchor;sourceOrigin=originOffset;
             skillFraming=skill;
+            imprintFraming=imprint;
             ApplyStageFrame();
-            circlePlayer?.SetSkillFraming(camera,skillFraming);
+            circlePlayer?.SetSkillFraming(camera,skillFraming,imprintFraming);
         }
 
         public void BeginZoom(float initialScale,float seconds)
@@ -405,7 +407,7 @@ namespace AstralOath.Client.Home
                 if(growthCircle?.skeleton)
                 {
                     circlePlayer=new HeroGrowthCirclePlayback(growthCircle,camera,stage.transform,promotionRingShader);
-                    circlePlayer.SetSkillFraming(camera,skillFraming);
+                    circlePlayer.SetSkillFraming(camera,skillFraming,imprintFraming);
                 }
                 EnsureTarget();
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };

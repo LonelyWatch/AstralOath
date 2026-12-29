@@ -648,6 +648,7 @@ namespace AstralOath.Client.BattleScene
             ReadEnum<BattleStatusKind>(row["kind"]), (int)row["remainingTurns"], (int)row["strength"],
             (string)row["sourceId"], (ulong)row["instanceId"]);
 
+        // row 为 JObject 对局或回放事件，返回 BattleFlowEvent。旧记录缺失的独立追加标记保持 false。
         private BattleFlowEvent ReadEvent(JObject row)
         {
             var side = ReadOptional<BattleSide>(row["side"]);
@@ -683,7 +684,8 @@ namespace AstralOath.Client.BattleScene
                 ReadEnum<BattleHitKind>(row["hitKind"]), ReadOptional<BattleEffectRejection>(row["effectRejection"]),
                 (bool)row["useSoulBurn"], (int?)row["remainingHealth"], (int?)row["maximumHealth"],
                 (bool?)row["immortalityPreventedLethalDamage"] ?? false, (int?)row["cooldownReduction"] ?? 0,
-                addedUnit:added,wave:wave,waveUnits:waveUnits, calculatedHealing:(int?)row["calculatedHealing"] ?? 0);
+                addedUnit:added,wave:wave,waveUnits:waveUnits, calculatedHealing:(int?)row["calculatedHealing"] ?? 0,
+                isAdditionalDamage:(bool?)row["isAdditionalDamage"] ?? false);
         }
 
         private BattleSide Side(BattleSide side) => localIsHost ? side :

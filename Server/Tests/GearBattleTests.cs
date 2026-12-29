@@ -24,6 +24,42 @@ public sealed class GearBattleTests
         Assert.Single(area.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
     }
 
+    // version 是 uint 对局规则号，independent 表示是否独立计算。返回 void，检查技能及神器各一段追加伤害。
+    [Theory]
+    [InlineData(39u, false)]
+    [InlineData(40u, false)]
+    [InlineData(41u, false)]
+    [InlineData(42u, true)]
+    public void AdditionalDamageHasIndependentSkillAndDrinkHits(uint version, bool independent)
+    {
+        var battle = Duel(area: true, artifact: "efr10", artifactLevel: 30, rulesVersion: version,
+            edit: data => data.effects = [.. data.effects, E("lead.s1", 3, "after_attack", "fixed_damage", value: 400)]);
+        Seed(battle, Target, BattleStatusKind.DamageLimit, 2, 1000);
+        Seed(battle, Target, BattleStatusKind.Barrier, 2, 1100);
+        var result = Cast(battle, "lead.s1", Target);
+        var hits = result.Events.Where(e => e.Kind == BattleFlowEventKind.Damage && e.TargetId == Target).ToArray();
+        Assert.Equal(3, hits.Length);
+        Assert.Equal(0, hits[0].Amount);
+        Assert.Equal(independent ? 300 : 0, hits[1].Amount);
+        Assert.Equal(independent, hits[2].Amount > 0);
+        Assert.Equal(independent ? 0 : 100, result.Snapshot.GetUnit(Target).Barrier);
+        Assert.Equal(10000 - hits.Sum(h => h.Amount), result.Snapshot.GetUnit(Target).CurrentHealth);
+    }
+
+    // 无参数。返回 void，群攻主击已击杀的单位不能再承受技能及神器追加伤害。
+    [Fact]
+    public void AdditionalDamageHasIndependentDefeatChecks()
+    {
+        var battle = Duel(area: true, artifact: "efr10", artifactLevel: 30, edit: data =>
+        {
+            data.skills[0].attackRateBp = 100000;
+            data.effects = [.. data.effects, E("lead.s1", 3, "after_attack", "fixed_damage", value: 400)];
+        });
+        var result = Cast(battle, "lead.s1", Target);
+        Assert.Equal(2, result.Events.Count(e => e.Kind == BattleFlowEventKind.UnitDefeated));
+        Assert.Equal(2, result.Events.Count(e => e.Kind == BattleFlowEventKind.Damage));
+    }
+
     [Fact]
     public void DrinkRequiresAnAllEnemySkillEvenWithIdenticalTargets()
     {

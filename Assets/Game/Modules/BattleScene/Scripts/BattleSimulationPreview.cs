@@ -107,6 +107,10 @@ namespace AstralOath.Client.BattleScene
         private float impactSeconds;
         private float actionDuration;
         private float lastDamageImpact;
+        // 普通倍速下从末击起留四分之一秒，同批不同目标同时跳字，单个目标的多笔追加依次播放。
+        private const float AdditionalDamageGap = .25f * BattleSkillPresentation.StageRate;
+        private readonly Dictionary<string, int> additionalWaves = new Dictionary<string, int>(StringComparer.Ordinal);
+        private float firstAdditionalImpact;
         private float[] hitTimes = Array.Empty<float>();
         private int selected;
         private bool useSoulBurn;
@@ -731,7 +735,8 @@ namespace AstralOath.Client.BattleScene
             presentedHealthCost=null;
             presentedSkillId=null;
             presentedCasterId=null;
-            lastDamageImpact=0f;
+            additionalWaves.Clear();
+            firstAdditionalImpact=lastDamageImpact=0f;
             presentingNextTurn=false;
             onlineInputSuspended=false;
             resultPanel?.Dispose();resultPanel=null;
@@ -1467,6 +1472,9 @@ namespace AstralOath.Client.BattleScene
                     lastDamageImpact = impactSeconds;
                     hitTimes = skillPresentation.HitTimes.ToArray();
                     float lastHit = hitTimes.Length == 0 ? impactSeconds : hitTimes[hitTimes.Length - 1];
+                    additionalWaves.Clear();
+                    firstAdditionalImpact = actionEvents.Any(e => e.Kind == BattleFlowEventKind.Damage && e.HitKind != BattleHitKind.None)
+                        ? lastHit + AdditionalDamageGap : lastHit;
                     actionDuration = Mathf.Max(timing.Duration, lastHit + 0.15f);
                     if (nextAction?.Origin == BattleActionOrigin.ExtraAttack ||
                         nextAction == null && item.Origin == BattleActionOrigin.ExtraAttack && Snapshot.Outcome != BattleOutcome.InProgress)
@@ -1544,6 +1552,7 @@ namespace AstralOath.Client.BattleScene
                     int absorbed = MatchesAbsorption(item) ? pendingAbsorption.Amount : 0;
                     pendingAbsorption = null;
                     if (IsPeriodicDamage(item)) ShowPeriodicDamage(item, absorbed);
+                    else if (item.IsAdditionalDamage) ScheduleAdditionalDamage(item, absorbed);
                     else ScheduleDamage(item, absorbed);
                     break;
                 case BattleFlowEventKind.InjuryApplied:
@@ -1757,6 +1766,33 @@ namespace AstralOath.Client.BattleScene
             activeResource.SetAmount(item.TargetId, resourceView.PresentedResource);
         }
 
+        // item 为 BattleFlowEvent 权威追加伤害，absorbed 是 int 护盾已经吸收的部分，返回 void。
+        // 按动作时钟更新血条和独立浮字，不再分摊到主击的动画命中点，不重放受击音效或增加攻击连击数。
+        private void ScheduleAdditionalDamage(BattleFlowEvent item, int absorbed)
+        {
+            additionalWaves.TryGetValue(item.TargetId, out int wave);
+            additionalWaves[item.TargetId] = wave + 1;
+            float at = firstAdditionalImpact + wave * AdditionalDamageGap;
+            lastDamageImpact = Mathf.Max(lastDamageImpact, at);
+            actionDuration = Mathf.Max(actionDuration, at + .15f);
+            bool releaseTrail = !HasLaterSkillDamage(item);
+            ScheduleFeedback(at, item.TargetId, () =>
+            {
+                var view = views[item.TargetId];
+                if (absorbed > 0) view.AbsorbShield(absorbed);
+                view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? PresentationUnit(item.TargetId).MaximumHealth, releaseTrail);
+                if (item.StatusKind == BattleStatusKind.Invincible)
+                    view.ShowEffectWord(inspectionContent.StatusName(BattleStatusKind.Invincible));
+                var bounds = view.Actor.Bounds;
+                var world = bounds.center;
+                // 主击数值位于下方，连续两笔追加交替落在上下两个高度，避免遮挡尚未淡出的数字。
+                world.y = bounds.min.y + (wave % 2 == 0 ? .58f : .27f) * bounds.size.y;
+                turnHud.ShowStandaloneLoss(item, view.FeedbackAnchor, world, camera);
+                ShowImmortalitySave(item, view);
+            });
+        }
+
+        // item 为 BattleFlowEvent 普通伤害，absorbed 是 int 护盾吸收量，返回 void，按主技能命中点拆分显示。
         private void ScheduleDamage(BattleFlowEvent item, int absorbed)
         {
             var view = views[item.TargetId];
@@ -1773,7 +1809,7 @@ namespace AstralOath.Client.BattleScene
                 var hit = hits[index];
                 int hitIndex = index;
                 string effect = skillPresentation.HitEffect(hitIndex);
-                lastDamageImpact = hit.At;
+                lastDamageImpact = Mathf.Max(lastDamageImpact, hit.At);
                 bool first = index == 0;
                 bool last = index == hits.Length - 1;
                 bool releaseTrail = closesTrail && last;

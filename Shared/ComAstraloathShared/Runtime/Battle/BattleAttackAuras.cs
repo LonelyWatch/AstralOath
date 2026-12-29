@@ -99,7 +99,8 @@ namespace AstralOath.Shared.Battle
                 Dictionary<string, int> limitedDamage = null) =>
                 ProjectAdditionalImpact(source, target, damage, auras, limitedDamage).HealthLost;
 
-            // 传入来源、目标、追加伤害、光环快照与本次伤害限额，返回含护盾的伤害、实际扣血及吸血基数。
+            // source、target 是 Unit 来源及目标，damage 为 int 追加伤害，auras 为 AttackAuras 光环快照，limitedDamage 为本次伤害限额字典。
+            // 返回含护盾的伤害、实际扣血及吸血基数。保持原命中类型，另行标明追加，避免和分摊、反射混淆。
             private (int Damage, int HealthLost, int LifestealBasis) ProjectAdditionalImpact(Unit source, Unit target, int damage, AttackAuras auras,
                 Dictionary<string, int> limitedDamage = null)
             {
@@ -107,7 +108,8 @@ namespace AstralOath.Shared.Battle
                 int reduction = mode == BattleMode.Pvp && source.Source.IsHero
                     ? auras?.AdditionalDamageReduction(target) ?? AdditionalDamageReduction(target)
                     : 0;
-                return ProjectDamage(source, target, ScaleHealth(damage, Basis - reduction), BattleHitKind.None, limitedDamage);
+                return ProjectDamage(source, target, ScaleHealth(damage, Basis - reduction), BattleHitKind.None, limitedDamage,
+                    isAdditionalDamage: independentAdditionalDamage);
             }
 
             private int FireAura(Unit target, string operation)

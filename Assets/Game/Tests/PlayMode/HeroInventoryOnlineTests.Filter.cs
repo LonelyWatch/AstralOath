@@ -362,12 +362,21 @@ namespace AstralOath.Client.Tests
                     .Cast<Transform>().Single(child => NodeLabel.Original(child.name) == key)
                     .GetComponent<BindingMap>().Require<GameButton>("button").onClick.Invoke();
                 Assert.That(Rows(), Has.Length.EqualTo(4));
+                Assert.That(Rows().Last(), Is.EqualTo(NodeLabel.Format("middle")), "Beta must follow all three Alpha instances by default.");
+                Click("sort_name");
+                Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("middle")), "Clicking the selected name reverses its order.");
                 Click("sort_stars");
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("maxsix")));
                 Click("sort_level");
                 Click("sort_level");
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("low")));
                 Click("sort_acquired");
+                // 名称首项在按获得时间倒排后移至末位，名册保持焦点，首项要滚回顶部才会实例化。
+                var list = page.Require<ScrollRect>("rosterScroll");
+                var focus = list.GetComponent<FocusedRosterScroll>();
+                Assert.That(focus.Nearest, Is.EqualTo(3));
+                focus.Focus(0);
+                list.onValueChanged.Invoke(list.normalizedPosition);
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("maxsix")));
                 Click("sort_acquired");
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("maxthree")));

@@ -11,6 +11,10 @@ namespace AstralOath.Client.Common
 {
     public class RosterFilterControls
     {
+        // 共用英雄滑条的初始排序。药剂、预禁用和心愿网格由各自入口单独指定。
+        public const string HeroListDefaultSort = "name";
+        public static StringComparer HeroNameComparer { get; } =
+            StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("zh-Hans"), true);
         private readonly string overlay;
         private UIPanelBase.Panels panels;
         private const string LabelPrefix = "arena.draft.filter.";
@@ -42,6 +46,10 @@ namespace AstralOath.Client.Common
         private static readonly string[] SetKeys = { "attack", "defense", "health", "speed", "critical", "destruction", "hit", "resistance",
             "lifesteal", "counter", "unity", "immunity", "rage", "penetration", "revenge", "injury", "protection", "torrent", "riposte", "revenant" };
 
+        // 创建筛选控件，无返回值。panel 为 BindingMap 筛选板，toggle 为 GameButton 入口，caption 为 GameText 标题。
+        // locale 为 ILocaleService 文案，windows 为 WindowCoordinator 窗口栈，refreshRoster 为 Action 刷新回调。
+        // overlay 与 defaultSort 分别为 string 窗口键和初始排序，sortKeys 为 string[] 可用排序。
+        // toolbarPower 为 Image 战力图标，enabledSets 为 string[] 可选套装。
         public RosterFilterControls(BindingMap panel, GameButton toggle, GameText caption, ILocaleService locale,
             WindowCoordinator windows, Action refreshRoster, string overlay, string defaultSort, string[] sortKeys, Image toolbarPower=null,
             string[] enabledSets=null)
@@ -59,7 +67,14 @@ namespace AstralOath.Client.Common
             if(toolbarPower)toolbarPower.sprite=panel.Require<Image>("powerIcon").sprite;
             toolbarAlignment=caption.alignment;
             this.enabledSets=new HashSet<string>(enabledSets ?? new[]{"speed","critical"},StringComparer.Ordinal);
-            sort=defaultSort;
+            RestoreSort();
+        }
+
+        // 无参数，无返回值。新建与重置沿用手动首次选择同一排序项的默认方向。
+        private void RestoreSort()
+        {
+            sort = defaultSort;
+            ascending = sort == "name";
         }
 
         public void ConfigureSets(IReadOnlyList<string> ids, Func<string, Sprite> icon)
@@ -90,10 +105,11 @@ namespace AstralOath.Client.Common
 
         public void SetCompact(bool value) => Compact = value;
 
+        // 无参数，无返回值。恢复入口的排序、筛选和展开状态，重新绘制工具栏。
         public void Reset()
         {
             selections.Clear();equippedSets.Clear();hideMax=false;Compact=false;
-            sort=defaultSort;ascending=false;
+            RestoreSort();
             DrawToolbar();
         }
 

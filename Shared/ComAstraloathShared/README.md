@@ -1,5 +1,13 @@
 # AstralOath.Shared
 
+## 战斗规则 42
+
+额外伤害由 `ProjectAdditionalImpact` 归口，每次分别计算追加减伤、伤害上限、护盾、生命和致死保护。主击与追加不再共用一次限伤额度。同一次普通攻击的多个主伤步骤仍共用额度。结算后通过 `IsAdditionalDamage` 标识该次伤害，分摊、反射、持续伤害和普通追击不按这一标识拆分。服务端在同一条命令中算完所有结果，客户端按事件顺序播放。
+
+[饮料的触发条件](https://epic7db.com/artifacts/reingars-special-drink)和[饮料实测](https://www.reddit.com/r/EpicSeven/comments/ckcp26/)可用于核对全体攻击后的独立伤害。[风云苏林的限伤讨论](https://www.reddit.com/r/EpicSeven/comments/jkn5qj/)提供了主击受限后仍可触发追加的案例。回归见 [BattleB09PrimitivesTests](../../Server/Tests/BattleB09PrimitivesTests.cs)、[GearBattleTests](../../Server/Tests/GearBattleTests.cs) 和 [CurseKernelTests](../../Server/Tests/CurseKernelTests.cs)。
+
+旧规则 39 至 41 仍按旧限伤方式演算，旧回执缺少该字段时按原事件类型播放。
+
 ## 治疗事件
 
 直接治疗、持续恢复和吸血触发后，`BattleFlowEvent.CalculatedHealing` 保留受疗加成、减疗和狂热修正后的完整治疗量。生命缺口只限制 `Amount` 和实际回血，战斗贡献仍按 `Amount` 累加。旧回放没有该字段时显示实际恢复量。禁疗不会产生恢复事件，无法强化仍按现有规则阻止增益。参见[治疗与吸血测试](../../Server/Tests/BattleHealingTests.cs)和[狂热测试](../../Server/Tests/FrenzyStatsTests.cs)。
@@ -30,7 +38,7 @@ BattleUnit 和 BattleUnitSnapshot 携带按技能 ID 索引的 SkillRanks，取�
 
 攻击吸血按攻击结算后的伤害汇总，计入被护盾吸收或被无敌挡下的部分。无敌仍显示零伤害且不扣盾。技能伤害被取消、纯状态、自耗和其他独立伤害不额外产生吸血。击杀溢伤不计入，分摊、伤害上限、禁疗和治疗修正仍生效。技能、套装、血玉髓和席格勒赛斯使用同一基数，伤口、击杀和复活仍判断实际生命损失。
 
-新局固定规则 40。恢复规则 39 的存档时，按原规则只用实际生命损失吸血。副本和固定防守竞技场以服务端保存的完整摘要为准，模拟战以选禁存档中的版本和目录摘要为准。指令版本必须匹配该局。
+此版本的新局固定规则 40。恢复规则 39 的存档时，按原规则只用实际生命损失吸血。副本和固定防守竞技场以服务端保存的完整摘要为准，模拟战以选禁存档中的版本和目录摘要为准。指令版本必须匹配该局。
 
 ## 战斗规则 39
 

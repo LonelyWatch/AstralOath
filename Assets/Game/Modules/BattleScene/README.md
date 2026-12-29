@@ -1,5 +1,11 @@
 # BattleScene
 
+## 额外伤害播放
+
+按服务端 `IsAdditionalDamage` 区分独立追加与普通命中。主伤最后一击后，常速约 0.25 秒播出第一批追加。多目标同步，同目标后续追加依次间隔约 0.25 秒，倍速随战斗时钟变化。该间隔为本项目的表现参数，公开资料未给出固定毫秒数。没有主击时首个独立伤害直接使用技能落点。旧回执不推断追加类型。
+
+护盾吸收和生命变化随对应的独立跳字刷新，不增加连击或重复命中特效。验证用例为 `BattleActionFeedbackVisualTests.AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo`。
+
 战斗浮字和治疗粒子读取完整的 `CalculatedHealing`，血条只增加 `Amount`。旧回放缺字段时显示实际恢复量。无法强化、无法恢复在施加减益时显示名称，后续拦截增益和治疗时静默。免疫与抵抗保留独立提示，冷却缩减统一显示“减少X回合”。相关用例见 `BattleActionFeedbackVisualTests`。
 
 双击完全重置技能时优先选择能清除最多冷却回合的队友。自动指令遭拒且快照中的指令与事件序号均未变化时停止自动并交还手动。等待演出同步的暂时拒绝不触发此保护。

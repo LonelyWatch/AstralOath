@@ -36,16 +36,17 @@ public sealed class BattleSkillResolverTests
         Assert.Equal(2676, EpicSevenCombatMath.Damage(1000, 0, 1, 10000, 10000, 0, 0, 1, BattleHitKind.Crushing, 15000));
     }
 
-    /// <summary>验证旧版吸血、即时复活规则可用于重放，但不得向新版战斗提交指令。</summary>
+    /// <summary>验证旧版吸血、即时复活及合并限伤规则可用于重放，但不得向新版战斗提交指令。</summary>
     /// <param name="version">uint，旧战斗规则版本。</param>
     [Theory]
     [InlineData(39u)]
     [InlineData(40u)]
+    [InlineData(41u)]
     public void CurrentRulesRejectPriorVersionCommandsBeforeAnyMutation(uint version)
     {
         var match = BattlePreviewFactory.Create("crushing", 1, ReadCatalog());
         var before = match.Snapshot;
-        Assert.Equal(41u, before.RulesVersion);
+        Assert.Equal(42u, before.RulesVersion);
         Assert.False(BattlePreviewFactory.SupportsRules(38));
         Assert.True(BattlePreviewFactory.SupportsRules(version));
         var obsolete = new BattleSkillCommand(before.BattleId, version, 1, "prior", before.CurrentActorId, "c1001.s1", null);

@@ -103,9 +103,22 @@ namespace AstralOath.Client.Tests
             var scroll = Find("MemoryViewport").GetComponent<ScrollRect>();
             var focus = scroll.GetComponent<FocusedRosterScroll>();
             Assert.That(focus, Is.Not.Null);
+            var template = roster.Require<ScrollRect>("rosterScroll");
+            Assert.That(scroll, Is.Not.SameAs(template), "Imprint scrolling must not move the inventory.");
+            Assert.That(scroll.viewport.parent, Is.EqualTo(scroll.transform), "Keep the inventory's independent masked viewport.");
+            Assert.That(scroll.viewport.name, Is.EqualTo(template.viewport.name));
+            Assert.That(scroll.content.parent, Is.EqualTo(scroll.viewport));
+            Assert.That(scroll.content.childCount, Is.EqualTo(10), "Never copy the live inventory's populated rows.");
+            var firstRow = Button("MemorySource0").GetComponent<BindingMap>();
+            Assert.That(firstRow.Require<GameText>("rosterLevel").enabled, Is.True);
+            Assert.That(firstRow.Require<GameText>("power").enabled, Is.False);
+            Assert.That(firstRow.Require<Image>("selection").sprite.name, Is.EqualTo("ImprintPlate"),
+                "Imprint candidates use the dedicated yellow plate on the common roster row.");
             Assert.That(Find("MemoryHalo").GetComponent<Image>().sprite.name, Is.EqualTo("Grow"));
             var mark = (RectTransform)Find("MemorySource0").Find("MemoryUp");
             Assert.That(mark, Is.Not.Null);
+            Assert.That(mark.GetComponent<Image>().sprite.name, Is.EqualTo("ImprintTag"));
+            Assert.That(mark.GetComponentInChildren<GameText>(), Is.Null, "The badge includes its own lettering.");
             var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, mark);
             Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(scroll.viewport.rect.xMin),
                 "The focused Up marker must fit inside the left clipping edge.");
@@ -128,6 +141,8 @@ namespace AstralOath.Client.Tests
             Assert.That(Find("MemorySource4"), Is.Null);
             Assert.That(Find("RosterCount").GetComponent<GameText>().text, Is.EqualTo("+ 9/100"));
             Assert.That(Find("MemoryBurst"), Is.Not.Null);
+            Assert.That(Find("SlotEdge").GetComponent<Image>().sprite,
+                Is.SameAs(firstRow.Require<Image>("focusShade").sprite), "Follow the rounded silhouette of the roster card.");
             Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(offset).Within(.5f));
             yield return new WaitForSecondsRealtime(.125f);
             yield return Capture("RosterBurst", 2464, 1200);
@@ -173,6 +188,39 @@ namespace AstralOath.Client.Tests
             Assert.That(focus.Nearest, Is.EqualTo(9));
             Assert.That(Button("MemorySubmit").IsInteractable(), Is.False);
             yield return Capture("RosterEnd", 2464, 1200);
+        }
+
+        // 无参数。返回 IEnumerator，等待刻印页按服务端可用分组、名称升序展示，验证满级与同名实例的排布。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MemoryRosterSortsNamesWithinAvailability()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => System.Threading.Tasks.Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire();
+            // 测试回执特意允许另一名称的满级材料，前端只按报价判断资格，不根据英雄名或等级重新推断。
+            wire.Candidates = new[]
+            {
+                new HeroInventoryItem { instanceId = "locked", templateId = "c1095", level = 8, stars = 5, locked = true },
+                new HeroInventoryItem { instanceId = "allowed", templateId = "c1002", level = 50, stars = 5, canTransfer = true },
+                wire.Copy,
+                new HeroInventoryItem { instanceId = "another", templateId = "c1095", level = 5, stars = 5, canTransfer = true }
+            };
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            BindingMap Row(int index) => roster.GetComponentsInChildren<Transform>()
+                .FirstOrDefault(node => node.name == NodeLabel.Format("MemorySource" + index))
+                ?.GetComponentInChildren<BindingMap>();
+            Click(roster, "growthHeroTab");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
+            Click(roster, "growthOpenimprint");
+            yield return Wait(() => Row(3), "Imprint candidates");
+            var names = Enumerable.Range(0, 3).Select(i => Row(i).Require<GameText>("name").text).ToArray();
+            CollectionAssert.AreEqual(names.OrderBy(name => name, RosterFilterControls.HeroNameComparer), names,
+                "Available imprint candidates must follow the shared hero name order.");
+            Assert.That(Enumerable.Range(0, 4).Select(i => Row(i).Require<GameText>("rosterLevel").text),
+                Is.EqualTo(new[] { "1", "5", "M", "8" }));
+            Assert.That(Row(3).Require<GameButton>("button").IsInteractable(), Is.False);
         }
 
         // 读取本地英雄索引验证同组形态，避免把不同角色当作同组。无参数，无返回值。

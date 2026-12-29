@@ -59,5 +59,17 @@ namespace AstralOath.Client.Home
             Bindings.Require<RawImage>("animated");
             Bindings.Require<GameObject>("skillTemplate");
         }
+
+        // 只在运行中的英雄信息窗口调整外框命中区。无参数，无返回值。
+        internal void FitDismissArea()
+        {
+            // 外框图片包含一圈透明投影。只有卡片正文拦截点击，底部和两侧留白由下层关闭按钮接收。
+            var body = (RectTransform)Bindings.Require<GameText>("name").transform.parent;
+            var frame = body.Find("OriginalFrameShadow").GetComponent<Image>();
+            var rect = frame.rectTransform;
+            var lower = body.rect.min - (Vector2)body.InverseTransformPoint(rect.TransformPoint(rect.rect.min));
+            var upper = (Vector2)body.InverseTransformPoint(rect.TransformPoint(rect.rect.max)) - body.rect.max;
+            frame.raycastPadding = new Vector4(lower.x, lower.y, upper.x, upper.y);
+        }
     }
 }

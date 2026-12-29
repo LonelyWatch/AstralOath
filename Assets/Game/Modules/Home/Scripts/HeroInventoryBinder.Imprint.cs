@@ -36,25 +36,20 @@ namespace AstralOath.Client.Home
         HeroGrowthCommand pendingMemory;
         string pendingMemoryId;
 
-        // 先列出本次报价允许消耗的英雄，再按名册顺序显示同组受保护的实例。旧索引仅匹配同模板。
+        // 无参数，返回 HeroInventoryItem[]。可消耗者优先，两组均按通用名册的名称升序，同名保留原顺序。
         HeroInventoryItem[] MemorySources()
         {
             var allowed = new HashSet<string>(growthState.imprintSources ?? Array.Empty<string>(), StringComparer.Ordinal);
-            var available = new List<HeroInventoryItem>();
-            var protectedCopies = new List<HeroInventoryItem>();
             bool showProtected = growthState.imprintRank < MemoryLimit();
             string family = artwork[selected.templateId].imprintFamily;
-            foreach (var hero in snapshot?.heroes ?? Array.Empty<HeroInventoryItem>())
-            {
-                if (hero.instanceId == selected.instanceId) continue;
-                if (allowed.Contains(hero.instanceId)) available.Add(hero);
-                else if (showProtected && (hero.templateId == selected.templateId ||
-                         !string.IsNullOrEmpty(family) && artwork.TryGetValue(hero.templateId, out var art) &&
-                         art.imprintFamily == family))
-                    protectedCopies.Add(hero);
-            }
-            available.AddRange(protectedCopies);
-            return available.ToArray();
+            return (snapshot?.heroes ?? Array.Empty<HeroInventoryItem>())
+                .Where(hero => hero.instanceId != selected.instanceId &&
+                    (allowed.Contains(hero.instanceId) || showProtected && (hero.templateId == selected.templateId ||
+                        !string.IsNullOrEmpty(family) && artwork.TryGetValue(hero.templateId, out var art) &&
+                        art.imprintFamily == family)))
+                .OrderByDescending(hero => allowed.Contains(hero.instanceId))
+                .ThenBy(Name, RosterFilterControls.HeroNameComparer)
+                .ToArray();
         }
 
         HeroGrowthItem[] MemoryMaterials() =>

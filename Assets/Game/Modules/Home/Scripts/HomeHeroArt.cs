@@ -8,6 +8,7 @@ namespace AstralOath.Client.Home
     {
         public const string Address = "home/hero-art";
         public GearCardArt gearCards;
+        public Sprite imprintPlate, imprintTag, imprintSocket;
 
         [Serializable]
         public sealed class Skill

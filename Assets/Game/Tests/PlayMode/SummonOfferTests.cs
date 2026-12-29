@@ -11,6 +11,7 @@ using AstralOath.Client.Summon;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using Page = AstralOath.Client.Tests.SummonClarityTests.Page;
@@ -1184,6 +1185,126 @@ namespace AstralOath.Client.Tests
             var b = render.Corners((RectTransform)map.Require<GameText>("maxAttack").transform.parent);
             Assert.That(a[2].x, Is.LessThan(b[0].x));
             Assert.That((a[0].x + b[2].x) / 2, Is.EqualTo(Source.x * .5f).Within(3f));
+        }
+
+        // bottom 指明点下方空白或右侧空白。返回逐帧任务，用单指松手、关闭和取消验证未兑换。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator ChoiceSkillHoldReturnsToSelection([Values(false, true)] bool bottom)
+        {
+            using var render = new AnchorRenderScope(bottom ? VideoViewport : Source);
+            var locale = SummonClarityTests.Chinese();
+            using var page = new Page(null, render, locale, choiceOnly: true);
+            render.Root.AddComponent<GraphicRaycaster>();
+            var events = EventSystem.current ? EventSystem.current : render.Root.AddComponent<EventSystem>();
+            var registry = new UIViewRegistry();
+            registry.Register<HeroInformation>();
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var bag = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
+            var options = new ChoiceBoxOptions { kind = "hero", itemId = "rookie_hero_choice", quantity = 1,
+                templateIds = new[] { "c1089", "c1017" } };
+            var social = typeof(AstralOath.Client.FoundationDemo.FoundationEntry).Assembly.GetType(
+                "AstralOath.Client.FoundationDemo.SocialPanel", true);
+            BindingMap detail = null;
+            page.binder.OpenInformation = (hero, id, token) =>
+            {
+                Assert.That(hero, Is.True);
+                var portal = Activator.CreateInstance(social, Private, null,
+                    new object[] { page.canvas.transform, 185, token }, null);
+                var root = (Transform)social.GetProperty("Parent", Private).GetValue(portal);
+                root.GetComponent<Canvas>().worldCamera = render.Camera;
+                Func<BindingScope, Task> open = async scope =>
+                {
+                    var create = social.GetMethod("CreateViewAsync", Private).MakeGenericMethod(typeof(HeroInformation));
+                    var view = await (Task<HeroInformation>)create.Invoke(portal, new object[] { registry, new SummonClarityTests.Assets(), scope });
+                    detail = view.Root.GetComponent<BindingMap>();
+                    new HeroInformationBinder(view, art.heroes.Single(row => row.id == id),
+                        global::AstralOath.Editor.TestCharacterArt.Open(scope), locale, scope,
+                        () => social.GetMethod("Close", Private).Invoke(portal, null), instanceStars: 5);
+                };
+                return (Task)social.GetMethod("OpenAsync", Private).Invoke(portal, new object[] { open });
+            };
+            bool sent = false;
+            var selection = page.binder.OpenChoiceAsync(page.scope, options, Array.Empty<string>(),
+                bag.GetComponent<BindingMap>().Require<GameObject>("transferPrompt"), (_, _) =>
+                {
+                    sent = true;
+                    return Task.FromResult<ChoiceBoxReceipt>(null);
+                });
+            yield return new WaitForSecondsRealtime(.45f);
+            if (selection.IsFaulted) selection.GetAwaiter().GetResult();
+            var stage = page.view.Root.transform.Find("ChoiceBox/Selection");
+            Assert.That(stage, Is.Not.Null);
+            string suffix = bottom ? "Bottom" : "Side";
+            Capture(render, "Choice" + suffix);
+            var inspect = stage.Find("Skill0").GetComponentInChildren<BindingMap>().Require<GameButton>("button");
+            var start = Down(Center(inspect.transform), inspect);
+            yield return new WaitForSecondsRealtime(.38f);
+            var choiceTip = stage.parent.Find(NodeLabel.Path("Battle Inspection"));
+            Assert.That(choiceTip && choiceTip.gameObject.activeInHierarchy, Is.True, "选人页长按应直接显示技能说明");
+            Capture(render, "ChoiceHold" + suffix);
+            Up(start);
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(choiceTip.gameObject.activeInHierarchy, Is.False);
+            Assert.That(detail, Is.Null, "长按松手不能再触发常驻的英雄详情");
+            Assert.That(selection.IsCompleted, Is.False);
+            Up(Down(Center(inspect.transform), inspect));
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(detail && detail.gameObject.activeInHierarchy, Is.True);
+            var info = detail.transform.Find(NodeLabel.Path("Battle Inspection"));
+            var skill = detail.Require<GameButton>("skill2");
+            var hold = Down(Center(skill.transform), skill);
+            yield return new WaitForSecondsRealtime(.38f);
+            Assert.That(info.gameObject.activeInHierarchy, Is.True);
+            Capture(render, "Hold" + suffix);
+            Up(hold);
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(info.gameObject.activeInHierarchy, Is.False);
+            Assert.That(detail.gameObject.activeInHierarchy, Is.True);
+            Capture(render, "Released" + suffix);
+            // 仍要拦住正文里的点按，避免误关或操作到下方的领取按钮。
+            var inside = new PointerEventData(events) { position = Vector2.Scale(new Vector2(.6f, .15f), render.Resolution) };
+            var bodyHits = new System.Collections.Generic.List<RaycastResult>();
+            events.RaycastAll(inside, bodyHits);
+            var face = bodyHits.First(hit => hit.gameObject.transform.IsChildOf(page.canvas.transform)).gameObject;
+            Assert.That(face.transform.IsChildOf(detail.transform.Find("Information")), Is.True);
+            Vector2 outside = bottom ? new Vector2(.5f, .05f) : new Vector2(.95f, .5f);
+            Up(Down(Vector2.Scale(outside, render.Resolution), detail.Require<GameButton>("close")));
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(detail && detail.gameObject.activeInHierarchy, Is.False);
+            Assert.That(stage.gameObject.activeInHierarchy && !selection.IsCompleted, Is.True);
+            Capture(render, "Return" + suffix);
+            var cancel = stage.Find("Cancel").GetComponent<GameButton>();
+            Up(Down(Center(cancel.transform), cancel));
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(selection.IsCompleted, Is.True);
+            selection.GetAwaiter().GetResult();
+            Assert.That(sent, Is.False);
+
+            // 取实际按钮中心在测试相机内的屏幕坐标。
+            Vector2 Center(Transform node) => RectTransformUtility.WorldToScreenPoint(render.Camera,
+                node.TransformPoint(((RectTransform)node).rect.center));
+
+            // 对位置做真实射线检测，验证命中的按钮并模拟同一手指按下。
+            PointerEventData Down(Vector2 point, GameButton expected)
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                var pointer = new PointerEventData(events) { pointerId = 0, position = point, eligibleForClick = true };
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                events.RaycastAll(pointer, hits);
+                var hit = hits.First(result => result.gameObject.transform.IsChildOf(page.canvas.transform));
+                pointer.pointerCurrentRaycast = pointer.pointerPressRaycast = hit;
+                pointer.pointerPress = ExecuteEvents.ExecuteHierarchy(hit.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+                Assert.That(pointer.pointerPress, Is.SameAs(expected.gameObject), $"point={point}, hit={hit.gameObject.name}");
+                return pointer;
+            }
+
+            // 按原指针释放，仅为未被长按消费的手势派发点击。
+            void Up(PointerEventData pointer)
+            {
+                ExecuteEvents.Execute(pointer.pointerPress, pointer, ExecuteEvents.pointerUpHandler);
+                if (pointer.eligibleForClick) ExecuteEvents.Execute(pointer.pointerPress, pointer, ExecuteEvents.pointerClickHandler);
+            }
         }
 
         private static ArtifactInformation OpenDetail(UIViewRegistry registry, Page page) =>

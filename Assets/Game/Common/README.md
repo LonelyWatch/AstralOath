@@ -2,6 +2,12 @@
 
 配队页将当前选择的英雄实例按站位传给 `TeamFormationOptions.ShowEffects`。写入完成后由业务层调用 `SetHeroPower`，更新当前队伍合计和名册中对应的战力。无需保存队伍、重置滚动位置或再次加载头像。
 
+## 英雄名册排序
+
+`RosterFilterControls.HeroListDefaultSort` 为 `name`。背包、传送、编队和模拟战选人使用同一名称升序默认值。`HeroNameComparer` 按简体中文文化比较显示名，忽略拉丁字母大小写。各入口保留已有的优先分组，再在组内按名称排列。刻印材料名册也使用该比较器。
+
+打开和关闭筛选窗不重置手动排序。再次选择当前排序项可切换方向，重置时恢复入口默认值。药剂选人、预禁用和召唤心愿的独立网格仍按各自规则排序。
+
 ## 配队与物品说明
 
 `TeamFormationBinder.RefreshStartAvailability` 仅重算出战条件，保留队伍、排序、滚动位置和存盘状态。钱包通知由调用方随页面生命周期订阅。刻印材料的说明和稀有度底框按物品编号解析。升光音效 `UiAscensionLight.wav` 由刻印页按作用域加载并释放。

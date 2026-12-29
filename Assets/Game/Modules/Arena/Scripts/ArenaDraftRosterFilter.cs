@@ -14,11 +14,14 @@ namespace AstralOath.Client.Arena
             : this(view.Node("rosterFilters").GetComponent<BindingMap>(), view.Button(preban ? "preSort" : "openRosterFilters"),
                 view.Label(preban ? "preSortLabel" : "rosterFilterLabel"),locale,windows,refreshRoster, false, preban) { }
 
+        // 创建编队、选人或预禁用筛选器，无返回值。panel 为 BindingMap 筛选板，toggle 为 GameButton 入口，
+        // caption 为 GameText 标题，locale 为 ILocaleService 文案，windows 为 WindowCoordinator 窗口栈。
+        // refreshRoster 为 Action 刷新回调，formation 与 preban 为 bool 编队和预禁用标记，toolbarPower 为 Image 战力图标。
         internal ArenaDraftRosterFilter(BindingMap panel,GameButton toggle,GameText caption,ILocaleService locale,
             WindowCoordinator windows,Action refreshRoster,bool formation,bool preban=false,Image toolbarPower=null)
             : base(panel,toggle,caption,locale,windows,refreshRoster,
                 formation ? "tower/formation/filter" : preban ? "arena/draft-preban-filter" : "arena/draft-roster-filter",
-                formation ? "power" : preban ? "stars" : "level",
+                preban ? "stars" : HeroListDefaultSort,
                 formation ? new[]{"stars","level","name","acquired","power"} : new[]{"stars","level","name","attack","defense","health","speed"},toolbarPower)
         {
             if(formation)IdleCaptionColor=caption.color;
@@ -34,7 +37,7 @@ namespace AstralOath.Client.Arena
             if(Sort=="acquired")return Ascending?rows:rows.Reverse();
             if (Sort == "name")
             {
-                var names=StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("zh-Hans"),true);
+                var names = HeroNameComparer;
                 return Ascending?rows.OrderBy(h=>h.displayName,names):rows.OrderByDescending(h=>h.displayName,names);
             }
             int Value(TowerHeroDto hero)=>Sort switch {"stars"=>hero.stars,"level"=>hero.level,_=>hero.combatPower};
@@ -45,7 +48,7 @@ namespace AstralOath.Client.Arena
         {
             if (Sort == "name")
             {
-                var names = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("zh-Hans"), true);
+                var names = HeroNameComparer;
                 return (Ascending ? rows.OrderBy(row => hero(row).Name, names) : rows.OrderByDescending(row => hero(row).Name, names))
                     .ThenBy(row => hero(row).Id, StringComparer.Ordinal);
             }

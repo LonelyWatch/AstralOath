@@ -53,7 +53,7 @@ public sealed class CurseKernelTests
             source,M("peer",BattleSide.Enemy,1,570,"idle"),bearer,M("other",BattleSide.Enemy,3,560,"idle")};
         var staged=setup.ToList();
         if(sourceDead) staged.Add(BattleChange.Damage("peer","source",source.CurrentHealth));
-        var match=new BattleMatch("curse-test",1,47,new BattleFormation(all),
+        var match=new BattleMatch("curse-test",BattlePreviewFactory.RulesVersion,47,new BattleFormation(all),
             new Arrange(new BattleSkillResolver(data,randomDualChanceBp:0),staged),new BattleFlowRules(mode:BattleMode.Pvp));
         Assert.Equal("opener",match.Snapshot.CurrentActorId);
         Use(match,"fixture.setup");
@@ -138,6 +138,18 @@ public sealed class CurseKernelTests
         Assert.Single(Damage(r,"bearer","striker"));
         Assert.Equal(new[]{"peer","other"}.Select(id=>Scale(Received(r,id,"striker"),4500)).Order(),
             Damage(r,"bearer","source").Select(e=>e.Amount).Order());
+    }
+
+    // 无参数。返回 void，群攻主击先作用于所有目标，诅咒和魔法钉随后逐次独立结算。
+    [Fact]
+    public void AreaDamageFinishesBeforeCurseAndNail()
+    {
+        var battle=Make([Mark(),Status("source","peer",BattleStatusKind.MagicNail,5000)],area:true);
+        var result=Use(battle,"striker.hit");
+        var hits=result.Events.Where(e=>e.Kind==BattleFlowEventKind.Damage).ToArray();
+        Assert.Equal(new[]{false,false,false,true,true,true},hits.Select(e=>e.IsAdditionalDamage));
+        Assert.Equal(2,Damage(result,"bearer","source").Length);
+        Assert.Equal(2,Damage(result,"peer","striker").Length);
     }
 
     [Fact]

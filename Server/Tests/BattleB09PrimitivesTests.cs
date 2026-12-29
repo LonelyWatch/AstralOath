@@ -78,6 +78,26 @@ public sealed class BattleB09PrimitivesTests
         Assert.Equal(2, result.Snapshot.GetUnit("hero").GetCooldown(passive.id));
     }
 
+    // 无参数。返回 void，验证主击限伤不吞追加伤害，回执单独携带两次伤害及剩余生命。
+    [Fact]
+    public void AdditionalDamageHasIndependentBudgetAndWireMarker()
+    {
+        var skill = S("enemy.s1", 1, "one_enemy", true);
+        skill.attackRateBp = 100000;
+        var passive = S("hero.s2", 2, "passive");
+        var data = D([skill, passive], [E(skill.id, 1, "impact", "damage"),
+            E(skill.id, 2, "after_attack", "fixed_damage", value: 700),
+            E(passive.id, 1, "passive", "attack_damage_limit", "self", 5000)]);
+        var result = Act(F(data, first: "enemy"), skill.id, "hero");
+        var hits = result.Events.Where(e => e.Kind == BattleFlowEventKind.Damage).ToArray();
+        Assert.Equal(new[] {5000, 700}, hits.Select(h => h.Amount));
+        Assert.Equal(new int?[] {5000, 4300}, hits.Select(h => h.RemainingHealth));
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(hits, System.Text.Json.JsonSerializerOptions.Web);
+        Assert.False(json[0].GetProperty("isAdditionalDamage").GetBoolean());
+        Assert.True(json[1].GetProperty("isAdditionalDamage").GetBoolean());
+        Assert.Equal(4300, result.Snapshot.GetUnit("hero").CurrentHealth);
+    }
+
     [Fact]
     public void ExistingAttackCapCoversAllDamageRowsOfOneAttackAndItsEnhancement()
     {

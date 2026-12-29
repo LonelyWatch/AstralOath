@@ -2,7 +2,9 @@
 
 `ArenaUiBuilder.SyncImprintFamilies` 从战斗目录的角色名称键同步 `HomeHeroArt.Hero.imprintFamily`。完整生成和 `SyncHomeHeroes` 使用相同规则。刻印列表先展示服务端允许消耗的实例，再展示同组受保护的英雄。分组仅用于展示，无法据此发起消耗。
 
-`ArenaUiBuilder.SyncImprintArt` 只同步 `HomeHeroArt.promotionStar.imprintDecoration`，供刻印材料页使用已导入的 `MemoryImprintBg3`。完整生成英雄索引时也加载同一引用。无需重建升星预制体或更改资源地址。
+`Tools/游戏主页/同步刻印材料槽装饰` 调用 `ArenaUiBuilder.SyncImprintArt`，同步 `HomeHeroArt.promotionStar.imprintDecoration` 的 `MemoryImprintBg3` 引用以及 `Growth` 下的 `ImprintPlate`、`ImprintTag` 和 `ImprintSocket` 三张图。完整生成英雄索引时绑定相同资源。无需重建升星预制体或更改资源地址。
+
+黄色卡底以项目已有的 `HeroBgNormal` 对照用户提供的 `Screenrecorder-2026-12-28-23-18-52-413.mp4` 校色。`Up!` 角标与空槽分别取自该录屏约 97 秒和 82.9 秒处。此次未直接导入外部原图。
 
 `SettingsBuilder` 生成显示页的帧率选项与绑定，调整布局时同步生成 `GameSettings.prefab` 并保留已有资源标识。运行时偏好由 `ClientPreferences` 管理。
 

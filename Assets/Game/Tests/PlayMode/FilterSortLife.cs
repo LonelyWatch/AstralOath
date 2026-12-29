@@ -66,6 +66,46 @@ namespace AstralOath.Client.Tests
             public string Resolve(string key) => rows.TryGetValue(key, out string value) ? value : key;
         }
 
+        // 无参数。返回 IEnumerator，依次打开英雄、配队和选人名册，校验默认顺序、手选保持与重置。
+        [UnityTest]
+        public IEnumerator HeroListsStartWithNamesAndPreserveManualSorting()
+        {
+            var canvas = new GameObject("SortCanvas", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var events = EventSystem.current ? null : new GameObject("SortEvents", typeof(EventSystem), typeof(StandaloneInputModule));
+            try
+            {
+                foreach (string kind in new[] { "Draft", "Tower", "Home" })
+                {
+                    using var fixture = new Fixture(kind, canvas.transform);
+                    yield return fixture.Open();
+                    Assert.That(fixture.Controls.Sort, Is.EqualTo("name"), kind);
+                    Assert.That(fixture.Controls.Ascending, Is.True, kind);
+                    Assert.That(fixture.Toolbar.Caption.text, Is.EqualTo(new Texts().Resolve("arena.draft.filter.name")), kind);
+                    fixture.Toolbar.Toggle.onClick.Invoke();
+                    yield return new WaitForSecondsRealtime(.35f);
+                    Assert.That(fixture.Filter.Require<Image>("sort_name_up").enabled, Is.True, kind);
+                    fixture.Filter.Require<GameButton>("sort_level").onClick.Invoke();
+                    fixture.Controls.Close();
+                    yield return new WaitForSecondsRealtime(.35f);
+                    fixture.Toolbar.Toggle.onClick.Invoke();
+                    yield return new WaitForSecondsRealtime(.35f);
+                    Assert.That(fixture.Controls.Sort, Is.EqualTo("level"), kind);
+                    Assert.That(fixture.Controls.Ascending, Is.False, kind);
+                    Assert.That(fixture.Filter.Require<Image>("sort_level_down").enabled, Is.True, kind);
+                    fixture.Controls.Close();
+                    fixture.Controls.Reset();
+                    Assert.That(fixture.Controls.Sort, Is.EqualTo("name"), kind);
+                    Assert.That(fixture.Controls.Ascending, Is.True, kind);
+                }
+            }
+            finally
+            {
+                Object.Destroy(canvas);
+                if (events) Object.Destroy(events);
+            }
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator RealSortRowsKeepEdgeGlyphsAndFlexibleTextThroughSelectionPopupAndReopen()
         {
@@ -172,6 +212,8 @@ namespace AstralOath.Client.Tests
                             Save("Default");
                             var name = fixture.Filter.Require<GameButton>("sort_name");
                             Assert.That(name.gameObject.activeInHierarchy && name.interactable, Is.True);
+                            if (fixture.Controls.Sort == "name")
+                                fixture.Filter.Require<GameButton>("sort_stars").onClick.Invoke();
                             name.onClick.Invoke(); Assert.That(fixture.Controls.Sort, Is.EqualTo("name")); Assert.That(fixture.Controls.Ascending, Is.True);
                             Assert.That(fixture.Filter.Require<Image>("sort_name_up").enabled, Is.True);
                             Assert.That(fixture.Filter.Require<Image>("sort_name_down").enabled, Is.False); Save("NameUp");

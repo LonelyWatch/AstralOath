@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: HomeHeroArt
   m_EditorClassIdentifier: 
   gearCards: {fileID: 6082213337723061672, guid: f2c7e116b0f82d946bb08cad9981a107, type: 3}
+  imprintPlate: {fileID: 21300000, guid: 90777679ef264c7c8dcec11716e672c9, type: 3}
+  imprintTag: {fileID: 21300000, guid: 39656549562b43e4b6086ad9379b3e8b, type: 3}
+  imprintSocket: {fileID: 21300000, guid: aa580f273da14976b58f66060df1f0fe, type: 3}
   heroes:
   - id: c1001
     name: "\u62C9\u65AF"

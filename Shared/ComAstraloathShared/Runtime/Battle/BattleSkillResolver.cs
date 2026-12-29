@@ -341,6 +341,7 @@ namespace AstralOath.Shared.Battle
             private readonly string activeActorId;
             private readonly BattleMode mode;
             private readonly bool legacyLifesteal;
+            private readonly bool independentAdditionalDamage;
             private readonly bool immediateRevival;
             private List<(Unit Target, Action Restore)> pendingRevivals;
             private ulong nextStatusId;
@@ -352,6 +353,7 @@ namespace AstralOath.Shared.Battle
                 this.random = random;
                 mode = snapshot.Mode;
                 legacyLifesteal = snapshot.RulesVersion == 39;
+                independentAdditionalDamage = snapshot.RulesVersion > BattlePreviewFactory.SharedDamageLimitRulesVersion;
                 immediateRevival = snapshot.RulesVersion == 39 || snapshot.RulesVersion == 40;
                 nextStatusId = snapshot.LastEventSequence;
                 activeActorId = snapshot.CurrentActorId;
@@ -776,7 +778,7 @@ namespace AstralOath.Shared.Battle
                                 {
                                     int splash = AdditionalAttackDamage(actor, other, effect.value,
                                         effect.operation == "attack_splash" ? attackAuras : null);
-                                    if (effect.operation == "attack_splash")
+                                    if (effect.operation == "attack_splash" || independentAdditionalDamage)
                                         ProjectAdditionalDamage(actor, other, splash, attackAuras, limitedDamage);
                                     else
                                         ProjectDamage(actor, other, splash, BattleHitKind.None);
@@ -835,10 +837,15 @@ namespace AstralOath.Shared.Battle
                             continue;
                     }
 
+                    List<(Unit Target, int Received, int Nail)> areaFollowUps = null;
                     if (effect.operation == "damage")
                     {
                         attackAuras ??= new AttackAuras(this, multiTargetAttack, allTargetAttack, actor);
                         currentAttackAuras = attackAuras;
+                        // 群攻先命中所有目标，避免首个目标的诅咒在其他目标受击前消耗护盾或将其击杀。
+                        if (independentAdditionalDamage && multiTargetAttack &&
+                            units.Any(u => u.Has(BattleStatusKind.Curse) || u.Has(BattleStatusKind.MagicNail)))
+                            areaFollowUps = new List<(Unit, int, int)>();
                     }
 
                     foreach (var target in Recipients(effect.recipient, actor, targets))
@@ -887,7 +894,7 @@ namespace AstralOath.Shared.Battle
                             attackRateOverride, SkillModifier(program, "ignore_resistance", actor, target, multiTargetAttack, fullResource: fullResource) > 0,
                             missingTargetsBonus, fullResource, limitedDamage, target == highestHealth ? healthPenetration : 0,
                             nullifiedTargets, healthLostBeforeCast, attackAuras,
-                            weightedAttack?.operation == "weighted_critical_variant");
+                            weightedAttack?.operation == "weighted_critical_variant", areaFollowUps);
                         if (previousReadiness > 0 && target.Readiness == 0)
                         {
                             readinessDrained ??= new HashSet<string>(StringComparer.Ordinal);
@@ -919,6 +926,23 @@ namespace AstralOath.Shared.Battle
                             attackCritical = true;
                             criticallyHit ??= new HashSet<string>(StringComparer.Ordinal);
                             criticallyHit.Add(target.Id);
+                        }
+                    }
+                    if (areaFollowUps != null)
+                    {
+                        foreach (var pending in areaFollowUps)
+                        {
+                            if (pending.Nail > 0 && pending.Target.Alive)
+                            {
+                                ProjectAdditionalDamage(actor, pending.Target, pending.Nail, attackAuras, limitedDamage);
+                                if (!pending.Target.Alive && actor.Side != pending.Target.Side)
+                                {
+                                    defeated.Add(pending.Target.Id);
+                                    defeatedTarget = true;
+                                }
+                            }
+                            if (actor.Side != pending.Target.Side && pending.Received > 0)
+                                ApplyCurseDamage(pending.Target, pending.Received, attackAuras, limitedDamage);
                         }
                     }
                 }
@@ -1109,6 +1133,7 @@ namespace AstralOath.Shared.Battle
             /// <param name="healthLostBeforeCast">int，施法者在施法前已损失的生命值。</param>
             /// <param name="attackAuras">AttackAuras，本次攻击使用的光环快照。</param>
             /// <param name="weightedCritical">bool，本次抽取到的攻击变体是否必定暴击。</param>
+            /// <param name="areaFollowUps">群攻本段结束后按序处理的目标、受击量和魔法钉追加伤害。为空时直接处理。</param>
             /// <returns>实际扣血量、攻击吸血基数，非伤害效果均为零。</returns>
             private (int HealthLost, int LifestealBasis) ApplyEffect(Unit actor, Unit target, BattleCatalogData.SkillRow skill, BattleCatalogData.EffectRow effect,
                 Modifiers modifiers, bool soulBurn, BattleHitKind lastHit, Dictionary<string, BattleHitKind> hit,
@@ -1116,7 +1141,8 @@ namespace AstralOath.Shared.Battle
                 bool speedVariant = false, bool speedBuffed = false, int attackRateOverride = 0,
                 bool conditionalIgnoreResistance = false, int missingTargetsBonus = 0, bool fullResource = false,
                 Dictionary<string, int> limitedDamage = null, int healthTargetPenetration = 0, HashSet<string> nullifiedTargets = null,
-                int healthLostBeforeCast = 0, AttackAuras attackAuras = null, bool weightedCritical = false)
+                int healthLostBeforeCast = 0, AttackAuras attackAuras = null, bool weightedCritical = false,
+                List<(Unit Target, int Received, int Nail)> areaFollowUps = null)
             {
                 int bonusChance = ChanceBonus(effect, actor, target);
                 int burnChance = soulBurn && effect.phase == "after_hit"
@@ -1258,10 +1284,16 @@ namespace AstralOath.Shared.Battle
                             ProjectDamage(target, actor, Math.Min(target.MaximumHealth, ScaleHealth(received.Damage, reflect)), BattleHitKind.None);
                             if (!actor.Alive) ResolveEnemyDefeats(target, 1);
                         }
-                        if (nail > 0 && target.Alive)
-                            ProjectAdditionalDamage(actor, target, AdditionalAttackDamage(actor, target, nail, attackAuras), attackAuras);
-                        if (actor.Side != target.Side && received.Damage > 0)
-                            ApplyCurseDamage(target, received.Damage, attackAuras, limitedDamage);
+                        int nailDamage = nail > 0 && target.Alive ? AdditionalAttackDamage(actor, target, nail, attackAuras) : 0;
+                        if (areaFollowUps != null)
+                            areaFollowUps.Add((target, received.Damage, nailDamage));
+                        else
+                        {
+                            if (nail > 0 && target.Alive)
+                                ProjectAdditionalDamage(actor, target, nailDamage, attackAuras, independentAdditionalDamage ? limitedDamage : null);
+                            if (actor.Side != target.Side && received.Damage > 0)
+                                ApplyCurseDamage(target, received.Damage, attackAuras, limitedDamage);
+                        }
                         var torrent = ResolveTorrent(actor, target,
                             skill.slot == 1 && !multiTargetAttack, received.Damage, received.HealthLost >= healthBeforeImpact,
                             attackAuras, limitedDamage);
@@ -1689,8 +1721,11 @@ namespace AstralOath.Shared.Battle
                 UpdateResourceNullifier(target);
             }
 
+            // source、target 是 Unit 来源与承伤者，damage 为 int 伤害，hit 为 BattleHitKind，limitedDamage 记录单次攻击已用额度。
+            // periodic 指 BattleStatusSnapshot 持续伤害，extinction 与 isAdditionalDamage 分别标识灭亡与独立追加。
+            // 返回含吸收的实际伤害、扣血量和吸血基数。独立追加各自判断限伤，不消耗或继承主击额度。
             private (int Damage, int HealthLost, int LifestealBasis) ProjectDamage(Unit source, Unit target, int damage, BattleHitKind hit,
-                Dictionary<string, int> limitedDamage = null, BattleStatusSnapshot periodic = null, bool extinction = false)
+                Dictionary<string, int> limitedDamage = null, BattleStatusSnapshot periodic = null, bool extinction = false, bool isAdditionalDamage = false)
             {
                 int healthBeforeDamage = target.Health;
                 bool invincible = target.Has(BattleStatusKind.Invincible);
@@ -1698,9 +1733,9 @@ namespace AstralOath.Shared.Battle
                 int limit = limitedDamage == null ? Basis : AttackDamageLimit(target);
                 if (limit < Basis)
                 {
-                    int alreadyApplied = limitedDamage.GetValueOrDefault(target.Id);
+                    int alreadyApplied = isAdditionalDamage ? 0 : limitedDamage.GetValueOrDefault(target.Id);
                     damage = Math.Min(damage, Math.Max(0, ScaleHealth(target.MaximumHealth, limit) - alreadyApplied));
-                    if (!invincible) limitedDamage[target.Id] = alreadyApplied + damage;
+                    if (!invincible && !isAdditionalDamage) limitedDamage[target.Id] = alreadyApplied + damage;
                 }
                 int floor = target.Has(BattleStatusKind.Immortality) ? 1 : 0;
                 bool lethalAfterBarrier = damage - (barrier?.Strength ?? 0) >= target.Health;
@@ -1758,7 +1793,7 @@ namespace AstralOath.Shared.Battle
                 return (damage, damage - absorb, damage);
 
                 void EmitDamage(int amount, bool prevented = false) => Changes.Add(periodic == null
-                    ? BattleChange.Damage(source.Id, target.Id, amount, hit, prevented)
+                    ? BattleChange.Damage(source.Id, target.Id, amount, hit, prevented, isAdditionalDamage)
                     : BattleChange.PeriodicDamage(periodic, target.Id, amount, prevented));
             }
 

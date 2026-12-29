@@ -208,8 +208,13 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => draft.Require<GameButton>("openRosterFilters").interactable,
                 "The roster did not become interactive after the reveal.");
             var scroll = draft.Require<ScrollRect>("roster");
-            var rollFirst = (RectTransform)Hero(draft, "roster", pool[0]).transform;
-            var rollThird = (RectTransform)Hero(draft, "roster", pool[2]).transform;
+            // 服务端英雄池顺序与按名称排列的滑条不同，按实际显示位置检验焦点。
+            var initialRows = scroll.content.Cast<RectTransform>()
+                .Where(row => row.gameObject.activeInHierarchy)
+                .OrderByDescending(row => row.anchoredPosition.y).Take(3).ToArray();
+            Assert.That(initialRows.Length, Is.EqualTo(3));
+            var rollFirst = initialRows[0];
+            var rollThird = initialRows[2];
             float rowStep = (rollFirst.anchoredPosition.y - rollThird.anchoredPosition.y) / 2f;
             Assert.That(-rollFirst.anchoredPosition.y, Is.GreaterThan(2f * rowStep), "First row must begin on the third slot.");
             Assert.That(rollFirst.localScale.x, Is.GreaterThan(rollThird.localScale.x));
