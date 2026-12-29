@@ -232,6 +232,7 @@ namespace AstralOath.Client.FoundationDemo
                     "/api/arena/tower/ranks/" + Uri.EscapeDataString(id) + "/" + division + "/claim", "{}", ct);
                 binder.FormationAssets = assets;
                 binder.ConfigureFormationFilter = ConfigureFormationSets;
+                binder.ShowImprints = (owner,map,ids,refresh) => ShowTowerImprints(owner,map,ids,refresh,Notice);
                 binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
                 binder.OpenRecords = ct => OpenBattleRecords(ct, fromSimulation: false);

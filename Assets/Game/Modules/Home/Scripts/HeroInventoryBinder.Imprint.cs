@@ -45,7 +45,23 @@ namespace AstralOath.Client.Home
             (growthState.items ?? Array.Empty<HeroGrowthItem>()).Where(x=>x.action=="imprint").ToArray();
         int MemoryHeroGold()=>growthState.imprintSourceGold;
         HomeHeroArt.Imprint MemoryTable => artwork[selected.templateId].imprint;
-        bool MemorySelf => growthState?.instanceId==selected.instanceId ? growthState.imprintSelf : selected.imprintSelf;
+        bool HasMemoryQuote => selected != null && growthState != null &&
+            growthState.instanceId == selected.instanceId && growthState.heroId == selected.templateId;
+        bool MemorySelf => HasMemoryQuote ? growthState.imprintSelf : selected.imprintSelf;
+
+        // hero（HeroInventoryItem）为名册实例，state（HeroGrowthState）为同一实例的服务端养成回执。
+        // 返回 bool，是否有刻印变化需要同步战斗力及装备页。相同模板的另一份英雄不能共用刻印。
+        static bool SyncImprint(HeroInventoryItem hero, HeroGrowthState state)
+        {
+            if (hero == null || state == null || hero.instanceId != state.instanceId || hero.templateId != state.heroId)
+                return false;
+            if (hero.imprintRank == state.imprintRank && hero.imprintUnlocked == state.imprintUnlocked &&
+                hero.imprintSelf == state.imprintSelf) return false;
+            hero.imprintRank = state.imprintRank;
+            hero.imprintSelf = state.imprintSelf;
+            hero.imprintUnlocked = state.imprintUnlocked;
+            return true;
+        }
         MatchCollection MemoryRows => Regex.Matches((MemorySelf ? MemoryTable?.focus : MemoryTable?.release) ?? "",
             @"(SSS|SS|S|A|B|C|D)\s+(\+[^\s]+)");
         int MemoryLimit()=>MemoryRows.Count;
@@ -85,10 +101,11 @@ namespace AstralOath.Client.Home
         Task<bool> ChangeImprintAsync(bool unlock,bool self) =>
             WriteMemoryAsync(new HeroGrowthCommand { action=unlock?"imprintUnlock":"imprintSwitch",imprintSelf=self });
 
+        // command（HeroGrowthCommand）为刻印、解锁或切换命令。返回 Task<bool>，本窗口收到匹配的有效回执时为 true。
         // 仅重试同一份尚未确认的报价，回执生效后才移除材料实例。动画不参与发奖或扣除。
         async Task<bool> WriteMemoryAsync(HeroGrowthCommand command)
         {
-            if(sending || selected==null || growthState?.instanceId!=selected.instanceId || growthApi==null)return false;
+            if(sending || !HasMemoryQuote || growthApi==null)return false;
             var id=selected.instanceId;
             var lifetime=screen;
             var token=lifetime.Token;
@@ -101,6 +118,10 @@ namespace AstralOath.Client.Home
                (pendingMemory.sourceInstanceIds??Array.Empty<string>()).SequenceEqual(command.sourceInstanceIds??Array.Empty<string>()))
                 command=pendingMemory;
             else command.requestId=Guid.NewGuid().ToString("N");
+            // 与转职共用英雄名册写入保护，阻止投递刷新把提交前的旧名册覆盖回来。
+            if(!formGate.Wait(0))return false;
+            ++growthRead;
+            ++formRevision;
             pendingMemory=command;
             pendingMemoryId=id;
             sending=true;
@@ -112,9 +133,7 @@ namespace AstralOath.Client.Home
                     return false;
                 pendingMemory=null;
                 growthState=updated;
-                selected.imprintRank=updated.imprintRank;
-                selected.imprintSelf=updated.imprintSelf;
-                selected.imprintUnlocked=updated.imprintUnlocked;
+                SyncImprint(selected,updated);
                 if(command.sourceInstanceIds?.Length>0 && snapshot?.heroes!=null)
                 {
                     snapshot.heroes=snapshot.heroes.Where(hero=>!command.sourceInstanceIds.Contains(hero.instanceId)).ToArray();
@@ -132,7 +151,11 @@ namespace AstralOath.Client.Home
                 if(screen==lifetime && !token.IsCancellationRequested)actionToast.Show(L("applyError"),lifetime);
                 return false;
             }
-            finally { if(screen==lifetime)sending=false; }
+            finally
+            {
+                if(screen==lifetime)sending=false;
+                formGate.Release();
+            }
         }
     }
 }

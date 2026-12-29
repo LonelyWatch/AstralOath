@@ -46,7 +46,8 @@ namespace AstralOath.Client.Dungeons
         public string[] activeSets=Array.Empty<string>(), filterEffects=Array.Empty<string>();
         public int level, maxLevel, stars, awakenings, combatPower;
         public int skillPlus;
-        public bool favorite, representative, imprintSelf;
+        public int imprintRank;
+        public bool favorite, representative, imprintSelf, imprintUnlocked;
         public Sprite face, card, role, element, imprintFormation;
     }
     [Serializable] public sealed class DungeonEnemyDto

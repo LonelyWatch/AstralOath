@@ -17,6 +17,70 @@ namespace AstralOath.Client.Tests
 {
     public sealed partial class HeroInventoryOnlineTests
     {
+        // 检查导入后的升光采样，防止仅时长正确的空音轨通过。无参数，无返回值。
+        [Test]
+        public void MemoryRiseHasAudibleSamplesBeforeResult()
+        {
+            var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(
+                "Assets/Game/Common/Res/Sounds/UiAscensionLight.wav");
+            Assert.That(clip, Is.Not.Null);
+            Assert.That(clip.length, Is.InRange(2.05f, 2.11f));
+            var samples = new float[clip.samples * clip.channels];
+            Assert.IsTrue(clip.GetData(samples, 0));
+            Assert.That(samples.Average(sample => sample * sample), Is.GreaterThan(.0001f));
+        }
+
+        // 复现同名英雄刻印。无参数，返回 IEnumerator 等待选择、撤回、确认、回执和结果页。
+        [UnityTest, Timeout(35000)]
+        public IEnumerator MemoryPreviewTracksBloomReturnsAndSubmission()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => System.Threading.Tasks.Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire();
+            wire.Copy.transferFlower = "ma_elemental_3";
+            wire.Copy.transferFlowers = 4;
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            Transform Find(string name) => roster.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == NodeLabel.Format(name));
+            GameButton Button(string name) => Find(name)?.GetComponentInChildren<GameButton>();
+            void Tap(string name) => Click(Button(name), name);
+            Click(roster, "growthHeroTab");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
+            Click(roster, "growthOpenimprint");
+            yield return Wait(() => Button("MemorySource0") && Button("MemorySource0").IsInteractable(), "Source");
+            Assert.That(Find("BloomCount2"), Is.Not.Null, "Hero mode must show all three returned bloom tiers.");
+            Assert.That(Find("BloomCount2").GetComponent<GameText>().text, Is.EqualTo("0"));
+            for (int i = 0; i <= 9; i++)
+                Assert.That(Find("StatName" + i).GetComponent<GameText>().text, Is.Not.Empty, "Missing stat " + i);
+            Tap("MemorySource0");
+            Assert.That(Find("BloomCount2").GetComponent<GameText>().text, Is.EqualTo("4"));
+            Assert.That(Find("BloomCount0").GetComponent<GameText>().text, Is.EqualTo("0"));
+            Tap("MemoryChosen0");
+            Assert.That(Find("BloomCount2").GetComponent<GameText>().text, Is.EqualTo("0"));
+            Tap("MemoryMode");
+            Assert.That(Find("BloomCount2"), Is.Null);
+            Assert.That(Find("MemoryHint").GetComponent<GameText>().text, Does.Contain("暂无"));
+            Tap("MemoryMode");
+            Tap("MemorySource0");
+            Tap("MemorySubmit");
+            var prompt = roster.Require<BindingMap>("transferQuestion");
+            yield return Wait(() => prompt.Require<GameButton>("confirm").IsInteractable(), "Confirm");
+            Assert.That(prompt.Require<GameText>("body").text, Does.Contain("× 4"));
+            Click(prompt, "confirm");
+            yield return Wait(() => wire.Writes == 1, "Write");
+            Assert.That(Find("MemoryLight"), Is.Null);
+            wire.Accept.TrySetResult(true);
+            yield return Wait(() => Find("MemoryLight"), "Flight");
+            Assert.That(Find("MemoryStreak"), Is.Not.Null);
+            yield return Wait(() => Button("MemoryDismiss") && Button("MemoryDismiss").IsInteractable(), "Result");
+            Assert.That(Find("MemoryRefund").GetComponent<GameText>().text, Does.Contain("× 4"));
+            Assert.That(wire.Writes, Is.EqualTo(1));
+            Tap("MemoryDismiss");
+            yield return Wait(() => !Find("MemoryResult"), "Dismiss");
+            Assert.That(Find("MemoryHint").GetComponent<GameText>().text, Does.Contain("暂无"));
+        }
+
         private static HeroInventoryApi ImprintApi(BindingScope scope)
         {
             string token=Environment.GetEnvironmentVariable("ASTRAL_GROWTH_FIXTURE");

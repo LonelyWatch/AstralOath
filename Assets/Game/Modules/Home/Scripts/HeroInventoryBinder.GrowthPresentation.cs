@@ -64,7 +64,7 @@ namespace AstralOath.Client.Home
             int focusCount=PaintImprintColumn("focus",imprint?.selfStat,imprint?.focus);
             PaintImprintEffects(releaseCount,focusCount);
             var list=G<ScrollRect>("imprintScroll");
-            list.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Math.Max(1,Math.Max(releaseCount,focusCount))*90);
+            list.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Math.Max(1,Math.Max(releaseCount,focusCount))*HeroInventory.ImprintRowPitch);
             list.verticalNormalizedPosition=1;
         }
 
@@ -174,7 +174,10 @@ namespace AstralOath.Client.Home
             Caption("capAfter",higherCap?nextCap.ToString():"");
             PaintStatComparison(art,state.level,state.stars,preview.level,newStars);
             Icon("trainingImprint",MemoryMark(growthState.imprintRank));
-            G<Image>("trainingImprint").color=MemoryColor(growthState.imprintRank);
+            var imprint = G<Image>("trainingImprint");
+            imprint.color=MemoryColor(state.imprintRank);
+            var imprintLock=imprint.transform.parent.Find(NodeLabel.Path("Memory imprint lock"));
+            if(imprintLock)imprintLock.gameObject.SetActive(state.imprintRank==0);
             Caption("trainingImprintStat",growthState.imprintRank>0 ? MemoryBonus(growthState.imprintRank) : L("imprintUnavailable"));
             Caption("itemHeading",promote?L("bloomHeading"):L("penguinHeading")+"  "+
                 materials.Sum(m=>(decimal)m.quantity).ToString("N0",CultureInfo.InvariantCulture));
@@ -259,11 +262,15 @@ namespace AstralOath.Client.Home
         }
 
         static readonly string[] GrowthStats={"power","attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"};
+        // index 为当前属性行编号，0 表示战斗力。返回对应本地化名称，不依赖升级页是否打开过。
+        string GrowthStatTitle(int index) => index == 0 ? L("power")
+            : locale.Resolve(TextPrefix + "stat." + (index == GrowthStats.Length ? "dualAttack" : GrowthStats[index]));
+
         void PaintStatComparison(HomeHeroArt.Hero art,int level,int stars,int targetLevel,int targetStars)
         {
             int[] before=GrowthStatsAt(art,level,stars,growthState.awakenings);
             int[] after=GrowthStatsAt(art,targetLevel,targetStars,growthState.awakenings);
-            Caption("powerLabel",L("power"));
+            Caption("powerLabel",GrowthStatTitle(0));
             Caption("powerValues",Num(before[0]));
             Caption("powerAfter",before[0]!=after[0]?Num(after[0]):"");
             G<Image>("powerArrow").enabled=before[0]!=after[0];
@@ -274,7 +281,7 @@ namespace AstralOath.Client.Home
                 int projected=dual?current:after[i];
                 string FormatStat(int value)=>i<5?value.ToString(CultureInfo.InvariantCulture):
                     (value/100m).ToString("0.0#",CultureInfo.InvariantCulture)+"%";
-                Caption("statName"+i,locale.Resolve(TextPrefix+"stat."+(dual?"dualAttack":GrowthStats[i])));
+                Caption("statName"+i,GrowthStatTitle(i));
                 Caption("statBefore"+i,FormatStat(current));
                 Caption("statAfter"+i,current!=projected?FormatStat(projected):"");
                 G<Image>("statArrow"+i).enabled=current!=projected;
@@ -741,6 +748,7 @@ namespace AstralOath.Client.Home
                     resultStart=await PlayPromotionLight(trainingPortrait,token);
                 if(selected?.instanceId!=id)return;
                 growthState=updated;selected.level=updated.level;selected.stars=updated.stars;selected.awakenings=updated.awakenings;
+                SyncImprint(selected,updated);
                 if(updated.skills!=null)selected.skillPlus=updated.skills.Sum(s=>s.rank);
                 pendingCommand=null;ingredients.Clear();promotionItemId=null;
                 if(request.action=="promote")
@@ -786,6 +794,7 @@ namespace AstralOath.Client.Home
                     var state=await growthApi.FetchGrowthAsync(id,token);
                     if(token.IsCancellationRequested || selected?.instanceId!=id)return;
                     growthState=state;pendingCommand=null;ingredients.Clear();promotionItemId=null;
+                    SyncImprint(selected,state);
                     SetGrowthTopBar(section,state);
                 }
                 catch(Exception error) when(!token.IsCancellationRequested)

@@ -24,6 +24,98 @@ namespace AstralOath.Client.Tests
     public sealed class RosterLayerTests
     {
         GameObject host,ownedEvents;BindingScope scope;BindingMap page,formation,panel;EventSystem events;
+        // 无参数，返回 IEnumerator。验证刻印在异步回执后再改颜色、数值和合计战力，重开不回滚。
+        [UnityTest] public IEnumerator DungeonFormationImprintSwitchesOnlyAfterReceipt()
+        {
+            var hero = new DungeonHeroDto {instanceId="a",templateId="c1001",name="A",level=1,stars=3,combatPower=100,formationEffect="HP +5%"};
+            hero.imprintRank=1;
+            hero.imprintUnlocked=true;
+            var result = new TaskCompletionSource<DungeonHeroDto>();
+            int writes = 0;
+            var opening = Open(configure: services =>
+            {
+                services.ReadHeroes = _ => Task.FromResult(new[] { hero });
+                services.ApplyImprint = (row, self, token) =>
+                {
+                    Assert.That(row.instanceId,Is.EqualTo("a"));
+                    Assert.That(self,Is.True);
+                    writes++;
+                    return result.Task;
+                };
+            });
+            while(!opening.IsCompleted)yield return null;
+            opening.GetAwaiter().GetResult();
+            formation.Require<GameButton>("formationEffects").onClick.Invoke();
+            var effects=page.Require<BindingMap>("effectPanel");
+            var focus=effects.Require<GameObject>("modePanel0").transform.Find("Focus").GetComponent<GameButton>();
+            Assert.That(focus && focus.IsInteractable(),Is.True,"已解锁队员应能直接切换自身刻印");
+            focus.onClick.Invoke();
+            focus.onClick.Invoke();
+            Assert.That(writes,Is.EqualTo(1));
+            Assert.That(effects.Require<GameText>("effect0").text,Is.EqualTo("HP +5%"));
+            Assert.That(formation.Require<GameText>("teamSize").text,Is.EqualTo("100"));
+            result.SetResult(new DungeonHeroDto{instanceId="a",templateId="c1001",imprintRank=1,imprintUnlocked=true,imprintSelf=true,formationEffect="ATK +5%",combatPower=127});
+            yield return null;
+            Assert.That(effects.Require<GameText>("effect0").text,Is.EqualTo("ATK +5%"));
+            Assert.That(formation.Require<GameText>("teamSize").text,Is.EqualTo("127"));
+            effects.Require<GameButton>("close").onClick.Invoke();
+            formation.Require<GameButton>("formationEffects").onClick.Invoke();
+            Assert.That(effects.Require<GameText>("effect0").text,Is.EqualTo("ATK +5%"));
+        }
+
+        // 无参数，返回 IEnumerator。验证碎片不足与取消均不提交，解锁只写一次，失败保留现状，重试可免费切回。
+        [UnityTest] public IEnumerator DungeonFormationUnlockUsesOneConfirmedQuote()
+        {
+            var hero=new DungeonHeroDto{instanceId="a",templateId="c1001",name="A",level=1,stars=3,combatPower=100,imprintRank=1,formationEffect="HP +5%"};
+            int quotes=0,writes=0;
+            BindingMap question=null;
+            var opening=Open(configure:services=>
+            {
+                services.ReadHeroes=_=>Task.FromResult(new[]{hero});
+                services.ReadImprintUnlock=(row,token)=>
+                {
+                    quotes++;
+                    Action<BindingMap,BindingScope> decorate=(map,owner)=>question=map;
+                    return Task.FromResult(quotes==1?("NoShard",(Action<BindingMap,BindingScope>)null):((string)null,decorate));
+                };
+                services.ApplyImprint=(row,self,token)=>
+                {
+                    ++writes;
+                    if(writes==2)throw new InvalidOperationException("Simulated rejection.");
+                    return Task.FromResult(new DungeonHeroDto{instanceId=row.instanceId,templateId=row.templateId,imprintRank=1,
+                        imprintUnlocked=true,imprintSelf=self,formationEffect=self?"ATK +5%":"HP +5%",combatPower=self?127:100});
+                };
+            });
+            while(!opening.IsCompleted)yield return null;
+            opening.GetAwaiter().GetResult();
+            formation.Require<GameButton>("formationEffects").onClick.Invoke();
+            var effects=page.Require<BindingMap>("effectPanel");
+            var self=effects.Require<GameObject>("modePanel0").transform.Find("Focus").GetComponent<GameButton>();
+            var team=effects.Require<Image>("mode0").GetComponent<GameButton>();
+            self.onClick.Invoke();
+            Assert.That(effects.Require<GameText>("description").text,Is.EqualTo("NoShard"));
+            Assert.That(question,Is.Null);
+            self.onClick.Invoke();
+            Assert.That(question&&question.gameObject.activeInHierarchy,Is.True);
+            question.Require<GameButton>("cancel").onClick.Invoke();
+            yield return null;
+            Assert.That(writes,Is.Zero);
+            self.onClick.Invoke();
+            question.Require<GameButton>("confirm").onClick.Invoke();
+            yield return null;
+            Assert.That(writes,Is.EqualTo(1));
+            Assert.That(hero.imprintSelf&&hero.imprintUnlocked,Is.True);
+            team.onClick.Invoke();
+            Assert.That(writes,Is.EqualTo(2));
+            Assert.That(hero.imprintSelf,Is.True);
+            Assert.That(formation.Require<GameText>("teamSize").text,Is.EqualTo("127"));
+            team.onClick.Invoke();
+            Assert.That(writes,Is.EqualTo(3));
+            Assert.That(hero.imprintSelf,Is.False);
+            Assert.That(quotes,Is.EqualTo(3));
+            Assert.That(formation.Require<GameText>("teamSize").text,Is.EqualTo("100"));
+        }
+
         string inspectedInstance;
         TaskCompletionSource<bool> heroClosed;
         // 无参，返回 IEnumerator。依次进入阵型效果、场上英雄详情、名册搜索并检查清除、确认和逐层返回。
@@ -256,8 +348,8 @@ namespace AstralOath.Client.Tests
             }
             finally{camera.targetTexture=null;RenderTexture.ReleaseTemporary(target);Object.DestroyImmediate(camera.gameObject);}
         }
-        // Camera camera 是可选截图相机，普通用例保持轻量服务。返回 Task，等待准备界面及首帧完成。
-        async Task Open(Camera camera=null)
+        // Camera camera 是可选截图相机，Action<DungeonUiServices> configure 可覆盖接口以注入名册与回执。返回 Task，等待准备界面及首帧完成。
+        async Task Open(Camera camera=null,Action<DungeonUiServices> configure=null)
         {
             if(Debug.isDebugBuild)LogAssert.Expect(LogType.Log,new System.Text.RegularExpressions.Regex(@"^ASTRAL_DUNGEON_READY dataMs=\d+ artMs=\d+ bindingMs=\d+ totalMs=\d+$"));
             events=EventSystem.current;if(!events){ownedEvents=new GameObject("RosterEvents",typeof(EventSystem));events=ownedEvents.GetComponent<EventSystem>();}
@@ -324,6 +416,7 @@ namespace AstralOath.Client.Tests
                     AccountHeader.Amount(header,"energy",3628,205);AccountHeader.Amount(header,"gold",980632050);AccountHeader.Amount(header,"crystals",1110476);
                 };
             }
+            configure?.Invoke(services);
             await new DungeonReadyBinder(new DungeonReady(page),copy,services,()=>Task.CompletedTask).OpenAsync(scope,stage);
             if(camera)Assert.That(firstFrame!=null&&await firstFrame,Is.True);
         }

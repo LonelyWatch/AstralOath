@@ -390,15 +390,15 @@
     },
     {
       "key": "dungeon.formationEffects",
-      "text": "应用献身技能效果的位置"
+      "text": "刻印记忆效果"
     },
     {
       "key": "dungeon.formationExplanation",
-      "text": "队伍只应用已经解锁且符合位置要求的刻印效果。"
+      "text": "点击英雄旁的图标，可切换开放型刻印与自身刻印。"
     },
     {
       "key": "dungeon.effectUnavailable",
-      "text": "暂无可用的刻印效果信息"
+      "text": "尚未开启刻印"
     },
     {
       "key": "dungeon.otherEnemies",

@@ -379,6 +379,12 @@ namespace AstralOath.Client.Home
                 var state=await growthApi.FetchGrowthAsync(next.instanceId,lifetime.Token);
                 lifetime.Token.ThrowIfCancellationRequested();
                 if(read!=growthRead || screen!=lifetime)return;
+                if(state?.instanceId!=next.instanceId || state.heroId!=next.templateId)
+                {
+                    Caption("status",L("loadError"));
+                    return;
+                }
+                SyncImprint(next,state);
                 growthState=state;selectedGrowthId=next.instanceId;
                 ingredients.Clear();promotionItemId=null;
                 StopPenguinLights();
@@ -399,6 +405,7 @@ namespace AstralOath.Client.Home
             finally{if(read==growthRead && controls)controls.interactable=true;}
         }
 
+        // id（string）为当前英雄的实例编号。返回 Task，新养成数据同步到该实例及详情后完成。
         async Task LoadOverview(string id)
         {
             var opening=screen;
@@ -408,13 +415,19 @@ namespace AstralOath.Client.Home
             {
                 var state=await growthApi.FetchGrowthAsync(id,opening.Token);
                 if (version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
-                if (state.instanceId != id) return;
+                if (state?.instanceId != id) return;
                 if (state.heroId != selected.templateId && artwork.ContainsKey(state.heroId))
                 {
                     ApplyHeroForm(state);
                     return;
                 }
+                if (state.heroId != selected.templateId) return;
                 growthState=state;
+                if (SyncImprint(selected,state))
+                {
+                    SetDetailStats();
+                    ShowCards();
+                }
                 RefreshGrowthOverview(artwork[selected.templateId]);
             }
             catch(OperationCanceledException) when(opening.Token.IsCancellationRequested) {}
@@ -446,7 +459,7 @@ namespace AstralOath.Client.Home
                 Node("imprintModal").SetActive(true);
                 PaintImprint(artwork[selected.templateId]);
                 var enter=fadeGrowth(Node("imprintModal"),true);
-                if(growthApi!=null && growthState?.instanceId!=id)
+                if(growthApi!=null && !HasMemoryQuote)
                 {
                     await LoadOverview(id);
                     if(opening==screen && selected?.instanceId==id && Node("imprintModal").activeSelf)
@@ -484,7 +497,18 @@ namespace AstralOath.Client.Home
                 var state=await growthApi.FetchGrowthAsync(id,opening.Token);
                 opening.Token.ThrowIfCancellationRequested();
                 if(version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
+                if(state?.instanceId!=id || state.heroId!=selected.templateId)
+                {
+                    ShowStatus("loadError");
+                    return;
+                }
                 selectedGrowthId=id;growthState=state;
+                if(SyncImprint(selected,state))
+                {
+                    SetDetailStats();
+                    ShowCards();
+                    RefreshGrowthOverview(artwork[selected.templateId]);
+                }
                 if(section=="level" && state.level>=state.levelCap && state.stars<6) section="promotion";
                 chosenNode=Math.Min(state.awakenings,5);
                 Caption("status","");SetGrowthTopBar(section,state);PaintGrowth();

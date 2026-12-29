@@ -17,6 +17,7 @@ namespace AstralOath.Client.Arena
     {
         public Action<RosterFilterControls> ConfigureFormationFilter { private get; set; }
         public Action<CancellationToken> RefreshAccountWallet { private get; set; }
+        public Func<BindingScope,BindingMap,string[],Action<string,int>,Task> ShowImprints { private get; set; }
 
         private void PaintFormationFooter(BindingMap ui,TowerStageDto stage)
         {
@@ -99,12 +100,14 @@ namespace AstralOath.Client.Arena
             var labels=new[]{"playerRank","playerName","playerTier"}.Select(k=>ui.Require<GameText>(k).rectTransform).ToArray();
             var origins=labels.Select(r=>r.anchoredPosition).ToArray();
             scope.Add(()=>{if(native)native.PlacePlayerLabels(0);else for(int i=0;i<labels.Length;i++)if(labels[i])labels[i].anchoredPosition=origins[i];});
+            TeamFormationBinder controller=null;
             var options=new TeamFormationOptions
             {
                 Copy=new FormationCopy{defaultSquad=locale.Resolve("tower.default_squad"),duplicateHero=locale.Resolve("tower.duplicate_hero"),
                     saveRetry=locale.Resolve("tower.save_retry"),squadFull=locale.Resolve("tower.squad_full"),renameRules=locale.Resolve("tower.rename_rules"),
                     invalidSquadName=locale.Resolve("tower.invalid_squad_name"),search=locale.Resolve("arena.search")},
                 Rendering=rendering,CanRename=true,CanStart=()=>pageData.flags>=1,
+                ShowEffects=ShowImprints==null?null:slots=>ShowImprints(scope,ui,slots,controller.SetHeroPower),
                 SaveSquad=(row,ct)=>saveSquad(new TowerSquadDto{number=row.number,name=row.name,heroInstanceIds=(string[])row.heroInstanceIds.Clone()},ct),
                 SelectSquad=selectSquad,AddSquad=addSquad==null?null:async ct=>FormationRows(await addSquad(ct)),
                 Start=(ids,ct)=>Begin(stage,ids),Back=()=>{windows.CloseOverlay(TeamWindow);return Task.CompletedTask;},BackButton=ui.Require<GameButton>("back"),
@@ -126,7 +129,7 @@ namespace AstralOath.Client.Arena
                     if(native)native.PlacePlayerLabels(inset);else for(int i=0;i<labels.Length;i++)labels[i].anchoredPosition=origins[i]+Vector2.right*inset;
                 }
             };
-            var controller=sharedFormation=new TeamFormationBinder(new TeamFormation(shared),options);
+            controller=sharedFormation=new TeamFormationBinder(new TeamFormation(shared),options);
             scope.Add(()=>{if(ReferenceEquals(sharedFormation,controller))sharedFormation=null;});
             await controller.OpenAsync(scope,records,FormationRows(saved));
             foreach(string action in new[]{"bag","more","notifications","help"})

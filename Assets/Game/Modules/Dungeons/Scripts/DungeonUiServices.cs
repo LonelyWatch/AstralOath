@@ -24,6 +24,8 @@ namespace AstralOath.Client.Dungeons
         public Func<DungeonStageDto, BindingScope, Task<DungeonEnemyDto[]>> ReadEnemies;
         public Func<DungeonHeroDto, RawImage, BindingScope, Task> ShowModel, ShowMvp;
         public Func<DungeonHeroDto,Image,BindingScope,Task> BindAvatar;
+        public Func<DungeonHeroDto,CancellationToken,Task<(string rejection,Action<BindingMap,BindingScope> decorate)>> ReadImprintUnlock;
+        public Func<DungeonHeroDto,bool,CancellationToken,Task<DungeonHeroDto>> ApplyImprint;
         public Action<BindingMap, BindingScope> BindHeader;
         public Action<BindingMap, long, int> ShowEnergy;
         public Action<BindingScope, Action<long, int>> BindEnergyChanges;

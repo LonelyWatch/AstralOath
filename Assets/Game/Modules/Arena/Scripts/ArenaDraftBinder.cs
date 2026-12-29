@@ -146,6 +146,30 @@ namespace AstralOath.Client.Arena
                 positions[index].Model = card.Require<RawImage>("model");
                 modelSurfaces[index] = new ArenaDraftPortrait(positions[index].Model, miniature: true);
             }
+            FitFormationHits();
+        }
+
+        // 按同一阵型父节点下的实际脚位分隔透明点击区，保留小人、地圈和前后遮挡。无参数，无返回值。
+        private void FitFormationHits()
+        {
+            Image Hit(int index) => positions[index].Button.GetComponent<Image>();
+            var front = Hit(0);
+            var lower = Hit(1);
+            var upper = Hit(2);
+            var back = Hit(3);
+            var f = front.rectTransform.anchoredPosition;
+            var b = back.rectTransform.anchoredPosition;
+            var l = lower.rectTransform.anchoredPosition;
+            var u = upper.rectTransform.anchoredPosition;
+            float leftEdge = (b.x + Mathf.Min(l.x, u.x)) * .5f;
+            float rightEdge = (f.x + Mathf.Max(l.x, u.x)) * .5f;
+            // 下方角色在前，头部与上方角色脚部重叠，分界保留下方角色的肩部和上方角色的换位按钮。
+            float split = Mathf.Lerp(l.y, u.y, 2f / 3f);
+            var half = front.rectTransform.rect.size * .5f;
+            front.raycastPadding = new Vector4(half.x + rightEdge - f.x, 0, 0, 0);
+            back.raycastPadding = new Vector4(0, 0, half.x + b.x - leftEdge, 0);
+            lower.raycastPadding = new Vector4(half.x + leftEdge - l.x, 0, half.x + l.x - rightEdge, half.y + l.y - split);
+            upper.raycastPadding = new Vector4(half.x + leftEdge - u.x, half.y + split - u.y, half.x + u.x - rightEdge, 0);
         }
 
         public Task OpenAsync(ArenaDraftState initial, BindingScope owner)

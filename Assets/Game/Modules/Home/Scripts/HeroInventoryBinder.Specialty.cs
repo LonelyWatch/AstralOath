@@ -194,6 +194,7 @@ namespace AstralOath.Client.Home
         static bool IsFormReadFailure(Exception error) => error is IOException or HttpRequestException
             or InvalidDataException or OperationCanceledException;
 
+        // state（HeroGrowthState）为已确认的转职回执。返回 void，将形态与刻印同步到相应的英雄实例。
         void ApplyHeroForm(HeroGrowthState state)
         {
             var item = snapshot?.heroes?.FirstOrDefault(h => h.instanceId == state.instanceId);
@@ -202,6 +203,7 @@ namespace AstralOath.Client.Home
             item.level = state.level;
             item.stars = state.stars;
             item.awakenings = state.awakenings;
+            SyncImprint(item, state);
             selectedGrowthId = preferredRosterId = state.instanceId;
             growthState = state;
             var query = view.Search.text.Trim();

@@ -432,6 +432,9 @@ namespace AstralOath.Client.Home
         }
 
         // Two imprint columns retain90-unit rows while their shared card follows the window.
+        internal const float ImprintRowPitch = 84f;
+
+        // growth（BindingMap）为养成页面。返回 void，统一刻印两列、按钮及滚动行间距。
         internal void LayoutGrowthImprint(BindingMap growth)
         {
             var scroll=growth.Require<ScrollRect>("imprintScroll");var face=(RectTransform)scroll.transform.parent;var card=(RectTransform)face.parent;
@@ -447,28 +450,42 @@ namespace AstralOath.Client.Home
                 var span=new Vector2(right-left,upper-bottom);rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
                 rect.sizeDelta=Vector2.Scale(size,span);rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
             }
-            Region(card,.247f,.079f,.506f,.838f);
-            Region(Child(face,"Title"),.04f,.032f,.92f,.085f);
-            Region(Child(face,"Explanation"),.06f,.126f,.88f,.08f);
-            Region(Child(face,"SectionDivider"),.045f,.211f,.91f,.006f);
-            Region(Child(face,"SelectDedication"),.061f,.203f,.85f,.072f);
-            Region(Field("imprintSummary"),.06f,.265f,.88f,.078f);
-            Region((RectTransform)scroll.transform,.035f,.557f,.93f,.43f);
-            foreach(var column in new[]{("release","Release",.042f),("focus","Focus",.519f)})
+            // 录屏的内容区为 2464 × 1200。横屏宽度变化时保留弹窗比例，不拉伸两列间距。
+            var host=((RectTransform)card.parent).rect.size;
+            float width=Mathf.Min(.94f,1.032f*host.y/host.x);
+            Region(card,.498f-width*.5f,.076f,width,.842f);
+            Region(Child(face,"Title"),.04f,.030f,.92f,.085f);
+            Child(face,"Title").GetComponent<GameText>().fontStyle = FontStyles.Bold;
+            Region(Child(face,"Explanation"),.06f,.101f,.88f,.08f);
+            Child(face,"Explanation").GetComponent<GameText>().color=new Color32(168,202,209,255);
+            var rule=Child(face,"SectionDivider").GetComponent<Image>();
+            rule.type=Image.Type.Sliced;
+            Region(rule.rectTransform,.045f,.167f,.91f,.0175f);
+            Region(Child(face,"SelectDedication"),.061f,.190f,.85f,.072f);
+            var heading=Child(face,"SelectDedication").GetComponent<GameText>();
+            heading.fontStyle=FontStyles.Bold;
+            heading.fontSize=35;
+            Region(Field("imprintSummary"),.066f,.241f,.88f,.078f);
+            Region((RectTransform)scroll.transform,.038f,.563f,.919f,.425f);
+            foreach(var column in new[]{("release","Release",.042f),("focus","Focus",.522f)})
             {
                 string key=column.Item1;float x=column.Item3;
-                Region(Under(Field(key+"Mark"),face),x,.371f,.071f,.077f);
-                Region(Under(Field(key+"Lock"),face),x+.046f,.411f,.033f,.042f);
+                Region(Under(Field(key+"Mark"),face),x,.368f,.071f,.077f);
+                Region(Under(Field(key+"Lock"),face),x+.046f,.405f,.033f,.042f);
                 var choice=Child(face,key=="release"?"MemoryRelease":"MemorySelf");
-                Region(Child(face,column.Item2+"Title"),x+.080f,.371f,choice ? .17f : .34f,.075f);
-                if(choice)Region(choice,x+.251f,.364f,.184f,.08f);
-                Region(Child(face,column.Item2+"Description"),x,.458f,.442f,.085f);
+                Region(Child(face,column.Item2+"Title"),x+.082f,.368f,choice ? .16f : .34f,.075f);
+                if(choice)Region(choice,x+.248f,.362f,.186f,.083f);
+                Region(Child(face,column.Item2+"Description"),x,.464f,.44f,.089f);
                 for(int i=0;i<7;i++)
                 {
                     var row=Field(key+"Row"+i);
-                    Region(Under(Field(key+"Rank"+i),row),.001f,.17f,.125f,.64f);
-                    Region(Under(Field(key+"Stat"+i),row),.139f,.22f,.062f,.54f);
-                    Region(Field(key+"Value"+i),.218f,.04f,.774f,.93f);
+                    row.sizeDelta=new Vector2(-22,76);
+                    row.anchoredPosition=new Vector2(key=="release"?-12:12,-ImprintRowPitch*i);
+                    Region(Under(Field(key+"Rank"+i),row),.018f,.28f,.128f,.44f);
+                    growth.Require<Image>(key+"Rank"+i).preserveAspect=true;
+                    Region(Under(Field(key+"Stat"+i),row),.174f,.18f,.093f,.64f);
+                    Region(Field(key+"Value"+i),.294f,.04f,.698f,.93f);
+                    growth.Require<GameText>(key+"Value"+i).fontSize=26;
                 }
             }
             Region(Child(card.parent,"Close"),.3f,.936f,.4f,.055f);

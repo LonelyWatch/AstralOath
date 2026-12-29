@@ -21,6 +21,9 @@ namespace AstralOath.Client.Common
         Func<bool> busy;
         Action<bool> rosterVisibility;
         Action refreshStart;
+        Action<string,int> setPower;
+        // instanceId 为英雄实例编号，power 为服务端快照重新计算的个人战力。返回 void，不改变队伍、焦点和站位。
+        public void SetHeroPower(string instanceId,int power)=>setPower?.Invoke(instanceId,power);
         // 外部入场条件变化时，仅重新判断开始按钮，不改变队伍、选中项或名册位置。无参数，返回 void。
         public void RefreshStartAvailability()=>refreshStart?.Invoke();
         public TeamFormationBinder(TeamFormation view,TeamFormationOptions options)
@@ -104,7 +107,7 @@ namespace AstralOath.Client.Common
             var seatArt=ui.Require<Image>("seatAdd").sprite;
             bool adding=false;
             busy=()=>adding;
-            scope.Add(()=>{flush=null;fillEmpty=null;busy=null;rosterVisibility=null;refreshStart=null;options.RenameBackChanged?.Invoke(null);});
+            scope.Add(()=>{flush=null;fillEmpty=null;busy=null;rosterVisibility=null;refreshStart=null;setPower=null;options.RenameBackChanged?.Invoke(null);});
             var renameDialog=ui.Require<GameObject>("renameDialog");
             var renameRect=(RectTransform)renameDialog.transform;var renameParent=renameRect.parent;int renameIndex=renameRect.GetSiblingIndex();
             var renameMin=renameRect.anchorMin;var renameMax=renameRect.anchorMax;var renamePivot=renameRect.pivot;
@@ -676,8 +679,7 @@ namespace AstralOath.Client.Common
                     {
                         cardArt[i]?.Dispose();cardArt[i]=null;assigned[i]=hero;
 
-                        card.DisplayPower(Name(hero),card.Root.GetComponent<BindingMap>().Require<Image>("portrait").sprite,hero.role,hero.element,hero.stars,hero.combatPower,hero.skillPlus,hero.favorite,hero.representative);
-                        HeroGradeStars.ShowRoster(card.Root.GetComponent<BindingMap>(),hero.stars,hero.awakenings);
+                        PaintPower(card,hero);
                     }
                     if(cardArt[i]==null)
                     {
@@ -704,6 +706,26 @@ namespace AstralOath.Client.Common
                 var local=actionRect.parent.InverseTransformPoint(edge);
                 actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);
             }
+            // card 为 HeroRosterCard 已绑定行，hero 为 FormationHero 对应实例。返回 void，战力位数变化时一并移动属性与星级。
+            void PaintPower(HeroRosterCard card,FormationHero hero)
+            {
+                var map=card.Root.GetComponent<BindingMap>();
+                card.DisplayPower(Name(hero),map.Require<Image>("portrait").sprite,hero.role,hero.element,hero.stars,
+                    hero.combatPower,hero.skillPlus,hero.favorite,hero.representative);
+                HeroGradeStars.ShowRoster(map,hero.stars,hero.awakenings);
+            }
+            setPower=(id,power)=>
+            {
+                if(!owned.TryGetValue(id,out var hero)||hero.combatPower==power)return;
+                hero.combatPower=power;
+                ++powerVersion;
+                shownPower=selected.heroInstanceIds.Where(slot=>!string.IsNullOrEmpty(slot)&&owned.ContainsKey(slot))
+                    .Sum(slot=>(long)owned[slot].combatPower);
+                totalPower.text=shownPower.ToString("N0");
+                // 原地刷新可见卡片，保留头像租约和当前位置。
+                int row=assigned.IndexOf(hero);
+                if(row>=0)PaintPower(cards[row],hero);
+            };
             // term 为当前搜索文本。首次显示时绑定筛选和滚动，隐藏时仅记录待刷新状态。返回 void。
             void Filter(string term)
             {

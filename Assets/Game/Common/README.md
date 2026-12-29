@@ -1,5 +1,7 @@
 # Common UI
 
+配队页将当前选择的英雄实例按站位传给 `TeamFormationOptions.ShowEffects`。写入完成后由业务层调用 `SetHeroPower`，更新当前队伍合计和名册中对应的战力。无需保存队伍、重置滚动位置或再次加载头像。
+
 ## 配队与物品说明
 
 `TeamFormationBinder.RefreshStartAvailability` 仅重算出战条件，保留队伍、排序、滚动位置和存盘状态。钱包通知由调用方随页面生命周期订阅。刻印材料的说明和稀有度底框按物品编号解析。升光音效 `UiAscensionLight.wav` 由刻印页按作用域加载并释放。

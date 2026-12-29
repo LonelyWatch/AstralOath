@@ -224,6 +224,7 @@ namespace AstralOath.Client.Dungeons
         // 无参，返回 Task。返回时依次关闭弹板、收起管理界面、退出备战页面。
         async Task Back()
         {
+            if(currentEffects!=null){currentEffects.Back();return;}
             if(sweep?.Busy==true||overlays.TryCloseOverlay())return;
             if(rosterVisible){rosterVisible=false;Panels();return;}
             await back();
@@ -243,36 +244,19 @@ namespace AstralOath.Client.Dungeons
                 map.Require<GameButton>("close").BindBack(scope,()=>{if(sweep?.Busy!=true)overlays.CloseOverlay(key);return Task.CompletedTask;});paint(map,scope);
             });
         }
+        FormationMarkBinder currentEffects;
+        // slots 为 string[] 当前四个站位，heroes 为 DungeonHeroDto[] 当前名册。返回 Task，弹板打开后完成。
         Task ShowEffects(string[] slots,DungeonHeroDto[] heroes)
         {
-            OpenPanel("effect",(map,scope)=>
+            overlays.ShowOverlay("effect",owner=>
             {
-                map.Require<GameText>("title").text=locale.Resolve("dungeon.formationEffects");map.Require<GameText>("description").text=locale.Resolve("dungeon.formationExplanation");
-                for(int i=0;i<4;i++)
-                {
-                    var hero=i<slots.Length?heroes.FirstOrDefault(h=>h.instanceId==slots[i]):null;var avatar=map.Require<BindingMap>("hero"+i);avatar.gameObject.SetActive(hero!=null);
-                    map.Require<GameObject>("modePanel"+i).SetActive(hero!=null);
-                    if(hero!=null)
-                    {
-                        var face=avatar.Require<Image>("face");
-                        DungeonUiBits.Sprite(face,hero.face?hero.face:hero.card);
-                        if(services.BindAvatar!=null)ObserveAvatar(services.BindAvatar(hero,face,scope),scope);
-                        var release=map.Require<Image>("mode"+i);
-                        DungeonUiBits.Sprite(release,hero.imprintFormation);
-                        var inactive=new Color32(190,190,190,255);
-                        release.color=hero.formationEffect!=null && !hero.imprintSelf ? Color.white : (Color)inactive;
-                        var focus=release.transform.parent.Find("Focus");
-                        if(focus)focus.GetComponent<Image>().color=hero.formationEffect!=null && hero.imprintSelf ? Color.white : (Color)inactive;
-                    }
-                    map.Require<GameText>("effect"+i).text=hero==null?"":hero.formationEffect??locale.Resolve("dungeon.effectUnavailable");
-                }
-            });return Task.CompletedTask;
-        }
-        static async void ObserveAvatar(Task work,BindingScope scope)
-        {
-            try{await work;}
-            catch(OperationCanceledException)when(scope.Token.IsCancellationRequested){}
-            catch(Exception error){Debug.LogException(error);}
+                var effects=currentEffects=new FormationMarkBinder(view.Get<BindingMap>("effectPanel"),
+                    view.Get<BindingMap>("sweepPanel"),owner,services,locale,formation.SetHeroPower,
+                    ()=>overlays.CloseOverlay("effect"));
+                owner.Add(()=>currentEffects=null);
+                effects.Open(slots,heroes);
+            });
+            return Task.CompletedTask;
         }
         // DungeonStageDto stage 是当前关卡，DungeonEnemyDto[] enemies 为敌人列表。
         // 返回 void。展示首领攻略并让主头像和其他敌人的头像共用敌人详情入口。

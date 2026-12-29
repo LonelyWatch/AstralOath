@@ -71,6 +71,7 @@ namespace AstralOath.Client.Home
             public PromotionLayer[] layers;
             public TextAsset particles;
             public Texture2D fire;
+            public Sprite imprintDecoration;
         }
         public PromotionStar promotionStar;
         [Serializable] public sealed class Constellations { public Constellation[] signs; }

@@ -300,6 +300,7 @@ namespace AstralOath.Client.FoundationDemo
                 ShowModel=(hero,image,scope)=>ShowDungeonModel(hero,image,scope,false),
                 ShowMvp=(hero,image,scope)=>ShowDungeonModel(hero,image,scope,true),
                 BindAvatar=BindDungeonAvatar,
+                ReadImprintUnlock=ReadFormationUnlock,ApplyImprint=ChangeFormationImprint,
                 CreateFormationRendering=async(map,heroes,scope)=>
                 {
                     var characterLoad=pages.CharacterArt.Get();
@@ -335,8 +336,117 @@ namespace AstralOath.Client.FoundationDemo
                 role = definition.role, element = definition.element, elementId = definition.elementId,
                 classId = definition.heroClass, filterEffects = definition.filterEffects,
                 imprintFormation = definition.imprintFormation, imprintSelf = hero.imprintSelf,
+                imprintRank = hero.imprintRank, imprintUnlocked = hero.imprintUnlocked,
                 formationEffect = OwnedHeroStats.ImprintBonus(definition,hero.imprintSelf,hero.imprintRank)
             });
+
+        // hero 为 DungeonHeroDto 当前实例，ct 为 CancellationToken 弹板生命周期。
+        // 返回 Task，给出碎片不足原因或确认框装配委托。已解锁的最新回执无需再次确认。
+        private async Task<(string rejection,Action<BindingMap,BindingScope> decorate)> ReadFormationUnlock(
+            DungeonHeroDto hero,CancellationToken ct)
+        {
+            var state=await heroInventory.FetchGrowthAsync(hero.instanceId,ct);
+            ct.ThrowIfCancellationRequested();
+            if(state.instanceId!=hero.instanceId||state.heroId!=hero.templateId||state.imprintRank!=hero.imprintRank)
+                throw new System.IO.IOException("Invalid formation imprint quote.");
+            hero.imprintUnlocked=state.imprintUnlocked;
+            if(state.imprintUnlocked)return (null,null);
+            var item=state.items?.FirstOrDefault(entry=>entry.action=="imprintUnlock");
+            if(item==null||item.quantity<=0)return (ImprintLabels.NoShard,null);
+            var inventory=pages.Inventory.Get();
+            var rewards=OptionalRookieArt();
+            await Task.WhenAll(inventory,rewards);
+            ct.ThrowIfCancellationRequested();
+            var map=inventory.Result.Root.GetComponent<BindingMap>();
+            var bag=map.Require<BindingMap>("bagGrowth");
+            var material=bag.Require<RectTransform>("icons").Find(NodeLabel.Path(item.icon));
+            var icon=material?material.GetComponent<Image>().sprite:rewards.Result?rewards.Result.Icon(item.icon):null;
+            if(!icon)throw new System.IO.IOException("Missing formation imprint material icon.");
+            return (null,Decorate);
+
+            // banner 为 BindingMap 通用确认板，owner 为 BindingScope 此次确认的生命周期。返回 void，素材与养成页共用。
+            void Decorate(BindingMap banner,BindingScope owner)
+            {
+                HeroInventoryBinder.BuildUnlockQuestion(banner,map,item,icon,locale,out var amount,out var frame);
+                amount.text=string.Format(ImprintLabels.Held,item.quantity.ToString("N0"));
+                HoldTooltipBinding.BindItem(owner,frame.gameObject,frame.rectTransform,bag.Require<BindingMap>("itemTooltip"),
+                    icon,RewardItemText.Kind(item.itemId),item.name,item.description??RewardItemText.Description(item.itemId),
+                    GameText.Format(locale,"bag.growth.owned",item.quantity),frame.sprite);
+            }
+        }
+
+        // hero 为 DungeonHeroDto 队员，self 为 bool 是否启用自身刻印，ct 为 CancellationToken 当前窗口令牌。
+        // 返回 Task<DungeonHeroDto>，使用写入后刷新的名册计算效果和战力。回执不明只核对状态，绝不主动重发消耗请求。
+        private async Task<DungeonHeroDto> ChangeFormationImprint(DungeonHeroDto hero,bool self,CancellationToken ct)
+        {
+            var command=new HeroGrowthCommand
+            {
+                requestId=Guid.NewGuid().ToString("N"),action=self&&!hero.imprintUnlocked?"imprintUnlock":"imprintSwitch",
+                expectedHeroId=hero.templateId,expectedImprintRank=hero.imprintRank,imprintSelf=self
+            };
+            try
+            {
+                var receipt=await heroInventory.ApplyGrowthAsync(hero.instanceId,command,ct);
+                if(receipt.instanceId!=hero.instanceId||receipt.heroId!=hero.templateId||receipt.imprintSelf!=self)
+                    throw new System.IO.IOException("Invalid formation imprint receipt.");
+            }
+            catch(Exception error)when(!ct.IsCancellationRequested&&
+                (error is HttpRequestException||error is System.IO.IOException||error is OperationCanceledException))
+            {
+                firstReads.ReconcileInventories();
+            }
+            using var owner=new BindingScope(ct);
+            var roster=await ReadDungeonHeroes(owner);
+            ct.ThrowIfCancellationRequested();
+            return roster.Single(row=>row.instanceId==hero.instanceId&&row.templateId==hero.templateId&&
+                row.imprintRank>0&&row.imprintUnlocked&&row.imprintSelf==self);
+        }
+
+        // owner 为 BindingScope 竞技场配队生命周期，ui 为 BindingMap 配队根，slots 为 string[] 四席实例编号，
+        // refresh 为 Action<string,int> 更新英雄战力，notify 为 Action<string> 显示加载失败。返回 Task，弹板关闭时释放模板与图集。
+        private async Task ShowTowerImprints(BindingScope owner,BindingMap ui,string[] slots,
+            Action<string,int> refresh,Action<string> notify)
+        {
+            using var windows=new WindowCoordinator(owner.Token);
+            try{await windows.ShowPageAsync(ShowPanel);}
+            catch(OperationCanceledException)when(owner.Token.IsCancellationRequested){}
+            catch(Exception error)
+            {
+                if(!owner.Token.IsCancellationRequested)
+                {
+                    Debug.LogWarning("Tower imprint panel: "+error.GetType().Name);
+                    notify(locale.Resolve("arena.error.request_failed"));
+                }
+            }
+
+            // lifetime 为 BindingScope 本次刻印窗口，返回 Task，等玩家关闭或页面退出后结束。
+            async Task ShowPanel(BindingScope lifetime)
+            {
+                // 加载中的快照只属于点击时的队伍。避免在等待期间切队，配队页退出时由其自身恢复交互。
+                var group=ui.GetComponent<CanvasGroup>();
+                bool active=group.interactable;
+                var art=assets.LoadAsync<GameObject>(DungeonReady.Address,lifetime);
+                var labels=assets.LoadAsync<TextAsset>("dungeons/text",lifetime);
+                var roster=ReadDungeonHeroes(lifetime);
+                group.interactable=false;
+                try{await Task.WhenAll(art,labels,roster);}
+                finally{if(!owner.Token.IsCancellationRequested&&group)group.interactable=active;}
+                lifetime.Token.ThrowIfCancellationRequested();
+                var template=art.Result.GetComponent<BindingMap>();
+                var panel=UnityEngine.Object.Instantiate(template.Require<BindingMap>("effectPanel"),ui.transform,false);
+                lifetime.Add(()=>{if(panel)UnityEngine.Object.Destroy(panel.gameObject);});
+                var services=new DungeonUiServices
+                {
+                    BindAvatar=BindDungeonAvatar,ReadImprintUnlock=ReadFormationUnlock,ApplyImprint=ChangeFormationImprint
+                };
+                var done=new TaskCompletionSource<bool>();
+                using var stop=lifetime.Token.Register(()=>done.TrySetResult(false));
+                var effects=new FormationMarkBinder(panel,template.Require<BindingMap>("sweepPanel"),lifetime,
+                    services,new DungeonCopy(locale,labels.Result),refresh,()=>done.TrySetResult(true));
+                effects.Open(slots,roster.Result);
+                await done.Task;
+            }
+        }
 
         private async Task BindDungeonAvatar(DungeonHeroDto hero,Image image,BindingScope scope)
         {

@@ -207,6 +207,94 @@ namespace AstralOath.Client.Tests
             Assert.That(wire.Request["sourceInstanceIds"]?.HasValues ?? false, Is.False);
         }
 
+        // 无参数。返回 IEnumerator，模拟名册比养成状态旧一档，检查同一英雄的最新刻印可解锁。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MemoryEffectQuoteRefreshesAnOlderSelection()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire { EnableEffects = true };
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            var growth = roster.Require<BindingMap>("growth");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Read the newer growth quote");
+            Click(roster, "growthInspectImprint");
+            yield return Wait(() => growth.Require<GameObject>("imprintModal").GetComponent<CanvasGroup>().alpha > .99f, "Effects");
+            var self = roster.GetComponentsInChildren<GameButton>().Single(x => x.name == "MemorySelf");
+            Assert.That(self.IsInteractable(), Is.True, "B rank is eligible for unlock despite the older roster.");
+            Assert.That(growth.Require<GameObject>("releaseRow0").GetComponent<UnityEngine.UI.Image>().enabled, Is.True);
+            Assert.That(wire.Hero.imprintRank, Is.EqualTo(1));
+            Assert.That(wire.Copy.imprintRank, Is.Zero);
+            Assert.That(wire.Writes, Is.Zero);
+            yield return Capture("UpdatedImprintQuote", 1920, 1080);
+        }
+
+        // 无参数。返回 IEnumerator，核对升级页徽记，已刻印且自身选项未解锁时不叠加零档白锁。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MemoryUnlockedRankHidesTrainingLock()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire { EnableEffects = true };
+            wire.Hero.imprintRank = 1;
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            var growth = roster.Require<BindingMap>("growth");
+            Click(roster, "growthHeroTab");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
+            Click(roster, "growthOpenlevel");
+            yield return Wait(() => growth.Require<GameObject>("page").GetComponent<CanvasGroup>().alpha > .99f, "Level");
+            var icon = growth.Require<UnityEngine.UI.Image>("trainingImprint");
+            var badge = icon.transform.parent.Find(NodeLabel.Path("Memory imprint lock"));
+            Assert.That(icon.gameObject.activeInHierarchy && icon.enabled, Is.True);
+            Assert.That(badge, Is.Not.Null);
+            Assert.That(badge.gameObject.activeSelf, Is.False);
+            yield return Capture("TrainingImprint", 1920, 1080);
+        }
+
+        // 无参数。返回 IEnumerator，验证材料页等待服务端回执后才更新战斗力和攻击，并支持切回开放型。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MemoryPageUpdatesCurrentStatsOnModeSwitch()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire { EnableEffects = true };
+            wire.Hero.imprintRank = 1;
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            var growth = roster.Require<BindingMap>("growth");
+            GameButton Button(string name) => roster.GetComponentsInChildren<GameButton>().FirstOrDefault(x => x.name == name);
+            string Value(int i) => roster.GetComponentsInChildren<GameText>().Single(x => x.name == "StatValue" + i).text;
+            Click(roster, "growthHeroTab");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
+            Click(roster, "growthOpenimprint");
+            yield return Wait(() => Button("MemoryInspect") && Button("MemoryInspect").IsInteractable(), "Memory page");
+            string power = Value(0), attack = Value(1);
+            Click(Button("MemoryInspect"), "Open effects");
+            yield return Wait(() => Button("MemorySelf") && Button("MemorySelf").IsInteractable(), "Unlock");
+            Click(Button("MemorySelf"), "Unlock");
+            var question = roster.GetComponentsInChildren<BindingMap>(true).Single(x => x.name == "ImprintUnlockQuestion");
+            yield return Wait(() => question.Require<GameButton>("confirm").gameObject.activeInHierarchy &&
+                question.Require<GameButton>("confirm").IsInteractable(), "Confirm");
+            Click(question, "confirm");
+            yield return Wait(() => wire.Writes == 1, "Unlock request");
+            Assert.That(Value(0), Is.EqualTo(power));
+            Assert.That(Value(1), Is.EqualTo(attack));
+            wire.Accept.TrySetResult(true);
+            yield return Wait(() => Button("MemoryRelease").IsInteractable(), "Unlock receipt");
+            Assert.That(Value(0), Is.Not.EqualTo(power), "Combat power must include the applied focus effect.");
+            Assert.That(Value(1), Is.Not.EqualTo(attack), "The fixture hero gains attack from focus.");
+            Assert.That(Value(0), Is.EqualTo(growth.Require<GameText>("powerValues").text));
+            Assert.That(Value(1), Is.EqualTo(growth.Require<GameText>("statBefore1").text));
+            Click(Button("MemoryRelease"), "Switch to release");
+            yield return Wait(() => wire.Writes == 2 && Button("MemorySelf").IsInteractable(), "Switch receipt");
+            Assert.That(Value(0), Is.EqualTo(power));
+            Assert.That(Value(1), Is.EqualTo(attack));
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator MemoryEffectsUnlockOnceAndSwitchFreely()
         {
@@ -219,7 +307,7 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => open.IsCompleted, "Hero window");
             var roster = open.GetAwaiter().GetResult();
             var growth = roster.Require<BindingMap>("growth");
-            var prompt = roster.Require<BindingMap>("transferQuestion");
+            var original = roster.Require<BindingMap>("transferQuestion");
             GameButton Action(string name) => roster.GetComponentsInChildren<GameButton>().FirstOrDefault(x => x.name == name);
             bool Ready(string name) => Action(name) && Action(name).IsInteractable();
             Click(roster, "growthInspectImprint");
@@ -227,14 +315,40 @@ namespace AstralOath.Client.Tests
             Assert.That(Action("MemorySelf"), Is.Not.Null);
             yield return Wait(() => Ready("MemorySelf"), "Unlock");
             Assert.That(Ready("MemoryRelease"), Is.False);
+            var effectScroll = growth.Require<UnityEngine.UI.ScrollRect>("imprintScroll");
+            var card = (RectTransform)effectScroll.transform.parent.parent;
+            Assert.That(card.rect.width / card.rect.height, Is.EqualTo(620f / 505).Within(.015f));
+            var originalButton = original.Require<GameButton>("confirm");
+            var originalBounds = (RectTransform)originalButton.transform;
+            var originalSize = originalBounds.sizeDelta;
+            var originalPosition = originalBounds.anchoredPosition;
+            var originalSkin = originalButton.image.sprite;
             yield return Capture("MemoryBeforeUnlock", 2464, 1200);
             Click(Action("MemorySelf"), "Unlock preview");
+            var prompt = roster.GetComponentsInChildren<BindingMap>(true).Single(x => x.name == "ImprintUnlockQuestion");
+            var confirm = prompt.Require<GameButton>("confirm");
+            var bounds = (RectTransform)confirm.transform;
             yield return Wait(() => prompt.Require<GameButton>("cancel").gameObject.activeInHierarchy &&
                 prompt.Require<GameButton>("cancel").IsInteractable(), "Prompt");
             yield return new WaitForSecondsRealtime(.35f);
             yield return Capture("MemoryUnlock", 2464, 1200);
+            var badge = Action("MemorySelf").transform.Find("BadgeCount");
+            Assert.That(badge, Is.Not.Null, "Locked focus displays the required shard count.");
+            Assert.That(badge.GetComponent<GameText>().text, Is.EqualTo("1"));
+            var cost = confirm.GetComponentsInChildren<GameText>().Single(x => x.name == "UnlockCost");
+            Assert.That(cost.text, Is.EqualTo("1"));
+            var icon = confirm.GetComponentsInChildren<UnityEngine.UI.Image>().Single(x => x.name == "UnlockPrice");
+            Assert.That(icon.sprite, Is.SameAs(Action("MemorySelf").transform.Find("Badge").GetComponent<UnityEngine.UI.Image>().sprite));
+            var green = roster.Require<BindingMap>("gearBrowser").Require<GameButton>("manageConfirm");
+            Assert.That(confirm.image.sprite, Is.SameAs(green.image.sprite));
+            Assert.That(confirm.spriteState.pressedSprite, Is.SameAs(green.spriteState.pressedSprite));
+            Assert.That(bounds.rect.width, Is.GreaterThan(((RectTransform)prompt.Require<GameButton>("cancel").transform).rect.width));
             Click(prompt, "cancel");
             yield return Wait(() => !prompt.gameObject.activeInHierarchy, "Cancel");
+            Assert.That(Vector2.Distance(originalBounds.sizeDelta, originalSize), Is.LessThan(.001f));
+            Assert.That(Vector2.Distance(originalBounds.anchoredPosition, originalPosition), Is.LessThan(.001f));
+            Assert.That(originalButton.image.sprite, Is.SameAs(originalSkin));
+            Assert.That(original.Require<GameText>("confirmLabel").gameObject.activeSelf, Is.True);
             Assert.That(wire.Writes, Is.Zero);
             Click(Action("MemorySelf"), "Unlock preview");
             yield return Wait(() => prompt.Require<GameButton>("confirm").gameObject.activeInHierarchy &&
@@ -243,12 +357,14 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => wire.Writes == 1 && Ready("MemoryRelease"), "Unlock receipt");
             Assert.That((string)wire.Request["action"], Is.EqualTo("imprintUnlock"));
             Assert.That(Ready("MemorySelf"), Is.False);
+            Assert.That(badge.gameObject.activeSelf, Is.False, "Free switching must not display any cost.");
             yield return Capture("MemorySelf", 2464, 1200);
             Click(Action("MemoryRelease"), "Free switch");
             yield return Wait(() => wire.Writes == 2 && Ready("MemorySelf"), "Free switch receipt");
             Assert.That((string)wire.Request["action"], Is.EqualTo("imprintSwitch"));
             Assert.That((bool)wire.Request["imprintSelf"], Is.False);
             Assert.That(Ready("MemoryRelease"), Is.False);
+            yield return Capture("MemoryRelease", 2464, 1200);
         }
 
         [UnityTest, Timeout(30000)]

@@ -163,6 +163,7 @@ namespace AstralOath.Editor
             };
             string starPath=InventoryTextures+"Growth/uieff_char_promotion_star_";
             catalog.promotionStar=new HomeHeroArt.PromotionStar{
+                imprintDecoration = ImprintDecoration(),
                 layers=new[]{"sideline","sideline","centerimpect","centereff_1","centereff_2"}.Select((part,i)=>
                     new HomeHeroArt.PromotionLayer{
                         source="uieff_char_promotion_star_"+part,
@@ -175,6 +176,20 @@ namespace AstralOath.Editor
             PopulateHomeHeroes(catalog, source);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
+        }
+
+        static Sprite ImprintDecoration() => InventoryArt("Standalone/Growth/MemoryImprintBg3");
+
+        // 只更新已导入的刻印材料槽装饰引用，无参数，无返回值。保留英雄索引、觉醒及升星资源。
+        [MenuItem("Tools/游戏主页/同步刻印材料槽装饰")]
+        public static void SyncImprintArt()
+        {
+            var catalog = Load<HomeHeroArt>(HomeHeroArtPath);
+            var decoration = ImprintDecoration();
+            if (catalog.promotionStar.imprintDecoration == decoration) return;
+            catalog.promotionStar.imprintDecoration = decoration;
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssetIfDirty(catalog);
         }
 
         // Hero releases update only the existing hero index and full specialty stat profiles.

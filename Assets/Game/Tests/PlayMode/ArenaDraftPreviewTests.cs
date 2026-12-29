@@ -23,6 +23,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -583,6 +584,91 @@ namespace AstralOath.Client.Tests
                 lifetime.Dispose();
                 binder.Dispose();
                 Object.DestroyImmediate(canvas);
+            }
+        }
+
+        // 验证基本与征兆模式在标准、宽屏、窄屏下四个阵位的实际点击归属和换位。
+        // owned 为 bool，true 使用账号的英雄属性，false 使用标准配置。无返回值，错误由断言报告。
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DraftFormationHitsEachHeroInsteadOfItsOverlappingNeighbour(bool owned)
+        {
+            using var screen = new DraftScreen();
+            using var owner = new BindingScope(default);
+            using var panels = new WindowCoordinator(owner.Token);
+            var labels = ArenaLabels.LoadAsync(new DraftAssets(), owner, "zh-Hans", "ja").GetAwaiter().GetResult();
+            var binder = new ArenaDraftBinder(screen.View, null, labels, screen.Art, TestArt.Open(owner), panels, null, null, null);
+            var pool = new[] { "c5071", "c2074", "c1102", "c1091" }
+                .Concat(screen.Art.Heroes.Select(hero => hero.Id)).Distinct().Take(10).ToArray();
+            var state = new ArenaDraftState
+            {
+                id = "formation", roomId = "room", version = 1, phase = "formation", mySide = "host",
+                activeSide = "", firstPick = "host", eligibleHeroIds = pool,
+                host = new ArenaDraftSeat { player = new ArenaPlayer { avatarId = pool[0], displayName = "host" },
+                    picks = pool.Take(5).ToArray(), ban = pool[9], prebans = Array.Empty<string>() },
+                guest = new ArenaDraftSeat { player = new ArenaPlayer { avatarId = pool[5], displayName = "guest" },
+                    picks = pool.Skip(5).ToArray(), ban = pool[4], prebans = Array.Empty<string>() }
+            };
+            if (owned)
+            {
+                state.ownedHeroes = pool.Select(id => new ArenaDraftHeroInfo
+                    { heroId = id, stars = 6, level = 60, awakenings = 6, speed = 183, health = 9300, attack = 2130, defense = 875, power = 86000 }).ToArray();
+                state.host.pickedHeroes = state.ownedHeroes.Take(5).ToArray();
+                state.guest.pickedHeroes = state.ownedHeroes.Skip(5).ToArray();
+            }
+            var events = EventSystem.current ? null : new GameObject("FormationEvents", typeof(EventSystem));
+            try
+            {
+                var layer = screen.Map.GetComponentInParent<Canvas>().rootCanvas;
+                layer.gameObject.AddComponent<GraphicRaycaster>();
+                binder.OpenAsync(state, owner).GetAwaiter().GetResult();
+                var slots = Enumerable.Range(0, 4).Select(i => screen.Map.Require<BindingMap>("formation" + i)).ToArray();
+                // 点击预制体局部坐标并检查真实投影。index 为 int 阵位，offset 为 Vector2 相对宽高的偏移，无返回值。
+                void Tap(int index, Vector2 offset)
+                {
+                    var expected = slots[index].Require<GameButton>("button");
+                    var rect = (RectTransform)expected.transform;
+                    var point = rect.TransformPoint(rect.rect.center + Vector2.Scale(rect.rect.size, offset));
+                    var pointer = new PointerEventData(EventSystem.current) { position = screen.Camera.WorldToScreenPoint(point) };
+                    var hits = new System.Collections.Generic.List<RaycastResult>();
+                    EventSystem.current.RaycastAll(pointer, hits);
+                    var hit = hits.FirstOrDefault().gameObject;
+                    Assert.That(hit, Is.Not.Null, $"{expected.name} at {pointer.position}, depth {rect.GetComponent<Image>().depth}");
+                    var target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
+                    Assert.That(target, Is.SameAs(expected.gameObject), $"{expected.name} at {pointer.position}");
+                    pointer.pointerCurrentRaycast = pointer.pointerPressRaycast = hits[0];
+                    pointer.pressPosition = pointer.position;
+                    pointer.pointerPress = target;
+                    pointer.eligibleForClick = true;
+                    ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerDownHandler);
+                    ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerUpHandler);
+                    ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler);
+                }
+                foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(2464, 1200), new Vector2Int(1440, 1080) })
+                {
+                    screen.Resize(size.x, size.y);
+                    // GraphicRaycaster 忽略尚未渲染、depth 仍为 -1 的 Image。批处理禁用相机，需主动生成这一帧。
+                    screen.Camera.Render();
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        Tap(i, Vector2.zero);
+                        Assert.That(slots[i].Require<Image>("selection").enabled, Is.True);
+                        Tap(i, new Vector2(.06f, .30f));
+                        Assert.That(slots[i].Require<Image>("selection").enabled, Is.False);
+                    }
+                    Tap(0, Vector2.zero);
+                    Tap(1, Vector2.zero);
+                    var formation = (string[])typeof(ArenaDraftBinder).GetField("formation", Internal).GetValue(binder);
+                    Assert.That(formation.Take(2), Is.EqualTo(new[] { pool[1], pool[0] }));
+                    Tap(1, Vector2.zero);
+                    Tap(0, Vector2.zero);
+                }
+            }
+            finally
+            {
+                owner.Dispose();
+                binder.Dispose();
+                if (events) Object.DestroyImmediate(events);
             }
         }
 

@@ -33072,6 +33072,7 @@ MonoBehaviour:
       page: {fileID: 2800000, guid: 976ef6d154675d91b1f3fb217b62206f, type: 3}
     particles: {fileID: 4900000, guid: 9080247a72f85cd5ba9ebefeb99f6b06, type: 3}
     fire: {fileID: 2800000, guid: b95791cd044954d4bc673660e17ba29d, type: 3}
+    imprintDecoration: {fileID: 21300000, guid: 191468d362d053348e5571bbfd63cd7c, type: 3}
   constellations:
     signs:
     - sign: aries

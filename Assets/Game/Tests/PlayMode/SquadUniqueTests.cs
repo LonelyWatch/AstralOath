@@ -24,6 +24,19 @@ namespace AstralOath.Client.Tests
                     ? "Res/Prefab/ArenaTower.prefab" : "Configs/ArenaZhHans.json")));
         }
 
+        // 无参数，返回 IEnumerator。队伍刻印入口交给当前编队的实例，刷新战力不产生队伍写请求。
+        [UnityTest]
+        public IEnumerator ArenaFormationCanOpenImprintsAndRefreshPower() => Run(f =>
+        {
+            var ui=f.Overlay.Require<BindingMap>("formation");
+            var button=ui.Require<GameButton>("formationEffects");
+            Assert.That(button.IsInteractable(),Is.True,"竞技场配队应允许查看并切换队员刻印");
+            button.onClick.Invoke();
+            Assert.That(f.ImprintSlots,Is.EqualTo(f.Slots));
+            Assert.That(ui.Require<GameText>("teamSize").text,Is.EqualTo((2100+1996+1995+1994).ToString("N0")));
+            Assert.That(f.Saves,Is.Zero);
+        });
+
         // 满队时同名英雄替换原位置。无参数，返回 IEnumerator 供配队测试执行。
         [UnityTest]
         public IEnumerator AnotherCopyReplacesTheSameHeroInItsOriginalSlotEvenWhenTheSquadIsFull() => Run(f =>
@@ -97,6 +110,7 @@ namespace AstralOath.Client.Tests
             public BindingMap Overlay;
             public ILocaleService Locale;
             public int Saves, Starts;
+            public string[] ImprintSlots;
             public string[] Slots => squads.squads[squads.selectedSquad-1].heroInstanceIds;
 
             public async Task Open()
@@ -123,11 +137,19 @@ namespace AstralOath.Client.Tests
                     loadSquads:_=>Task.FromResult(squads),
                     saveSquad:(s,_)=>{squads.squads[s.number-1]=s;Saves++;return Task.CompletedTask;},
                     selectSquad:(n,_)=>{squads.selectedSquad=n;return Task.CompletedTask;});
+                binder.ShowImprints = (scope,map,slots,refresh) =>
+                {
+                    ImprintSlots=slots;
+                    refresh("ras",2100);
+                    return Task.CompletedTask;
+                };
                 await windows.ShowPageAsync(binder.OpenAsync);
                 var map=view.Root.GetComponent<BindingMap>();
                 map.Require<GameButton>("challenge").onClick.Invoke();
                 Overlay=map.Require<GameObject>("overlay").GetComponent<BindingMap>();
-                await Task.Yield();
+                var group=Overlay.GetComponent<CanvasGroup>();
+                double deadline=Time.realtimeSinceStartupAsDouble+4;
+                while(!group.interactable&&Time.realtimeSinceStartupAsDouble<deadline)await Task.Yield();
                 Canvas.ForceUpdateCanvases();
                 Assert.That(Overlay.Require<GameButton>("confirm").interactable,Is.True);
             }
