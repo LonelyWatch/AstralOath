@@ -235,7 +235,7 @@ namespace AstralOath.Client.Home
             unlockFrame = MemoryPage.Picture("UnlockShard", details, growthBag.Require<Image>("quality5").sprite,
                 -76, -126, 144, 144);
             unlockFrame.raycastTarget = true;
-            MemoryPage.Picture("ShardIcon", unlockFrame.transform, icon, 0, 0, 126, 126);
+            MemoryPage.Picture("ShardIcon", unlockFrame.transform, icon, 0, 0, 126, 126).enabled = icon;
             Text("ShardKind", RewardItemText.Kind(item.itemId), 174, -89, 334, 27, hint).alignment = TextAlignmentOptions.Left;
             Text("ShardName", item.name, 174, -129, 334, 34, Color.white).alignment = TextAlignmentOptions.Left;
             Text("UsedShardCount", "1", -76, -182, 70, 34, Color.white);
@@ -259,7 +259,7 @@ namespace AstralOath.Client.Home
             var backing = MemoryPage.Picture("UnlockPriceBacking", bounds, plate.sprite, -90, 4, 219, 56);
             backing.pixelsPerUnitMultiplier = plate.pixelsPerUnitMultiplier;
             backing.color = new Color32(135, 135, 135, 213);
-            MemoryPage.Picture("UnlockPrice", bounds, icon, -169, 4, 65, 65);
+            MemoryPage.Picture("UnlockPrice", bounds, icon, -169, 4, 65, 65).enabled = icon;
             Text("UnlockCost", "1", -74, 4, 110, 32, new Color32(255, 217, 63, 255), bounds);
             var label = question.Require<GameText>("confirmLabel");
             label.text = locale.Resolve("arena.confirm");

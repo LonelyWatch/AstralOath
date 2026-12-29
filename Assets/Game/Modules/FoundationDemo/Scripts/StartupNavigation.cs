@@ -478,6 +478,19 @@ namespace AstralOath.Client.FoundationDemo
             await presenter.OpenPotionAsync(scope, choice);
         }
 
+        // binder（HeroInventoryBinder）为当前窗口，roster（bool）选择英雄或背包，scope（BindingScope）管理页面生命周期。
+        // rewards（RookieRewardArt）补充预制体外的物品图标。heroes、artifacts、equipment 为三类初始库存快照。
+        // 返回 Task，图标绑定后完成首次装载。英雄页的刻印解锁与背包共用同一物品库。
+        internal static Task OpenInventoryPage(HeroInventoryBinder binder, bool roster, BindingScope scope,
+            RookieRewardArt rewards, HeroInventorySnapshot heroes, ArtifactInventorySnapshot artifacts,
+            EquipmentInventorySnapshot equipment)
+        {
+            scope.Token.ThrowIfCancellationRequested();
+            if (rewards) binder.ExtraItemIcon = rewards.Icon;
+            return binder.OpenAsync(roster, scope, heroes, artifacts, equipment);
+        }
+
+        // roster（bool）选择英雄或背包，cancellation（CancellationToken）控制导航。返回 Task，首次展示完成时结束。
         private async Task OpenInventory(bool roster, CancellationToken cancellation)
         {
             var view = await pages.Inventory.Get();
@@ -535,18 +548,14 @@ namespace AstralOath.Client.FoundationDemo
                     RepresentativeChanged = ct => profileSession.ReadAsync(null,ct),
                     SpecialtyTransition = fade.RunAsync
                 };
-                if (!roster)
-                {
-                    var rewards = await OptionalRookieArt();
-                    if (rewards) binder.ExtraItemIcon = rewards.Icon;
-                    scope.Token.ThrowIfCancellationRequested();
-                }
+                var rewards = await OptionalRookieArt();
+                scope.Token.ThrowIfCancellationRequested();
                 helpShortcut=()=>binder.HelpShortcut;
                 scope.Add(()=>helpShortcut=null);
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                 scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
-                var loading = binder.OpenAsync(roster, scope, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
+                var loading = OpenInventoryPage(binder, roster, scope, rewards, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
                 if (backdrop != null)
                     await Task.WhenAll(loading, BlendBagAsync(view.Root, scope.Token, backdrop, opening: true));
                 else await loading;

@@ -359,6 +359,7 @@ namespace AstralOath.Client.FoundationDemo
             }
         }
 
+        // owner（BindingScope）为副本结算窗口。返回 Task，打开共用背包并完成图标和库存绑定。
         private async Task OpenDungeonInventory(BindingScope owner)
         {
             owner.Token.ThrowIfCancellationRequested();
@@ -377,7 +378,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     OpenPotionChoice = (choice, ct) => ShowPotionChoiceAsync(choice, ct, panel.Parent)
                 };
-                await binder.OpenAsync(false,scope,firstReads.Heroes,firstReads.Artifacts,firstReads.Equipment);
+                await OpenInventoryPage(binder,false,scope,await OptionalRookieArt(),firstReads.Heroes,firstReads.Artifacts,firstReads.Equipment);
             });
         }
 

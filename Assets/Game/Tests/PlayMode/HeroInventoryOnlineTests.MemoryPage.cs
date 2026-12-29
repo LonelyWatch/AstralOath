@@ -166,7 +166,7 @@ namespace AstralOath.Client.Tests
                         quote["items"] = new JArray(new JObject
                         {
                             ["itemId"] = "potentialShard", ["action"] = "imprintUnlock", ["name"] = "潜能开发碎片",
-                            ["icon"] = "ma_devotion1", ["quantity"] = done ? 0 : 1, ["rarity"] = 4
+                            ["icon"] = "ma_devotion1", ["quantity"] = done ? 0 : 1, ["rarity"] = 5
                         });
                     }
                     quote["imprintSources"] = done ? new JArray() : new JArray(Heroes.heroes.Skip(1).Where(h => h.canTransfer).Select(h => h.instanceId));
@@ -182,15 +182,14 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // wire（ImprintWire）提供刻印回执，api（HeroInventoryApi）为名册接口，scope（BindingScope）管理窗口。
+        // 返回 Task<BindingMap>，打开英雄页后提供绑定表，不为刻印单独补图。
         Task<BindingMap> OpenImprintWindow(ImprintWire wire, HeroInventoryApi api, BindingScope scope)
         {
             var field = typeof(HeroInventoryApi).GetField("http", BindingFlags.Instance | BindingFlags.NonPublic);
             ((HttpClient)field.GetValue(api)).Dispose();
             field.SetValue(api, new HttpClient(wire));
-            var art = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<RookieRewardArt>(
-                "Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
-            return OpenArtifactWindow(true, scope, api, null, null, initialHeroes: wire.Heroes,
-                onCreated: binder => binder.ExtraItemIcon = art.Icon);
+            return OpenArtifactWindow(true, scope, api, null, null, initialHeroes: wire.Heroes);
         }
 
         // 无参数。返回 IEnumerator，逐帧检查石板脉冲复用、消退，以及提交的数量和费用。
@@ -359,6 +358,7 @@ namespace AstralOath.Client.Tests
             Assert.That(Value(1), Is.EqualTo(attack));
         }
 
+        // 无参数，返回 IEnumerator。核对英雄页解锁入口、材料卡和确认价格使用真实碎片，取消重开后只扣一次。
         [UnityTest, Timeout(30000)]
         public IEnumerator MemoryEffectsUnlockOnceAndSwitchFreely()
         {
@@ -402,7 +402,16 @@ namespace AstralOath.Client.Tests
             var cost = confirm.GetComponentsInChildren<GameText>().Single(x => x.name == "UnlockCost");
             Assert.That(cost.text, Is.EqualTo("1"));
             var icon = confirm.GetComponentsInChildren<UnityEngine.UI.Image>().Single(x => x.name == "UnlockPrice");
-            Assert.That(icon.sprite, Is.SameAs(Action("MemorySelf").transform.Find("Badge").GetComponent<UnityEngine.UI.Image>().sprite));
+            var shard = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<Sprite>(
+                "Assets/Game/Common/Res/Textures/ItemIcon/Potential.png");
+            Assert.That(shard, Is.Not.Null);
+            var material = prompt.transform.Find("UnlockInfo/UnlockShard/ShardIcon").GetComponent<UnityEngine.UI.Image>();
+            var entry = Action("MemorySelf").transform.Find("Badge").GetComponent<UnityEngine.UI.Image>();
+            foreach (var image in new[] { material, icon, entry })
+            {
+                Assert.That(image.sprite, Is.SameAs(shard), image.name);
+                Assert.That(image.isActiveAndEnabled, Is.True, image.name);
+            }
             var green = roster.Require<BindingMap>("gearBrowser").Require<GameButton>("manageConfirm");
             Assert.That(confirm.image.sprite, Is.SameAs(green.image.sprite));
             Assert.That(confirm.spriteState.pressedSprite, Is.SameAs(green.spriteState.pressedSprite));

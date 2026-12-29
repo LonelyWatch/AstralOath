@@ -1232,6 +1232,9 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // roster（bool）选择入口，scope（BindingScope）管理生命周期，heroes、api、equipment 为英雄、神器和装备接口。
+        // art 为 ArtifactArtCatalog，readEquipment 为装备读取委托，initialHeroes、initialArtifacts 为库存快照。
+        // onCreated 为 Binder 检查委托。返回 Task<BindingMap>，等待实际导航装配图标与库存后提供绑定表。
         private async Task<BindingMap> OpenArtifactWindow(bool roster, BindingScope scope, HeroInventoryApi heroes,
             ArtifactInventoryApi api, ArtifactArtCatalog art, EquipmentInventoryApi equipment = null,
             Func<CancellationToken,Task<EquipmentInventorySnapshot>> readEquipment = null,
@@ -1258,7 +1261,8 @@ namespace AstralOath.Client.Tests
             var binder = new HeroInventoryBinder(view, heroArt, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), locale, heroes.FetchAsync, () => Task.CompletedTask, art, api,
                 equipmentApi: equipment,readEquipment: readEquipment,growthApi: heroes);
             onCreated?.Invoke(binder);
-            await binder.OpenAsync(roster, scope, initialHeroes, initialArtifacts);
+            var rewards = AssetDatabase.LoadAssetAtPath<RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            await FoundationDemo.StartupNavigation.OpenInventoryPage(binder, roster, scope, rewards, initialHeroes, initialArtifacts, null);
             return view.Root.GetComponent<BindingMap>();
         }
 
