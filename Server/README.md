@@ -230,7 +230,7 @@ SMTP 使用 `Entry__Smtp__Host`、`Entry__Smtp__Port`、`Entry__Smtp__From` 以�
 
 ## 普通装备
 
-`014_player_equipment.sql` 建立区服装备容量、实例、实际副属性、穿戴槽和请求回执。默认每名玩家有 500 格，穿在英雄身上的物品同样占一格。升级现有账号后，装备库存从空、版本 0 开始。迁移会把英雄原有的归属与取得顺序索引声明为唯一，以便数据库外键约束英雄和装备属于同一区服、同一玩家。英雄 ID 始终使用实例 ID。
+`014_player_equipment.sql` 建立区服装备容量、实例、实际副属性、穿戴槽和请求回执。[迁移 101](Host/Foundation/Migrations/101EquipmentCapacity.sql) 将默认容量和已有背包的最低容量提升到 2,000 格，保留装备及穿戴关系。穿在英雄身上的物品同样占一格。迁移会把英雄原有的归属与取得顺序索引声明为唯一，以便数据库外键约束英雄和装备属于同一区服、同一玩家。英雄 ID 始终使用实例 ID。
 
 - `GET /api/inventory/equipment` 使用选服 Bearer，返回 `{capacity,used,version,items}`。每件包含 `instanceId,templateId,slot,setId,itemLevel,enhanceLevel,grade,mainStat,substats,equippedHeroId`。空闲物品的 `equippedHeroId` 为 null。词条结构为 `{kind,value}`，百分比采用万分比整数。接口随获得顺序返回物品，各件副词条按固定位置排列。
 - `HEAD /api/inventory/equipment` 使用同一 Bearer，只读当前玩家和区服的版本，返回十进制加双引号的 `ETag` 及 `Cache-Control: no-store`，无记录时为 `"0"`。回前台时可将已知版本作为 `If-None-Match` 传入。匹配时返回 304，版本改变返回 200 和新标签，再按需读取完整装备。探测不发放奖励，也不创建背包。

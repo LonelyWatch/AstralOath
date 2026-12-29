@@ -444,7 +444,51 @@ namespace AstralOath.Client.Tests
             Assert.That(reply.Pending.Task.IsCanceled, Is.True);
         }
 
-        // 首次直接进管理页，按实际屏幕坐标选套装、叠加主副属性、逐项清除。无参数，返回 IEnumerator 驱动逐帧交互。
+        // 用完整背包预制验证满仓计数和最后一行可达。无参数，返回 IEnumerator 供 Unity 逐帧布局。
+        [UnityTest, Timeout(90000)]
+        public IEnumerator FullEquipmentBagDisplaysAllTwoThousandPieces()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920, 1080));
+            using var scope = new BindingScope(default);
+            using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
+                _ => throw new InvalidOperationException("Unexpected equipment request"), scope.Token);
+            var root = Object.Instantiate(Inventory, render.Root.transform, false);
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(view, new object[] { root });
+            var binder = new HeroInventoryBinder(view, ArtData, Art.Open(scope), SummonClarityTests.Chinese(),
+                _ => throw new InvalidOperationException("Unexpected hero request"), () => Task.CompletedTask, equipmentApi: api);
+            var hero = new HeroInventoryItem { instanceId = "Hero", templateId = "c1001", level = 1, stars = 3 };
+            var items = Enumerable.Range(0, 2000).Select(index =>
+            {
+                var piece = Item("speed");
+                piece.instanceId = index.ToString("x32");
+                return piece;
+            }).ToArray();
+            var load = binder.OpenAsync(false, scope,
+                new HeroInventorySnapshot { heroes = new[] { hero }, used = 1, capacity = 1000 }, null,
+                new EquipmentInventorySnapshot { version = 1, used = items.Length, capacity = 2000, items = items,
+                    materials = new EquipmentEnhancementBalances() });
+            while (!load.IsCompleted) yield return null;
+            load.GetAwaiter().GetResult();
+            var page = root.GetComponent<BindingMap>();
+            page.Require<GameButton>("tabEquipment").onClick.Invoke();
+            yield return null;
+            var bag = page.Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane");
+            var count = bag.Require<GameText>("capacity");
+            count.ForceMeshUpdate();
+            Assert.That(count.text, Is.EqualTo("2000/2000"));
+            Assert.That(count.isTextTruncated || count.isTextOverflowing, Is.False);
+            var scroll = bag.Require<ScrollRect>("items");
+            var cards = scroll.content.Cast<Transform>().Where(t => t.gameObject.activeSelf).ToArray();
+            Assert.That(cards.Length, Is.EqualTo(items.Length));
+            scroll.verticalNormalizedPosition = 0f;
+            yield return null;
+            var last = scroll.viewport.InverseTransformPoint(cards.Last().position);
+            Assert.That(scroll.viewport.rect.Contains(last), Is.True, "Last equipment outside the viewport");
+        }
+
+        // 从管理页切换装备等级与分数排序，叠加套装和主副属性筛选，验证顺序。无参数，返回 IEnumerator 驱动逐帧交互。
         [UnityTest, Timeout(60000)]
         public IEnumerator ManagementSetFilterAcceptsPointerAndCombinesWithStats()
         {
@@ -463,6 +507,11 @@ namespace AstralOath.Client.Tests
             var hero = new HeroInventoryItem { instanceId = "Hero", templateId = "c1001", level = 1, stars = 3 };
             var items = new[] { Item("speed"), Item("speed"), Item("attack"), Item("might") };
             items[1].instanceId = "SecondSpeed";
+            // 同级的两件 12 分装备须排在强化更高的 4 分装备前，另有一件等级较低的 18 分装备。
+            items[1].enhanceLevel = 3;
+            items[3].itemLevel = 70;
+            items[3].templateId = "dungeon_70_epic_weapon_might";
+            items[3].substats = new[] { new EquipmentStatValue { kind = "critDamageBp", value = 1200 } };
             foreach (var item in new[] {items[0], items[2]})
                 item.substats = new[] { new EquipmentStatValue { kind = "speed", value = 4 } };
             var load = binder.OpenAsync(true, scope,
@@ -480,15 +529,21 @@ namespace AstralOath.Client.Tests
             // expected（GameButton）是目标控件，point（Vector2?）默认取控件中心。返回 void，向实际命中物体分发指针事件。
             void Tap(GameButton expected, Vector2? point = null) => TapGear(render, raycaster, events, expected, point);
 
-            // indices（int[]）指定应显示的库存下标。返回 void，校验实际可见卡片。
-            void Expect(params int[] indices) => CollectionAssert.AreEquivalent(
+            // indices（int[]）按预期顺序指定库存下标。返回 void，校验实际可见卡片及其顺序。
+            void Expect(params int[] indices) => CollectionAssert.AreEqual(
                 indices.Select(index => NodeLabel.Format(items[index].instanceId)),
                 content.Cast<Transform>().Where(row => row.gameObject.activeInHierarchy).Select(row => row.name));
 
             yield return settle;
             Tap(page.Require<GameButton>("gearManage"));
             yield return settle;
-            Expect(0, 1, 2, 3);
+            Expect(2, 0, 1, 3);
+            Tap(browser.Require<GameButton>("manageSort"));
+            yield return settle;
+            Expect(3, 2, 0, 1);
+            Tap(browser.Require<GameButton>("manageSort"));
+            yield return settle;
+            Expect(2, 0, 1, 3);
             Capture(render, "ManageSetBefore");
             Tap(sets);
             yield return settle;
@@ -517,7 +572,7 @@ namespace AstralOath.Client.Tests
             yield return settle;
             Tap(browser.GetComponentsInChildren<GameButton>().Single(button => button.name == NodeLabel.Format("Set all")));
             yield return settle;
-            Expect(0, 2);
+            Expect(2, 0);
             Tap(browser.Require<GameButton>("manageStatFilter1"));
             yield return settle;
             Tap(browser.Require<GameButton>("manageStatOption_all"));
@@ -526,7 +581,7 @@ namespace AstralOath.Client.Tests
             yield return settle;
             Tap(browser.Require<GameButton>("manageStatOption_all"));
             yield return settle;
-            Expect(0, 1, 2, 3);
+            Expect(2, 0, 1, 3);
             Capture(render, "ManageSetCleared");
             Tap(sets);
             yield return settle;
@@ -535,7 +590,7 @@ namespace AstralOath.Client.Tests
             Tap(backdrop, new Vector2(450, 420));
             yield return settle;
             Assert.That(last.gameObject.activeInHierarchy, Is.False);
-            Expect(0, 1, 2, 3);
+            Expect(2, 0, 1, 3);
             Tap(sets);
             yield return settle;
             ScrollBottom(last.GetComponentInParent<ScrollRect>().gameObject);

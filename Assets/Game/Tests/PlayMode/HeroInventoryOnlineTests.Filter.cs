@@ -311,8 +311,8 @@ namespace AstralOath.Client.Tests
             var secondArt = art.heroes.Single(row => row.id == "c1062");
             // Unity Mono and Windows ICU use different Chinese collation tables.
             // Keep this UI wiring test independent of those platform tables.
-            firstArt.name = "Alpha";
-            secondArt.name = "Beta";
+            firstArt.name = "Beta";
+            secondArt.name = "Alpha";
             firstArt.filterEffects = new[] { "effect_heal" };
             secondArt.filterEffects = Array.Empty<string>();
             var account = new HeroInventorySnapshot { capacity = 100, used = 4, heroes = new[] {
@@ -355,31 +355,35 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.35f);
                 var filter = page.Require<BindingMap>("rosterTools").Require<GameObject>("filters").GetComponent<BindingMap>();
                 Assert.That(filter, Is.Not.Null, "The Home entry must consume the actual shared filter.");
-                string[] Rows() => VisibleRows(page, "rosterScroll").OrderBy(row => -((RectTransform)row.transform).anchoredPosition.y)
-                    .Select(row => row.name).ToArray();
+                // 名册重排会保留选中英雄，焦点移到第四行时首行会被回收。先回到顶部再读取真实卡片。
+                var list = page.Require<ScrollRect>("rosterScroll");
+                var focus = list.GetComponent<FocusedRosterScroll>();
+                string[] Rows()
+                {
+                    focus.Focus(0);
+                    list.onValueChanged.Invoke(list.normalizedPosition);
+                    return VisibleRows(page, "rosterScroll").OrderBy(row => -((RectTransform)row.transform).anchoredPosition.y)
+                        .Select(row => row.name).ToArray();
+                }
                 void Click(string key) => filter.Require<GameButton>(key).onClick.Invoke();
                 void Choose(string group, string key) => filter.Require<BindingMap>(group).Require<RectTransform>("options")
                     .Cast<Transform>().Single(child => NodeLabel.Original(child.name) == key)
                     .GetComponent<BindingMap>().Require<GameButton>("button").onClick.Invoke();
                 Assert.That(Rows(), Has.Length.EqualTo(4));
-                Assert.That(Rows().Last(), Is.EqualTo(NodeLabel.Format("middle")), "Beta must follow all three Alpha instances by default.");
-                Click("sort_name");
-                Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("middle")), "Clicking the selected name reverses its order.");
+                CollectionAssert.AreEqual(new[] { "maxsix", "middle", "maxthree", "low" }.Select(id => NodeLabel.Format(id)), Rows(),
+                    "Level takes precedence. At level 30 Alpha sorts before Beta, independent of acquisition order.");
                 Click("sort_stars");
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("maxsix")));
                 Click("sort_level");
                 Click("sort_level");
-                Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("low")));
+                Assert.That(focus.Nearest, Is.EqualTo(3), "Reversing levels preserves focus on the selected level-60 hero.");
+                CollectionAssert.AreEqual(new[] { "low", "middle", "maxthree", "maxsix" }.Select(id => NodeLabel.Format(id)), Rows());
                 Click("sort_acquired");
-                // 名称首项在按获得时间倒排后移至末位，名册保持焦点，首项要滚回顶部才会实例化。
-                var list = page.Require<ScrollRect>("rosterScroll");
-                var focus = list.GetComponent<FocusedRosterScroll>();
-                Assert.That(focus.Nearest, Is.EqualTo(3));
-                focus.Focus(0);
-                list.onValueChanged.Invoke(list.normalizedPosition);
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("maxsix")));
                 Click("sort_acquired");
                 Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("maxthree")));
+                Click("sort_name");
+                Assert.That(Rows()[0], Is.EqualTo(NodeLabel.Format("middle")));
                 Click("sort_name");
                 Assert.That(Rows().Last(), Is.EqualTo(NodeLabel.Format("middle")));
                 Click("showAbility");

@@ -42,10 +42,18 @@ namespace AstralOath.Client.Tests
             yield return CheckOwned("ma_m8011", "Owned 17", "/api/inventory/growth");
         }
 
+        // 使用 2,000 件装备的完整响应核对强化材料余额。无参数，返回 IEnumerator 供 PlayMode 推进。
         [UnityTest]
         public IEnumerator EnhancementMaterialUsesTheEquipmentMaterialBalance()
         {
             yield return CheckOwned("ma_est2e", "Owned 87", "/api/inventory/growth", "/api/inventory/equipment");
+        }
+
+        // 重铸材料只需请求一次完整装备库存，超过普通接口的响应限制仍显示实际余额。无参数，返回 IEnumerator。
+        [UnityTest]
+        public IEnumerator ReforgeMaterialShowsBalanceWithTwoThousandEquipmentPieces()
+        {
+            yield return CheckOwned("reforge_crystal", "Owned 213", "/api/inventory/equipment");
         }
 
         static IEnumerator CheckOwned(string id, string footer, params string[] paths)
@@ -282,6 +290,7 @@ namespace AstralOath.Client.Tests
             readonly List<BindingScope> holds = new List<BindingScope>();
             readonly WindowCoordinator windows;
             readonly HttpClient http;
+            readonly EquipmentInventoryApi equipment;
             readonly object navigation;
             readonly Type type;
             readonly DungeonUiArt art;
@@ -289,6 +298,7 @@ namespace AstralOath.Client.Tests
             internal readonly BindingScope Owner = new BindingScope(default);
             internal readonly Feed Feed;
             internal readonly Prefabs Assets = new Prefabs();
+            // delayed（bool）指是否挂起余额读取。构造与客户端一致的两种请求上限，构造函数无返回值。
             internal Fixture(bool delayed = false)
             {
                 root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -296,13 +306,20 @@ namespace AstralOath.Client.Tests
                 ((RectTransform)anchor.transform).sizeDelta = new Vector2(100, 100);
                 windows = new WindowCoordinator(Owner.Token);
                 windows.ShowPageAsync(_ => Task.CompletedTask).GetAwaiter().GetResult();
-                Feed = new Feed(delayed); http = new HttpClient(Feed);
+                Feed = new Feed(delayed);
+                http = new HttpClient(Feed) { MaxResponseContentBufferSize = 512 * 1024 };
+                var endpoint = new Uri("http://fixture.invalid/");
+                Func<CancellationToken, Task<string>> bearer = _ => Task.FromResult("fixture");
+                equipment = new EquipmentInventoryApi(endpoint, bearer, Owner.Token);
+                var field = typeof(EquipmentInventoryApi).GetField("http", Members);
+                using var original = (HttpClient)field.GetValue(equipment);
+                field.SetValue(equipment, new HttpClient(Feed, false) { MaxResponseContentBufferSize = original.MaxResponseContentBufferSize });
                 type = Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation", true);
                 navigation = FormatterServices.GetUninitializedObject(type);
                 void Set(string name, object value) => type.GetField(name, Members).SetValue(navigation, value);
                 Set("assets", Assets); Set("windows", windows); Set("parent", root.transform); Set("token", Owner.Token);
-                Set("exchangeHttp", http); Set("endpoint", new Uri("http://fixture.invalid/"));
-                Set("socialBearer", new Func<CancellationToken, Task<string>>(_ => Task.FromResult("fixture")));
+                Set("exchangeHttp", http); Set("endpoint", endpoint);
+                Set("socialBearer", bearer); Set("equipment", equipment);
                 Set("locale", new Labels());
                 art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
                 Assert.That(art, Is.Not.Null);
@@ -340,11 +357,12 @@ namespace AstralOath.Client.Tests
                 .Select(child => child.GetComponent<BindingMap>()).Where(map => map);
             internal int ActiveTooltips() => Tooltips().Count();
             internal BindingMap Tooltip() => Tooltips().Single();
+            // 释放提示、库存接口与公用响应源。无参数，返回 void。
             public void Dispose()
             {
                 foreach (var hold in holds) hold.Dispose();
                 if (equipmentOverlay) typeof(BattleOnlineLaunch).GetMethod("ClearDungeon", Static).Invoke(null, new object[] { "owned-equipment" });
-                windows.Dispose(); Owner.Dispose(); http.Dispose(); Object.DestroyImmediate(root);
+                windows.Dispose(); Owner.Dispose(); equipment.Dispose(); http.Dispose(); Object.DestroyImmediate(root);
             }
         }
 
@@ -367,6 +385,36 @@ namespace AstralOath.Client.Tests
             internal CancellationToken RequestToken;
             internal Feed(bool delayed) { this.delayed = delayed; }
             internal void Complete() => response.TrySetResult(true);
+            // 无参数，返回 string，包含 2,000 个独立实例及其两类材料余额的装备快照 JSON。
+            private static string FullBag()
+            {
+                var pieces = Enumerable.Range(1, 2000).Select(i => new EquipmentInventoryItem
+                {
+                    instanceId = i.ToString("x32"), templateId = "dungeon_85_epic_weapon_speed",
+                    slot = "weapon", itemLevel = 85, grade = "epic", setId = "speed",
+                    mainStat = new EquipmentStatValue { kind = "attack", value = 100 },
+                    substats = new[]
+                    {
+                        new EquipmentStatValue { kind = "healthPct", value = 500 },
+                        new EquipmentStatValue { kind = "speed", value = 4 },
+                        new EquipmentStatValue { kind = "critChanceBp", value = 400 },
+                        new EquipmentStatValue { kind = "critDamageBp", value = 600 }
+                    }
+                }).ToArray();
+                var json = JsonUtility.ToJson(new EquipmentInventorySnapshot
+                {
+                    capacity = 2000, used = pieces.Length, version = 1, items = pieces,
+                    materials = new EquipmentEnhancementBalances
+                    {
+                        gold = 252423, items = new[] { new EquipmentEnhancementBalance { kind = "ma_est2e", quantity = 87 } },
+                        reforge = new ReforgeCatalog { kind = "reforge_crystal", available = 213 }
+                    }
+                });
+                Assert.That(System.Text.Encoding.UTF8.GetByteCount(json), Is.GreaterThan(512 * 1024));
+                return json;
+            }
+
+            // request（HttpRequestMessage）为余额请求，ct（CancellationToken）随长按取消。返回 Task<HttpResponseMessage>，完成后提供内存响应流。
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
             {
                 RequestToken = ct; Requests.Add(request.RequestUri.AbsolutePath);
@@ -376,10 +424,11 @@ namespace AstralOath.Client.Tests
                 string json = request.RequestUri.AbsolutePath switch
                 {
                     "/api/inventory/growth" => "{\"gold\":252423,\"items\":[{\"itemId\":\"ma_m8011\",\"quantity\":17}]}",
-                    "/api/inventory/equipment" => "{\"materials\":{\"gold\":252423,\"items\":[{\"kind\":\"ma_est2e\",\"quantity\":87}]}}",
+                    "/api/inventory/equipment" => FullBag(),
                     _ => throw new InvalidDataException("Unexpected owned-balance route.")
                 };
-                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                    { Content = new StreamContent(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json))) };
             }
         }
 

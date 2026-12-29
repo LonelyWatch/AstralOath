@@ -90,6 +90,7 @@ namespace AstralOath.Client.Home
             return true;
         }
 
+        // owned 为 IEnumerable<HeroInventoryItem> 持有英雄，query 为 string 搜索词。返回筛选及排序后的同类型序列。
         private IEnumerable<HeroInventoryItem> RosterHeroes(IEnumerable<HeroInventoryItem> owned, string query)
         {
             var matches = owned.Where(item =>
@@ -122,7 +123,9 @@ namespace AstralOath.Client.Home
                     "effectiveness" => stats.EffectivenessBp, "resistance" => stats.EffectResistanceBp, _ => 0
                 };
             }
-            return rosterFilters.Ascending ? matches.OrderBy(Value) : matches.OrderByDescending(Value);
+            // 同名同值的重复英雄保留快照中的获得顺序。
+            return (rosterFilters.Ascending ? matches.OrderBy(Value) : matches.OrderByDescending(Value))
+                .ThenBy(Name, RosterFilterControls.HeroNameComparer);
         }
     }
 }

@@ -68,7 +68,7 @@ namespace AstralOath.Client.Tests
 
         // 无参数。返回 IEnumerator，依次打开英雄、配队和选人名册，校验默认顺序、手选保持与重置。
         [UnityTest]
-        public IEnumerator HeroListsStartWithNamesAndPreserveManualSorting()
+        public IEnumerator HeroListsKeepTheirPrimarySortAndBreakTiesByName()
         {
             var canvas = new GameObject("SortCanvas", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -79,24 +79,33 @@ namespace AstralOath.Client.Tests
                 {
                     using var fixture = new Fixture(kind, canvas.transform);
                     yield return fixture.Open();
-                    Assert.That(fixture.Controls.Sort, Is.EqualTo("name"), kind);
-                    Assert.That(fixture.Controls.Ascending, Is.True, kind);
-                    Assert.That(fixture.Toolbar.Caption.text, Is.EqualTo(new Texts().Resolve("arena.draft.filter.name")), kind);
+                    string primary = kind == "Tower" ? "power" : "level";
+                    var labels = new Texts();
+                    string expected = kind == "Tower" ? labels.Resolve("arena.draft.filter.ability") + ":" : labels.Resolve("arena.draft.filter.level");
+                    Assert.That(fixture.Controls.Sort, Is.EqualTo(primary), kind);
+                    Assert.That(fixture.Controls.Ascending, Is.False, kind);
+                    Assert.That(fixture.Toolbar.Caption.text, Is.EqualTo(expected), kind);
+                    if (kind != "Home") CheckArenaOrder(fixture.Controls, kind, false);
                     fixture.Toolbar.Toggle.onClick.Invoke();
                     yield return new WaitForSecondsRealtime(.35f);
-                    Assert.That(fixture.Filter.Require<Image>("sort_name_up").enabled, Is.True, kind);
-                    fixture.Filter.Require<GameButton>("sort_level").onClick.Invoke();
+                    Assert.That(fixture.Filter.Require<Image>("sort_" + primary + "_down").enabled, Is.True, kind);
+                    fixture.Filter.Require<GameButton>("sort_" + primary).onClick.Invoke();
+                    Assert.That(fixture.Controls.Ascending, Is.True, kind);
+                    if (kind != "Home") CheckArenaOrder(fixture.Controls, kind, true);
+                    fixture.Filter.Require<GameButton>("sort_name").onClick.Invoke();
                     fixture.Controls.Close();
                     yield return new WaitForSecondsRealtime(.35f);
                     fixture.Toolbar.Toggle.onClick.Invoke();
                     yield return new WaitForSecondsRealtime(.35f);
-                    Assert.That(fixture.Controls.Sort, Is.EqualTo("level"), kind);
+                    Assert.That(fixture.Controls.Sort, Is.EqualTo("name"), kind);
+                    Assert.That(fixture.Controls.Ascending, Is.True, kind);
+                    Assert.That(fixture.Filter.Require<Image>("sort_name_up").enabled, Is.True, kind);
+                    fixture.Filter.Require<GameButton>("sort_name").onClick.Invoke();
                     Assert.That(fixture.Controls.Ascending, Is.False, kind);
-                    Assert.That(fixture.Filter.Require<Image>("sort_level_down").enabled, Is.True, kind);
                     fixture.Controls.Close();
                     fixture.Controls.Reset();
-                    Assert.That(fixture.Controls.Sort, Is.EqualTo("name"), kind);
-                    Assert.That(fixture.Controls.Ascending, Is.True, kind);
+                    Assert.That(fixture.Controls.Sort, Is.EqualTo(primary), kind);
+                    Assert.That(fixture.Controls.Ascending, Is.False, kind);
                 }
             }
             finally
@@ -104,6 +113,32 @@ namespace AstralOath.Client.Tests
                 Object.Destroy(canvas);
                 if (events) Object.Destroy(events);
             }
+        }
+
+        // controls 为实际名册筛选器，kind 区分配队与模拟战，ascending 为主排序方向。返回 void。
+        static void CheckArenaOrder(RosterFilterControls controls, string kind, bool ascending)
+        {
+            var names = new[] { "安洁莉卡", "拉斯" }.OrderBy(n => n, RosterFilterControls.HeroNameComparer).ToArray();
+            var rows = new[]
+            {
+                new TowerHeroDto { instanceId = "a", displayName = names[1], combatPower = 100, level = 30 },
+                new TowerHeroDto { instanceId = "c", displayName = names[0], combatPower = 100, level = 30 },
+                new TowerHeroDto { instanceId = "b", displayName = names[0], combatPower = 100, level = 30 },
+                new TowerHeroDto { instanceId = "d", displayName = names[1], combatPower = 200, level = 60 }
+            };
+            var type = controls.GetType();
+            IEnumerable<TowerHeroDto> ordered;
+            if (kind == "Tower")
+                ordered = (IEnumerable<TowerHeroDto>)type.GetMethod("OrderOwned", Members).Invoke(controls, new object[] { rows });
+            else
+            {
+                Func<TowerHeroDto, ArenaDraftArt.Hero> hero = row => new ArenaDraftArt.Hero
+                    { Id = row.instanceId, Name = row.displayName, Level = row.level };
+                ordered = (IEnumerable<TowerHeroDto>)type.GetMethod("Order", Members).MakeGenericMethod(typeof(TowerHeroDto))
+                    .Invoke(controls, new object[] { rows, hero });
+            }
+            CollectionAssert.AreEqual(ascending ? new[] { "b", "c", "a", "d" } : new[] { "d", "b", "c", "a" },
+                ordered.Select(h => h.instanceId), kind);
         }
 
         [UnityTest, Timeout(240000)]
@@ -144,7 +179,12 @@ namespace AstralOath.Client.Tests
                 try
                 {
                     var host = AssetDatabase.LoadAssetAtPath<GameObject>(HostPath(kind)); var toolbar = Map(host, kind); toolbar.Filter.Validate();
-                    Assert.That(kind == "Source" || PrefabUtility.GetCorrespondingObjectFromOriginalSource(toolbar.Filter.gameObject) == source, Is.True);
+                    // 编队的筛选面板随 TeamFormation 一起嵌套，验证该预制实际绑定的节点。
+                    var expected = kind == "Tower"
+                        ? AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab")
+                            .GetComponent<BindingMap>().Require<BindingMap>("filters").gameObject
+                        : source;
+                    Assert.That(kind == "Source" || PrefabUtility.GetCorrespondingObjectFromOriginalSource(toolbar.Filter.gameObject) == expected, Is.True);
                     Assert.That(SortParts(toolbar.Filter, kind).Count(), Is.EqualTo(54));
                     foreach (string key in Slots.Select(slot => SlotKey(kind, slot)))
                     {

@@ -228,16 +228,17 @@ namespace AstralOath.Client.Tests
                 yield return null;
             }
             yield return null;
-            // 先核验传送页继承名称升序。后续固定像素区域比对 01:41 的原阵容，显式切回当时的等级排序。
+            // 传送资格优先，同等级按名称。固定像素样本按获得顺序还原录像中的原阵容。
             var initialRows=(HeroInventoryItem[])typeof(HeroInventoryBinder).GetField("visible",flags).GetValue(binder);
-            var expected=heroes.OrderByDescending(h=>h.canTransfer)
+            var expected=heroes.OrderByDescending(h=>h.canTransfer).ThenByDescending(h=>h.level)
                 .ThenBy(h=>art.heroes.Single(a=>a.id==h.templateId).name, RosterFilterControls.HeroNameComparer);
             CollectionAssert.AreEqual(expected.Select(h=>h.instanceId),initialRows.Select(h=>h.instanceId));
             Record("TransferNameOrder");
             page.Require<GameButton>("rosterFilterButton").onClick.Invoke();
             yield return new WaitForSecondsRealtime(.35f);
             var filter=page.Require<BindingMap>("rosterTools").Require<GameObject>("filters").GetComponent<BindingMap>();
-            filter.Require<GameButton>("sort_level").onClick.Invoke();
+            filter.Require<GameButton>("sort_acquired").onClick.Invoke();
+            filter.Require<GameButton>("sort_acquired").onClick.Invoke();
             filter.Require<GameButton>("close").onClick.Invoke();
             yield return new WaitForSecondsRealtime(.35f);
             var focus=scroll.GetComponent<FocusedRosterScroll>();

@@ -557,8 +557,8 @@ namespace AstralOath.Client.Tests
                 var order=overlay.Require<GameText>("order");
                 order.ForceMeshUpdate();
                 Assert.That(order.isTextTruncated,Is.False);
-                Assert.That(order.text, Is.EqualTo(locale.Resolve("arena.draft.filter.name")));
-                Assert.That(overlay.Require<Image>("orderPowerIcon").isActiveAndEnabled,Is.False);
+                Assert.That(order.text, Is.EqualTo(locale.Resolve("arena.draft.filter.ability") + ":"));
+                Assert.That(overlay.Require<Image>("orderPowerIcon").isActiveAndEnabled,Is.True);
                 overlay.Require<GameButton>("sort").onClick.Invoke();
                 var filters=overlay.Require<BindingMap>("filters");
                 Assert.That(filters.gameObject.activeInHierarchy,Is.True);

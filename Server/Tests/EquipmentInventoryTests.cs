@@ -4,6 +4,9 @@ using System.Text.Json;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Inventory;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using MySqlConnector;
@@ -620,6 +623,105 @@ public sealed class EquipmentInventoryTests
         {
             await using var db = new MySqlConnection(database);
             await db.OpenAsync(CancellationToken.None);
+            using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id = @id", db);
+            clean.Parameters.AddWithValue("@id", player);
+            await clean.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
+    /// <summary>无参数。仅在当前连接的临时表上重放扩容，检查默认值、旧版本号和更高容量。</summary>
+    [MySqlFact]
+    public async Task EquipmentCapacityUpgradeIsIdempotent()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var ct = timeout.Token;
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!);
+        await db.OpenAsync(ct);
+        using var setup = new MySqlCommand("""
+            CREATE TEMPORARY TABLE inventory_equipment_capacity (
+                capacity SMALLINT UNSIGNED NOT NULL DEFAULT 500,
+                revision BIGINT NOT NULL DEFAULT 0
+            );
+            INSERT INTO inventory_equipment_capacity VALUES (500, 8), (2000, 10), (2500, 11);
+            """, db);
+        await setup.ExecuteNonQueryAsync(ct);
+        using var resource = typeof(DatabaseMigrator).Assembly.GetManifestResourceStream(
+            "AstralOath.Server.Foundation.Migrations.101EquipmentCapacity.sql");
+        Assert.NotNull(resource);
+        using var reader = new StreamReader(resource);
+        using var migrate = new MySqlCommand(await reader.ReadToEndAsync(ct), db);
+        await migrate.ExecuteNonQueryAsync(ct);
+        await migrate.ExecuteNonQueryAsync(ct);
+        using var verify = new MySqlCommand("""
+            INSERT INTO inventory_equipment_capacity () VALUES ();
+            SELECT GROUP_CONCAT(CONCAT(capacity, ':', revision) ORDER BY capacity, revision)
+            FROM inventory_equipment_capacity;
+            """, db);
+        Assert.Equal("2000:0,2000:9,2000:10,2500:11", await verify.ExecuteScalarAsync(ct));
+    }
+
+    /// <summary>无参数。真实账号填满最后一格，验证满仓保护、客户端读取上限和全选出售。</summary>
+    [MySqlFact]
+    public async Task EquipmentCapacitySupportsTwoThousandItemsAndBatchSale()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        using var factory = new WebApplicationFactory<Program>();
+        using var app = Configure(factory, database, false);
+        using var client = app.CreateClient();
+        await using var db = new MySqlConnection(database);
+        await db.OpenAsync(ct);
+        string player = await InventoryTests.OpenGuest(client, "eq_" + Id()[..12], ct);
+        try
+        {
+            var fresh = await Read(client, ct);
+            Assert.Equal(2000, fresh.GetProperty("capacity").GetInt32());
+            // 用较长的部位名和四条副属性覆盖满仓请求、响应的大小边界。
+            using var seed = new MySqlCommand("""
+                INSERT INTO inventory_equipment
+                    (instance_id,player_id,realm_id,template_id,slot,set_id,item_level,enhance_level,
+                     grade,main_kind,main_value,source_ref,source_index)
+                WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<1999)
+                SELECT /*+ SET_VAR(cte_max_recursion_depth=2100) */ REPLACE(UUID(),'-',''),@p,
+                    'undying-memory','test','necklace','speed',85,0,'epic','attackPct',1200,'capacity',i FROM n;
+                INSERT INTO inventory_equipment_substat(instance_id,position,kind,stat_value,enhancement_count)
+                SELECT e.instance_id,s.pos,s.kind,s.v,0 FROM inventory_equipment e CROSS JOIN
+                    (SELECT 0 AS pos,'critChanceBp' AS kind,500 AS v UNION ALL SELECT 1,'critDamageBp',700
+                     UNION ALL SELECT 2,'healthPct',800 UNION ALL SELECT 3,'speed',4) s
+                WHERE e.player_id=@p;
+                """, db);
+            seed.Parameters.AddWithValue("@p", player);
+            await seed.ExecuteNonQueryAsync(ct);
+            var forge = new { itemLevel = 85, enhanceLevel = 3, grade = "good", setId = "critical", mainKind = "speed",
+                substats = new[] { new { kind = "attackPct", value = 500, rolls = 1 }, new { kind = "healthPct", value = 500, rolls = 1 } } };
+            var grant = new { requestId = Id(), action = "forgeEquipment", key = "boots", value = 1, forge };
+            const string gm = "/api/development/gm/actions";
+            using var last = await client.PostAsJsonAsync(gm, grant, ct);
+            Assert.Equal(HttpStatusCode.OK, last.StatusCode);
+            using var extra = await client.PostAsJsonAsync(gm, grant with { requestId = Id() }, ct);
+            Assert.Equal(HttpStatusCode.Conflict, extra.StatusCode);
+
+            var bytes = await client.GetByteArrayAsync(Equipment, ct);
+            Assert.InRange(bytes.Length, 512 * 1024 + 1, 2 * 1024 * 1024);
+            var full = JsonSerializer.Deserialize<JsonElement>(bytes);
+            var changes = full.GetProperty("items").EnumerateArray()
+                .Select(item => new Change(item.GetProperty("slot").GetString()!, item.GetProperty("instanceId").GetString()!))
+                .ToArray();
+            Assert.Equal(2000, changes.Length);
+            var sale = new { requestId = Id(), action = "sellBatch", expectedVersion = Version(full), changes };
+            // TestServer 不执行 Kestrel 的请求上限，另核对挂在真实路由上的限制。
+            var endpoint = app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+                .Single(e => e.RoutePattern.RawText == Equipment + "/actions");
+            var limit = endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize;
+            Assert.NotNull(limit);
+            Assert.InRange(JsonSerializer.SerializeToUtf8Bytes(sale).LongLength, 128 * 1024 + 1, limit.Value);
+            var after = await Send(client, sale, HttpStatusCode.OK, ct);
+            Assert.Equal(0, after.GetProperty("used").GetInt32());
+        }
+        finally
+        {
             using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id = @id", db);
             clean.Parameters.AddWithValue("@id", player);
             await clean.ExecuteNonQueryAsync(CancellationToken.None);

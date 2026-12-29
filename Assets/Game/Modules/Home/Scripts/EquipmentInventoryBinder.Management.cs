@@ -193,6 +193,7 @@ namespace AstralOath.Client.Home
             Refresh();
         }
 
+        // candidates（IEnumerable<EquipmentInventoryItem>）为当前部位候选。返回同类型的筛选结果，装备等级相同时优先高分装备。
         private IEnumerable<EquipmentInventoryItem> ManagementCandidates(IEnumerable<EquipmentInventoryItem> candidates)
         {
             var set = managementSet;
@@ -202,8 +203,9 @@ namespace AstralOath.Client.Home
             symbol.enabled = symbol.sprite;
             Get<GameText>("manageSortLabel").text = managementSortByScore ? L("manageScoreSort") : L("sortItemLevel");
             if (set != null) candidates = candidates.Where(item => item.setId == set);
-            var ordered = managementSortByScore ? candidates.OrderByDescending(ItemScore).ThenByDescending(item => item.itemLevel) :
-                candidates.OrderByDescending(item => item.itemLevel);
+            var ordered = managementSortByScore
+                ? candidates.OrderByDescending(ItemScore).ThenByDescending(item => item.itemLevel)
+                : candidates.OrderByDescending(item => item.itemLevel).ThenByDescending(ItemScore);
             return FilterManagementCandidates(ordered.ThenByDescending(item => item.enhanceLevel).ThenBy(item => item.instanceId, StringComparer.Ordinal));
         }
 

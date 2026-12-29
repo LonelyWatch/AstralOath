@@ -473,14 +473,17 @@ namespace AstralOath.Client.FoundationDemo
             scope.Add(()=>{Canvas.willRenderCanvases-=player.Tick;player.Dispose();});
         }
 
+        // item（DungeonItemDto）为奖励，anchor（RectTransform）为长按位置，owner（BindingScope）管理取消，
+        // art（DungeonUiArt）与 copy（ILocaleService）提供图标和文案。返回 Task，读取持有量后显示提示。
         private async Task InspectDungeonItem(DungeonItemDto item,RectTransform anchor,BindingScope owner,DungeonUiArt art,ILocaleService copy)
         {
             owner.Token.ThrowIfCancellationRequested();
+            // 无参数，返回 Task<long> 表示最新持有量。装备材料走专用库存接口，完整背包可能超过通用请求的 512 KiB 限制。
             async Task<long> ReadOwned()
             {
                 if(item.id=="reforge_crystal")
                 {
-                    var bag=await ReadFeature<EquipmentInventorySnapshot>("/api/inventory/equipment",null,owner.Token);
+                    var bag=await equipment.FetchAsync(owner.Token);
                     var quote=bag.materials?.reforge;
                     if(quote?.kind!=item.id || quote.available<0)
                         throw new System.IO.InvalidDataException("Missing reforge balance.");
@@ -499,7 +502,7 @@ namespace AstralOath.Client.FoundationDemo
                     if(material.quantity<0)throw new System.IO.InvalidDataException("Invalid owned growth material balance.");
                     return material.quantity;
                 }
-                var inventory=await ReadFeature<EquipmentInventorySnapshot>("/api/inventory/equipment",null,owner.Token);
+                var inventory=await equipment.FetchAsync(owner.Token);
                 var enhancement=inventory.materials?.items?.FirstOrDefault(row=>row.kind==item.id);
                 if(enhancement==null||enhancement.quantity<0)
                     throw new System.IO.InvalidDataException("Missing or invalid owned enhancement material balance.");

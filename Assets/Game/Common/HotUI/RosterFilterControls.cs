@@ -11,8 +11,8 @@ namespace AstralOath.Client.Common
 {
     public class RosterFilterControls
     {
-        // 共用英雄滑条的初始排序。药剂、预禁用和心愿网格由各自入口单独指定。
-        public const string HeroListDefaultSort = "name";
+        // 英雄与模拟战名册默认按等级，配队单独指定战力。主排序相同时统一按名称升序。
+        public const string HeroListDefaultSort = "level";
         public static StringComparer HeroNameComparer { get; } =
             StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("zh-Hans"), true);
         private readonly string overlay;
