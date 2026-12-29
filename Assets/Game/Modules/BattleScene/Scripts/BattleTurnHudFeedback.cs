@@ -17,6 +17,9 @@ namespace AstralOath.Client.BattleScene
         private const float GlyphStagger = 0.036f;
         private const float NumberHold = 0.29f;
         private const float NumberFade = 0.14f;
+        // 实战样本末击至追加约 0.87～0.97 秒。下一笔跳出时，上一笔只保留四分之一的不透明度。
+        internal const float AdditionalDamageInterval = .90f;
+        internal const float FadeBeforeAdditional = AdditionalDamageInterval - NumberFade * .75f;
         private const float ComboHold = 0.46f;
         private const float ComboFade = 0.19f;
         private static readonly Color CriticalTop = new Color32(255, 68, 58, 255);
@@ -49,10 +52,13 @@ namespace AstralOath.Client.BattleScene
                 ShowNumber(AcquireFeedback(), item.TargetId, item.CalculatedHealing, BattleHitKind.None, true, anchor, targetWorld, worldCamera);
         }
 
-        internal void ShowStandaloneLoss(BattleFlowEvent item, RectTransform anchor, Vector3 targetWorld, Camera worldCamera)
+        internal void ShowStandaloneLoss(BattleFlowEvent item, RectTransform anchor, Vector3 targetWorld, Camera worldCamera,
+            bool followedByAdditional = false)
         {
             if (!anchor || item.Amount <= 0) return;
-            ShowNumber(AcquireFeedback(), item.TargetId, item.Amount, BattleHitKind.None, false, anchor, targetWorld, worldCamera);
+            var popup = AcquireFeedback();
+            ShowNumber(popup, item.TargetId, item.Amount, BattleHitKind.None, false, anchor, targetWorld, worldCamera);
+            if (followedByAdditional) popup.FadeStart = Mathf.Max(popup.FadeStart, FadeBeforeAdditional);
         }
 
         internal void ShowDamageHit(string targetId, int amount, BattleHitKind hitKind,

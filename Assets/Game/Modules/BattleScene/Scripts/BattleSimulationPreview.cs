@@ -107,8 +107,8 @@ namespace AstralOath.Client.BattleScene
         private float impactSeconds;
         private float actionDuration;
         private float lastDamageImpact;
-        // 普通倍速下从末击起留四分之一秒，同批不同目标同时跳字，单个目标的多笔追加依次播放。
-        private const float AdditionalDamageGap = .25f * BattleSkillPresentation.StageRate;
+        // 飘字按播放秒计时，技能命中点使用舞台时间。暂停、倍速统一由战斗时钟处理。
+        private const float AdditionalDamageGap = BattleTurnHud.AdditionalDamageInterval * BattleSkillPresentation.StageRate;
         private readonly Dictionary<string, int> additionalWaves = new Dictionary<string, int>(StringComparer.Ordinal);
         private float firstAdditionalImpact;
         private float[] hitTimes = Array.Empty<float>();
@@ -1787,7 +1787,8 @@ namespace AstralOath.Client.BattleScene
                 var world = bounds.center;
                 // 主击数值位于下方，连续两笔追加交替落在上下两个高度，避免遮挡尚未淡出的数字。
                 world.y = bounds.min.y + (wave % 2 == 0 ? .58f : .27f) * bounds.size.y;
-                turnHud.ShowStandaloneLoss(item, view.FeedbackAnchor, world, camera);
+                turnHud.ShowStandaloneLoss(item, view.FeedbackAnchor, world, camera,
+                    followedByAdditional: additionalWaves[item.TargetId] > wave + 1);
                 ShowImmortalitySave(item, view);
             });
         }
@@ -1840,6 +1841,8 @@ namespace AstralOath.Client.BattleScene
                     world.y = bounds.min.y + 0.27f * bounds.size.y;
                     turnHud.ShowDamageHit(item.TargetId, healthLoss, item.HitKind, view.FeedbackAnchor, world, camera);
                     if (holdSlash) turnHud.HoldDamageFeedback(item.TargetId, .84f);
+                    if (last && healthLoss > 0 && item.HitKind != BattleHitKind.None && additionalWaves.Count != 0)
+                        turnHud.HoldDamageFeedback(item.TargetId, BattleTurnHud.FadeBeforeAdditional);
                     if (last) ShowImmortalitySave(item, view);
                 });
             }

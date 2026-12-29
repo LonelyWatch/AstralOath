@@ -2,9 +2,11 @@
 
 ## 额外伤害播放
 
-按服务端 `IsAdditionalDamage` 区分独立追加与普通命中。主伤最后一击后，常速约 0.25 秒播出第一批追加。多目标同步，同目标后续追加依次间隔约 0.25 秒，倍速随战斗时钟变化。该间隔为本项目的表现参数，公开资料未给出固定毫秒数。没有主击时首个独立伤害直接使用技能落点。旧回执不推断追加类型。
+按服务端 `IsAdditionalDamage` 区分独立追加与普通命中。主击末次命中后，常速 0.90 秒、二倍速 0.45 秒播出第一批追加。上一笔数字从常速 0.795 秒开始淡出，追加跳出时保留约 25% 不透明度。有追加的群攻会让同批主击数字一起淡出，即使仅部分目标触发追加。普通攻击无追加时保留原先的显示时长。多目标同批刷新，同一目标的多笔追加依次使用相同间隔。技能时钟暂停时，血条与数字同时暂停。没有主击时首个独立伤害直接使用技能落点。旧回执不推断追加类型。
 
-护盾吸收和生命变化随对应的独立跳字刷新，不增加连击或重复命中特效。验证用例为 `BattleActionFeedbackVisualTests.AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo`。
+[公会战实录](https://www.youtube.com/watch?v=BQRW6ve_d3k&t=1061s)中，Hwayoung、魔法钉与火箭拳套从末击到追加相隔 26、27、29 帧（29.97 fps），取中位值作为本项目常速基准。[技能演示](https://www.youtube.com/watch?v=8PPBeDcevjg&t=2285s)的样本较短，约 0.57～0.60 秒。录像未统一标注游戏倍速，参数仅供客户端表现使用。
+
+护盾吸收和生命变化随对应的独立跳字刷新，不增加连击或重复命中特效。验证用例见 `BattleActionFeedbackVisualTests` 的 `AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo` 与 `AdditionalDamageKeepsDistinctWavesAtDoubleSpeed`。
 
 战斗浮字和治疗粒子读取完整的 `CalculatedHealing`，血条只增加 `Amount`。旧回放缺字段时显示实际恢复量。无法强化、无法恢复在施加减益时显示名称，后续拦截增益和治疗时静默。免疫与抵抗保留独立提示，冷却缩减统一显示“减少X回合”。相关用例见 `BattleActionFeedbackVisualTests`。
 

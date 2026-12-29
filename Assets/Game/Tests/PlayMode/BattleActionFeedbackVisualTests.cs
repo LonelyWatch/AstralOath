@@ -345,7 +345,14 @@ namespace AstralOath.Client.Tests
 
         // 无参数。返回 IEnumerator，驱动水扇群攻和独立的追加伤害，检查主击后血条、浮字及连击数。
         [UnityTest]
-        public IEnumerator AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo()
+        public IEnumerator AdditionalDamageFollowsTheFinalHitWithoutJoiningTheCombo() => CheckAdditionalDamage(false);
+
+        // 无参数。返回 IEnumerator，验证二倍速下同目标的两笔追加仍有独立落点。
+        [UnityTest]
+        public IEnumerator AdditionalDamageKeepsDistinctWavesAtDoubleSpeed() => CheckAdditionalDamage(true);
+
+        // fast 为 bool，决定是否切到二倍速并为首个目标追加第二笔。返回 IEnumerator。
+        private IEnumerator CheckAdditionalDamage(bool fast)
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");
             yield return null;
@@ -364,13 +371,15 @@ namespace AstralOath.Client.Tests
             long Health(string id) => (long)views[id].GetType().GetProperty("PresentedHealth", Instance).GetValue(views[id]);
             var initial = victims.ToDictionary(id => id, Health);
             int sequence = 70;
-            foreach (bool bonus in new[] { false, true })
+            for (int wave = 0; wave < (fast ? 3 : 2); ++wave)
             foreach (string id in victims)
             {
+                if (wave == 2 && id != victims[0]) continue;
+                bool bonus = wave > 0;
                 var wire = new Newtonsoft.Json.Linq.JObject
                 {
                     ["sequence"] = ++sequence, ["turnNumber"] = 1, ["kind"] = "Damage",
-                    ["sourceId"] = caster, ["targetId"] = id, ["amount"] = bonus ? 37 : 123,
+                    ["sourceId"] = caster, ["targetId"] = id, ["amount"] = wave == 2 ? 23 : bonus ? 37 : 123,
                     ["origin"] = "Primary", ["hitKind"] = bonus ? "None" : "Critical", ["useSoulBurn"] = false
                 };
                 if (bonus) wire["isAdditionalDamage"] = true;
@@ -380,32 +389,69 @@ namespace AstralOath.Client.Tests
                 skill, "c_bellona_a01_skill_03", BattleActionOrigin.Primary));
             var hits = (float[])Field(simulation, "hitTimes");
             var hud = Field(simulation, "turnHud");
-            // dt 为 float 目标技能时钟，返回 void，按技能计时前进并限制最大帧数。
-            void AdvanceTo(float dt)
+            if (fast)
             {
-                for (int frame=0; frame<900 && (float)Field(simulation, "actionElapsed") < dt; ++frame)
-                    Call(simulation, "Tick", 1f / 60f);
-                Assert.That((float)Field(simulation, "actionElapsed"), Is.GreaterThanOrEqualTo(dt));
+                var speed = Create("DungeonPlaybackSpeed");
+                simulation.GetType().GetField("dungeonSpeed", Instance).SetValue(simulation, speed);
+                Call(speed, "Toggle");
             }
-            AdvanceTo(hits.Last() + .24f);
-            Call(simulation, "SetPaused", true);
-            yield return Capture("additional-before");
-            Call(simulation, "SetPaused", false);
-            foreach (var victim in victims) Assert.That(Health(victim), Is.EqualTo(initial[victim] - 123));
+            const float frameTime = 1f / 60f;
+            for (int frame = 0; frame < 900 && (float)Field(simulation, "actionElapsed") < hits.Last(); ++frame)
+                Call(simulation, "Tick", frameTime);
+            var totals = (IDictionary)Field(hud, "damageTotals");
             int combo = (int)Field(hud, "hitCount");
-            AdvanceTo(hits.Last() + .39f);
+            // label 为飘字对象，返回控制该笔伤害显隐的 CanvasGroup。
+            CanvasGroup Opacity(object label) => (CanvasGroup)label.GetType().GetProperty("Alpha", Instance).GetValue(label);
+            var alpha = Opacity(Field(totals[victims[0]], "Label"));
+            int intervalFrames = fast ? 27 : 54;
+            for (int frame = 1; frame < intervalFrames; ++frame)
+            {
+                Call(simulation, "Tick", frameTime);
+                if (frame == intervalFrames / 3 || frame == intervalFrames - 1)
+                {
+                    Call(simulation, "SetPaused", true);
+                    Call(simulation, "Tick", 1f);
+                    if (!fast) yield return Capture(frame == intervalFrames - 1 ? "additional-before" : "additional-early");
+                    foreach (var victim in victims) Assert.That(Health(victim), Is.EqualTo(initial[victim] - 123));
+                    Call(simulation, "SetPaused", false);
+                }
+            }
+            Assert.That(alpha.gameObject.activeSelf, Is.True);
+            Assert.That(alpha.alpha, Is.InRange(.01f, .60f));
+            Call(simulation, "Tick", frameTime);
+            Assert.That(alpha.alpha, Is.LessThan(.40f));
             foreach (var victim in victims)
             {
                 Assert.That(Health(victim), Is.EqualTo(initial[victim] - 160));
-                var total = ((IDictionary)Field(hud, "damageTotals"))[victim];
-                Assert.That(Field(total, "Amount"), Is.EqualTo(123));
+                Assert.That(Field(totals[victim], "Amount"), Is.EqualTo(123));
             }
             Assert.That(Field(hud, "hitCount"), Is.EqualTo(combo));
             var popups = ((IEnumerable)Field(hud, "impactLabels")).Cast<object>();
-            Assert.That(popups.Count(p => ((RectTransform)p.GetType().GetProperty("Root", Instance).GetValue(p)).gameObject.activeSelf
-                && (int)Field(p, "GlyphCount") == 2), Is.EqualTo(2));
+            var firstWave = popups.Where(p => (int)Field(p, "GlyphCount") == 2).Select(Opacity)
+                .Where(group => group.gameObject.activeSelf).ToArray();
+            Assert.That(firstWave.Length, Is.EqualTo(2));
             Call(simulation, "SetPaused", true);
-            yield return Capture("additional-after-final");
+            if (!fast) yield return Capture("additional-after-final");
+            Call(simulation, "SetPaused", false);
+            for (int frame = 1; frame <= 4; ++frame) Call(simulation, "Tick", frameTime);
+            Assert.That(Field(totals[victims[0]], "Label"), Is.Null);
+            Assert.That(firstWave.All(group => group.gameObject.activeSelf && group.alpha > .95f), Is.True);
+            if (!fast)
+            {
+                Call(simulation, "SetPaused", true);
+                yield return Capture("additional-only");
+            }
+            else
+            {
+                for (int frame = 5; frame < intervalFrames; ++frame) Call(simulation, "Tick", frameTime);
+                var previous = firstWave.Single(group => group.gameObject.activeSelf);
+                Assert.That(previous.alpha, Is.InRange(.01f, .60f));
+                Assert.That(Health(victims[0]), Is.EqualTo(initial[victims[0]] - 160));
+                Call(simulation, "Tick", frameTime);
+                Assert.That(Health(victims[0]), Is.EqualTo(initial[victims[0]] - 183));
+                Assert.That(Health(victims[1]), Is.EqualTo(initial[victims[1]] - 160));
+                Assert.That(Field(hud, "hitCount"), Is.EqualTo(combo));
+            }
         }
 
         [UnityTest]

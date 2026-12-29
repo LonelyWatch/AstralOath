@@ -558,12 +558,12 @@ namespace AstralOath.Client.Tests
             Call(simulation, "Present", Event(BattleFlowEventKind.CooldownChanged, "ally-1", "c1074.s3", null,
                 BattleActionOrigin.Primary, amount: 4, target: "ally-1"));
             Call(simulation, "ShowDueFeedback");
-            Assert.That(Captions().Any(text => text.Contains("冷却")), Is.False);
+            Assert.That(Captions().Any(text => text.Contains("冷却") || text.Contains("减少")), Is.False);
 
             Call(simulation, "Present", Event(BattleFlowEventKind.CooldownChanged, "ally-1", "c1074.s3", null,
                 BattleActionOrigin.Primary, amount: 0, target: "ally-1", cooldownReduction: 5));
             Call(simulation, "ShowDueFeedback");
-            Assert.That(Captions(), Does.Contain("技能冷却时间减少5回合"));
+            Assert.That(Captions(), Does.Contain("减少5回合"));
         }
 
         internal static BattleFlowEvent Event(BattleFlowEventKind kind, string source, string skill, string presentation, BattleActionOrigin origin,
