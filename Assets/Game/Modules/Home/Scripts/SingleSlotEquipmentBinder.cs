@@ -55,7 +55,8 @@ namespace AstralOath.Client.Home
 
         public const float PreviewWidth = 313f; // 720-high design canvas
 
-        // 使用独立副本，保留背包选中项。comparisonSetCount 非空时以对比模式呈现真实套装件数，省略物品简介。
+        // instance 为只读副本，browser 提供装备样式，locale 提供文案，item 为当前装备，catalog 提供卡图。
+        // comparisonSetCount 非空时以对比模式呈现套装件数并省略简介。返回 void，不改动背包原面板。
         public static void ShowPreview(BindingMap instance, BindingMap browser, ILocaleService locale,
             EquipmentInventoryItem item, GearCardArt catalog = null, int? comparisonSetCount = null)
         {
@@ -76,6 +77,12 @@ namespace AstralOath.Client.Home
             body.ForceUpdateRectTransforms();
             float scale = PreviewWidth * 1.5f / body.rect.width;
             body.localScale = new Vector3(scale, scale, 1f);
+            // 换装时背包的详情层会淡出。只恢复预览副本，外层继续决定长按穿透或短按关闭。
+            if (view.Popup.TryGetComponent<CanvasGroup>(out var popup))
+            {
+                popup.alpha = 1f;
+                popup.interactable = true;
+            }
             view.Popup.SetActive(true);
         }
 

@@ -332,7 +332,6 @@ namespace AstralOath.Client.Home
             if (!instance.TryGetComponent<CanvasGroup>(out var group)) group = instance.gameObject.AddComponent<CanvasGroup>();
             group.interactable = group.blocksRaycasts = false;
             group.alpha = 1;
-            if (instance.Require<GameObject>("popup").TryGetComponent<CanvasGroup>(out var popup)) popup.alpha = 1;
             return instance;
         }
 

@@ -78,7 +78,16 @@ namespace AstralOath.Client.Tests
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator LargeSweepScrollsToTheLastEquipmentAndOpensItsOwnDetails() => SweepRows(true);
 
-        static System.Collections.IEnumerator SweepRows(bool large)
+        // 无参数，返回逐帧测试。验证换装面板淡出后，扫荡长按仍能看到装备，松手后可关闭结算。
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator SweepHoldAfterGearChangeShowsDetailsAndReleases() => SweepRows(false, true);
+
+        // 无参数，返回逐帧测试。验证同一缓存状态下，滚动后的普通点击不会留下无法关闭的透明层。
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator SweepTapAfterGearChangeCanDismissBothLayers() => SweepRows(true, true);
+
+        // large 选择多行掉落，afterChange 先淡出背包装备详情。返回逐帧操作与断言。
+        static System.Collections.IEnumerator SweepRows(bool large, bool afterChange = false)
         {
             using var render = new AnchorRenderScope(new Vector2Int(2464, 1200));
             var root = render.Root;
@@ -89,8 +98,22 @@ namespace AstralOath.Client.Tests
             var assets = new Prefabs();
             var startup = FormatterServices.GetUninitializedObject(Navigation);
             var pages = Navigation.GetField("pages", Members);
-            pages.SetValue(startup, Activator.CreateInstance(pages.FieldType, Members, null,
-                new object[]{views, assets, root.transform, owner}, null));
+            var cache = new FoundationDemo.HomePagePreparation(views, assets, root.transform, owner);
+            pages.SetValue(startup, cache);
+            CanvasGroup source = null;
+            if (afterChange)
+            {
+                var inventory = cache.Inventory.Get().GetAwaiter().GetResult();
+                var slot = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser")
+                    .Require<BindingMap>("singleSlot");
+                var popup = slot.Require<GameObject>("popup");
+                var fade = WindowFade.ForPanels(owner.Token);
+                yield return WaitFor(fade(popup, true));
+                yield return WaitFor(fade(popup, false));
+                source = popup.GetComponent<CanvasGroup>();
+                Assert.That(source.alpha, Is.Zero);
+                Assert.That(source.interactable, Is.False);
+            }
             Navigation.GetField("views", Members).SetValue(startup, views);
             Navigation.GetField("assets", Members).SetValue(startup, assets);
             Navigation.GetField("parent", Members).SetValue(startup, root.transform);
@@ -173,7 +196,13 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.22f);
             var preview = portal.GetChild(portal.childCount - 1).GetComponent<BindingMap>();
             Assert.That(preview.GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
-            Capture(large?"SweepLastGearHeld":"SweepGearHeld");
+            var popupView = preview.Require<GameObject>("popup");
+            Capture((afterChange ? "AfterChange" : "") + (large ? "SweepLastGearHeld" : "SweepGearHeld"));
+            if (afterChange)
+            {
+                Assert.That(popupView.activeInHierarchy, Is.True);
+                Assert.That(popupView.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f), "长按时装备详情必须可见");
+            }
             MailPresentationTests.Release(caster,held);
             Assert.That(held.eligibleForClick,Is.False);
             Assert.That(preview.gameObject.activeSelf,Is.False);
@@ -184,10 +213,31 @@ namespace AstralOath.Client.Tests
             var detail = preview.Require<BindingMap>("popupItem").Require<BindingMap>("card");
             Verify(detail.Require<Image>("icon"), pieces.Last());
             Assert.That(detail.Require<Image>("setIcon").sprite, Is.SameAs(Cards.SetIcon(pieces.Last().setId)));
-            preview.Require<GameButton>("dismiss").onClick.Invoke();
-            Assert.That(preview.gameObject.activeSelf, Is.False);
+            var dismiss = preview.Require<GameButton>("dismiss");
+            Assert.That(dismiss.IsInteractable(), Is.True, "装备关闭按钮不能继承背包淡出状态");
+            var close = MailPresentationTests.Press(caster, (RectTransform)dismiss.transform, 2, .05f, .05f);
+            Assert.That(close.pointerPress, Is.EqualTo(dismiss.gameObject));
+            MailPresentationTests.Release(caster, close);
+            Assert.That(preview.gameObject.activeSelf, Is.False, "点击空白处后不能留下拦截输入的全屏装备层");
             Assert.That(notice.IsCompleted, Is.False);
             Capture(large ? "GearSweepLastRow" : "GearSweep");
+            if (afterChange)
+            {
+                Assert.That(source.alpha, Is.Zero, "预览不能改动背包缓存");
+                Assert.That(source.interactable, Is.False);
+            }
+            var back = noticeMap.Require<GameButton>("dismiss");
+            MailPresentationTests.Release(caster, MailPresentationTests.Press(caster, (RectTransform)back.transform, 3, .05f, .05f));
+            yield return WaitFor(notice);
+        }
+
+        // task 是面板动画或结算任务，返回有超时保护的逐帧等待，避免交互无响应时测试挂起。
+        static System.Collections.IEnumerator WaitFor(Task task)
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 3;
+            while (!task.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(task.IsCompleted, Is.True, "面板未在期限内完成开关");
+            task.GetAwaiter().GetResult();
         }
 
         [Test]

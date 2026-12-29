@@ -26,9 +26,6 @@ namespace AstralOath.Client.Home
                     if (!bagHoldPreview.TryGetComponent<CanvasGroup>(out var group))
                         group = bagHoldPreview.gameObject.AddComponent<CanvasGroup>();
                     group.blocksRaycasts = group.interactable = false;
-                    // 原单件面板可能刚淡出，克隆时只清除副本继承的透明度。
-                    if (bagHoldPreview.Require<GameObject>("popup").TryGetComponent<CanvasGroup>(out var popup))
-                        popup.alpha = 1;
                     dialogScope.Add(() =>
                     {
                         if (bagHoldPreview) Object.Destroy(bagHoldPreview.gameObject);
