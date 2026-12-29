@@ -330,6 +330,7 @@ namespace AstralOath.Client.FoundationDemo
             ReadFormationRoster(scope.Token, (hero, definition, power, sets) => new DungeonHeroDto
             {
                 instanceId = hero.instanceId, templateId = hero.templateId, name = definition.name,
+                imprintBadge = pages.Heroes.Loaded.ImprintIcon(definition.growth?.nativeStars ?? 0, hero.imprintRank),
                 skillPlus = hero.skillPlus, favorite = hero.favorite, representative = hero.representative,
                 level = hero.level, stars = hero.stars, awakenings = hero.awakenings,
                 combatPower = power, activeSets = sets,

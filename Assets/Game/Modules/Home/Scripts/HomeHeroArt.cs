@@ -9,6 +9,16 @@ namespace AstralOath.Client.Home
         public const string Address = "home/hero-art";
         public GearCardArt gearCards;
         public Sprite imprintPlate, imprintTag, imprintSocket;
+        public Sprite[] imprintGrades = Array.Empty<Sprite>();
+
+        // nativeStars（int）是英雄原生星级，rank（int）是该实例刻印次数。返回 Sprite，零档或越界时不显示。
+        // 原生三星从 D 起，四星从 C 起，五星从 B 起。升星及切换自身刻印不会改变档位。
+        public Sprite ImprintIcon(int nativeStars, int rank)
+        {
+            if (rank < 1 || nativeStars < 3 || nativeStars > 5 || imprintGrades == null) return null;
+            int index = nativeStars - 3 + (rank - 1);
+            return index >= 0 && index < imprintGrades.Length ? imprintGrades[index] : null;
+        }
 
         [Serializable]
         public sealed class Skill

@@ -164,12 +164,14 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(catalog);
         }
 
-        // catalog 为 HomeHeroArt 英雄资源索引。绑定同组卡片底图和提升标记，无返回值。
+        // catalog 为 HomeHeroArt 英雄资源索引。绑定同组卡片底图、提升标记及从 D 到 SSS 的原有档位图，无返回值。
         static void BindImprintArt(HomeHeroArt catalog)
         {
             catalog.imprintPlate = Load<Sprite>(InventoryTextures + "Growth/ImprintPlate.png");
             catalog.imprintTag = Load<Sprite>(InventoryTextures + "Growth/ImprintTag.png");
             catalog.imprintSocket = Load<Sprite>(InventoryTextures + "Growth/ImprintSocket.png");
+            catalog.imprintGrades = new[] { "d", "c", "b", "a", "s", "ss", "sss" }
+                .Select(grade => GrowthArt("hero_dedi_a_" + grade)).ToArray();
         }
 
         private static void BuildHomeHeroArt()

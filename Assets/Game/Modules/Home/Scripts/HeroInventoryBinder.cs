@@ -526,7 +526,7 @@ namespace AstralOath.Client.Home
                 }
                 if (roster && scrolling && card.Root.gameObject.activeSelf && card.Item == item) continue;
                 artwork.TryGetValue(item.templateId, out var art);
-                card.Display(item, Name(item), Level(item), art, star, awakenedStar, active, transferOpen ? item.level : roster ? OwnedHeroPower(item) : 0);
+                card.Display(item, Name(item), Level(item), art, heroArt, active, transferOpen ? item.level : roster ? OwnedHeroPower(item) : 0);
                 if (!roster)
                 {
                     card.DisplayArtifact(artifacts?.EquippedCard(item.instanceId) ?? default);
@@ -707,13 +707,16 @@ namespace AstralOath.Client.Home
                 gear.PaintWornSlots(gearSlots, heroId);
             }
 
-            internal void Display(HeroInventoryItem item, string title, string levelText, HomeHeroArt.Hero art, Sprite star, Sprite awakenedStar,
+            // item 为英雄实例，title、levelText 为显示文字，art、catalog 为模板及名册图集。
+            // selected 指示选中状态，combatPower 为当前显示值。无返回值。
+            internal void Display(HeroInventoryItem item, string title, string levelText, HomeHeroArt.Hero art, HomeHeroArt catalog,
                 bool selected, int combatPower)
             {
                 Item = item;
                 Root.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
                 if (roster)
                 {
+                    HeroGradeStars.ShowImprint(Root.GetComponent<BindingMap>(), catalog.ImprintIcon(art?.growth?.nativeStars ?? 0, item.imprintRank));
                     rosterCard.DisplayPower(title, portrait.sprite, art?.role,
                         art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower, item.skillPlus, item.favorite, item.representative);
                 }
@@ -730,8 +733,8 @@ namespace AstralOath.Client.Home
                 }
                 selection.enabled = selected;
                 for (int index = 0; index < stars.Length; ++index)
-                    HeroGradeStars.Paint(stars[index], index, item.stars, item.awakenings, star, awakenedStar);
-                bagPortraitStars?.Show(star ? item.stars : 0);
+                    HeroGradeStars.Paint(stars[index], index, item.stars, item.awakenings, catalog.star, catalog.awakenedStar);
+                bagPortraitStars?.Show(catalog.star ? item.stars : 0);
                 Root.gameObject.SetActive(true);
                 if(roster) BindPortrait(art?.id);
                 else Images.Thumb(portrait,art?.id);

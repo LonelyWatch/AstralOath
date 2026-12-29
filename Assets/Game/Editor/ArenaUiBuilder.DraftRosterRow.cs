@@ -39,7 +39,8 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
-        private static GameObject NestedHeroRosterCard(RectTransform parent)
+        // parent 为名册模板容器。返回 GameObject，保持通用英雄条的预制引用与隐藏状态。
+        internal static GameObject NestedHeroRosterCard(RectTransform parent)
         {
             var source=AssetDatabase.LoadAssetAtPath<GameObject>(HeroRosterCardPath);
             if(!source)
@@ -188,22 +189,17 @@ namespace AstralOath.Editor
             outline.useGraphicAlpha=true;
         }
 
+        // 无参数、无返回值。配队也引用同一子预制，只更新一处图标材质。
         public static void InstallRosterMarkInk()
         {
-            void Update(string path)
+            var root=PrefabUtility.LoadPrefabContents(HeroRosterCardPath);
+            try
             {
-                var root=PrefabUtility.LoadPrefabContents(path);
-                try
-                {
-                    var map=root.GetComponent<BindingMap>();
-                    if(path!=HeroRosterCardPath)map=map.Require<GameObject>("row").GetComponent<BindingMap>();
-                    SetRosterMarkInk(map.Require<Image>("favoritePlate"),map.Require<Image>("representative"));
-                    if(!PrefabUtility.SaveAsPrefabAsset(root,path))throw new IOException(path);
-                }
-                finally{PrefabUtility.UnloadPrefabContents(root);}
+                var map=root.GetComponent<BindingMap>();
+                SetRosterMarkInk(map.Require<Image>("favoritePlate"),map.Require<Image>("representative"));
+                if(!PrefabUtility.SaveAsPrefabAsset(root,HeroRosterCardPath))throw new IOException(HeroRosterCardPath);
             }
-            Update(HeroRosterCardPath);
-            Update(Common+"Prefab/TeamFormation.prefab");
+            finally{PrefabUtility.UnloadPrefabContents(root);}
         }
 
         private static Image RosterPicture(RectTransform parent, string name, Sprite sprite,

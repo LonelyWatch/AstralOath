@@ -102,6 +102,7 @@ namespace AstralOath.Client.Dungeons
                 AlreadyAssigned=()=>teamNotice.Show(locale.Resolve("dungeon.alreadyAssigned"),scope),
                 IsRosterVisible=()=>rosterVisible,RevealRoster=()=>{rosterVisible=true;Panels();}
             });
+            controller.ImprintBadges=heroes.Where(h=>h.imprintBadge).ToDictionary(h=>h.instanceId,h=>h.imprintBadge,StringComparer.Ordinal);
             var rows=FormationRows(loaded.Squads);
             await controller.OpenAsync(scope,records,rows);
             var icon=view.Get<Image>("sweepIcon");

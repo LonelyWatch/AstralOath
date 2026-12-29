@@ -17,6 +17,7 @@ namespace AstralOath.Client.Arena
     public sealed class ArenaDraftBinder
     {
         public BattleHudActions BattleActions { get; set; }
+        public Func<int, int, Sprite> ImprintIcon { private get; set; }
         private readonly HashSet<string> eligible = new(StringComparer.Ordinal);
         private const string RecentKey = "arena.draft.recent";
         private static readonly string[] Empty = Array.Empty<string>();
@@ -1277,12 +1278,14 @@ namespace AstralOath.Client.Arena
         private ArenaDraftArt.Hero[] RevealHeroes(string[] ids) =>
             (ids ?? Empty).Select(GetArt).Where(hero => hero != null).ToArray();
 
+        // heroes（ArenaDraftHeroInfo[]）为己方持有英雄的冻结快照。返回 void，仅对持有实例按原生星级查找刻印图标。
         private void ApplyStats(ArenaDraftHeroInfo[] heroes)
         {
             if (heroes == null) return;
             foreach (var stats in heroes)
                 if (stats?.heroId != null && art.TryGetValue(stats.heroId, out var hero))
-                    art[stats.heroId] = hero.WithStats(stats);
+                    art[stats.heroId] = hero.WithStats(stats, stats.imprintRank > 0
+                        ? ImprintIcon?.Invoke(hero.BaseStars, stats.imprintRank) : null);
         }
 
         private ArenaDraftArt.Hero GetArt(string id) => id != null && art.TryGetValue(id, out var hero) ? hero : null;
@@ -1402,6 +1405,8 @@ namespace AstralOath.Client.Arena
                 }
             }
 
+            // id（string）和 hero（ArenaDraftArt.Hero）标识当前英雄。asCard、tags、levelLabel（bool）
+            // 分别控制横卡、职业属性标签与等级标题。返回 void，复用横卡时同步清理空档位。
             internal void Set(string id, ArenaDraftArt.Hero hero, bool asCard, bool tags, bool levelLabel = false)
             {
                 if (Id == id && displayedHero == hero) return;
@@ -1424,7 +1429,11 @@ namespace AstralOath.Client.Arena
                 element.enabled = tags && element.sprite;
                 role.enabled = tags && role.sprite;
                 stars.text = "";
-                if (speed && hero != null) SetRosterDetails(hero);
+                if (speed)
+                {
+                    if (hero != null) SetRosterDetails(hero);
+                    HeroGradeStars.ShowImprint(Button.GetComponent<BindingMap>(), hero?.ImprintBadge);
+                }
                 if (prebanSurface && hero != null) SetPrebanGrade(hero);
             }
 

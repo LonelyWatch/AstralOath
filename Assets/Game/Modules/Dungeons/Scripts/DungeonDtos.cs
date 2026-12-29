@@ -48,7 +48,7 @@ namespace AstralOath.Client.Dungeons
         public int skillPlus;
         public int imprintRank;
         public bool favorite, representative, imprintSelf, imprintUnlocked;
-        public Sprite face, card, role, element, imprintFormation;
+        public Sprite face, card, role, element, imprintFormation, imprintBadge;
     }
     [Serializable] public sealed class DungeonEnemyDto
     {

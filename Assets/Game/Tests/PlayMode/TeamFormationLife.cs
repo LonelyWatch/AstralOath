@@ -226,6 +226,15 @@ namespace AstralOath.Client.Tests
                 var marked=Rows().Single(row=>Index(row)==8);
                 Assert.That(marked.Require<BindingMap>("skillPlus").Require<GameText>("label").text,Is.EqualTo("+15"));
                 Assert.That(marked.Require<Image>("representative").enabled&&marked.Require<Image>("favorite").enabled,Is.True);
+                var badge=marked.transform.Find("ImprintGrade").GetComponent<Image>();
+                var check=marked.Require<Image>("pickedIcon");
+                Assert.That(badge.sprite.name,Is.EqualTo("HeroDediASss"));
+                Assert.That(check.gameObject.activeSelf,Is.True);
+                var corners=new Vector3[4];
+                badge.rectTransform.GetWorldCorners(corners);
+                foreach(var corner in corners)
+                    Assert.That(render.Camera.WorldToViewportPoint(corner).x,Is.InRange(0f,1f),size.ToString());
+                Assert.That(check.rectTransform.anchoredPosition.y,Is.GreaterThan(badge.rectTransform.anchoredPosition.y+26f));
                 var pressed=marked.Require<GameButton>("button");
                 pressed.OnPointerDown(pointer);focus.OnBeginDrag(pointer);
                 Capture("Held8");
@@ -252,6 +261,11 @@ namespace AstralOath.Client.Tests
                 f.Focus("hero9");f.Click("rosterAction");
                 yield return null;
                 Assert.That(f.Slots,Does.Contain("id9"));
+                Move(30f);
+                Assert.That(badge.enabled,Is.False,"A reused formation card must clear the previous hero's imprint");
+                Assert.That(badge.sprite,Is.Null);
+                Move(8f);
+                Assert.That(Rows().Single(row=>Index(row)==8).transform.Find("ImprintGrade").GetComponent<Image>().enabled,Is.True);
             }
         }
 
@@ -292,6 +306,12 @@ namespace AstralOath.Client.Tests
                 var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab");
                 Assert.That(source,Is.Not.Null,"Use the actual common authored formation, not a synthetic interface fixture.");
                 var root=UnityEngine.Object.Instantiate(source,canvas.transform,false);root.SetActive(true);Ui=root.GetComponent<BindingMap>();
+                // 单独挂载通用预制时缺少副本宿主，按 DungeonUiBits.Fit 等比缩放 1920×1080 的设计区。
+                if(capture!=null)
+                {
+                    var size=((RectTransform)capture.Root.transform).rect.size;
+                    root.transform.localScale=Vector3.one*Mathf.Min(size.x/1920f,size.y/1080f);
+                }
                 var heroes=new[]{("ras-a","c1001"),("ras-b","c1001"),("merc","c1005"),("rose","c1003"),("angel","c1062")}
                     .Select((h,i)=>new FormationHero{instanceId=h.Item1,templateId=h.Item2,name=h.Item1,level=1,stars=3,combatPower=2000-i}).ToArray();
                 if(capture!=null)
@@ -320,6 +340,14 @@ namespace AstralOath.Client.Tests
                     AddSquad=ct=>Task.FromResult(squads),
                     SelectSquad=async(number,ct)=>{if(PendingSelection!=null)await PendingSelection.Task;if(FailSelection)throw new IOException("controlled selection failure");Selected=number;}
                 });
+                if(capture!=null)
+                {
+                    squads.squads[0].heroInstanceIds[0]="id8";
+                    Binder.ImprintBadges=new System.Collections.Generic.Dictionary<string,Sprite>
+                    {
+                        ["id8"]=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediASss.png")
+                    };
+                }
                 await Binder.OpenAsync(life,heroes,squads);Canvas.ForceUpdateCanvases();
             }
             public void Focus(string id)

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AstralOath.Server.Battle;
 using AstralOath.Shared.Battle;
 
@@ -155,6 +156,7 @@ internal sealed class ArenaDraft
             EligibleHeroIds = Host.Roster == null ? catalog.EligibleHeroIds : []
         };
 
+    // player（ArenaPlayer）为查看方，catalog（ArenaBattleCatalog）提供可选范围。返回 ArenaDraftView，仅向本人投影冻结阵容的刻印档位。
     public ArenaDraftView View(ArenaPlayer player, ArenaBattleCatalog catalog)
     {
         string side = SideOf(player);
@@ -162,7 +164,8 @@ internal sealed class ArenaDraft
         return new ArenaDraftView(Id, RoomId, Phase, Version, PrebanCount, FirstPick, ActiveSide, side,
             seat.Eligible(catalog), SeatView(Host, side == "host"), SeatView(Guest, side == "guest"),
             BattleId, ContentHash, DeadlineAt, BanProtection, PicksRemainingInWindow, PreviewHeroId, PreviewSequence,
-            seat.Roster?.Values.Select(hero => hero.Info).ToArray());
+            seat.Roster?.Values.Select(hero => hero.Imprint is { Rank: > 0 } imprint
+                ? hero.Info with { ImprintRank = imprint.Rank } : hero.Info).ToArray());
     }
 
     public BattlePreviewRoom StartBattle(ArenaBattleCatalog catalog)
@@ -302,6 +305,10 @@ internal sealed record ArenaPickedHero(string HeroId, int Level, int Stars, int 
 internal sealed record ArenaDraftHeroInfo(string HeroId, int Level, int Stars, int Awakenings, int Attack,
     int Defense, int Health, int Speed, int Power)
 {
+    // 仅在本人可选英雄列表的副本上填写，存档继续只从 ArenaDraftBuild.Imprint 读取。
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int ImprintRank { get; init; }
+
     internal ArenaPickedHero PublicView() => new(HeroId, Level, Stars, Awakenings);
 }
 

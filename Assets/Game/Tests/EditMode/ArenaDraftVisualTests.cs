@@ -23,11 +23,22 @@ namespace AstralOath.Client.Tests
             var source=AssetDatabase.LoadAssetAtPath<GameObject>(cardPath);
             Assert.That(source,Is.Not.Null);
             foreach(var path in new[]{Path,"Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab",
-                "Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab"})
+                "Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab",
+                "Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab"})
             {
                 var page=AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                var nested=page.GetComponentsInChildren<BindingMap>(true)
-                    .Single(m=>PrefabUtility.GetCorrespondingObjectFromSource(m.gameObject)==source);
+                // 备战页面通过 TeamFormation 间接引用，校验最终来源和真正用于克隆的模板。
+                var rows=page.GetComponentsInChildren<BindingMap>(true)
+                    .Where(m=>PrefabUtility.GetCorrespondingObjectFromOriginalSource(m.gameObject)==source).ToArray();
+                Assert.That(rows.Length,Is.EqualTo(1),path);
+                var nested=rows.Single();
+                Assert.That(nested.gameObject.activeSelf,Is.False,path);
+                var formation=page.GetComponentInChildren<FormationLayout>(true);
+                if(formation)
+                    Assert.That(formation.GetComponent<BindingMap>().Require<GameObject>("row"),Is.EqualTo(nested.gameObject),path);
+                if(path.EndsWith("ArenaTower.prefab"))
+                    Assert.That(page.GetComponent<BindingMap>().Require<GameObject>("overlay").GetComponent<BindingMap>()
+                        .Require<GameObject>("row"),Is.EqualTo(nested.gameObject),path);
                 var shade=nested.Require<GameButton>("button").targetGraphic.GetComponent<Shadow>();
                 Assert.That(shade.effectDistance.y,Is.LessThan(0),path);
                 Assert.That(shade.effectColor.a,Is.InRange(.2f,.6f),path);

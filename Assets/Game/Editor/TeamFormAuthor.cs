@@ -70,6 +70,7 @@ namespace AstralOath.Editor
                 foreach(Transform child in footer.Cast<Transform>().ToArray())if(!keep.Contains(child))Object.DestroyImmediate(child.gameObject);
                 footer.SetParent(rect,false);
                 var selected=Keys.ToDictionary(k=>k,k=>entries[k],StringComparer.Ordinal);
+                NestRoster(selected);
                 NestLevels(selected);
                 AddHealth(selected);
                 AddSeatIcon(selected);
@@ -140,6 +141,30 @@ namespace AstralOath.Editor
             }
         }
 
+        // fields 为当前配队预制的绑定表。无返回值，提取界面时普通克隆会丢失子预制引用，须重新关联英雄条。
+        static void NestRoster(Dictionary<string,Object> fields)
+        {
+            var old = (GameObject)fields["row"];
+            if (AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(old)) ==
+                "Assets/Game/Common/Res/Prefab/HeroRosterCard.prefab") return;
+            var replacement = ArenaUiBuilder.NestedHeroRosterCard((RectTransform)old.transform.parent);
+            replacement.transform.SetSiblingIndex(old.transform.GetSiblingIndex());
+            fields["row"] = replacement;
+            Object.DestroyImmediate(old);
+        }
+
+        // instance 为页面嵌入的配队预制。清除替换模板后失效的宽度覆盖，返回是否需要保存。
+        static bool RemoveObsoleteWidth(GameObject instance)
+        {
+            var changes = PrefabUtility.GetPropertyModifications(instance);
+            if (changes == null) return false;
+            var kept = changes.Where(m => m.target || m.propertyPath != "m_SizeDelta.x").ToArray();
+            if (changes.Length == kept.Length) return false;
+            PrefabUtility.SetPropertyModifications(instance, kept);
+            return true;
+        }
+
+        // 无参数、无返回值。修复通用编队预制的子预制引用，并同步引用它的两个页面。
         public static void InstallSeatIcon()
         {
             var root=PrefabUtility.LoadPrefabContents(Path);
@@ -149,23 +174,13 @@ namespace AstralOath.Editor
                 var entries=Read(map);
                 if(!entries.ContainsKey("seatAdd"))AddSeatIcon(entries);
                 NestLevels(entries);
+                NestRoster(entries);
                 Write(map,entries);
-                // The extracted formation owns a flattened row. Keep its map and references
-                // intact while giving it the same status marks as the nested inventory row.
-                var row=map.Require<GameObject>("row").GetComponent<BindingMap>();
-                var fields=Read(row);
-                if(!fields.ContainsKey("skillPlus"))
-                {
-                    var marks=new List<(string Key,Object Target)>();
-                    ArenaUiBuilder.AddRosterMarks((RectTransform)row.transform,marks);
-                    foreach(var mark in marks)fields.Add(mark.Key,mark.Target);
-                    Write(row,fields);
-                }
                 if(!PrefabUtility.SaveAsPrefabAsset(root,Path))throw new InvalidOperationException(Path);
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
 
-            // Arena also has aliases for the four replaced bindings on its page map.
+            // 竞技场页面另有四个等级与名册模板的绑定，替换子预制后同步这些引用。
             const string tower="Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab";
             var owner=PrefabUtility.LoadPrefabContents(tower);
             try
@@ -174,10 +189,23 @@ namespace AstralOath.Editor
                 var fields=Read(page);
                 var current=(BindingMap)fields["formation"];
                 for(int i=0;i<4;i++)fields["allyLevel"+i]=current.Require<BindingMap>("allyLevel"+i);
+                fields["row"]=current.Require<GameObject>("row");
+                RemoveObsoleteWidth(current.gameObject);
                 Write(page,fields);
                 if(!PrefabUtility.SaveAsPrefabAsset(owner,tower))throw new InvalidOperationException(tower);
             }
             finally{PrefabUtility.UnloadPrefabContents(owner);}
+
+            const string ready="Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab";
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(ready)) return;
+            var dungeon=PrefabUtility.LoadPrefabContents(ready);
+            try
+            {
+                var instance=dungeon.GetComponentInChildren<FormationLayout>(true);
+                if(instance && RemoveObsoleteWidth(instance.gameObject) && !PrefabUtility.SaveAsPrefabAsset(dungeon,ready))
+                    throw new InvalidOperationException(ready);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(dungeon);}
         }
 
         static void AddSeatIcon(Dictionary<string,Object> entries)

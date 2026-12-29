@@ -657,7 +657,7 @@ namespace AstralOath.Client.Home
             void Show(Card card, HeroInventoryItem hero)
             {
                 owner.artwork.TryGetValue(hero.templateId, out var art);
-                card.Display(hero, owner.Name(hero), owner.Level(hero), art, owner.star, owner.awakenedStar, true, hero.level);
+                card.Display(hero, owner.Name(hero), owner.Level(hero), art, owner.heroArt, true, hero.level);
                 var map = card.Root.GetComponent<BindingMap>();
                 var plate = map.Require<Image>("selection");
                 plate.sprite = owner.heroArt.imprintPlate;

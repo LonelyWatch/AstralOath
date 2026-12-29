@@ -36,6 +36,7 @@ namespace AstralOath.Client.Arena
     {
         public string heroId;
         public int level, stars, awakenings, attack, defense, health, speed, power;
+        public int imprintRank;
     }
 
     [Serializable, Preserve]

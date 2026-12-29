@@ -236,7 +236,7 @@ namespace AstralOath.Client.Home
                     card.Button.BindForWindow(screen,()=>ToggleTransfer(card.Item));
                 }
                 artwork.TryGetValue(hero.templateId,out var art);
-                card.Display(hero,Name(hero),Level(hero),art,star,awakenedStar,false,hero.level);
+                card.Display(hero,Name(hero),Level(hero),art,heroArt,false,hero.level);
                 rewards["gold"]+=hero.transferGold;
                 rewards["silverTransmitStones"]+=hero.transferStones;
                 if(hero.transferFlowers>0)

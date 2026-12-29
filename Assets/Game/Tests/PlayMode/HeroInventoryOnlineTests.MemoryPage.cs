@@ -270,6 +270,68 @@ namespace AstralOath.Client.Tests
             Assert.That(wire.Request["sourceInstanceIds"]?.HasValues ?? false, Is.False);
         }
 
+        // 无参数，无返回值。以各模板配置的开放型刻印说明为独立依据，核对从第一档到满档的实际图标。
+        [Test]
+        public void AllRosterImprintGradesMatchCatalog()
+        {
+            var catalog = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<HomeHeroArt>(
+                "Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            Assert.That(catalog.imprintGrades, Has.Length.EqualTo(7));
+            var seen = new System.Collections.Generic.HashSet<int>();
+            foreach (var hero in catalog.heroes.Where(h => !string.IsNullOrEmpty(h.imprint?.release)))
+            {
+                int stars = hero.growth.nativeStars;
+                seen.Add(stars);
+                var labels = System.Text.RegularExpressions.Regex.Matches(hero.imprint.release, @"(SSS|SS|S|A|B|C|D)\s+\+");
+                Assert.That(labels.Count, Is.EqualTo(10 - stars), hero.id);
+                Assert.That(catalog.ImprintIcon(stars, 0), Is.Null);
+                for (int i = 0; i < labels.Count; i++)
+                {
+                    var grade = labels[i].Groups[1].Value;
+                    var icon = catalog.ImprintIcon(stars, i + 1);
+                    Assert.That(icon, Is.Not.Null, hero.id + " " + grade);
+                    Assert.That(icon.name, Is.EqualTo("HeroDediA" + grade).IgnoreCase, hero.id);
+                }
+                Assert.That(catalog.ImprintIcon(stars, labels.Count + 1), Is.Null);
+            }
+            Assert.That(seen, Is.EquivalentTo(new[] { 3, 4, 5 }));
+        }
+
+        // 无参数，返回 IEnumerator。两份同名英雄在通用条分别显示自身档位，未刻印者隐藏。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator RosterImprintIsPerOwnedCopy()
+        {
+            using var scope = new BindingScope(default);
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("test"), scope.Token);
+            var wire = new ImprintWire { EnableEffects = true, ExtraCopies = 2 };
+            wire.Hero.stars = 6;
+            wire.Hero.imprintRank = 1;
+            wire.Copy.imprintRank = 5;
+            var open = OpenImprintWindow(wire, api, scope);
+            yield return Wait(() => open.IsCompleted, "Hero window");
+            var roster = open.GetAwaiter().GetResult();
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return Capture("RosterGrades", 2464, 1200);
+            var content = roster.Require<UnityEngine.UI.ScrollRect>("rosterScroll").content;
+            Transform Row(string id) => content.Find(NodeLabel.Format(id));
+            UnityEngine.UI.Image Grade(string id) => Row(id).Find("ImprintGrade")?.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(Grade("training"), Is.Not.Null, "A promoted hero keeps its native starting grade");
+            Assert.That(Grade("training").sprite.name, Is.EqualTo("HeroDediAB"));
+            Assert.That(Grade("duplicate").sprite.name, Is.EqualTo("HeroDediASss"));
+            Assert.That(Grade("training").rectTransform.sizeDelta.y, Is.EqualTo(24.2f).Within(.01f));
+            Assert.That(Grade("duplicate").rectTransform.sizeDelta.x, Is.EqualTo(42.35f).Within(.01f));
+            Assert.That(Grade("training").raycastTarget, Is.False);
+            Assert.That(Grade("other1") && Grade("other1").enabled, Is.False);
+            Click(roster, "growthHeroTab");
+            yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
+            Click(roster, "growthOpenimprint");
+            yield return Wait(() => roster.GetComponentsInChildren<GameButton>().Any(x => x.name == "MemorySource0"), "Sources");
+            var copy = roster.GetComponentsInChildren<GameButton>().First(x => x.name == "MemorySource0");
+            Assert.That(copy.transform.Find("ImprintGrade").GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("HeroDediASss"));
+            yield return new WaitForSecondsRealtime(.65f);
+            yield return Capture("RosterMaterial", 2464, 1200);
+        }
+
         // 无参数。返回 IEnumerator，模拟名册比养成状态旧一档，检查同一英雄的最新刻印可解锁。
         [UnityTest, Timeout(30000)]
         public IEnumerator MemoryEffectQuoteRefreshesAnOlderSelection()
@@ -289,6 +351,9 @@ namespace AstralOath.Client.Tests
             Assert.That(growth.Require<GameObject>("releaseRow0").GetComponent<UnityEngine.UI.Image>().enabled, Is.True);
             Assert.That(wire.Hero.imprintRank, Is.EqualTo(1));
             Assert.That(wire.Copy.imprintRank, Is.Zero);
+            var content = roster.Require<UnityEngine.UI.ScrollRect>("rosterScroll").content;
+            var grade = content.Find(NodeLabel.Format("training")).Find("ImprintGrade");
+            Assert.That(grade.GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("HeroDediAB"));
             Assert.That(wire.Writes, Is.Zero);
             yield return Capture("UpdatedImprintQuote", 1920, 1080);
         }

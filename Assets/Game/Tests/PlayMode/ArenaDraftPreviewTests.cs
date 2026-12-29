@@ -672,6 +672,50 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // owned（bool）控制是否有己方冻结属性。返回 void，验证仅基本规则的己方名册按原生星级显示刻印。
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DraftPickRosterUsesOnlyTheOwnersFrozenImprint(bool owned)
+        {
+            using var screen = new DraftScreen();
+            using var owner = new BindingScope(default);
+            using var panels = new WindowCoordinator(owner.Token);
+            var labels = ArenaLabels.LoadAsync(new DraftAssets(), owner, "zh-Hans", "ja").GetAwaiter().GetResult();
+            var binder = new ArenaDraftBinder(screen.View, null, labels, screen.Art, TestArt.Open(owner), panels, null, null, null);
+            var badge = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediAC.png");
+            Assert.That(badge, Is.Not.Null);
+            binder.ImprintIcon = (nativeStars, rank) => nativeStars == 3 && rank == 2 ? badge : null;
+            var ras = JsonUtility.FromJson<ArenaDraftHeroInfo>("{\"heroId\":\"c1001\",\"level\":60,\"stars\":6,\"imprintRank\":2}");
+            var other = new ArenaDraftHeroInfo { heroId = "c3093", level = 60, stars = 6 };
+            ArenaDraftSeat Seat() => new ArenaDraftSeat
+            {
+                player = new ArenaPlayer { avatarId = ras.heroId, displayName = "test" },
+                picks = Array.Empty<string>(), prebans = Array.Empty<string>(), formation = Array.Empty<string>()
+            };
+            try
+            {
+                binder.OpenAsync(new ArenaDraftState
+                {
+                    id = "imprint", roomId = "room", version = 1, phase = "pick", mySide = "host",
+                    activeSide = "guest", firstPick = "guest", picksRemainingInWindow = 1,
+                    host = Seat(), guest = Seat(), eligibleHeroIds = new[] { ras.heroId, other.heroId },
+                    ownedHeroes = owned ? new[] { ras, other } : null
+                }, owner).GetAwaiter().GetResult();
+                var list = screen.Map.Require<ScrollRect>("roster").content;
+                bool Marked(string id) => list.Find(NodeLabel.Format(id)).GetComponentsInChildren<Image>(true)
+                    .Any(image => image.enabled && image.sprite == badge);
+                Assert.That(Marked(ras.heroId), Is.EqualTo(owned));
+                Assert.That(Marked(other.heroId), Is.False);
+                Assert.That(screen.Map.Require<ScrollRect>("grid").content.GetComponentsInChildren<Image>(true)
+                    .Any(image => image.sprite == badge), Is.False);
+            }
+            finally
+            {
+                owner.Dispose();
+                binder.Dispose();
+            }
+        }
+
         [Test]
         public void DraftPickRosterKeepsPortraitSizesThroughSearch()
         {

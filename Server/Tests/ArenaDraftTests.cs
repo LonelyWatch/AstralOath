@@ -53,6 +53,41 @@ public sealed class ArenaDraftTests
         }
     }
 
+    // 无参数，返回 void。按真实响应格式检查本人可见的冻结刻印、零档省略和对方已选英雄的隐私边界。
+    [Fact]
+    public void OnlyTheOwnerSeesImprintRanksOfFrozenDraftHeroes()
+    {
+        using var catalog = new ArenaBattleCatalog();
+        const string id = "c1006";
+        var draft = new ArenaDraft
+        {
+            Id = SocialFixture.Id(), RoomId = SocialFixture.Id(), StartRequestId = SocialFixture.Id(),
+            FirstPick = "host", BanProtection = false, PrebanCount = 1, ContentHash = catalog.ContentHash,
+            Host = new() { Player = new(SocialFixture.Id(), "Host", id) },
+            Guest = new() { Player = new(SocialFixture.Id(), "Guest", id) }
+        };
+        Assert.Null(draft.View(draft.Host.Player, catalog).OwnedHeroes);
+        var release = new BattleOwnedHero(id, 60, 6, 6, null, 0, [], null,
+            AstralOath.Server.Inventory.HeroImprints.Read(id, 3, false));
+        var focus = new BattleOwnedHero(id, 60, 6, 6, null, 0, [], null,
+            AstralOath.Server.Inventory.HeroImprints.Read(id, 1, true));
+        draft.Host.FreezeRoster(catalog, [release, new BattleOwnedHero("c1001", 60, 6, 6)]);
+        draft.Guest.FreezeRoster(catalog, [release, focus]);
+        draft.Host.Picks.Add(id);
+
+        var saved = JsonSerializer.Serialize(draft, JsonSerializerOptions.Web);
+        Assert.DoesNotContain("imprintRank", saved);
+        var restored = JsonSerializer.Deserialize<ArenaDraft>(saved, JsonSerializerOptions.Web)!;
+        var host = JsonSerializer.SerializeToElement(restored.View(restored.Host.Player, catalog), JsonSerializerOptions.Web);
+        var guest = JsonSerializer.SerializeToElement(restored.View(restored.Guest.Player, catalog), JsonSerializerOptions.Web);
+        var cards = host.GetProperty("ownedHeroes").EnumerateArray().ToDictionary(row => row.GetProperty("heroId").GetString()!);
+        Assert.Equal(3, cards[id].GetProperty("imprintRank").GetInt32());
+        Assert.False(cards["c1001"].TryGetProperty("imprintRank", out _));
+        Assert.Equal(1, guest.GetProperty("ownedHeroes")[0].GetProperty("imprintRank").GetInt32());
+        Assert.False(guest.GetProperty("host").GetProperty("pickedHeroes")[0].TryGetProperty("imprintRank", out _));
+        Assert.DoesNotContain("imprintRank", JsonSerializer.Serialize(restored.SpectatorView(catalog), JsonSerializerOptions.Web));
+    }
+
     [Fact]
     public void BasicTimeoutKeepsBuildsPrivateAndRestoresGearSkillsArtifactsAndImprints()
     {

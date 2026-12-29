@@ -15,6 +15,8 @@ namespace AstralOath.Client.Common
     // Both Arena and PvE bind this one authored formation, preserving inventory identity and slot order.
     public sealed class TeamFormationBinder
     {
+        // 由配队页面在绑定前按英雄实例注入，未刻印的实例不占用条目。
+        public IReadOnlyDictionary<string, Sprite> ImprintBadges { private get; set; }
         readonly BindingMap ui;readonly TeamFormationOptions options;readonly FormationCopy copy;
         Func<Task<bool>> flush;
         Func<Task<bool>> fillEmpty;
@@ -689,7 +691,11 @@ namespace AstralOath.Client.Common
                         if(options.BindPortrait!=null)_=ObservePortrait(options.BindPortrait(hero,target,artwork),artwork.Token);
                     }
                     FocusedRosterPresentation.Place(focus,card.Rect,index,step);
-                    card.Mark(index==nearest,Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0);
+                    bool inSquad=Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0;
+                    card.Mark(index==nearest,inSquad);
+                    // 代表英雄的上阵勾原本占用右下角，刻印出现时移至代表标记左侧。
+                    if(inSquad && hero.representative && ImprintBadges?.ContainsKey(hero.instanceId)==true)
+                        card.Root.GetComponent<BindingMap>().Require<Image>("pickedIcon").rectTransform.anchoredPosition=new Vector2(87,30);
                 }
                 if(nearest!=orderedFocus || start!=orderedStart || count!=orderedCount || cards.Count!=orderedPool)
                 {
@@ -713,6 +719,7 @@ namespace AstralOath.Client.Common
                 card.DisplayPower(Name(hero),map.Require<Image>("portrait").sprite,hero.role,hero.element,hero.stars,
                     hero.combatPower,hero.skillPlus,hero.favorite,hero.representative);
                 HeroGradeStars.ShowRoster(map,hero.stars,hero.awakenings);
+                HeroGradeStars.ShowImprint(map,ImprintBadges!=null && ImprintBadges.TryGetValue(hero.instanceId,out var badge) ? badge : null);
             }
             setPower=(id,power)=>
             {

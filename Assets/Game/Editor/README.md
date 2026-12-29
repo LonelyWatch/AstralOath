@@ -2,7 +2,7 @@
 
 `ArenaUiBuilder.SyncImprintFamilies` 从战斗目录的角色名称键同步 `HomeHeroArt.Hero.imprintFamily`。完整生成和 `SyncHomeHeroes` 使用相同规则。刻印列表先展示服务端允许消耗的实例，再展示同组受保护的英雄。分组仅用于展示，无法据此发起消耗。
 
-`Tools/游戏主页/同步刻印材料槽装饰` 调用 `ArenaUiBuilder.SyncImprintArt`，同步 `HomeHeroArt.promotionStar.imprintDecoration` 的 `MemoryImprintBg3` 引用以及 `Growth` 下的 `ImprintPlate`、`ImprintTag` 和 `ImprintSocket` 三张图。完整生成英雄索引时绑定相同资源。无需重建升星预制体或更改资源地址。
+`Tools/游戏主页/同步刻印材料槽装饰` 调用 `ArenaUiBuilder.SyncImprintArt`，同步 `HomeHeroArt.promotionStar.imprintDecoration` 的 `MemoryImprintBg3` 引用以及 `Growth` 下的 `ImprintPlate`、`ImprintTag` 和 `ImprintSocket` 三张图，按 D、C、B、A、S、SS、SSS 顺序绑定 `HeroDediA` 档位图。完整生成英雄索引时绑定相同资源。无需重建升星预制体或更改资源地址。
 
 黄色卡底以项目已有的 `HeroBgNormal` 对照用户提供的 `Screenrecorder-2026-12-28-23-18-52-413.mp4` 校色。`Up!` 角标与空槽分别取自该录屏约 97 秒和 82.9 秒处。此次未直接导入外部原图。
 
@@ -56,7 +56,7 @@ DungeonUiAuthor.InstallReadyManagement 更新 DungeonReady 的管理队伍与自
 
 ## 编队与资料入口
 
-`ArenaUiBuilder.GenerateHeroRosterCard` 更新独立横条。已有编队运行 `TeamFormAuthor.InstallSeatIcon` 更新内嵌横条、位置按钮和四个通用等级牌，重连竞技场别名。`ArenaUiBuilder.InstallHeroActions` 更新英雄管理与传送，`GenerateEnemyInfo` 将免疫折叠区加入英雄资料预制。`GenerateSummonUiOnly` 更新召唤入口和神器对比面板。后两者只处理相应模板，完整构建也使用相同配置。
+`ArenaUiBuilder.GenerateHeroRosterCard` 更新独立横条。已有编队运行 `TeamFormAuthor.InstallSeatIcon` 将独立副本替换为内嵌的 `HeroRosterCard`，更新位置按钮和四个通用等级牌，重连竞技场别名。副本与竞技场均通过 `TeamFormation` 引用同一英雄条，校验时按最终预制来源判断。`ArenaUiBuilder.InstallHeroActions` 更新英雄管理与传送，`GenerateEnemyInfo` 将免疫折叠区加入英雄资料预制。`GenerateSummonUiOnly` 更新召唤入口和神器对比面板。后两者只处理相应模板，完整构建也使用相同配置。
 
 ## 萌新签到资源
 
