@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+`ArenaUiBuilder.SyncImprintArt` 同步英雄条相关图集引用。`HomeHeroArt.rosterLock` 复用已有的 `CmIconEtclock` 白色闭锁图，详情开关仍用原有资源。更新引用后再次运行同一入口检查生成结果稳定性。
+
 `ArenaUiBuilder.SyncImprintFamilies` 从战斗目录的角色名称键同步 `HomeHeroArt.Hero.imprintFamily`。完整生成和 `SyncHomeHeroes` 使用相同规则。刻印列表先展示服务端允许消耗的实例，再展示同组受保护的英雄。分组仅用于展示，无法据此发起消耗。
 
 `Tools/游戏主页/同步刻印材料槽装饰` 调用 `ArenaUiBuilder.SyncImprintArt`，同步 `HomeHeroArt.promotionStar.imprintDecoration` 的 `MemoryImprintBg3` 引用以及 `Growth` 下的 `ImprintPlate`、`ImprintTag` 和 `ImprintSocket` 三张图，按 D、C、B、A、S、SS、SSS 顺序绑定 `HeroDediA` 档位图。完整生成英雄索引时绑定相同资源。无需重建升星预制体或更改资源地址。

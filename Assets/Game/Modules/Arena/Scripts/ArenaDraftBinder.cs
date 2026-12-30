@@ -18,6 +18,7 @@ namespace AstralOath.Client.Arena
     {
         public BattleHudActions BattleActions { get; set; }
         public Func<int, int, Sprite> ImprintIcon { private get; set; }
+        public Sprite RosterLock { private get; set; }
         private readonly HashSet<string> eligible = new(StringComparer.Ordinal);
         private const string RecentKey = "arena.draft.recent";
         private static readonly string[] Empty = Array.Empty<string>();
@@ -1300,14 +1301,14 @@ namespace AstralOath.Client.Arena
         private ArenaDraftArt.Hero[] RevealHeroes(string[] ids) =>
             (ids ?? Empty).Select(GetArt).Where(hero => hero != null).ToArray();
 
-        // heroes（ArenaDraftHeroInfo[]）为己方持有英雄的冻结快照。返回 void，仅对持有实例按原生星级查找刻印图标。
+        // heroes（ArenaDraftHeroInfo[]）为己方持有英雄的冻结快照。返回 void，仅本人名册显示实例的刻印和保护标记。
         private void ApplyStats(ArenaDraftHeroInfo[] heroes)
         {
             if (heroes == null) return;
             foreach (var stats in heroes)
                 if (stats?.heroId != null && art.TryGetValue(stats.heroId, out var hero))
                     art[stats.heroId] = hero.WithStats(stats, stats.imprintRank > 0
-                        ? ImprintIcon?.Invoke(hero.BaseStars, stats.imprintRank) : null);
+                        ? ImprintIcon?.Invoke(hero.BaseStars, stats.imprintRank) : null, stats.locked ? RosterLock : null);
         }
 
         private ArenaDraftArt.Hero GetArt(string id) => id != null && art.TryGetValue(id, out var hero) ? hero : null;
@@ -1454,7 +1455,9 @@ namespace AstralOath.Client.Arena
                 if (speed)
                 {
                     if (hero != null) SetRosterDetails(hero);
-                    HeroGradeStars.ShowImprint(Button.GetComponent<BindingMap>(), hero?.ImprintBadge);
+                    var map = Button.GetComponent<BindingMap>();
+                    HeroGradeStars.ShowImprint(map, hero?.ImprintBadge);
+                    HeroGradeStars.ShowLock(map, hero?.LockBadge);
                 }
                 if (prebanSurface && hero != null) SetPrebanGrade(hero);
             }

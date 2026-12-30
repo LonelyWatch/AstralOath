@@ -199,6 +199,24 @@ namespace AstralOath.Client.Tests
                     }
                     Assert.That(row.Require<Image>("representative").enabled,Is.EqualTo(crown));
                     Assert.That(row.Require<Image>("favorite").enabled,Is.EqualTo(star));
+                    var padlock=row.transform.Find("RosterLock")?.GetComponent<Image>();
+                    Assert.That(padlock && padlock.isActiveAndEnabled,Is.EqualTo(locked),"The visible card follows the lock receipt.");
+                    var crownRect=row.Require<Image>("representative").rectTransform;
+                    if(locked)
+                    {
+                        Assert.That(SourceAssetKey.Of(padlock.sprite),Is.EqualTo("cm_icon_etclock"));
+                        Assert.That(padlock.raycastTarget,Is.False);
+                        var rect=padlock.rectTransform;
+                        Assert.That(rect.sizeDelta,Is.EqualTo(new Vector2(23,26)));
+                        Assert.That(rect.anchoredPosition,Is.EqualTo(new Vector2(121.5f,18)));
+                        Assert.That(rect.GetSiblingIndex(),Is.LessThan(row.Require<Image>("dim").transform.GetSiblingIndex()));
+                        Assert.That(crownRect.anchoredPosition.x+crownRect.rect.xMax,Is.LessThan(rect.anchoredPosition.x+rect.rect.xMin));
+                    }
+                    else
+                    {
+                        if(padlock) Assert.That(padlock.sprite,Is.Null);
+                        Assert.That(crownRect.anchoredPosition.x,Is.EqualTo(116.5f).Within(.01f));
+                    }
                     Assert.That(row.Require<BindingMap>("skillPlus").Require<GameText>("label").text,Is.EqualTo("+2"));
                 }
                 // 参数 state（string）为截图状态名。返回 void，仅在配置验收目录时记录当前界面。

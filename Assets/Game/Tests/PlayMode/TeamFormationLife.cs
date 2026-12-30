@@ -228,16 +228,35 @@ namespace AstralOath.Client.Tests
                 Assert.That(marked.Require<Image>("representative").enabled&&marked.Require<Image>("favorite").enabled,Is.True);
                 var badge=marked.transform.Find("ImprintGrade").GetComponent<Image>();
                 var check=marked.Require<Image>("pickedIcon");
+                var crown=marked.Require<Image>("representative").rectTransform;
+                var padlock=marked.transform.Find("RosterLock")?.GetComponent<Image>();
+                Assert.That(padlock && padlock.isActiveAndEnabled,Is.True);
+                Assert.That(check.rectTransform.anchoredPosition.x+check.rectTransform.rect.xMax,
+                    Is.LessThan(crown.anchoredPosition.x+crown.rect.xMin));
+                Assert.That(crown.anchoredPosition.x+crown.rect.xMax,
+                    Is.LessThan(padlock.rectTransform.anchoredPosition.x+padlock.rectTransform.rect.xMin));
                 Assert.That(badge.sprite.name,Is.EqualTo("HeroDediASss"));
                 Assert.That(check.gameObject.activeSelf,Is.True);
                 var corners=new Vector3[4];
                 badge.rectTransform.GetWorldCorners(corners);
                 foreach(var corner in corners)
                     Assert.That(render.Camera.WorldToViewportPoint(corner).x,Is.InRange(0f,1f),size.ToString());
+                padlock.rectTransform.GetWorldCorners(corners);
+                foreach(var corner in corners)
+                    Assert.That(render.Camera.WorldToViewportPoint(corner).x,Is.InRange(0f,1f),size.ToString());
                 Assert.That(check.rectTransform.anchoredPosition.y,Is.GreaterThan(badge.rectTransform.anchoredPosition.y+26f));
                 var pressed=marked.Require<GameButton>("button");
                 pressed.OnPointerDown(pointer);focus.OnBeginDrag(pointer);
                 Capture("Held8");
+                var title=marked.Require<GameText>("name");
+                title.ForceMeshUpdate();
+                var label=title.rectTransform;
+                float end=label.anchoredPosition.x+(label.rect.xMin+title.preferredWidth)*label.localScale.x;
+                float start=check.rectTransform.anchoredPosition.x+check.rectTransform.rect.xMin;
+                TestContext.WriteLine($"{size}: {title.text} width={title.preferredWidth} label={label.anchoredPosition}, scale={label.localScale}, end={end}, check={start}, chars={title.textInfo.characterCount}");
+                Assert.That(title.isTextTruncated,Is.False);
+                Assert.That(title.textInfo.characterCount,Is.EqualTo(title.text.Length));
+                Assert.That(end,Is.LessThanOrEqualTo(start-2f),"Name touches check");
                 int binds=f.PortraitBinds;
                 f.PausePortraits=true;
                 var held=Rows().Where(row=>Index(row)>=7&&Index(row)<=12).ToDictionary(Index);
@@ -264,7 +283,11 @@ namespace AstralOath.Client.Tests
                 Move(30f);
                 Assert.That(badge.enabled,Is.False,"A reused formation card must clear the previous hero's imprint");
                 Assert.That(badge.sprite,Is.Null);
+                Assert.That(padlock.enabled,Is.False);
+                Assert.That(padlock.sprite,Is.Null);
+                Assert.That(title.rectTransform.localScale,Is.EqualTo(Vector3.one));
                 Move(8f);
+                Assert.That(Rows().Single(row=>Index(row)==8).transform.Find("RosterLock").GetComponent<Image>().enabled,Is.True);
                 Assert.That(Rows().Single(row=>Index(row)==8).transform.Find("ImprintGrade").GetComponent<Image>().enabled,Is.True);
             }
         }
@@ -316,7 +339,8 @@ namespace AstralOath.Client.Tests
                     .Select((h,i)=>new FormationHero{instanceId=h.Item1,templateId=h.Item2,name=h.Item1,level=1,stars=3,combatPower=2000-i}).ToArray();
                 if(capture!=null)
                     heroes=heroes.Concat(Enumerable.Range(5,45).Select(i=>new FormationHero{instanceId="id"+i,
-                        templateId=i%2==0?"c1001":"c1005",name="hero"+i,level=1,stars=3,combatPower=2000-i,
+                        templateId=i==8?"c4023":i%2==0?"c1001":"c1005",name=i==8?"自由自在的佣兵赫尔嘉":"hero"+i,
+                        level=1,stars=3,combatPower=2000-i,
                         skillPlus=i==8?15:0,representative=i==8,favorite=i==8})).ToArray();
                 Binder=new TeamFormationBinder(new TeamFormation(Ui),new TeamFormationOptions
                 {
@@ -343,6 +367,10 @@ namespace AstralOath.Client.Tests
                 if(capture!=null)
                 {
                     squads.squads[0].heroInstanceIds[0]="id8";
+                    Binder.LockBadges=new System.Collections.Generic.Dictionary<string,Sprite>
+                    {
+                        ["id8"]=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtclock.png")
+                    };
                     Binder.ImprintBadges=new System.Collections.Generic.Dictionary<string,Sprite>
                     {
                         ["id8"]=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediASss.png")

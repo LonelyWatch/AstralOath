@@ -29,7 +29,7 @@ public sealed class ArenaDraftTests
         var focused = Copy(1, true);
         var baseline = ArenaDraftBuild.Freeze(catalog.GrowthCatalog, plain).Info;
         Assert.Equal(baseline, ArenaDraftBuild.Freeze(catalog.GrowthCatalog, release).Info);
-        seat.FreezeRoster(catalog, [plain, release, focused]);
+        seat.FreezeRoster(catalog, [(plain, false), (release, false), (focused, true)]);
         var winner = seat.Roster![id];
         Assert.True(winner.Info.Power > baseline.Power);
         Assert.True(winner.Imprint!.Self);
@@ -53,7 +53,7 @@ public sealed class ArenaDraftTests
         }
     }
 
-    // 无参数，返回 void。按真实响应格式检查本人可见的冻结刻印、零档省略和对方已选英雄的隐私边界。
+    // 无参数，返回 void。按真实响应格式检查冻结刻印及保护状态，确保对方和观战者看不到私人标记。
     [Fact]
     public void OnlyTheOwnerSeesImprintRanksOfFrozenDraftHeroes()
     {
@@ -71,8 +71,8 @@ public sealed class ArenaDraftTests
             AstralOath.Server.Inventory.HeroImprints.Read(id, 3, false));
         var focus = new BattleOwnedHero(id, 60, 6, 6, null, 0, [], null,
             AstralOath.Server.Inventory.HeroImprints.Read(id, 1, true));
-        draft.Host.FreezeRoster(catalog, [release, new BattleOwnedHero("c1001", 60, 6, 6)]);
-        draft.Guest.FreezeRoster(catalog, [release, focus]);
+        draft.Host.FreezeRoster(catalog, [(release, true), (new BattleOwnedHero("c1001", 60, 6, 6), false)]);
+        draft.Guest.FreezeRoster(catalog, [(release, true), (focus, false)]);
         draft.Host.Picks.Add(id);
 
         var saved = JsonSerializer.Serialize(draft, JsonSerializerOptions.Web);
@@ -81,6 +81,9 @@ public sealed class ArenaDraftTests
         var host = JsonSerializer.SerializeToElement(restored.View(restored.Host.Player, catalog), JsonSerializerOptions.Web);
         var guest = JsonSerializer.SerializeToElement(restored.View(restored.Guest.Player, catalog), JsonSerializerOptions.Web);
         var cards = host.GetProperty("ownedHeroes").EnumerateArray().ToDictionary(row => row.GetProperty("heroId").GetString()!);
+        Assert.True(cards[id].GetProperty("locked").GetBoolean());
+        Assert.DoesNotContain("\"locked\"", guest.GetRawText());
+        Assert.DoesNotContain("\"locked\"", JsonSerializer.Serialize(restored.SpectatorView(catalog), JsonSerializerOptions.Web));
         Assert.Equal(3, cards[id].GetProperty("imprintRank").GetInt32());
         Assert.False(cards["c1001"].TryGetProperty("imprintRank", out _));
         Assert.Equal(1, guest.GetProperty("ownedHeroes")[0].GetProperty("imprintRank").GetInt32());
@@ -106,8 +109,8 @@ public sealed class ArenaDraftTests
         var main = new EquipmentPiece("speed", new EquipmentStat("attack", 320), [new EquipmentStat("speed", 12)]);
         var equipped = new BattleOwnedHero(first[1], 40, 6, 3, artifact, 10, [main],
             new Dictionary<string, int> { [first[1] + ".s1"] = 2 }, new BattleImprint(2, true, "1234", "attackPct", 300));
-        draft.Host.FreezeRoster(catalog, first.Select(Basic).Append(equipped).ToArray());
-        draft.Guest.FreezeRoster(catalog, other.Select(Basic).ToArray());
+        draft.Host.FreezeRoster(catalog, first.Select(Basic).Append(equipped).Select(hero => (hero, false)));
+        draft.Guest.FreezeRoster(catalog, other.Select(Basic).Select(hero => (hero, false)));
         Assert.Empty(draft.SpectatorView(catalog).EligibleHeroIds);
         Assert.Null(draft.SpectatorView(catalog).OwnedHeroes);
         Assert.DoesNotContain(draft.View(draft.Guest.Player, catalog).OwnedHeroes!, h => h.HeroId == first[1]);
@@ -134,6 +137,7 @@ public sealed class ArenaDraftTests
         Assert.Equal(12, Assert.Single(hero.Equipment[0].Substats).Value);
     }
 
+    // 无参数，返回 Task。验证同模板只取最高战力实例的保护标记，选人开始后保留快照，其他玩家不可见。
     [MySqlFact]
     public async Task BasicDraftOnlyUsesOwnedHeroesAndFreezesBothPlayersAtStart()
     {
@@ -150,11 +154,15 @@ public sealed class ArenaDraftTests
         using var seed = new MySqlCommand("""
             UPDATE inventory_hero SET stars=6,level=IF(player_id=@host,23,39) WHERE player_id IN (@host,@guest);
             UPDATE inventory_hero SET template_id=@other WHERE player_id=@guest AND template_id=@first;
+            UPDATE inventory_hero SET level=1 WHERE player_id=@host AND template_id=@first ORDER BY acquisition_order LIMIT 1;
+            INSERT INTO inventory_hero_flags(instance_id,protected_hero)
+                SELECT instance_id,TRUE FROM inventory_hero WHERE player_id=@host AND (level=1 OR template_id=@locked);
             """, db);
         seed.Parameters.AddWithValue("@host", first);
         seed.Parameters.AddWithValue("@guest", second);
         seed.Parameters.AddWithValue("@first", ids[0]);
         seed.Parameters.AddWithValue("@other", ids[10]);
+        seed.Parameters.AddWithValue("@locked", ids[2]);
         await seed.ExecuteNonQueryAsync();
         var created = await SocialFixture.Post(host, "/api/arena/rooms",
             new { name = "持有英雄", rule = "basic", firstPick = "host", prebanCount = 2, banProtection = false });
@@ -166,7 +174,12 @@ public sealed class ArenaDraftTests
             var state = await SocialFixture.Post(host, room + "/draft/start", new { requestId = SocialFixture.Id(), requireReady = true });
             string[] Heroes(JsonElement data) => data.GetProperty("eligibleHeroIds").EnumerateArray().Select(x => x.GetString()!).ToArray();
             Assert.Equal(ids[..10], Heroes(state));
-            Assert.Equal(ids[1..11], Heroes(await SocialFixture.Get(guest, room + "/draft")));
+            var visitor = await SocialFixture.Get(guest, room + "/draft");
+            Assert.Equal(ids[1..11], Heroes(visitor));
+            var cards = state.GetProperty("ownedHeroes").EnumerateArray().ToDictionary(card => card.GetProperty("heroId").GetString()!);
+            Assert.False(cards[ids[0]].TryGetProperty("locked", out _));
+            Assert.True(cards[ids[2]].TryGetProperty("locked", out var mark) && mark.GetBoolean());
+            Assert.DoesNotContain("\"locked\"", visitor.GetRawText());
             Assert.Equal(0, state.GetProperty("prebanCount").GetInt32());
             var draftId = state.GetProperty("id").GetString();
             int Version() => state.GetProperty("version").GetInt32();
@@ -176,14 +189,22 @@ public sealed class ArenaDraftTests
             Assert.Equal(HttpStatusCode.Conflict, preview.StatusCode);
             using var forged = await host.PostAsJsonAsync(room + "/draft/actions", Request("pick", [ids[10]]));
             Assert.Equal(HttpStatusCode.Conflict, forged.StatusCode);
-            using var mutate = new MySqlCommand("UPDATE inventory_hero SET level=60 WHERE player_id IN (@a,@b)", db);
+            using var mutate = new MySqlCommand("""
+                UPDATE inventory_hero SET level=60 WHERE player_id IN (@a,@b);
+                UPDATE inventory_hero_flags f JOIN inventory_hero h ON f.instance_id=h.instance_id
+                SET f.protected_hero=FALSE WHERE h.player_id=@a;
+                """, db);
             mutate.Parameters.AddWithValue("@a", first);
             mutate.Parameters.AddWithValue("@b", second);
             await mutate.ExecuteNonQueryAsync();
+            var resumed = await SocialFixture.Get(host, room + "/draft");
+            Assert.True(resumed.GetProperty("ownedHeroes").EnumerateArray()
+                .Single(card => card.GetProperty("heroId").GetString() == ids[2]).GetProperty("locked").GetBoolean());
             async Task Submit(HttpClient client, string kind, params string[] heroes) =>
                 state = await SocialFixture.Post(client, room + "/draft/actions", Request(kind, heroes));
             for (int index=0; index<10; index++)
                 await Submit(state.GetProperty("activeSide").GetString()=="host" ? host : guest,"pick",ids[index]);
+            Assert.DoesNotContain("\"locked\"", (await SocialFixture.Get(guest, room + "/draft")).GetRawText());
             string[] Picks(string side) => state.GetProperty(side).GetProperty("picks").EnumerateArray().Select(x => x.GetString()!).ToArray();
             var allies = Picks("host");
             var foes = Picks("guest");

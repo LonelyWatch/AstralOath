@@ -50,7 +50,7 @@ namespace AstralOath.Client.Arena
         public string[] activeSets;
         public int level, stars, awakenings, slot, combatPower;
         public int skillPlus;
-        [NonSerialized] public Sprite imprintBadge;
+        [NonSerialized] public Sprite imprintBadge, lockBadge;
         public bool favorite, representative;
     }
     [Serializable, Preserve] public sealed class TowerSquadDto

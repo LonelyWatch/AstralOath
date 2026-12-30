@@ -254,6 +254,9 @@ namespace AstralOath.Client.Tests
             float offset=scroll.content.anchoredPosition.y;
             Assert.That(offset,Is.GreaterThan(0f));
             Record("TransferScrolled");
+            var lockedRow=scroll.content.Find(NodeLabel.Format(heroes[1].instanceId));
+            var padlock=lockedRow?.Find("RosterLock")?.GetComponent<Image>();
+            Assert.That(padlock && padlock.isActiveAndEnabled && padlock.sprite==art.rosterLock,Is.True);
             Click(choice);
             yield return null;
             CollectionAssert.AreEqual(new[]{heroes[choice].instanceId},selected);

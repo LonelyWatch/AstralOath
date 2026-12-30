@@ -393,8 +393,6 @@ namespace AstralOath.Client.Home
                     var row = card.Root;
                     row.name = NodeLabel.Format("MemorySource" + i);
                     availableCards.Add(row.gameObject.AddComponent<CanvasGroup>());
-                    if (source.locked)
-                        Picture("MemoryLock", card.Root, owner.G<Image>("releaseLock").sprite, 121, 18, 28, 28).preserveAspect = true;
                     badges.Add(UpBadge(row, -185, -13, .69f));
                 }
                 rewards.SetAsLastSibling();

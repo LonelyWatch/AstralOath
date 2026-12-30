@@ -15,8 +15,9 @@ namespace AstralOath.Client.Common
     // Both Arena and PvE bind this one authored formation, preserving inventory identity and slot order.
     public sealed class TeamFormationBinder
     {
-        // 由配队页面在绑定前按英雄实例注入，未刻印的实例不占用条目。
+        // 由配队页面在绑定前按英雄实例注入，未刻印、未锁定的状态不占对应条目。
         public IReadOnlyDictionary<string, Sprite> ImprintBadges { private get; set; }
+        public IReadOnlyDictionary<string, Sprite> LockBadges { private get; set; }
         readonly BindingMap ui;readonly TeamFormationOptions options;readonly FormationCopy copy;
         Func<Task<bool>> flush;
         Func<Task<bool>> fillEmpty;
@@ -245,7 +246,9 @@ namespace AstralOath.Client.Common
                     {
                         if(assigned[i]==null)continue;
                         bool member=Array.IndexOf(slots,assigned[i].instanceId)>=0;
-                        if(picked[i].activeSelf!=member)picked[i].SetActive(member);
+                        if(picked[i].activeSelf==member)continue;
+                        picked[i].SetActive(member);
+                        PlaceCheck(cards[i],assigned[i],member);
                     }
                 }
                 bool duplicates=HasDuplicates();
@@ -693,9 +696,7 @@ namespace AstralOath.Client.Common
                     FocusedRosterPresentation.Place(focus,card.Rect,index,step);
                     bool inSquad=Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0;
                     card.Mark(index==nearest,inSquad);
-                    // 代表英雄的上阵勾原本占用右下角，刻印出现时移至代表标记左侧。
-                    if(inSquad && hero.representative && ImprintBadges?.ContainsKey(hero.instanceId)==true)
-                        card.Root.GetComponent<BindingMap>().Require<Image>("pickedIcon").rectTransform.anchoredPosition=new Vector2(87,30);
+                    PlaceCheck(card,hero,inSquad);
                 }
                 if(nearest!=orderedFocus || start!=orderedStart || count!=orderedCount || cards.Count!=orderedPool)
                 {
@@ -712,6 +713,18 @@ namespace AstralOath.Client.Common
                 var local=actionRect.parent.InverseTransformPoint(edge);
                 actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);
             }
+            // card（HeroRosterCard）为已绑定行，hero（FormationHero）是对应实例，member（bool）是当前上阵状态。
+            // 返回 void。右下角有刻印时，上阵勾跟随皇冠左移，切队时也为英雄名留出实际空间。
+            void PlaceCheck(HeroRosterCard card, FormationHero hero, bool member)
+            {
+                if(!hero.representative || ImprintBadges?.ContainsKey(hero.instanceId)!=true)return;
+                var map=card.Root.GetComponent<BindingMap>();
+                var crown=map.Require<Image>("representative");
+                var check=map.Require<Image>("pickedIcon");
+                check.rectTransform.anchoredPosition=new Vector2(crown.rectTransform.anchoredPosition.x-29.5f,30);
+                HeroGradeStars.FitName(map,member?check:crown);
+            }
+
             // card 为 HeroRosterCard 已绑定行，hero 为 FormationHero 对应实例。返回 void，战力位数变化时一并移动属性与星级。
             void PaintPower(HeroRosterCard card,FormationHero hero)
             {
@@ -720,6 +733,7 @@ namespace AstralOath.Client.Common
                     hero.combatPower,hero.skillPlus,hero.favorite,hero.representative);
                 HeroGradeStars.ShowRoster(map,hero.stars,hero.awakenings);
                 HeroGradeStars.ShowImprint(map,ImprintBadges!=null && ImprintBadges.TryGetValue(hero.instanceId,out var badge) ? badge : null);
+                HeroGradeStars.ShowLock(map,LockBadges!=null && LockBadges.TryGetValue(hero.instanceId,out var padlock) ? padlock : null);
             }
             setPower=(id,power)=>
             {
@@ -731,7 +745,11 @@ namespace AstralOath.Client.Common
                 totalPower.text=shownPower.ToString("N0");
                 // 原地刷新可见卡片，保留头像租约和当前位置。
                 int row=assigned.IndexOf(hero);
-                if(row>=0)PaintPower(cards[row],hero);
+                if(row>=0)
+                {
+                    PaintPower(cards[row],hero);
+                    PlaceCheck(cards[row],hero,picked[row].activeSelf);
+                }
             };
             // term 为当前搜索文本。首次显示时绑定筛选和滚动，隐藏时仅记录待刷新状态。返回 void。
             void Filter(string term)

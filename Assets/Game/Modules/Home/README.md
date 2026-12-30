@@ -10,6 +10,8 @@
 
 ## 英雄条刻印
 
+`HeroInventoryBinder` 按 `HeroInventoryItem.locked` 绑定 `HomeHeroArt.rosterLock`。保护操作成功后立即刷新名册，右侧列表、展开网格、英雄传送与刻印素材共用一枚闭锁标记。锁定只影响保护状态，仍可查看和上阵。详情页的开关与装备、神器各自的锁标分开处理。
+
 英雄、传送与刻印材料使用同一套名册卡。由 `HomeHeroArt.ImprintIcon` 根据原生星级和当前实例的刻印次数查找项目中的七张档位图。三星从 D 开始，四星从 C 开始，五星从 B 开始，均止于 SSS。升星不改变起点，未刻印时留空。图集引用由 `BindImprintArt` 维护。
 
 ## 刻印记忆

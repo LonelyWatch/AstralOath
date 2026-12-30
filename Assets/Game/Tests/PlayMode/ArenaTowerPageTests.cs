@@ -143,6 +143,8 @@ namespace AstralOath.Client.Tests
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena tower fixture"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena tower capture camera"), typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
+            heroes[0].lockBadge = AssetDatabase.LoadAssetAtPath<global::AstralOath.Client.Home.HomeHeroArt>(
+                "Assets/Game/Modules/Home/Configs/HomeHeroArt.asset").rosterLock;
             var size = ArenaReferenceCapture.Size(1920, 900);
             var target = RenderTexture.GetTemporary(size.x, size.y, 24);
             camera.targetTexture = target;
@@ -590,7 +592,12 @@ namespace AstralOath.Client.Tests
                     choices.Single(t=>t.GetComponent<BindingMap>().Require<GameText>("name").text==name)
                         .GetComponent<GameButton>().onClick.Invoke();
                 }
-                Focus(art.Heroes.Single(h=>h.Id=="c1001").Name);
+                var lockedName=art.Heroes.Single(h=>h.Id=="c1001").Name;
+                Focus(lockedName);
+                var lockedRow=choices.Single(t=>t.GetComponent<BindingMap>().Require<GameText>("name").text==lockedName);
+                var padlock=lockedRow.Find("RosterLock")?.GetComponent<Image>();
+                Assert.That(padlock && padlock.isActiveAndEnabled && padlock.sprite==heroes[0].lockBadge,Is.True);
+                await Capture("ArenaRoster");
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
                 await Capture("AddHero");
                 overlay.Require<GameButton>("change0").onClick.Invoke();

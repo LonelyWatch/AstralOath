@@ -645,7 +645,7 @@ namespace AstralOath.Client.FoundationDemo
                 // Wait for the draft art without adding its model pages to initial home loading.
                 var draftView = await views.CreateAsync<ArenaDraft>(assets, parent, loading);
                 var draftArt = await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address, loading);
-                var heroArt = state.ownedHeroes?.Any(h => h?.imprintRank > 0) == true ? await pages.Heroes.Get() : null;
+                var heroArt = state.ownedHeroes?.Any(h => h != null && (h.imprintRank > 0 || h.locked)) == true ? await pages.Heroes.Get() : null;
                 var characterArt = await pages.CharacterArt.Get();
                 loading.Token.ThrowIfCancellationRequested();
                 if (roomId != state.roomId) return;
@@ -655,7 +655,11 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Add(loading.Dispose);
                     scope.Add(release);
                     var draft = new ArenaDraftBinder(draftView, api, locale, draftArt, characterArt, windows, assets, scenes, ReopenRoomAsync);
-                    if (heroArt) draft.ImprintIcon = heroArt.ImprintIcon;
+                    if (heroArt)
+                    {
+                        draft.ImprintIcon = heroArt.ImprintIcon;
+                        draft.RosterLock = heroArt.rosterLock;
+                    }
                     draft.BattleActions = CreateBattleActions();
                     scope.Add(draft.Dispose);
                     return draft.OpenAsync(state, scope);

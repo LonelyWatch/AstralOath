@@ -280,9 +280,10 @@ internal sealed class ArenaDraftSeat
     internal string[] Eligible(ArenaBattleCatalog catalog) =>
         Roster == null ? catalog.EligibleHeroIds : catalog.EligibleHeroIds.Where(Roster.ContainsKey).ToArray();
 
-    internal void FreezeRoster(ArenaBattleCatalog catalog, BattleOwnedHero[] heroes)
+    // catalog（ArenaBattleCatalog）提供面板配置，heroes 为英雄实例及其保护状态的序列。返回 void，同模板保留战力最高的整份实例。
+    internal void FreezeRoster(ArenaBattleCatalog catalog, IEnumerable<(BattleOwnedHero Hero, bool Locked)> heroes)
     {
-        Roster = heroes.Select(hero => ArenaDraftBuild.Freeze(catalog.GrowthCatalog, hero))
+        Roster = heroes.Select(row => ArenaDraftBuild.Freeze(catalog.GrowthCatalog, row.Hero, row.Locked))
             .GroupBy(build => build.Info.HeroId, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.MaxBy(build => build.Info.Power)!, StringComparer.Ordinal);
     }
@@ -309,13 +310,18 @@ internal sealed record ArenaDraftHeroInfo(string HeroId, int Level, int Stars, i
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int ImprintRank { get; init; }
 
+    // 基本规则在开局冻结持有实例。旧快照没有此字段，公开卡槽仍只使用 PublicView。
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Locked { get; init; }
+
     internal ArenaPickedHero PublicView() => new(HeroId, Level, Stars, Awakenings);
 }
 
 internal sealed record ArenaDraftBuild(ArenaDraftHeroInfo Info, string? ArtifactId, int ArtifactLevel,
     IReadOnlyList<EquipmentPiece> Equipment, IReadOnlyDictionary<string, int>? SkillRanks, BattleImprint? Imprint)
 {
-    internal static ArenaDraftBuild Freeze(BattleCatalogData data, BattleOwnedHero hero)
+    // data（BattleCatalogData）与 hero（BattleOwnedHero）用于计算面板，locked（bool）只标记本人名册。返回 ArenaDraftBuild。
+    internal static ArenaDraftBuild Freeze(BattleCatalogData data, BattleOwnedHero hero, bool locked = false)
     {
         var row = data.heroes.First(h => h.id == hero.HeroId);
         var p = data.growthPresets.First(g => g.id == row.growthPresetId);
@@ -334,7 +340,7 @@ internal sealed record ArenaDraftBuild(ArenaDraftHeroInfo Info, string? Artifact
             equipped.CritChanceBp, equipped.CritDamageBp, equipped.EffectivenessBp, equipped.EffectResistanceBp);
         int power = CombatPowerCalculator.Calculate(panel, hero.Artifact?.Stars ?? 0, hero.ArtifactLevel, 0m, 0m, 0m);
         var info = new ArenaDraftHeroInfo(hero.HeroId, hero.Level, hero.Stars, hero.Awakenings, panel.Attack,
-            panel.Defense, panel.MaxHealth, panel.Speed, power);
+            panel.Defense, panel.MaxHealth, panel.Speed, power) { Locked = locked };
         return new ArenaDraftBuild(info, hero.Artifact?.Id, hero.ArtifactLevel, hero.Equipment, hero.SkillRanks, hero.Imprint);
     }
 

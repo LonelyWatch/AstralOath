@@ -138,6 +138,7 @@ namespace AstralOath.Client.Arena
             };
             controller=new TeamFormationBinder(new TeamFormation(shared),options);
             controller.ImprintBadges=heroes.Where(h=>h.imprintBadge).ToDictionary(h=>h.instanceId,h=>h.imprintBadge,StringComparer.Ordinal);
+            controller.LockBadges=heroes.Where(h=>h.lockBadge).ToDictionary(h=>h.instanceId,h=>h.lockBadge,StringComparer.Ordinal);
             // 无参数，返回 void。旗帜补足后，同步按钮并为当前阵容补做先前跳过的预热。
             void RefreshFlags()
             {

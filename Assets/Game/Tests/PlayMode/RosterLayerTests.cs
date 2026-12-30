@@ -327,6 +327,10 @@ namespace AstralOath.Client.Tests
                 page.Require<GameButton>("rosterToggle").onClick.Invoke();yield return new WaitForSecondsRealtime(.6f);
                 Assert.That(page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().interactable,Is.False);
                 Frame("DungeonRoster");
+                var padlocks=formation.Require<ScrollRect>("list").content.GetComponentsInChildren<Image>()
+                    .Where(image=>image.name=="RosterLock" && image.enabled).ToArray();
+                Assert.That(padlocks.Length,Is.EqualTo(1));
+                Assert.That(SourceAssetKey.Of(padlocks.Single().sprite),Is.EqualTo("cm_icon_etclock"));
                 var plus=formation.Require<GameButton>("rosterAction");
                 plus.onClick.Invoke();yield return new WaitForSecondsRealtime(.35f);
                 Assert.That(page.Require<GameObject>("teamNotice").activeInHierarchy,Is.True);
@@ -383,7 +387,7 @@ namespace AstralOath.Client.Tests
                     var source=home.heroes.Single(h=>h.id==id);
                     return new DungeonHeroDto{instanceId="owned"+i,templateId=id,name=source.name,level=60,stars=6,awakenings=6,
                         classId=source.heroClass,elementId=source.elementId,element=source.element,role=source.role,
-                        combatPower=111578-10000*i,filterEffects=source.filterEffects,skillPlus=i<3?15:0};
+                        lockBadge=i==0?home.rosterLock:null,combatPower=111578-10000*i,filterEffects=source.filterEffects,skillPlus=i<3?15:0};
                 }).ToArray();
                 squads=new DungeonSquadsDto{selectedSquad=3,squads=Enumerable.Range(1,5).Select(i=>new DungeonSquadDto{
                     number=i,name="队伍"+i,heroInstanceIds=i==3?heroes.Take(4).Select(h=>h.instanceId).ToArray():new string[4]}).ToArray()};

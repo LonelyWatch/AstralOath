@@ -716,9 +716,11 @@ namespace AstralOath.Client.Home
                 Root.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
                 if (roster)
                 {
-                    HeroGradeStars.ShowImprint(Root.GetComponent<BindingMap>(), catalog.ImprintIcon(art?.growth?.nativeStars ?? 0, item.imprintRank));
+                    var map = Root.GetComponent<BindingMap>();
+                    HeroGradeStars.ShowImprint(map, catalog.ImprintIcon(art?.growth?.nativeStars ?? 0, item.imprintRank));
                     rosterCard.DisplayPower(title, portrait.sprite, art?.role,
                         art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower, item.skillPlus, item.favorite, item.representative);
+                    HeroGradeStars.ShowLock(map, item.locked ? catalog.rosterLock : null);
                 }
                 else
                 {

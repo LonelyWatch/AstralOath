@@ -790,10 +790,12 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        // owned（bool）控制是否有己方冻结属性。返回 void，验证仅基本规则的己方名册按原生星级显示刻印。
-        [TestCase(true)]
-        [TestCase(false)]
-        public void DraftPickRosterUsesOnlyTheOwnersFrozenImprint(bool owned)
+        // owned（bool）控制是否有己方冻结属性，ownTurn（bool）控制选人轮次。保护锁应跟随卡片，不能阻止出战。
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        [TestCase(false, true)]
+        public void DraftPickRosterUsesOnlyTheOwnersFrozenImprint(bool owned, bool ownTurn)
         {
             using var screen = new DraftScreen();
             using var owner = new BindingScope(default);
@@ -803,7 +805,10 @@ namespace AstralOath.Client.Tests
             var badge = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediAC.png");
             Assert.That(badge, Is.Not.Null);
             binder.ImprintIcon = (nativeStars, rank) => nativeStars == 3 && rank == 2 ? badge : null;
-            var ras = JsonUtility.FromJson<ArenaDraftHeroInfo>("{\"heroId\":\"c1001\",\"level\":60,\"stars\":6,\"imprintRank\":2}");
+            var padlock = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtclock.png");
+            Assert.That(padlock, Is.Not.Null);
+            binder.RosterLock = padlock;
+            var ras = JsonUtility.FromJson<ArenaDraftHeroInfo>("{\"heroId\":\"c1001\",\"level\":60,\"stars\":6,\"imprintRank\":2,\"locked\":true}");
             var other = new ArenaDraftHeroInfo { heroId = "c3093", level = 60, stars = 6 };
             ArenaDraftSeat Seat() => new ArenaDraftSeat
             {
@@ -815,17 +820,26 @@ namespace AstralOath.Client.Tests
                 binder.OpenAsync(new ArenaDraftState
                 {
                     id = "imprint", roomId = "room", version = 1, phase = "pick", mySide = "host",
-                    activeSide = "guest", firstPick = "guest", picksRemainingInWindow = 1,
+                    activeSide = ownTurn ? "host" : "guest", firstPick = ownTurn ? "host" : "guest", picksRemainingInWindow = 1,
                     host = Seat(), guest = Seat(), eligibleHeroIds = new[] { ras.heroId, other.heroId },
                     ownedHeroes = owned ? new[] { ras, other } : null
                 }, owner).GetAwaiter().GetResult();
                 var list = screen.Map.Require<ScrollRect>("roster").content;
                 bool Marked(string id) => list.Find(NodeLabel.Format(id)).GetComponentsInChildren<Image>(true)
                     .Any(image => image.enabled && image.sprite == badge);
+                Canvas.ForceUpdateCanvases();
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR")))
+                    ReadStrike(screen.Camera, (owned ? "OwnedDraft" : "OpenDraft") + (ownTurn ? "Active" : ""));
+                var row = list.Find(NodeLabel.Format(ras.heroId));
+                Assert.That(row.GetComponent<GameButton>().interactable, Is.EqualTo(ownTurn));
+                bool Locked(string id) => list.Find(NodeLabel.Format(id)).GetComponentsInChildren<Image>(true)
+                    .Any(image => image.enabled && image.sprite == padlock);
+                Assert.That(Locked(ras.heroId), Is.EqualTo(owned));
+                Assert.That(Locked(other.heroId), Is.False);
                 Assert.That(Marked(ras.heroId), Is.EqualTo(owned));
                 Assert.That(Marked(other.heroId), Is.False);
                 Assert.That(screen.Map.Require<ScrollRect>("grid").content.GetComponentsInChildren<Image>(true)
-                    .Any(image => image.sprite == badge), Is.False);
+                    .Any(image => image.sprite == badge || image.sprite == padlock), Is.False);
             }
             finally
             {

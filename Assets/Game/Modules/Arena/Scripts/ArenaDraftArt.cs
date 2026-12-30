@@ -19,12 +19,15 @@ namespace AstralOath.Client.Arena
 
             internal Sprite ImprintBadge { get; private set; }
 
-            // stats（ArenaDraftHeroInfo）提供冻结属性，imprintBadge（Sprite）仅用于己方持有名册。
-            // 返回 Hero 的独立副本，公共模板和其他席位不保留己方刻印。
-            internal Hero WithStats(ArenaDraftHeroInfo stats, Sprite imprintBadge = null)
+            internal Sprite LockBadge { get; private set; }
+
+            // stats（ArenaDraftHeroInfo）提供冻结属性，imprintBadge、lockBadge（Sprite）仅用于己方持有名册。
+            // 返回 Hero 的独立副本，公共模板和其他席位不保留己方标记。
+            internal Hero WithStats(ArenaDraftHeroInfo stats, Sprite imprintBadge = null, Sprite lockBadge = null)
             {
                 var hero = (Hero)MemberwiseClone();
                 hero.ImprintBadge = imprintBadge;
+                hero.LockBadge = lockBadge;
                 hero.Level = stats.level;
                 hero.Stars = stats.stars;
                 hero.Awakenings = stats.awakenings;

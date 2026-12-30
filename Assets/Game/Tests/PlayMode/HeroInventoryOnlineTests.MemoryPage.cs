@@ -297,7 +297,7 @@ namespace AstralOath.Client.Tests
             Assert.That(seen, Is.EquivalentTo(new[] { 3, 4, 5 }));
         }
 
-        // 无参数，返回 IEnumerator。两份同名英雄在通用条分别显示自身档位，未刻印者隐藏。
+        // 无参数，返回 IEnumerator。验证同名英雄在列表、展开页和刻印素材中分别显示自身刻印与锁定状态。
         [UnityTest, Timeout(30000)]
         public IEnumerator RosterImprintIsPerOwnedCopy()
         {
@@ -306,12 +306,17 @@ namespace AstralOath.Client.Tests
             var wire = new ImprintWire { EnableEffects = true, ExtraCopies = 2 };
             wire.Hero.stars = 6;
             wire.Hero.imprintRank = 1;
+            wire.Hero.locked = true;
             wire.Copy.imprintRank = 5;
             var open = OpenImprintWindow(wire, api, scope);
             yield return Wait(() => open.IsCompleted, "Hero window");
             var roster = open.GetAwaiter().GetResult();
             yield return new WaitForSecondsRealtime(.35f);
             yield return Capture("RosterGrades", 2464, 1200);
+            yield return Capture("HeroRows", 1565, 720);
+            Click(roster, "expand");
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return Capture("HeroGrid", 1565, 720);
             var content = roster.Require<UnityEngine.UI.ScrollRect>("rosterScroll").content;
             Transform Row(string id) => content.Find(NodeLabel.Format(id));
             UnityEngine.UI.Image Grade(string id) => Row(id).Find("ImprintGrade")?.GetComponent<UnityEngine.UI.Image>();
@@ -322,6 +327,19 @@ namespace AstralOath.Client.Tests
             Assert.That(Grade("duplicate").rectTransform.sizeDelta.x, Is.EqualTo(42.35f).Within(.01f));
             Assert.That(Grade("training").raycastTarget, Is.False);
             Assert.That(Grade("other1") && Grade("other1").enabled, Is.False);
+            // 无参数，返回 void。同一模板的每份英雄仅按实例显示一份锁标。
+            void AssertLocks()
+            {
+                foreach (string id in new[] { "training", "duplicate", "other1", "other2" })
+                {
+                    var image = Row(id).Find("RosterLock")?.GetComponent<UnityEngine.UI.Image>();
+                    Assert.That(image && image.isActiveAndEnabled, Is.EqualTo(id == "training" || id == "other2"), id);
+                }
+            }
+            AssertLocks();
+            Click(roster, "expand");
+            yield return new WaitForSecondsRealtime(.35f);
+            AssertLocks();
             Click(roster, "growthHeroTab");
             yield return Wait(() => roster.Require<GameText>("heroGrowthXp").text.Length > 0, "Overview");
             Click(roster, "growthOpenimprint");
@@ -330,6 +348,11 @@ namespace AstralOath.Client.Tests
             Assert.That(copy.transform.Find("ImprintGrade").GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("HeroDediASss"));
             yield return new WaitForSecondsRealtime(.65f);
             yield return Capture("RosterMaterial", 2464, 1200);
+            yield return Capture("RosterMaterialWide", 2608, 1200);
+            var marks = copy.transform.parent.GetComponentsInChildren<UnityEngine.UI.Image>()
+                .Where(x => x.enabled && (x.name == "RosterLock" || x.name == "MemoryLock")).ToArray();
+            Assert.That(marks.Length, Is.EqualTo(1));
+            Assert.That(marks.Single().name, Is.EqualTo("RosterLock"));
         }
 
         // 无参数。返回 IEnumerator，模拟名册比养成状态旧一档，检查同一英雄的最新刻印可解锁。

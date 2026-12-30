@@ -4,6 +4,8 @@
 
 ## 英雄条刻印档位
 
+`HeroGradeStars.ShowLock` 在卡片绑定名称、代表英雄和刻印后显示锁标。传入当前实例的闭锁图，未锁或复用到其他实例时传入 `null`。锁标不接收点击，与刻印一起受禁用态变暗影响。`TeamFormationBinder.LockBadges` 以实例 ID 为键，切队或刷新战力时为皇冠、在队标记与长名字重新留位。
+
 `HeroGradeStars.ShowImprint` 在通用卡片头像右下角显示由业务层传入的档位图。多字母图标保持相同高度，沿右边缘向左展开。图标不接收点击，随整卡一起变暗。复用卡片时传空会清除上一名英雄的图标。
 
 配队名册通过 `TeamFormationBinder.ImprintBadges` 按实例编号查找档位。已上阵的代表英雄同时拥有刻印时，将上阵勾放到皇冠左侧。

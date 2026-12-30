@@ -214,16 +214,20 @@ internal sealed partial class ArenaStore
                     string owner = seat.Player.Id;
                     await InventoryStore.LockInventoryOwner(connection, transaction, owner, token);
                     await SimulationHeroCount(connection, transaction, owner, catalog, true, token);
-                    var ids = new List<string>();
+                    var entries = new List<(string Id, bool Locked)>();
                     using (var query = Command(connection, transaction, """
-                        SELECT instance_id, template_id FROM inventory_hero
-                        WHERE player_id=@owner AND realm_id=@realm ORDER BY acquisition_order;
+                        SELECT h.instance_id, h.template_id, COALESCE(f.protected_hero,FALSE)
+                        FROM inventory_hero h
+                        LEFT JOIN inventory_hero_flags f ON f.instance_id=h.instance_id
+                        WHERE h.player_id=@owner AND h.realm_id=@realm ORDER BY h.acquisition_order;
                         """, ("@owner", owner), ("@realm", EntryEndpoints.RealmId)))
                     await using (var reader = await query.ExecuteReaderAsync(token))
                         while (await reader.ReadAsync(token))
-                            if (catalog.IsSelectable(reader.GetString(1))) ids.Add(reader.GetString(0));
-                    var heroes = await inventory.ReadBattleLoadouts(connection, transaction, owner, ids.ToArray(), token);
-                    seat.FreezeRoster(catalog, heroes);
+                            if (catalog.IsSelectable(reader.GetString(1)))
+                                entries.Add((reader.GetString(0), reader.GetBoolean(2)));
+                    // ReadBattleLoadouts 按输入实例顺序返回。先配对保护状态，再按模板选最高战力。
+                    var heroes = await inventory.ReadBattleLoadouts(connection, transaction, owner, entries.Select(e => e.Id).ToArray(), token);
+                    seat.FreezeRoster(catalog, heroes.Select((hero, index) => (hero, entries[index].Locked)));
                     // Even if all bans and all ten snake picks overlap this smaller roster, the last pick must remain legal.
                     prebanCount = Math.Min(prebanCount, (seat.Roster!.Count - MinimumHeroesForDraft) / 2);
                 }

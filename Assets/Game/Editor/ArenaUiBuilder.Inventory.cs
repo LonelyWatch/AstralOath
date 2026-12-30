@@ -164,9 +164,10 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(catalog);
         }
 
-        // catalog 为 HomeHeroArt 英雄资源索引。绑定同组卡片底图、提升标记及从 D 到 SSS 的原有档位图，无返回值。
+        // catalog 为 HomeHeroArt 英雄资源索引。绑定名册锁标、同组卡片底图、提升标记及从 D 到 SSS 的原有档位图，无返回值。
         static void BindImprintArt(HomeHeroArt catalog)
         {
+            catalog.rosterLock = Load<Sprite>(Arena + "Res/Textures/LobbyIcons/CmIconEtclock.png");
             catalog.imprintPlate = Load<Sprite>(InventoryTextures + "Growth/ImprintPlate.png");
             catalog.imprintTag = Load<Sprite>(InventoryTextures + "Growth/ImprintTag.png");
             catalog.imprintSocket = Load<Sprite>(InventoryTextures + "Growth/ImprintSocket.png");
@@ -216,7 +217,7 @@ namespace AstralOath.Editor
 
         static Sprite ImprintDecoration() => InventoryArt("Standalone/Growth/MemoryImprintBg3");
 
-        // 同步刻印材料槽和候选列表的素材引用，无参数，无返回值。保留英雄索引、觉醒及升星资源。
+        // 同步名册锁标、刻印材料槽和候选列表的素材引用，无参数，无返回值。保留英雄索引、觉醒及升星资源。
         [MenuItem("Tools/游戏主页/同步刻印材料槽装饰")]
         public static void SyncImprintArt()
         {
