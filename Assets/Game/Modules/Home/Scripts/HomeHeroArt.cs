@@ -26,6 +26,14 @@ namespace AstralOath.Client.Home
         {
             public string id, name, description, soul, cooldown, burnTitle, burnCost, burnDescription, upgrades;
             public RelatedEffect[] effects;
+            public string unawakenedDescription, unawakenedCooldown;
+            public RelatedEffect[] unawakenedEffects;
+
+            // awakenings 是该实例的觉醒次数。三觉前整组切换，允许旧阶段没有冷却或关联效果。
+            public (string Description, string Cooldown, RelatedEffect[] Effects) DetailsAt(int awakenings) =>
+                awakenings < 3 && !string.IsNullOrEmpty(unawakenedDescription)
+                    ? (unawakenedDescription, unawakenedCooldown, unawakenedEffects)
+                    : (description, cooldown, effects);
         }
 
         [Serializable]

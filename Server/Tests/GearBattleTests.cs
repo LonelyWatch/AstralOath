@@ -349,18 +349,21 @@ public sealed class GearBattleTests
         Assert.Equal(280 * ticks, after.GetUnit(Lead).ReadinessBp);
     }
 
+    // 无参数，无返回值。核对复活套装只在复活成功后基于原行动条增加一次进度。
     [Fact]
     public void RevenantPushesOnceAfterRevivalAndNotOnTheOpeningTurn()
     {
         var battle = Duel(target: ["revenant"], edit: data => data.skills[0].attackRateBp = 60000);
         Assert.DoesNotContain(battle.OpeningEvents, e => e.Kind == BattleFlowEventKind.ReadinessChanged);
+        int original = battle.Snapshot.GetUnit(Target).ReadinessBp;
         Seed(battle, Target, BattleStatusKind.ReviveBuff, 2, 3000);
         var result = Cast(battle, "lead.s1", Target);
         var revive = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.UnitRevived);
         var push = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ReadinessChanged);
         Assert.True(push.Sequence > revive.Sequence);
         Assert.Equal(Target, push.TargetId);
-        Assert.Equal(5000, push.Amount);
+        Assert.Equal(battle.Snapshot.GetUnit(Target).ReadinessBp, push.Amount);
+        Assert.Equal(original + 5000, push.Amount);
     }
 
     [Theory]

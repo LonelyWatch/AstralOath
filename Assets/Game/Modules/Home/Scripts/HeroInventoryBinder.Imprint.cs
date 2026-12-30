@@ -94,6 +94,39 @@ namespace AstralOath.Client.Home
         Sprite MemoryMark(int rank) => MemorySelf && rank>0 ? G<Image>("focusMark").sprite :
             artwork[selected.templateId].imprintFormation;
 
+        // 参考图中未激活的白色阵型约为 1/3 亮度。线性空间混合需要先换算透明度。
+        static Color LockedMemoryMark => new Color(1f, 1f, 1f,
+            QualitySettings.activeColorSpace == ColorSpace.Linear ? Mathf.GammaToLinearSpace(.33f) : .30f);
+
+        // mark（Image）为阵型图，rank（int）为当前或预览档位。返回 void，保留阵型原图的明暗与透明边缘。
+        void PaintMemoryMark(Image mark, int rank)
+        {
+            SetSprite(mark, MemoryMark(rank));
+            mark.preserveAspect = true;
+            mark.color = rank > 0 ? MemoryColor(rank) : LockedMemoryMark;
+        }
+
+        // mark（Image）为英雄详情或训练页阵型，rank（int）为实际档位，compact（bool）表示训练页。返回 void，复用同一枚彩色等级图。
+        void PaintMemoryBadge(Image mark, int rank, bool compact)
+        {
+            PaintMemoryMark(mark, rank);
+            var badge = mark.transform.Find("ImprintGrade")?.GetComponent<Image>();
+            string letter = MemoryGrade(rank);
+            if (!mark.enabled || string.IsNullOrEmpty(letter))
+            {
+                if (badge) SetSprite(badge, null);
+                return;
+            }
+
+            var sprite = G<Image>("rankArt" + letter).sprite;
+            if (!badge) badge = MemoryPage.Picture("ImprintGrade", mark.transform, sprite, 0, 0, 0, 0);
+            SetSprite(badge, sprite);
+            if (!sprite) return;
+            badge.preserveAspect = true;
+            badge.rectTransform.sizeDelta = sprite.rect.size * (compact ? .90f : .975f);
+            badge.rectTransform.anchoredPosition = compact ? new Vector2(31.5f, -17f) : new Vector2(30, -31.5f);
+        }
+
         Color MemoryColor(int rank) => MemoryGrade(rank) switch
         {
             "" => new Color32(140,143,149,255), "D"=>new Color32(235,237,241,255),

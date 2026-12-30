@@ -49,6 +49,7 @@ internal sealed class TowerCatalog
     internal readonly TowerStage[] Stages;
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    // 无参数的构造函数，无返回值。载入爬塔目录并按战斗规则和选敌版本登记可恢复的对局摘要。
     public TowerCatalog()
     {
         (battle, BattleHash) = ArenaBattleCatalog.ReadEmbeddedCatalog();
@@ -80,7 +81,8 @@ internal sealed class TowerCatalog
         // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules = new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.ResetRevivalReadinessRulesVersion,
+            BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
             BattlePreviewFactory.SharedDamageLimitRulesVersion, BattlePreviewFactory.ImmediateRevivalRulesVersion
         }.ToDictionary(version => HashRules(version, BattleAiPolicy.TargetingVersion), StringComparer.Ordinal);
         previousTargetingHash = HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion, BattleAiPolicy.PreviousTargetingVersion);

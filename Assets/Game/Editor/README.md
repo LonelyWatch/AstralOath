@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+运行 `ArenaUiBuilder.SyncHomeHeroes` 可按战斗目录重新生成英雄资料。生成器分别读取三觉前后的说明、基础冷却和附加效果，仅在存在差异时写入觉醒前的整组资料。同步时先生成战斗配置，再生成 `HomeHeroArt.asset`，保留原有资源标识。
+
 `ArenaUiBuilder.SyncImprintArt` 同步英雄条相关图集引用。`HomeHeroArt.rosterLock` 复用已有的 `CmIconEtclock` 白色闭锁图，详情开关仍用原有资源。更新引用后再次运行同一入口检查生成结果稳定性。
 
 `ArenaUiBuilder.SyncImprintFamilies` 从战斗目录的角色名称键同步 `HomeHeroArt.Hero.imprintFamily`。完整生成和 `SyncHomeHeroes` 使用相同规则。刻印列表先展示服务端允许消耗的实例，再展示同组受保护的英雄。分组仅用于展示，无法据此发起消耗。

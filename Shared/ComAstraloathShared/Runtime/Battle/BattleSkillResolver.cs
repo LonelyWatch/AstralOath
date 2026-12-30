@@ -1914,10 +1914,11 @@ namespace AstralOath.Shared.Battle
                 }
             }
 
+            // actor、target 是 Unit 复活来源与目标，rate 是 int 恢复生命万分比。返回 void，更新复活投影并依次追加复活及套装事件。
             private void RestoreLife(Unit actor, Unit target, int rate)
             {
                 target.Health = Math.Max(1, ScaleHealth(target.MaximumHealth, rate));
-                target.Readiness = 0;
+                if (currentRulesVersion <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion) target.Readiness = 0;
                 target.Statuses.Clear();
                 Changes.Add(BattleChange.Revive(actor.Id, target.Id, target.Health));
                 if (target.SetCount("revenant") > 0) ChangeReadiness(target, target, 5000);

@@ -128,7 +128,7 @@ namespace AstralOath.Client.BattleScene
                     continue;
                 }
                 if ((effect.operation is "grant_extra_turn" or "debuff_extra_turn") &&
-                    !(ShowKarinBase(skill, awakenings) && effect.condition == "attack_critical_after_skill_awakening"))
+                    !(!awakened && effect.condition == "attack_critical_after_skill_awakening"))
                     grantsExtraTurn = true;
                 if (!shownDual && (effect.operation is "dual_attack" or "force_dual_exclusive"))
                 {
@@ -169,8 +169,15 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        private static bool ShowKarinBase(BattleCatalogData.SkillRow skill, int? awakenings) =>
-            skill.id == "c1011.s2" && (awakenings ?? 0) < 3;
+        // 返回 skill 在指定觉醒次数下的基础冷却回合，不计技能强化和战斗内增减。
+        public int SkillCooldownAtAwakening(BattleCatalogData.SkillRow skill, int awakenings)
+        {
+            if (awakenings < 3) return skill.cooldownTurns;
+            var rules = effects[skill.id];
+            if (rules.Any(effect => effect.operation == "cleanse_defense_proc")) return 0;
+            int reduction = rules.Where(effect => effect.operation == "awakened_cooldown_reduction").Sum(effect => effect.value);
+            return Math.Max(0, skill.cooldownTurns - reduction);
+        }
 
         private static string StatusKey(BattleStatusKind kind) => "battle.status." + kind.ToString().ToLowerInvariant();
 

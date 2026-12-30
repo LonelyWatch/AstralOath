@@ -173,9 +173,8 @@ namespace AstralOath.Client.Home
             Caption("capAfterLabel",higherCap?L("levelCap"):"");
             Caption("capAfter",higherCap?nextCap.ToString():"");
             PaintStatComparison(art,state.level,state.stars,preview.level,newStars);
-            Icon("trainingImprint",MemoryMark(growthState.imprintRank));
             var imprint = G<Image>("trainingImprint");
-            imprint.color=MemoryColor(state.imprintRank);
+            PaintMemoryBadge(imprint, state.imprintRank, true);
             var imprintLock=imprint.transform.parent.Find(NodeLabel.Path("Memory imprint lock"));
             if(imprintLock)imprintLock.gameObject.SetActive(state.imprintRank==0);
             Caption("trainingImprintStat",growthState.imprintRank>0 ? MemoryBonus(growthState.imprintRank) : L("imprintUnavailable"));
@@ -413,15 +412,16 @@ namespace AstralOath.Client.Home
             G<GameText>("skillSoul").fontSize=26f;
             G<GameText>("skillCooldown").fontSize=26f;
             Caption("skillSoul",skill.soul??"");
-            Caption("skillCooldown",skill.cooldown??"");
-            G<Image>("skillClock").enabled=!string.IsNullOrWhiteSpace(skill.cooldown);
+            var stage=skill.DetailsAt(growthState.awakenings);
+            Caption("skillCooldown",stage.Cooldown??"");
+            G<Image>("skillClock").enabled=!string.IsNullOrWhiteSpace(stage.Cooldown);
             var upgrades=Regex.Replace(skill.upgrades ?? "","<[^>]+>","").Split('\n').Where(s=>s.TrimStart().StartsWith("+")).ToArray();
             var material=growthState.items.FirstOrDefault(i=>i.itemId==track.materialId);
             var molaIcon=material==null?null:GrowthItemIcon(material);
             var ruleTint=new Color32(203,199,193,78);
             G<Image>("skillHeadDivider").color=ruleTint;
             G<RectTransform>("skillFooterRule").GetComponent<Image>().color=ruleTint;
-            var description=skill.description??"";
+            var description=stage.Description??"";
             int burnStart=string.IsNullOrWhiteSpace(skill.burnTitle)?-1:description.Length;
             // Reserve the rule gap in ems so it follows the fitted type on longer skills.
             if(burnStart>=0)

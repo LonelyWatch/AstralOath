@@ -470,7 +470,11 @@ namespace AstralOath.Client.Home
             foreach(var column in new[]{("release","Release",.042f),("focus","Focus",.522f)})
             {
                 string key=column.Item1;float x=column.Item3;
-                Region(Under(Field(key+"Mark"),face),x,.368f,.071f,.077f);
+                // 两种阵型共用同一宽度与中心线，保留自身刻印图上下的透明留白。
+                var mark = growth.Require<Image>(key + "Mark");
+                mark.preserveAspect = true;
+                float markHeight = .071f * face.rect.width / Mathf.Max(1f, face.rect.height) * (key == "release" ? 85f : 106f) / 104f;
+                Region(Under(mark.rectTransform,face),x,.4065f - markHeight * .5f,.071f,markHeight);
                 Region(Under(Field(key+"Lock"),face),x+.046f,.405f,.033f,.042f);
                 var choice=Child(face,key=="release"?"MemoryRelease":"MemorySelf");
                 Region(Child(face,column.Item2+"Title"),x+.082f,.368f,choice ? .16f : .34f,.075f);

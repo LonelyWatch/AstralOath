@@ -9,6 +9,7 @@ using Xunit;
 
 public sealed class BattleHostModeTests
 {
+    // seed 是 ulong 战斗种子。返回 void，核对竞技场与模拟战的快照模式及可恢复版本。
     [Theory]
     [InlineData(0UL)]
     [InlineData(17UL)]
@@ -26,6 +27,7 @@ public sealed class BattleHostModeTests
         Assert.Equal(41u, catalog.Start("sharedBudget", seed, formation, formation, 41u).Read(0).Snapshot.RulesVersion);
         Assert.Equal(42u, catalog.Start("retainedProvoke", seed, formation, formation, 42u).Read(0).Snapshot.RulesVersion);
         Assert.Equal(43u, catalog.Start("slotFirst", seed, formation, formation, 43u).Read(0).Snapshot.RulesVersion);
+        Assert.Equal(44u, catalog.Start("resetReadiness", seed, formation, formation, 44u).Read(0).Snapshot.RulesVersion);
         Assert.Throws<ArgumentOutOfRangeException>(() => catalog.Start("invalid", seed, formation, formation, 38u));
         var wire = JsonSerializer.SerializeToElement(update, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.Equal((int)BattleMode.Pvp, wire.GetProperty("snapshot").GetProperty("mode").GetInt32());
@@ -40,7 +42,8 @@ public sealed class BattleHostModeTests
     [InlineData(41u, "targeting.v5")]
     [InlineData(42u, "targeting.v5")]
     [InlineData(43u, "targeting.v5")]
-    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtFortyFour(uint version, string targeting)
+    [InlineData(44u, "targeting.v5")]
+    public void TowerRestoresLegacyTargetingAndStartsNewRoomsAtFortyFive(uint version, string targeting)
     {
         var tower = new TowerCatalog();
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
@@ -49,7 +52,7 @@ public sealed class BattleHostModeTests
         var oldHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
         Assert.NotEqual(oldHash, tower.RulesHash);
         TowerHero[] allies = [new("starter", "c1001", 1, 60, 6, 6, null, 0, [])];
-        Assert.Equal(44u, tower.CreateRoom("new", 42, allies, tower.Stage(1)).Read(0).Snapshot.RulesVersion);
+        Assert.Equal(45u, tower.CreateRoom("new", 42, allies, tower.Stage(1)).Read(0).Snapshot.RulesVersion);
         var old = tower.CreateRoom("old", 42, allies, tower.Stage(1), oldHash).Read(0);
         Assert.Equal(oldHash, old.ContentHash);
         Assert.Equal(version, old.Snapshot.RulesVersion);

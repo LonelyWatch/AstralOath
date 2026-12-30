@@ -204,6 +204,9 @@ public sealed class BattleReviveTests
             [new BattleOwnedHero("c1004", 60, 6, 6)], mode: BattleMode.Pvp);
         Use(match, "c1004.s1", "ally-2");
         Use(match, "c2022.s3", "ally-1");
+        // 拉斯复活后保留阵亡时的位置，在席可下一次出手前先行动。
+        Assert.Equal("ally-2", match.Snapshot.CurrentActorId);
+        Use(match, "c1001.s1", "enemy-1");
         Use(match, "c1004.s1", "ally-2");
         Assert.False(match.Snapshot.GetUnit("ally-2").IsAlive);
         Assert.True(match.Snapshot.GetUnit("ally-1").GetCooldown("c2022.s3") > 0);

@@ -50,6 +50,7 @@ namespace AstralOath.Client.BattleScene
         private readonly List<Image> staticPortraits = new List<Image>();
         private readonly List<Cooldown> cooldowns = new List<Cooldown>(3);
         private string activeId;
+        private bool resetReadinessOnRevival;
 
         internal BattleTurnHud(BindingMap map, Func<BattleUnitSnapshot, string> label,
             IReadOnlyDictionary<string, Sprite> sprites, TMP_FontAsset damageFont = null)
@@ -160,6 +161,7 @@ namespace AstralOath.Client.BattleScene
             {
                 var old=portraits[id];Remove(old.Root);Remove(old.Detail.Root);portraits.Remove(id);
             }
+            resetReadinessOnRevival = snapshot.RulesVersion <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion;
             SwitchActor(snapshot.CurrentActorId);
             foreach (var unit in snapshot.Units)
             {
@@ -237,7 +239,8 @@ namespace AstralOath.Client.BattleScene
         internal void RestoreUnit(string id)
         {
             if (!portraits.TryGetValue(id, out var portrait)) return;
-            portrait.ReadinessBp = 0;
+            // 复活后沿用死亡时的显示位置。后续推条事件携带绝对读数，不能在这里提前应用最终快照。
+            if (resetReadinessOnRevival) portrait.ReadinessBp = 0;
             portrait.Visible = true;
             ArrangePortraits();
         }

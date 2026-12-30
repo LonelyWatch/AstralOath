@@ -25,6 +25,54 @@ namespace AstralOath.Client.Tests
 {
     public sealed class HeroSkillEnhancementStyleTests
     {
+        [UnityTest]
+        public IEnumerator HeroHoldReadsInstanceAwakening()
+        {
+            yield return CheckSkill("c1009",3,2);
+            yield return CheckSkill("c1009",3,3);
+            yield return CheckSkill("c1073",2,0);
+            yield return CheckSkill("c1073",2,6);
+            yield return CheckSkill("c1011",2,2);
+        }
+
+        // id、slot 对应目录中的英雄和技能，stage 为实例觉醒次数。等待长按信息面板完成淡入后再验证可见正文。
+        static IEnumerator CheckSkill(string id, int slot, int stage)
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"),render.Root.transform,false);
+            var root = instance.GetComponent<BindingMap>();
+            var hero = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset")
+                .heroes.Single(row=>row.id==id);
+            var data = JsonUtility.FromJson<BattleCatalogData>(AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json").text);
+            var labels = Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.Generic.Dictionary<string,string>>(
+                AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Res/Configs/BattleEffectWords.zh-Hans.json").text);
+            var inspection = new BattleInspectionContent(data,labels);
+            var sourceSkill = data.skills.Single(row=>row.id==hero.skills[slot-1].id);
+            var expected = inspection.SkillDescriptionAtAwakening(sourceSkill,stage);
+            var anchor = root.Require<Image>("heroGrowthSkillArt"+(slot-1));
+            instance.SetActive(false);
+            var source=AnchorRenderScope.Box(render.Root.transform,"Hold",new Vector2(90,90),new Vector2(-520,0));
+            using var tooltip = new InspectionPanel(root.Require<GameObject>("growthTooltip"),(RectTransform)render.Root.transform);
+            var scope=global::AstralOath.Editor.TestCharacterArt.Scope(instance);
+            var images=new HeroArtImages(global::AstralOath.Editor.TestCharacterArt.Open(scope),scope);
+            images.Skill(anchor,hero.id,sourceSkill.id);
+            HeroInformationBinder.ShowSkill(tooltip,source,hero,slot-1,stage,SummonClarityTests.Chinese(),null,anchor.sprite);
+            yield return new WaitForSecondsRealtime(.3f);
+            tooltip.Tick();
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            var folder=System.Environment.GetEnvironmentVariable("ASTRAL_VIOLET_CAPTURE");
+            if(!string.IsNullOrEmpty(folder))render.Capture(new AnchorRenderScope.Frame{
+                state=id+"S"+slot+"Awake"+stage,crop=new Rect(0,0,1920,1080)},folder,null);
+            var shown=render.Root.GetComponentsInChildren<GameText>().Select(label=>label.text??"").ToArray();
+            Assert.That(shown.Any(text=>text.Contains(expected)),Is.True,sourceSkill.id+" @"+stage+" "+expected);
+            var after = inspection.SkillDescription(sourceSkill);
+            if(stage<3 && expected!=after)
+                Assert.That(shown.Any(text=>text.Contains(after)),Is.False,sourceSkill.id+" displays the awakened description too soon");
+        }
+
         [Test]
         public void EverySkillStepHasTextAndVioletListsEachEvasionIncrease()
         {
@@ -34,6 +82,29 @@ namespace AstralOath.Client.Tests
                 AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Res/Configs/BattleEffectWords.zh-Hans.json").text);
             var content=new BattleInspectionContent(data,hudText);
             var home=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var skills=home.heroes.SelectMany(h=>h.skills).ToDictionary(row=>row.id);
+            foreach(var source in data.skills.Where(row=>!row.hidden))
+            {
+                var art=skills[source.id];
+                foreach(int stage in new[]{2,3})
+                {
+                    var details=art.DetailsAt(stage);
+                    Assert.That(details.Description,Is.EqualTo(content.SkillDescriptionAtAwakening(source,stage)),source.id);
+                    CollectionAssert.AreEqual(content.SkillAuxiliaryEffectsAtAwakening(source,stage).Select(e=>e.Title),
+                        details.Effects.Select(e=>e.name),source.id);
+                }
+            }
+            foreach(string id in new[]{"c1011.s2","c1073.s2","c1093.s2","c1095.s2","c2054.s3"})
+            {
+                string extra=data.messages.Single(row=>row.key=="battle.inspect.extra_turn.name").zhCn;
+                Assert.That(skills[id].DetailsAt(2).Effects.Any(e=>e.name==extra),Is.False,id);
+                Assert.That(skills[id].DetailsAt(3).Effects.Any(e=>e.name==extra),Is.True,id);
+            }
+            var format=data.messages.Single(row=>row.key=="battle.inspect.cooldown").zhCn;
+            Assert.That(skills["c1036.s2"].DetailsAt(2).Cooldown,Is.EqualTo(string.Format(format,2)));
+            Assert.That(skills["c1036.s2"].DetailsAt(3).Cooldown,Is.EqualTo(string.Format(format,1)));
+            Assert.That(skills["c2032.s2"].DetailsAt(3).Cooldown,Is.Null.Or.Empty);
+            Assert.That(skills["c3053.s3"].DetailsAt(3).Cooldown,Is.EqualTo(string.Format(format,4)));
             var defeat=data.skills.Single(s=>s.id=="c5004.s3");
             Assert.That(content.SkillDescriptionAtAwakening(defeat,0), Does.Contain("消耗 5 点专注力"));
             Assert.That(home.heroes.Single(h=>h.id=="c5004").skills.Single(s=>s.id==defeat.id).description,
@@ -574,6 +645,18 @@ namespace AstralOath.Client.Tests
             Run("StopSkillCostSwitch");
             Assert.That(header.position.x,Is.EqualTo(right).Within(.01f));
             Assert.That(details.IsInteractable(),Is.True);
+
+            Set("allSkillCosts",false);
+            Set("chosenSkill",2);
+            var state=(HeroGrowthState)typeof(HeroInventoryBinder).GetField("growthState",flags).GetValue(binder);
+            foreach(int stage in new[]{2,3})
+            {
+                state.awakenings=stage;
+                Run("PaintSkills",hero);
+                var body=growth.Require<GameText>("skillText").text;
+                Assert.That(body,Does.StartWith(hero.skills[2].DetailsAt(stage).Description));
+                Assert.That(body.Contains("攻击力提升"),Is.EqualTo(stage>=3));
+            }
         }
 
         [Test]

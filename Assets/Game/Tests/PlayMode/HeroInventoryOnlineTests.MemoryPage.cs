@@ -462,6 +462,10 @@ namespace AstralOath.Client.Tests
             var original = roster.Require<BindingMap>("transferQuestion");
             GameButton Action(string name) => roster.GetComponentsInChildren<GameButton>().FirstOrDefault(x => x.name == name);
             bool Ready(string name) => Action(name) && Action(name).IsInteractable();
+            yield return new WaitForSecondsRealtime(.32f);
+            yield return Capture("FormationOwned",2608,1200);
+            var formation = roster.Require<UnityEngine.UI.Image>("growthImprintIcon");
+            Assert.That(formation.transform.Find("ImprintGrade")?.GetComponent<UnityEngine.UI.Image>()?.sprite,Is.Not.Null);
             Click(roster, "growthInspectImprint");
             yield return Wait(() => growth.Require<GameObject>("imprintModal").GetComponent<CanvasGroup>().alpha > .99f, "Effects");
             Assert.That(Action("MemorySelf"), Is.Not.Null);
@@ -520,6 +524,18 @@ namespace AstralOath.Client.Tests
             Assert.That(Ready("MemorySelf"), Is.False);
             Assert.That(badge.gameObject.activeSelf, Is.False, "Free switching must not display any cost.");
             yield return Capture("MemorySelf", 2464, 1200);
+            yield return Capture("FocusChoice", 2608, 1200);
+            var focusRect = growth.Require<UnityEngine.UI.Image>("focusMark").rectTransform;
+            var releaseRect = growth.Require<UnityEngine.UI.Image>("releaseMark").rectTransform;
+            Assert.That(focusRect.rect.height / focusRect.rect.width, Is.EqualTo(106f/104f).Within(.01f));
+            Assert.That(releaseRect.rect.height / releaseRect.rect.width, Is.EqualTo(85f/104f).Within(.01f));
+            Click(growth, "closeImprint");
+            yield return Wait(() => !growth.Require<GameObject>("imprintModal").activeInHierarchy, "Close effects");
+            yield return new WaitForSecondsRealtime(.32f);
+            Assert.That(formation.sprite, Is.SameAs(growth.Require<UnityEngine.UI.Image>("focusMark").sprite));
+            yield return Capture("FormationSelf", 2608, 1200);
+            Click(roster, "growthInspectImprint");
+            yield return Wait(() => Ready("MemoryRelease"), "Reopen effects");
             Click(Action("MemoryRelease"), "Free switch");
             yield return Wait(() => wire.Writes == 2 && Ready("MemorySelf"), "Free switch receipt");
             Assert.That((string)wire.Request["action"], Is.EqualTo("imprintSwitch"));
@@ -560,6 +576,11 @@ namespace AstralOath.Client.Tests
             Assert.That(Find("MemorySource0"), Is.Null, "The chosen copy leaves the candidate list.");
             yield return Wait(() => growth.Require<GameObject>("page").GetComponent<CanvasGroup>().alpha > .999f, "Page visible");
             yield return Capture("MemoryPreview", 2464, 1200);
+            yield return Capture("FormationPreview", 2608, 1200);
+            var beforeMark = Find("MemoryBeforeValue").transform.parent.GetChild(0).GetComponent<UnityEngine.UI.Image>();
+            float brightness=QualitySettings.activeColorSpace==ColorSpace.Linear
+                ? Mathf.LinearToGammaSpace(beforeMark.color.a) : beforeMark.color.a;
+            Assert.That(brightness,Is.InRange(.28f,.35f));
             Tap("MemoryChosen0");
             Assert.That(Button("MemorySubmit").IsInteractable(), Is.False);
             Assert.That(Find("MemoryCost").GetComponent<GameText>().text, Is.EqualTo("0"));

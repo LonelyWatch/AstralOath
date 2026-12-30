@@ -65,7 +65,8 @@
 ,c1008.s3.2,c1008.s3,2,after_attack,apply_status,self,DefenseUp,10000,2,6000,none,none,0
 ,c1008.s3.3,c1008.s3,3,after_attack,apply_status,allies,Barrier,10000,2,0,none,none,0
 ,c1009.s1.1,c1009.s1,1,impact,damage,targets,none,10000,0,0,none,none,0
-,c1009.s1.2,c1009.s1,2,after_attack,readiness,self,none,10000,0,2500,none,none,0
+,c1009.s1.2,c1009.s1,2,impact,presentation_from_slot,self,none,10000,0,2,caster_buffed_non_dual,none,0
+,c1009.s1.3,c1009.s1,3,after_attack,readiness,self,none,10000,0,2500,none,none,0
 ,c1009.s2.1,c1009.s2,1,battle_start,apply_status,self,Barrier,10000,1,0,none,none,0
 ,c1009.s2.2,c1009.s2,2,turn_end,apply_status,self,Barrier,10000,1,0,none,none,0
 ,c1009.s2.3,c1009.s2,3,impact,damage_bonus,self,none,10000,0,5000,caster_buffed,none,0

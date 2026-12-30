@@ -6,6 +6,88 @@ using static BattleB11ReactionTests;
 
 public sealed class BattleReviveOrderTests
 {
+    // kind 是 BattleStatusKind 致死状态，revive 是 bool 是否携带苏醒，version 是 uint 规则版本。返回 void，验证续回合及技能提交。
+    [Theory]
+    [InlineData(BattleStatusKind.Burn, true, 45u)]
+    [InlineData(BattleStatusKind.Poison, true, 45u)]
+    [InlineData(BattleStatusKind.Poison, false, 45u)]
+    [InlineData(BattleStatusKind.Burn, true, 44u)]
+    public void LethalTickKeepsTheSamePlayableTurnOnlyAfterCurrentRevival(BattleStatusKind kind, bool revive, uint version)
+    {
+        var wait = S("hero.s1", 1, "self");
+        var attack = S("enemy.s1", 1, "one_enemy", true);
+        var data = D([wait, attack], [
+            E(wait.id, 1, "impact", "readiness", "self"),
+            E(attack.id, 1, "impact", "damage")]);
+        var match = Start(data, enemies: 1, enemyHealth: 100, enemySpeed: 400, rulesVersion: version);
+        if (revive) Seed(match, "enemy", BattleStatusKind.ReviveBuff, 2, 3000);
+        Seed(match, "enemy", kind, 2, 500, "hero");
+        Seed(match, "enemy", BattleStatusKind.Poison, 2, 500, "hero");
+
+        var result = Cast(match, wait.id, "hero");
+        var fallen = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.UnitDefeated);
+        Assert.Equal(kind, fallen.StatusKind);
+        var unit = result.Snapshot.GetUnit("enemy");
+        Assert.Equal(revive ? 3000 : 0, unit.CurrentHealth);
+        if (!revive || version == 44u)
+        {
+            Assert.Equal("hero", result.Snapshot.CurrentActorId);
+            Assert.Equal(3, result.Snapshot.TurnNumber);
+            if (revive) Assert.Equal(6000, unit.ReadinessBp);
+            return;
+        }
+
+        Assert.Equal("enemy", result.Snapshot.CurrentActorId);
+        Assert.Equal(fallen.TurnNumber, result.Snapshot.TurnNumber);
+        Assert.Equal(10000, unit.ReadinessBp);
+        Assert.Empty(unit.Statuses);
+        var action = Cast(match, attack.id, "hero");
+        Assert.Contains(action.Events, e => e.Kind == BattleFlowEventKind.Action &&
+            e.SourceId == "enemy" && e.SkillId == attack.id && e.TurnNumber == fallen.TurnNumber);
+    }
+
+    // version 是 uint 规则版本，status 是 BattleStatusKind 复活来源，expected 是 int 预期行动条万分比。返回 void，验证显式推条叠加。
+    [Theory]
+    [InlineData(45u, BattleStatusKind.ReviveBuff, 8000)]
+    [InlineData(45u, BattleStatusKind.SpiritlordProtection, 13000)]
+    [InlineData(44u, BattleStatusKind.ReviveBuff, 0)]
+    [InlineData(44u, BattleStatusKind.SpiritlordProtection, 5000)]
+    public void ReviveKeepsReadinessBeforeAddingExplicitPush(uint version, BattleStatusKind status, int expected)
+    {
+        var hit = S("hero.s1", 1, "one_enemy", true);
+        var data = D([hit], [
+            E(hit.id, 1, "impact", "damage"),
+            E(hit.id, 2, "after_attack", "readiness", "self", 10000)]);
+        var match = Start(data, enemySpeed: 400, enemyHealth: 1, rulesVersion: version);
+        Seed(match, "enemy", status, 2, 3000);
+        Assert.Equal(8000, match.Snapshot.GetUnit("enemy").ReadinessBp);
+        var result = Cast(match, hit.id, "enemy");
+        Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.UnitRevived);
+        Assert.Equal(expected, result.Snapshot.GetUnit("enemy").ReadinessBp);
+        Assert.Equal(expected > 10000 ? "enemy" : "hero", result.Snapshot.CurrentActorId);
+    }
+
+    // 无参数，无返回值。主动复活保留队友阵亡时的进度，阵亡期间不随其他角色推条。
+    [Fact]
+    public void ActiveRevivalResumesThePositionFrozenAtDeath()
+    {
+        var hit = S("enemy.s1", 1, "one_enemy", true);
+        var revive = S("hero.s3", 3, "all_allies");
+        var data = D([hit, revive], [
+            E(hit.id, 1, "impact", "damage"),
+            E(revive.id, 1, "impact", "revive", "dead_allies", 3000),
+            E(revive.id, 2, "after_attack", "readiness", "self", 10000)]);
+        var match = Start(data, "enemy", allies: 1, allyHealth: 1, heroSpeed: 400);
+        int before = match.Snapshot.GetUnit("ally0").ReadinessBp;
+        Assert.True(before > 0);
+        var death = Cast(match, hit.id, "ally0");
+        Assert.False(death.Snapshot.GetUnit("ally0").IsAlive);
+        var result = Cast(match, revive.id, "hero");
+        var ally = result.Snapshot.GetUnit("ally0");
+        Assert.True(ally.IsAlive);
+        Assert.Equal(before, ally.ReadinessBp);
+    }
+
     [Theory]
     [InlineData(39, true)]
     [InlineData(40, true)]

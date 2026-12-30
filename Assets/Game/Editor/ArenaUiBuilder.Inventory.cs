@@ -283,16 +283,14 @@ namespace AstralOath.Editor
             HomeHeroArt.Skill BuildSkill(BattleCatalogData.SkillRow skill)
             {
                 string upgrades = inspection.SkillEnhancements(skill);
-                return new HomeHeroArt.Skill
+                string Cooldown(int stage)
                 {
-                    id = skill.id, name = names[skill.nameKey], description = inspection.SkillDescription(skill),
-                    soul = skill.soulGain > 0 ? string.Format(names["battle.inspect.soul_gain"], skill.soulGain) : null,
-                    cooldown = skill.cooldownTurns > 0 ? string.Format(names["battle.inspect.cooldown"], skill.cooldownTurns) : null,
-                    burnTitle = skill.soulBurnCost > 0 ? names["battle.inspect.burn_header"] : null,
-                    burnCost = skill.soulBurnCost > 0 ? string.Format(names["battle.inspect.soul_burn"], skill.soulBurnCost) : null,
-                    burnDescription = inspection.SkillBurnDescription(skill),
-                    upgrades = string.IsNullOrEmpty(upgrades) ? null : "<color=#ff7800>" + names["battle.inspect.enhancement_header"] + "</color>\n" + upgrades,
-                    effects = inspection.SkillAuxiliaryEffects(skill).Select(effect =>
+                    int turns = inspection.SkillCooldownAtAwakening(skill, stage);
+                    return turns > 0 ? string.Format(names["battle.inspect.cooldown"], turns) : null;
+                }
+
+                HomeHeroArt.RelatedEffect[] Related(int stage) =>
+                    inspection.SkillAuxiliaryEffectsAtAwakening(skill, stage).Select(effect =>
                     {
                         StatusArtwork metadata = null;
                         if (effect.Status.HasValue) statusArt.TryGetValue(effect.Status.Value.ToString(), out metadata);
@@ -302,8 +300,29 @@ namespace AstralOath.Editor
                             icon = metadata == null ? null : statusIcons["status_" + metadata.kind],
                             debuff = metadata?.group == "Debuff"
                         };
-                    }).ToArray()
+                    }).ToArray();
+
+                var result = new HomeHeroArt.Skill
+                {
+                    id = skill.id, name = names[skill.nameKey], description = inspection.SkillDescription(skill),
+                    soul = skill.soulGain > 0 ? string.Format(names["battle.inspect.soul_gain"], skill.soulGain) : null,
+                    cooldown = Cooldown(3),
+                    burnTitle = skill.soulBurnCost > 0 ? names["battle.inspect.burn_header"] : null,
+                    burnCost = skill.soulBurnCost > 0 ? string.Format(names["battle.inspect.soul_burn"], skill.soulBurnCost) : null,
+                    burnDescription = inspection.SkillBurnDescription(skill),
+                    upgrades = string.IsNullOrEmpty(upgrades) ? null : "<color=#ff7800>" + names["battle.inspect.enhancement_header"] + "</color>\n" + upgrades,
+                    effects = Related(3)
                 };
+                string original = inspection.SkillDescriptionAtAwakening(skill, 0);
+                string cooldown = Cooldown(0);
+                if (original != result.description || cooldown != result.cooldown ||
+                    !inspection.SkillAuxiliaryEffectsAtAwakening(skill, 0).SequenceEqual(inspection.SkillAuxiliaryEffects(skill)))
+                {
+                    result.unawakenedDescription = original;
+                    result.unawakenedCooldown = cooldown;
+                    result.unawakenedEffects = Related(0);
+                }
+                return result;
             }
         }
     }

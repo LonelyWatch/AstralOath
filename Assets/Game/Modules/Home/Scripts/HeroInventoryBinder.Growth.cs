@@ -231,7 +231,9 @@ namespace AstralOath.Client.Home
                 hold=HoldTooltipBinding.Bind(btn.gameObject,scope,()=>
                 {
                     if(selected==null || !artwork.TryGetValue(selected.templateId,out var hero) || index>=hero.skills.Length) return;
-                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero,index,selected.awakenings,
+                    int awakenings=growthState?.instanceId==selected.instanceId && growthState.heroId==selected.templateId
+                        ? growthState.awakenings : selected.awakenings;
+                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero,index,awakenings,
                         locale,hold,Inv<Image>("heroGrowthSkillArt"+index).sprite,overviewSkills[index].Rank);
                 });
                 G<GameButton>("skill"+i).FeedbackSound=GameUiFeedback.Sound.Confirm;
@@ -327,17 +329,19 @@ namespace AstralOath.Client.Home
             var same=growthState?.instanceId==selected.instanceId && growthState.heroId==selected.templateId;
             int imprintRank = same ? growthState.imprintRank : selected.imprintRank;
             var mark = Inv<Image>("growthImprintIcon");
-            SetSprite(mark,MemoryMark(imprintRank));
-            mark.color=MemoryColor(imprintRank);
+            PaintMemoryBadge(mark, imprintRank, false);
             var locked=mark.transform.parent.Find(NodeLabel.Path("Imprint locked"));
             var status=mark.transform.parent.Find(NodeLabel.Path("Imprint state"))?.GetComponent<GameText>();
             if(locked)locked.gameObject.SetActive(imprintRank==0);
             if(status)
             {
-                status.text=imprintRank>0 ? MemoryGrade(imprintRank) : locale.Resolve("home.catalog.imprint.locked");
-                status.color=mark.color;
+                status.enabled = imprintRank == 0;
+                status.text = locale.Resolve("home.catalog.imprint.locked");
             }
-            Inv<GameText>("growthImprintTitle").text=imprintRank>0
+            var bonus = Inv<GameText>("growthImprintTitle");
+            bonus.color = imprintRank > 0 ? mark.color : new Color32(136, 136, 136, 255);
+            bonus.alignment = imprintRank > 0 ? TMPro.TextAlignmentOptions.MidlineLeft : TMPro.TextAlignmentOptions.TopLeft;
+            bonus.text=imprintRank>0
                 ? MemoryBonus(imprintRank)
                 : (art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
             for(int i=0;i<3;i++)

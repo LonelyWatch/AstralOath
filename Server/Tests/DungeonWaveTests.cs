@@ -50,9 +50,10 @@ public sealed class DungeonWaveTests
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
     }
 
-    /// <summary>version 指示战斗规则，targeting 为空表示新局，否则按该版本还原旧局。核对恢复后选敌和续战。</summary>
+    /// <summary>version 是 uint 战斗版本，targeting 是可空 string 选敌版本，空值表示新局。返回 void，核对恢复后选敌和续战。</summary>
     [Theory]
-    [InlineData(44u, null)]
+    [InlineData(45u, null)]
+    [InlineData(44u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(43u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(42u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(41u, "targeting.v5.dungeon.weighted.v1")]

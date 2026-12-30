@@ -45,6 +45,7 @@ public sealed class BattleB09DeathTests
         Assert.Equal(!consumed, actual.Snapshot.GetUnit("hero").Statuses.Any(s => s.Kind == god));
     }
 
+    // awakening 是 int 觉醒数，hp 是 int 复活生命，push 是 bool 是否推条。返回 void，核对复活对象和基于原进度的加成。
     [Theory]
     [InlineData(0, 3000, false)] [InlineData(3, 6000, true)]
     public void KillRevivesOneRandomNonExtinctAllyAndAppliesFollowupToTheRevivedUnit(int awakening, int hp, bool push)
@@ -57,13 +58,16 @@ public sealed class BattleB09DeathTests
         var data = D([hit], [E(hit.id, 1, "impact", "damage"), baseRevival, awakenedRevival]);
         var match = BattleB09ReactiveTests.Match(data, allies: 2, otherEnemies: 1, awakening: awakening);
         SetHealth(match, "ally0", 0); SetHealth(match, "ally1", 0); SetHealth(match, "enemy", 1);
+        var before = match.Snapshot;
         var result = Act(match, hit.id, "enemy");
         var revived = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.UnitRevived);
         Assert.Equal(hp, revived.Amount);
         Assert.StartsWith("ally", revived.TargetId);
         Assert.NotNull(result.Snapshot.GetUnit(revived.TargetId).GetStatus(BattleStatusKind.SkillNullifier));
         Assert.Null(result.Snapshot.GetUnit("hero").GetStatus(BattleStatusKind.SkillNullifier));
-        Assert.Equal(push, result.Events.Any(e => e.Kind == BattleFlowEventKind.ReadinessChanged && e.TargetId == revived.TargetId && e.Amount == 10000));
+        var gains = result.Events.Where(e => e.Kind == BattleFlowEventKind.ReadinessChanged && e.TargetId == revived.TargetId);
+        if (push) Assert.Equal(before.GetUnit(revived.TargetId).ReadinessBp + 10000, Assert.Single(gains).Amount);
+        else Assert.Empty(gains);
     }
 
     [Theory]

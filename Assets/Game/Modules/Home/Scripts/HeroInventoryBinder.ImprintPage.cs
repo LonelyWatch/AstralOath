@@ -747,11 +747,13 @@ namespace AstralOath.Client.Home
                     !itemMode && !sources.Any(Eligible) ? ImprintLabels.EmptyHeroes : "";
             }
 
-            RectTransform Mark(Transform parent, string key, float x, float y)
+            // parent（Transform）为展示区，key（string）为节点名，x、y（float）为中心坐标，result（bool）区分成功与预览。返回 RectTransform。
+            RectTransform Mark(Transform parent, string key, float x, float y, bool result = false)
             {
                 var cell = Rect(key, parent, x, y, 207, 188);
-                Picture("Mark", cell, null, -8, 20, 120, 110).preserveAspect = true;
-                Picture("Grade", cell, null, 50, -9, 61, 37).preserveAspect = true;
+                float width = 104f * 1.5f * (result ? .85f : .75f);
+                Picture("Mark", cell, null, -8, 20, width, width * 106f / 104f);
+                Picture("Grade", cell, null, 35, -13, 73, 42).preserveAspect = true;
                 Label(key + "Value", cell, "", 0, -67, 204, 43, 26).alignment = TextAlignmentOptions.Center;
                 return cell;
             }
@@ -762,10 +764,10 @@ namespace AstralOath.Client.Home
                 var grade = cell.GetChild(1).GetComponent<Image>();
                 var value = cell.GetChild(2).GetComponent<GameText>();
                 string letter = owner.MemoryGrade(rank);
-                SetSprite(mark, owner.MemoryMark(rank));
+                owner.PaintMemoryMark(mark, rank);
                 SetSprite(grade, rank > 0 && !string.IsNullOrEmpty(letter)
                     ? owner.G<Image>("rankArt" + letter).sprite : owner.G<Image>("releaseLock").sprite);
-                mark.color = value.color = owner.MemoryColor(rank);
+                value.color = owner.MemoryColor(rank);
                 value.text = owner.MemoryBonus(rank);
             }
 
@@ -1176,8 +1178,8 @@ namespace AstralOath.Client.Home
                 var ornament = ImprintOrnament(owner.inventoryMap);
                 Picture("ResultRule", result, ornament.sprite, 0, 234, 955, 16).color = ornament.color;
                 Label("MemorySuccess", result, ImprintLabels.Done, 0, 172, 1260, 66, 30).alignment = TextAlignmentOptions.Center;
-                var from = Mark(result, "ResultFrom", -354, -51);
-                var to = Mark(result, "ResultTo", 154, -51);
+                var from = Mark(result, "ResultFrom", -354, -51, true);
+                var to = Mark(result, "ResultTo", 154, -51, true);
                 PaintMark(from, before);
                 PaintMark(to, after);
                 if (before==0) from.GetChild(2).GetComponent<GameText>().text=ImprintLabels.Unmarked;

@@ -103,7 +103,7 @@ namespace AstralOath.Client.Home
             {
                 bool available = active && !locked;
                 var mark = G<Image>(key + "Mark");
-                mark.color = available ? Color.white : new Color32(101, 113, 122, 255);
+                mark.color = available ? Color.white : LockedMemoryMark;
                 G<Image>(key + "Lock").enabled = !available;
                 face.Find(prefix + "Title").GetComponent<GameText>().color =
                     available ? Color.white : new Color32(110, 119, 128, 255);

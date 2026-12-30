@@ -36,7 +36,7 @@ public sealed class BattleSkillResolverTests
         Assert.Equal(2676, EpicSevenCombatMath.Damage(1000, 0, 1, 10000, 10000, 0, 0, 1, BattleHitKind.Crushing, 15000));
     }
 
-    /// <summary>验证旧版吸血、即时复活及合并限伤规则可用于重放，但不得向新版战斗提交指令。</summary>
+    /// <summary>验证旧规则仍可用于重放，但不得向新版战斗提交旧版指令。返回 void。</summary>
     /// <param name="version">uint，旧战斗规则版本。</param>
     [Theory]
     [InlineData(39u)]
@@ -44,11 +44,12 @@ public sealed class BattleSkillResolverTests
     [InlineData(41u)]
     [InlineData(42u)]
     [InlineData(43u)]
+    [InlineData(44u)]
     public void CurrentRulesRejectPriorVersionCommandsBeforeAnyMutation(uint version)
     {
         var match = BattlePreviewFactory.Create("crushing", 1, ReadCatalog());
         var before = match.Snapshot;
-        Assert.Equal(44u, before.RulesVersion);
+        Assert.Equal(45u, before.RulesVersion);
         Assert.False(BattlePreviewFactory.SupportsRules(38));
         Assert.True(BattlePreviewFactory.SupportsRules(version));
         var obsolete = new BattleSkillCommand(before.BattleId, version, 1, "prior", before.CurrentActorId, "c1001.s1", null);
@@ -247,6 +248,37 @@ public sealed class BattleSkillResolverTests
         Assert.Contains(ultimate.Events, item => item.Kind == BattleFlowEventKind.Damage);
     }
 
+    // barrier（bool）决定是否获得开局护盾，secondEnemy（bool）控制是否有第二名敌人。
+    // 返回 void，核对夏绿蒂双刀的强化演出、实际受击目标和斗志，不按存活敌人数猜测技能变体。
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void CharlotteTwinBladesAnimationFollowsTheBuffRatherThanEnemyCount(bool barrier, bool secondEnemy)
+    {
+        var catalog = ReadCatalog();
+        // 未强化分支只携带双刀，不装备开局提供护盾的被动技能。
+        var skills = barrier ? new[] { "c1009.s1", "c1009.s2", "c1009.s3" } : new[] { "c1009.s1" };
+        var actor = ResourceHero(catalog, "c1009", skills);
+        var enemy = Unit("enemy", "c1001", BattleSide.Enemy, 1, 100, 500000, 1);
+        var other = Unit("other", "c1001", BattleSide.Enemy, 2, 100, 500000, 1);
+        var units = secondEnemy ? new[] { actor, enemy, other } : new[] { actor, enemy };
+        var match = new BattleMatch("twin-blades", 1, 23, new BattleFormation(units),
+            new BattleSkillResolver(catalog, randomDualChanceBp: 0));
+
+        Assert.Equal(barrier, match.Snapshot.GetUnit("actor").Barrier > 0);
+        var result = Cast(match, "actor", "c1009.s1", "enemy");
+        Assert.Equal(BattleCommandStatus.Accepted, result.Status);
+        var action = Assert.Single(result.Events, item => item.Kind == BattleFlowEventKind.Action && item.SourceId == "actor");
+        Assert.Equal("c1009.s1", action.SkillId);
+        Assert.Equal(barrier ? 50 : 25, result.Snapshot.GetUnit("actor").Resource!.Amount);
+        var hits = result.Events.Where(item => item.Kind == BattleFlowEventKind.Damage && item.SourceId == "actor")
+            .Select(item => item.TargetId).ToArray();
+        Assert.Equal(barrier && secondEnemy ? new[] { "enemy", "other" } : new[] { "enemy" }, hits);
+        Assert.Equal(barrier ? "c_charlotte_skill_02" : "c_charlotte_skill_01", action.PresentationId);
+    }
+
+    // 无参数，返回 void。强化中的夏绿蒂受到夹攻邀请时仍走单体演出，只获取基础斗志。
     [Fact]
     public void BuffedCharlotteGainsBaseSpiritFromDualAttackAndDoubleFromHerOwnSkill()
     {
@@ -254,7 +286,8 @@ public sealed class BattleSkillResolverTests
         var charlotte = ResourceHero(catalog, "c1009", new[] { "c1009.s1", "c1009.s2", "c1009.s3" });
         var ras = Unit("ras", "c1001", BattleSide.Ally, 2, 100, 30000, charlotte.Stats.Speed * 6 / 5);
         var enemy = Unit("enemy", "c1001", BattleSide.Enemy, 1, 100, 500000, 1);
-        var match = new BattleMatch("resource", 1, 23, new BattleFormation(new[] { charlotte, ras, enemy }),
+        var other = Unit("other", "c1001", BattleSide.Enemy, 2, 100, 500000, 1);
+        var match = new BattleMatch("resource", 1, 23, new BattleFormation(new[] { charlotte, ras, enemy, other }),
             new BattleSkillResolver(catalog, randomDualChanceBp: 0));
 
         var buff = Cast(match, "ras", "c1001.s3", "enemy");
@@ -265,7 +298,11 @@ public sealed class BattleSkillResolverTests
         Assert.Equal(50, basic.Snapshot.GetUnit("actor").Resource!.Amount);
         var dual = Cast(match, "ras", "c1001.s2", "enemy");
         Assert.Equal(BattleCommandStatus.Accepted, dual.Status);
-        Assert.Contains(dual.Events, item => item.Kind == BattleFlowEventKind.Action && item.Origin == BattleActionOrigin.DualAttack);
+        var action = Assert.Single(dual.Events, item => item.Kind == BattleFlowEventKind.Action && item.Origin == BattleActionOrigin.DualAttack);
+        Assert.Equal("c1009.s1", action.SkillId);
+        Assert.Equal("c_charlotte_skill_01", action.PresentationId);
+        Assert.Equal("enemy", Assert.Single(dual.Events,
+            item => item.Kind == BattleFlowEventKind.Damage && item.SourceId == "actor").TargetId);
         Assert.Equal(75, dual.Snapshot.GetUnit("actor").Resource!.Amount);
     }
 

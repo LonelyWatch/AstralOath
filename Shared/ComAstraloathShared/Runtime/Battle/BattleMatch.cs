@@ -156,6 +156,7 @@ namespace AstralOath.Shared.Battle
             }
         }
 
+        // change 是 BattleChange 结算变更，events 是 List<BattleFlowEvent> 事件队列。返回 void，写入实际战斗状态及对应事件。
         private void Apply(BattleChange change, List<BattleFlowEvent> events)
         {
             string source = change.SourceId;
@@ -208,7 +209,7 @@ namespace AstralOath.Shared.Battle
             {
                 if (unit.Health != 0 || unit.IsExtinct) return;
                 unit.Health = Math.Min(unit.MaximumHealth, change.Amount);
-                unit.Readiness = 0;
+                if (version <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion) unit.Readiness = 0;
                 var priorStatuses = unit.Statuses.ToArray();
                 unit.Statuses.Clear();
                 Emit(events, change.Kind, source, target, unit.Health, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
@@ -514,6 +515,7 @@ namespace AstralOath.Shared.Battle
             foreach (var change in changes) Apply(change, events);
         }
 
+        // events 是 List<BattleFlowEvent> 事件队列。返回 void，推进至下一可操作的回合或战斗结束。
         private void Advance(List<BattleFlowEvent> events)
         {
             while (true)
@@ -570,8 +572,10 @@ namespace AstralOath.Shared.Battle
                 }
                 int firstPeriodicEvent = events.Count;
                 ApplyStartOfTurnEffects(actor, events);
-                if (actor.Health == 0 || events.Skip(firstPeriodicEvent).Any(item =>
-                    item.Kind == BattleFlowEventKind.UnitRevived && item.TargetId == actor.Id))
+                // 仅旧局在回合初复活后重新排队。新局沿用已经开始的回合，不再触发一次回合初效果。
+                bool skipRevivedTurn = version <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion &&
+                    events.Skip(firstPeriodicEvent).Any(item => item.Kind == BattleFlowEventKind.UnitRevived && item.TargetId == actor.Id);
+                if (actor.Health == 0 || skipRevivedTurn)
                 {
                     CompleteFrenzyTurn(events);
                     continue;

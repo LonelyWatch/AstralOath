@@ -117,6 +117,7 @@ public sealed class BattleRoster21To25Tests
         Assert.Equal(ally.Stats.MaxHealth, result.Snapshot.GetUnit("ally").CurrentHealth);
     }
 
+    // 无参数，无返回值。验证精灵王的保护恢复一半生命并在原进度上推条。
     [Fact]
     public void RueleSelfReviveConsumesProtectionAndRestoresHalfHealth()
     {
@@ -124,6 +125,7 @@ public sealed class BattleRoster21To25Tests
         var actor = Hero(catalog, "c1022");
         var enemy = Monster("enemy", BattleSide.Enemy, 1, speed: 500, attack: 100000);
         var match = Match(catalog, new[] { actor, enemy });
+        int original = match.Snapshot.GetUnit("hero").ReadinessBp;
 
         var result = Cast(match, "enemy", BattlePreviewFactory.SlimeSkillId, "hero");
         Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.UnitRevived && item.TargetId == "hero");
@@ -131,11 +133,12 @@ public sealed class BattleRoster21To25Tests
         Assert.Equal((int)Math.Round(actor.Stats.MaxHealth * .5m, MidpointRounding.AwayFromZero), hero.CurrentHealth);
         Assert.Null(hero.GetStatus(BattleStatusKind.SpiritlordProtection));
         Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.ReadinessChanged &&
-            item.TargetId == "hero" && item.Amount == 5000);
+            item.TargetId == "hero" && item.Amount == original + 5000);
     }
 
+    // 无参数，无返回值。验证光之瑞儿回合初中毒复活后仍能继续本回合。
     [Fact]
-    public void RueleSelfRevivalFromTurnStartDamageReturnsToReadinessOrder()
+    public void RueleSelfRevivalFromTurnStartDamageKeepsTheCurrentTurn()
     {
         const string poisonId = "setup.poison";
         var catalog = Catalog();
@@ -148,9 +151,10 @@ public sealed class BattleRoster21To25Tests
             Cast(Match(catalog, new[] { actor, enemy, other }, (ulong)seed), "enemy", poisonId, "hero"))
             .First(item => item.Events.Any(evt => evt.Kind == BattleFlowEventKind.UnitRevived && evt.TargetId == "hero"));
 
-        Assert.Equal("other", result.Snapshot.CurrentActorId);
+        Assert.Equal("hero", result.Snapshot.CurrentActorId);
+        Assert.Equal(2, result.Snapshot.TurnNumber);
         Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.ReadinessChanged &&
-            item.TargetId == "hero" && item.Amount == 5000);
+            item.TargetId == "hero" && item.Amount >= 15000 && item.Amount == result.Snapshot.GetUnit("hero").ReadinessBp);
     }
 
     [Theory]

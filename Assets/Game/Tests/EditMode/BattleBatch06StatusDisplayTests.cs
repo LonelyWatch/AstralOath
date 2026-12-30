@@ -23,8 +23,12 @@ namespace AstralOath.Client.Tests
         {
             var manifest = AssetDatabase.LoadAssetAtPath<TextAsset>(Folder + "/Source.json");
             Assert.That(manifest, Is.Not.Null);
-            var glyphs = AssetDatabase.FindAssets("t:Sprite", new[] { Folder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
+            // 部分状态图也由配队界面使用，资源归属已移至 Common。按战斗实际引用的清单验证全部图标。
+            var profile = AssetDatabase.LoadAssetAtPath<ScriptableObject>(
+                "Assets/Game/Modules/BattleScene/Res/Configs/UnitPresentation.asset");
+            Assert.That(profile, Is.Not.Null);
+            Assert.That(profile.GetType().GetField("StatusManifest").GetValue(profile), Is.SameAs(manifest));
+            var glyphs = (Sprite[])profile.GetType().GetField("StatusGlyphs").GetValue(profile);
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Modules/BattleScene/Res/Fonts/BattleStatusDigits.asset");
             object art = Activator.CreateInstance(ArtType, manifest, glyphs, font);
             ArtType.GetMethod("Validate").Invoke(art, null);

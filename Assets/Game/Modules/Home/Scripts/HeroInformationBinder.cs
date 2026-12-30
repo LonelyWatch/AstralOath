@@ -120,27 +120,12 @@ namespace AstralOath.Client.Home
             int awakenings, ILocaleService locale, GameLongPress hold, Sprite icon, int upgradeRank=0)
         {
             var skill = hero.skills[slot];
-            if (hero.id == "c1011" && slot == 1 && awakenings < 3)
-            {
-                ShowSkill(panel, anchor, skill, hold, icon, locale.Resolve("battle.skill.c1011.s2.unawakened.description"),
-                    locale.Resolve("battle.inspect.extra_turn.name"), upgradeRank);
-                return;
-            }
-            ShowSkill(panel, anchor, skill, hold, icon, upgradeRank:upgradeRank);
-        }
-
-        // 在 panel 的 anchor 处显示 skill、icon 和 upgradeRank 对应的强化效果，hold 为长按来源。
-        // description 可覆盖描述，hiddenMechanic 可排除未觉醒机制。返回 void。
-        internal static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Skill skill,
-            GameLongPress hold, Sprite icon, string description = null, string hiddenMechanic = null, int upgradeRank=0)
-        {
-            var related = skill.effects ?? Array.Empty<HomeHeroArt.RelatedEffect>();
-            if (hiddenMechanic != null)
-                related = Array.FindAll(related, effect => effect.isStatus || effect.name != hiddenMechanic);
+            var details = skill.DetailsAt(awakenings);
+            var related = details.Effects ?? Array.Empty<HomeHeroArt.RelatedEffect>();
             var effects=Array.ConvertAll(related,
                 effect=>InfoPanelBinder.Card.Related(effect.icon,effect.name,effect.description,effect.isStatus,effect.debuff));
-            panel.ShowSkill(anchor,new InfoPanelBinder.Card(icon,skill.name,description ?? skill.description,
-                soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
+            panel.ShowSkill(anchor,new InfoPanelBinder.Card(icon,skill.name,details.Description,
+                soul:skill.soul,cooldown:details.Cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
                 burnDescription:skill.burnDescription,upgrades:skill.upgrades,upgradeRank:upgradeRank),effects,preferRight:true,hold:hold);
         }
     }

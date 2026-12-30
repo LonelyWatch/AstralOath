@@ -60,6 +60,34 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void RevivalRetainsTheLastPresentedPositionUntilAnExplicitPush()
+        {
+            string id = snapshot.Units.First(unit => unit.InstanceId != snapshot.CurrentActorId).InstanceId;
+            Invoke("SetReadiness", id, 7300);
+            Invoke("Tick", 2f);
+            float before = Position(id);
+            Invoke("RemoveUnit", id);
+            Invoke("RestoreUnit", id);
+            Invoke("Tick", 2f);
+            Assert.That(Position(id), Is.EqualTo(before).Within(.01f));
+            Assert.That(Invoke("ShowReadinessChange", id, 9300), Is.EqualTo(2000));
+        }
+
+        [Test]
+        public void LegacyRevivalStillStartsAtZeroBeforeAnExplicitPush()
+        {
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Module + "Configs/battle-catalog.json"));
+            var legacy = BattlePreviewFactory.Create("readiness-legacy", 271828UL, catalog, null, null,
+                rulesVersion: BattlePreviewFactory.ResetRevivalReadinessRulesVersion).Snapshot;
+            Invoke("Refresh", legacy);
+            string id = legacy.Units.First(unit => unit.InstanceId != legacy.CurrentActorId).InstanceId;
+            Invoke("SetReadiness", id, 7300);
+            Invoke("RemoveUnit", id);
+            Invoke("RestoreUnit", id);
+            Assert.That(Invoke("ShowReadinessChange", id, 2000), Is.EqualTo(2000));
+        }
+
+        [Test]
         public void CurrentActorIsAtTheBottomOfTheReadinessRail()
         {
             float actorY = Position(snapshot.CurrentActorId);

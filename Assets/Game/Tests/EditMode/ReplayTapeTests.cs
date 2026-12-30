@@ -35,7 +35,8 @@ namespace AstralOath.Client.Tests
         [TestCase(42, true)]
         [TestCase(43, true)]
         [TestCase(44, true)]
-        [TestCase(45, false)]
+        [TestCase(45, true)]
+        [TestCase(46, false)]
         public void WorkspaceSupportsOnlyTheKnownCompatibleAttackTapes(int version, bool compatible)
         {
             var data = Sample();
