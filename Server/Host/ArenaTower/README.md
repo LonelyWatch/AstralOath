@@ -2,7 +2,20 @@
 
 ## 关卡与规则
 
-[当前目录](../../../Config/ArenaTower/README.md)共 130 关，520 个防守位。1～100 关保留原阵容、站位和速度，仅下调 42～100 关部分装备的副属性。101～130 关的配装按十关分档。第 100 关首通后到银牌 V，第 120 关到银牌 IV。首通积分、连胜奖励、在途对局和玩家背包不随配表重置。
+[当前目录](../../../Config/ArenaTower/README.md)共 200 关，每关 4 个防守位。第 1～130 关沿用原阵容、配装和奖励。第 131～200 关按每十关一档依次使用第 33～39 档装备。新增守方均为 60 级、六星、六觉，配备 85 级传说 +15 装备与职业适配的 +30 神器。
+
+服务端只接受从 1 到 200 连续且有序的目录。老玩家已通关第 130 关时，更新后可直接挑战第 131 关。第 200 关通关后仍定位第 200 关。首通记录、连胜、领奖状态和已开战的阵容均保留，无需迁移数据库。
+
+| 累计首通关数 | 积分 | 段位 | 晋阶天空石 | 每周天空石 | 每周神秘奖牌 |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 100 | 1,000 | 银牌 V | 120 | 225 | 40 |
+| 120 | 1,200 | 银牌 IV | 120 | 240 | 43 |
+| 140 | 1,400 | 银牌 III | 120 | 255 | 46 |
+| 160 | 1,600 | 银牌 II | 120 | 270 | 49 |
+| 180 | 1,800 | 银牌 I | 120 | 285 | 52 |
+| 200 | 2,000 | 金牌 V | 180 | 300 | 55 |
+
+第 130 关之后新增四档可达段位，晋阶奖励共 540 天空石，按档手动领取一次。实际奖励和周奖均读取[段位表](../../../Config/ArenaTower/Ranks.csv)。
 
 新局使用规则 47。普通竞技场的选敌模式仍为 PvE，防守方按英雄结算防护罩转换。恢复对局时按战斗摘要保留原版本，规则 46 及以下维持旧的模式判定。规则 45 保留原反击时点，规则 44 保留原复活和行动条行为。
 
@@ -43,9 +56,9 @@
 所有调用使用已有游戏会话 Bearer。请求超时 15 秒，禁用缓存；查找战斗、历史和进度限定当前玩家和区服。
 
 - `GET /api/arena/tower` 返回 `highestCleared/currentStage` 和顺序排列的 `stages`。`stages[].cleared` 指该关存在本人的首通记录，`unlocked` 指可挑战。全部通关后定位最后一关，历史关均可重打。`stages[].reward` 为每胜基础征服点，`winStreak` 为当前连胜，`nextWinBonus` 为下一场胜利的额外点数，`conquestPoints` 为当前余额。
-- 页面同时返回积分 `score`、每关首通积分 `scorePerClear`、当前段位 `rankId/division` 及按积分升序排列的 `ranks`。列表覆盖铜牌 V 至传说 I 共 41 档，包括超过当前 1,300 分上限的档位。每行包含 `rankId`、`division`、`requiredScore`、`skystones`、`claimed` 和每周奖励 `weeklySkystones`、`weeklyMedals`。当积分达标、晋阶奖励大于 0 且尚未领取时，玩家可手动领取。读取页面和结算战斗均不发放天空石。
+- 页面同时返回积分 `score`、每关首通积分 `scorePerClear`、当前段位 `rankId/division` 及按积分升序排列的 `ranks`。列表覆盖铜牌 V 至传说 I 共 41 档，包括超过当前 2,000 分上限的档位。每行包含 `rankId`、`division`、`requiredScore`、`skystones`、`claimed` 和每周奖励 `weeklySkystones`、`weeklyMedals`。当积分达标、晋阶奖励大于 0 且尚未领取时，玩家可手动领取。读取页面和结算战斗均不发放天空石。
 - `POST /api/arena/tower/ranks/{rankId}/{division}/claim` 无需请求体。服务端在玩家锁内核对实际首通记录和[段位表](../../../Config/ArenaTower/Ranks.csv)，按玩家、区服与段位分别记录领取。成功或已领取均返回更新后的完整页面，`crystals` 是天空石余额。未知段位返回 `404 tower_rank_not_found`，积分不足或无奖励返回 `409 tower_rank_unavailable`，超过钱包上限返回 `409 resource_overflow` 并保留领取资格。
-- `POST /api/arena/tower/stages/{stage}/challenge` 接收无连字符的 UUID `requestId` 与一至四个按固定站位排列的 `heroInstanceIds`（空字符串占位，例如第 2 位留空时保留第 3、4 位）。仅可打已过关卡及下一关；跨关 409。相同请求重试返回同场，改变参数 409。返回试战形状的邀请，`roomId` 与 `opening.snapshot.battleId` 相同，`allyToken/enemyToken` 为空，玩家沿用自己会话进入手动战斗。未使用开发预览入口。
+- `POST /api/arena/tower/stages/{stage}/challenge` 接收无连字符的 UUID `requestId` 与一至四个按固定站位排列的 `heroInstanceIds`（空字符串占位，例如第 2 位留空时保留第 3、4 位）。正常进度只能重打已过关卡或挑战下一关。已配置但未解锁的关卡返回 `409 tower_stage_locked`，目录范围外（如第 201 关）返回 `404 tower_stage_not_found`，两种拒绝均不扣旗帜。相同请求重试返回同场，改变关号或阵容返回 `409 request_conflict`。返回试战形状的邀请，`roomId` 与 `opening.snapshot.battleId` 相同，`allyToken/enemyToken` 为空，玩家沿用自己会话进入手动战斗。未使用开发预览入口。
 - `GET /api/arena/tower/battles/{id}?after=…` 和 `POST /api/arena/tower/battles/{id}/commands` 共用在线战斗的快照、游标和技能指令。服务端只接收己方合法行动，敌方使用既有技能 AI。终局根据引擎判定，接口不接收客户端胜负或领币申报。
 - `GET /api/arena/tower/battles/{id}/rank-up` 返回该场终局可归属的 `previousRank`、`currentRank`、`previousCap`、`currentCap` 和实际到账 `energyCredit`。只有本人且有收据的终局可读，其他情况返回 404。迁移 `049RankUpReceipt.sql` 为新结算保存收据，已有对局不回填。
 - `GET /api/arena/tower/battles/{id}/reward` 读取本人该场的奖励回执。`stage` 是关号，`basePoints`、`streakBonus` 和 `creditedPoints` 分别是本场基础征服点、连胜加成和实际合计，`winStreak` 是结算后的连胜数。失败时征服点与连胜均为 0。`scoreBefore/scoreAfter/scoreGain` 是结算前积分、结算后积分和本场增量。`rankId/division` 是结算后段位，`rankSkystones` 仅指本局新解锁的待领天空石。历史回执缺失的积分字段按 0 兼容，未记录的段位为空。余额可能受并发战斗或购买影响，展示单场奖励时应读取该回执。他人战斗、尚未结算或没有历史回执时返回 `404 tower_reward_not_found`。
@@ -81,10 +94,10 @@
 
 战斗种子、敌我快照、规则版本和逐步合法输入持久化。服务器重启后可按相同规则重新构建战斗，旧关卡表覆盖不会改变已开场对局的队伍和奖励。战斗规则不一致时返回冲突。战斗读取按已提交版本缓存；未提交的命令不会改动共享缓存。第三个侧栏的对战记录接入本人/全服分页、权威结果和只读事件回放；签名历史资源身份、真实决策等待及准入约束见[战斗记录合同](../BattleRecords/README.md)。历史回放不提交真实指令，也不再次结算奖励。
 
-[TowerDefenseTests.cs](../../Tests/TowerDefenseTests.cs) 核对全部 520 个位置的入场速度、等级和装备进度、末关神器实际属性及旧快照恢复。[ArenaTowerTests.cs](../../Tests/ArenaTowerTests.cs) 检查全部 130 关的基础奖励和防守阵容。MySQL 集成用例覆盖重启、越关、账号隔离、并发结算、重打保留首通阵容、连续五胜的点数、末关第 7 连胜实得 25 点、旧战局恢复时保留基础点数、重复指令和失败清零，并核对重启恢复后的末帧与战报及神器记录。
+[TowerDefenseTests.cs](../../Tests/TowerDefenseTests.cs) 核对全部 800 个位置的入场速度、等级、装备档位和神器，并检查第 100 关神器实际属性及旧快照恢复。[ArenaTowerTests.cs](../../Tests/ArenaTowerTests.cs) 覆盖全部 200 关的基础奖励和防守阵容。MySQL 集成用例检查旧进度衔接第 131 关、跨关拒绝、末关首胜与重打、晋阶领赏幂等、并发结算、旧局恢复和战报。末关结算测试只增强测试攻方，守方使用真实配表，不用于推算普通玩家胜率。
 
 ## 开发 GM 解锁
 
-`development_tower_unlock` 仅记录开发 GM 为本人推进的可挑战关卡，追加表由 `051GmTowerUnlock.sql` 创建。[本机开发服](../Foundation/README.md#本机开发功能)的列表 `currentStage` 与 `stages.unlocked`、新挑战准入取真实进度与开发解锁的较高值。其他宿主只按真实通关进度开放关卡，即使库中留有旧 GM 记录也不会读取。所有环境的 `highestCleared`、首通阵容和排名只读真实 `arena_tower_clear`。解锁不创建战斗、不消耗旗帜、不产生首通或升级奖励，也不补发较低关卡奖励。目标范围来自现行 `TowerCatalog`，旧请求和真实对局不作重建。
+`development_tower_unlock` 仅记录开发 GM 为本人推进的可挑战关卡，追加表由 `051GmTowerUnlock.sql` 创建。[本机开发服](../Foundation/README.md#本机开发功能)的列表 `currentStage` 与 `stages.unlocked`、新挑战准入取真实进度与开发解锁的较高值。其他宿主只按真实通关进度开放关卡，即使库中留有旧 GM 记录也不会读取。所有环境的 `highestCleared`、首通阵容和排名只读真实 `arena_tower_clear`。解锁不创建战斗、不消耗旗帜、不产生首通或升级奖励，也不补发较低关卡奖励。目标范围来自现行 `TowerCatalog`，上限为 200。传入 0 或 201 时返回 `400 invalid_gm_action`。向较低关卡重复解锁不会降低进度。[GmProgressTests.cs](../../Tests/GmProgressTests.cs) 覆盖开发跳关和拒绝边界。
 
 队名校验复用 `Foundation/SquadInput.Name`，与副本队伍保持同一16 ASCII／14混合 Unicode 标量、Trim、控制符与富文本拒绝规则；本次提取不改变竞技场 SQL、十队初始数、加队协议或结算。

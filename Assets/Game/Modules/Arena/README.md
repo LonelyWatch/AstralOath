@@ -66,7 +66,7 @@
 
 ## 普通竞技场段位与奖励
 
-- 点击左侧徽章或放大镜打开「竞技场信息 → 段位情报」。徽章下方为当前段位和积分进度，红点表示还有晋阶天空石可领。积分按服务端记录的不同首通关卡数计算，每关 10 分。百关首通可从铜牌 V 到达银牌 V。
+- 点击左侧徽章或放大镜打开「竞技场信息 → 段位情报」。徽章下方为当前段位和积分进度，红点表示还有晋阶天空石可领。积分按服务端记录的不同首通关卡数计算，每关 10 分。通关 100 关达到银牌 V，通关 199 关为银牌 I（1,990 分）。第 200 关首通后达到金牌 V（2,000 分），可领取 180 天空石的晋阶奖励。金牌 V 每周奖励为 300 天空石和 55 神秘奖牌。
 - 徽章下的细槽按当前小段内的积分填充，文字显示累计积分和下一门槛。铜牌 III 达到 540 分时显示 540 / 600，填满 400 至 600 区间的 70%。晋段后从空槽重新起算，最高段保持满槽。槽底和填充复用通用方形滑条素材，文字层置于上方。现有预制可用 `ArenaUiBuilder.RefreshRankMeter` 单独更新。
 - 界面按 [Ranks.csv](../../../../Config/ArenaTower/Ranks.csv) 返回的顺序分组倒排，打开时定位当前段位。仅可领取的晋阶天空石显示淡金色方形流光，直接点击天空石领取。成功后关闭流光、就地打勾、保留滚动位置并刷新顶栏，失败时可原位重试。周奖图标只供查看。重复请求沿用同份领取记录。关闭列表仍由竞技场页面接收在途回执，离开页面取消等待。
 - 段位晋阶与每周奖励的数量共用编队战斗力的 `DinmedNumbers` 字体。千分位逗号与数字使用同一图集，阴影由 `SoftTextShadow` 随段位面板释放。
@@ -270,7 +270,7 @@ R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `Ac
 
 关卡列表按服务端返回的每个防守英雄显示实际星级和等级，角色详情复用通用英雄面板。攻方备战战力读取该实例的实际觉醒，开场以服务端冻结的阵容为准。[关卡配置](../../../../Config/ArenaTower/README.md)
 
-竞技场关卡的入口复用模拟战目录外壳。中央按原版 34 秒画面显示三行，130 关按服务端返回的实际行数滚动复用。公开的关卡只能按已有解锁进度挑战。备战目录支持按名字搜索持有英雄。首通放大镜只展示已经冻结的双方阵容。参见[原版、修前与对照标尺](../../../../Docs/Development/AreTowVisuRevisi3138.md)。
+竞技场关卡的入口复用模拟战目录外壳。中央按原版 34 秒画面显示三行，按服务端返回的实际关卡数滚动复用。当前目录共 200 关，保留前 130 关的阵容和通关进度。已通关第 130 关的玩家可继续挑战第 131 关。全部通关后仍定位第 200 关，可再次挑战或查看首通阵容，重打不再获得首通积分。公开的关卡只能按已有解锁进度挑战。备战目录支持按名字搜索持有英雄。首通放大镜只展示已经冻结的双方阵容。参见[原版、修前与对照标尺](../../../../Docs/Development/AreTowVisuRevisi3138.md)。
 
 左侧原有的赛季标题按录像 00:34 的金色标题、白色副行排版。项目采用「逐风赛季」「第1期」，不显示起止日期。修改时更新 `Configs/ArenaZhHans.json` 的 `tower.season`。关卡奖励和备战连胜栏参考同一录像 03:26 的位置。
 
@@ -284,7 +284,13 @@ R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `Ac
 
 编队背景取自 `Res/Textures/Tower/BasePvp.png`，双方阵型地板取自 `Res/Textures/Draft/hero_config_*.png`，中央使用已有的 `_battle_pvp_icon_vs.png`。两侧模型、持有英雄目录的卡绘和星星分别复用 `Configs/ArenaDraftArt.asset` 和 `Res/Textures/Draft/TeamBadges/CmIconStarJ.png`。首通放大镜按服务器记录显示当时双方阵容，使用居中固定尺寸的通用样式底板。按钮沿用通用反馈。
 
-PlayMode 用例 `ArenaTowerPageTests.ScrollsToCurrentStageAndRoutesClearTeamAndOwnedFormationIndependently` 从相同的 130 关运行表载入，构造已过第 54 关的账号状态，核对上场收据、赛季标题、跨关奖励预览、第 55 关位置、第 130 关可见性与权限、上下关权限、首通阵容、可编辑出战队伍与三个侧栏入口。设置 `ASTRAL_TOWER_CAPTURE_DIR` 为 D 盘目录，可在带图形设备的 Editor 中输出战后返回、关卡列表、首通阵容与对阵编队等受控图。截图使用测试账号及回调，真实账号进度、奖励和重启恢复在 Server 测试中独立验收。
+普通竞技场的 PlayMode 用例读取与服务端相同的 [关卡表](../../../../Config/ArenaTower/Catalog.json)，使用模拟玩家进度及请求回执。真实账号进度、奖励和重启恢复在服务端测试中独立验收。
+
+- `ArenaTowerPageTests.ScrollsToCurrentStageAndRoutesClearTeamAndOwnedFormationIndependently` 从已过第 54 关的进度打开，核对第 55 关定位、滚动至第 200 关时的权限、上场收据、赛季标题、跨关奖励预览、首通阵容、出战队伍和三个侧栏入口。
+- `ArenaTowerPageTests.ExpansionUsesTheServerRangeAndUnlocksGoldFive` 依次显示已过 129、130、199、200 关的列表。检查第 131 关顺序解锁、第 200 关首通及重打权限、银牌 I 到金牌 V 的进度和晋阶奖励领取前后状态。
+- `GmUsabilityTests.TowerSkipAccepts200AndHonorsServerMaximum` 分别模拟上限为 130 和 200 关的 GM 快照，核对步进、越界拦截与跳关请求。GM 解锁仅改变可挑战范围，首通积分仍按实际通关记录计算。
+
+设置 `ASTRAL_TOWER_CAPTURE_DIR` 后，带图形设备的 Editor 可输出关卡列表、首通阵容、对阵编队及段位奖励截图。扩展用例的截图名以分辨率开头，后缀为 `Tower130`、`Tower131`、`Tower200`、`Tower200Cleared`、`GoldVReward` 和 `GoldVClaimed`。
 
 11/28追加房间右侧「频道 / 竞技场」双页签。左签通过Foundation注入的`ConfigurePublicChannel`组合回调打开现有公共频道Binder/Session的内嵌模式，右签继续房间成员/房间聊天；切换不重新创建房间事件连接。公共页有独立`WindowCoordinator`和开窗`BindingScope`，回竞技场/离房取消并释放公共页，登录Owner继续唯一公共频道观察。Arena运行时没有新增对ChannelChat的程序集引用。
 

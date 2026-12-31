@@ -49,7 +49,7 @@ internal sealed class TowerCatalog
     internal readonly TowerStage[] Stages;
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    // 无参数的构造函数，无返回值。载入爬塔目录并按战斗规则和选敌版本登记可恢复的对局摘要。
+    /// <summary>无参构造函数，无返回值。验证目录恰好包含第 1 至 200 关，并登记可恢复的历史战斗规则摘要。</summary>
     public TowerCatalog()
     {
         (battle, BattleHash) = ArenaBattleCatalog.ReadEmbeddedCatalog();
@@ -67,7 +67,7 @@ internal sealed class TowerCatalog
         var builds = table.Builds.ToDictionary(row => row.Id, ReadBuild, StringComparer.Ordinal);
         Stages = table.Stages.Select(row => ReadStage(row, builds)).ToArray();
         Ranks = table.Ranks;
-        const int stageCount = 130;
+        const int stageCount = 200;
         if (Stages.Length != stageCount || !Stages.Select(s => s.Stage).SequenceEqual(Enumerable.Range(1, stageCount)) ||
             Ranks is not { Count: > 0 } || Ranks[0] is not { RankId: "bronze", Division: 5, RequiredScore: 0, Skystones: 0 } ||
             Ranks.Any(r => r.WeeklySkystones is < 1 or > 1_000_000 || r.WeeklyMedals is < 1 or > 1_000_000) ||
@@ -92,7 +92,8 @@ internal sealed class TowerCatalog
         legacyTargetingHash = HashRules(BattlePreviewFactory.ImmediateRevivalRulesVersion, BattleAiPolicy.LegacyTargetingVersion);
         previousRulesHash = HashRules(BattlePreviewFactory.PreviousRulesVersion, BattleAiPolicy.LegacyTargetingVersion);
 
-        // 传入战斗规则版本，返回含目录、AI、装备、神器版本信息的完整爬塔摘要。
+        // version（uint）为战斗规则版本，targeting（string）为选敌策略标识。返回 string 类型的规则摘要。
+        // 关卡和配装已在开战时冻结，扩关不改变旧对局的摘要。
         string HashRules(uint version, string targeting)
         {
             string replayRules = string.Join("|", "tower.v2", BattleHash, version, targeting,

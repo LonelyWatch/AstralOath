@@ -7,6 +7,8 @@
 
 ## 首次运行
 
+- [R88 竞技场 200 关与强更验收](Delivery/Tower200.md)涵盖段位、模拟对照、升级与本地入口。
+
 - [双端上线检查](Delivery/ShipPrep.md)涵盖签名、服务器、管理页、容量与回退。
 - [根 README](../README.md)：获取资源、初始化工具、启动服务端和运行 Unity。
 - [服务端开发与运维](Development/Server.md)：数据库、监听、HTTPS、备份与 Windows 服务。

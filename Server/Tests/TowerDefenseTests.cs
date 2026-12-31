@@ -7,7 +7,7 @@ using Xunit;
 
 public sealed class TowerDefenseTests
 {
-    // 无参数，检查公布速度包含觉醒、转职和套装修正。返回 void。
+    /// <summary>无参数，返回 void。逐个核对 800 名守方的真实开局速度、站位及 131 关起的配装档次。</summary>
     [Fact]
     public void PublishedSpeedsIncludeAwakeningsSpecialtyAndSets()
     {
@@ -25,10 +25,16 @@ public sealed class TowerDefenseTests
             var opening = update.OpeningSnapshot ?? update.Snapshot;
             foreach (var defender in opening.Units.Where(unit => unit.Slot.Side == BattleSide.Enemy))
             {
-                Assert.Equal(authored[defender.Slot.Position - 1].GetProperty("speed").GetInt32(), defender.Stats.Speed);
                 var stats = defender.Stats;
                 int slot = defender.Slot.Position;
                 Assert.InRange(slot, 1, 4);
+                var row = authored[slot - 1];
+                Assert.Equal(row.GetProperty("speed").GetInt32(), stats.Speed);
+                if (stage.Stage >= 131)
+                {
+                    int tier = 33 + (stage.Stage - 131) / 10;
+                    Assert.EndsWith($"-{tier}", row.GetProperty("buildId").GetString(), StringComparison.Ordinal);
+                }
                 Assert.True(positions.Add((stage.Stage, slot)));
                 Assert.Equal(stage.Defenders[slot - 1].HeroId, defender.DefinitionId);
                 Assert.InRange(stats.CritChanceBp, 0, 10000);
@@ -38,10 +44,10 @@ public sealed class TowerDefenseTests
                         $"{stats.Defense},{stats.Speed},{stats.CritChanceBp},{stats.CritDamageBp},{stats.EffectivenessBp},{stats.EffectResistanceBp}");
             }
         }
-        Assert.Equal(520, positions.Count);
+        Assert.Equal(800, positions.Count);
     }
 
-    // 无参数，核对守方从训练队到全套装备的成长区间。返回 void。
+    /// <summary>无参数，返回 void。核对训练队至 200 关的装备、星级、觉醒和适配职业的神器成长。</summary>
     [Fact]
     public void DefenseProgressesFromTrainingThroughFullyGearedTeams()
     {
@@ -53,11 +59,11 @@ public sealed class TowerDefenseTests
         Check(80, 55, 85, "epic");
         Check(90, 60, 85, "epic");
         Check(100, 60, 85, "epic");
-        foreach (int number in Enumerable.Range(101, 30))
+        for (int number = 101; number <= 200; number++)
         {
             Check(number, 60, 85, "epic");
             Assert.All(tower.Stage(number).Defenders, d =>
-                Assert.Equal((6, 6, 30), (d.Stars, d.Awakenings, d.ArtifactLevel)));
+                Assert.Equal((6, 6, 15, 30), (d.Stars, d.Awakenings, d.Enhance, d.ArtifactLevel)));
         }
         var heroes = ArenaBattleCatalog.ReadEmbeddedCatalog().Item1.heroes.ToDictionary(h => h.id);
         var artifacts = ArtifactCatalogReader.Load();
@@ -85,6 +91,8 @@ public sealed class TowerDefenseTests
         }
         Assert.Equal(30, previousArtifact);
 
+        // 按关号校验守方成长。number（int）为关号，level（int）为预期英雄等级，
+        // itemLevel（int）和 grade（string）分别为预期装备等级和品级。返回 void。
         void Check(int number, int level, int itemLevel, string grade)
         {
             var stage = tower.Stage(number);

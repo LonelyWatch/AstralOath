@@ -158,6 +158,15 @@ class GearDesigner:
         # 职责分配沿用原分位，实际强化另按本档分位及普通百分比词条的降档比例结算。
         allocation = dict(tier, rollQuantile=tier["allocationQuantile"])
         lower_bp = int(tier["lowerRollBp"])
+        # 从已给定的速度投点里少量择优，不新增词条。单英雄至多两件各提升 1 速。
+        fast_bp = int(tier["fastRollBp"])
+        if not (0 <= fast_bp <= 10000):
+            raise ValueError(f"Invalid speed roll share at tier {tier_id}")
+        if fast_bp:
+            current_speed = self.roll(tier, "speed")
+            speed_values = self.rolls[tier["profileLevel"], tier["grade"], "speed"]
+            if (current_speed + 1) not in [v for v, w in speed_values if w > 0]:
+                raise ValueError(f"No adjacent legal speed roll at tier {tier_id}")
         if not (0 <= lower_bp <= 10000 and 0 <= float(tier["rollQuantile"]) <= float(tier["allocationQuantile"]) <= 1):
             raise ValueError(f"Invalid substat budget at tier {tier_id}")
         if tier["enhance"] != "15" or not (
@@ -228,6 +237,7 @@ class GearDesigner:
 
         # 在六件装备上均匀分摊普通百分比降档次数。只采用强化表中相邻的合法值，不改速度或主属性。
         lower_remainder = 5000
+        fast_remainder, faster_slots = 5000, set()
         if lower_bp:
             percent = self.roll(tier, "healthPct")
             choices = self.rolls[tier["profileLevel"], tier["grade"], "percent"]
@@ -236,7 +246,7 @@ class GearDesigner:
 
         # piece 为 dict 装备，new 为 bool 新增词条标记。写入一次合法的副属性投点，返回 None。
         def apply_roll(piece, new):
-            nonlocal lower_remainder
+            nonlocal lower_remainder, fast_remainder
             subs = piece["substats"]
             if new:
                 forbidden = {piece["mainStat"]["kind"], *(s["kind"] for s in subs)}
@@ -249,6 +259,12 @@ class GearDesigner:
                 eligible = [s["kind"] for s in subs]
             kind = max(eligible, key=merit)
             roll = self.roll(tier, kind)
+            if kind == "speed" and fast_bp and len(faster_slots) < 2:
+                fast_remainder += fast_bp
+                if fast_remainder >= 10000 and piece["slot"] not in faster_slots:
+                    fast_remainder -= 10000
+                    faster_slots.add(piece["slot"])
+                    roll += 1
             if lower_bp and kind not in NATIVE_ROLL_FAMILY:
                 lower_remainder += lower_bp
                 if lower_remainder >= 10000:
@@ -358,8 +374,8 @@ def catalog():
                            sourceRow=source, sourceMembers=match_observation(ids, history[source], links) if source else [],
                            speedOrder=[d["slot"] for d in sorted(defenders, key=lambda d: -d["speed"])],
                            tactic=row["tactic"], plan=row["plan"]))
-    if [s["stage"] for s in stages] != list(range(1, 131)):
-        raise ValueError("Expected stages 1 through 130 exactly once and in order")
+    if [s["stage"] for s in stages] != list(range(1, 201)):
+        raise ValueError("Expected stages 1 through 200 exactly once and in order")
     if {s["sourceRow"] for s in stages[:100]} != set(range(1, 101)):
         raise ValueError("Each historical source must occur once across the first 100 stages")
     return dict(ranks=ranks, builds=list(designer.builds.values()), stages=stages)

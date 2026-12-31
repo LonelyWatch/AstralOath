@@ -33,19 +33,25 @@ namespace AstralOath.Client.Tests
         }
         sealed class Replies : HttpMessageHandler
         {
-            internal int Writes;
-            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            internal int Writes, TowerStage = 1, TowerMaxStage = 100;
+            internal Newtonsoft.Json.Linq.JObject LastAction;
+            // 参数 request 为模拟请求，token 为取消令牌。返回只在内存中生成的 GM 快照响应任务。
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
-                if (request.Method == HttpMethod.Post) Writes++;
+                if (request.Method == HttpMethod.Post)
+                {
+                    LastAction = Newtonsoft.Json.Linq.JObject.Parse(await request.Content.ReadAsStringAsync());
+                    Writes++;
+                }
                 var resources = Enumerable.Range(0, 35).Select(index => new { key = "resource" + index, value = index, name = "资源" + index, icon = "gold", rarity = 1 }).Cast<object>()
                     .Concat(new[] { new { key = "ma_m8011", value = 0, name = "初始企鹅", icon = "icon_ma_m8011", rarity = 2 },
                         new { key = "ma_m8021", value = 0, name = "老练企鹅", icon = "icon_ma_m8021", rarity = 3 },
                         new { key = "ma_m8031", value = 0, name = "传说企鹅", icon = "icon_ma_m8031", rarity = 4 },
                         new { key = "reforge_crystal", value = 0, name = "星辉熔晶", icon = "reforge_crystal", rarity = 5 } });
                 string json = JsonConvert.SerializeObject(new { playerId = "local-owner", realmId = "undying-memory", resources,
-                    heroes = Enumerable.Range(0, 40).Select(index => "hero" + index), artifacts = new string[0], equipment = new string[0], towerStage = 1, towerMaxStage = 100,
+                    heroes = Enumerable.Range(0, 40).Select(index => "hero" + index), artifacts = new string[0], equipment = new string[0], towerStage = TowerStage, towerMaxStage = TowerMaxStage,
                     owned = new[] { new { kind = "hero", key = "hero20", count = 7 } } });
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
             }
         }
         sealed class Fixture : IDisposable
@@ -82,6 +88,45 @@ namespace AstralOath.Client.Tests
             internal void Click(string key) => Map.Require<GameButton>(key).onClick.Invoke();
             internal GameButton[] Rows => Map.Require<ScrollRect>("items").content.GetComponentsInChildren<GameButton>().Where(button => button.gameObject.activeSelf).ToArray();
             public void Dispose() { Windows.Dispose(); Owner.Dispose(); api.Dispose(); Object.DestroyImmediate(Canvas); }
+        }
+
+        /// <summary>无参数，返回验证旧服和新服跳关上限、越界拦截与实际请求值的测试协程。</summary>
+        [UnityTest]
+        public IEnumerator TowerSkipAccepts200AndHonorsServerMaximum()
+        {
+            foreach (int maximum in new[] { 130, 200 })
+            {
+                using var fixture = new Fixture();
+                fixture.Handler.TowerStage = 130;
+                fixture.Handler.TowerMaxStage = maximum;
+                yield return fixture.Open();
+                fixture.Map.Require<TMPro.TMP_InputField>("filter").text = "towerStage";
+                yield return null;
+                fixture.Rows.Single().onClick.Invoke();
+                var amount = fixture.Map.Require<TMPro.TMP_InputField>("amount");
+                var increase = fixture.Map.Require<BindingMap>("amountControl").Require<GameButton>("increase");
+                Assert.That(amount.text, Is.EqualTo("130"));
+                Assert.That(increase.interactable, Is.EqualTo(maximum > 130));
+                if (maximum > 130)
+                {
+                    increase.onClick.Invoke();
+                    Assert.That(amount.text, Is.EqualTo("131"));
+                }
+                amount.text = (maximum + 1).ToString();
+                fixture.Click("submit");
+                yield return null;
+                Assert.That(fixture.Handler.Writes, Is.Zero, "超过服务端关卡上限的请求不应发出");
+                amount.text = (maximum - 1).ToString();
+                increase.onClick.Invoke();
+                Assert.That(amount.text, Is.EqualTo(maximum.ToString()));
+                Assert.That(increase.interactable, Is.False);
+                fixture.Click("submit");
+                yield return Until(() => fixture.Handler.Writes == 1);
+                var sent = fixture.Handler.LastAction;
+                Assert.That((string)sent["action"], Is.EqualTo("towerSkip"));
+                Assert.That((string)sent["key"], Is.EqualTo("stage"));
+                Assert.That((int)sent["value"], Is.EqualTo(maximum));
+            }
         }
 
         [UnityTest]

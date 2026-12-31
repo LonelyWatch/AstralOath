@@ -79,7 +79,7 @@ public sealed class GmProgressTests
         finally { await Delete(database, player); }
     }
 
-    // 无参数。返回 Task，验证跳关仅影响本人的开放进度且不产生首通和奖励。
+    /// <summary>无参数，返回 Task。验证本人可开发跳关至 131 和 200，回退请求不降进度，越界拒绝且不发奖励。</summary>
     [MySqlFact]
     public async Task TowerSkipOnlyUnlocksThisPlayersConfiguredStageWithoutCreatingClearsOrRewards()
     {
@@ -94,14 +94,15 @@ public sealed class GmProgressTests
         try
         {
             var gm = await owner.GetFromJsonAsync<JsonElement>(Route, ct);
+            Assert.Equal(200, gm.GetProperty("towerMaxStage").GetInt32());
             var before = await owner.GetFromJsonAsync<JsonElement>("/api/arena/tower", ct);
             var strangerBefore = await stranger.GetFromJsonAsync<JsonElement>("/api/arena/tower", ct);
-            var action = new { requestId = Guid.NewGuid().ToString("N"), action = "towerSkip", key = "stage", value = 37 };
+            var action = new { requestId = Guid.NewGuid().ToString("N"), action = "towerSkip", key = "stage", value = 131 };
             foreach (var response in await Task.WhenAll(owner.PostAsJsonAsync(Route + "/actions", action, ct), owner.PostAsJsonAsync(Route + "/actions", action, ct)))
                 using (response) response.EnsureSuccessStatusCode();
-            using var conflict = await owner.PostAsJsonAsync(Route + "/actions", action with { value = 38 }, ct);
+            using var conflict = await owner.PostAsJsonAsync(Route + "/actions", action with { value = 132 }, ct);
             Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
-            foreach (int invalid in new[] { 0, 131 })
+            foreach (int invalid in new[] { 0, 201 })
             {
                 using var rejected = await owner.PostAsJsonAsync(Route + "/actions", action with { requestId = Guid.NewGuid().ToString("N"), value = invalid }, ct);
                 Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
@@ -109,26 +110,33 @@ public sealed class GmProgressTests
             using var foreign = await owner.PostAsJsonAsync(Route + "/actions", new { requestId = Guid.NewGuid().ToString("N"), action = "towerSkip", key = "stage", value = 40, playerId = other }, ct);
             Assert.Equal(HttpStatusCode.BadRequest, foreign.StatusCode);
             var after = await owner.GetFromJsonAsync<JsonElement>("/api/arena/tower", ct);
-            Assert.Equal(37, after.GetProperty("currentStage").GetInt32());
+            Assert.Equal(131, after.GetProperty("currentStage").GetInt32());
             Assert.Equal(before.GetProperty("highestCleared").GetInt32(), after.GetProperty("highestCleared").GetInt32());
-            foreach (string field in new[] { "rankId", "flags", "conquestPoints", "gold", "crystals", "playerRank", "winStreak" })
+            foreach (string field in new[] { "rankId", "division", "score", "flags", "conquestPoints", "gold", "crystals", "playerRank", "winStreak" })
                 Assert.Equal(before.GetProperty(field).ToString(), after.GetProperty(field).ToString());
             var stages = after.GetProperty("stages").EnumerateArray().ToArray();
-            Assert.True(stages.Single(row => row.GetProperty("stage").GetInt32() == 37).GetProperty("unlocked").GetBoolean());
-            Assert.False(stages.Single(row => row.GetProperty("stage").GetInt32() == 38).GetProperty("unlocked").GetBoolean());
+            Assert.True(stages.Single(row => row.GetProperty("stage").GetInt32() == 131).GetProperty("unlocked").GetBoolean());
+            Assert.False(stages.Single(row => row.GetProperty("stage").GetInt32() == 132).GetProperty("unlocked").GetBoolean());
             Assert.All(stages, row => Assert.False(row.GetProperty("cleared").GetBoolean()));
             var otherAfter = await stranger.GetFromJsonAsync<JsonElement>("/api/arena/tower", ct);
             Assert.Equal(strangerBefore.GetProperty("currentStage").GetInt32(), otherAfter.GetProperty("currentStage").GetInt32());
+            using var last = await owner.PostAsJsonAsync(Route + "/actions", action with { requestId = Guid.NewGuid().ToString("N"), value = 200 }, ct);
+            last.EnsureSuccessStatusCode();
             using var lower = await owner.PostAsJsonAsync(Route + "/actions", action with { requestId = Guid.NewGuid().ToString("N"), value = 12 }, ct);
             lower.EnsureSuccessStatusCode();
             var unchanged = await owner.GetFromJsonAsync<JsonElement>(Route, ct);
-            Assert.Equal(37, unchanged.GetProperty("towerStage").GetInt32());
-            Assert.Equal(130, unchanged.GetProperty("towerMaxStage").GetInt32());
+            Assert.Equal(200, unchanged.GetProperty("towerStage").GetInt32());
+            Assert.Equal(200, unchanged.GetProperty("towerMaxStage").GetInt32());
+            var full = await owner.GetFromJsonAsync<JsonElement>("/api/arena/tower", ct);
+            Assert.Equal(200, full.GetProperty("currentStage").GetInt32());
+            Assert.Equal(0, full.GetProperty("score").GetInt32());
+            Assert.Equal(before.GetProperty("flags").GetInt32(), full.GetProperty("flags").GetInt32());
+            Assert.All(full.GetProperty("stages").EnumerateArray(), row => Assert.True(row.GetProperty("unlocked").GetBoolean()));
             await using var db = new MySqlConnection(database); await db.OpenAsync(ct);
             using var rows = new MySqlCommand("SELECT (SELECT COUNT(*) FROM arena_tower_clear WHERE player_id=@player),(SELECT COUNT(*) FROM arena_tower_battle WHERE player_id=@player),(SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@player AND operation='development.gm.towerSkip')", db);
             rows.Parameters.AddWithValue("@player", player);
             await using var reader = await rows.ExecuteReaderAsync(ct); Assert.True(await reader.ReadAsync(ct));
-            Assert.Equal(0, reader.GetInt32(0)); Assert.Equal(0, reader.GetInt32(1)); Assert.Equal(2, reader.GetInt32(2));
+            Assert.Equal(0, reader.GetInt32(0)); Assert.Equal(0, reader.GetInt32(1)); Assert.Equal(3, reader.GetInt32(2));
         }
         finally { await Delete(database, player, other); }
     }

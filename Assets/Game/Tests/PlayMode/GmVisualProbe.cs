@@ -34,7 +34,8 @@ namespace AstralOath.Client.Tests
             internal readonly string[] Equipment = { "training_speed_weapon", "training_critical_weapon" };
             internal readonly Dictionary<string, int> Owned = new Dictionary<string, int>();
             internal readonly HashSet<string> Requests = new HashSet<string>();
-            internal int TowerStage = 1, HeroGrants, TowerWrites;
+            internal const int MaxStage = 200;
+            internal int TowerStage = 130, HeroGrants, TowerWrites;
             internal JObject LastAction;
             internal Catalog(string[] heroes, string[] artifacts)
             {
@@ -53,7 +54,7 @@ namespace AstralOath.Client.Tests
                     int count = (int)LastAction["value"];
                     if (Requests.Add(id))
                     {
-                        if (kind == "towerSkip") { Assert.That(key, Is.EqualTo("stage")); Assert.That(count, Is.InRange(1, 100)); TowerStage = Math.Max(TowerStage, count); TowerWrites++; }
+                        if (kind == "towerSkip") { Assert.That(key, Is.EqualTo("stage")); Assert.That(count, Is.InRange(1, MaxStage)); TowerStage = Math.Max(TowerStage, count); TowerWrites++; }
                         else { Assert.That(kind, Is.EqualTo("hero")); Owned[kind + "/" + key] += count; HeroGrants++; }
                     }
                 }
@@ -65,7 +66,7 @@ namespace AstralOath.Client.Tests
                         new { key = "ma_m8011", value = 0, name = "初始企鹅", icon = "icon_ma_m8011", rarity = 2 },
                         new { key = "ma_m8021", value = 0, name = "老练企鹅", icon = "icon_ma_m8021", rarity = 3 },
                         new { key = "ma_m8031", value = 0, name = "传说企鹅", icon = "icon_ma_m8031", rarity = 4 } },
-                    towerStage = TowerStage, towerMaxStage = 100,
+                    towerStage = TowerStage, towerMaxStage = MaxStage,
                     owned = Owned.Select(pair => new { kind = pair.Key.Split('/')[0], key = pair.Key.Split('/')[1], count = pair.Value })
                 })) };
             }
@@ -130,10 +131,10 @@ namespace AstralOath.Client.Tests
                     Click("artifact"); yield return Settle(); Record("Artifacts", true);
                     Click("equipment"); yield return Settle(); Record("Equipment", true);
                     Click("resources"); map.Require<TMPro.TMP_InputField>("filter").text = locale.Resolve("gm.towerStage"); yield return Settle();
-                    Assert.That(Cards().Length, Is.EqualTo(1)); Cards()[0].onClick.Invoke(); map.Require<TMPro.TMP_InputField>("amount").text = "37"; yield return Settle(); Record("TowerBefore", false);
+                    Assert.That(Cards().Length, Is.EqualTo(1)); Cards()[0].onClick.Invoke(); map.Require<TMPro.TMP_InputField>("amount").text = Catalog.MaxStage.ToString(); yield return Settle(); Record("TowerBefore", false);
                     Click("submit"); yield return Wait(() => handler.TowerWrites == 1); yield return Settle();
-                    Assert.That((string)handler.LastAction["action"], Is.EqualTo("towerSkip")); Assert.That(handler.TowerStage, Is.EqualTo(37));
-                    Assert.That(map.Require<GameText>("selection").text, Does.Contain("37")); Record("TowerAfter", false);
+                    Assert.That((string)handler.LastAction["action"], Is.EqualTo("towerSkip")); Assert.That(handler.TowerStage, Is.EqualTo(Catalog.MaxStage));
+                    Assert.That(map.Require<GameText>("selection").text, Is.EqualTo(string.Format(locale.Resolve("gm.towerHint"), Catalog.MaxStage, Catalog.MaxStage))); Record("TowerAfter", false);
                     void Record(string state, bool pictures)
                     {
                         canvas.Layer(); var current = Cards();

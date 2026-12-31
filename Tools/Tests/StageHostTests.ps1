@@ -1,8 +1,40 @@
 #requires -Version 7.4
-# 参数 Package 为 string 类型，指定专供测试的新预演包目录。输出测试结果，失败时抛出异常。
-param([Parameter(Mandatory)][string]$Package, [string]$CampaignFile)
+# Package 指定预演包目录，CampaignFile 为可选活动配置。VersionOnly 只核对编译后的启动器，无需数据库或完整包。
+# 返回测试摘要，失败时抛出异常。
+param([Parameter(Mandatory)][string]$Package, [string]$CampaignFile, [switch]$VersionOnly)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath $Package).Path
+$expectedMinimum='0.4.3'
+
+# 参数 Path 为启动器 DLL 的完整路径，返回最低客户端版本字符串。仅读取托管元数据，不加载或执行启动器。
+function Read-StageMinimumVersion([string]$Path) {
+    $stream=[IO.File]::OpenRead($Path)
+    try {
+        $pe=[System.Reflection.PortableExecutable.PEReader]::new($stream)
+        try {
+            $metadata=[System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+            foreach ($handle in $metadata.FieldDefinitions) {
+                $field=$metadata.GetFieldDefinition($handle)
+                if ($metadata.GetString($field.Name) -cne 'MinimumPlayer') { continue }
+                $type=$metadata.GetTypeDefinition($field.GetDeclaringType())
+                if ($metadata.GetString($type.Namespace) -cne 'AstralOath.Ops' -or
+                    $metadata.GetString($type.Name) -cne 'Program') { continue }
+                $constant=$metadata.GetConstant($field.GetDefaultValue())
+                if ($constant.TypeCode -ne [System.Reflection.Metadata.ConstantTypeCode]::String) { break }
+                return [Text.Encoding]::Unicode.GetString($metadata.GetBlobBytes($constant.Value))
+            }
+            throw '启动器没有可核验的最低客户端版本。'
+        } finally { $pe.Dispose() }
+    } finally { $stream.Dispose() }
+}
+
+$minimum=Read-StageMinimumVersion (Join-Path $root 'StageHost.dll')
+if ($minimum -cne $expectedMinimum) { throw "最低客户端版本应为 $expectedMinimum，启动器实际为 $minimum。" }
+if ($VersionOnly) {
+    Write-Output "已确认启动器最低客户端版本为 $minimum。未启动服务。"
+    return
+}
+
 $exe=Join-Path $root 'StageHost.exe'
 $state=Join-Path $root 'StageState'
 if (!(Test-Path $exe -PathType Leaf)) {throw '缺少随包启动入口 StageHost.exe'}
@@ -59,7 +91,7 @@ foreach($pass in 1..$passes) {
     if (!$report.Passed -or !$report.Stopped -or $report.Migrations -ne $migrations -or
         $report.Banners -ne $banners -or $report.Campaigns -ne $expectedCampaigns -or $report.Players -ne 0 -or $report.Accounts -ne 0 -or
         !$report.UnknownLoginRejected -or
-        !$report.AdminLogin -or $report.Database -notlike '8.4.*' -or $report.MinimumVersion -ne '0.4.2') {throw '服务、管理页或独立库检查未通过'}
+        !$report.AdminLogin -or $report.Database -notlike '8.4.*' -or $report.MinimumVersion -cne $expectedMinimum) {throw '服务、管理页或独立库检查未通过'}
     if ($CampaignFile -and $pass -gt 1 -and ((Test-Path -LiteralPath $pending) -or
         $report.CampaignsAdded -ne $(if ($pass -eq 2) { 5 } else { 0 }))) { throw '活动没有按预期幂等完成' }
     $fingerprint=(Get-FileHash "$state/Access.txt").Hash

@@ -13,12 +13,13 @@ public sealed class ArenaTowerTests
 {
     private const string Tower = "/api/arena/tower";
 
-    // 无参数，返回 void。校验全部关卡每胜固定发放二十点基础征服点。
+    /// <summary>无参数，返回 void。核对普通竞技场和开发跳关的共同上限，以及每一关的基础征服点。</summary>
     [Fact]
     public void EveryStageAwardsTwentyBaseConquestPoints()
     {
         var stages = new TowerCatalog().Stages;
-        Assert.Equal(130, stages.Length);
+        Assert.Equal(200, stages.Length);
+        Assert.Equal(200, GmTowerProgress.MaxStage);
         foreach (var stage in stages)
             Assert.Equal(20, stage.Reward);
     }
@@ -76,7 +77,7 @@ public sealed class ArenaTowerTests
         Assert.False(JsonSerializer.SerializeToElement(room.Read(0), TowerCatalog.Json).TryGetProperty("openingSnapshot", out _));
     }
 
-    // 无参数，检查塔中满装队伍四名英雄均不同且套装完整。返回 void。
+    /// <summary>无参数，返回 void。校验 200 关全部守方、套装、原末关衔接与越界拒绝。</summary>
     [Fact]
     public void FullyEquippedTowerHasFourDistinctHeroesAndNoBrokenSets()
     {
@@ -85,8 +86,13 @@ public sealed class ArenaTowerTests
         Assert.Equal(60, tower.Stage(100).Level);
         Assert.Equal(60, tower.Stage(101).Level);
         Assert.Equal(60, tower.Stage(130).Level);
-        var unknown = Assert.Throws<EntryProblem>(() => tower.Stage(131));
-        Assert.Equal((404, "tower_stage_not_found"), (unknown.Status, unknown.Code));
+        Assert.Equal(60, tower.Stage(131).Level);
+        Assert.Equal(60, tower.Stage(200).Level);
+        foreach (int number in new[] { 0, 201 })
+        {
+            var unknown = Assert.Throws<EntryProblem>(() => tower.Stage(number));
+            Assert.Equal((404, "tower_stage_not_found"), (unknown.Status, unknown.Code));
+        }
         var sets = new HashSet<string>();
         var (data, _) = ArenaBattleCatalog.ReadEmbeddedCatalog();
         var skills = data.skills.ToLookup(s => s.heroId);
@@ -149,18 +155,24 @@ public sealed class ArenaTowerTests
         }
     }
 
-    // 无参数，验证初始段位每周奖励及全部首通积分达到白银 IV。返回 void。
+    /// <summary>无参数，返回 void。验证初始周奖、旧末关段位及新开放四档的积分、晋阶奖和周奖。</summary>
     [Fact]
-    public void InitialDivisionHasWeeklyRewardsOnlyAndAllStagesReachSilverIV()
+    public void InitialDivisionHasWeeklyRewardsOnlyAndAllStagesReachGoldV()
     {
         var tower = new TowerCatalog();
         Assert.Equal(new TowerRank("bronze", 5, 0, 0, 150, 25), tower.RankAt(0));
-        Assert.Equal(1300, tower.Stages.Length * TowerCatalog.ScorePerClear);
+        Assert.Equal(10, TowerCatalog.ScorePerClear);
+        Assert.Equal(2000, tower.Stages.Length * TowerCatalog.ScorePerClear);
         foreach (int clears in new[] { 100, 101, 119 })
             Assert.Equal(new TowerRank("silver", 5, 1000, 120, 225, 40), tower.RankAt(clears * TowerCatalog.ScorePerClear));
-        foreach (int clears in new[] { 120, 130 })
+        foreach (int clears in new[] { 120, 130, 131, 139 })
             Assert.Equal(new TowerRank("silver", 4, 1200, 120, 240, 43), tower.RankAt(clears * TowerCatalog.ScorePerClear));
         Assert.Equal(480, tower.Ranks.Where(r => r.RequiredScore <= 1300).Sum(r => r.Skystones));
+        Assert.Equal(new TowerRank("silver", 3, 1400, 120, 255, 46), tower.RankAt(140 * TowerCatalog.ScorePerClear));
+        Assert.Equal(new TowerRank("silver", 2, 1600, 120, 270, 49), tower.RankAt(160 * TowerCatalog.ScorePerClear));
+        Assert.Equal(new TowerRank("silver", 1, 1800, 120, 285, 52), tower.RankAt(180 * TowerCatalog.ScorePerClear));
+        Assert.Equal(new TowerRank("gold", 5, 2000, 180, 300, 55), tower.RankAt(200 * TowerCatalog.ScorePerClear));
+        Assert.Equal(1020, tower.Ranks.Where(r => r.RequiredScore <= 2000).Sum(r => r.Skystones));
     }
 
     [Fact]
@@ -193,7 +205,7 @@ public sealed class ArenaTowerTests
         Assert.Equal(expected[^1], tower.RankAt(int.MaxValue));
     }
 
-    // 无参数。返回 Task，完成时已检验初始英雄可挑战首关且他人不能越权访问或跳关。
+    /// <summary>无参数，返回 Task。检查首次访问返回完整的 200 关列表，初始英雄可挑战首关且他人不能越权访问或跳关。</summary>
     [MySqlFact]
     public async Task FirstStageCanStartWithStartersAndOtherPlayersCannotReadOrSkipIt()
     {
@@ -202,7 +214,7 @@ public sealed class ArenaTowerTests
         var (second, _) = await f.Guest(); using var other = second;
         var list = await SocialFixture.Get(player, Tower);
         Assert.Equal(1, list.GetProperty("currentStage").GetInt32());
-        Assert.Equal(130, list.GetProperty("stages").GetArrayLength());
+        Assert.Equal(200, list.GetProperty("stages").GetArrayLength());
         var ids = InventoryTests.AssertStarters(await InventoryTests.Read(player, default));
         var body = new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { ids[0], "", ids[1], ids[2] } };
         Assert.Equal(HttpStatusCode.NotFound, (await player.PostAsJsonAsync(Tower + "/stages/1/quick", body)).StatusCode);
@@ -329,18 +341,14 @@ public sealed class ArenaTowerTests
         Assert.Equal(38, (await SocialFixture.Get(client, Tower)).GetProperty("conquestPoints").GetInt64());
     }
 
-    // 无参数，返回 Task。满连胜时第 100 关发放二十点基础及五点加成并开放第 101 关，终局重试不重复入账。
-    [MySqlFact]
-    public async Task SeventhVictoryAtStage100CreditsTwentyFivePointsExactlyOnce()
+    /// <summary>仅为测试进攻者配备武器，预设六连胜，不改真实守方和胜利奖励。</summary>
+    /// <param name="player">HttpClient，已登录测试玩家的客户端。</param>
+    /// <param name="playerId">string，测试玩家编号。</param>
+    /// <param name="hero">string，将佩戴测试武器的英雄实例编号。</param>
+    /// <returns>Task，完成时武器和连胜数据已在测试库中提交。</returns>
+    private static async Task PrepareWinStreak(HttpClient player, string playerId, string hero)
     {
-        await using var f = await SocialFixture.Create();
-        var (account, playerId) = await f.Guest(); using var player = account;
-        string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
-        await SocialFixture.Post(player, "/api/development/gm/actions", new
-            { requestId = SocialFixture.Id(), action = "towerSkip", key = "stage", value = 100 });
         await SocialFixture.Get(player, "/api/inventory/equipment");
-
-        // Only boost the test attacker. Stage 100 keeps its actual defenders, level and reward.
         await using (var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")))
         {
             await db.OpenAsync();
@@ -361,6 +369,18 @@ public sealed class ArenaTowerTests
             await setup.ExecuteNonQueryAsync();
             await tx.CommitAsync();
         }
+    }
+
+    /// <summary>无参数，返回 Task。满连胜时第 100 关发放二十点基础及五点加成并开放第 101 关，终局重试不重复入账。</summary>
+    [MySqlFact]
+    public async Task SeventhVictoryAtStage100CreditsTwentyFivePointsExactlyOnce()
+    {
+        await using var f = await SocialFixture.Create();
+        var (account, playerId) = await f.Guest(); using var player = account;
+        string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
+        await SocialFixture.Post(player, "/api/development/gm/actions", new
+            { requestId = SocialFixture.Id(), action = "towerSkip", key = "stage", value = 100 });
+        await PrepareWinStreak(player, playerId, hero);
         var before = await SocialFixture.Get(player, Tower);
         Assert.Equal(6, before.GetProperty("winStreak").GetInt32());
         Assert.Equal(5, before.GetProperty("nextWinBonus").GetInt32());
@@ -632,21 +652,29 @@ public sealed class ArenaTowerTests
         Assert.Equal(0, (await SocialFixture.Get(other, Tower)).GetProperty("crystals").GetInt64());
     }
 
-    /// <summary>无参数，返回 Task。验证 130 关上限、银 IV 晋阶的幂等领奖、末关重打和越界请求不扣旗帜。</summary>
+    /// <summary>无参数，返回 Task。验证旧进度挑战 131 并胜利后解锁 132，保留银牌 IV 奖励，跳关和跨关复用请求均不扣旗。</summary>
     [MySqlFact]
-    public async Task LastStageCanBeReplayedWithoutOpeningStage131OrHigherDivisions()
+    public async Task OriginalTowerProgressOpensStage131AndWinningItPreservesSilverRewards()
     {
         await using var f = await SocialFixture.Create();
         var (account, playerId) = await f.Guest(); using var player = account;
         string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
         await SeedHistoricalClears(playerId, 1, 130);
+        await PrepareWinStreak(player, playerId, hero);
         var page = await SocialFixture.Get(player, Tower);
         Assert.Equal(130, page.GetProperty("highestCleared").GetInt32());
-        Assert.Equal(130, page.GetProperty("currentStage").GetInt32());
+        Assert.Equal(131, page.GetProperty("currentStage").GetInt32());
         Assert.Equal(1300, page.GetProperty("score").GetInt32());
         Assert.Equal("silver", page.GetProperty("rankId").GetString());
         Assert.Equal(4, page.GetProperty("division").GetInt32());
-        Assert.All(page.GetProperty("stages").EnumerateArray(), stage => Assert.True(stage.GetProperty("cleared").GetBoolean()));
+        var stages = page.GetProperty("stages").EnumerateArray().ToArray();
+        Assert.Equal(200, stages.Length);
+        Assert.All(stages, row =>
+        {
+            int stage = row.GetProperty("stage").GetInt32();
+            Assert.Equal(stage <= 130, row.GetProperty("cleared").GetBoolean());
+            Assert.Equal(stage <= 131, row.GetProperty("unlocked").GetBoolean());
+        });
         const string claim = Tower + "/ranks/silver/4/claim";
         var claimed = await SocialFixture.Post(player, claim, new { });
         Assert.True(claimed.GetProperty("ranks")[6].GetProperty("claimed").GetBoolean());
@@ -654,15 +682,91 @@ public sealed class ArenaTowerTests
         using var next = await player.PostAsync(Tower + "/ranks/silver/3/claim", null);
         Assert.Equal(HttpStatusCode.Conflict, next.StatusCode);
         var body = new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { hero } };
-        using var invalid = await player.PostAsJsonAsync(Tower + "/stages/131/challenge", body);
-        Assert.Equal(HttpStatusCode.NotFound, invalid.StatusCode);
+        using var locked = await player.PostAsJsonAsync(Tower + "/stages/132/challenge", body);
+        Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
+        Assert.Equal("tower_stage_locked", (await locked.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
         int flags = page.GetProperty("flags").GetInt32();
         Assert.Equal(flags, (await SocialFixture.Get(player, Tower)).GetProperty("flags").GetInt32());
-        var replay = await SocialFixture.Post(player, Tower + "/stages/130/challenge", body);
-        Assert.False(string.IsNullOrEmpty(replay.GetProperty("roomId").GetString()));
+        var attempt = await SocialFixture.Post(player, Tower + "/stages/131/challenge", body);
+        var retry = await SocialFixture.Post(player, Tower + "/stages/131/challenge", body);
+        Assert.Equal(attempt.GetProperty("roomId").GetString(), retry.GetProperty("roomId").GetString());
+        using var conflict = await player.PostAsJsonAsync(Tower + "/stages/130/challenge", body);
+        Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+        Assert.Equal("request_conflict", (await conflict.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
         var after = await SocialFixture.Get(player, Tower);
         Assert.Equal(flags - 1, after.GetProperty("flags").GetInt32());
         Assert.Equal(1300, after.GetProperty("score").GetInt32());
+
+        await Win(player, attempt);
+        var reward = await SocialFixture.Get(player, RewardPath(attempt));
+        AssertReward(reward, 131, 20, 5, 7);
+        AssertScore(reward, 1300, 10);
+        var won = await SocialFixture.Get(player, Tower);
+        Assert.Equal(131, won.GetProperty("highestCleared").GetInt32());
+        Assert.Equal(132, won.GetProperty("currentStage").GetInt32());
+        Assert.Equal(1310, won.GetProperty("score").GetInt32());
+        Assert.Equal(120, won.GetProperty("crystals").GetInt64());
+        Assert.Equal(flags - 1, won.GetProperty("flags").GetInt32());
+    }
+
+    /// <summary>无参数，返回 Task。验证金牌 V 的首次晋阶、四档幂等奖励、末关重打与越界不扣旗。</summary>
+    [MySqlFact]
+    public async Task Stage200AwardsGoldVOnceAndCanBeReplayedButStage201IsRejected()
+    {
+        await using var f = await SocialFixture.Create();
+        var (account, playerId) = await f.Guest(); using var player = account;
+        string hero = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
+        await SeedHistoricalClears(playerId, 1, 199);
+        await PrepareWinStreak(player, playerId, hero);
+        var before = await SocialFixture.Get(player, Tower);
+        Assert.Equal(199, before.GetProperty("highestCleared").GetInt32());
+        Assert.Equal(200, before.GetProperty("currentStage").GetInt32());
+        Assert.Equal(1990, before.GetProperty("score").GetInt32());
+        Assert.Equal("silver", before.GetProperty("rankId").GetString());
+        Assert.Equal(1, before.GetProperty("division").GetInt32());
+        using var early = await player.PostAsync(Tower + "/ranks/gold/5/claim", null);
+        Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+
+        var body = new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { hero } };
+        const string challenge = Tower + "/stages/200/challenge";
+        var first = await SocialFixture.Post(player, challenge, body);
+        await Win(player, first);
+        var reward = await SocialFixture.Get(player, RewardPath(first));
+        AssertReward(reward, 200, 20, 5, 7);
+        AssertScore(reward, 1990, 10, 180);
+        var page = await SocialFixture.Get(player, Tower);
+        Assert.Equal(200, page.GetProperty("highestCleared").GetInt32());
+        Assert.Equal(200, page.GetProperty("currentStage").GetInt32());
+        Assert.Equal(2000, page.GetProperty("score").GetInt32());
+        Assert.Equal("gold", page.GetProperty("rankId").GetString());
+        Assert.Equal(5, page.GetProperty("division").GetInt32());
+        Assert.All(page.GetProperty("stages").EnumerateArray(), stage => Assert.True(stage.GetProperty("cleared").GetBoolean()));
+        Assert.Equal(0, page.GetProperty("crystals").GetInt64());
+        foreach (var (path, balance) in new[] { ("silver/3", 120), ("silver/2", 240), ("silver/1", 360), ("gold/5", 540) })
+        {
+            string claim = Tower + "/ranks/" + path + "/claim";
+            Assert.Equal(balance, (await SocialFixture.Post(player, claim, new { })).GetProperty("crystals").GetInt64());
+            Assert.Equal(balance, (await SocialFixture.Post(player, claim, new { })).GetProperty("crystals").GetInt64());
+        }
+        using var next = await player.PostAsync(Tower + "/ranks/gold/4/claim", null);
+        Assert.Equal(HttpStatusCode.Conflict, next.StatusCode);
+        using var invalid = await player.PostAsJsonAsync(Tower + "/stages/201/challenge", body with { requestId = SocialFixture.Id() });
+        Assert.Equal(HttpStatusCode.NotFound, invalid.StatusCode);
+        Assert.Equal("tower_stage_not_found", (await invalid.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(before.GetProperty("flags").GetInt32() - 1, (await SocialFixture.Get(player, Tower)).GetProperty("flags").GetInt32());
+        var replay = await SocialFixture.Post(player, challenge, body with { requestId = SocialFixture.Id() });
+        await Win(player, replay);
+        var repeat = await SocialFixture.Get(player, RewardPath(replay));
+        AssertReward(repeat, 200, 20, 5, 8);
+        AssertScore(repeat, 2000, 0);
+        var after = await SocialFixture.Get(player, Tower);
+        Assert.Equal(2000, after.GetProperty("score").GetInt32());
+        Assert.Equal(200, after.GetProperty("currentStage").GetInt32());
+        Assert.Equal(50, after.GetProperty("conquestPoints").GetInt64());
+        Assert.Equal(before.GetProperty("flags").GetInt32() - 2, after.GetProperty("flags").GetInt32());
+        Assert.Equal(540, after.GetProperty("crystals").GetInt64());
+        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM arena_tower_clear WHERE first_battle_id=@p AND stage=200", first.GetProperty("roomId").GetString()!));
+        Assert.Equal(4, await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='arena.tower.claim_rank'", playerId));
     }
 
     [MySqlFact]
@@ -695,7 +799,7 @@ public sealed class ArenaTowerTests
         Assert.Equal(1_000_000_000, accepted.GetProperty("crystals").GetInt64());
     }
 
-    // 无参数。返回 Task，验证段位奖励手动领取、重试和重启后保持单次入账。
+    /// <summary>无参数，返回 Task。按页面关卡总数核对晋阶门槛，验证手动领奖、重试和重启后保持单次入账。</summary>
     [MySqlFact]
     public async Task RankRewardsRequireManualClaimAndOnlyCreditOnceAcrossRetriesAndRestarts()
     {
@@ -715,7 +819,7 @@ public sealed class ArenaTowerTests
         Assert.Equal(HttpStatusCode.Conflict, (await player.PostAsync(Tower + "/ranks/bronze/5/claim", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await player.PostAsync(claim, null)).StatusCode);
         int clears = (threshold - initial.GetProperty("score").GetInt32()) / 10;
-        Assert.InRange(clears, 2, 130);
+        Assert.InRange(clears, 2, initial.GetProperty("stages").GetArrayLength());
         // Simulate historical first clears with a hole: the next win on stage 1 must count.
         await SeedHistoricalClears(playerId, 2, clears);
         var before = await SocialFixture.Get(player, Tower);

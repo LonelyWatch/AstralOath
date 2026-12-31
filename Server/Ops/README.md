@@ -2,6 +2,14 @@
 
 本工具用于补发金币副本基础奖励翻倍前的历史差额。可在新版正式服运行时操作。请使用开服时的 Windows 账户，保持开服窗口运行。
 
+## 核对最低客户端版本
+
+本版双端最低客户端版本为 `0.4.3`。R86 与 R87 共用的 `0.4.2` 客户端需先覆盖安装新版，单独更新资源无法升级启动层。请在切换服务端之前备好两端安装包。
+
+1. 核对待发程序目录中的 `StageHost.dll`。在仓库根目录使用 PowerShell 7.4 或更高版本运行 `./Tools/Tests/StageHostTests.ps1 -Package 'D:\待检目录' -VersionOnly`，将路径替换为本次编译输出或解压后的程序目录。此模式只读取程序集元数据，不执行程序，不读写实例。
+2. 正式包由 `Start.cmd` 调用 `StageHost.exe --live`。启动器为游戏进程设置 `Entry__MinimumAppVersion`，启动检查和 `Receipt.json` 的 `MinimumVersion` 使用同一值。升级时须包含重新构建的启动器。仅替换游戏程序集、管理页或资源清单不会更改此门槛。
+3. 在隔离环境启动后检查 `GET /api/entry/version` 的 `minimumAppVersion` 应为 `0.4.3`。旧客户端须先出现版本过低提示，新客户端可继续检查资源。若在检查版本后才切换服务，`POST /api/entry/select-realm` 仍会以 HTTP 426 和 `client_update_required` 拒绝旧版本申请。
+
 ## 启动新版服务端
 
 1. 获取包含 `Start.cmd`、`GoldMakeup.cmd`、`GoldMakeup.ps1` 及 `Files.sha256` 的完整新版程序包。按交付说明核对摘要，在服务器上解压到全新目录，不要覆盖运行中的目录。若尚未完成首次配置，请先查看[双击启动说明](../../Docs/Delivery/IpTls.md#双击启动)。

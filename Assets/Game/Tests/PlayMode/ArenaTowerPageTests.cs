@@ -110,6 +110,150 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator TieriaShowsAnAnimatedModelAfterTakingAnOwnedSeat() => Exercise("c3021");
 
+        // 读取与服务端共用的正式关卡表，按阵位生成对手。无参数，返回尚未注入玩家进度的竞技场页面数据。
+        private static TowerPageDto ReadPage()
+        {
+            var catalog=JsonUtility.FromJson<TowerCatalog>(File.ReadAllText(FindTowerTable()));
+            return new TowerPageDto { ranks=catalog.ranks, stages=catalog.stages.Select(stage=>
+            {
+                var team=stage.defenders.OrderBy(hero=>hero.slot).ToArray();
+                return new TowerStageDto { stage=stage.stage,level=stage.level,reward=stage.reward,
+                    heroIds=team.Select(hero=>hero.heroId).ToArray(), heroStars=team.Select(hero=>hero.stars).ToArray(),
+                    heroAwakenings=team.Select(hero=>hero.awakenings).ToArray() };
+            }).ToArray() };
+        }
+
+        // 验证原末关前后与新末关前后四种服务端快照。无参数，返回等待页面打开与领奖的测试协程。
+        [UnityTest]
+        public IEnumerator ExpansionUsesTheServerRangeAndUnlocksGoldFive()
+        {
+            var table = ReadPage();
+            CollectionAssert.AreEqual(Enumerable.Range(1, 200), table.stages.Select(stage => stage.stage));
+            var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
+            var registry = new UIViewRegistry();
+            registry.Register<ArenaTower>();
+            var assets = new Assets();
+            using var lifetime = new BindingScope(default);
+            var characters = TestArt.Open(lifetime);
+            var labels = ArenaLabels.LoadAsync(assets, lifetime, "zh-Hans", "ja");
+            while (!labels.IsCompleted) yield return null;
+            var locale = labels.GetAwaiter().GetResult();
+            var size = ArenaReferenceCapture.Size(1920, 900);
+            var output = Environment.GetEnvironmentVariable("ASTRAL_TOWER_CAPTURE_DIR");
+
+            foreach (int cleared in new[] { 129, 130, 199, 200 })
+            {
+                table.highestCleared = cleared;
+                table.currentStage = Math.Min(cleared + 1, table.stages.Length);
+                table.playerRank = table.opponentRank = 70;
+                table.flags = 5;
+                table.playerName = "试炼者";
+                table.scorePerClear = 10;
+                table.score = cleared * table.scorePerClear;
+                var tier = table.ranks.Last(rank => rank.requiredScore <= table.score);
+                table.rankId = tier.rankId;
+                table.division = tier.division;
+                foreach (var stage in table.stages)
+                {
+                    stage.cleared = stage.stage <= cleared;
+                    stage.unlocked = stage.stage <= table.currentStage;
+                }
+                // 模拟已领取银牌及以下的历史奖励，以便单独检查金牌首达红点。
+                foreach (var rank in table.ranks)
+                    rank.claimed = rank.skystones > 0 && rank.requiredScore <= Math.Min(table.score, 1800);
+
+                using var render = new AnchorRenderScope(size);
+                using var life = new BindingScope(lifetime.Token);
+                using var windows = new WindowCoordinator(life.Token);
+                var opening = registry.CreateAsync<ArenaTower>(assets, render.Root.transform, life);
+                while (!opening.IsCompleted) yield return null;
+                var view = opening.GetAwaiter().GetResult();
+                var binder = new ArenaTowerBinder(view, locale, windows, _ => Task.FromResult(table),
+                    null, null, null, characters, () => Task.CompletedTask, () => Task.CompletedTask,
+                    () => Task.CompletedTask, _ => { }, draftArt: art);
+                int requests = 0, walletUpdates = 0;
+                binder.ClaimRank = (id, division, _) =>
+                {
+                    requests++;
+                    var copy = JsonUtility.FromJson<TowerPageDto>(JsonUtility.ToJson(table));
+                    var prize = copy.ranks.Single(rank => rank.rankId == id && rank.division == division);
+                    prize.claimed = true;
+                    copy.crystals += prize.skystones;
+                    return Task.FromResult(copy);
+                };
+                binder.RefreshAccountWallet = _ => walletUpdates++;
+                var show = windows.ShowPageAsync(binder.OpenAsync);
+                while (!show.IsCompleted) yield return null;
+                show.GetAwaiter().GetResult();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var page = view.Root.GetComponent<BindingMap>();
+                var list = page.Require<ScrollRect>("list");
+
+                // 参数 stage 为关卡号，返回当前可见列表池中对应的绑定行。
+                BindingMap Row(int stage) => list.content.Cast<Transform>().Where(node => node.gameObject.activeSelf)
+                    .Select(node => node.GetComponent<BindingMap>())
+                    .Single(row => row.Require<GameText>("label").text == string.Format(locale.Resolve("tower.stage"), stage));
+
+                // 参数 name 为截图状态名，无返回值。常规测试未配置输出目录时不写图片。
+                void Capture(string name)
+                {
+                    if (string.IsNullOrWhiteSpace(output) || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+                    render.Layer();
+                    Canvas.ForceUpdateCanvases();
+                    render.Capture(new AnchorRenderScope.Frame { state = name, crop = new Rect(0, 0, size.x, size.y) }, output, null);
+                }
+
+                bool finished = cleared == 200;
+                var current = Row(table.currentStage);
+                var rowRect = (RectTransform)current.transform;
+                Assert.That(list.viewport.rect.Contains(list.viewport.InverseTransformPoint(rowRect.TransformPoint(rowRect.rect.center))), Is.True);
+                Assert.That(current.Require<GameObject>("selected").activeSelf, Is.True);
+                Assert.That(current.Require<GameButton>("choose").interactable, Is.True);
+                Assert.That(current.Require<GameButton>("inspect").interactable, Is.EqualTo(finished));
+                Assert.That(page.Require<GameButton>("challenge").interactable, Is.True);
+                Assert.That(page.Require<GameText>("currentStage").text, Is.EqualTo(string.Format(locale.Resolve("tower.target"), table.currentStage)));
+                Assert.That(page.Require<GameText>("stageReward").text.Contains("首通积分 +10"), Is.EqualTo(!finished));
+                Capture(finished ? "Tower200Cleared" : "Tower" + table.currentStage);
+                if (cleared < 199)
+                {
+                    Assert.That(Row(130).Require<GameButton>("inspect").interactable, Is.EqualTo(cleared == 130));
+                    Assert.That(Row(131).Require<GameButton>("choose").interactable, Is.EqualTo(cleared == 130));
+                    Assert.That(Row(table.currentStage + 1).Require<GameButton>("choose").interactable, Is.False);
+                    continue;
+                }
+
+                Assert.That(page.Require<GameText>("rank").text, Is.EqualTo(finished ? "金牌V" : "银牌I"));
+                Assert.That(page.Require<GameText>("progress").text, Is.EqualTo(finished ? "2,000 / 2,200" : "1,990 / 2,000"));
+                Assert.That(page.Require<Image>("rankProgress").fillAmount, Is.EqualTo(finished ? 0f : .95f).Within(.001f));
+                var dot = page.Require<BindingMap>("rankDot").gameObject;
+                Assert.That(dot.activeSelf, Is.EqualTo(finished));
+                page.Require<GameButton>("rankOpen").onClick.Invoke();
+                yield return null;
+                var panel = page.Require<BindingMap>("rankPanel");
+                var gold = panel.Require<ScrollRect>("scroll").content.Cast<Transform>()
+                    .Where(node => node.gameObject.activeSelf && node.name.StartsWith("DivisionRow", StringComparison.Ordinal))
+                    .Select(node => node.GetComponent<BindingMap>()).Single(row => row.Require<GameText>("name").text == "金牌V");
+                Assert.That(gold.Require<GameText>("threshold").text, Is.EqualTo("积分2000"));
+                Assert.That(gold.Require<GameText>("value").text, Is.EqualTo("180"));
+                Assert.That(gold.Require<GameText>("weeklySkystones").text, Is.EqualTo("300"));
+                Assert.That(gold.Require<GameText>("weeklyMedals").text, Is.EqualTo("55"));
+                var claim = gold.Require<GameButton>("claim");
+                Assert.That(claim.interactable, Is.EqualTo(finished));
+                if (!finished) continue;
+                Capture("GoldVReward");
+                claim.onClick.Invoke();
+                yield return null;
+                Assert.That(requests, Is.EqualTo(1));
+                Assert.That(walletUpdates, Is.EqualTo(1));
+                Assert.That(table.crystals, Is.EqualTo(180));
+                Assert.That(gold.Require<Image>("tick").gameObject.activeSelf, Is.True);
+                Assert.That(claim.interactable, Is.False);
+                Assert.That(dot.activeSelf, Is.False);
+                Capture("GoldVClaimed");
+            }
+        }
+
         private static IEnumerator Exercise(string secondHeroId)
         {
             var run = ExerciseAsync(secondHeroId);
@@ -124,14 +268,7 @@ namespace AstralOath.Client.Tests
             const string module = "Assets/Game/Modules/Arena/";
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(module + "Configs/ArenaDraftArt.asset");
             Assert.That(art, Is.Not.Null);
-            var catalog=JsonUtility.FromJson<TowerCatalog>(File.ReadAllText(FindTowerTable()));
-            var table = new TowerPageDto { ranks=catalog.ranks, stages=catalog.stages.Select(stage=>
-            {
-                var team=stage.defenders.OrderBy(hero=>hero.slot).ToArray();
-                return new TowerStageDto { stage=stage.stage,level=stage.level,reward=stage.reward,
-                    heroIds=team.Select(hero=>hero.heroId).ToArray(), heroStars=team.Select(hero=>hero.stars).ToArray(),
-                    heroAwakenings=team.Select(hero=>hero.awakenings).ToArray() };
-            }).ToArray() };
+            var table = ReadPage();
             table.highestCleared = 54; table.currentStage = 55; table.rankId = "bronze";
             table.score = 540; table.scorePerClear = 10; table.division = 3;
             JsonUtility.FromJsonOverwrite("{\"winStreak\":2,\"nextWinBonus\":2}", table);
@@ -249,7 +386,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(dialog.Require<GameObject>("row").GetComponent<BindingMap>().Require<GameText>("weeklyMedals"), Is.Not.Null);
                 var list=page.Require<ScrollRect>("list");
                 var rows=list.content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
-                CollectionAssert.AreEqual(Enumerable.Range(1,130), table.stages.Select(entry => entry.stage));
+                CollectionAssert.AreEqual(Enumerable.Range(1,200), table.stages.Select(entry => entry.stage));
                 Assert.That(rows.Length,Is.InRange(5,7),"Reuse the same small set of populated opponent plates.");
                 BindingMap StageRow(int stage) => rows.Single(r => r.Require<GameText>("label").text == string.Format(locale.Resolve("tower.stage"),stage));
                 var season = page.transform.Find(NodeLabel.Path("Season profile/Season")).GetComponent<GameText>();
@@ -448,7 +585,7 @@ namespace AstralOath.Client.Tests
                 var entryOffset=list.verticalNormalizedPosition;
                 list.verticalNormalizedPosition=0;
                 list.onValueChanged.Invoke(list.normalizedPosition);
-                var lastRow = StageRow(130);
+                var lastRow = StageRow(table.stages.Last().stage);
                 var lastRect = (RectTransform)lastRow.transform;
                 Assert.That(list.viewport.rect.Contains(list.viewport.InverseTransformPoint(lastRect.TransformPoint(lastRect.rect.center))), Is.True);
                 Assert.That(lastRow.Require<GameButton>("choose").interactable, Is.False);

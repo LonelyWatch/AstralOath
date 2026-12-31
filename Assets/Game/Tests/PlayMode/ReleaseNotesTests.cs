@@ -93,8 +93,9 @@ namespace AstralOath.Client.Tests
                 var json = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Home/Configs/entry-theme.json");
                 string body = Newtonsoft.Json.Linq.JObject.Parse(json.text)["noticeBody"]?.ToString().Replace("\\n","\n");
                 Assert.That(body, Does.Contain("R86").And.Contain("R83").And.Contain("刻印记忆"));
-                Assert.That(body, Does.Contain("神器强化石").And.Contain("金币副本").And.Contain("第 130 关")
+                Assert.That(body, Does.Contain("神器强化石").And.Contain("金币副本").And.Contain("第 200 关")
                     .And.Contain("沙漠宝石巴萨尔").And.Contain("知识罐"));
+                Assert.That(body, Does.Contain("R88").And.Contain("0.4.3").And.Contain("分屏").And.Contain("旧版资源包"));
                 var scroll = Open(canvas, scope, body, () => ++closes);
                 yield return null;
                 Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
