@@ -240,6 +240,7 @@ namespace AstralOath.Client.Tests
             task.GetAwaiter().GetResult();
         }
 
+        // 无参数，返回 void。验证邮件回执和普通附件使用启动页同一装备图标解析器。
         [Test]
         public void MixedMailRewardsResolveOnlyEquipmentByTemplateKey()
         {
@@ -254,7 +255,7 @@ namespace AstralOath.Client.Tests
                 var view = views.CreateAsync<MailWindow>(new Prefabs(), root.transform, owner).GetAwaiter().GetResult();
                 var binder = new MailWindowBinder(view, owner, null, session, () => {}, (_,__) => Task.CompletedTask);
                 var icon = Browser.Require<Image>("icon_training_speed_weapon").sprite;
-                binder.ConfigureGearCards(Cards.TemplateIcon);
+                Navigation.GetMethod("BindMailGear", Members | BindingFlags.Static).Invoke(null, new object[] { binder, Cards });
                 var type = typeof(MailWindowBinder);
                 var awards = new MailClaimReceipt { rewards = new[]
                 {
@@ -269,6 +270,18 @@ namespace AstralOath.Client.Tests
                 type.GetMethod("PresentRewards", Members).Invoke(binder, null);
                 Assert.That(view.Map.Require<Image>("rewardIcon0").enabled, Is.False);
                 Assert.That(view.Map.Require<Image>("rewardIcon0").sprite, Is.Null);
+                const string custom = @"{""kind"":""equipment"",""quantity"":1,""key"":""mail_0123456789abcdef0123456789abcdef"",
+                    ""equipment"":{""slot"":""weapon"",""setId"":""speed"",""itemLevel"":85,""grade"":""epic"",""displayIcon"":""IconEqWeaponArena026""}}";
+                awards.rewards[0] = JsonUtility.FromJson<MailReward>(custom);
+                type.GetMethod("PresentRewards", Members).Invoke(binder, null);
+                var display = view.Map.Require<Image>("rewardIcon0");
+                Assert.That(display.sprite, Is.SameAs(Cards.TemplateIcon("eah31w")));
+                Assert.That(display.transform.parent.GetComponent<Image>().sprite,
+                    Is.SameAs(view.Map.Require<GameObject>("tooltip").GetComponentInChildren<BindingMap>(true).Require<Image>("rewardGrade5").sprite));
+                awards.rewards[0] = JsonUtility.FromJson<MailReward>(custom.Replace("IconEqWeaponArena026", ""));
+                type.GetMethod("PresentRewards", Members).Invoke(binder, null);
+                Assert.That(display.sprite, Is.SameAs(Cards.Icon(new EquipmentInventoryItem
+                    { slot = "weapon", grade = "epic", setId = "speed", itemLevel = 85 })));
             }
             finally { Object.DestroyImmediate(root); }
         }

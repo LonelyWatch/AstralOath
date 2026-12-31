@@ -206,7 +206,8 @@ namespace AstralOath.Client.BattleScene
                 Snapshot = opening;
                 return;
             }
-            OpeningArtifactEvents = IsSpectator ? Array.Empty<BattleFlowEvent>() :
+            // 普通重连已直接采用最新快照，随包的历史触发不能再当作入场提示。
+            OpeningArtifactEvents = IsSpectator || update.Snapshot.LastCommandSequence != 0 ? Array.Empty<BattleFlowEvent>() :
                 update.Events.Where(item => item.Kind == BattleFlowEventKind.ArtifactTriggered).ToArray();
             Snapshot = update.Snapshot;
             ApplyClock(update);

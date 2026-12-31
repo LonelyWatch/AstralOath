@@ -218,6 +218,24 @@ namespace AstralOath.Client.FoundationDemo
             };
         }
 
+        // binder（MailWindowBinder）为本次邮箱，cards（Home.GearCardArt）为背包使用的图册。返回 void。
+        // 固定奖励仍按模板查图。自定义装备同时传入实际掉落条件，选图为空或当前版本缺图时按普通装备回退。
+        private static void BindMailGear(MailWindowBinder binder, Home.GearCardArt cards)
+        {
+            if (!cards) return;
+            binder.ConfigureGearCards(reward =>
+            {
+                var gear = reward.equipment;
+                if (gear == null || reward.key?.StartsWith("mail_",StringComparison.Ordinal) != true)
+                    return cards.TemplateIcon(reward.key);
+                return cards.Icon(new Home.EquipmentInventoryItem
+                {
+                    templateId = reward.key, itemLevel = gear.itemLevel, grade = gear.grade,
+                    setId = gear.setId, slot = gear.slot, displayIcon = gear.displayIcon
+                });
+            });
+        }
+
         /// <summary>CancellationToken cancellation 为调用页面的取消令牌。返回 Task，为本次邮箱打开装配资源和交互。</summary>
         private async Task OpenMailAsync(CancellationToken cancellation)
         {
@@ -255,7 +273,7 @@ namespace AstralOath.Client.FoundationDemo
                     (receipt, ct) => Task.CompletedTask);
                 binder.PresentReward = ShowTransferReward;
                 BindMailIcons(binder, scope, rewards);
-                if (cards) binder.ConfigureGearCards(cards.TemplateIcon);
+                BindMailGear(binder, cards);
                 var entries = loaded.Root.GetComponentsInChildren<BindingMap>(true);
                 BindChatEntries(entries, scope, new HashSet<BindingMap>(), pageHeaders: false);
                 BindMenuHeaders(scope, entries, mail: true);

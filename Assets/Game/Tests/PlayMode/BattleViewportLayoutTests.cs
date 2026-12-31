@@ -44,7 +44,11 @@ namespace AstralOath.Client.Tests
             var apply = typeof(BattlePreviewViewport).GetMethod("ApplyScreen", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(apply, Is.Not.Null);
             var screen = camera.targetTexture;
-            var gameResolution = new[] { new Vector2Int(1920, 1080), new Vector2Int(2608, 1200), new Vector2Int(1440, 1080) };
+            var gameResolution = new[]
+            {
+                new Vector2Int(1920, 1080), new Vector2Int(2608, 1200), new Vector2Int(1440, 1080),
+                new Vector2Int(960, 960), new Vector2Int(740, 960), new Vector2Int(1920, 1080)
+            };
             try
             {
                 foreach (var size in gameResolution)

@@ -15,6 +15,11 @@ namespace AstralOath.Client.BattleScene
         private const float HealingScale = .90f;
         private const float GlyphBounce = 0.16f;
         private const float GlyphStagger = 0.036f;
+        // 在 60 帧下每隔约 3 帧弹起一位。长数字压缩间隔，避免末位拖到下一击。
+        private const float WaveBounce = .15f;
+        private const float WaveStep = .052f;
+        private const float MaximumWaveDelay = .208f;
+        private const float HealingHold = .46f;
         private const float NumberHold = 0.29f;
         private const float NumberFade = 0.14f;
         // 实战样本末击至追加约 0.87～0.97 秒。下一笔跳出时，上一笔只保留四分之一的不透明度。
@@ -133,7 +138,7 @@ namespace AstralOath.Client.BattleScene
                 BattleHitKind.Critical => 1.5f,
                 _ => OrdinaryScale
             };
-            popup.BounceHeight = healing ? 24f : critical ? 79f : 64f;
+            popup.BounceHeight = healing ? 74f : critical ? 110f : 64f;
             popup.Healing = healing;
             popup.Critical = critical;
             popup.Top = healing ? HealingTop : critical ? CriticalTop : Color.white;
@@ -144,7 +149,7 @@ namespace AstralOath.Client.BattleScene
                 popup.Glyphs[index].gameObject.SetActive(false);
 
             float lastDigitDelay = Mathf.Max(DigitDelay(0, popup), DigitDelay(popup.GlyphCount - 1, popup));
-            popup.FadeStart = GlyphBounce + lastDigitDelay + NumberHold;
+            popup.FadeStart = popup.BounceSeconds + lastDigitDelay + (healing ? HealingHold : NumberHold);
             popup.Amount.gameObject.SetActive(popup.GlyphCount == 0 && digits.Length != 0);
             popup.Amount.text = popup.GlyphCount == 0 ? digits : "";
             popup.Amount.fontSize = 54f * scale;
@@ -235,19 +240,35 @@ namespace AstralOath.Client.BattleScene
                 popup.Root.position = popup.Anchor.position;
 
             popup.Alpha.alpha = 1f - Mathf.InverseLerp(popup.FadeStart, popup.FadeStart + NumberFade, popup.Elapsed);
+            // 暴击先显示红黄渐变，末位起跳时整组短暂提亮。多段累计命中会重置同一组的时钟。
+            float flash = 0f;
+            if (popup.Critical)
+            {
+                float peak = DigitDelay(popup.GlyphCount - 1, popup) + .056f;
+                flash = .68f * Mathf.Clamp01(1f - Mathf.Abs(popup.Elapsed - peak) / .05f);
+            }
             for (int index = 0; index < popup.GlyphCount; index++)
             {
                 var image = popup.Glyphs[index];
-                float phase = Mathf.Clamp01((popup.Elapsed - DigitDelay(index, popup)) / GlyphBounce);
-                float rise = Mathf.InverseLerp(0f, 0.40f, phase);
-                float fall = Mathf.InverseLerp(0.40f, 1f, phase);
-                float y = phase < 0.40f
-                    ? Mathf.Lerp(-12f, popup.BounceHeight, rise * (2f - rise))
-                    : Mathf.Lerp(popup.BounceHeight, 0f, fall * (2f - fall));
+                float phase = Mathf.Clamp01((popup.Elapsed - DigitDelay(index, popup)) / popup.BounceSeconds);
+                float y;
+                if (popup.Critical || popup.Healing)
+                {
+                    // 未起跳的字形留在基线上，先亮出完整数值，再从左到右逐位弹起。
+                    y = popup.BounceHeight * (4f * phase * (1f - phase));
+                    image.rectTransform.localScale = Vector3.one * (1f + .10f * Mathf.Sin(phase * Mathf.PI));
+                }
+                else
+                {
+                    float rise = Mathf.InverseLerp(0f, 0.40f, phase);
+                    float fall = Mathf.InverseLerp(0.40f, 1f, phase);
+                    y = phase < 0.40f
+                        ? Mathf.Lerp(-12f, popup.BounceHeight, rise * (2f - rise))
+                        : Mathf.Lerp(popup.BounceHeight, 0f, fall * (2f - fall));
+                    image.rectTransform.localScale = Vector3.one * (Mathf.Lerp(0.86f, 1f, phase) + 0.17f * Mathf.Sin(phase * Mathf.PI));
+                }
                 image.rectTransform.anchoredPosition = image.RestPosition + Vector2.up * y;
-                image.rectTransform.localScale = Vector3.one * (Mathf.Lerp(0.86f, 1f, phase) + 0.17f * Mathf.Sin(phase * Mathf.PI));
-                float tint = popup.Critical ? Mathf.InverseLerp(0.20f, 0.85f, phase) : 1f;
-                image.SetGradient(Color.Lerp(Color.white, popup.Top, tint), Color.Lerp(Color.white, popup.Bottom, tint));
+                image.SetGradient(Color.Lerp(popup.Top, Color.white, flash), Color.Lerp(popup.Bottom, Color.white, flash));
             }
         }
 
@@ -257,8 +278,8 @@ namespace AstralOath.Client.BattleScene
             int count = popup.GlyphCount;
             if (count <= 1)
                 return 0f;
-            if (popup.Healing)
-                return Mathf.Min(4, count - 1 - index) * .02f;
+            if (popup.Healing || popup.Critical)
+                return index * Mathf.Min(WaveStep, MaximumWaveDelay / (count - 1));
             float distanceFromCenter = Mathf.Abs(index - (count - 1) * 0.5f);
             float outsideDelay = Mathf.Min(4f, Mathf.Floor(distanceFromCenter)) * GlyphStagger;
             return outsideDelay + (index % 2 == 0 ? 0f : GlyphStagger * 0.55f);
@@ -369,6 +390,7 @@ namespace AstralOath.Client.BattleScene
             internal int GlyphCount;
             internal float Elapsed;
             internal float FadeStart;
+            internal float BounceSeconds => Healing || Critical ? WaveBounce : GlyphBounce;
             internal float BounceHeight;
             internal bool Healing, Critical;
             internal Color Top;

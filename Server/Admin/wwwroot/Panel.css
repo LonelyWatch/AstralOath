@@ -237,3 +237,35 @@ dd{font-size:16px;overflow-wrap:anywhere;font-weight:600;margin-top:3px}
   #chart{height:195px;margin:0 9px 9px}
 }
 @media(max-width:390px){.metric .badge{display:none}.metrics{gap:8px}button{padding:8px 10px}.legend{gap:8px}.fields{grid-template-columns:1fr}}
+
+.operation-detail{display:block;min-width:17rem;max-width:35rem;line-height:1.65;white-space:normal;overflow-wrap:anywhere}
+.gear-config{grid-column:1/-1;min-width:0;container-type:inline-size}
+.gear-config:empty{display:none}
+.gear-editor{display:grid;gap:14px;background:#f7f9fe;padding:16px;border:1px solid #dce4f3;border-radius:12px}
+.gear-selectors,.gear-line{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.gear-identity{display:grid;align-items:end;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gear-identity>.field:last-child{grid-column:1/-1}
+.gear-main{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.gear-primary{font-weight:650;color:#2149ac}
+.gear-art{width:62px;height:62px;display:grid;place-items:center;overflow:hidden;background:#e9eef9;
+  color:#46629a;font-size:12px;font-weight:600;border:1px solid #dce3f3;border-radius:10px}
+.gear-editor .field{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.gear-editor input,.gear-editor select{font-size:13px;padding:8px;min-width:0;width:100%;background-color:#fff}
+.gear-editor select:disabled{background:#edf1f8;color:#384965;opacity:1}
+.gear-editor .bar{padding:4px 0 0;border-top:1px solid #dfe6f0}
+.gear-lines{display:grid;gap:10px}
+.gear-line{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.gear-summary{flex:1 1 100%;display:grid;align-items:center;gap:8px 12px;padding:14px;border:1px solid var(--border);
+  grid-template-columns:64px minmax(0,1fr);border-radius:12px;background:#f7f9fe;overflow-wrap:anywhere}
+.gear-summary small{display:block;margin-top:4px}
+.gear-summary>span,.gear-stat-summary{grid-column:1/-1}
+.gear-stat-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:13px}
+@container (max-width:480px){
+  .gear-editor{padding:10px;gap:12px}
+  .gear-selectors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gear-identity{grid-template-columns:62px minmax(0,1fr)}
+  .gear-identity>.field:nth-child(3){grid-column:1/-1}
+  .gear-line{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gear-line>.field:first-child{grid-column:1/-1}
+  .gear-line+.gear-line{border-top:1px solid var(--border);padding-top:8px}
+}

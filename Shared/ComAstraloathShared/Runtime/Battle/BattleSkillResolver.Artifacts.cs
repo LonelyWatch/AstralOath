@@ -347,12 +347,17 @@ namespace AstralOath.Shared.Battle
                 Changes.Add(BattleChange.RemoveStatus(actor.Id, target.Id, debuff));
             }
 
-            private void IncrementArtifactStack(Unit actor, int maximum)
+            // actor 为 Unit 持有者，maximum、gain 为 int 上限与本次叠层数。返回 void，按触发当时的层数显示，避免读到回合末重置值。
+            private void IncrementArtifactStack(Unit actor, int maximum, int gain = 1)
             {
                 int current = actor.Counter(ArtifactCounter.Stack);
-                if (current >= maximum) return;
-                SetArtifactCounter(actor, ArtifactCounter.Stack, current + 1);
-                ShowArtifact(actor);
+                if (gain <= 0 || current >= maximum) return;
+                int next = Math.Min(maximum, current + gain);
+                SetArtifactCounter(actor, ArtifactCounter.Stack, next);
+                // 降低系数、一次性标记也复用 Stack，只有可叠加的正向效果显示层数。
+                int stacks = maximum == 1 || actor.ArtifactEffect is "valor" or "circus" or "goddess"
+                    ? 0 : actor.ArtifactEffect == "sepulcrum" ? next + 1 : next;
+                ShowArtifact(actor, stacks);
             }
 
             private void SetArtifactCounter(Unit actor, ArtifactCounter counter, int value)
@@ -365,12 +370,16 @@ namespace AstralOath.Shared.Battle
 
             /// <summary>同一行动中多目标触发只提示一次，追加攻击与反击各自独立。</summary>
             /// <param name="actor">Unit，实际触发神器的持有者。</param>
+            /// <param name="stacks">int，叠加后的层数，其余触发传零。</param>
+            /// <param name="atImpact">bool，参与该目标本次伤害计算的神器随命中显示。</param>
             /// <returns>void，首次触发时将持有者和神器标识写入事件列表。</returns>
-            private void ShowArtifact(Unit actor)
+            private void ShowArtifact(Unit actor, int stacks = 0, bool atImpact = false)
             {
                 announcedArtifactHolders ??= new HashSet<Unit>();
-                if (announcedArtifactHolders.Add(actor))
-                    Changes.Add(BattleChange.TriggerArtifact(actor.Id, actor.Source.Artifact.Id));
+                if (!announcedArtifactHolders.Add(actor)) return;
+                bool current = currentRulesVersion > BattlePreviewFactory.LegacyReactionRulesVersion;
+                Changes.Add(BattleChange.TriggerArtifact(actor.Id, actor.Source.Artifact.Id,
+                    current ? stacks : 0, current && atImpact));
             }
         }
     }

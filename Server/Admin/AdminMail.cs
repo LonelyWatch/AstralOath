@@ -15,12 +15,17 @@ internal static class AdminMail
     internal sealed record Preview(string RealmId, string[] PlayerIds, Draft Draft);
     internal sealed record Draft(string Title, string Body, int ExpiresInDays, string LetterType,
         string SenderId, Attachment[] Attachments);
-    internal sealed record Attachment(string Kind, string Key, int Quantity);
+    internal sealed record Attachment(string Kind, string Key, int Quantity,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CustomEquipment? Equipment = null);
+    internal sealed record CustomEquipment(string Slot, string SetId, int ItemLevel, int EnhanceLevel,
+        string Grade, string MainKind, EquipmentLine[] Substats,
+        string Name = "", string Description = "", string Icon = "");
+    internal sealed record EquipmentLine(string Kind, int Value, int EnhancementCount);
     private sealed record Confirmation(string PreviewId);
     private sealed record Retry(string BatchId);
     internal sealed record Resource(string Kind, string Key, string Name, int MaxQuantity);
     internal sealed record DirectoryData(string RealmId, JsonElement LetterTypes, JsonElement Senders,
-        Resource[] Resources, JsonElement Templates);
+        Resource[] Resources, JsonElement Templates, JsonElement? EquipmentRules = null);
     private enum Operation { Catalog, Preview, Confirm, Status, Retry }
 
     internal static readonly JsonSerializerOptions Strict = new()
@@ -29,7 +34,7 @@ internal static class AdminMail
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         AllowDuplicateProperties = false,
         RespectRequiredConstructorParameters = true,
-        MaxDepth = 8
+        MaxDepth = 10
     };
 
     /// <summary>WebApplication app 为本机管理服务，string connectionString 为服务端连接。返回 void，注册邮件接口并限定并发任务数。</summary>
@@ -97,7 +102,8 @@ internal static class AdminMail
             {
                 return Error("操作超时。请查询批次或使用原预览编号重试，请勿重新创建邮件。", 504);
             }
-            catch (Exception)
+            // 请求体超限等 HTTP 错误由 AdminSession 保留状态码并返回统一提示。
+            catch (Exception error) when (error is not BadHttpRequestException)
             {
                 // File names, connection details, drafts and raw CLI logs stay out of responses.
                 return Error("邮件服务暂不可用。若已确认，请使用原预览编号或批次查询投递结果。", 503);
@@ -125,8 +131,18 @@ internal static class AdminMail
     {
         return catalog.Senders.EnumerateArray().Any(x => x.GetProperty("id").GetString() == draft.SenderId) &&
             catalog.LetterTypes.EnumerateArray().Any(x => x.GetProperty("id").GetString() == draft.LetterType) &&
-            draft.Attachments.All(a => a is { Quantity: > 0 } && catalog.Resources.Any(r =>
-                r.Kind == a.Kind && r.Key == a.Key && a.Quantity <= r.MaxQuantity));
+            draft.Attachments.All(a => a is { Quantity: > 0 } && ValidEquipment(a) &&
+                catalog.Resources.Any(r => r.Kind == a.Kind && r.Key == a.Key && a.Quantity <= r.MaxQuantity));
+    }
+
+    // 只允许定制装备携带词条。数值范围、强化轨迹和图片归属由目标游戏服再次校验。
+    private static bool ValidEquipment(Attachment item)
+    {
+        if (item.Kind != "equipment" || item.Key != "custom") return item.Equipment == null;
+        return item.Equipment is { ItemLevel: > 0, EnhanceLevel: >= 0 and <= 15,
+                   Slot.Length: > 0, SetId.Length: > 0, MainKind.Length: > 0, Grade.Length: > 0,
+                   Substats.Length: <= 4, Name.Length: <= 40, Description.Length: <= 240, Icon.Length: <= 64 } gear &&
+               gear.Substats.All(line => line is { Kind.Length: > 0, Value: > 0, EnhancementCount: >= 0 and <= 5 });
     }
 
     // The CLI also supports whole-realm batches. Check its immutable snapshot before any

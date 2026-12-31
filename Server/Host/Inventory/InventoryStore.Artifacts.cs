@@ -16,6 +16,8 @@ internal sealed partial class InventoryStore
     public Task<ArtifactInventory> ReadArtifacts(string playerId, CancellationToken token) => InArtifactTransaction(
         playerId, (_, _) => Task.CompletedTask, token);
 
+    // string playerId、instanceId 为玩家与神器实例编号，string action 和 ArtifactMutation input 指定操作。
+    // CancellationToken token 控制取消，返回 Task<ArtifactInventory>，完成时提供成交后的神器背包。
     public Task<ArtifactInventory> ChangeArtifact(string playerId, string instanceId, string action, ArtifactMutation input,
         CancellationToken token)
     {
@@ -30,33 +32,40 @@ internal sealed partial class InventoryStore
 
             var current = await ReadArtifact(connection, transaction, playerId, instanceId, token)
                 ?? throw new EntryProblem(404, "artifact_not_found");
+            var detail = new AuditResult(Artifact: current.TemplateId);
             switch (action)
             {
                 case "equip":
-                    await EquipArtifact(connection, transaction, playerId, current, CanonicalId(request.HeroInstanceId), token);
+                    string hero = CanonicalId(request.HeroInstanceId);
+                    await EquipArtifact(connection, transaction, playerId, current, hero, token);
+                    detail = detail with { Hero = await WearerTemplate(connection, transaction, playerId, hero, token) };
                     break;
                 case "unequip":
+                    detail = detail with { Hero = await WearerTemplate(connection, transaction, playerId, current.HeroInstanceId, token) };
                     await RunArtifactSql(connection, transaction, playerId, """
                         DELETE FROM inventory_artifact_loadout WHERE player_id = @player AND realm_id = @realm AND artifact_id = @id;
                         """, token, ("@id", instanceId));
                     break;
                 case "lock":
+                    detail = detail with { Enabled = request.Locked };
                     await RunArtifactSql(connection, transaction, playerId, """
                         UPDATE inventory_artifact SET locked = @locked WHERE player_id = @player AND realm_id = @realm AND instance_id = @id;
                         """, token, ("@id", instanceId), ("@locked", request.Locked!.Value));
                     break;
                 case "enhance":
-                    await EnhanceArtifact(connection, transaction, playerId, current, request, token);
+                    detail = await EnhanceArtifact(connection, transaction, playerId, current, request, token);
                     break;
                 case "sell":
                     await CommitArtifactSale(connection, transaction, playerId, [current], request.RequestId!, token);
                     break;
             }
             await OperationAudit.Record(connection, transaction, "inventory.artifact." + action, "arena_player", playerId,
-                "inventory_artifact", instanceId, null, token);
+                "inventory_artifact", instanceId, null, token, detail);
         }, token);
     }
 
+    // string playerId 为玩家编号，ArtifactSale input 为批量出售选择，CancellationToken token 控制取消。
+    // 返回 Task<ArtifactInventory>，完成时提供扣除已售神器后的背包。
     internal Task<ArtifactInventory> SellArtifacts(string playerId, ArtifactSale input, CancellationToken token)
     {
         var request = CanonicalId(input.RequestId);
@@ -74,7 +83,8 @@ internal sealed partial class InventoryStore
                 ?? throw new EntryProblem(404, "artifact_not_found")).ToArray();
             await CommitArtifactSale(db, tx, playerId, selected, request, token);
             await OperationAudit.Record(db, tx, "inventory.artifact.sell_batch", "arena_player", playerId,
-                "inventory_request", request, null, token);
+                "inventory_request", request, null, token,
+                new AuditResult(Artifacts: selected.Select(x => x.TemplateId).ToArray(), Count: selected.Length));
         }, token);
     }
 
@@ -211,7 +221,10 @@ internal sealed partial class InventoryStore
             """, token, ("@hero", heroId), ("@id", artifact.InstanceId));
     }
 
-    private async Task EnhanceArtifact(MySqlConnection connection, MySqlTransaction transaction, string playerId,
+    // MySqlConnection connection 与 MySqlTransaction transaction 为库存连接与事务，string playerId 为玩家编号，
+    // OwnedArtifact target 为目标神器，ArtifactMutation request 给出素材，CancellationToken token 控制取消。
+    // 返回 Task<AuditResult>，完成时提供实际写入的等级、累计经验、突破次数及金币消耗，仅供当前事务写入审计。
+    private async Task<AuditResult> EnhanceArtifact(MySqlConnection connection, MySqlTransaction transaction, string playerId,
         OwnedArtifact target, ArtifactMutation request, CancellationToken token)
     {
         var template = GetArtifactTemplate(target.TemplateId);
@@ -282,6 +295,10 @@ internal sealed partial class InventoryStore
             UPDATE inventory_artifact SET experience = @experience, limit_breaks = @breaks
             WHERE player_id = @player AND realm_id = @realm AND instance_id = @id;
             """, token, ("@id", target.InstanceId), ("@experience", upgraded), ("@breaks", breaks));
+        return new AuditResult(Artifact: target.TemplateId, GoldSpent: cost,
+            Level: new(target.Level, Catalog.LevelForExperience(upgraded, breaks)),
+            Experience: AuditChange.Between(target.Experience, upgraded),
+            LimitBreaks: AuditChange.Between(target.LimitBreaks, breaks));
     }
 
     private async Task CommitArtifactSale(MySqlConnection db, MySqlTransaction tx, string playerId,

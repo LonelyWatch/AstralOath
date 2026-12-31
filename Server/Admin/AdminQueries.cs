@@ -64,6 +64,8 @@ internal static partial class AdminQueries
         return command;
     }
 
+    // MySqlDataReader reader 是当前结果集，CancellationToken ct 控制取消。
+    // 返回 Task<List<Dictionary<string,object?>>>，完成时提供与白名单列一一对应的页面数据，快照仅输出可读摘要。
     private static async Task<List<Dictionary<string,object?>>> Rows(MySqlDataReader reader,CancellationToken ct)
     {
         var result = new List<Dictionary<string,object?>>();
@@ -76,6 +78,9 @@ internal static partial class AdminQueries
                 var value = reader.GetValue(i);
                 row.Add(key,value switch
                 {
+                    _ when key == "detail" => Describe((string)row["operation"]!, value as string),
+                    _ when key == "rewards" => SummonNames(value as string),
+                    string id when key is "hero" or "wearer" or "artifact" => CatalogName(id),
                     DBNull => null,
                     DateTime time => DateTime.SpecifyKind(time,DateTimeKind.Utc),
                     _ when key == "registered" => Convert.ToBoolean(value,CultureInfo.InvariantCulture),
@@ -87,24 +92,31 @@ internal static partial class AdminQueries
         return result;
     }
 
-    // All fragments come from the private inventory of read models. User input stays in parameters.
+    // MySqlTransaction tx 为只读事务，Listing list 限定投影和排序，int page、size 指定分页。string search、string? id
+    // 为搜索和玩家筛选，CancellationToken ct 处理取消。返回 Task<(Grid,long)>，完成时给出表格及符合条件的总数。
+    // 仅拼接固定报表片段，用户输入一律参数化。
     private static async Task<(Grid Grid,long Total)> Load(MySqlTransaction tx,Listing list,
         int page,int size,string search,string? id,CancellationToken ct)
     {
+        bool hasResult = list == Lists["audit"] && await HasAuditResult(tx, ct);
+        string projection = list == Lists["audit"] && !hasResult
+            ? list.Select.Replace("x.result_json", "NULL", StringComparison.Ordinal) : list.Select;
+        var (filter, ids) = NameFilter(list, search, hasResult);
         var where = $"FROM {list.From} WHERE {list.Restriction}";
         if (id != null) where += " AND (" + list.Owner + ")";
         if (search.Length != 0)
             where += " AND (p.id=@key OR LOCATE(@q,p.display_name)>0 OR EXISTS " +
                 "(SELECT 1 FROM player_public_identity ident WHERE ident.player_id=p.id AND ident.uid=@uid)" +
-                (list.Search == "" ? "" : " OR " + list.Search) + ")";
+                (list.Search == "" ? "" : " OR " + list.Search) + filter + ")";
         string count = id == null ? $"SELECT COUNT(*) {where};" : "";
         using var command = Query(tx,$"""
             {count}
-            SELECT p.display_name AS name,{list.Select},p.id AS playerId,@realm AS realm
+            SELECT p.display_name AS name,{projection},p.id AS playerId,@realm AS realm
             {where} ORDER BY {list.Sort} LIMIT @size OFFSET @offset;
             """);
         command.Parameters.AddWithValue("@id",id);
         command.Parameters.AddWithValue("@q",search);
+        if (ids != null) command.Parameters.AddWithValue("@catalog",ids);
         // IDs and catalog keys use ASCII binary. Preserve Unicode only for human-readable names.
         command.Parameters.AddWithValue("@key",search.All(char.IsAscii) ? search : DBNull.Value);
         command.Parameters.AddWithValue("@uid",ulong.TryParse(search,NumberStyles.None,CultureInfo.InvariantCulture,out var uid) ? uid : DBNull.Value);
@@ -131,21 +143,61 @@ internal static partial class AdminQueries
         return Results.Ok(new { grid.Columns, grid.Rows, page, size, total });
     }
 
+    // bool presence 表示旧库是否已有在线时间表。返回 string，只返回固定 SQL 子句，旧库按可核实的进服和在线证据去重。
+    private static string LegacyActivity(bool presence)
+    {
+        string online = presence
+            ? "UNION ALL SELECT player_id,last_seen_at FROM player_presence WHERE realm_id=@realm"
+            : "";
+        return $"""
+            SELECT DATE(seen.at_utc + INTERVAL 8 HOUR),COUNT(DISTINCT seen.player_id)
+            FROM (
+                SELECT actor_id AS player_id,occurred_at AS at_utc FROM game_operation_audit
+                WHERE operation='entry.realm.select' AND actor_type='account' AND subject_type='realm'
+                    AND subject_id=@realm AND occurred_at>=@start
+                UNION ALL SELECT player_id,first_entered_at FROM player_realm_membership WHERE realm_id=@realm
+                UNION ALL SELECT player_id,last_entered_at FROM player_realm_membership WHERE realm_id=@realm
+                {online}
+            ) seen
+            JOIN entry_account a ON a.player_id=seen.player_id
+            JOIN player_realm_membership m ON m.realm_id=@realm AND m.player_id=seen.player_id AND m.registered
+            WHERE seen.at_utc>=@start AND seen.at_utc<=@now GROUP BY 1
+            """;
+    }
+
+    // MySqlTransaction tx 是只读事务，CancellationToken ct 控制取消。返回 Task<IResult>，完成时提供总览及最近记录。
     private static async Task<IResult> Overview(MySqlTransaction tx,CancellationToken ct)
     {
-        DateTime now = DateTime.UtcNow;
+        // 对齐游戏服的数据库时钟。管理端单独升级时，迁移 104 之前也可安全查询。
+        DateTime now;
+        string activeSql;
+        using (var check = Query(tx,"""
+            SELECT UTC_TIMESTAMP(6),
+                EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='player_daily_activity'),
+                EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='player_presence')
+            """))
+        await using (var schema = await check.ExecuteReaderAsync(ct))
+        {
+            await schema.ReadAsync(ct);
+            now = DateTime.SpecifyKind(schema.GetDateTime(0),DateTimeKind.Utc);
+            activeSql = schema.GetBoolean(1) ? """
+                SELECT active_day,COUNT(*) FROM player_daily_activity
+                WHERE realm_id=@realm AND active_day BETWEEN DATE(@start + INTERVAL 8 HOUR) AND DATE(@now + INTERVAL 8 HOUR)
+                GROUP BY active_day
+                """ : LegacyActivity(schema.GetBoolean(2));
+        }
         var midnight = now.AddHours(8).Date.AddHours(-8);
-        using var command = Query(tx,"""
+        string detail = await HasAuditResult(tx, ct) ? "a.result_json" : "NULL";
+        using var command = Query(tx,$"""
             SELECT (SELECT COUNT(*) FROM arena_player),
                 (SELECT COUNT(*) FROM mail_delivery WHERE realm_id=@realm AND outcome='active' AND expires_at>@now),
                 (SELECT COUNT(*) FROM battle_record WHERE realm_id=@realm AND started_at>=@today)
                     + (SELECT COUNT(*) FROM dungeon_battle WHERE realm_id=@realm AND created_at>=@today),
                 (SELECT COUNT(*) FROM game_operation_audit WHERE occurred_at>=@today);
-            SELECT DATE(occurred_at + INTERVAL 8 HOUR),COUNT(DISTINCT actor_id)
-            FROM game_operation_audit WHERE occurred_at>=@start AND actor_type IN ('arena_player','account') GROUP BY 1;
+            {activeSql};
             SELECT DATE(created_at + INTERVAL 8 HOUR),COUNT(*)
             FROM arena_player WHERE created_at>=@start GROUP BY 1;
-            SELECT a.occurred_at AS at,a.operation,p.id AS playerId,p.display_name AS name,
+            SELECT a.occurred_at AS at,a.operation,{detail} AS detail,p.id AS playerId,p.display_name AS name,
                 CONCAT_WS(' / ',a.subject_type,a.subject_id) AS subject
             FROM game_operation_audit a LEFT JOIN arena_player p ON a.actor_type IN ('arena_player','account') AND a.actor_id=p.id
             ORDER BY a.id DESC LIMIT 12;
@@ -174,7 +226,7 @@ internal static partial class AdminQueries
         var metrics = new[]
         {
             new { label="玩家总数", value=players, unit="人", hint="含开发游客" },
-            new { label="今日活跃", value=trend[^1].active, unit="人", hint="有操作记录的去重玩家" },
+            new { label="今日活跃", value=trend[^1].active, unit="人", hint="本服成功进服或保持有效连接的去重玩家" },
             new { label="今日新增", value=trend[^1].created, unit="人", hint="今日创建的玩家" },
             new { label="待领取邮件", value=pending, unit="封", hint="未过期且未领取" },
             new { label="今日战斗", value=battles, unit="场", hint="竞技场及副本开战数" },

@@ -35,10 +35,12 @@ namespace AstralOath.Shared.Battle
                     UpdateStatusDuration(actor, target, sleep, effect.turns);
             }
 
+            // attacker 为 Unit 攻击者，targets 为 Unit[] 目标，attacked 为 HashSet<string> 受击者，origin 为 BattleActionOrigin 行动来源。
+            // suppressed 为 bool 禁反标志，countered 是 ref HashSet<string> 已反击者。返回 void，处理冷却时的援护反击。
             private void ResolveCoolingCounter(Unit attacker, Unit[] targets, HashSet<string> attacked,
                 BattleActionOrigin origin, bool suppressed, ref HashSet<string> countered)
             {
-                if (origin != BattleActionOrigin.Primary || suppressed || attacked.Count == 0) return;
+                if (!IsCounterSource(origin) || suppressed || attacked.Count == 0) return;
                 foreach (var holder in units)
                 {
                     if (!attacker.Alive) return;

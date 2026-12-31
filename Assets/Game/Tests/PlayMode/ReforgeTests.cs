@@ -202,6 +202,25 @@ namespace AstralOath.Client.Tests
             Assert.That(other.isActiveAndEnabled,Is.False);
         }
 
+        // 无参数，返回 void。核对重铸确认前的本地报价不丢失服务器下发的自定义展示，不更改原件。
+        [Test]
+        public void MailGearReforgePreviewPreservesPresentation()
+        {
+            var snapshot = Inventory(false);
+            var item = snapshot.items[0];
+            JsonUtility.FromJsonOverwrite(
+                @"{""templateId"":""mail_0123456789abcdef0123456789abcdef"",""displayIcon"":""IconEqWeaponArena026"",""displayName"":""纪念战斧"",""displayDescription"":""纪念装备说明""}",item);
+            var project = typeof(EquipmentInventoryItem).Assembly.GetType("AstralOath.Client.Home.ReforgeBinder", true)
+                .GetMethod("Project", Hidden | BindingFlags.Static);
+            var preview = (EquipmentInventoryItem)project.Invoke(null, new object[] { item,snapshot.materials.reforge.previews[0] });
+            Assert.That(item.itemLevel, Is.EqualTo(85));
+            Assert.That(preview.itemLevel, Is.EqualTo(90));
+            var row = JObject.Parse(JsonUtility.ToJson(preview));
+            Assert.That((string)row["displayName"], Is.EqualTo("纪念战斧"));
+            Assert.That((string)row["displayDescription"], Is.EqualTo("纪念装备说明"));
+            Assert.That((string)row["displayIcon"], Is.EqualTo("IconEqWeaponArena026"));
+        }
+
         [TestCase("reforge_crystal")]
         [TestCase("ReforgeCrystal")]
         public void ReforgeMaterialUsesLegendaryFrame(string id) => Assert.That(ItemFrames.Grade(id),Is.EqualTo(5));

@@ -394,11 +394,12 @@ namespace AstralOath.Shared.Battle
                     ChangeReadiness(holder, holder, effect.value);
             }
 
+            // attacker 为 Unit 攻击者，attacked 为 HashSet<string> 受击者，origin 为 BattleActionOrigin 行动类型。
+            // counterSuppressed 为 bool 是否禁反，countered 为 HashSet<string> 已反击者。返回 HashSet<string> 更新后的已反击者集合。
             private HashSet<string> ResolveLightAttackPassives(Unit attacker, HashSet<string> attacked,
-                BattleActionOrigin origin, bool counterSuppressed)
+                BattleActionOrigin origin, bool counterSuppressed, HashSet<string> countered)
             {
-                if (attacker.Source.Element != BattleElement.Light || attacked.Count == 0) return null;
-                HashSet<string> countered = null;
+                if (attacker.Source.Element != BattleElement.Light || attacked.Count == 0) return countered;
                 foreach (var holder in units.Where(unit => unit.Alive && unit.Side != attacker.Side && CanActivateOffTurn(unit)))
                 foreach (var passive in EquippedPrograms(holder))
                 foreach (var effect in passive.Effects)

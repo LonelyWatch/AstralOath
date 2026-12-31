@@ -230,7 +230,11 @@ public sealed class ArtifactDefenseTests
             bool triggered = result.Events.Any(e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SourceId == Lead);
             outcomes.Add(triggered);
             if (artifact == "efm15")
+            {
                 Assert.Equal(triggered ? 936 : 1871, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage).Amount);
+                if (triggered)
+                    Assert.Equal("artifact.impact", Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered).PresentationId);
+            }
             if (artifact == "efh09")
                 Assert.Equal(triggered, result.Snapshot.GetUnit(Helper).GetStatus(BattleStatusKind.AttackDown) == null);
             if (artifact == "efa16")

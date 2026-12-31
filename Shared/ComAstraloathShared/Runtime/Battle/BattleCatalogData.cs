@@ -184,7 +184,8 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 45;
+        public const uint RulesVersion = 46;
+        public const uint LegacyReactionRulesVersion = 45;
         public const uint ResetRevivalReadinessRulesVersion = 44;
         public const uint SlotFirstRulesVersion = 43;
         public const uint RetainedProvokeRulesVersion = 42;
@@ -196,7 +197,7 @@ namespace AstralOath.Shared.Battle
         /// <param name="version">uint，已保存的规则版本。</param>
         /// <returns>bool，当前版本和仍可恢复的旧版本返回 true。</returns>
         public static bool SupportsRules(uint version) => version == RulesVersion ||
-            version == ResetRevivalReadinessRulesVersion || version == SlotFirstRulesVersion || version == RetainedProvokeRulesVersion ||
+            version == LegacyReactionRulesVersion || version == ResetRevivalReadinessRulesVersion || version == SlotFirstRulesVersion || version == RetainedProvokeRulesVersion ||
             version == SharedDamageLimitRulesVersion || version == ImmediateRevivalRulesVersion || version == PreviousRulesVersion;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });

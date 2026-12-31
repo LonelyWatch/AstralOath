@@ -9,6 +9,48 @@ namespace AstralOath.Server.Tests;
 
 public sealed class ArtifactTurnsTests
 {
+    // version 为 uint 规则号，marker 为 string 命中时提示标记，旧规则为空。返回 void，白日梦小丑每次攻击只提示一次。
+    [Theory]
+    [InlineData(45u, null)]
+    [InlineData(BattlePreviewFactory.RulesVersion, "artifact.impact")]
+    public void DamageArtifactAnnouncesAtImpact(uint version, string? marker)
+    {
+        var battle = Duel(artifact: "ef317", area: true, rulesVersion: version);
+        var result = Cast(battle, "lead.s1", Target);
+        var cue = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
+        Assert.Equal(marker, cue.PresentationId);
+    }
+
+    // 无参数，返回 void。一次群攻命中两名敌人时，暗夜指挥者一次提示两层。
+    [Fact]
+    public void NoctisShowsTheCombinedCriticalStacks()
+    {
+        var battle = Duel(artifact: "efr12", artifactLevel: 30, area: true, edit: data =>
+        {
+            data.effects = data.effects.Where(e => e.skillId != "lead.s1" || e.operation != "normal_hit_only").ToArray();
+            data.skills[0].alwaysCritical = true;
+        });
+        var result = Cast(battle, "lead.s1", Target);
+        Assert.Equal(2, result.Events.Count(e => e.Kind == BattleFlowEventKind.Damage && e.HitKind == BattleHitKind.Critical));
+        var cue = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SkillId == "efr12");
+        Assert.Equal(2, cue.Amount);
+    }
+
+    // 无参数，返回 void。旧规则历史记录仍不携带层数或回合末表现标记。
+    [Fact]
+    public void PreviousArtifactEventsKeepTheirOriginalPayload()
+    {
+        foreach (string template in new[] { "efk07", "efa08" })
+        {
+            var battle = Duel(artifact: template, artifactLevel: 30, rulesVersion: 45, edit: PrepareLoop);
+            var result = Cast(battle, "lead.s3");
+            var cue = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
+            Assert.Equal(0, cue.Amount);
+            Assert.Null(cue.PresentationId);
+        }
+    }
+
+    // 无参数，返回 void。回合结束神器带独立的表现标识。
     [Fact]
     public void JusticeForAllGrantsOneRandomTwoTurnBuffToTheHolderAtTurnEnd()
     {
@@ -21,7 +63,9 @@ public sealed class ArtifactTurnsTests
             var buff = Assert.Single(result.Snapshot.GetUnit(Lead).Statuses);
             Assert.Equal(2, buff.RemainingTurns);
             Assert.Empty(result.Snapshot.GetUnit(Helper).Statuses);
-            Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
+            var cue = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered);
+            Assert.Equal("artifact.turn_end", cue.PresentationId);
+            Assert.Equal(0, cue.Amount);
             observed.Add(buff.Kind);
         }
         Assert.True(observed.SetEquals([BattleStatusKind.AttackUp, BattleStatusKind.DefenseUp,
@@ -31,17 +75,26 @@ public sealed class ArtifactTurnsTests
 
     private const string Lead = "ally-1", Helper = "ally-2", Target = "enemy-1";
 
-    // string artifact 为佩戴的叠层神器，int triggerCount 为开局后新增触发次数。返回 void，验证第四层不溢出。
+    // string artifact 为佩戴的叠层神器，int triggerCount 为开局后新增触发次数。返回 void，核对每次增长的绝对层数，达到上限后不再弹字。
     [Theory]
     [InlineData("efw07", 3)]
     [InlineData("efa08", 2)]
-    public void CoinAndTalismanCapAtThreeStacks(string artifact, int triggerCount)
+    [InlineData("efw04", 9)]
+    [InlineData("ef312", 4)]
+    public void StackingArtifactsEmitCurrentCountOnlyOnGain(string artifact, int triggerCount)
     {
         var battle = Duel(artifact: artifact, artifactLevel: 30, edit: PrepareLoop);
-        for (int cast = 0; cast < 4; cast++)
+        for (int cast = 0; cast <= triggerCount; cast++)
         {
             var result = Cast(battle, "lead.s3");
-            Assert.Equal(cast < triggerCount, result.Events.Any(evt => evt.Kind == BattleFlowEventKind.ArtifactTriggered));
+            var cues = result.Events.Where(evt => evt.Kind == BattleFlowEventKind.ArtifactTriggered).ToArray();
+            if (cast == triggerCount) Assert.Empty(cues);
+            else
+            {
+                var cue = Assert.Single(cues);
+                Assert.Equal(artifact, cue.SkillId);
+                Assert.Equal(cast + (artifact == "efw07" ? 1 : 2), cue.Amount);
+            }
         }
     }
 
@@ -236,7 +289,13 @@ public sealed class ArtifactTurnsTests
             Prepare(data);
             data.effects = [.. data.effects, E("lead.s3", 2, "after_attack", "grant_extra_turn", "self")];
         });
-        var ally = Cast(duel, "lead.s3").Snapshot.GetUnit(Lead);
+        var next = Cast(duel, "lead.s3");
+        var start = Assert.Single(next.Events, e => e.Kind == BattleFlowEventKind.TurnStarted);
+        var cue = Assert.Single(next.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SkillId == "efh10");
+        Assert.Equal(0, cue.Amount);
+        Assert.Null(cue.PresentationId);
+        Assert.True(start.Sequence < cue.Sequence);
+        var ally = next.Snapshot.GetUnit(Lead);
         Assert.Equal(ally.MaximumHealth - ally.MaximumHealth / 2 + ally.MaximumHealth * 8 / 100, ally.CurrentHealth);
     }
 

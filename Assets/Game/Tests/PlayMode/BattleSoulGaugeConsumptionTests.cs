@@ -88,18 +88,18 @@ namespace AstralOath.Client.Tests
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", PrivateInstance).GetValue(host);
             var gauge = simulation.GetType().GetField("soulGauge", PrivateInstance).GetValue(simulation);
-            var show = gauge.GetType().GetMethod("Show", new[] { typeof(int), typeof(bool) });
+            var show = gauge.GetType().GetMethod("Show", new[] { typeof(int), typeof(bool), typeof(Vector2?) });
             var tick = gauge.GetType().GetMethod("Tick");
             Assert.That(show, Is.Not.Null);
-            show.Invoke(gauge, new object[] { 79, false });
-            show.Invoke(gauge, new object[] { 78, true });
+            show.Invoke(gauge, new object[] { 79, false, null });
+            show.Invoke(gauge, new object[] { 78, true, null });
             Assert.That(ActiveSlots(), Is.Empty);
 
-            show.Invoke(gauge, new object[] { 57, true });
+            show.Invoke(gauge, new object[] { 57, true, null });
             Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 6", "Soul Consume 7")));
-            show.Invoke(gauge, new object[] { 60, false });
+            show.Invoke(gauge, new object[] { 60, false, null });
             Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 6", "Soul Consume 7")));
-            show.Invoke(gauge, new object[] { 10, false });
+            show.Invoke(gauge, new object[] { 10, false, null });
             Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 6", "Soul Consume 7")));
             tick.Invoke(gauge, new object[] { 5f });
             Assert.That(ActiveSlots(), Is.Empty);
@@ -117,8 +117,10 @@ namespace AstralOath.Client.Tests
             var railRoot = (RectTransform)map.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Opponent Soul Rail"));
             var show = railType.GetMethod("Show", PrivateInstance);
             var restore = railType.GetMethod("Restore", PrivateInstance);
-            Assert.That(railRoot.anchorMin, Is.EqualTo(new Vector2(.82f, 1f)));
-            Assert.That(railRoot.anchoredPosition, Is.EqualTo(new Vector2(-92.4f, -120f)));
+            // 直接验证最终落点，兼容相对中心锚点和随父级宽度调整的偏移。
+            var bounds = ((RectTransform)railRoot.parent).rect;
+            Assert.That(railRoot.localPosition.x, Is.EqualTo(bounds.xMin + bounds.width * .82f - 92.4f).Within(.01f));
+            Assert.That(railRoot.localPosition.y, Is.EqualTo(bounds.yMax - 120f).Within(.01f));
             Assert.That(railRoot.childCount, Is.EqualTo(8));
 
             restore.Invoke(rail, new object[] { 29 });

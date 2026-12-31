@@ -157,7 +157,8 @@ namespace AstralOath.Shared.Battle
         }
 
         // change 是 BattleChange 结算变更，events 是 List<BattleFlowEvent> 事件队列。返回 void，写入实际战斗状态及对应事件。
-        private void Apply(BattleChange change, List<BattleFlowEvent> events)
+        // change 为 BattleChange 权威变更，events 为 List<BattleFlowEvent> 事件序列，endingTurn 为 bool 回合末阶段。返回 void，按序写入事件。
+        private void Apply(BattleChange change, List<BattleFlowEvent> events, bool endingTurn = false)
         {
             string source = change.SourceId;
             string target = change.TargetId;
@@ -233,8 +234,9 @@ namespace AstralOath.Shared.Battle
             {
                 case BattleFlowEventKind.Damage:
                     if (change.HitKind != BattleHitKind.None) byId[source].MightReady = false;
-                    ApplyDamage(unit, source, change.Amount, change.HitKind, events, PeriodicStatus(unit, change),
-                        change.ImmortalityPreventedLethalDamage, change.IsAdditionalDamage);
+                    bool skillNullified = change.Status == BattleStatusKind.SkillNullifier;
+                    ApplyDamage(unit, source, change.Amount, change.HitKind, events, skillNullified ? null : PeriodicStatus(unit, change),
+                        change.ImmortalityPreventedLethalDamage, change.IsAdditionalDamage, skillNullified);
                     break;
                 case BattleFlowEventKind.ResourceChanged:
                     ChangeResource(unit, source, change.Amount, events);
@@ -271,7 +273,9 @@ namespace AstralOath.Shared.Battle
                     unit.ArtifactCounters[change.Counter] = change.Amount;
                     break;
                 case BattleFlowEventKind.ArtifactTriggered:
-                    Emit(events, change.Kind, source, target, skillId: change.SkillId);
+                    Emit(events, change.Kind, source, target, change.Amount, skillId: change.SkillId,
+                        presentationId: endingTurn && version > BattlePreviewFactory.LegacyReactionRulesVersion
+                            ? BattleFlowEvent.TurnEndArtifactPresentation : change.PresentationId);
                     break;
                 case BattleFlowEventKind.Healing:
                     int calculatedHealing = BattleFrenzyMath.Healing(change.Amount, unit.Frenzy);
@@ -331,19 +335,19 @@ namespace AstralOath.Shared.Battle
         }
 
         // unit 为 State 承伤者，source 为 string 来源，amount 是 int 伤害，hit 为 BattleHitKind，events 为 List<BattleFlowEvent> 事件队列。
-        // periodic 为持续状态，projectedImmortalitySave 和 isAdditionalDamage 分别标识不死与独立追加。返回 void，先减盾，再扣生命并记录事件。
+        // periodic 为 BattleStatusSnapshot 持续状态，projectedImmortalitySave、isAdditionalDamage、skillNullified 是 bool 不死、独立追加、技能免伤标记。返回 void，应用伤害并记录原因。
         private void ApplyDamage(State unit, string source, int amount, BattleHitKind hit, List<BattleFlowEvent> events,
-            BattleStatusSnapshot periodic = null, bool projectedImmortalitySave = false, bool isAdditionalDamage = false)
+            BattleStatusSnapshot periodic = null, bool projectedImmortalitySave = false, bool isAdditionalDamage = false, bool skillNullified = false)
         {
             int floor = unit.Statuses.Any(item => item.Kind == BattleStatusKind.Immortality) ? 1 : 0;
-            bool invincible = unit.Statuses.Any(item => item.Kind == BattleStatusKind.Invincible);
+            bool invincible = skillNullified || unit.Statuses.Any(item => item.Kind == BattleStatusKind.Invincible);
             int afterBarrier = invincible ? 0 : Absorb(unit, amount, source, events);
             bool immortalityPreventedLethalDamage = floor == 1 && !invincible &&
                 (projectedImmortalitySave || afterBarrier >= unit.Health);
             int damage = floor == 0 ? afterBarrier : Math.Min(unit.Health - floor, afterBarrier);
             unit.Health = Math.Max(floor, unit.Health - damage);
             Emit(events, BattleFlowEventKind.Damage, source, unit.Id, damage,
-                statusKind: periodic?.Kind ?? (invincible ? BattleStatusKind.Invincible : (BattleStatusKind?)null),
+                statusKind: skillNullified ? BattleStatusKind.SkillNullifier : periodic?.Kind ?? (invincible ? BattleStatusKind.Invincible : (BattleStatusKind?)null),
                 status: periodic, hitKind: hit, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth,
                 immortalityPreventedLethalDamage: immortalityPreventedLethalDamage, isAdditionalDamage: isAdditionalDamage);
             if (unit.Health == 0)
@@ -496,6 +500,8 @@ namespace AstralOath.Shared.Battle
                 : change.SourceId == endingActorId;
         }
 
+        // changes 为 IReadOnlyList<BattleChange> 阶段变更，events 为 List<BattleFlowEvent> 输出，isOpening 为 bool 开局标记，
+        // endingActorId 为 string 回合末角色标识（其他阶段为空）。返回 void，校验并按同一阶段投递。
         private void ApplyLifecycle(IReadOnlyList<BattleChange> changes, List<BattleFlowEvent> events,
             bool isOpening = false, string endingActorId = null)
         {
@@ -512,7 +518,7 @@ namespace AstralOath.Shared.Battle
             if (isOpening && changes.Where(c => c.Kind == BattleFlowEventKind.OpeningMaxHealthApplied)
                 .GroupBy(c => c.TargetId).Any(group => group.Count() > 1))
                 throw new InvalidOperationException("Duplicate opening maximum health change.");
-            foreach (var change in changes) Apply(change, events);
+            foreach (var change in changes) Apply(change, events, endingTurn: endingActorId != null);
         }
 
         // events 是 List<BattleFlowEvent> 事件队列。返回 void，推进至下一可操作的回合或战斗结束。

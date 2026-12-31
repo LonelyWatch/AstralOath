@@ -236,7 +236,8 @@ namespace AstralOath.Client.Home
             }
         }
 
-        /// <summary>item 是背包里的原件，quote 是服务端算好的数值。返回独立预览，绝不修改原件和分数缓存。</summary>
+        /// <summary>item（EquipmentInventoryItem）为原件，quote（ReforgePreview）为服务端数值。
+        /// 返回独立的 EquipmentInventoryItem 预览，保留邮件装备外观，不修改原件和分数缓存。</summary>
         private static EquipmentInventoryItem Project(EquipmentInventoryItem item,ReforgePreview quote)
         {
             EquipmentStatValue Change(EquipmentStatValue stat,int value) => new EquipmentStatValue
@@ -246,6 +247,7 @@ namespace AstralOath.Client.Home
             return new EquipmentInventoryItem
             {
                 instanceId = item.instanceId, templateId = item.templateId, grade = item.grade, setId = item.setId, slot = item.slot,
+                displayName = item.displayName, displayDescription = item.displayDescription, displayIcon = item.displayIcon,
                 equippedHeroId = item.equippedHeroId, itemLevel = 90, enhanceLevel = item.enhanceLevel, locked = item.locked,
                 mainStat = Change(item.mainStat,quote.mainValue),
                 substats = item.substats.Select((sub,i) => Change(sub,quote.values[i])).ToArray()

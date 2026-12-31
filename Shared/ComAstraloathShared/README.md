@@ -28,6 +28,8 @@
 
 更新模块仅在显式传入当前最小母包并且尚无已激活版本时查找同一应用内旧缓存。旧签名、平台及架构、文件路径、长度和内容哈希都通过后才允许复用资源，失效文件按目标清单补齐。
 
+手动导入与自动查找缓存分开处理。`ContentImport` 校验来源 ZIP 的清单签名、条目、平台与身份，按服务器最新清单的哈希和字节数复用可用文件，允许跨版本、跨母包和文件改名。未命中、损坏或增量包未包含的文件保持待下载，不能用 ZIP 内的旧清单激活或降级。覆盖测试见 `Tests/Content/ResourceZipTests.cs`。
+
 ## 佛里蒂丝档期神器
 
 `ArtifactStats` 管理面板与队伍加成，`ArtifactTurns` 处理开局、回合和非攻击技能，`ArtifactAttacks` 与 `ArtifactDefense` 处理单次行动中的逐目标效果、受击和致命伤。共用战斗随机流，神器事件交给客户端显示。全体攻击按技能类型判断，不能根据剩余目标人数推断。校验见 [GearBattleTests](../../Server/Tests/GearBattleTests.cs) 与[名单及暂定系数](../../Docs/Delivery/ArtifactRoster.md)。

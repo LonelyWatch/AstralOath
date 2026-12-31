@@ -76,6 +76,8 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
         return heroes.Where(hero => HeroLaunchPolicy.Current.Allows(hero.TemplateId)).ToArray();
     }
 
+    // MySqlConnection connection 与 MySqlTransaction transaction 为库存连接和事务，string playerId 指定玩家，
+    // CancellationToken cancellation 控制取消。返回 Task<int>，完成时给出初始化后的背包容量。
     internal static async Task<int> EnsureStarters(MySqlConnection connection, MySqlTransaction transaction,
         string playerId, CancellationToken cancellation)
     {
@@ -131,7 +133,8 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
             }
         }
         await OperationAudit.Record(connection, transaction, "inventory.hero.starter_granted", "arena_player", playerId,
-            "realm", EntryEndpoints.RealmId, null, cancellation);
+            "realm", EntryEndpoints.RealmId, null, cancellation,
+            new AuditResult(Heroes: StarterRoster.Select(h => h.TemplateId).ToArray(), Count: StarterRoster.Length));
         using var capacity = Command(connection, transaction, grantedCapacity + ";", playerId);
         return Convert.ToInt32(await capacity.ExecuteScalarAsync(cancellation));
     }

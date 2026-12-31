@@ -1,5 +1,9 @@
 # 玩家资料、好友与公共频道
 
+### 在线时间与日活
+
+通过会话验证的新连接和有效心跳调用 `Entry/RealmActivity.Record`，按区服、北京时间自然日和玩家去重。断线只记录最后在线时间，不额外记一次活跃。跨日后要有新的有效在线证据，离线发放邮件不改变日活。
+
 玩家资料的代表英雄从当前可开放的库存中选择，旧头像仍使用保存的资料设置。[英雄开放分界](../../../Config/HeroRelease/README.md)
 
 `AstralOath.Server.Social` 经 `AddSocial` / `MapSocial` 接入Host；`PlayerProfileStore`、`FriendStore`、`ChannelChatStore` 分别管理资料、好友和聊天偏好。`ChannelChatEvents` 是DI拥有、容量1合并失效通知的进程内集合，不存正文。鉴权复用Arena Bearer，区服由服务器固定为 `undying-memory`，拒绝明确属于其他realm的身份；无任何realm/库存记录的旧访客兼容为本区访客。未来多区需扩展会话授权，不接受任意realm参数。

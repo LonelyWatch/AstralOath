@@ -11,6 +11,17 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MailTooltipTests
     {
+        // 无参数，返回 void。确认邮件展示冻结的装备介绍，普通奖励不受无关装备字段影响。
+        [Test]
+        public void MailGearTooltipUsesFrozenDescription()
+        {
+            var reward = Newtonsoft.Json.JsonConvert.DeserializeObject<MailReward>(
+                @"{""kind"":""equipment"",""key"":""mail_0123456789abcdef0123456789abcdef"",""equipment"":{""displayDescription"":""纪念装备说明""}}");
+            Assert.That(MailItemDescriptions.GetDescription(reward), Is.EqualTo("纪念装备说明"));
+            reward.kind = "energy";
+            Assert.That(MailItemDescriptions.GetDescription(reward), Is.EqualTo(RewardItemText.Description("energy")));
+        }
+
         // 核对邮件和其他界面的同一物品是否使用相同图像与说明。
         // 参数 alias 为邮件图标名，source 为已核验的资源路径，key 为物品标识，description 为简中文案。返回 void，差异由断言报告。
         [TestCase("ToGoldtransmit","Common/Res/Textures/ItemIcon/TokenHero2.png","goldTransmitStones","用于缔结新缘分的神秘灵魂结晶。")]

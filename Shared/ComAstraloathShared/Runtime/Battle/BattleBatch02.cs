@@ -124,9 +124,11 @@ namespace AstralOath.Shared.Battle
                 ApplyStatus(growth.Holder, growth.Holder, BattleStatusKind.DeathGrowth, 1, next);
             }
 
-            private HashSet<string> ResolveCriticalCounters(Unit attacker, Unit[] targets, HashSet<string> critical)
+            // attacker 为 Unit 攻击者，targets 为 Unit[] 目标，critical 为 HashSet<string> 被暴击者。
+            // countered 为 HashSet<string> 共享反击记录，旧规则传空。返回 HashSet<string> 补入暴击反击者后的记录。
+            private HashSet<string> ResolveCriticalCounters(Unit attacker, Unit[] targets, HashSet<string> critical, HashSet<string> countered)
             {
-                var countered = new HashSet<string>(StringComparer.Ordinal);
+                countered ??= new HashSet<string>(StringComparer.Ordinal);
                 if (critical == null || !attacker.Alive) return countered;
                 foreach (var holder in units.Where(unit => unit.Side != attacker.Side && CanCounter(unit)))
                 foreach (var passive in Passives(holder).Where(program => program.Effects.Any(effect =>

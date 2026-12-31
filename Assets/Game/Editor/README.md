@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+### 退出确认
+
+`DungeonPauseAuthor` 创建暂停页时保留嵌套的通用确认预制，确认区域按 `ConfirmationLayout` 设置。核验副本和竞技场两处取消返回暂停、确认只触发一次，以及顶部标题和正文的最终样式。
+
 运行 `ArenaUiBuilder.SyncHomeHeroes` 可按战斗目录重新生成英雄资料。生成器分别读取三觉前后的说明、基础冷却和附加效果，仅在存在差异时写入觉醒前的整组资料。同步时先生成战斗配置，再生成 `HomeHeroArt.asset`，保留原有资源标识。
 
 `ArenaUiBuilder.SyncImprintArt` 同步英雄条相关图集引用。`HomeHeroArt.rosterLock` 复用已有的 `CmIconEtclock` 白色闭锁图，详情开关仍用原有资源。更新引用后再次运行同一入口检查生成结果稳定性。

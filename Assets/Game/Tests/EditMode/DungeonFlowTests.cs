@@ -60,18 +60,33 @@ namespace AstralOath.Client.Tests
             Assert.That(shared.Require<GameButton>("rename").gameObject.activeSelf,Is.True,"The actual shared rename pen must be exposed, not replaced with static team text.");
             Assert.That(shared.Require<GameButton>("addSquad").gameObject.activeSelf,Is.True,"The same persistent Add flow must be exposed in PvE.");
         }
-        [UnityTest] public IEnumerator MenuUses350msHintAndClosingRejectsTheLateRead() => Run(MenuHint());
-        async Task MenuHint()
+        // 无参数，返回 IEnumerator。等待超过原先的提示阈值，关闭时拒绝迟到的目录响应。
+        [UnityTest] public IEnumerator MenuWaitsSilentlyAndClosingRejectsTheLateRead() => Run(MenuWait());
+        // 无参数，返回 Task。验证静默加载、请求取消以及页面与动态卡片的释放。
+        async Task MenuWait()
         {
-            var map = Page("DungeonMenu"); var services = Services(); var pending = new TaskCompletionSource<DungeonPageDto>();
-            services.ReadPage = _ => pending.Task;
-            var opening = new DungeonMenuBinder(new DungeonMenu(map), new Locale(), services, (_, __) => Task.CompletedTask, () => Task.CompletedTask).OpenAsync(scope);
-            Assert.That(map.Require<GameText>("status").text, Is.Empty);
-            await Task.Delay(100); Assert.That(map.Require<GameText>("status").text, Is.Empty);
-            await Task.Delay(290); Assert.That(map.Require<GameText>("status").text, Is.EqualTo("dungeon.loading"));
-            scope.Dispose(); pending.SetResult(new DungeonPageDto());
-            try { await opening; Assert.Fail("A closed page must reject the response."); } catch (OperationCanceledException) { }
+            var map = Page("DungeonMenu");
+            var status = map.Require<GameText>("status");
+            var services = Services();
+            var pending = new TaskCompletionSource<DungeonPageDto>();
+            CancellationToken request = default;
+            services.ReadPage = ct => { request = ct; return pending.Task; };
+            var opening = new DungeonMenuBinder(new DungeonMenu(map), new Locale(), services,
+                (_, __) => Task.CompletedTask, () => Task.CompletedTask).OpenAsync(scope, Stage);
+            Assert.That(status.text, Is.Empty);
+            await Task.Delay(100);
+            Assert.That(status.text, Is.Empty);
+            await Task.Delay(300);
+            Assert.That(opening.IsCompleted, Is.False);
+            Assert.That(status.text, Is.Empty, "弱网等待期间不显示加载提示。");
+            scope.Dispose();
+            Assert.That(request.IsCancellationRequested, Is.True);
             Assert.That(root.activeSelf, Is.False);
+            pending.SetResult(new DungeonPageDto { rank = 10, stages = new[] { Stage } });
+            try { await opening; Assert.Fail("关闭页面后不应再应用迟到的响应。"); } catch (OperationCanceledException) { }
+            Assert.That(root.activeSelf, Is.False);
+            Assert.That(status.text, Is.Empty);
+            Assert.That(map.Require<ScrollRect>("stageScroll").content.Find("Difficulty1"), Is.Null);
         }
         [UnityTest] public IEnumerator CategoryBothWaysSwapOnlyUnderTheCurtain() => Run(CategoryBothWays());
         async Task CategoryBothWays()

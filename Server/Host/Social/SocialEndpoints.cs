@@ -81,7 +81,7 @@ internal static class SocialEndpoints
             // 订阅与最初鉴权之间也可能发生选服。先复查一次，以后收到换端通知或心跳到期才访问数据库。
             if (!await Current()) return Results.Empty;
             await Send("sync");
-            await presence.Record(player);
+            await presence.Record(player, connected: true);
             long due=Environment.TickCount64+15000, checkpoint=Environment.TickCount64+60000;
             while(!ct.IsCancellationRequested)
             {
@@ -94,7 +94,7 @@ internal static class SocialEndpoints
                     await Send("heartbeat");
                     if (Environment.TickCount64 >= checkpoint)
                     {
-                        await presence.Record(player);
+                        await presence.Record(player, connected: true);
                         checkpoint=Environment.TickCount64+60000;
                     }
                     due=Environment.TickCount64+15000;continue;
@@ -111,7 +111,7 @@ internal static class SocialEndpoints
         catch(MySqlException e){http.RequestServices.GetRequiredService<ILogger<ChannelChatStore>>().LogWarning("Chat stream database operation failed with MySQL error {ErrorNumber}.",e.Number);}
         finally
         {
-            if (subscription.Disconnect()) await presence.Record(player);
+            if (subscription.Disconnect()) await presence.Record(player, connected: false);
         }
         return Results.Empty;
 

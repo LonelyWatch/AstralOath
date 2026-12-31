@@ -13,6 +13,8 @@ internal sealed record HeroActionReceipt(string RequestId, GrowthMaterial[] Rewa
 
 internal sealed partial class InventoryStore
 {
+    // string player 为玩家编号，HeroOperation input 指定英雄实例及操作，CancellationToken ct 控制取消。
+    // 返回 Task<HeroActionReceipt>，完成时给出已提交或幂等重放的英雄操作回执。
     internal Task<HeroActionReceipt> HeroAction(string player, HeroOperation input, CancellationToken ct)
     {
         var request = CanonicalId(input.RequestId);
@@ -42,7 +44,10 @@ internal sealed partial class InventoryStore
                 else await SetHeroFlag(db, tx, player, selected[0], input, ct);
 
                 await OperationAudit.Record(db, tx, "inventory.hero." + input.Kind, "arena_player", player,
-                    "inventory_hero", selected[0].InstanceId, null, ct);
+                    "inventory_hero", selected[0].InstanceId, null, ct,
+                    input.Kind == "transfer"
+                        ? new AuditResult(Heroes: selected.Select(h => h.TemplateId).ToArray(), Count: selected.Length)
+                        : new AuditResult(Hero: selected[0].TemplateId, Enabled: input.Enabled));
             }
 
             // Replay a completed transfer even when the heroes are gone or prices have changed.

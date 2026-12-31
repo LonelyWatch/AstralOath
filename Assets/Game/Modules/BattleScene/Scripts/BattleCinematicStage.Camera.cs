@@ -70,13 +70,13 @@ namespace AstralOath.Client.BattleScene
             hasMapBounds = inherited.HasMapBounds;
         }
 
-        // Project fallback for actions without a source CAM/ZOOM return. Source cuts stay explicit.
+        // seconds 为 float 复位秒数。返回 void，原图未指定镜头回程时平移并缩放至战场基准，不再跟随施法者。
         public void ReturnToBaseline(float seconds)
         {
             if (!running || !camera) return;
             float duration = Mathf.Max(0f, seconds);
             hasFocus = false;
-            pan = (camera.transform.position - shakeOffset, 0, Vector3.zero, 0f, time, duration, "0.42,0,0.58,1");
+            pan = (camera.transform.position - shakeOffset, 0, Vector3.zero, 0f, time, duration, "0.42,0,0.58,1", false);
             zoom = (camera.orthographicSize, originalSize, time, duration, "0.42,0,0.58,1");
             if (duration <= 0f) Tick(0f);
         }
@@ -106,6 +106,26 @@ namespace AstralOath.Client.BattleScene
         // 观众席的最短下沿只有约 0.38 屏，高度取 84% 给横移与镜像构图留出余量。
         internal bool FrameConcert { get; set; }
         private const float ConcertCrop = .84f;
+        internal bool FrameFormationWithCaster { get; set; }
+        private (BattlePreviewActor Caster, BattlePreviewActor Victim)? closingPair;
+
+        // node 为 JObject 镜头，actor、victim 为 BattlePreviewActor。返回 void，让同框镜头的推近终点适应画幅。
+        internal void PlayPairCloseup(JObject node, BattlePreviewActor actor, BattlePreviewActor victim)
+        {
+            Play(node);
+            closingPair = (actor, victim);
+        }
+
+        internal float ReturnFrameAt { get; set; }
+        private (float Start, float Duration, string Curve, float IdleAt)? wideStrike;
+        private const float StrikeAspect = 20f / 9f;
+
+        // node 为 JObject 拉远节点，idleAt 为 float 待机开始秒数。返回 void，按原曲线保留横向追击的可见宽度。
+        internal void PlayWideStrike(JObject node, float idleAt)
+        {
+            wideStrike = (time, Number(node, "time") / 1000f, (string)node["curve"], idleAt);
+            Play(node);
+        }
         private float objectShotCrop = 1f;
         internal Func<Vector2> OpeningPlateRange { get; set; }
         private BattlePreviewActor[] horizonFormation;
@@ -131,6 +151,24 @@ namespace AstralOath.Client.BattleScene
             HideLayoutParticipant(casterSlot ? casterSlot : caster);
         }
 
+        // start 为 float 跟拍起点秒数，offsetX 为 float 镜头相对阵型的水平偏移。返回 void，使横幅结束前镜头适配回场构图。
+        private void EaseReturningShot(float start, float offsetX)
+        {
+            float blend = Mathf.SmoothStep(0f, 1f, Progress(start, ReturnFrameAt - start));
+            float halfWidth = camera.orthographicSize * camera.aspect;
+            // 仅向施法者侧展开。中心平移和半宽增量相同，保留横幅另一端的位置。
+            float grow = .5f * Mathf.Max(0f, originalSize * (16f / 9f) - halfWidth);
+            float center = basePosition.x - Mathf.Sign(offsetX) * grow;
+            // 宽屏提前进入地图允许的范围，避免 BGSHOW 启用的首帧被强制横移。
+            if (hasMapBounds)
+            {
+                float radius = Mathf.Min(halfWidth + grow, mapBounds.extents.x);
+                center = Mathf.Clamp(center, mapBounds.min.x + radius, mapBounds.max.x - radius);
+            }
+            basePosition.x = Mathf.Lerp(basePosition.x, center, blend);
+            requestedSize += grow * blend / camera.aspect;
+        }
+
         private void CaptureViewport()
         {
             viewport = camera.GetComponent<BattlePreviewViewport>();
@@ -154,12 +192,34 @@ namespace AstralOath.Client.BattleScene
         private Vector3 Framed(Vector3 anchor, float groundOffset) =>
             anchor + Vector3.up * (groundOffset * camera.orthographicSize / originalSize);
 
+        // location 为 int 取景位置编号，offset 为 Vector3 镜头偏移。返回 Vector3，按画幅和角色位置修正的世界焦点。
         private Vector3 FocusPoint(int location, Vector3 offset)
         {
             if (FrameSourceCast) offset *= CastHeight / 720f;
             // 偶像近景 CAM 13 以 720 高的演出画面为基准上移 100，镜头裁切后同步换算以保留头饰。
             if (FrameConcert && location == 11) offset *= ConcertCrop * 1080f / 720f;
             var point = Anchor(location) + offset;
+            if (FrameFormationWithCaster && caster && location is 1 or 2 or 32 or 41 or 42)
+            {
+                // 在插值终点修正构图，保留起点、曲线与独立震屏。以演员根节点留出背侧动作空间，
+                // 不追逐每帧摆动的弓弦和披风。角色锚定镜头的落点固定，避免快速连续推拉时左右摇摆。
+                float half = camera.orthographicSize * camera.aspect;
+                float reach = location == 1 ? originalSize * camera.aspect * .5f
+                    : half - Mathf.Min(originalSize * .5f, half * .34f);
+                float center = Mathf.Clamp(point.x, caster.position.x - reach, caster.position.x + reach);
+                // 受击队列始终优先。只约束向施法者一侧的调整，不把准备或退场特写拉向目标。
+                if (center != point.x)
+                {
+                    foreach (var target in targets)
+                    {
+                        if (!target) continue;
+                        float limit = half * .88f;
+                        if (center < point.x) center = Mathf.Min(point.x, Mathf.Max(center, target.position.x - limit));
+                        else center = Mathf.Max(point.x, Mathf.Min(center, target.position.x + limit));
+                    }
+                    point.x = center;
+                }
+            }
             point.z = originalPosition.z;
             return point;
         }
@@ -224,6 +284,7 @@ namespace AstralOath.Client.BattleScene
             backdropBounds = farBackdrop.bounds;
         }
 
+        // 无参数。返回 void，叠加跟拍、震屏和宽屏补偿，在地图允许范围内应用镜头。
         private void ApplyCameraPose()
         {
             if (!running || !camera) return;
@@ -231,7 +292,25 @@ namespace AstralOath.Client.BattleScene
             if (hasFocus && !pan.HasValue)
                 basePosition = Framed(FocusPoint(activeFocusLocation, activeFocusOffset),
                     FrameConcert ? GroundOffset(activeFocusLocation) : activeGroundOffset);
+            if (wideStrike is { } strike)
+            {
+                // 只改变投影，不改角色、火花、追击的世界锚点。待机混合期间恢复原焦距。
+                float strength = time <= strike.IdleAt ? Curve(Progress(strike.Start, strike.Duration), strike.Curve)
+                    : Mathf.SmoothStep(1f, 0f, Progress(strike.IdleAt, BattlePreviewActor.IdleRecoveryMixSeconds));
+                camera.orthographicSize *= Mathf.Lerp(1f, Mathf.Max(1f, StrikeAspect / camera.aspect), strength);
+            }
             Vector3 requested = basePosition + shakeOffset;
+            if (closingPair is { } pair && pair.Caster && pair.Victim && pan is { } closeup)
+            {
+                // 花海终段的目标向外移，镜头同时推近三倍。用实际身体边界计算终点，保留原推近曲线和子骨动作。
+                Bounds both = pair.Caster.Bounds;
+                both.Encapsulate(pair.Victim.Bounds);
+                float half = Mathf.Max(camera.orthographicSize * camera.aspect, both.extents.x * 1.04f);
+                camera.orthographicSize = half / camera.aspect;
+                float reach = half * .98f;
+                float x = Mathf.Lerp(closeup.From.x, both.center.x, Curve(Progress(closeup.Start, closeup.Duration), closeup.Curve));
+                requested.x = Mathf.Clamp(x, both.max.x - reach, both.min.x + reach) + shakeOffset.x;
+            }
             if (activeFocusLocation == 42 && hasFocus && horizonFormation?.Length > 0)
             {
                 Vector3 center = Vector3.zero;
@@ -312,12 +391,17 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // 无参数。返回 void，释放震屏对象，清除跟拍构图并恢复远景层。
         private void ReleaseCameraMotion()
         {
             foreach (var shake in cameraShakes) shake.Player.Dispose();
             cameraShakes.Clear(); shakeOffset = Vector3.zero; hasFocus = false;
             FrameSourceCast = false;
             FrameConcert = false;
+            FrameFormationWithCaster = false;
+            closingPair = null;
+            ReturnFrameAt = 0f;
+            wideStrike = null;
             objectShotCrop = 1f;
             OpeningPlateRange = null;
             horizonFormation = null;

@@ -5,7 +5,15 @@ namespace AstralOath.Server.Mail;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record MailDraft(string? TemplateId = null, string? LetterType = null, string? SenderId = null, string? Title = null, string? Body = null, int? ExpiresInDays = null, MailAttachmentInput[]? Attachments = null);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-internal sealed record MailAttachmentInput(string? Kind, string? Key, int Quantity);
+internal sealed record MailAttachmentInput(string? Kind, string? Key, int Quantity,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MailEquipmentInput? Equipment = null);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record MailEquipmentInput(string? Slot, string? SetId, [property: JsonRequired] int ItemLevel,
+    [property: JsonRequired] int EnhanceLevel, string? Grade, string? MainKind, MailEquipmentStatInput?[]? Substats,
+    string? Name = null, string? Description = null, string? Icon = null);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record MailEquipmentStatInput(string? Kind, [property: JsonRequired] int Value,
+    [property: JsonRequired] int EnhancementCount);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record MailClaimInput(string? RequestId, string? DeliveryId);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

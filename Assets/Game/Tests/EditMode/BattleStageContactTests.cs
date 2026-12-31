@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -342,6 +344,457 @@ namespace AstralOath.Tests
             Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("idle"));
         }
 
+        // id、graph 是 string 角色与技能图，right、all 是 bool 镜像与全体目标。返回 void，画外的动作不能在回场时重新混入。
+        [TestCase("c1015", "c_baal_skill_03", false, true), TestCase("c1015", "c_baal_skill_03", true, true)]
+        [TestCase("c1024", "c_iseria_skill_01_2", false, false), TestCase("c1024", "c_iseria_skill_01_2", true, false)]
+        public void OffscreenIdleClearsLastPose(string id, string graph, bool right, bool all)
+        {
+            using var shot = new Shot(id, graph, right, 960, all);
+            var caster = shot.Caster;
+            var body = (Renderer)caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(caster);
+            float idle = shot.Cues.Last(c => (string)c.Node["etty"] == "IDLE").At;
+            shot.SeekStage(idle - .025f);
+            var before = body.bounds;
+            Assert.That(shot.View(before.max).x < 0f || shot.View(before.min).x > 1f, Is.True, "动作应完全离开画面");
+            shot.SeekStage(idle + .001f);
+            Assert.That(shot.Model.CurrentAnimation, Does.Contain("idle"));
+            Vector3 firstCenter = body.bounds.center - caster.transform.position;
+            float firstWidth = body.bounds.size.x;
+            shot.SeekStage(idle + .175f);
+            var settled = body.bounds;
+            Assert.That(Vector3.Distance(firstCenter, settled.center - caster.transform.position), Is.LessThan(.2f), "残留攻击姿势");
+            Assert.That(firstWidth, Is.LessThan(settled.size.x * 1.3f), "回场瞬间拉伸武器");
+        }
+
+        // id、graph 为 string 角色与技能图，right 为 bool 镜像阵营。返回 void，验证镜头回移与角色、影子同步归位。
+        [TestCase("c1005", "c_mercedes_skill_03", false), TestCase("c1005", "c_mercedes_skill_03", true)]
+        public void VisibleLayoutReturnsWithCamera(string id, string graph, bool right)
+        {
+            using var shot = new Shot(id, graph, right, 960, true);
+            var actor = shot.Caster.transform;
+            var shadow = (Transform)shot.Caster.GetType().GetProperty("PresentationShadow", Members).GetValue(shot.Caster);
+            Vector3 home = actor.position;
+            Vector3 ground = shadow.position;
+            var cue = shot.Cues.Last(c => (string)c.Node["etty"] == "LAYOUT" && (int?)c.Node["mode"] == 1);
+            Assert.That(cue.Duration, Is.GreaterThan(.05f));
+            shot.SeekStage(cue.At - .01f);
+            Vector3 offset = actor.position - home;
+            Assert.That(offset.magnitude, Is.GreaterThan(1f));
+            Vector2 previous = shot.View(actor.position);
+            for (int step = 0; step <= 10; step++)
+            {
+                shot.SeekStage(cue.At + cue.Duration * step / 10f);
+                Vector3 remaining = actor.position - home;
+                Assert.That(Vector3.Distance(remaining, shadow.position - ground), Is.LessThan(.01f), "影子脱离角色");
+                if (step == 0) Assert.That(remaining.magnitude, Is.GreaterThan(offset.magnitude * .92f), "布局切换首帧已瞬移");
+                if (step == 5) Assert.That(remaining.magnitude / offset.magnitude, Is.InRange(.32f, .68f));
+                Vector2 current = shot.View(actor.position);
+                Assert.That(Mathf.Abs(current.x - previous.x), Is.LessThan(.04f), $"镜头回移第 {step} 帧");
+                previous = current;
+            }
+            Assert.That(Vector3.Distance(actor.position, home), Is.LessThan(.01f));
+            Assert.That(Vector3.Distance(shadow.position, ground), Is.LessThan(.01f));
+            shot.SeekStage(shot.MainEnd - .01f);
+            Assert.That(Vector3.Distance(actor.position, home), Is.LessThan(.01f));
+            Assert.That(shot.Model.CurrentAnimation, Does.Contain("idle"));
+        }
+
+        // id 和 graph 为 string 角色与招式，左右阵营用同一个原图。返回 void，确认回场时身体与影子都已复位，尾部不再跳回。
+        [TestCase("c1015", "c_baal_skill_03")]
+        [TestCase("c1027", "c_charles_skill_03"), TestCase("c1053", "c_basar_skill_03")]
+        [TestCase("c1065", "c_surin_skill_03"), TestCase("c1070", "c_krau_skill_02")]
+        [TestCase("c1070", "c_krau_skill_03"), TestCase("c1070", "c_krau_skill_03_2")]
+        [TestCase("c1080", "c_pavel_skill_03"), TestCase("c1085", "c_kawazu_skill_03")]
+        [TestCase("c1086", "c_kawana_skill_03"), TestCase("c1095", "c_lilivett_skill_03")]
+        [TestCase("c1105", "c_elphelt_skill_03"), TestCase("c2002", "c_cecilia_m_03")]
+        [TestCase("c2009", "c_charlotte_m_skill_03")]
+        [TestCase("c2038", "c_sez_gaien_m_skill_03"), TestCase("c2042", "c_tywin_m_skill_03")]
+        [TestCase("c2053", "c_basar_m_skill_03"), TestCase("c2065", "c_surin_m_skill_03")]
+        [TestCase("c2074", "c_violetto_m_skill_03"), TestCase("c4001", "c_onehanded_fire_c_skill_03")]
+        [TestCase("c4035", "c_spear_dark_c_skill_03"), TestCase("c4071", "c_banshee_fire_c_skill_03")]
+        public void LayoutResetReturnsTheCasterBeforeTheLastEffect(string id, string graph)
+        {
+            foreach (bool right in new[] { false, true })
+            {
+                using var shot = new Shot(id, graph, right, 960);
+                var home = shot.Caster.transform.localPosition;
+                var shadow = (Transform)shot.Caster.GetType().GetProperty("PresentationShadow", Members).GetValue(shot.Caster);
+                Assert.That(shadow, Is.Not.Null);
+                var shadowHome = shadow.position;
+                float reset = shot.LastLayoutReset;
+                foreach (float time in new[] { reset + .001f, Mathf.Max(reset, shot.MainEnd - .02f), shot.MainEnd + .01f })
+                {
+                    shot.SeekStage(time);
+                    string label = $"{graph} right={right} reset={reset:F3} t={time:F3}";
+                    Assert.That(Vector3.Distance(shot.Caster.transform.localPosition, home), Is.LessThan(.01f), label);
+                    Assert.That(Vector3.Distance(shadow.position, shadowHome), Is.LessThan(.01f), "影子 " + label);
+                }
+            }
+        }
+
+        // right 为 bool，验证左右阵营。返回 void，流浪者席可升空后只拍中箭者，回到战场时再显示待机人物及影子。
+        [TestCase(false), TestCase(true)]
+        public void SilkStaysHiddenDuringTheTargetShot(bool right) =>
+            CheckTargetShot("c2004", "c_silk_m_skill_03", right, false, 1.2f);
+
+        // id、graph 是 string 角色和演出图，right 为 bool 镜像，all 为 bool 全体目标，time 为 float 回待机后的首个采样秒数。
+        // 返回 void，校验原版单体和群体受击镜头中均不应有施法者待机模型。
+        [TestCase("c1011", "c_karin_skill_03", false, false, 4.4f)]
+        [TestCase("c1011", "c_karin_skill_03", true, false, 4.4f)]
+        [TestCase("c1046", "c_lidica_skill_03", false, false, 3.55f)]
+        [TestCase("c1046", "c_lidica_skill_03", true, false, 3.55f)]
+        [TestCase("c5004", "c_mercedes_a01_skill_03", false, true, 2.55f)]
+        [TestCase("c5004", "c_mercedes_a01_skill_03", true, true, 2.55f)]
+        public void CasterStaysHiddenDuringTheTargetShot(string id, string graph, bool right, bool all, float time) =>
+            CheckTargetShot(id, graph, right, all, time);
+
+        // id、graph 为 string 角色和演出图，right、all 为 bool 镜像和全体目标，time 为 float 受击镜头起始采样秒数。
+        // 返回 void，依次检查起手、受击时及恢复后的角色和影子。
+        private static void CheckTargetShot(string id, string graph, bool right, bool all, float time)
+        {
+            using var shot = new Shot(id, graph, right, 960, all);
+            var caster = shot.Caster;
+            var body = (Renderer)caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(caster);
+            var shadow = ((Transform)caster.GetType().GetProperty("PresentationShadow", Members).GetValue(caster)).GetComponent<Renderer>();
+            var enemy = shot.Targets[0];
+            var target = (Renderer)enemy.GetType().GetProperty("PresentationRenderer", Members).GetValue(enemy);
+            shot.SeekStage(.6f);
+            Assert.That(body.enabled, Is.True);
+            if (id == "c1011")
+            {
+                shot.SeekStage(3.7f);
+                Assert.That(body.enabled, Is.True, "最后一刀结束前仍应可见");
+            }
+            if (id == "c5004")
+            {
+                shot.SeekStage(2.08f);
+                Assert.That(body.enabled, Is.True, "横移前段需保留施法动作");
+            }
+            foreach (float at in new[] { time, (time + shot.LastLayoutReset) * .5f, shot.LastLayoutReset - .05f })
+            {
+                shot.SeekStage(at);
+                Assert.That(body.enabled, Is.False, $"施法者提前出现在受击镜头 {at:F2}");
+                Assert.That(shadow.enabled, Is.False);
+                Assert.That(target.enabled, Is.True);
+            }
+            shot.SeekStage(shot.LastLayoutReset + .02f);
+            Assert.That(body.enabled, Is.True);
+            Assert.That(shadow.enabled, Is.True);
+            Assert.That(shot.Model.CurrentAnimation, Does.Contain("idle"));
+        }
+
+        // right 为 bool 阵营镜像。返回 void，核对铃儿切入前后的奔跑位置，退场时保留空场镜头。
+        [TestCase(false), TestCase(true)]
+        public void MoonlightRunStaysInFrameAcrossCutin(bool right)
+        {
+            using var shot = new Shot("c2054", "c_ring_m_skill_03", right, 960, false, "preview.slime");
+            var caster = shot.Caster;
+            var body = (Renderer)caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(caster);
+            Vector3 slot = caster.transform.position;
+            foreach (float t in new[] { 2.367f, 2.432f, 2.59f })
+            {
+                shot.SeekStage(t);
+                Vector3 p = shot.View(body.bounds.center);
+                TestContext.WriteLine($"铃儿跑动 right={right} t={t:F3} center={p.x:F3}, {p.y:F3}");
+                Assert.That(right ? 1f - p.x : p.x, Is.InRange(.53f, .75f));
+                Assert.That(p.y, Is.InRange(.25f, .58f));
+                Assert.That(body.enabled, Is.True);
+            }
+            shot.SeekStage(3.6f);
+            var exit = shot.View(body.bounds.center);
+            Assert.That(right ? 1f - exit.x : exit.x, Is.LessThan(-.05f));
+            shot.SeekStage(shot.MainEnd + .02f);
+            Assert.That(Vector3.Distance(slot, body.transform.position), Is.LessThan(.01f));
+        }
+
+        // id、graph 为 string 角色及技能图，right 为 bool 阵营镜像。返回 void，跟拍连段里的施法者与对手都应在画面内。
+        [TestCase("c1092", "c_sol_skill_02", false), TestCase("c1092", "c_sol_skill_02", true)]
+        [TestCase("c1093", "c_baiken_skill_02", false), TestCase("c1093", "c_baiken_skill_02", true)]
+        public void DuelBodiesStayInsideTheAttackShot(string id, string graph, bool right)
+        {
+            using var shot = new Shot(id, graph, right, 960, false, right ? "c1001" : "preview.slime");
+            var actors = new[] { shot.Caster, shot.Targets.Single() };
+            var bodies = actors.Select(actor =>
+                (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor)).ToArray();
+            var slots = actors.Select(actor => actor.transform.position).ToArray();
+            var hits = shot.Cues.Where(c => (string)c.Node["etty"] == "HIT").ToArray();
+            Assert.That(hits.Length, Is.EqualTo(id == "c1092" ? 11 : 7));
+            foreach (var hit in hits)
+            {
+                shot.SeekStage(hit.At);
+                foreach (var body in bodies)
+                {
+                    Vector3 p = shot.View(body.bounds.center);
+                    string label = $"{graph} right={right} t={hit.At:F3} {body.name} {p.x:F3}, {p.y:F3}";
+                    TestContext.WriteLine(label);
+                    Assert.That(p.x, Is.InRange(.02f, .98f), label);
+                    Assert.That(p.y, Is.InRange(.02f, .98f), label);
+                }
+            }
+            shot.SeekStage(shot.MainEnd + .02f);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Assert.That(Vector3.Distance(slots[i], actors[i].transform.position), Is.LessThan(.01f));
+                Assert.That(Vector3.Distance(slots[i], bodies[i].transform.position), Is.LessThan(.01f));
+            }
+        }
+
+        // id、graph 为 string 角色及技能图，right 为 bool 镜像方向。返回 void，命中段目标在画内，保留终段主动飞出轨迹。
+        [TestCase("c4035", "c_spear_dark_c_skill_03", false), TestCase("c4035", "c_spear_dark_c_skill_03", true)]
+        [TestCase("c4073", "c_banshee_wind_c_skill_03", false), TestCase("c4073", "c_banshee_wind_c_skill_03", true)]
+        public void DisplacedVictimStaysDuringBurst(string id, string graph, bool right)
+        {
+            using var shot = new Shot(id, graph, right, 960, false, "preview.slime");
+            var actor = shot.Targets.Single();
+            var body = (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor);
+            // 萝里娜在第 0 帧已移动受击模型。阵位根保持不动，不能用移动后的模型作为归位基准。
+            var slot = actor.transform.position;
+            var hits = id == "c4035" ? new[] { 2.8f, 3f, 3.1f, 3.2f, 3.3f } : new[] { 3.166f, 3.366f, 3.566f, 3.666f };
+            foreach (float t in hits)
+            {
+                shot.SeekStage(t);
+                Vector3 p = shot.View(body.bounds.center);
+                string label = $"{graph} right={right} t={t:F3} center={p.x:F3}, {p.y:F3}";
+                TestContext.WriteLine(label);
+                Assert.That(p.x, Is.InRange(.08f, .92f), label);
+                Assert.That(p.y, Is.InRange(.08f, .94f), label);
+            }
+            shot.SeekStage(shot.MainEnd + .02f);
+            Assert.That(Vector3.Distance(slot, actor.transform.position), Is.LessThan(.01f));
+            Assert.That(Vector3.Distance(slot, body.transform.position), Is.LessThan(.01f));
+        }
+
+        // right 为 bool 镜像方向。返回 void，核对璐璐卡追赶单人目标时的接触点与二次抛飞。
+        [TestCase(false), TestCase(true)]
+        public void ModelLulucaReachesHerVictimBeforeTheBlast(bool right)
+        {
+            using var shot = new Shot("c2082", "c_luluka_m_skill_03", right, 960, false, "preview.slime");
+            var enemy = shot.Targets.Single();
+            var target = (Renderer)enemy.GetType().GetProperty("PresentationRenderer", Members).GetValue(enemy);
+            var caster = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            var slot = target.transform.position;
+            foreach (float t in new[] { 4.89f, 5.13f, 5.42f, 5.96f })
+            {
+                shot.SeekStage(t);
+                var p = shot.View(target.bounds.center);
+                float x = right ? 1f - p.x : p.x;
+                TestContext.WriteLine($"璐璐卡 right={right} t={t:F3} center={x:F3}, {p.y:F3}");
+                Assert.That(p.y, Is.InRange(.15f, .85f));
+                if (t < 5.15f)
+                {
+                    Assert.That(x, Is.InRange(.08f, .38f));
+                    Assert.That(Mathf.Abs(caster.transform.position.x - target.transform.position.x), Is.LessThan(.2f));
+                }
+                else Assert.That(x, Is.InRange(.35f, .65f));
+            }
+            shot.SeekStage(shot.MainEnd + .02f);
+            Assert.That(Vector3.Distance(slot, target.transform.position), Is.LessThan(.01f));
+        }
+
+        // id、graph 为 string 角色及技能图，right 为 bool 阵营镜像。返回 void，核对射线扫过时的整组受击站位及结束归位。
+        [TestCase("c1081", "c_ceris_skill_03", false), TestCase("c1081", "c_ceris_skill_03", true)]
+        [TestCase("c2024", "c_iseria_m_skill_03", false), TestCase("c2024", "c_iseria_m_skill_03", true)]
+        [TestCase("c2070", "c_krau_m_skill_03", false), TestCase("c2070", "c_krau_m_skill_03", true)]
+        [TestCase("c2072", "c_secrete_m_skill_03", false), TestCase("c2072", "c_secrete_m_skill_03", true)]
+        [TestCase("c5016", "c_yupine_a01_skill_03", false), TestCase("c5016", "c_yupine_a01_skill_03", true)]
+        public void FormationRemainsUnderTheBeam(string id, string graph, bool right)
+        {
+            using var shot = new Shot(id, graph, right, 960, true, "preview.slime");
+            var bodies = shot.Targets.Select(actor =>
+                (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor)).ToArray();
+            Assert.That(bodies.Length, Is.GreaterThan(1));
+            // 度假风优芬妮的首条阵型位移在 Begin 时已经生效，以每个角色自己的阵位根为准。
+            var slots = shot.Targets.Select(actor => actor.transform.position).ToArray();
+            var times = id switch
+            {
+                "c1081" => new[] { 3.034f, 3.634f, 4.37f },
+                "c5016" => new[] { 1.5f, 1.6f, 1.7f },
+                "c2070" => new[] { 4.9f, 5.1f, 5.3f },
+                "c2072" => new[] { 5.477f, 5.877f, 6.477f },
+                _ => new[] { 3.843f, 5.21f, 5.61f, 6.21f }
+            };
+            foreach (float t in times)
+            {
+                shot.SeekStage(t);
+                var points = bodies.Select(body => shot.View(body.bounds.center)).ToArray();
+                float x = points.Average(p => right ? 1f - p.x : p.x), y = points.Average(p => p.y);
+                string label = $"{graph} right={right} t={t:F3} center={x:F3}, {y:F3}";
+                TestContext.WriteLine(label);
+                Assert.That(x, Is.InRange(.18f, .70f), label);
+                Assert.That(y, Is.InRange(.20f, .72f), label);
+                Assert.That(points.All(p => p.x > .04f && p.x < .96f), Is.True, label);
+                Assert.That(points.Max(p => p.x) - points.Min(p => p.x), Is.GreaterThan(.006f), label);
+            }
+            shot.SeekStage(shot.MainEnd + .02f);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Assert.That(Vector3.Distance(slots[i], shot.Targets[i].transform.position), Is.LessThan(.01f));
+                Assert.That(Vector3.Distance(slots[i], bodies[i].transform.position), Is.LessThan(.01f));
+            }
+        }
+
+        // graph 为 string 技能图，right 为 bool 镜像阵营。返回 void，白幕褪去时不应先在远端显示待机人物。
+        [TestCase("c_krau_skill_03", false), TestCase("c_krau_skill_03", true)]
+        [TestCase("c_krau_skill_03_2", false), TestCase("c_krau_skill_03_2", true)]
+        public void KrauDoesNotReappearAtTheParkedPosition(string graph, bool right)
+        {
+            using var shot = new Shot("c1070", graph, right, 960);
+            var actor = shot.Caster;
+            var body = (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor);
+            var shadow = ((Transform)actor.GetType().GetProperty("PresentationShadow", Members).GetValue(actor)).GetComponent<Renderer>();
+            Vector3 home = actor.transform.position;
+            float idle = shot.Cues.Last(c => (string)c.Node["etty"] == "IDLE").At;
+            shot.SeekStage(idle - .035f);
+            Assert.That(body.enabled, Is.True, "冲出画面前仍须保留动作");
+            shot.SeekStage(shot.LastLayoutReset - .03f);
+            Assert.That(body.enabled, Is.False, "镜头拉远时露出了场外的待机人物");
+            Assert.That(shadow.enabled, Is.False);
+            shot.SeekStage(shot.LastLayoutReset + .03f);
+            Assert.That(body.enabled, Is.True);
+            Assert.That(shadow.enabled, Is.True);
+            Assert.That(Vector3.Distance(actor.transform.position, home), Is.LessThan(.01f));
+        }
+
+        // id、graph、target 为 string 施法者、技能图和受击者。返回 void，冲撞和抛飞每段命中均应保留画内目标。
+        [TestCase("c1070", "c_krau_skill_02", "preview.slime"), TestCase("c1070", "c_krau_skill_02", "c1001")]
+        [TestCase("c1065", "c_surin_skill_02", "preview.slime"), TestCase("c1065", "c_surin_skill_02", "c1001")]
+        [TestCase("c2047", "c_ken_m_skill_02", "preview.slime")]
+        [TestCase("c1103", "c_celine_skill_02", "preview.slime"), TestCase("c1103", "c_celine_skill_02", "c1001")]
+        public void ChargeKeepsVictimInFrame(string id, string graph, string target)
+        {
+            foreach (bool right in new[] { false, true })
+            {
+                using var shot = new Shot(id, graph, right, 960, false, target);
+                var enemy = shot.Targets[0];
+                var body = (Renderer)enemy.GetType().GetProperty("PresentationRenderer", Members).GetValue(enemy);
+                var start = body.transform.position;
+                var hits = shot.Cues.Where(c => (string)c.Node["etty"] == "HIT").ToArray();
+                Assert.That(hits.Length, Is.GreaterThanOrEqualTo(5));
+                foreach (var hit in hits)
+                {
+                    shot.SeekStage(hit.At);
+                    Vector3 center = shot.View(body.bounds.center);
+                    string label = $"{graph} right={right} t={hit.At:F3} center={center.x:F3}, {center.y:F3}";
+                    TestContext.WriteLine(label);
+                    Assert.That(center.x, Is.InRange(.05f, .95f), label);
+                    Assert.That(center.y, Is.InRange(.05f, .95f), label);
+                }
+                shot.SeekStage(shot.MainEnd + .02f);
+                Assert.That(Vector3.Distance(body.transform.position, start), Is.LessThan(.01f), "击飞后应回到原位");
+            }
+        }
+
+        // right 为 bool 阵营镜像，target 为 string 受击者标识。返回 void，检查七次腾空命中与落地，不改动阵型位置。
+        [TestCase(false, "preview.slime"), TestCase(true, "preview.slime")]
+        [TestCase(false, "c1001"), TestCase(true, "c1001")]
+        public void KenKeepsEachKickInFrame(bool right, string target)
+        {
+            using var shot = new Shot("c1047", "c_ken_skill_02", right, 960, false, target);
+            var enemy = shot.Targets[0];
+            var body = (Renderer)enemy.GetType().GetProperty("PresentationRenderer", Members).GetValue(enemy);
+            var start = body.transform.position;
+            var slot = enemy.transform.position;
+            var hits = shot.Cues.Where(c => (string)c.Node["etty"] == "HIT").ToArray();
+            Assert.That(hits.Length, Is.EqualTo(7));
+            foreach (var hit in hits)
+            {
+                shot.SeekStage(hit.At);
+                Vector3 center = shot.View(body.bounds.center);
+                TestContext.WriteLine($"肯恩命中 {hit.At:F3} 受击中心 {center.x:F3}, {center.y:F3}");
+                Assert.That(center.y, Is.InRange(.25f, .93f), $"命中时目标离开画面 {hit.At:F3}");
+                Assert.That(Mathf.Abs(center.x - .5f), Is.LessThan(.2f));
+                Assert.That(Vector3.Distance(slot, enemy.transform.position), Is.LessThan(.001f));
+            }
+            shot.SeekStage(shot.MainEnd + .02f);
+            Assert.That(Vector3.Distance(body.transform.position, start), Is.LessThan(.01f), "击飞结束后应回到原位");
+        }
+
+        // id、graph 为 string 角色与技能，takeoff、duration 为 float 起跳时刻与空中时长。返回 void，直线回跳不应等到落地瞬移。
+        [TestCase("c1101", "c_chou_skill_02", 3.3333f, .4f)]
+        [TestCase("c2003", "c_rose_m_skill_02", 2.4666f, .2333f)]
+        public void StraightReturnUsesJumpWindow(string id, string graph, float takeoff, float duration)
+        {
+            foreach (bool right in new[] { false, true })
+            {
+                using var shot = new Shot(id, graph, right, 960);
+                var move = shot.Cues.Last(c => (string)c.Node["etty"] == "MOVE");
+                Assert.That(move.At, Is.EqualTo(takeoff).Within(.001f));
+                Assert.That(move.Duration, Is.EqualTo(duration).Within(.001f));
+                var actor = shot.Caster.transform;
+                var shadow = (Transform)shot.Caster.GetType().GetProperty("PresentationShadow", Members).GetValue(shot.Caster);
+                Vector3 home = actor.position;
+                Vector3 ground = shadow.position;
+                shot.SeekStage(takeoff - .015f);
+                float distance = Vector3.Distance(actor.position, home);
+                float maximumStep = distance * .6f;
+                Assert.That(distance, Is.GreaterThan(1f));
+                for (int step = 1; step <= 10; step++)
+                {
+                    shot.SeekStage(takeoff + duration * step / 10f);
+                    float remaining = Vector3.Distance(actor.position, home);
+                    Assert.That(remaining, Is.LessThanOrEqualTo(distance + .001f));
+                    Assert.That(remaining, Is.GreaterThan(distance - maximumStep), $"途中瞬移，第 {step} 段");
+                    Assert.That(Vector3.Distance(actor.position - home, shadow.position - ground), Is.LessThan(.01f));
+                    distance = remaining;
+                }
+                Assert.That(distance, Is.LessThan(.01f));
+            }
+        }
+
+        // right 为 bool，验证左右阵营。返回 void，跳跃与落地之间应在空中回程，影子沿地面跟进。
+        [TestCase(false), TestCase(true)]
+        public void CartujaUsesTheEntireJumpWindowForHisReturn(bool right)
+        {
+            using var shot = new Shot("c2013", "c_cartuja_m_skill_03", right, 960);
+            var actor = shot.Caster.transform;
+            var shadow = (Transform)shot.Caster.GetType().GetProperty("PresentationShadow", Members).GetValue(shot.Caster);
+            var home = actor.position;
+            float ground = shadow.position.y;
+            shot.SeekStage(6.45f);
+            float start = actor.position.x;
+            Assert.That(Mathf.Abs(start - home.x), Is.GreaterThan(.2f));
+            shot.SeekStage(6.632f);
+            Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("jump_back"));
+            Assert.That(Mathf.InverseLerp(start, home.x, actor.position.x), Is.InRange(.4f, .6f));
+            Assert.That(actor.position.y - home.y, Is.GreaterThan(.1f));
+            Assert.That(shadow.position.y, Is.EqualTo(ground).Within(.01f));
+            shot.SeekStage(6.81f);
+            Assert.That(Vector3.Distance(actor.position, home), Is.LessThan(.01f));
+            foreach (int node in new[] { 20, 21, 22 })
+            {
+                var cue = shot.Cues.Single(item => (int)item.Node["guid"] == node);
+                Assert.That(cue.At, Is.EqualTo(6.4653f).Within(.001f));
+                Assert.That(cue.Duration, Is.EqualTo(.3333f).Within(.001f), $"回跳节点 {node}");
+            }
+        }
+
+        // id、graph 为 string 角色与招式。返回 void，布局复原时须保留正在移动、同帧起步和稍后开始的原定归位动作。
+        [TestCase("c1103", "c_celine_skill_02"), TestCase("c1101", "c_chou_skill_02"), TestCase("c2006", "c_kise_m_skill_03")]
+        public void LayoutResetKeepsTheAuthoredReturn(string id, string graph)
+        {
+            foreach (bool right in new[] { false, true })
+            {
+                using var shot = new Shot(id, graph, right, 960);
+                var home = shot.Caster.transform.localPosition;
+                float reset = shot.LastLayoutReset;
+                shot.SeekStage(reset - .001f);
+                float before = Vector3.Distance(shot.Caster.transform.localPosition, home);
+                Assert.That(before, Is.GreaterThan(.1f), "归位前应在演出位置");
+                shot.SeekStage(reset + .001f);
+                float after = Vector3.Distance(shot.Caster.transform.localPosition, home);
+                var move = shot.Cues.Last(c => (string)c.Node["etty"] == "MOVE");
+                if (move.At < reset && move.At + move.Duration > reset)
+                {
+                    // 小泡芙此时已在沿原曲线回跳。预览按帧采样，千分之一世界单位容差只用于已在移动的轨迹。
+                    Assert.That(after, Is.LessThanOrEqualTo(before));
+                    Assert.That(after, Is.GreaterThan(before * .9f - .001f), "布局复原不能截断正在播放的回跳");
+                }
+                else Assert.That(after, Is.GreaterThan(before * .9f), "布局复原不能替代后续的归位动作");
+                shot.SeekStage(shot.MainEnd + .01f);
+                Assert.That(Vector3.Distance(shot.Caster.transform.localPosition, home), Is.LessThan(.01f));
+            }
+        }
+
         // right 为镜像阵营。返回 void，斧头从手持插槽消失时投掷轨迹开始，不能迟到落地才出现。
         [TestCase(false), TestCase(true)]
         public void RaviReleasesAxeDuringTheThrow(bool right)
@@ -419,6 +872,12 @@ namespace AstralOath.Tests
                 Camera.aspect = width / 540f;
             }
             internal float MainEnd => (float)type.GetProperty("MainStageDuration", Members).GetValue(session);
+            // 无参数。返回预览实际调度的只读节点列表，含起点、持续秒数和调制节点。
+            internal IReadOnlyList<(float At, JObject Node, float Duration, JObject[] Modulators)> Cues =>
+                (IReadOnlyList<(float, JObject, float, JObject[])>)type.GetProperty("Cues", Members).GetValue(session);
+            // 无参数。返回 float，使用图中最后一个恢复战场布局的时间点，不依赖某个角色写死秒数。
+            internal float LastLayoutReset =>
+                Cues.Last(cue => (string)cue.Node["etty"] == "LAYOUT" && (int?)cue.Node["mode"] == 1).At;
             internal AstralOath.Client.Skeletons.ISkeletonPlayer Model =>
                 (AstralOath.Client.Skeletons.ISkeletonPlayer)Caster.GetType().GetField("player", Members).GetValue(Caster);
 
@@ -630,6 +1089,190 @@ namespace AstralOath.Tests
             Assert.That(Vector3.Distance(body.transform.position, home), Is.LessThan(.02f));
         }
 
+        // 以四人阵心和成员缩放核实进入冲击段、切换到飞行段及回到阵型。right 为镜像方向，width 为画幅宽度，返回 void。
+        [TestCase(false, 960), TestCase(true, 960), TestCase(false, 1260), TestCase(true, 1260)]
+        public void AlenciaCarriesTheFormationBetweenBothSkyTracks(bool right, int width)
+        {
+            using var shot = new Shot("c1100", "c_alensia_skill_03", right, width, true);
+            var actors = shot.Targets;
+            Assert.That(actors.Length, Is.EqualTo(4));
+            var bodies = actors.Select(a => ((Renderer)a.GetType().GetProperty("PresentationRenderer", Members)
+                .GetValue(a)).transform).ToArray();
+            var slots = actors.Select(a => a.transform.position).ToArray();
+            var starts = bodies.Select(b => b.position).ToArray();
+            var scales = bodies.Select(b => b.localScale.x).ToArray();
+            foreach (float t in new[] { .64f, .98f, 1.14f, 1.65f, 1.84f, 2.13f, 2.48f })
+            {
+                shot.SeekStage(t);
+                shot.Capture((right ? "AlenSkyR" : "AlenSkyL") + width, Mathf.RoundToInt(t * 1000));
+                var frame = bodies.Select(b => shot.View(b.position)).ToArray();
+                float mx = frame.Average(p => right ? 1f - p.x : p.x);
+                Assert.That(mx, Is.InRange(.24f, .94f), $"Formation center x={mx} at t={t}");
+                Assert.That(frame.Max(p => p.x) - frame.Min(p => p.x), Is.GreaterThan(.06f), "Formation collapsed");
+                foreach (int i in Enumerable.Range(0, actors.Length))
+                {
+                    Assert.That(Vector3.Distance(slots[i], actors[i].transform.position), Is.LessThan(.01f));
+                    if (t > .9f && t < 2.3f)
+                        Assert.That(frame[i].x, Is.InRange(.025f, .975f), $"Slot {i} at t={t}");
+                    if (t > 1.9f && t < 2.3f)
+                        Assert.That(bodies[i].localScale.x / scales[i], Is.EqualTo(.95f).Within(.02f));
+                    if (t > 2.4f)
+                        Assert.That(bodies[i].localScale.x / scales[i], Is.EqualTo(.75f).Within(.02f));
+                }
+            }
+            shot.SeekStage(4.69f);
+            Assert.That(shot.Notes.Any(n => n.Contains("Unresolved NODE_ANI bone")), Is.False);
+            for (int i = 0; i < bodies.Length; ++i)
+            {
+                Assert.That(Vector3.Distance(bodies[i].position, starts[i]), Is.LessThan(.025f));
+                Assert.That(bodies[i].localScale.x / scales[i], Is.EqualTo(1f).Within(.01f));
+            }
+        }
+
+        // 验证静止根骨的尾帧没有屏蔽真正的受击、晕眩和收尾放大。right 为镜像方向，width 为画幅宽度，返回 void。
+        [TestCase(false, 960), TestCase(true, 960), TestCase(false, 1260), TestCase(true, 1260)]
+        public void ElpheltS3KeepsTheChildTrackWithAnIdentityRoot(bool right, int width)
+        {
+            using var shot = new Shot("c1105", "c_elphelt_skill_03", right, width);
+            var target = shot.Targets.Single();
+            var body = ((Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target)).transform;
+            var home = body.position;
+            var scale = body.localScale;
+            var rotation = body.localRotation;
+            shot.SeekStage(2f);
+            Assert.That(Quaternion.Angle(body.localRotation, rotation), Is.EqualTo(8.2f).Within(.3f));
+            shot.SeekStage(3.10f);
+            var model = (AstralOath.Client.Skeletons.ISkeletonPlayer)target.GetType().GetField("player", Members).GetValue(target);
+            Assert.That(model.CurrentAnimation, Is.EqualTo("groggy"));
+            shot.SeekStage(5.69f);
+            shot.Capture((right ? "ElphS3R" : "ElphS3L") + width, 5690);
+            shot.SeekStage(5.71f);
+            shot.Capture((right ? "ElphS3R" : "ElphS3L") + width, 5710);
+            float margin = float.PositiveInfinity;
+            var casterRenderer = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            foreach (int ms in new[] { 5710, 5717, 5724, 5729 })
+            {
+                if (ms > 5710)
+                {
+                    shot.SeekStage(ms / 1000f);
+                    shot.Capture((right ? "ElphS3R" : "ElphS3L") + width, ms);
+                }
+                // 花丛前的最后一次放大还未切幕，受击者的手臂和披风应保留在画面内。
+                var bounds = body.GetComponent<Renderer>().bounds;
+                float edge = Mathf.Min(shot.View(bounds.min).x, 1f - shot.View(bounds.max).x);
+                var opposite = casterRenderer.bounds;
+                float casterEdge = Mathf.Min(shot.View(opposite.min).x, 1f - shot.View(opposite.max).x);
+                TestContext.WriteLine($"width={width} t={ms} margin={edge} caster={casterEdge}");
+                Assert.That(casterEdge, Is.GreaterThan(.004f));
+                margin = Mathf.Min(margin, edge);
+            }
+            Assert.That(margin, Is.GreaterThan(.004f));
+            Assert.That(body.localScale.x / scale.x, Is.EqualTo(1.417f).Within(.03f));
+            Assert.That((body.position.x - home.x) * (right ? -1 : 1), Is.GreaterThan(.5f));
+            Assert.That(shot.Notes.Any(n => n.Contains("Unresolved NODE_ANI bone")), Is.False);
+            shot.SeekStage(6.10f);
+            Assert.That(Vector3.Distance(body.position, home), Is.LessThan(.02f));
+            Assert.That(Vector3.Distance(body.localScale, scale), Is.LessThan(.01f));
+            Assert.That(Quaternion.Angle(body.localRotation, rotation), Is.LessThan(.1f));
+        }
+
+        // 花海加深时，矮目标的头部仍须露出前景。right 为施法方向，返回 void。
+        [TestCase(false), TestCase(true)]
+        public void ElpheltFlowerCloseupKeepsShortTargetsAboveTheFlowers(bool right)
+        {
+            using var shot = new Shot("c1105", "c_elphelt_skill_03", right, 960, false, "preview.slime");
+            var target = shot.Targets.Single();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target);
+            foreach (float at in new[] { 1.68f, 5.62f, 5.69f })
+            {
+                shot.SeekStage(at);
+                shot.Capture(right ? "ShortFlowerR" : "ShortFlowerL", Mathf.RoundToInt(at * 1000));
+                float y = shot.View(body.bounds.center).y;
+                TestContext.WriteLine($"t={at} h={body.bounds.size.y} center={y} pos={body.transform.position}");
+                if (at >= 5f) Assert.That(y, Is.InRange(.36f, .48f), "The head should clear the flower foreground.");
+            }
+        }
+
+        // 击飞后不能从画面另一端重新露出，归队应发生在切镜时。right 为镜像方向，返回 void。
+        [TestCase(false), TestCase(true)]
+        public void LorinaWaitsForTheLayoutCutBeforeReleasingTheLaunchedTarget(bool right)
+        {
+            using var shot = new Shot("c4035", "c_spear_dark_c_skill_03", right, 960, false, "preview.slime");
+            var actor = shot.Targets.Single();
+            var body = (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor);
+            var home = actor.transform.position;
+            foreach (float at in new[] { 3.73f, 4.10f, 4.90f })
+            {
+                shot.SeekStage(at);
+                float x = shot.View(body.bounds.center).x;
+                Assert.That(right ? 1f - x : x, Is.GreaterThan(1f), $"Exit x={x} at {at}s");
+            }
+            shot.SeekStage(5.25f);
+            Assert.That(Vector3.Distance(body.transform.position, home), Is.LessThan(.02f));
+        }
+
+        // 落地后随镜头平滑归队，施法者重新出现时受击角色已让开位置。right 为镜像方向，返回 void。
+        [TestCase(false), TestCase(true)]
+        public void TrampleReturnsWithTheCameraAfterLanding(bool right)
+        {
+            using var shot = new Shot("c1100", "c_alensia_skill_02", right, 960, false, "preview.slime");
+            var actor = shot.Targets.Single();
+            var body = (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor);
+            var home = body.transform.position;
+            shot.SeekStage(4.18f);
+            var landed = body.transform.position;
+            float travel = Vector3.Distance(landed, home);
+            Assert.That(travel, Is.GreaterThan(3f));
+            shot.SeekStage(4.21f);
+            Assert.That(Vector3.Distance(body.transform.position, landed), Is.LessThan(.05f));
+            shot.SeekStage(4.27f);
+            Assert.That(Vector3.Distance(body.transform.position, landed) / travel, Is.InRange(.07f, .23f));
+            shot.SeekStage(4.31f);
+            Assert.That(Vector3.Distance(body.transform.position, landed) / travel, Is.InRange(.21f, .45f));
+            shot.SeekStage(4.4f);
+            Assert.That(Vector3.Distance(body.transform.position, landed) / travel, Is.InRange(.60f, .82f));
+            shot.SeekStage(4.51f);
+            Assert.That(Vector3.Distance(body.transform.position, home), Is.LessThan(.02f));
+        }
+
+        // 验证连续两段位移没有叠加布景父骨的横移。right 为镜像方向，width 为测试画幅宽度，无返回值。
+        [TestCase(false, 960), TestCase(true, 960), TestCase(false, 1260), TestCase(true, 1260)]
+        public void ElpheltStrikesStayOnTheVictim(bool right, int width)
+        {
+            using var shot = new Shot("c1105", "c_elphelt_skill_02", right, width);
+            var target = shot.Targets.Single();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target);
+            var home = body.transform.position;
+            foreach (float at in new[] { .533f, .633f, 2.400f, 2.520f })
+            {
+                shot.SeekStage(at);
+                shot.Capture((right ? "LoveRight" : "LoveLeft") + width, Mathf.RoundToInt(at * 1000));
+                Vector3 point = shot.View(body.transform.position);
+                float signedDistance = (point.x - .5f) * (right ? -1 : 1);
+                Assert.That(signedDistance, Is.InRange(.12f, .48f), $"target x={point.x} at {at}");
+                Assert.That(point.y, Is.InRange(.03f, .97f), $"target y={point.y} at {at}");
+            }
+            shot.Seek(4.65f);
+            Assert.That(Vector3.Distance(body.transform.position, home), Is.LessThan(.02f));
+        }
+
+        // 核对说教末段连续受击时的角色中心。right 为镜像方向，width 为测试画幅宽度，无返回值。
+        [TestCase(false, 960), TestCase(true, 960), TestCase(true, 1260)]
+        public void ButcherFinisherKeepsItsVictimInFrame(bool right, int width)
+        {
+            using var shot = new Shot("c4001", "c_onehanded_fire_c_skill_03", right, width, false, "preview.slime");
+            var target = shot.Targets.Single();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target);
+            foreach (float at in new[] { 3.770f, 3.870f, 3.970f, 4.070f, 4.170f })
+            {
+                shot.SeekStage(at);
+                shot.Capture((right ? "ButcherRight" : "ButcherLeft") + width, Mathf.RoundToInt(at * 1000));
+                var center = shot.View(body.bounds.center);
+                Assert.That(center.x, Is.InRange(.04f, .96f), $"x={center.x} at {at}");
+                Assert.That(center.y, Is.InRange(.04f, .96f), $"y={center.y} at {at}");
+            }
+        }
+
         [TestCase(false), TestCase(true)]
         public void RasFlashesAcrossTheLastTwoPortraitFramesThenClears(bool right)
         {
@@ -674,7 +1317,7 @@ namespace AstralOath.Tests
             var caster = Body(shot.Caster);
             // In the 2284.42 s recording the victim is airborne by +1.53 s and takes
             // the purple burst at screen center after the portrait (+5.60 s).
-            foreach (float t in new[] { 1.03f, 1.60f, 2.50f, 5.60f, 6.07f })
+            foreach (float t in new[] { .05f, .267f, .43f, 1.03f, 1.60f, 2.50f, 5.60f, 6.07f })
             {
                 shot.Seek(t);
                 var hit = shot.View(enemy.bounds.center);

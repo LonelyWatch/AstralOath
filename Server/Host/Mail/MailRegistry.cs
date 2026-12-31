@@ -90,7 +90,7 @@ internal sealed partial class MailCatalog
             $"icon_eq_stone_{family}_{grade}", []);
     }
 
-    /// <summary>参数 registry 为按种类和物品键索引的只读奖励目录。返回 object，维持管理页附件列表和模板格式。</summary>
+    /// <summary>参数 registry 为按种类和物品键索引的只读奖励目录。返回 object，提供固定附件、模板和定制装备的合法参数。</summary>
     internal object OperatorView(IReadOnlyDictionary<(string Kind,string Key), MailReward> registry) => new
     {
         realmId = EntryEndpoints.RealmId, config.LetterTypes, config.Senders, templates = availableTemplates,
@@ -99,6 +99,8 @@ internal sealed partial class MailCatalog
                 ? x.Name + "（部位专用，当前强化页未展示）" : x.Name,
             maxQuantity = IsInstance(x.Kind) ? 10 : 1_000_000 })
             .Concat(availableBundles.Select(x => new { Kind = "bundle", Key = x.Id, x.Name, maxQuantity = 1_000_000 }))
+            .Append(new { Kind = "equipment", Key = "custom", Name = "定制装备", maxQuantity = 10 }),
+        equipmentRules = EquipmentChoices.Directory
     };
 }
 

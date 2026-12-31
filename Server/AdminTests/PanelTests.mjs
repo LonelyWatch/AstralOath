@@ -7,6 +7,7 @@ import { setImmediate as tick } from 'node:timers/promises';
 
 const script=readFileSync(new URL('../Admin/wwwroot/Panel.js',import.meta.url),'utf8');
 const bannerScript=readFileSync(new URL('../Admin/wwwroot/Banner.js',import.meta.url),'utf8');
+const gearScript=readFileSync(new URL('../Admin/Gear.js',import.meta.url),'utf8');
 const mailCatalog=JSON.parse(readFileSync(new URL('../../Config/Mail/Catalog.json',import.meta.url),'utf8'));
 const catalog={realmId:'test',letterTypes:[{id:'ordinary',bulkEligible:true}],senders:[{id:'gm',name:'测试'}],
   resources:[{kind:'item',key:'leaf',name:'测试叶子',maxQuantity:100},
@@ -80,7 +81,7 @@ async function panel(items=[],banners=null,direct=false,mock={}){
     return {ok:true,status:200,json:async()=>data};
   }
   const route=mock.player?'#players':direct?'#compose':banners?'#banners':'#campaigns';
-  runInNewContext(bannerScript+'\n'+script,{document:{getElementById:byId,createElement:element,createElementNS:()=>element('svg'),
+  runInNewContext(bannerScript+'\n'+gearScript+'\n'+script,{document:{getElementById:byId,createElement:element,createElementNS:()=>element('svg'),
     addEventListener(){},querySelectorAll:()=>[]},window:{scrollTo(){}},history:{pushState(){}},location:{hash:route},
     Option:function(label,value){return {label,value};},fetch,crypto,AbortController,AbortSignal,URLSearchParams,
     clearTimeout,setTimeout:()=>0});
@@ -507,4 +508,79 @@ test('账号执行失败后须重新核对，不重复提交原预览',async()=>
   uid.value=player.uid;uid.oninput();await submit.onclick();await submit.onclick();
   assert.equal(calls.filter(c=>c.url==='/api/accounts/execute').length,1);
   assert.ok(walk(nodes.body).some(n=>n.textContent?.includes('预览已失效')));
+});
+
+// 模拟装备规则。无参数，返回 object，主属性、可达跳值和重铸增量来自测试目录。
+function withCustomGear(){
+  const grades=[{grade:'epic',initialSubstats:4,addMilestones:[]},{grade:'rare',initialSubstats:2,addMilestones:[9,12]}];
+  const kinds=['attack','speed','attackPct','health','critChanceBp','resistanceBp'];
+  const levels=[85,90];
+  const slots=[{slot:'weapon',subKinds:kinds.slice(1)},{slot:'ring',subKinds:kinds}];
+  const profiles=slots.flatMap(s=>levels.flatMap(itemLevel=>grades.map(({grade})=>({
+    grade,itemLevel,slot:s.slot,mainKind:s.slot==='ring'?'attackPct':'attack',minEnhance:itemLevel===90?15:0,
+    maxEnhance:15,mainValues:Array.from({length:16},(_,i)=>i+100)}))));
+  const rolls=levels.flatMap(itemLevel=>grades.flatMap(({grade})=>kinds.map(kind=>({
+    itemLevel,grade,kind,values:kind==='speed'?[2,4]:[200,400],reforge:itemLevel===90?[0,1,2,3,4,4]:[]}))));
+  return {catalog:{...catalog,resources:[...catalog.resources,{key:'custom',kind:'equipment',name:'自定义装备',maxQuantity:10}],
+    equipmentRules:{grades,profiles,slots,sets:['speed','attack'],rolls,
+      icons:[{icon:'sword01',slot:'weapon'},{icon:'ring01',slot:'ring'}]}}};
+}
+
+// 验证定制装备只出现可达值并提交完整参数。无参数，返回 Promise<void>。
+test('定制装备按部位、主属性、强化次数和重铸限制候选，投递预览保存最终属性',async()=>{
+  const {find,calls,nodes,walk}=await panel([],null,true,withCustomGear());
+  find('定制装备').onclick();
+  const set=(key,value)=>{const n=find(key);n.value=String(value);n.onchange();};
+  const values=key=>find(key).options.map(o=>String(o.value));
+  set('装备部位','ring');
+  assert.deepEqual(values('装备图片'),['','ring01']);
+  assert.ok(!values('副属性 1').includes('attackPct'));
+  set('装备部位','weapon');
+  set('装备图片','sword01');
+  const note=()=>walk(nodes.view).filter(n=>n.tag==='small')
+    .map(n=>[n.textContent,...n.children].join('')).filter(line=>line.includes('重铸加成'));
+  assert.equal(note().length,0);
+  set('装备等级',90);
+  assert.equal(note().length,1);
+  assert.deepEqual(values('强化等级'),['15']);
+  set('副属性 1','speed');
+  set('强化次数 1',2);
+  assert.deepEqual(values('最终数值 1'),['8','10','12','14']);
+  set('最终数值 1',12);
+  assert.ok(!values('副属性 2').includes('speed'));
+  find('装备名称').value='静夜之剑';find('装备描述').value='测试外观';
+  find('最多 120 字').value='奖励';
+  find('粘贴 32 位玩家 ID，用空格、逗号或换行分隔').value='a'.repeat(32);
+  await find('form').onsubmit({preventDefault(){}});
+  const {url,body}=calls.at(-1);
+  assert.equal(url,'/api/mail/preview');
+  const [item]=body.draft.attachments;
+  assert.equal(item.key,'custom');assert.equal(item.kind,'equipment');
+  const gear=item.equipment;
+  assert.equal(gear.name,'静夜之剑');assert.equal(gear.description,'测试外观');assert.equal(gear.icon,'sword01');
+  assert.equal(gear.mainKind,'attack');assert.equal(gear.enhanceLevel,15);assert.equal(gear.itemLevel,90);
+  assert.deepEqual(gear.substats[0],{kind:'speed',enhancementCount:2,value:12});
+  assert.equal(gear.substats.reduce((n,v)=>n+v.enhancementCount,0),5);
+  assert.equal(new Set(gear.substats.map(s=>s.kind)).size,4);
+  assert.equal(find('定制装备预览').tag,'div');
+});
+
+// 已冻结活动必须从属性快照回填，不能将旧模板当成下架物品。无参数，返回 Promise<void>。
+test('活动定制装备回填时保留文案、图片、稀有装备各段的次数和可达值',async()=>{
+  const substats=['speed','attackPct','health','critChanceBp'].map((kind,i)=>({
+    kind,value:[6,200,200,400][i],enhancementCount:[2,0,0,1][i]}));
+  const gear={slot:'weapon',grade:'rare',itemLevel:85,setId:'attack',enhanceLevel:15,mainStat:{kind:'attack',value:115},
+    displayName:'自选剑',displayDescription:'纪念装备',displayIcon:'sword01',substats};
+  const frozen={...campaign.draft,attachments:[{key:'mail_0',kind:'equipment',quantity:2,equipment:gear}]};
+  const {find,calls}=await panel([{...campaign,frozen}],null,false,withCustomGear());
+  await find('编辑').onclick();
+  assert.equal(find('装备名称').value,'自选剑');
+  assert.equal(find('装备图片').value,'sword01');
+  assert.equal(find('强化次数 3').options.length,2);
+  await find('form').onsubmit({preventDefault(){}});
+  const [item]=calls.at(-1).body.draft.attachments;
+  assert.equal(item.key,'custom');assert.equal(item.quantity,2);
+  assert.deepEqual(item.equipment.substats,substats);
+  assert.equal(item.equipment.description,gear.displayDescription);
+  assert.equal(item.equipment.setId,'attack');
 });

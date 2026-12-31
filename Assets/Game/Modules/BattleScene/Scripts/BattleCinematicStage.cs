@@ -47,7 +47,8 @@ namespace AstralOath.Client.BattleScene
         internal bool CoversActors { get; private set; }
         private float time;
         private float cutinTime;
-        private (Vector3 From, int Location, Vector3 Offset, float GroundOffset, float Start, float Duration, string Curve)? pan;
+        private (Vector3 From, int Location, Vector3 Offset, float GroundOffset, float Start, float Duration,
+            string Curve, bool FollowCaster)? pan;
         private Vector3 basePosition;
         private int activeFocusLocation;
         private Vector3 activeFocusOffset;
@@ -201,16 +202,19 @@ namespace AstralOath.Client.BattleScene
             if (hidden) cinematicChanged?.Invoke(true);
         }
 
+        // node 为 JObject 演出节点。返回 void，执行布局、背景与镜头指令，连续跟拍时保留原焦点。
         public void Play(JObject node)
         {
             if (!running) return;
             switch ((string)node["etty"])
             {
                 case "CAM":
+                    closingPair = null;
                     int location = (int?)node["location"] ?? 0;
                     if (location is 5 or 12 or 16 or 31 or 32 or 41 or 42 ||
                         (location == 2 && targets.Length == 1)) RevealLayoutTargets();
 
+                    bool followCaster = hasFocus && activeFocusLocation == 1 && location == 1;
                     float ground = GroundOffset(location);
                     float facing = caster && caster.TryGetComponent<BattlePreviewActor>(out var actor) ? actor.FacingDirection : 1f;
                     Vector3 offset = new Vector3(Number(node, "x") * .01f * facing, Number(node, "y") * .01f, 0f);
@@ -226,7 +230,7 @@ namespace AstralOath.Client.BattleScene
                     }
                     else
                         pan = (camera.transform.position - shakeOffset, location, offset, ground, time,
-                            Number(node, "time") / 1000f, (string)node["curve"]);
+                            Number(node, "time") / 1000f, (string)node["curve"], followCaster);
                     break;
                 case "ZOOM":
                     float targetSize = originalSize / Mathf.Max(.01f, Number(node, "scale", 1f));
@@ -434,6 +438,7 @@ namespace AstralOath.Client.BattleScene
             UpdateLayers();
         }
 
+        // delta 为 float 本帧流逝的演出秒数。返回 void，推进缩放、回场镜头、震屏和画面特效。
         public void Tick(float delta)
         {
             if (!running || !camera) return;
@@ -452,6 +457,10 @@ namespace AstralOath.Client.BattleScene
             {
                 float progress = Progress(move.Start, move.Duration);
                 basePosition = Vector3.LerpUnclamped(move.From, Framed(FocusPoint(move.Location, move.Offset), move.GroundOffset), Curve(progress, move.Curve));
+                // 只处理跨过回场节点的同步推拉镜头。下一条 CAM / ZOOM 从已平滑的实际构图接管。
+                if (move.Location == 32 && ReturnFrameAt > move.Start && ReturnFrameAt < move.Start + move.Duration &&
+                    zoom is { } lens && Mathf.Approximately(lens.Start, move.Start))
+                    EaseReturningShot(move.Start, move.Offset.x);
                 if (progress >= 1f)
                 {
                     activeFocusLocation = move.Location; activeFocusOffset = move.Offset; activeGroundOffset = move.GroundOffset; hasFocus = true; pan = null;
@@ -462,6 +471,15 @@ namespace AstralOath.Client.BattleScene
             ApplyCameraPose();
             postEffects.Tick(delta);
             UpdateLayers();
+        }
+
+        // displacement 为 Vector3 双人跟拍中施法者本帧的世界位移。返回 void，仅平移同一跟拍目标的插值起点。
+        internal void MoveDuelPanOrigin(Vector3 displacement)
+        {
+            if (pan is not { } move || !move.FollowCaster) return;
+            // 终点由 FocusPoint 实时采样。起点跟随同一角色，曲线只插值构图偏移，震屏和镜头深度保持独立。
+            move.From += new Vector3(displacement.x, displacement.y, 0f);
+            pan = move;
         }
 
         internal void SetCasterParked(bool parked)

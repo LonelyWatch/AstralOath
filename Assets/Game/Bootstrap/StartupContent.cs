@@ -190,7 +190,8 @@ namespace AstralOath.Client.Bootstrap
                 ? await Task.Run(() => updater.GetRelease(profile.contentVersion, deadline.Token), deadline.Token)
                 : await updater.InstallAsync(manifest, signature, deadline.Token,
                     (release, token) => Task.Run(() => VerifyPresentation(release, token), token),
-                    approveDownload == null ? null : ConfirmAsync, downloadProgress, takePackage: takePackage, baselineId: baseline.baselineId);
+                    approveDownload == null ? null : ConfirmAsync, downloadProgress, takePackage: takePackage, baselineId: baseline.baselineId,
+                    installingPlayer: baseline);
             if (current == null) return null;
             var identity = await Task.Run(() => VerifyPresentation(current, deadline.Token), deadline.Token);
             var content = await LoadAsync(current, baseline, null, deadline.Token);
@@ -321,7 +322,7 @@ namespace AstralOath.Client.Bootstrap
                             throw new QuarantinedReleaseException();
                         candidate = await LoadAsync(release, baseline, journal, token);
                     }), approveDownload == null ? null : ConfirmAsync, downloadProgress,
-                    minimal ? 0 : baseline.contentVersion, takePackage, baseline.baselineId, minimal ? baseline : null), lifetime);
+                    minimal ? 0 : baseline.contentVersion, takePackage, baseline.baselineId, baseline), lifetime);
                 lifetime.ThrowIfCancellationRequested();
                 if (declined)
                     return null;

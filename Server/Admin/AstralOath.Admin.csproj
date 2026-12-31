@@ -6,7 +6,14 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../Config/HeroRelease/Timeline.json" LogicalName="AstralOath.HeroRelease" />
+    <EmbeddedResource Include="../../Assets/Game/Modules/Home/Configs/ArtifactCatalog.json" LogicalName="AstralOath.ArtifactCatalog" />
+    <EmbeddedResource Include="../../Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/GearCards.gearart" LogicalName="AstralOath.MailGearArt" />
+    <EmbeddedResource Include="../../Assets/Game/Modules/Arena/Configs/ArenaZhHans.json" LogicalName="AstralOath.GearLabels" />
+    <EmbeddedResource Include="../../Config/SourceOrigins.json" LogicalName="AstralOath.SourceOrigins" />
     <PackageReference Include="MySqlConnector" Version="[2.6.2]" />
+    <!-- 随管理程序携带装备编辑器，沿用既有服务包的静态文件清单。 -->
+    <EmbeddedResource Include="Gear.js" LogicalName="AstralOath.Admin.Gear.js" />
     <Content Update="wwwroot/**/*" CopyToOutputDirectory="PreserveNewest" />
     <InternalsVisibleTo Include="AstralOath.Admin.Tests" />
   </ItemGroup>

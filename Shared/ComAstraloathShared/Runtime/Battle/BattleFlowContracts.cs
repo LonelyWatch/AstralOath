@@ -336,6 +336,10 @@ namespace AstralOath.Shared.Battle
 
     public sealed class BattleFlowEvent : IBattleEvent
     {
+        // 复用事件已有的表现标识。回合末神器和攻击后神器即便同名，播放时点也不同。
+        public const string TurnEndArtifactPresentation = "artifact.turn_end";
+        public const string ImpactArtifactPresentation = "artifact.impact";
+
         internal BattleFlowEvent(ulong sequence, int turn, BattleFlowEventKind kind,
             string sourceId = null, string targetId = null, int amount = 0, string skillId = null,
             string presentationId = null, BattleActionOrigin origin = BattleActionOrigin.Primary,
@@ -501,9 +505,12 @@ namespace AstralOath.Shared.Battle
                 statusInstanceId: status.InstanceId);
         public static BattleChange Damage(string source, string target, int amount, BattleHitKind hitKind = BattleHitKind.Normal) =>
             Damage(source, target, amount, hitKind, false);
+        // source、target 为 string 攻守方，amount 为 int 伤害，hitKind 为 BattleHitKind 命中类型。
+        // immortalityPreventedLethalDamage、isAdditionalDamage、skillNullified 为 bool 不死保命、独立追加、技能免伤标记。返回 BattleChange 伤害记录。
         internal static BattleChange Damage(string source, string target, int amount, BattleHitKind hitKind,
-            bool immortalityPreventedLethalDamage, bool isAdditionalDamage = false) =>
+            bool immortalityPreventedLethalDamage, bool isAdditionalDamage = false, bool skillNullified = false) =>
             new BattleChange(BattleFlowEventKind.Damage, source, target, amount, hitKind: hitKind,
+                status: skillNullified ? BattleStatusKind.SkillNullifier : (BattleStatusKind?)null,
                 immortalityPreventedLethalDamage: immortalityPreventedLethalDamage, isAdditionalDamage: isAdditionalDamage);
         internal static BattleChange UpdateStatusDuration(string source, string target, BattleStatusSnapshot status) =>
             new BattleChange(BattleFlowEventKind.StatusDurationChanged, source, target, status.Strength, status: status.Kind,
@@ -514,8 +521,10 @@ namespace AstralOath.Shared.Battle
             new BattleChange(BattleFlowEventKind.UnitRevived, source, target, health);
         internal static BattleChange SetArtifactCounter(string source, ArtifactCounter counter, int value) =>
             new BattleChange(BattleFlowEventKind.ArtifactStateChanged, source, source, value, turns: (int)counter);
-        internal static BattleChange TriggerArtifact(string source, string id) =>
-            new BattleChange(BattleFlowEventKind.ArtifactTriggered, source, source, skillId: id);
+        // source、id 为 string 持有者和神器标识，stacks 为 int 本次层数，atImpact 为 bool 是否参与本次伤害计算。返回 BattleChange 提示记录。
+        internal static BattleChange TriggerArtifact(string source, string id, int stacks, bool atImpact) =>
+            new BattleChange(BattleFlowEventKind.ArtifactTriggered, source, source, stacks, skillId: id,
+                presentationId: atImpact ? BattleFlowEvent.ImpactArtifactPresentation : null);
         public static BattleChange Healing(string source, string target, int amount) =>
             new BattleChange(BattleFlowEventKind.Healing, source, target, amount);
         public static BattleChange Readiness(string source, string target, int deltaBp) =>

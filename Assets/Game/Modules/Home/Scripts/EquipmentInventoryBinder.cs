@@ -521,6 +521,7 @@ namespace AstralOath.Client.Home
             else active.gameObject.SetActive(value);
         }
 
+        // 无参数，返回 void。刷新背包详情、装备可用操作及长说明的滚动状态。
         private void PaintDetail()
         {
             if (organizingBag) PaintBagSale();
@@ -532,6 +533,7 @@ namespace AstralOath.Client.Home
             if (selected == null) return;
             slotDetails.PaintInformation(bagInformation, selected, SetCount(selected));
             EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
+            EquipmentInfoStyle.FitMailCopy(bagPane,selected);
             if (organizingBag) return;
             PaintEquipmentLock(bagPane, selected);
             PaintUpgrade(bagPane.Require<GameButton>("enhance"),selected);
@@ -697,7 +699,7 @@ namespace AstralOath.Client.Home
             }
             Get<GameObject>("ordinaryQuote").SetActive(false);
             bool selling = action == "sell";
-            HeroInventory.LayoutInventoryPrompt(transferPrompt, selling);
+            ConfirmationLayout.Apply(transferPrompt, selling);
             dialog.GetComponent<Image>().color = new Color(0,0,0,.96f);
             var heading = transferPrompt.Require<GameText>("title");
             var message = transferPrompt.Require<GameText>("body");

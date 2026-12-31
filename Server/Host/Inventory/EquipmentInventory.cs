@@ -9,6 +9,9 @@ internal sealed record OwnedEquipment(string InstanceId, string TemplateId, stri
     int EnhanceLevel, string Grade, OwnedEquipmentStat MainStat, IReadOnlyList<OwnedEquipmentStat> Substats, string? EquippedHeroId,
     long Xp = 0, bool EnhancementSupported = false, string? EnhancementBlockReason = null, bool Locked = false)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DisplayName { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DisplayDescription { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DisplayIcon { get; init; }
     public int SaleGold => QuoteSale(ItemLevel, Grade, Slot, Xp).Gold;
     public int SalePowder => QuoteSale(ItemLevel, Grade, Slot, Xp).Powder;
     public string SalePowderKind => QuoteSale(ItemLevel, Grade, Slot, Xp).Kind;
@@ -41,7 +44,12 @@ internal sealed record OwnedEquipmentStat(string Kind, int Value,
     public bool EnhancementCountKnown => EnhancementCount.HasValue;
 }
 internal sealed record EquipmentGrant(string TemplateId, string Slot, string SetId, int ItemLevel, int EnhanceLevel,
-    string Grade, OwnedEquipmentStat MainStat, OwnedEquipmentStat[] Substats, string? EnhancementProfileId = null);
+    string Grade, OwnedEquipmentStat MainStat, OwnedEquipmentStat[] Substats, string? EnhancementProfileId = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DisplayName { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DisplayDescription { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DisplayIcon { get; init; }
+}
 internal sealed record EquipmentMutation(string? RequestId, string? Action, string? InstanceId,
     string? HeroInstanceId, string? Slot, long? ExpectedVersion,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EquipmentChange[]? Changes = null);

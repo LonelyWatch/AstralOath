@@ -1,3 +1,4 @@
+using AstralOath.Server.Entry;
 using MySqlConnector;
 using static AstralOath.Server.Social.SocialData;
 
@@ -9,8 +10,8 @@ internal sealed class PlayerPresence(string? connection, ILogger<PlayerPresence>
     internal const string LastActive = "COALESCE(GREATEST(ps.last_seen_at,m.last_entered_at),ps.last_seen_at,m.last_entered_at,p.created_at)";
     internal const string Join = " LEFT JOIN player_presence ps ON ps.realm_id=@r AND ps.player_id=p.id ";
 
-    // player 是已认证的 string 玩家 ID。返回 Task，连接已经断开时用独立短超时保存活动时间。
-    internal async Task Record(string player)
+    // string player 为玩家编号，bool connected 表示本次刚通过会话验证。返回 Task，断线仅保存最后在线时间。
+    internal async Task Record(string player, bool connected)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         try
@@ -22,6 +23,7 @@ internal sealed class PlayerPresence(string? connection, ILogger<PlayerPresence>
                 ON DUPLICATE KEY UPDATE last_seen_at=GREATEST(last_seen_at,UTC_TIMESTAMP(6));
                 """, ("@r", Realm), ("@p", player));
             await q.ExecuteNonQueryAsync(deadline.Token);
+            if (connected) await RealmActivity.Record(db, null, player, deadline.Token);
         }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {

@@ -94,6 +94,8 @@ internal sealed partial class InventoryStore
             return PreviewChoice(itemId, balance, percent, catalog);
         }, ct);
 
+    // string player、itemId 为玩家与物品编号，RookieChoiceRequest input 指定领取项。SummonCatalog catalog 和
+    // SummonStore summon 核验并发奖。CancellationToken ct 处理取消，返回 Task<RookieChoiceReceipt>，完成时给出实际领取回执。
     internal Task<RookieChoiceReceipt> RedeemChoice(string player, string itemId, RookieChoiceRequest input,
         SummonCatalog catalog, SummonStore summon, CancellationToken ct)
     {
@@ -148,7 +150,9 @@ internal sealed partial class InventoryStore
             await PostMaterial(db, tx, player, request, itemId, -1, ct);
             await summon.PostMailRewards(db, tx, player, reward, request, random ? "summon-ticket" : "rookie-choice", ct);
             await OperationAudit.Record(db, tx, "inventory.choice.redeem", "arena_player", player,
-                "inventory_request", request, null, ct);
+                "inventory_request", request, null, ct, kind == "hero"
+                    ? new AuditResult(Hero: awarded.TemplateId)
+                    : new AuditResult(Artifact: awarded.TemplateId));
             return awarded;
         }, ct);
     }

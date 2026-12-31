@@ -101,9 +101,9 @@ internal static partial class AdminQueries
             "x.created_at DESC,x.id","LOCATE(@key,x.stage_id)>0 OR x.id=@key"),
         ["audit"] = new("操作审计",
             """
-            x.occurred_at AS at,x.operation AS operation,x.actor_type AS actorType,x.subject_type AS subjectType,
+            x.occurred_at AS at,x.operation AS operation,x.result_json AS detail,x.actor_type AS actorType,x.subject_type AS subjectType,
             x.subject_id AS subject,CAST(x.id AS CHAR) AS auditId
-            ""","操作时间|操作|来源|对象类型|对象编号|流水号",
+            ""","操作时间|操作|操作详情|来源|对象类型|对象编号|流水号",
             """
             game_operation_audit x LEFT JOIN arena_player p ON x.actor_type IN ('arena_player','account') AND p.id=x.actor_id
             ""","x.id DESC","LOCATE(@key,x.operation)>0 OR x.subject_id=@key OR x.subject_type=@key OR x.actor_type=@key",
@@ -122,9 +122,10 @@ internal static partial class AdminQueries
             ""","x.created_at DESC,p.id,x.request_id","LOCATE(@key,x.offer_id)>0 OR x.category=@key OR x.grant_resource=@key"),
         ["summons"] = new("召唤记录",
             """
-            x.receipt->>'$.bannerId' AS banner,x.receipt->>'$.count' AS draws,x.receipt->>'$.payment' AS currency,
+            x.receipt->>'$.bannerId' AS banner,x.receipt->>'$.count' AS draws,x.receipt->'$.results[*].templateId' AS rewards,
+            x.receipt->>'$.payment' AS currency,
             x.receipt->>'$.cost' AS cost,x.receipt->>'$.misses' AS misses,CAST(x.issue_order AS CHAR) AS issueOrder
-            ""","卡池|次数|支付方式|扣费|累计未命中|发放序号",
+            ""","卡池|次数|召唤结果|支付方式|扣费|累计未命中|发放序号",
             "summon_receipt x JOIN arena_player p ON p.id=x.player_id AND x.realm_id=@realm",
             "x.issue_order DESC,p.id,x.request_id","LOCATE(@key,x.receipt->>'$.bannerId')>0"),
         ["wallet"] = new("召唤货币变动",

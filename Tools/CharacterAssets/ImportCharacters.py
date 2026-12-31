@@ -198,7 +198,8 @@ EXTRA_SKILL_GRAPHS.update({'c2014': {'c_cedars_m_skill_02': 'character.cedars_m.
 # Real MODEL_BODY state and the skills the original skill set selects in that state.
 STATUS_FORMS = {"c1067": {"Idol": ("tamarinne_t", ("c_tamarinne_skill_01_1","c_tamarinne_skill_02_2"))}}
 # Base S1 has an explicit skill1 listener and matching model timeline event.
-GRAPH_ANIMATION_INDEX = {"stagept/c_iterre_m_skill_01.stg": 1, "stagept/c_iterre_skill_01.stg": 1}
+GRAPH_ANIMATION_INDEX = {"stagept/c_iterre_m_skill_01.stg": 1, "stagept/c_iterre_skill_01.stg": 1,
+                         "stagept/c_rose_m_skill_01.stg": 1}
 # Base STG omits this cue; the base skeleton marker and skin STG corroborate its timing.
 ANIMATION_CUTINS={
     "stagept/c_kise_m_skill_03.stg": ("model/kise_m.scsp", "skill3_2", "cutin", "sk_c2006_3"),

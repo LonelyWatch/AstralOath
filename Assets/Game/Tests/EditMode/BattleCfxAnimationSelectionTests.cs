@@ -546,8 +546,261 @@ namespace AstralOath.Tests
             Create("fixture", document);
         }
 
+        // hero、stage 选择技能图，layer 为全屏余波前景。seconds 是回到战场后的采样时刻，right 表示施法阵营。
+        // 返回 void。V16 赛瑞丝 0087、蒂姬 0119 中全队均受前景覆盖，不能有单个更靠下的角色穿透余波。
+        [TestCase("c1081", "c_ceris_skill_03", "ceris_sk3eff_final", 5.342f, false)]
+        [TestCase("c1081", "c_ceris_skill_03", "ceris_sk3eff_final", 5.342f, true)]
+        [TestCase("c1094", "c_dizzy_skill_03", "dizzy_skill_03_hookup", 7.448f, false)]
+        [TestCase("c1094", "c_dizzy_skill_03", "dizzy_skill_03_hookup", 7.448f, true)]
+        [TestCase("c2024", "c_iseria_m_skill_03", "iseria_m_sk3eff_final", 6.696f, false)]
+        [TestCase("c2024", "c_iseria_m_skill_03", "iseria_m_sk3eff_final", 6.696f, true)]
+        [TestCase("c2070", "c_krau_m_skill_03", "krau_m_sk3eff_final", 5.818f, false)]
+        [TestCase("c2070", "c_krau_m_skill_03", "krau_m_sk3eff_final", 5.818f, true)]
+        [TestCase("c2072", "c_secrete_m_skill_03", "secrete_m_sk3eff_final", 6.761f, false)]
+        [TestCase("c2072", "c_secrete_m_skill_03", "secrete_m_sk3eff_final", 6.761f, true)]
+        [TestCase("c5050", "c_tenebria_a01_skill_03", "tenebria_a01_sk3eff_final", 6.018f, false)]
+        [TestCase("c5050", "c_tenebria_a01_skill_03", "tenebria_a01_sk3eff_final", 6.018f, true)]
+        public void FinaleWashCoversEntireFormation(string hero, string stage, string layer, float seconds, bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot(hero, stage, right, 960, true, "preview.slime");
+            shot.SeekStage(seconds);
+            var effect = shot.Effect(layer);
+            var bodies = shot.Targets.Concat(new[] { shot.Caster })
+                .Select(unit => (Renderer)unit.GetType().GetProperty("PresentationRenderer", Private).GetValue(unit)).ToArray();
+            Assert.That(bodies.Length, Is.EqualTo(5), "按四目标与一名施法者验收");
+            string sample = $"{hero} right={right} stage={seconds:F3} wash={effect.sortingOrder} bodies={string.Join(",", bodies.Select(body => body.sortingOrder))}";
+            TestContext.WriteLine(sample);
+            Assert.That(effect.sortingOrder, Is.GreaterThan(bodies.Max(body => body.sortingOrder)), sample);
+        }
+
+        // right 指定克劳乌的施法阵营。返回 void。盾击的地面划痕和命中闪光应在受击者被推离队列后按其当前模型取点。
+        [TestCase(false)]
+        [TestCase(true)]
+        public void KrauImpactTracksDisplacedTarget(bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot("c1070", "c_krau_skill_02", right, 960);
+            var target = shot.Targets.Single();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Private).GetValue(target);
+            const string slide = "krau_skill_02_slade.cfx";
+            float impact = shot.Cues.First(c => (string)c.Node["source"] == slide).At;
+            var hit = shot.Cues.First(c => Mathf.Abs(c.At - impact) < .001f && c.Node["effect"] != null).Node;
+            shot.SeekStage(impact + .001f);
+            var groups = shot.World.GetComponentsInChildren<Transform>(true);
+            float x = body.transform.position.x;
+            float shift = x - target.transform.position.x;
+            float slideError = Distance(slide);
+            float sparkError = Distance((string)hit["effect"]);
+            TestContext.WriteLine($"right={right} time={impact:F3} displacement={shift:F3} slide={slideError:F3} spark={sparkError:F3}");
+            Assert.That(Mathf.Abs(shift), Is.GreaterThan(.30f), "盾击采样时刻应已发生模型位移");
+            Assert.That(slideError, Is.LessThan(.30f), "划痕应从受击模型落点生成");
+            Assert.That(sparkError, Is.LessThan(.30f + Mathf.Abs((float?)hit["rand_x"] ?? 0f) * .01f), "命中闪光应限制在受击者周围的原始散布范围");
+
+            // source 为原始特效名。返回最近一层特效距当前模型的横向世界距离。
+            float Distance(string source) => groups.Where(t => t.name == NodeLabel.Format("Skill CFX " + source))
+                .Select(t => Mathf.Abs(t.position.x - x)).DefaultIfEmpty(float.PositiveInfinity).Min();
+        }
+
+        // hero、stage 选取雅拉敏塔两种演出。right 切换施法阵营，all 指定四人或单人目标。
+        // 返回 void，核对 V32 980.69 秒的火圈。只剩右侧单个目标时，火圈仍横跨战场，中心在地面中线。
+        [TestCase("c1048", "c_araminta_skill_02", false, true)]
+        [TestCase("c1048", "c_araminta_skill_02", true, true)]
+        [TestCase("c2048", "c_araminta_m_skill_02", false, false)]
+        [TestCase("c2048", "c_araminta_m_skill_02", true, false)]
+        public void AraminthaFireRingCoversStageFloor(string hero, string stage, bool right, bool all)
+        {
+            using var shot = new BattleStageContactTests.Shot(hero, stage, right, 960, all);
+            shot.SeekStage(1.125f);
+            var front = shot.Effect("arameenta_sk2_f");
+            var back = shot.Effect("arameenta_sk2_b");
+            Vector2 center = shot.View(front.transform.parent.position);
+            Vector2 other = shot.View(back.transform.parent.position);
+            Bounds combined = front.bounds;
+            combined.Encapsulate(back.bounds);
+            float width = shot.View(combined.max).x - shot.View(combined.min).x;
+            TestContext.WriteLine($"{hero} right={right} all={all} ring={center:F3} back={other:F3} width={width:F3}");
+            Assert.That(Vector2.Distance(center, other), Is.LessThan(.005f), "火圈前后两层须共用同一中心");
+            Assert.That(center.x, Is.EqualTo(.5f).Within(.04f), "不得按第一个受击者偏移");
+            Assert.That(center.y, Is.InRange(.20f, .36f), "圆心应落在战场地面");
+            Assert.That(width, Is.GreaterThan(.7f), "火圈需覆盖双方交战区域");
+            Assert.That(shot.Notes.Where(n => n.Contains("no confirmed default location")), Is.Empty);
+        }
+
+        // hero、stage 选择正式演出。right 为施法阵营，seconds 是采样时刻，emitter 为发射器，direction 表示源空间横向位置。
+        // 返回 void，验证模型挂件与命中特效的局部发射坐标及速度随阵营翻转，明确禁翻的卫星保持朝向。
+        [TestCase("c1006", "c_kise_skill_02", false, 2.5f, "lightingpati1", 1)]
+        [TestCase("c1006", "c_kise_skill_02", true, 2.5f, "lightingpati1", 1)]
+        [TestCase("c2006", "c_kise_m_skill_02", true, 2.5f, "lightingpati1", 1)]
+        // burst_shot2 为半径模式。位置 = 原点 − 方向 × 半径，源角度为 180°，横坐标为正。
+        [TestCase("c1107", "c_kizunaai_skill_01", false, .90f, "burst_shot2", 1)]
+        [TestCase("c1107", "c_kizunaai_skill_01", true, .90f, "burst_shot2", 1)]
+        [TestCase("c1030", "c_yuna_skill_03", true, 1.95f, "was_pati", 0)]
+        public void DetachedParticleFacingMatchesStage(string hero, string stage, bool right, float seconds, string emitter, int direction)
+        {
+            using var shot = new BattleStageContactTests.Shot(hero, stage, right, 960, hero != "c1107");
+            shot.SeekStage(seconds);
+            var filter = shot.World.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(m =>
+                m.name == NodeLabel.Format("HUD particle " + emitter) && m.gameObject.activeInHierarchy &&
+                m.sharedMesh && m.sharedMesh.vertexCount > 0);
+            Assert.That(filter, Is.Not.Null, emitter);
+            Vector3 axis = filter.transform.TransformVector(Vector3.right);
+            Vector3 offset = filter.transform.TransformVector(filter.sharedMesh.bounds.center);
+            int expected = right && direction != 0 ? -1 : 1;
+
+            // 复制当前网格和材质到独立渲染层，保留实际缩放方向，确保负缩放不会造成背面剔除。
+            root = new GameObject(NodeLabel.Format("CFX particle check"));
+            var copy = new GameObject(NodeLabel.Format("CFX particle mesh")).AddComponent<MeshFilter>();
+            copy.transform.SetParent(root.transform, false);
+            copy.sharedMesh = filter.sharedMesh;
+            copy.gameObject.AddComponent<MeshRenderer>().sharedMaterial = filter.GetComponent<MeshRenderer>().sharedMaterial;
+            copy.transform.localScale = new Vector3(axis.x, filter.transform.TransformVector(Vector3.up).y, 1f);
+            var center = RenderLayerCenters(new List<MeshFilter> { copy })[0];
+            TestContext.WriteLine($"{hero} right={right} stage={seconds:F2} emitter={emitter} axis={axis.x:F5} offset={offset.x:F3} pixelX={center.x:F2}");
+            Assert.That(axis.x * expected, Is.GreaterThan(0f), "粒子层的局部朝向");
+            if (direction == 0) return;
+            Assert.That(offset.x * expected * direction, Is.GreaterThan(.05f), "粒子网格相对发射点的位置");
+            Assert.That(center.x * expected * direction, Is.GreaterThan(1f), "粒子可见像素相对发射点的位置");
+        }
+
+        // victim 指定受击模型，right 指定施法阵营。返回 void。参考帧 0066、0078 的攻击交汇点和目标在屏幕中部。
+        [TestCase("preview.slime", false)]
+        [TestCase("preview.slime", true)]
+        [TestCase("c1001", false)]
+        [TestCase("c1001", true)]
+        public void HasteImpactMeetsSuspendedTarget(string victim, bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot("c2039", "c_haste_m_skill_03", right, 960, targetId: victim);
+            var target = shot.Targets.Single();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Private).GetValue(target);
+            Vector3 initialBody = body.transform.localPosition;
+            var errors = new List<string>();
+            // 原图 energy_star、energyball1 的纵向中心分别为 470.33、450.97 源像素。
+            Sample(3.8f, "haste_m_sk3_spider", 4.7033f);
+            Sample(3.97f, "haste_m_sk3_spider", 4.7033f);
+            Sample(4.13f, "haste_m_sk3_boom1", 4.5097f);
+            // 5.20 秒恢复战场，屏幕挂点必须释放，模型应回到自身槽位。
+            shot.SeekStage(5.30f);
+            Assert.That(Vector2.Distance(body.transform.localPosition, initialBody), Is.LessThan(.05f), "目标未归位");
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+
+            void Sample(float at, string layer, float localY)
+            {
+                shot.SeekStage(at);
+                var effect = shot.Effect(layer);
+                Vector2 point = shot.View(effect.transform.TransformPoint(Vector3.up * localY));
+                Vector2 actor = shot.View(body.bounds.center);
+                string sample = $"{victim} right={right} stage={at:F2} effect={point:F3} target={actor:F3}";
+                TestContext.WriteLine(sample);
+                if (Mathf.Abs(point.x - .50f) > .05f || Mathf.Abs(point.y - .52f) > .05f ||
+                    Mathf.Abs(point.x - actor.x) > .08f || Mathf.Abs(point.y - actor.y) > .08f)
+                    errors.Add(sample);
+            }
+        }
+
+        // hero、stage 选取技能图，layer 是实渲染网格，seconds 为刚出现烟尘或闪光的时间，right 切换阵营。
+        // 返回 void，验证枪口烟与武器、瞬移烟雾和冲刺扬尘与施法者的空间关系。另测目标端命中层不受改动。
+        [TestCase("c3101", "c_cyborg_fire_skill_01", "eff_cyborg_sk1_gunsmoke", 1.03f, false)]
+        [TestCase("c3102", "c_cyborg_ice_skill_01", "eff_cyborg_sk1_gunsmoke", 1.03f, true)]
+        [TestCase("c3103", "c_cyborg_wind_skill_01", "eff_cyborg_sk1_gunsmoke", 1.03f, false)]
+        [TestCase("c3104", "c_cyborg_light_skill_01", "eff_cyborg_sk2", .78f, true)]
+        [TestCase("c3105", "c_cyborg_dark_skill_01", "eff_cyborg_sk2", .78f, false)]
+        [TestCase("c1019", "c_ravi_skill_03", "ravie_sk3_dash", 2.01f, false)]
+        [TestCase("c1019", "c_ravi_skill_03", "ravie_sk3_dash", 2.01f, true)]
+        [TestCase("c1073", "c_kaweric_skill_01", "kaweric_skeff_sk1_self", .3f, true)]
+        [TestCase("c1073", "c_kaweric_skill_01", "kaweric_skeff_back", 1.68f, false)]
+        public void ReleaseLayerAlignsWithCaster(string hero, string stage, string layer, float seconds, bool right)
+        {
+            bool dash = hero == "c1019";
+            using var shot = new BattleStageContactTests.Shot(hero, stage, right, 960, dash);
+            // 罗菲在 1.967 秒冲出，取冲刺前的起步点。卡威利的出发和回程层都在开场时建立。
+            shot.SeekStage(dash ? 1.95f : .01f);
+            Vector2 origin = shot.Caster.transform.position;
+            if (layer == "kaweric_skeff_back")
+            {
+                shot.SeekStage(1f);
+                var hit = shot.Effect("kaweric_skeff_sk1_attack");
+                Assert.That(Vector2.Distance(hit.transform.parent.position, shot.Targets.Single().transform.position),
+                    Is.LessThan(.1f), "独立命中层须保留目标位置");
+            }
+            shot.SeekStage(seconds);
+            var effect = shot.Effect(layer);
+            Assert.That(effect.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0), layer);
+            Vector2 actual = effect.bounds.center;
+            Vector2 expected = origin;
+            if (hero.StartsWith("c31", StringComparison.Ordinal))
+            {
+                Assert.That(shot.Model.TryGetBoneSkeletonPosition("weapon_l", out var left), Is.True);
+                Assert.That(shot.Model.TryGetBoneSkeletonPosition("weapon_r", out var rightGun), Is.True);
+                expected = new[] { left, rightGun }
+                    .Select(point => (Vector2)shot.Model.Root.transform.TransformPoint(point))
+                    .OrderBy(point => Vector2.Distance(actual, point)).First();
+            }
+            float delta = Vector2.Distance(actual, expected);
+            float target = shot.Targets.Min(t => Vector2.Distance(actual, t.transform.position));
+            string sample = $"{hero} {layer} t={seconds:F2} origin={origin} effect={actual} reference={expected} " +
+                $"distance={delta:F3} nearestOpponent={target:F3}";
+            TestContext.WriteLine(sample);
+            Assert.That(delta, Is.LessThan(target), sample);
+            Assert.That(Vector2.Distance(effect.transform.parent.position, origin), Is.LessThan(.1f), sample);
+        }
+
+        // 参数为镜像方向、目标角色、施法者、技能图、图层、预期躯干骨骼与原始纵向偏移。返回 void。
+        // 科尔布思的 hit 在武器前方，席可没有 hit。塔玛林尔在有 center 的角色身上仍保留原挂点。
+        [TestCase(false, "c1012", "c1112", "c_politis_skill_01", "poli_skeff_sk1_doll2", "target", -.8f)]
+        [TestCase(true, "c1004", "c1112", "c_politis_skill_01", "poli_skeff_sk1_doll2", "target", -.8f)]
+        [TestCase(false, "c1001", "c1067", "c_tamarinne_skill_01_1", "tamarinne_t_sk1eff_target_b", "target", 0f)]
+        [TestCase(true, "c1012", "c1067", "c_tamarinne_skill_01_1", "tamarinne_t_sk1eff_target_b", "center", 0f)]
+        public void OpeningTargetLayerUsesBodyAnchor(bool right, string victim, string hero, string stage,
+            string layer, string bone, float offsetY)
+        {
+            using var shot = new BattleStageContactTests.Shot(hero, stage, right, 960, targetId: victim);
+            shot.SeekStage(.01f);
+            var target = shot.Targets.Single();
+            var args = new object[] { bone, Vector3.zero };
+            Assert.That(target.GetType().GetMethod("TryGetPresentationAnchor", Private).Invoke(target, args), Is.True);
+            Vector3 expected = (Vector3)args[1] + Vector3.up * offsetY;
+            var effect = shot.World.GetComponentsInChildren<MeshRenderer>(true)
+                .Single(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(layer));
+            Assert.That(Vector2.Distance(effect.transform.parent.position, expected), Is.LessThan(.05f),
+                $"{victim} {bone} {expected} / {effect.transform.parent.position}");
+        }
+
+        // hero、stage 和秒数选定已施放技能，source 和 unavailable 是不应落到脚下的特效及挂点。返回 void。
+        [TestCase("c1015", "c_baal_skill_02", 1.2f, "baalcezanne_skill2.cfx", "0")]
+        [TestCase("c2015", "c_baal_m_skill_02", 1.2f, "baalcezanne_skill2.cfx", "0")]
+        [TestCase("c4071", "c_banshee_fire_c_skill_03", 1.1f, "banshee_fire_c_skill3_1_target.cfx", "center")]
+        [TestCase("c4071", "c_banshee_fire_c_skill_03", 2.67f, "banshee_fire_c_skill3_2_target.cfx", "center")]
+        public void TargetLayerResolvesMissingBone(string hero, string stage, float seconds, string source,
+            string unavailable)
+        {
+            using var shot = new BattleStageContactTests.Shot(hero, stage, false, 960, targetId: "c1001");
+            shot.SeekStage(seconds);
+            Assert.That(shot.World.GetComponentsInChildren<Transform>(true).Any(t =>
+                t.name == global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX " + source)), Is.True, source);
+            Assert.That(shot.Notes.Where(n => n.Contains(source) && n.Contains($"locationParam '{unavailable}'")), Is.Empty);
+        }
+
         // hero、stage、guid 读取正式演出节点，count 为实际受击者数，perRecipient 区分逐人特效与施法或全景。
         // 返回 void，检查最终生成的每个特效实例及其位置，避免误复制施法层。
+        // 暗安洁莉卡的施法者轨迹和首段前后层共享 6 个平移关键帧，选择其他队友不能改写施法原点。
+        [TestCase("c2062", "c_angelica_m_skill_03", 7, 4, false)]
+        [TestCase("c1112", "c_politis_skill_01", 1, 1, false)]
+        [TestCase("c1073", "c_kaweric_skill_02", 1, 1, false)]
+        [TestCase("c1105", "c_elphelt_skill_01", 2, 1, false)]
+        [TestCase("c1107", "c_kizunaai_skill_01", 2, 1, false)]
+        [TestCase("c2004", "c_silk_m_skill_03", 12, 1, false)]
+        [TestCase("c1042", "c_tywin_skill_03", 8, 4, false)]
+        [TestCase("c3071", "m_banshee_fire_skill_02", 4, 1, false)]
+        [TestCase("c4071", "c_banshee_fire_c_skill_02", 6, 1, false)]
+        [TestCase("c3102", "c_cyborg_ice_skill_02", 10, 4, false)]
+        [TestCase("c3104", "c_cyborg_light_skill_02", 8, 1, false)]
+        [TestCase("c1015", "c_baal_skill_01", 8, 2, false)]
+        [TestCase("c1015", "c_baal_skill_01", 9, 2, false)]
+        [TestCase("c1015", "c_baal_skill_02", 5, 4, false)]
+        [TestCase("c1015", "c_baal_skill_02", 6, 4, false)]
+        [TestCase("c2015", "c_baal_m_skill_01", 5, 1, false)]
+        [TestCase("c2015", "c_baal_m_skill_01", 8, 1, false)]
+        [TestCase("c2015", "c_baal_m_skill_02", 13, 4, false)]
+        [TestCase("c2015", "c_baal_m_skill_02", 14, 4, false)]
         [TestCase("c1050", "c_tenebria_skill_01", 8, 2, true)]
         [TestCase("c1050", "c_tenebria_skill_01", 8, 1, true)]
         [TestCase("c2050", "c_tenebria_m_skill_01", 8, 2, true)]
@@ -594,7 +847,8 @@ namespace AstralOath.Tests
             var positions = root.GetComponentsInChildren<MeshFilter>()
                 .Where(mesh => mesh.name == global::AstralOath.Client.Core.NodeLabel.Format("fixture"))
                 .Select(mesh => mesh.transform.parent.position.x).ToArray();
-            float singleX = (int?)node["location"] == 42 ? 3f : -4f;
+            // 卡麦萝兹在自身左侧 70 像素施法，沿用演出节点的原始偏移。
+            float singleX = ((int?)node["location"] == 42 ? 3f : -4f) + ((float?)node["x"] ?? 0f) * .01f;
             var expected = perRecipient ? Enumerable.Range(2, count).Select(x => (float)x).ToArray() : new[] { singleX };
             Assert.That(positions, Is.EquivalentTo(expected));
         }

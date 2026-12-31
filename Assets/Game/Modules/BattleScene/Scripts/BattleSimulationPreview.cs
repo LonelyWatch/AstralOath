@@ -75,6 +75,9 @@ namespace AstralOath.Client.BattleScene
         private readonly BattleSoulGauge soulGauge;
         private readonly BattleActivePortrait activePortrait;
         private readonly BattleActiveResource activeResource;
+        private readonly GameText activeHp;
+        private readonly Image activeHpFill;
+        private View activeView;
         private readonly BattleTurnEntryEffects turnEntryEffects;
         private readonly BattleTurnFocus turnFocus;
         private readonly BattleActionFeedback actionFeedback;
@@ -108,6 +111,7 @@ namespace AstralOath.Client.BattleScene
         private float impactSeconds;
         private float actionDuration;
         private float lastDamageImpact;
+        private float artifactFeedbackAt;
         // 飘字按播放秒计时，技能命中点使用舞台时间。暂停、倍速统一由战斗时钟处理。
         private const float AdditionalDamageGap = BattleTurnHud.AdditionalDamageInterval * BattleSkillPresentation.StageRate;
         private readonly Dictionary<string, int> additionalWaves = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -125,6 +129,7 @@ namespace AstralOath.Client.BattleScene
         private bool cinematicVisible;
         private bool presentingNextTurn;
         private BattleFlowEvent pendingExtraTurn;
+        private bool actionHasDirectHit;
         private readonly Dictionary<GameObject, bool> cinematicHudStates = new Dictionary<GameObject, bool>();
 
         // catalog 为战斗目录。按同英雄的派生技能槽反查被动，多个触发阶段共用一个名称。
@@ -299,7 +304,7 @@ namespace AstralOath.Client.BattleScene
                 throw;
             }
 
-            var hp = hud.Require<GameText>("activeHp");
+            activeHp = hud.Require<GameText>("activeHp");
             var soul = hud.Require<GameText>("soulCount");
             var wave = hud.Require<GameText>("wave");
             string oldWave = wave.text;
@@ -318,10 +323,10 @@ namespace AstralOath.Client.BattleScene
                 dungeonAutoSkills = new DungeonAutoSkills(hud.Require<BindingMap>("dungeonIntro"), waveArt, () => Snapshot, sprites);
             activePortrait = new BattleActivePortrait(hud.Require<Image>("activePortrait"));
             activeResource = new BattleActiveResource(hud,unitPresentation);
-            var hpFill = hud.Require<Image>("activeHpFill");
+            activeHpFill = hud.Require<Image>("activeHpFill");
             var soulFill = hud.Require<Image>("soulFill");
-            string oldName = text.text, oldHp = hp.text, oldSoul = soul.text;
-            float oldHpFill = hpFill.fillAmount, oldSoulFill = soulFill.fillAmount;
+            string oldName = text.text, oldHp = activeHp.text, oldSoul = soul.text;
+            float oldHpFill = activeHpFill.fillAmount, oldSoulFill = soulFill.fillAmount;
             var skillGroup = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject;
             var burnButton = hud.Require<GameButton>("soulBurn").gameObject;
             bool oldSkillVisibility = skillGroup.activeSelf, oldBurnVisibility = burnButton.activeSelf;
@@ -347,13 +352,13 @@ namespace AstralOath.Client.BattleScene
                 skillGroup.SetActive(oldSkillVisibility);
                 burnButton.SetActive(oldBurnVisibility);
                 text.text = oldName;
-                hp.text = oldHp;
+                activeHp.text = oldHp;
                 soul.text = oldSoul;
                 wave.text = oldWave;
                 SetActorArt("Element", "cm_icon_promfire");
                 SetActorArt("Class", "cm_icon_role_knight");
                 activePortrait.Restore();
-                hpFill.fillAmount = oldHpFill;
+                activeHpFill.fillAmount = oldHpFill;
                 soulFill.fillAmount = oldSoulFill;
                 for (int i = 0; i < buttons.Length; i++)
                 {
@@ -629,6 +634,7 @@ namespace AstralOath.Client.BattleScene
             var retained=new HashSet<string>(roster.Select(unit=>unit.InstanceId),StringComparer.Ordinal);
             foreach(string id in views.Keys.Where(id=>!retained.Contains(id)).ToArray())
             {
+                if (views[id] == activeView) ObserveActiveView(null);
                 views[id].Restore();views.Remove(id);turnHud?.RemoveUnit(id);
             }
             foreach(var unit in roster)
@@ -760,7 +766,8 @@ namespace AstralOath.Client.BattleScene
             presentedSkillId=null;
             presentedCasterId=null;
             additionalWaves.Clear();
-            firstAdditionalImpact=lastDamageImpact=0f;
+            firstAdditionalImpact = lastDamageImpact = artifactFeedbackAt = 0f;
+            actionHasDirectHit = false;
             presentingNextTurn=false;
             pendingExtraTurn=null;
             onlineInputSuspended=false;
@@ -1020,7 +1027,13 @@ namespace AstralOath.Client.BattleScene
                 foreach (var view in views.Values) view.TickAction(visualDelta, skillPresentation);
                 turnHud.Tick(visualDelta);
                 if (float.IsPositiveInfinity(nextTime)) return;
-                actionElapsed = advanced >= untilNext ? nextTime : actionElapsed + advanced;
+                // 两个时钟起点不同。剩余一个浮点单位时，舞台时钟可能已到达可表示的终点，
+                // 用相减后的增量判断则会反复切出零进度帧。立绘冻结期间仍只计算实际播放时间。
+                bool reached = advanced >= untilNext ||
+                    (cutinRemaining <= 0f && skillPresentation.CutinRemainingSeconds <= 0f &&
+                     remaining >= untilNext / BattleSkillPresentation.StageRate &&
+                     Mathf.Approximately(skillPresentation.StageTime, before + untilNext));
+                actionElapsed = reached ? nextTime : actionElapsed + advanced;
                 remaining -= step;
             }
         }
@@ -1046,26 +1059,56 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // 无参数，返回 void。等最终一招的主击和追加伤害都落地后启动金环，无攻击的技能保留收尾提示。
+        private void PresentExtraTurnAtHandoff()
+        {
+            float at = actionHasDirectHit || additionalWaves.Count != 0 ? lastDamageImpact : actionDuration;
+            if (actionElapsed < at) return;
+            foreach (var next in playback)
+            {
+                if (next.Kind is BattleFlowEventKind.BattleEnded or BattleFlowEventKind.WaveStarted or BattleFlowEventKind.Action)
+                {
+                    pendingExtraTurn = null;
+                    return;
+                }
+                if (next.Kind != BattleFlowEventKind.TurnStarted) continue;
+                // 同一帧可刚排入末击、战败与伤害提示。先让它们生效，避免给已经倒下的角色播放金环。
+                ShowDueFeedback();
+                var grant = pendingExtraTurn;
+                if (grant.TargetId == next.SourceId && views.TryGetValue(next.SourceId, out var recipient) &&
+                    !recipient.DeathStarted)
+                {
+                    // 只在演出尚未结束时等待黑幕或隐藏姿态。动作结束仍不可见时放行，并保留中文兜底。
+                    bool visible = skillPresentation.CutinRemainingSeconds <= 0f &&
+                        !skillPresentation.HidesDefeatPose(recipient.Actor) &&
+                        BattlePreviewActor.IsBodyVisible(recipient.Actor.PresentationRenderer);
+                    if (!visible && HasActionPresentation) return;
+                    SetPlayerControlsVisible(false);
+                    if (visible) actionFeedback.PresentExtraTurn(grant, recipient.Actor);
+                    if (!actionFeedback.PlayingExtraTurn)
+                        recipient.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
+                }
+                pendingExtraTurn = null;
+                return;
+            }
+        }
+
+        // item 为 BattleFlowEvent，返回 bool，区分权威回合末神器与本次技能自身效果。
+        private static bool IsTurnEndArtifact(BattleFlowEvent item) =>
+            item.Kind == BattleFlowEventKind.ArtifactTriggered && item.PresentationId == BattleFlowEvent.TurnEndArtifactPresentation;
+
+        // 无参数，返回 void。分段消费权威事件，回合交接等待当前动作、金环与恢复轨道。
         private void PresentReadyEvents()
         {
             while (revivalRemaining <= 0f && skippedTurnRemaining <= 0f && healthCostRemaining <= 0f && playback.Count != 0)
             {
                 var item = playback.Peek();
                 if (waveTransition?.IsRunning == true || actionFeedback.PlayingExtraTurn) return;
-                // 获得事件可能早于同次行动的伤害或反击。只在权威回合交接时播金环，保留队首直至播完。
-                if (item.Kind == BattleFlowEventKind.TurnStarted && pendingExtraTurn != null)
+                // 金环可与归位并行。即使没有额外回合，下一人的回合初神器也必须等待前一招收尾。
+                if (item.Kind is BattleFlowEventKind.TurnEnded or BattleFlowEventKind.TurnStarted || IsTurnEndArtifact(item))
                 {
-                    if (HasActionPresentation) return;
-                    var grant = pendingExtraTurn;
-                    pendingExtraTurn = null;
-                    if (grant.TargetId == item.SourceId && views.TryGetValue(item.SourceId, out var recipient) &&
-                        !recipient.DeathStarted)
-                    {
-                        SetPlayerControlsVisible(false);
-                        actionFeedback.PresentExtraTurn(grant, recipient.Actor);
-                        recipient.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
-                        if (actionFeedback.PlayingExtraTurn) return;
-                    }
+                    if (pendingExtraTurn != null) PresentExtraTurnAtHandoff();
+                    if (HasActionPresentation || actionFeedback.PlayingExtraTurn) return;
                 }
                 // Wait for every hit, recovery track and defeat fade before restoring a unit. The next
                 // event (including a protection buff or another revival) stays behind this one.
@@ -1448,7 +1491,10 @@ namespace AstralOath.Client.BattleScene
                     SetPlayerControlsVisible(allyPrimary && online == null);
                     var primary = item.TargetId != null && views.TryGetValue(item.TargetId, out var target)
                         ? target.Actor : null;
-                    var actionEvents = playback.TakeWhile(next => next.Kind != BattleFlowEventKind.Action).ToArray();
+                    // 下一人的回合初治疗不能成为当前支援技能的目标。回合末神器也独立于该招。
+                    var actionEvents = playback.TakeWhile(next => next.Kind is not (BattleFlowEventKind.Action or
+                        BattleFlowEventKind.TurnEnded or BattleFlowEventKind.TurnStarted or BattleFlowEventKind.WaveStarted) &&
+                        !IsTurnEndArtifact(next)).ToArray();
                     var sourceSide = PresentationUnit(item.SourceId).Slot.Side;
                     bool offensive = skills.TryGetValue(item.SkillId, out var actionSkill)
                         ? actionSkill.target is "one_enemy" or "two_enemies" or "all_enemies" or "passive"
@@ -1511,14 +1557,15 @@ namespace AstralOath.Client.BattleScene
                         callsAlly, item.Origin == BattleActionOrigin.DualAttack);
                     actionElapsed = 0f;
                     impactSeconds = timing.ImpactSeconds;
-                    lastDamageImpact = impactSeconds;
+                    lastDamageImpact = artifactFeedbackAt = impactSeconds;
                     hitTimes = skillPresentation.HitTimes.ToArray();
                     float lastHit = hitTimes.Length == 0 ? impactSeconds : hitTimes[hitTimes.Length - 1];
                     additionalWaves.Clear();
-                    firstAdditionalImpact = actionEvents.Any(e => e.Kind == BattleFlowEventKind.Damage && e.HitKind != BattleHitKind.None)
-                        ? lastHit + AdditionalDamageGap : lastHit;
+                    actionHasDirectHit = actionEvents.Any(e => e.Kind == BattleFlowEventKind.Damage && e.HitKind != BattleHitKind.None);
+                    firstAdditionalImpact = actionHasDirectHit ? lastHit + AdditionalDamageGap : lastHit;
                     actionDuration = Mathf.Max(timing.Duration, lastHit + 0.15f);
-                    if (nextAction?.Origin == BattleActionOrigin.ExtraAttack ||
+                    // 所有连续动作共用同一姿态交接。夹攻仍在末击并行起跑，上一人由恢复轨道接着推进。
+                    if (nextAction?.Kind == BattleFlowEventKind.Action ||
                         nextAction == null && item.Origin == BattleActionOrigin.ExtraAttack && Snapshot.Outcome != BattleOutcome.InProgress)
                         actionDuration = skillPresentation.IncludeIdleRecovery(actionDuration);
                     skills.TryGetValue(item.SkillId, out var skill);
@@ -1537,10 +1584,10 @@ namespace AstralOath.Client.BattleScene
                     skillBanner.Show(Label(caster.NameKey), name, icon);
                     ShowOpeningBuffs(item, actionEvents);
                     if (item.Origin == BattleActionOrigin.Passive || skill?.target == "passive")
-                        casterView.ShowEffectWord(name, icon, passive: true);
+                        casterView.ShowSkillActivation(name);
                     else if (item.Origin == BattleActionOrigin.ExtraAttack && skill != null &&
                         passiveSources.TryGetValue(skill.id, out var passive))
-                        casterView.ShowEffectWord(Label(passive.nameKey), SkillIcon(passive, SkillVariant.Base), passive: true);
+                        casterView.ShowSkillActivation(Label(passive.nameKey));
                     switch (item.Origin)
                     {
                         case BattleActionOrigin.Counter:
@@ -1553,8 +1600,11 @@ namespace AstralOath.Client.BattleScene
                     }
                     break;
                 case BattleFlowEventKind.ArtifactTriggered:
+                    // 伤害前的触发仍随首击。已结算的攻击与追加伤害必须先抵达末段，再展示神器及它带来的效果。
+                    artifactFeedbackAt = item.PresentationId == BattleFlowEvent.ImpactArtifactPresentation
+                        ? impactSeconds : Mathf.Max(impactSeconds, lastDamageImpact);
                     if (artifactCue != null)
-                        ScheduleFeedback(impactSeconds, item.SourceId, () => ShowArtifactWord(item));
+                        ScheduleFeedback(artifactFeedbackAt, item.SourceId, () => ShowArtifactWord(item));
                     break;
                 case BattleFlowEventKind.BarrierAbsorbed:
                     pendingAbsorption = item;
@@ -1579,10 +1629,14 @@ namespace AstralOath.Client.BattleScene
                         (item.StatusKind != BattleStatusKind.Barrier || !MatchesAbsorption(item)))
                     {
                         // Turn-end expiry keeps the marker visible through the attacking unit's last hit.
-                        bool dispel = IsDispel(item, out bool buff);
+                        // 技能免伤会先移除保护再发零伤害。只有真正被驱散才播放驱散特效。
+                        bool consumed = item.StatusKind == BattleStatusKind.SkillNullifier && playback.Count > 0 &&
+                            playback.Peek().Kind == BattleFlowEventKind.Damage && playback.Peek().TargetId == item.TargetId &&
+                            playback.Peek().StatusKind == BattleStatusKind.SkillNullifier;
+                        bool dispel = IsDispel(item, out bool buff) && !consumed;
                         bool released = (item.StatusKind is BattleStatusKind.Provoke or BattleStatusKind.RedirectedProvoke) &&
                             item.SourceId != null && item.SourceId != item.TargetId && item.Status?.SourceId == item.SourceId;
-                        float at = released ? LastFeedbackAt(item.SourceId)
+                        float at = consumed ? impactSeconds : released ? LastFeedbackAt(item.SourceId)
                             : item.SourceId == item.TargetId && !dispel ? AfterLastHitAt(item.TargetId) : EffectTriggerAt(item);
                         ScheduleFeedback(at, item.TargetId, () =>
                         {
@@ -1614,30 +1668,36 @@ namespace AstralOath.Client.BattleScene
                     views[item.TargetId].SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
                     break;
                 case BattleFlowEventKind.Healing:
-                    ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () => ShowHealing(item));
+                    ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId, () => ShowHealing(item));
                     break;
                 case BattleFlowEventKind.CooldownChanged:
+                    float cooldownAt = item.CooldownReduction > 0 ? EffectTriggerAt(item) : artifactFeedbackAt;
                     if (item.CooldownReduction > 0)
-                        ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
+                        ScheduleFeedback(cooldownAt, item.TargetId, () =>
                             views[item.TargetId].ShowEffectWord(string.Format(
                                 EffectWordLabel("battle.feedback.cooldown_reduction"), item.CooldownReduction)));
                     if (displayedActor?.InstanceId == item.TargetId)
                     {
                         int index = Array.IndexOf(displayedActor.Form.SkillIds.ToArray(), item.SkillId);
-                        if (index >= 0) turnHud.SetCooldown(index, item.Amount);
+                        if (index >= 0)
+                        {
+                            if (cooldownAt <= actionElapsed) turnHud.SetCooldown(index, item.Amount);
+                            else ScheduleFeedback(cooldownAt, item.TargetId, () =>
+                            {
+                                if (displayedActor?.InstanceId == item.TargetId) turnHud.SetCooldown(index, item.Amount);
+                            });
+                        }
                     }
                     break;
                 case BattleFlowEventKind.SoulChanged:
-                    if (item.Side == BattleSide.Ally)
-                    {
-                        if (views.TryGetValue(item.SourceId, out var gainingUnit))
-                            soulGauge.Show(item.Amount, sourceOnScreen: camera.WorldToScreenPoint(gainingUnit.Actor.Bounds.center));
-                        else soulGauge.Show(item.Amount);
-                    }
-                    else if (item.Side == BattleSide.Enemy) opponentSouls?.Show(item.Amount, animateGain: true);
+                    if (artifactFeedbackAt <= actionElapsed) PresentSoul(item);
+                    else ScheduleFeedback(artifactFeedbackAt, item.SourceId, () => PresentSoul(item));
                     break;
                 case BattleFlowEventKind.TurnStarted:
                     presentingNextTurn = true;
+                    presentedSkillId = presentedCasterId = null;
+                    artifactFeedbackAt = lastDamageImpact = impactSeconds = 0f;
+                    hitTimes = Array.Empty<float>();
                     break;
                 case BattleFlowEventKind.ResourceChanged:
                     // The final snapshot applies next-turn gains after the current skill's tail.
@@ -1731,12 +1791,13 @@ namespace AstralOath.Client.BattleScene
         private string EffectWordLabel(string key) => effectWordCopy != null && effectWordCopy.TryGetValue(key, out var text)
             ? text : messages.GetValueOrDefault(key);
 
+        // item 为 BattleFlowEvent 触发记录。返回 void，开场、实战和回放只使用该事件当时的层数。
         private void ShowArtifactWord(BattleFlowEvent item)
         {
             if (string.IsNullOrEmpty(item.SkillId) || !views.TryGetValue(item.SourceId, out var view)) return;
             var cue = artifactCue(item.SkillId);
             if (!string.IsNullOrEmpty(cue.Name))
-                view.ShowEffectWord(cue.Name, cue.Icon, passive: true);
+                view.ShowEffectWord(item.Amount > 0 ? $"{cue.Name}x{item.Amount}" : cue.Name, cue.Icon, artifact: true);
         }
 
         // Only advance accepted effects of this action. Keep the surrounding resource,
@@ -1812,12 +1873,8 @@ namespace AstralOath.Client.BattleScene
             ShowImmortalitySave(item, view);
         }
 
-        private void PresentResource(BattleFlowEvent item)
-        {
-            var resourceView = views[item.TargetId];
-            resourceView.SetResource(item.Amount);
-            activeResource.SetAmount(item.TargetId, resourceView.PresentedResource);
-        }
+        // item 为 BattleFlowEvent，包含到达表现时点的资源绝对值。返回 void，当前角色由视图通知左下角。
+        private void PresentResource(BattleFlowEvent item) => views[item.TargetId].SetResource(item.Amount);
 
         // item 为 BattleFlowEvent 权威追加伤害，absorbed 是 int 护盾已经吸收的部分，返回 void。
         // 独立落点只播放受伤者的动作与语音，不重放武器打击音效，也不增加主技能的连击数。
@@ -1885,8 +1942,8 @@ namespace AstralOath.Client.BattleScene
                     if (first)
                     {
                         voice.PlayHit(unit.DefinitionId, presentedSkillId);
-                        if (item.StatusKind == BattleStatusKind.Invincible)
-                            view.ShowEffectWord(inspectionContent.StatusName(BattleStatusKind.Invincible));
+                        if (item.StatusKind is BattleStatusKind.Invincible or BattleStatusKind.SkillNullifier)
+                            view.ShowEffectWord(inspectionContent.StatusName(item.StatusKind.Value));
                         else if (item.HitKind == BattleHitKind.Miss)
                             view.ShowEffectWord(EffectWordLabel("battle.feedback.miss"));
                     }
@@ -1927,6 +1984,18 @@ namespace AstralOath.Client.BattleScene
             return false;
         }
 
+        // item 为 BattleFlowEvent 魂力变更。返回 void，使用触发帧的位置，起手魂燃不等待末击。
+        private void PresentSoul(BattleFlowEvent item)
+        {
+            if (item.Side == BattleSide.Ally)
+            {
+                if (item.SourceId != null && views.TryGetValue(item.SourceId, out var gainingUnit))
+                    soulGauge.Show(item.Amount, sourceOnScreen: camera.WorldToScreenPoint(gainingUnit.Actor.Bounds.center));
+                else soulGauge.Show(item.Amount);
+            }
+            else if (item.Side == BattleSide.Enemy) opponentSouls?.Show(item.Amount, animateGain: true);
+        }
+
         /// <summary>在治疗触发时同步刷新生命、恢复数值、粒子和来源状态文字。</summary>
         /// <param name="item">BattleFlowEvent，已到显示时点的治疗事件，包含目标、恢复量及可选状态类型。</param>
         /// <returns>void，无返回值。只改变目标的显示。</returns>
@@ -1950,6 +2019,8 @@ namespace AstralOath.Client.BattleScene
         private float EffectTriggerAt(BattleFlowEvent item)
         {
             if (lastDamageImpact <= impactSeconds) return impactSeconds;
+            // 神器引起的速攻、减冷却或状态变化可能落在另一名角色身上，不能先于触发者。
+            if (artifactFeedbackAt > impactSeconds) return Mathf.Max(artifactFeedbackAt, lastDamageImpact);
             // 伤害拆段时已经先排入末段扣血。同一时刻按事件顺序挂状态，包含神器和受击方的被动。
             if (item.Kind == BattleFlowEventKind.StatusApplied ||
                 (item.Kind == BattleFlowEventKind.EffectRejected && item.StatusKind.HasValue))
@@ -2052,6 +2123,7 @@ namespace AstralOath.Client.BattleScene
             SetPlayerControlsVisible(!entering && actor?.Slot.Side == BattleSide.Ally && Snapshot.Outcome == BattleOutcome.InProgress &&
                 !ai.IsForcedAction(Snapshot) && (online == null || !onlineInputSuspended && online.CanSubmit));
             if (actor != null) ShowActorPortrait(actor,immediatePortrait);
+            else ObserveActiveView(null);
             if (Snapshot.Outcome != BattleOutcome.InProgress && autoBattle)
             {
                 autoBattle = false;
@@ -2137,6 +2209,34 @@ namespace AstralOath.Client.BattleScene
         /// <param name="actor">将要显示的行动者快照。</param>
         /// <param name="immediate">为真时立即刷新，为假时跟随头像过渡。</param>
         /// <returns>void，无返回值。</returns>
+        // view 为 View，表示当前头像所对应的战场视图，传 null 解绑。返回 void，仅监听该角色已经播放的变化。
+        private void ObserveActiveView(View view)
+        {
+            if (activeView == view) return;
+            if (activeView != null)
+            {
+                activeView.HealthChanged -= PaintActiveHealth;
+                activeView.ResourceChanged -= activeResource.SetAmount;
+            }
+            activeView = view;
+            if (activeView == null)
+            {
+                activeResource.Hide();
+                return;
+            }
+            activeView.HealthChanged += PaintActiveHealth;
+            activeView.ResourceChanged += activeResource.SetAmount;
+        }
+
+        // health 为 long 当前表现生命，maximum 为 int 伤口生效后的上限。返回 void，更新读数、填充和资源可见性。
+        private void PaintActiveHealth(long health, int maximum)
+        {
+            activeHp.text = $"{health}/{maximum}";
+            activeHpFill.fillAmount = maximum > 0 ? health / (float)maximum : 0f;
+            activeResource.SetAlive(health > 0);
+        }
+
+        // actor 为 BattleUnitSnapshot，提供头像与资源类型。immediate 为 bool，是否跳过切换动画。返回 void。
         private void ShowActorPortrait(BattleUnitSnapshot actor,bool immediate=false)
         {
             sprites.TryGetValue(actor.DefinitionId + "_su", out var portrait);
@@ -2148,10 +2248,9 @@ namespace AstralOath.Client.BattleScene
             {
                 var view = views[actor.InstanceId];
                 hud.Require<GameText>("activeName").text = Label(actor.NameKey);
-                hud.Require<GameText>("activeHp").text = $"{view.PresentedHealth}/{view.PresentedMaximumHealth}";
-                hud.Require<Image>("activeHpFill").fillAmount = view.PresentedMaximumHealth > 0
-                    ? view.PresentedHealth / (float)view.PresentedMaximumHealth : 0f;
-                activeResource.Show(actor,view.PresentedResource);
+                ObserveActiveView(view);
+                activeResource.Bind(actor, view.PresentedResource);
+                PaintActiveHealth(view.PresentedHealth, view.PresentedMaximumHealth);
                 SetActorArt("Element", "cm_icon_prom" + actor.Element.ToString().ToLowerInvariant());
                 string role = classes.TryGetValue(actor.DefinitionId, out var heroClass) ? heroClass : "";
                 SetActorArt("Class", "cm_icon_role_" + (role switch
@@ -2412,6 +2511,7 @@ namespace AstralOath.Client.BattleScene
             waveHud?.Dispose();
             dungeonAutoSkills?.Dispose();
             dungeonSpeed?.Dispose();
+            ObserveActiveView(null);
             activeResource.Dispose();
             waveTransition?.Dispose();
             RestoreDungeonArrival();
@@ -2562,6 +2662,8 @@ namespace AstralOath.Client.BattleScene
             }
             public BattlePreviewActor Actor { get; }
             public Image Health { get; }
+            internal event Action<long, int> HealthChanged;
+            internal event Action<int> ResourceChanged;
             internal long PresentedHealth => Math.Max(0L, presentedHealth);
             internal float PresentedLossEnd => status.LossEnd;
             internal int PresentedMaximumHealth => Math.Max(0, maximumHealth);
@@ -2771,9 +2873,15 @@ namespace AstralOath.Client.BattleScene
                 UpdateStatusVisibility(Actor.PresentationRenderer);
             }
 
-            public void ShowEffectWord(string text, Sprite icon = null, bool passive = false)
+            public void ShowEffectWord(string text, Sprite icon = null, bool artifact = false)
             {
-                if (shown && !deathStarted) effectWords.Show(text, icon, passive);
+                if (shown && !deathStarted) effectWords.Show(text, icon, artifact);
+            }
+
+            // text 为被动技能名称。只在施法者身上显示一次短提示，保留顶部技能横幅。
+            public void ShowSkillActivation(string text)
+            {
+                if (shown && !deathStarted) effectWords.ShowActivation(text);
             }
 
             // extinction 为可选灭亡文案，blocked 为禁止复活文案。无返回值，复用本角色的浮字队列，独立于血条淡出。
@@ -2825,6 +2933,7 @@ namespace AstralOath.Client.BattleScene
                 Actor.PlayBattleIdle();
             }
 
+            // loss 为 int 本段扣血，maximum 为 int 当前上限，lastHit 为 bool 是否末段。返回 void，在实际命中时刷新两处生命条。
             public void ApplyDamageHit(int loss, int maximum, bool lastHit)
             {
                 presentedHealth = Math.Max(0L, presentedHealth - loss);
@@ -2832,6 +2941,7 @@ namespace AstralOath.Client.BattleScene
                 // Once HP is exposed, a depleted ward should not cover the new red segment.
                 if (loss > 0 && presentedShield == 0) status.UpdateShield(0, maximum, true);
                 status.ApplyDamageHit(presentedHealth, maximum, lastHit);
+                HealthChanged?.Invoke(PresentedHealth, PresentedMaximumHealth);
             }
 
             /// <summary>从同一时点的单位快照同步存活、生命上限、当前生命、状态和资源。</summary>
@@ -2845,20 +2955,24 @@ namespace AstralOath.Client.BattleScene
                 RefreshStatuses(state);
             }
 
+            // original 为 int 初始生命上限，effective 为 int 当前生效上限。返回 void，同步伤口导致的截断。
             public void SetHealthCapacity(int original, int effective)
             {
                 maximumHealth = effective;
                 presentedHealth = Math.Min(presentedHealth, effective);
                 status.SetHealthCapacity(original, effective);
+                HealthChanged?.Invoke(PresentedHealth, PresentedMaximumHealth);
             }
 
             public void AdjustHealth(int delta, int maximum) => SetHealth(presentedHealth + delta, maximum);
 
+            // health 为 long 表现生命，maximum 为 int 当前上限。返回 void，同步治疗、消耗、复活或全量校正。
             public void SetHealth(long health, int maximum)
             {
                 presentedHealth = health;
                 maximumHealth = maximum;
                 status.UpdateHealth(health, maximum, false);
+                HealthChanged?.Invoke(PresentedHealth, PresentedMaximumHealth);
             }
 
             public void CopyPresentedStatuses(List<BattleStatusSnapshot> target)=>statusIcons.CopyPresentedTo(target);
@@ -2877,10 +2991,12 @@ namespace AstralOath.Client.BattleScene
             }
 
             public int PresentedResource { get; private set; }
+            // amount 为 int 角色资源绝对值。返回 void，向当前头像传递与头顶相同的合法值。
             public void SetResource(int amount)
             {
                 PresentedResource = Mathf.Clamp(amount, 0, resourceMaximum);
                 status.UpdateResource(PresentedResource, resourceMaximum);
+                ResourceChanged?.Invoke(PresentedResource);
             }
 
             public void ApplyStatus(BattleStatusSnapshot effect)

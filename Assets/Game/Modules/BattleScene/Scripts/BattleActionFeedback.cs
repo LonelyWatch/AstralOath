@@ -38,11 +38,12 @@ namespace AstralOath.Client.BattleScene
             return burn;
         }
 
+        // item 为 BattleFlowEvent 权威授权，actor 为 BattlePreviewActor 受益人。返回 void，金环只播放一次。
         internal void PresentExtraTurn(BattleFlowEvent item, BattlePreviewActor actor)
         {
             if (disposed || item == null || item.Kind != BattleFlowEventKind.ExtraTurnGranted) return;
             if (cues.TryTake(item.Sequence, item.Kind, item.Origin, false, out var cue, out _))
-                extraTurn = Show(BattleFeedbackCueTracker.SourceFor(cue), actor);
+                extraTurn = Show(BattleFeedbackCueTracker.SourceFor(cue), actor, "target");
         }
 
         internal void PresentHealing(BattleFlowEvent item, BattlePreviewActor recipient)
@@ -111,6 +112,8 @@ namespace AstralOath.Client.BattleScene
             revival = null;
         }
 
+        // source 为 string 特效名，actor 为 BattlePreviewActor 持有者，bone 为可空 string 骨点。
+        // 返回 BattleNativeFeedbackEffect，资源不可用时返回 null。
         private BattleNativeFeedbackEffect Show(string source, BattlePreviewActor actor, string bone = null)
         {
             if (source == null || !actor || disposed) return null;
@@ -132,10 +135,11 @@ namespace AstralOath.Client.BattleScene
             }
             effect.Play();
             if (source == "stse_chain" && chainSound) chainCues.Play(chainSound, chainSound.clip);
-            Place(actor, effect, bone);
+            Place(actor, effect, bone, source);
             return effect;
         }
 
+        // delta 为 float 播放秒数。返回 void，使用本帧角色姿态更新所有在播提示。
         internal void Tick(float delta)
         {
             if (disposed) return;
@@ -143,23 +147,27 @@ namespace AstralOath.Client.BattleScene
             {
                 if (!pair.Value.Active || pair.Value == revival) continue;
                 if (!pair.Key.Actor) { pair.Value.Stop(); continue; }
-                Place(pair.Key.Actor, pair.Value, pair.Key.Bone);
+                Place(pair.Key.Actor, pair.Value, pair.Key.Bone, pair.Key.Source);
                 pair.Value.Tick(delta);
             }
         }
 
-        private static void Place(BattlePreviewActor actor, BattleNativeFeedbackEffect effect, string bone)
+        // actor 为 BattlePreviewActor 跟随目标，effect 为 BattleNativeFeedbackEffect 特效，bone、source 为可空 string 骨点与资源名。
+        // 返回 void，按当前世界姿态定位，保留原生层级、镜像补偿和粒子相对位置。
+        private static void Place(BattlePreviewActor actor, BattleNativeFeedbackEffect effect, string bone, string source = null)
         {
             var body = actor.PresentationRenderer;
             if (!body || !effect.Root) return;
-            // P2 counters and ONE MORE TURN are centered on the body, not the
-            // status/top bone. Native CFX offsets (including addturn y=-100) stay intact.
-            effect.Root.transform.position = bone != null && actor.TryGetPresentationAnchor(bone, out var anchor)
+            var center = bone != null && actor.TryGetPresentationAnchor(bone, out var anchor)
                 ? anchor : actor.Bounds.center;
             var parentScale = effect.Root.transform.parent.lossyScale;
             var bodyScale = body.transform.lossyScale;
             effect.Root.transform.localScale = new Vector3(Mathf.Abs(bodyScale.x) / Mathf.Max(.000001f, Mathf.Abs(parentScale.x)),
                 Mathf.Abs(bodyScale.y) / Mathf.Max(.000001f, Mathf.Abs(parentScale.y)), 1f);
+            // 金环主层和粒子在 CFX 中同偏移 -100。用主层中心反推容器原点，不修改任何子层。
+            var root = effect.Root.transform;
+            root.position = source == BattleFeedbackCueTracker.SourceFor(BattleFeedbackCue.ExtraTurn)
+                ? center - root.TransformVector(root.GetChild(0).localPosition) : center;
             effect.SetActorSorting(body);
             // Never queue stale flashes through a full cut-in; visual time still expires.
             effect.Root.SetActive(effect.Active && BattlePreviewActor.IsBodyVisible(body));

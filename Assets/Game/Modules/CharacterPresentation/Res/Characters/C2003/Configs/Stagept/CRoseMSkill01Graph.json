@@ -351,5 +351,6 @@
       "type": "texture"
     }
   ],
-  "diagnostics": []
+  "diagnostics": [],
+  "animationIndex": 1
 }

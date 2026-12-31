@@ -56,21 +56,6 @@ namespace AstralOath.Client.Home
             cancel.anchoredPosition = new Vector2(showConfirm ? -confirm.anchoredPosition.x : 0f, cancel.anchoredPosition.y);
         }
 
-        internal static void LayoutInventoryPrompt(BindingMap prompt, bool rewards)
-        {
-            var section = rewards ? BannerTextLayout.Section.Rewards : BannerTextLayout.Section.Confirmation;
-            prompt.GetComponent<BannerTextLayout>().Configure(prompt,section);
-            ((RectTransform)prompt.transform).sizeDelta = new Vector2(0,rewards ? 647 : 585);
-            var title = prompt.Require<GameText>("title");
-            title.color = new Color32(244,244,244,255);
-            title.fontSize = rewards ? 47 : 39;
-            title.fontStyle = FontStyles.Bold;
-            var body = prompt.Require<GameText>("body");
-            body.fontSize = 30;
-            prompt.Require<GameText>("confirmLabel").margin = new Vector4(0,-4,0,4);
-            prompt.Require<GameText>("cancelLabel").margin = new Vector4(0,-4,0,4);
-        }
-
         // Confirmation overlays follow the actual window independently of the equipment stage cache.
         // Native hero-choice prototypes/content remain owned by their existing vertical layout.
         internal void LayoutConfirmations()

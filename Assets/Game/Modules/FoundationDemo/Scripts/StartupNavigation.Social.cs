@@ -159,7 +159,7 @@ namespace AstralOath.Client.FoundationDemo
             var scaler = layer.GetComponent<UnityEngine.UI.CanvasScaler>();
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920,1080);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
             layer.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
             try

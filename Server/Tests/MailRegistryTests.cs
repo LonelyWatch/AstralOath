@@ -45,7 +45,8 @@ public sealed class MailRegistryTests
             while (await reader.ReadAsync(ct))
                 Assert.Single(resources.Keys,k => k.Key == reader.GetString(0));
 
-        foreach (var batch in resources.Keys.Chunk(20))
+        Assert.Contains(("equipment","custom"),resources.Keys);
+        foreach (var batch in resources.Keys.Where(k => k != ("equipment","custom")).Chunk(20))
         {
             var attachments = batch.Select(x => new MailAttachmentInput(x.Kind,x.Key,1)).ToArray();
             var preview = await store.PreviewOperator(new("undying-memory","qa-registry","ids",[account.Id],[],

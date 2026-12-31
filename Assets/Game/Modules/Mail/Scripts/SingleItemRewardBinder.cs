@@ -53,10 +53,15 @@ namespace AstralOath.Client.Mail
         }
         // icon 为物品图标，quantity 为实发数量文本，kind 与 text 为本地化分类和名称，id 为物品标识。
         // 返回 void。每次均按通用物品表重绘品质框并重启弹板动画。
-        public void Play(Sprite icon,string quantity,string kind,string text,string id)
+        public void Play(Sprite icon,string quantity,string kind,string text,string id) =>
+            PlayWithFrame(icon,quantity,kind,text,id,null);
+
+        // icon（Sprite）为图标，quantity、kind、text、id（string）分别是数量、种类、名称和物品键，
+        // frame（Sprite）为可选的装备品质框。返回 void，重新播放单件奖励动画。
+        internal void PlayWithFrame(Sprite icon,string quantity,string kind,string text,string id,Sprite frame)
         {
             if(disposed)throw new ObjectDisposedException(nameof(SingleItemRewardBinder));owner.Token.ThrowIfCancellationRequested();Stop();
-            RewardItemBinder.Show(view.Map.Require<BindingMap>("item"),view.Map,id,icon,quantity);
+            RewardItemBinder.Show(view.Map.Require<BindingMap>("item"),view.Map,id,icon,quantity,frame:frame);
             Set("kind",kind);Set("text",text);
             elapsed=0;IsPlaying=true;spawned=false;view.Root.GetComponent<CanvasGroup>().alpha=1;view.Show();Update(0);
         }

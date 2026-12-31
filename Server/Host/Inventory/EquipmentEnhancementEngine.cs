@@ -54,7 +54,7 @@ internal static class EquipmentEnhancementEngine
             {
                 string[] available = LegalSubstats(item.Slot, item.MainStat.Kind).Except(substats.Select(s => s.Kind)).ToArray();
                 string kind = available[random(available.Length)];
-                int value = RollValue(item.ItemLevel, item.Grade, kind, random);
+                int value = RollValue(item.ItemLevel, item.Grade, kind, random, enhancing: true);
                 substats.Add(new(kind, value, 0));
                 steps.Add(new(level, kind, 0, value, true));
             }
@@ -62,7 +62,7 @@ internal static class EquipmentEnhancementEngine
             {
                 int index = random(substats.Count);
                 var stat = substats[index];
-                int value = checked(stat.Value + RollValue(item.ItemLevel, item.Grade, stat.Kind, random));
+                int value = checked(stat.Value + RollValue(item.ItemLevel, item.Grade, stat.Kind, random, enhancing: true));
                 substats[index] = stat with { Value = value, EnhancementCount = stat.EnhancementCount + 1 };
                 steps.Add(new(level, stat.Kind, stat.Value, value, false));
             }
@@ -132,7 +132,7 @@ internal static class EquipmentEnhancementEngine
     }
 
     internal static int RollValue(int level, string grade, string kind, Func<int, int> random,
-        int minimumPercentOfMax = 0)
+        int minimumPercentOfMax = 0, bool enhancing = false)
     {
         var choices = Distribution(level, grade, kind);
         if (minimumPercentOfMax is < 0 or > 100) throw new ArgumentOutOfRangeException(nameof(minimumPercentOfMax));
@@ -144,10 +144,17 @@ internal static class EquipmentEnhancementEngine
                 .DefaultIfEmpty(choices.Min(c => c.Value)).Max();
             choices = choices.Where(c => c.Value >= floor).ToArray();
         }
-        int number = random(choices.Sum(c => c.Weight));
+        // 仅强化时调整副属性取值。初始掉落和单档取值保留原权重与随机上界。
+        int min = enhancing ? choices.Min(c => c.Value) : 0;
+        int max = enhancing ? choices.Max(c => c.Value) : 0;
+        // 按原权重乘相对系数：最低档 8，其余不高于中点的档位 10，高于中点 11。
+        // 按新总权重只抽取一次，保留速度等稀有高档的原始权重差异。
+        int Weight(EquipmentEnhancementRoll row) => min == max ? row.Weight :
+            checked(row.Weight * (row.Value == min ? 8 : row.Value * 2 > min + max ? 11 : 10));
+        int number = random(choices.Sum(Weight));
         foreach (var choice in choices)
         {
-            number -= choice.Weight;
+            number -= Weight(choice);
             if (number < 0) return choice.Value * (kind is "attack" or "health" or "defense" or "speed" ? 1 : 100);
         }
         throw new InvalidDataException("Invalid enhancement probability distribution.");

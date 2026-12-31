@@ -53,6 +53,8 @@ namespace AstralOath.Shared.Battle
                 }
             }
 
+            // attacker 为 Unit 攻击者，origin 为 BattleActionOrigin 行动来源，suppressCounter 为 bool 禁反标志。
+            // countered 是 ref HashSet<string> 已反击者。返回 void，独立处理后排受击后的拉条和反击。
             private void ResolveBackRowResponse(Unit attacker, BattleActionOrigin origin, bool suppressCounter,
                 ref HashSet<string> countered)
             {
@@ -62,7 +64,7 @@ namespace AstralOath.Shared.Battle
                 {
                     if (effect.phase != "on_back_row_attacked") continue;
                     if (effect.operation == "readiness_fixed") ChangeReadiness(holder, holder, effect.value);
-                    if (effect.operation != "counterattack" || suppressCounter || origin != BattleActionOrigin.Primary ||
+                    if (effect.operation != "counterattack" || suppressCounter || !IsCounterSource(origin) ||
                         !attacker.Alive || !CanCounter(holder) || countered?.Contains(holder.Id) == true ||
                         !Roll(random, effect.chanceBp)) continue;
                     countered ??= new HashSet<string>(StringComparer.Ordinal);

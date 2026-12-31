@@ -577,6 +577,14 @@ namespace AstralOath.Client.Tests
             Assert.That(InvincibleWords(), Is.EqualTo(1));
             Advance(.3f);
             Assert.That(InvincibleWords(), Is.EqualTo(1));
+            int NullifierWords() => words.GetComponentsInChildren<GameText>().Count(word => word.text == "技能伤害无效");
+            present.Invoke(simulation, new object[] { Hit(5, false, BattleStatusKind.SkillNullifier) });
+            Advance(.09f);
+            Assert.That(NullifierWords(), Is.Zero);
+            Advance(.1f);
+            Assert.That(NullifierWords(), Is.EqualTo(1));
+            Advance(.3f);
+            Assert.That(NullifierWords(), Is.EqualTo(1));
             present.Invoke(simulation, new object[] { Hit(3, true) });
             Advance(.1f);
             Assert.That(CountImmortalityWords(), Is.Zero, "Wait for the authored last hit.");

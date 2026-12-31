@@ -144,8 +144,14 @@ internal sealed partial class InventoryStore
                     "unequipAll" => ("unequip_all", "inventory_hero", request.HeroInstanceId),
                     _ => (request.Action, "inventory_equipment", request.InstanceId)
                 };
+                // 此处只处理已生效的变更。重铸的 SQL 仅允许 85 级升到 90 级，部位与佩戴者均已通过归属校验。
+                var detail = new AuditResult(
+                    Hero: await WearerTemplate(connection, tx, playerId, request.HeroInstanceId, cancellation),
+                    Slot: request.Slot, Count: request.Changes?.Length,
+                    Level: operation == "reforge" ? new(85, 90) : null,
+                    GoldSpent: operation == "reforge" ? EquipmentReforge.Gold : null);
                 await OperationAudit.Record(connection, tx, "inventory.equipment." + operation, "arena_player",
-                    playerId, subject, id, null, cancellation);
+                    playerId, subject, id, null, cancellation, detail);
             }
         }
 
@@ -397,6 +403,9 @@ internal sealed partial class InventoryStore
             throw new EntryProblem(409, "equipment_inventory_full");
     }
 
+    /// <summary>MySqlConnection connection 与 MySqlTransaction tx 为调用方事务，string playerId 为玩家，int capacity 为容量，
+    /// IReadOnlyList&lt;EquipmentGrant&gt; items 为服务端核定附件，string source 为来源，CancellationToken ct 控制取消。
+    /// 返回 Task&lt;string[]&gt;，完成后按输入顺序给出实例编号，定制外观与属性同事务入库。</summary>
     internal static async Task<string[]> InsertEquipment(MySqlConnection connection, MySqlTransaction tx, string playerId,
         int capacity, IReadOnlyList<EquipmentGrant> items, string source, CancellationToken ct)
     {
@@ -427,6 +436,18 @@ internal sealed partial class InventoryStore
             add.Parameters.AddWithValue("@profile", item.EnhancementProfileId);
             add.Parameters.AddWithValue("@xp", profile?.XpThresholds[item.EnhanceLevel] ?? 0L);
             await add.ExecuteNonQueryAsync(ct);
+            if (item.DisplayName != null || item.DisplayDescription != null || item.DisplayIcon != null)
+            {
+                using var display = new MySqlCommand("""
+                    INSERT INTO inventory_equipment_display (instance_id,display_name,display_description,display_icon)
+                    VALUES (@id,@name,@description,@icon);
+                    """, connection, tx);
+                display.Parameters.AddWithValue("@id", instance);
+                display.Parameters.AddWithValue("@name", item.DisplayName);
+                display.Parameters.AddWithValue("@description", item.DisplayDescription);
+                display.Parameters.AddWithValue("@icon", item.DisplayIcon);
+                await display.ExecuteNonQueryAsync(ct);
+            }
             for (int i = 0; i < item.Substats.Length; i++)
             {
                 using var sub = new MySqlCommand("""
@@ -448,18 +469,23 @@ internal sealed partial class InventoryStore
         string playerId, IReadOnlyList<string> heroInstanceIds, CancellationToken cancellation) =>
         ReadEquipmentItems(connection, transaction, playerId, heroInstanceIds, cancellation);
 
+    /// <summary>MySqlConnection connection、MySqlTransaction transaction 为调用方事务，string playerId 为玩家，
+    /// IReadOnlyList&lt;string&gt;? heroInstanceIds 和 string? instanceId 为可选筛选条件，CancellationToken cancellation 控制取消。
+    /// 返回 Task&lt;IReadOnlyList&lt;OwnedEquipment&gt;&gt;，读取实例、强化记录和选填的外观。未定制时保留客户端默认展示。</summary>
     private static async Task<IReadOnlyList<OwnedEquipment>> ReadEquipmentItems(MySqlConnection connection, MySqlTransaction transaction,
         string playerId, IReadOnlyList<string>? heroInstanceIds, CancellationToken cancellation, string? instanceId = null)
     {
         if (heroInstanceIds is { Count: 0 }) return [];
         using var query = Command(connection, transaction, """
             SELECT e.instance_id,e.template_id,e.slot,e.set_id,e.item_level,e.enhance_level,e.grade,e.main_kind,e.main_value,
-                   h.instance_id,s.kind,s.stat_value,e.experience,e.enhancement_profile_id,s.enhancement_count,p.instance_id
+                   h.instance_id,s.kind,s.stat_value,e.experience,e.enhancement_profile_id,s.enhancement_count,p.instance_id,
+                   d.display_name,d.display_description,d.display_icon
             FROM inventory_equipment e
             LEFT JOIN inventory_equipment_loadout l ON l.instance_id = e.instance_id
             LEFT JOIN inventory_hero h ON h.acquisition_order = l.hero_order
             LEFT JOIN inventory_equipment_substat s ON s.instance_id = e.instance_id
             LEFT JOIN inventory_equipment_lock p ON p.instance_id = e.instance_id
+            LEFT JOIN inventory_equipment_display d ON d.instance_id = e.instance_id
             WHERE e.player_id = @player AND e.realm_id = @realm
             """, playerId);
         if (heroInstanceIds != null)
@@ -496,7 +522,12 @@ internal sealed partial class InventoryStore
                     reader.GetInt32(4), reader.GetInt32(5), reader.GetString(6),
                     new OwnedEquipmentStat(reader.GetString(7), reader.GetInt32(8)), substats,
                     reader.IsDBNull(9) ? null : reader.GetString(9), reader.GetInt64(12), supported,
-                    supported ? null : profile?.BlockReason ?? "equipment_profile_unsupported", !reader.IsDBNull(15)));
+                    supported ? null : profile?.BlockReason ?? "equipment_profile_unsupported", !reader.IsDBNull(15))
+                {
+                    DisplayName = reader.IsDBNull(16) ? null : reader.GetString(16),
+                    DisplayDescription = reader.IsDBNull(17) ? null : reader.GetString(17),
+                    DisplayIcon = reader.IsDBNull(18) ? null : reader.GetString(18)
+                });
             }
             if (!reader.IsDBNull(10)) substats!.Add(new OwnedEquipmentStat(reader.GetString(10), reader.GetInt32(11),
                 reader.IsDBNull(14) ? null : reader.GetInt32(14)));

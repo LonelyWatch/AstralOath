@@ -12,6 +12,14 @@ namespace AstralOath.Client.Tests
 {
     public sealed class HotUpdateBuildTests
     {
+        // 无参数，返回 void。Android 主 Activity 必须允许系统分屏，分屏可见但失去焦点时保持更新。
+        [Test]
+        public void AndroidSupportsLiveSplitScreen()
+        {
+            Assert.That(UnityEditor.PlayerSettings.Android.resizableWindow, Is.True);
+            Assert.That(UnityEditor.PlayerSettings.runInBackground, Is.True);
+        }
+
         [Test]
         public void FreshBuildSettingsUseTheProjectsApplicationVersion()
         {

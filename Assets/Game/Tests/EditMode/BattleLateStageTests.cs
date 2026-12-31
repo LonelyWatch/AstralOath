@@ -27,6 +27,103 @@ namespace AstralOath.Tests
             camera = (Camera)Preview.GetField("camera", Members).GetValue(session);
         }
 
+        // 无参数，返回 void。暗影萝季普攻必须在起跳与回跳之间完整播放主体动作。
+        [Test]
+        public void ShadowRosePlaysHerResolvedBasicAttack()
+        {
+            Load("c2003", "c_rose_m_skill_01", false, false);
+            var cues = (System.Collections.IEnumerable)Preview.GetProperty("Cues", Members).GetValue(session);
+            float? attackDuration = null;
+            foreach (var cue in cues)
+            {
+                var node = (Newtonsoft.Json.Linq.JObject)cue.GetType().GetField("Item2").GetValue(cue);
+                if ((string)node["etty"] != "ANI") continue;
+                Assert.That((string)node["ani"], Does.Not.Contain("{idx}"));
+                if ((string)node["ani"] == "skill1") attackDuration = (float)cue.GetType().GetField("Item3").GetValue(cue);
+            }
+            Assert.That(attackDuration, Is.GreaterThan(1.1f));
+        }
+
+        // 火星可以自然消散，末击、回跳、收镜和白闪必须完整播放。
+        [TestCase("c2012", "c_corvus_m_skill_03", 9f, 10.8f)]
+        [TestCase("c1047", "c_ken_skill_03", 12.07f, 12.53f)]
+        public void AmbientEmbersDoNotBlockTheNextAction(string hero, string graph, float curtainEnd, float full)
+        {
+            Load(hero, graph, false, false);
+            var stage = Preview.GetField("playback", Members).GetValue(session);
+            float span = (float)Preview.GetProperty("MainStageDuration", Members).GetValue(session);
+            float ready = (float)stage.GetType().GetMethod("IncludeIdleRecovery", Members).Invoke(stage, new object[] { span });
+            Assert.That(ready, Is.EqualTo(curtainEnd).Within(.005f), "白闪结束后不应继续等待已发射的火星。");
+            Assert.That((float)Preview.GetProperty("StageDuration", Members).GetValue(session),
+                Is.GreaterThanOrEqualTo(full - .005f), "保留火星的完整可见寿命。");
+        }
+
+        // 无参数，返回 void。已在回跳落地前混完待机时，不应再次增加一段等待。
+        [Test]
+        public void CompletedIdleDoesNotAddAnEmptyTail()
+        {
+            Load("c1062", "c_angelica_skill_01", false, false);
+            var stage = Preview.GetField("playback", Members).GetValue(session);
+            float span = (float)Preview.GetProperty("MainStageDuration", Members).GetValue(session);
+            float ready = (float)stage.GetType().GetMethod("IncludeIdleRecovery", Members).Invoke(stage, new object[] { span });
+            Assert.That(ready, Is.EqualTo(span).Within(.001f), "已完成待机切换的技能不应增加空窗。");
+        }
+
+        // 回跳只有落地事件时，移动也应覆盖实际回跳片段，避免在落地帧整段平移。
+        [TestCase("c1012", "c_corvus_skill_01")]
+        [TestCase("c1013", "c_cartuja_skill_01")]
+        [TestCase("c1049", "c_chloe_skill_01")]
+        [TestCase("c1049", "c_chloe_skill_02")]
+        [TestCase("c2049", "c_chloe_m_skill_01")]
+        [TestCase("c4003", "c_onehanded_wind_c_skill_01")]
+        public void ReturnFlightUsesTheClipWhenOnlyLandingIsAuthored(string hero, string graph)
+        {
+            Load(hero, graph, false, false);
+            var actor = (Component)Preview.GetField("caster", Members).GetValue(session);
+            float home = actor.transform.position.x;
+            var cues = (System.Collections.IEnumerable)Preview.GetProperty("Cues", Members).GetValue(session);
+            foreach (var cue in cues)
+            {
+                var node = (Newtonsoft.Json.Linq.JObject)cue.GetType().GetField("Item2").GetValue(cue);
+                if ((string)node["etty"] != "MOVE" || (int?)node["location"] != 11) continue;
+                float at = (float)cue.GetType().GetField("Item1").GetValue(cue);
+                float duration = (float)cue.GetType().GetField("Item3").GetValue(cue);
+                Assert.That(duration, Is.GreaterThan(.1f), graph);
+                Seek(at);
+                float distance = Mathf.Abs(actor.transform.position.x - home);
+                Assert.That(distance, Is.GreaterThan(.5f));
+                Seek(at + duration * .5f);
+                Assert.That(Mathf.Abs(actor.transform.position.x - home), Is.InRange(.1f * distance, .9f * distance));
+                Seek(at + duration + .02f);
+                Assert.That(actor.transform.position.x, Is.EqualTo(home).Within(.01f));
+                return;
+            }
+            Assert.Fail($"缺少 {graph} 的回场移动。");
+        }
+
+        // 无参数，返回 void。主动切到待机后，打断的回跳不再独占后续反馈的时间。
+        [Test]
+        public void InterruptedReturnDoesNotReserveUnusedClipFrames()
+        {
+            Load("c1012", "c_corvus_skill_01", false, false);
+            var stage = Preview.GetField("playback", Members).GetValue(session);
+            float span = (float)Preview.GetProperty("MainStageDuration", Members).GetValue(session);
+            float ready = (float)stage.GetType().GetMethod("IncludeIdleRecovery", Members).Invoke(stage, new object[] { span });
+            // 镜头跟起跳后 50 毫秒开始回正。1.967 秒切待机，混合到 2.117 秒即可交接，无需等完整片段。
+            Assert.That(ready, Is.EqualTo(1.9666f + .15f).Within(.002f));
+        }
+
+        // 无参数，返回 void。暗影萝季落地粉尘早于动作末帧，回跳到粉尘点即应停住。
+        [Test]
+        public void ShadowRoseReachesHomeAtHerDustEvent()
+        {
+            Load("c2003", "c_rose_m_skill_01", true, false);
+            var actor = (Component)Preview.GetField("caster", Members).GetValue(session);
+            Vector3 home = actor.transform.position;
+            Seek(2.102f);
+            Assert.That(Vector3.Distance(home, actor.transform.position), Is.LessThan(.01f));
+        }
+
         [TearDown] public void Close() { session?.Dispose(); session = null; }
         private void Seek(float at) => Preview.GetMethod("SeekStage", Members).Invoke(session, new object[] { at });
 

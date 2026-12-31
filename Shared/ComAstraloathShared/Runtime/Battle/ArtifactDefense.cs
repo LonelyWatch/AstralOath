@@ -38,7 +38,7 @@ namespace AstralOath.Shared.Battle
             {
                 if (target.ArtifactEffect != "barthez" || reduction >= 5000 || !Roll(random, target.ArtifactValue))
                     return reduction;
-                ShowArtifact(target);
+                ShowArtifact(target, atImpact: true);
                 return 5000;
             }
 
@@ -109,7 +109,7 @@ namespace AstralOath.Shared.Battle
                     if (holder.Side == attacker.Side)
                     {
                         if (holder.ArtifactEffect == "noctis")
-                            for (int i = 0; i < criticals; i++) IncrementArtifactStack(holder, 6);
+                            IncrementArtifactStack(holder, 6, criticals);
                     }
                     else if (single && holder != first && holder.ArtifactEffect == "hilag")
                     {

@@ -4,6 +4,11 @@
 param([string]$Unity = (Join-Path $env:ProgramFiles 'Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe'))
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+# Android 分屏由 Unity 在生成主活动时写入，ZIP 转发活动不能代替主活动声明。
+$settings = Get-Content -LiteralPath (Join-Path $repo 'ProjectSettings/ProjectSettings.asset') -Raw
+if ($settings -notmatch '(?m)^  androidResizableWindow: 1\r?$' -or $settings -notmatch '(?m)^  runInBackground: 1\r?$') {
+    throw 'Android multi-window or visible background playback is disabled.'
+}
 $java = Join-Path $repo 'Assets/Plugins/Android/AstralResourcePicker.java'
 $receiver = Join-Path $repo 'Assets/Plugins/Android/AstralZipActivity.java'
 $manifest = Join-Path $repo 'Assets/Plugins/Android/ZipImport.androidlib/AndroidManifest.xml'

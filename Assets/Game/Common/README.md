@@ -1,5 +1,9 @@
 # Common UI
 
+## 通用确认与可变窗口
+
+`HotUI/ConfirmationLayout.cs` 统一设置确认弹板的标题、正文和按钮区域，业务层负责文案、取消及确认处理。复用时避免在嵌套预制和运行时分别覆盖同一布局。`SafeAreaLayout` 根据可用区域及窗口尺寸刷新画布。分屏时使用 `CanvasScaler.ScreenMatchMode.Expand` 保留可用范围，测试覆盖超宽、等宽和窄屏。
+
 配队页将当前选择的英雄实例按站位传给 `TeamFormationOptions.ShowEffects`。写入完成后由业务层调用 `SetHeroPower`，更新当前队伍合计和名册中对应的战力。无需保存队伍、重置滚动位置或再次加载头像。
 
 ## 英雄条刻印档位

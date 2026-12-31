@@ -38,6 +38,9 @@ namespace AstralOath.Client.Home
     public sealed class EquipmentInventoryItem
     {
         public string instanceId, templateId, slot, setId, grade, equippedHeroId;
+        // 由服务端发信时冻结，独立于可变化的等级和属性。空字段继续使用普通装备图文。
+        public string displayName, displayDescription, displayIcon;
+        internal bool IsMailGear => templateId?.StartsWith("mail_", StringComparison.Ordinal) == true;
         public int itemLevel, enhanceLevel;
         // 老服快照无报价，不能用客户端推算值开启出售。
         public int saleGold, salePowder;

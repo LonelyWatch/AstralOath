@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using AstralOath.Client.Common;
 using UnityEngine;
 
 namespace AstralOath.Client.Home
@@ -26,6 +27,7 @@ namespace AstralOath.Client.Home
         [SerializeField] private Badge[] badges = Array.Empty<Badge>();
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();
         [NonSerialized] private Dictionary<string, Entry> templates;
+        [NonSerialized] private Dictionary<(string slot, string key), Sprite> mailIcons;
         [NonSerialized] private Dictionary<(int, string, string, string), Entry> ordinary;
 
         public Sprite SetIcon(string id)
@@ -42,7 +44,29 @@ namespace AstralOath.Client.Home
                 ? entry.sprite : null;
         }
 
-        public Sprite Icon(EquipmentInventoryItem item) => Lookup(item).sprite;
+        // item（EquipmentInventoryItem）为待展示实例。返回 Sprite，指定图只在同部位登记中解析，未命中用原模板或掉落图。
+        public Sprite Icon(EquipmentInventoryItem item)
+        {
+            if (item?.IsMailGear == true && !string.IsNullOrEmpty(item.displayIcon))
+            {
+                EnsureIndex();
+                if (mailIcons == null)
+                {
+                    // 同一图在多个等级、套装及品质重复登记，只读取一次 Sprite 名称。
+                    var seen = new HashSet<(string, Sprite)>();
+                    mailIcons = new Dictionary<(string, string), Sprite>();
+                    foreach (var row in entries)
+                        if (seen.Add((row.slot, row.sprite)))
+                            mailIcons.Add((row.slot, row.sprite.name), row.sprite);
+                }
+                // 内嵌子图直接使用登记键，独立 PNG 的精灵可能仍沿用迁移前的原名。
+                if (mailIcons.TryGetValue((item.slot, item.displayIcon), out var chosen) ||
+                    mailIcons.TryGetValue((item.slot, SourceAssetKey.Resolve(item.displayIcon)), out chosen))
+                    return chosen;
+            }
+            return Lookup(item).sprite;
+        }
+
         public string TextId(EquipmentInventoryItem item) => Lookup(item).textId;
 
         private Entry Lookup(EquipmentInventoryItem item)
@@ -74,9 +98,11 @@ namespace AstralOath.Client.Home
             }
             templates = byTemplate;
             ordinary = byDrop;
+            mailIcons = null;
         }
 
-        private void OnEnable() { templates = null; ordinary = null; }
+        // 无参数，返回 void。资源重新启用时放弃上一轮的模板、掉落和邮件选图索引。
+        private void OnEnable() { templates = null; ordinary = null; mailIcons = null; }
 
 #if UNITY_EDITOR
         public void SetBadges(Badge[] source) => badges = source ?? throw new ArgumentNullException(nameof(source));

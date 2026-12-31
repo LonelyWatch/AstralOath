@@ -1,5 +1,13 @@
 # Home
 
+## 邮件定制装备
+
+服务端发放的 `mail_` 模板按实例读取 `displayName`、`displayDescription` 和 `displayIcon`。名称与说明可各自留空，未指定的字段沿用当前等级、套装及部位的本地文案。图片只在 [装备图册](Res/Textures/Inventory/Equipment/GearCards.gearart) 登记的同部位图片中匹配，空值、缺图或部位不符均走原掉落映射。普通装备、训练装备和赛季装备继续按原模板显示。
+
+背包和单件装备详情对长名称启用换行和自适应字号。超出原说明区的定制介绍可在该区域上下滚动，切换装备时复位。重铸前后对比沿用原有的精简信息，不显示介绍。长文回归使用 `BagToolsTests.MailGearLongDescriptionScrollsWithoutChangingTheNextPreview` 检查 40 字名称和 240 字说明。
+
+背包、穿戴详情、强化和重铸使用同一套图文查询。重铸的确认预览保留自定义信息，实际成品由服务端回执刷新。回归入口为 `GearCardArtTests.MailGearUsesOnlyRegisteredSlotArtAndKeepsItAfterReforge`、`BagToolsTests.SelectedGearAndSharedPreviewUseConfiguredNameAndDescription` 和 `ReforgeTests.MailGearReforgePreviewPreservesPresentation`。
+
 ## 觉醒技能与刻印阵型
 
 英雄详情长按、英雄信息卡和强化页按当前实例的觉醒次数调用 `Skill.DetailsAt`。第三次觉醒前取原始说明、基础冷却和关联效果，三觉起改用觉醒档。未发生变化的技能共用一份数据。当前实例收到培养回执后优先使用回执中的觉醒次数。

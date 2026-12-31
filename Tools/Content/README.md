@@ -73,6 +73,8 @@ $arg = @{
 
 首次导出需要在签名目录外指定新文件名。工具逐个回读条目并核对 SHA-256，完成后才将同目录临时文件改为最终文件名。返回的 `sha256` 为整个 ZIP 的摘要，`manifestSha256` 为原始清单摘要。使用 `-VerifyOnly` 可按来源清单复验现有 ZIP。该工具不下载文件，不访问私钥。测试入口为 `Tools/Tests/ResourceZipTests.ps1`。
 
+已支持跨版本导入的客户端可先选择旧完整 ZIP，再补一个或多个增量 ZIP，最后在线补齐缺口。按设备平台分发，并保留 ZIP 根目录的签名清单与平台标识。旧版客户端本身的限制要通过更新母包解除。
+
 ## 验证
 
 使用 `Tools/Tests/ReplayInputsTests.ps1` 验证规则变化和界面变更对标识的影响。`Tools/Tests/BuildPackageTests.ps1 -IncludeBuildHarness` 模拟外部构建边界。`Tests/Content/ReleaseSmoke.ps1` 验证实际签名与验签、来源工程不匹配、规则不一致、超限报告及元数据拒绝。`Tests/Content/Content.Tests.csproj` 覆盖安装、回滚、生命周期及代码激活。源码检查通过后仍须对目标平台完成真实安装和下一进程重开。

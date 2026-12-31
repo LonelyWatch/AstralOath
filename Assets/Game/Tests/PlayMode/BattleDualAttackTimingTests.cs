@@ -248,7 +248,16 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator AnExtraAttackWaitsForThePreviousCastersIdleBlend()
+        public IEnumerator AnExtraAttackWaitsForThePreviousCastersIdleBlend() =>
+            WaitForPreviousIdle(BattleActionOrigin.ExtraAttack);
+
+        // 无参数，返回 IEnumerator。敌方反击接管施法者时，施法者必须已经完成从攻击到待机的过渡。
+        [UnityTest]
+        public IEnumerator CounterWaitsForThePreviousCastersIdleBlend() =>
+            WaitForPreviousIdle(BattleActionOrigin.Counter);
+
+        // origin 为 BattleActionOrigin 派生行动来源，返回 IEnumerator，检查接棒首帧的姿态而非只检查技能名。
+        private IEnumerator WaitForPreviousIdle(BattleActionOrigin origin)
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
             yield return null;
@@ -257,14 +266,18 @@ namespace AstralOath.Client.Tests
             var simulation = Field(host, "simulation");
             var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
             queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-1", "c1001.s2", null, BattleActionOrigin.Primary));
-            queue.Enqueue(Event(BattleFlowEventKind.Action, "ally-3", "c1005.s1", "c_mercedes_skill_01", BattleActionOrigin.ExtraAttack));
-            queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-3", "c1005.s1", null, BattleActionOrigin.ExtraAttack));
+            bool counter = origin == BattleActionOrigin.Counter;
+            string next = counter ? "enemy-1" : "ally-3";
+            string skill = counter ? BattlePreviewFactory.SlimeSkillId : "c1005.s1";
+            string target = counter ? "ally-1" : "enemy-1";
+            queue.Enqueue(Event(BattleFlowEventKind.Action, next, skill, counter ? null : "c_mercedes_skill_01", origin, target: target));
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, next, skill, null, origin, target: target));
             Call(simulation, "Present", Event(BattleFlowEventKind.Action, "ally-1", "c1001.s2", "c_ras_skill_02", BattleActionOrigin.Primary));
             var caster = Field(Field(simulation, "skillPresentation"), "caster");
             var player = Field(caster, "player");
             float duration = (float)Field(simulation, "actionDuration");
             Call(simulation, "Tick", PlaybackSeconds(duration) + .001f);
-            Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1005.s1"));
+            Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo(skill));
             Assert.That(Field(caster, "playingBattleAnimation"), Is.False);
             Assert.That((float)player.GetType().GetProperty("Time", Instance).GetValue(player), Is.GreaterThanOrEqualTo(.149f),
                 "The new attack must not freeze the previous attack's last frame at idle mix time zero.");
@@ -442,13 +455,137 @@ namespace AstralOath.Client.Tests
             var holder = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
             var victim = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
             Call(simulation, "Present", Event(BattleFlowEventKind.ArtifactTriggered, "ally-1", "efm01", null,
-                BattleActionOrigin.Primary, target: "ally-1"));
+                BattleActionOrigin.Primary, amount: 0, target: "ally-1"));
             Call(simulation, "ShowDueFeedback");
             Assert.That(holder.GetComponentsInChildren<GameText>(true).Count(label => label.text == "深渊王冠"), Is.EqualTo(1));
             Assert.That(victim.GetComponentsInChildren<GameText>(true).Any(label => label.text == "深渊王冠"), Is.False);
         }
 
-        /// <summary>无参数。主攻、追加攻击各自末击才挂增减益，神器触发提示保留自身时机。</summary>
+        // 无参数，返回 IEnumerator。技能免伤在首击消费，普通吸血在末击才计入当前出手人的生命值。
+        [UnityTest]
+        public IEnumerator NullifiedMultiHitWaitsForTheLastImpactToHeal()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var views = (IDictionary)Field(simulation, "views");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var hp = map.Require<GameText>("activeHp");
+            var words = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
+            const string source = "ally-1", skill = "c1001.s2";
+            const BattleActionOrigin primary = BattleActionOrigin.Primary;
+            var actor = host.SimulationSnapshot.GetUnit(source);
+            int max = actor.MaximumHealth;
+            Call(simulation, "ShowActorPortrait", actor, true);
+            Call(views[source], "SetHealth", (long)max - 800, max);
+            var removal = Event(BattleFlowEventKind.StatusRemoved, source, skill, null, primary, BattleStatusKind.SkillNullifier);
+            Call(views["enemy-1"], "ApplyStatus", removal.Status);
+            queue.Enqueue(removal);
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, primary, BattleStatusKind.SkillNullifier, amount: 0, statusTurns: 0));
+            queue.Enqueue(Event(BattleFlowEventKind.Healing, source, skill, null, primary, amount: 374, target: source));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, source, skill, "c_ras_skill_02", primary));
+            var hits = (float[])Field(simulation, "hitTimes");
+            Assert.That(hits.Length, Is.GreaterThan(1));
+            // 分帧推进，避免首击时直接让文字走完一整段动作的时间。
+            const float step = 1f / 60f;
+            for (int i = 0; i < 300 && (float)Field(simulation, "actionElapsed") < hits[0]; ++i)
+                Call(simulation, "Tick", step);
+            Assert.That(words.GetComponentsInChildren<GameText>().Select(w => w.text), Is.EquivalentTo(new[] { "技能伤害无效" }));
+            Assert.That(hp.text, Is.EqualTo($"{max - 800}/{max}"), "吸血不应先于末击。");
+            string directory = Environment.GetEnvironmentVariable("ASTRAL_ACTION_FEEDBACK_CAPTURE_DIR");
+            for (int i = 0; i < 6 && (float)Field(simulation, "actionElapsed") + .04f < hits.Last(); ++i)
+                Call(simulation, "Tick", step);
+            Call(simulation, "SetPaused", true);
+            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "skill-nullifier", directory);
+            Call(simulation, "SetPaused", false);
+            for (int i = 0; i < 300 && (float)Field(simulation, "actionElapsed") < hits.Last() + .12f; ++i)
+                Call(simulation, "Tick", step);
+            Assert.That(hp.text, Is.EqualTo($"{max - 426}/{max}"));
+            Assert.That(words.GetComponentsInChildren<GameText>().Count(w => w.text == "技能伤害无效"), Is.LessThanOrEqualTo(1));
+            Call(simulation, "SetPaused", true);
+            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "skill-nullifier-heal", directory);
+        }
+
+        // 无参数，返回 IEnumerator。多段群攻中的受击前减伤与攻击后扣魂、冷却效果应使用各自的触发帧。
+        [UnityTest]
+        public IEnumerator ArtifactSideEffectsUseTheirOwnImpact()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var gauge = Field(simulation, "soulGauge");
+            var hud = Field(simulation, "turnHud");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var words = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
+            const string source = "ally-1", skill = "c1001.s2";
+            const BattleActionOrigin primary = BattleActionOrigin.Primary;
+            Call(simulation, "ShowActorPortrait", host.SimulationSnapshot.GetUnit(source), true);
+            Call(gauge, "Show", 30, false, null);
+            Call(hud, "SetCooldown", 2, 4);
+            var cooldown = ((IList)Field(hud, "cooldowns"))[2];
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, primary, target: "enemy-2"));
+            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, "enemy-1", "efm15", "artifact.impact", primary, amount: 0));
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, primary));
+            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, "enemy-2", "efk13", null, primary, amount: 0, target: "enemy-2"));
+            queue.Enqueue(Event(BattleFlowEventKind.SoulChanged, "enemy-2", null, null, primary, amount: 20, side: BattleSide.Ally));
+            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, source, "efm17", null, primary, amount: 0, target: source));
+            queue.Enqueue(Event(BattleFlowEventKind.CooldownChanged, source, "c1001.s3", null, primary, amount: 3, target: source, cooldownReduction: 1));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, source, skill, "c_ras_skill_02", primary));
+            var hits = (float[])Field(simulation, "hitTimes");
+            Call(simulation, "Tick", PlaybackSeconds(hits[0]) + .005f);
+            Assert.That(Field(gauge, "displayed"), Is.EqualTo(30));
+            Assert.That(Field(cooldown, "previousTurns"), Is.EqualTo(4));
+            Assert.That(words.GetComponentsInChildren<GameText>().Any(w => w.text.Contains("水晶球")), Is.True);
+            Call(simulation, "Tick", PlaybackSeconds(hits.Last() - (float)Field(simulation, "actionElapsed")) + .003f);
+            Assert.That(Field(gauge, "displayed"), Is.EqualTo(20));
+            Assert.That(Field(cooldown, "previousTurns"), Is.EqualTo(3));
+        }
+
+        // 无参数，返回 IEnumerator。跨回合神器等待出手人收尾，叠层用本次触发的绝对层数。
+        [UnityTest]
+        public IEnumerator TurnArtifactsWaitForHandoffAndDisplayLiveStacks()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var holder = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
+            const BattleActionOrigin primary = BattleActionOrigin.Primary;
+            const string source = "ally-1";
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, source, "c1001.s2", null, primary, amount: 300));
+            var end = Event(BattleFlowEventKind.ArtifactTriggered, source, "efk07", "artifact.turn_end", primary, amount: 0, target: source);
+            queue.Enqueue(end);
+            queue.Enqueue(Event(BattleFlowEventKind.TurnEnded, source, null, null, primary));
+            var start = Event(BattleFlowEventKind.TurnStarted, source, null, null, primary);
+            queue.Enqueue(start);
+            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, source, "efh10", null, primary, amount: 0, target: source));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, source, "c1001.s2", "c_ras_skill_02", primary));
+            var hits = (float[])Field(simulation, "hitTimes");
+            Call(simulation, "Tick", PlaybackSeconds(hits.Last()) + .015f);
+            Assert.That(queue.Contains(end), Is.True, "持有者回合结束神器应等前招收尾。");
+            Assert.That(queue.Contains(start), Is.True);
+            Assert.That(holder.GetComponentsInChildren<GameText>().Any(label => label.text.Contains("不凋零")), Is.False);
+            for (int frame = 0; frame < 300 && queue.Count != 0; frame++) Call(simulation, "Tick", 1f / 60);
+            Assert.That(queue, Is.Empty);
+            Assert.That(holder.GetComponentsInChildren<GameText>().Count(label => label.text == "不凋零的回忆"), Is.EqualTo(1));
+            Call(simulation, "Present", Event(BattleFlowEventKind.ArtifactTriggered, source, "efa08", null, primary, amount: 3, target: source));
+            Call(simulation, "Present", Event(BattleFlowEventKind.ArtifactTriggered, source, "efw04", null, primary, amount: 10, target: source));
+            Call(simulation, "ShowDueFeedback");
+            var words = holder.GetComponentsInChildren<GameText>().Select(label => label.text);
+            Assert.That(words, Does.Contain("紫色护身符x3"));
+            Assert.That(words, Does.Contain("地狱切割机x10"));
+        }
+
+        /// <summary>无参数。主攻、追加攻击各自末击才挂增减益，攻击后神器和附加效果同拍。</summary>
         /// <returns>IEnumerator，等待场景加载后推进主攻击和追加攻击的显示时钟。</returns>
         [UnityTest]
         public IEnumerator MultiHitStatusesWaitForEachActionsFinalImpact()
@@ -468,7 +605,7 @@ namespace AstralOath.Client.Tests
             const BattleActionOrigin primary = BattleActionOrigin.Primary, extra = BattleActionOrigin.ExtraAttack;
             queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, primary, amount: 300));
             queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.DefenseDown));
-            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, source, "efr02", null, primary, target: source));
+            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, source, "efr02", null, primary, amount: 0, target: source));
             queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.Targeted));
             queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.AttackUp, target: source));
             queue.Enqueue(Event(BattleFlowEventKind.Action, source, skill, graph, extra));
@@ -481,13 +618,14 @@ namespace AstralOath.Client.Tests
             Assert.That(target.GetComponentsInChildren<GameText>(), Is.Empty);
             Call(simulation, "Tick", .003f);
             Assert.That(target.GetComponentsInChildren<GameText>(), Is.Empty, "首击不应提前挂弱化");
-            Assert.That(caster.GetComponentsInChildren<GameText>(true).Count(label => label.text == "星辰之歌"), Is.EqualTo(1));
+            Assert.That(caster.GetComponentsInChildren<GameText>(true).Count(label => label.text == "星辰之歌"), Is.Zero);
             var icons = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons"));
             Call(simulation, "Tick", PlaybackSeconds(hits.Last() - (float)Field(simulation, "actionElapsed")) - .001f);
             Assert.That(icons.childCount, Is.Zero, "末击前不显示状态图标");
             Assert.That(caster.GetComponentsInChildren<GameText>().Any(label => label.text == "攻击力提升"), Is.False);
             Call(simulation, "Tick", .003f);
             Assert.That(icons.childCount, Is.EqualTo(2));
+            Assert.That(caster.GetComponentsInChildren<GameText>(true).Count(label => label.text == "星辰之歌"), Is.EqualTo(1));
             Assert.That(caster.GetComponentsInChildren<GameText>().Count(label => label.text == "攻击力提升"), Is.EqualTo(1));
             var labels = target.GetComponentsInChildren<GameText>();
             Assert.That(labels.Select(label => label.text), Is.EquivalentTo(new[] { "防御力降低", "标靶" }));
@@ -569,7 +707,7 @@ namespace AstralOath.Client.Tests
         internal static BattleFlowEvent Event(BattleFlowEventKind kind, string source, string skill, string presentation, BattleActionOrigin origin,
             BattleStatusKind? statusKind = null, int amount = 30, string target = "enemy-1",
             int statusTurns = 2, int statusStrength = 5000, int? remainingHealth = 3000, BattleHitKind hitKind = BattleHitKind.Normal,
-            int cooldownReduction = 0)
+            int cooldownReduction = 0, BattleSide? side = null)
         {
             var ctor = typeof(BattleFlowEvent).GetConstructors(Instance).Single();
             var values = ctor.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : p.ParameterType == typeof(ulong) ? (object)1UL : p.ParameterType == typeof(int) ? 1 : (object)kind).ToArray();
@@ -578,6 +716,7 @@ namespace AstralOath.Client.Tests
                 .Invoke(new object[] { statusKind.Value, statusTurns, statusStrength }) : null;
             var named = new Dictionary<string, object> { ["kind"] = kind, ["sourceId"] = source, ["targetId"] = target, ["skillId"] = skill, ["presentationId"] = presentation, ["origin"] = origin, ["amount"] = amount, ["statusKind"] = statusKind, ["status"] = status, ["hitKind"] = hitKind, ["remainingHealth"] = remainingHealth };
             named["cooldownReduction"] = cooldownReduction;
+            named["side"] = side;
             foreach (var p in ctor.GetParameters()) if (named.TryGetValue(p.Name, out var value)) values[p.Position] = value;
             return (BattleFlowEvent)ctor.Invoke(values);
         }

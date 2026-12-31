@@ -13,6 +13,44 @@ namespace AstralOath.Client.Tests.PlayMode
 {
     public sealed class EntryScreenTests
     {
+        // 无参数，返回 void。模拟从横屏拖到窄分屏、系统报空安全区，再拖回全屏。
+        [Test]
+        public void SplitWindowUpdatesCanvasAndSafeArea()
+        {
+            var root = new GameObject("Split", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+            try
+            {
+                var scaler = root.GetComponent<UnityEngine.UI.CanvasScaler>();
+                scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920, 1080);
+                scaler.matchWidthOrHeight = 1f;
+                var panel = new GameObject("Safe", typeof(RectTransform)).GetComponent<RectTransform>();
+                panel.SetParent(root.transform, false);
+                var layout = panel.gameObject.AddComponent<SafeAreaLayout>();
+                var apply = typeof(SafeAreaLayout).GetMethod("ApplyWindow", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.That(apply, Is.Not.Null);
+                void Resize(int w, int h, Rect safe) => apply.Invoke(layout, new object[] { new Vector2Int(w, h), safe, true });
+                Resize(2200, 1080, new Rect(40, 0, 2160, 1080));
+                Assert.That(panel.anchorMin.x, Is.EqualTo(40f / 2200).Within(.0001f));
+                Resize(740, 960, new Rect(0, 0, 2200, 1080));
+                Assert.That(scaler.screenMatchMode, Is.EqualTo(UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(panel.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(panel.anchorMax, Is.EqualTo(Vector2.one));
+                Resize(740, 960, new Rect(0, 24, 740, 910));
+                Assert.That(panel.anchorMin.y, Is.EqualTo(24f / 960).Within(.0001f));
+                Assert.That(panel.anchorMax.y, Is.EqualTo(934f / 960).Within(.0001f));
+                Resize(0, 0, Rect.zero);
+                Assert.That(panel.anchorMin.y, Is.EqualTo(24f / 960).Within(.0001f));
+                Resize(1200, 620, Rect.zero);
+                Assert.That(panel.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(panel.anchorMax, Is.EqualTo(Vector2.one));
+                Resize(2400, 1080, new Rect(50, 0, 2310, 1080));
+                Assert.That(panel.anchorMax.x, Is.EqualTo(2360f / 2400).Within(.0001f));
+                Assert.That(panel.offsetMax.sqrMagnitude + panel.offsetMin.sqrMagnitude, Is.LessThan(.001f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [TestCase(0L, 0L, "App:0.4.2  R:--")]
         [TestCase(0L, 86L, "App:0.4.2  R:86")]
         [TestCase(83L, 86L, "App:0.4.2  R:86")]

@@ -86,11 +86,11 @@ window.renderBanners=async function renderBanners(ui){
     end.value=beijingInput(create?null:source.endUtc);
     const selected=group?source.pairs.map(p=>({...p})):(source.heroes||[]).map(heroId=>({heroId}));
     const rows=div('banner-slots'),count=hint(''),error=div('error');error.setAttribute('role','alert');
-    // 从 names (object[]) 生成带编号的选择器，value (string) 为当前编号，label (string) 为可访问名称。
+    // 从 names (object[]) 生成名称选择器，value (string) 为当前编号，label (string) 为可访问名称。
     // 返回 HTMLSelectElement，仅允许服务端提供的目录项。
     function picker(names,value,label){
       const select=node('select',null,option('请选择',''),...names.map(item=>
-        option((item.stars?item.stars+'★ ':'')+item.name+' · '+item.id,item.id)));
+        option((item.stars?item.stars+'★ ':'')+item.name,item.id)));
       select.setAttribute('aria-label',label);select.required=true;select.value=value??'';
       return select;
     }

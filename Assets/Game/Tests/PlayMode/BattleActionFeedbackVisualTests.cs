@@ -383,13 +383,61 @@ namespace AstralOath.Client.Tests
             }
             Assert.That(labels.Select(t => t.text), Does.Contain(expected));
             Assert.That(((IList)Field(words, "active")).Count, Is.EqualTo(1));
-            Assert.That(layer.GetComponentsInChildren<Image>(true).Any(i => i.enabled && i.sprite), Is.True);
+            Assert.That(layer.GetComponentsInChildren<Image>(true).Any(i => i.enabled && i.sprite), Is.False);
+            Assert.That((Color32)labels.Single(t => t.text == expected).color, Is.EqualTo(new Color32(247, 218, 137, 255)));
             for (int i = 0; i < 12; ++i) Call(simulation, "Tick", 1f / 60f);
             Call(simulation, "SetPaused", true);
             yield return Capture("passive-" + hero);
         }
 
-        // 无参数。返回 IEnumerator，先收到额外回合事件也必须等技能演完，金环结束前不能切入新回合。
+        // 无参数。返回 IEnumerator。受伤、治疗、生命上限与资源以当前头像所对应的表现值同步，不能串到对方。
+        [UnityTest]
+        public IEnumerator ActivePanelTracksThePresentedActor()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1004");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var hp = map.Require<GameText>("activeHp");
+            var bar = map.Require<Image>("activeHpFill");
+            var actor = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
+            var views = (IDictionary)Field(simulation, "views");
+            var view = views[actor.InstanceId];
+            int max = actor.MaximumHealth;
+            Call(simulation, "ShowActorPortrait", actor, true);
+            Call(view, "ApplyDamageHit", 120, max, false);
+            Assert.That(hp.text, Is.EqualTo($"{max - 120}/{max}"));
+            Assert.That(bar.fillAmount, Is.EqualTo((max - 120f) / max).Within(.0001f));
+            yield return Capture("active-health");
+            Call(view, "AdjustHealth", 70, max);
+            Assert.That(hp.text, Is.EqualTo($"{max - 50}/{max}"));
+            Call(view, "SetHealthCapacity", max, max - 80);
+            Assert.That(hp.text, Is.EqualTo($"{max - 80}/{max - 80}"));
+            Assert.That(bar.fillAmount, Is.EqualTo(1f));
+            var resource = map.Require<GameObject>("activeResource");
+            var count = map.Require<GameText>("activeResourceCount");
+            int cap = actor.Resource.Maximum;
+            Call(view, "SetResource", cap);
+            Assert.That(count.text, Is.EqualTo($"{cap}/{cap}"));
+            Call(view, "SetHealth", 0L, max - 80);
+            Assert.That(hp.text, Is.EqualTo($"0/{max - 80}"));
+            Assert.That(resource.activeSelf, Is.False);
+            Call(view, "SetHealth", 500L, max - 80);
+            Assert.That(hp.text, Is.EqualTo($"500/{max - 80}"));
+            Assert.That(resource.activeSelf, Is.True);
+            Assert.That(count.text, Is.EqualTo($"{cap}/{cap}"));
+            var other = host.SimulationSnapshot.GetUnit("enemy-1");
+            Call(simulation, "ShowActorPortrait", other, false);
+            Call(view, "SetHealth", 0L, max - 80);
+            Call(view, "SetResource", 0);
+            Assert.That(hp.text, Is.EqualTo($"{other.CurrentHealth}/{other.MaximumHealth}"));
+            Assert.That(resource.activeSelf, Is.False);
+            Assert.That(count.text, Is.Empty);
+        }
+
+        // 无参数。返回 IEnumerator。在末击出现额外回合提示，金环和动作都结束前不能切入新回合。
         [UnityTest]
         public IEnumerator ExtraTurnWaitsForActionAndBlocksTurnStartUntilRingEnds()
         {
@@ -402,9 +450,19 @@ namespace AstralOath.Client.Tests
             var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
             var actorView = ((IDictionary)Field(simulation, "views"))[caster];
             var actor = (BattlePreviewActor)actorView.GetType().GetProperty("Actor", Instance).GetValue(actorView);
-            // 直接检查原生特效根节点，避免资源子节点改名造成误判。
-            bool Ring() => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_addturn"))
-                ?.gameObject.activeInHierarchy == true;
+            // 无参数。返回 Transform，获取当前金环主层，用它而非容器的世界坐标检查对齐。
+            Transform RingLayer() => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_addturn/stse_addturn_renew"));
+            // 无参数。返回 bool，金环是否实际可见。
+            bool Ring() => RingLayer()?.gameObject.activeInHierarchy == true;
+            // 无参数。返回 Vector3，当前动作的躯干位置，检查主层和粒子共用的中心。
+            Vector3 CheckCenter()
+            {
+                object[] args = { "target", Vector3.zero };
+                Assert.That(Call(actor, "TryGetPresentationAnchor", args), Is.True);
+                Vector3 torso = (Vector3)args[1];
+                Assert.That(Vector3.Distance(RingLayer().position, torso), Is.LessThan(.001f), "金环中心应随身体移动");
+                return torso;
+            }
             var start = Event(303, BattleFlowEventKind.TurnStarted, BattleActionOrigin.Primary, false, sourceId: caster);
             queue.Enqueue(Event(301, BattleFlowEventKind.ExtraTurnGranted, BattleActionOrigin.Primary, false, sourceId: caster, targetId: caster));
             queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Damage, caster, "c1001.s1", null, BattleActionOrigin.Primary));
@@ -415,26 +473,136 @@ namespace AstralOath.Client.Tests
             const float dt = 1f / 60f;
             for (int frame = 0; frame < 480 && !Ring(); ++frame) Call(simulation, "Tick", dt);
             Assert.That(Ring(), Is.True, "Expected native ONE MORE TURN.");
-            Assert.That((float)Field(simulation, "actionElapsed"), Is.GreaterThanOrEqualTo((float)Field(simulation, "actionDuration")));
+            float shown = (float)Field(simulation, "actionElapsed");
+            float last = ((float[])Field(simulation, "hitTimes")).DefaultIfEmpty((float)Field(simulation, "impactSeconds")).Last();
+            Assert.That(shown, Is.InRange(last - .0001f, last + .04f), "金环应紧随最后一击，不能等回到待机位。");
             Assert.That(queue.Contains(start), Is.True);
+            var firstCenter = CheckCenter();
             for (int i = 0; i < 12; ++i) Call(simulation, "Tick", dt);
+            var pauseCenter = CheckCenter();
+            var layer = (RectTransform)Field(Field(actorView, "effectWords"), "layer");
+            Assert.That(layer.GetComponentsInChildren<GameText>().Any(label => label.text == "额外回合"), Is.False,
+                "原生金环含有提示文字，不能再叠加一行中文。");
             Call(simulation, "SetPaused", true);
             Call(simulation, "Tick", 2f);
             Assert.That(Ring(), Is.True);
+            Assert.That(Vector3.Distance(CheckCenter(), pauseCenter), Is.LessThan(.001f));
             yield return Capture("turn-ring");
             Call(simulation, "SetPaused", false);
+            float travel = 0f;
             int frames = 12;
             while (Ring() && frames++ < 180)
             {
+                travel = Mathf.Max(travel, Vector3.Distance(CheckCenter(), firstCenter));
                 Assert.That(queue.Contains(start), Is.True);
                 Assert.That(simulation.GetType().GetProperty("CanAct", Instance).GetValue(simulation), Is.False);
                 Call(simulation, "Tick", dt);
             }
             Assert.That(Ring(), Is.False);
+            Assert.That(travel, Is.GreaterThan(.05f), "须覆盖从末击到归位的移动段");
             Call(simulation, "Tick", dt);
             Assert.That(queue.Contains(start), Is.False);
             Assert.That(frames, Is.InRange(32, 120));
             Debug.Log($"Extra turn cue visible for {frames} frames at 60 fps.");
+        }
+
+        // 无参数。返回 IEnumerator。早于派生攻击的授权不得抢在追加伤害前，未交给受益人的回合不播放金环。
+        [UnityTest]
+        public IEnumerator ExtraTurnWaitsForFollowUpAndAdditionalHitAndCancelsOnDifferentActor()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            string caster = host.SimulationSnapshot.CurrentActorId;
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var cues = Field(simulation, "actionFeedback");
+            // 无参数，返回 bool，当前金环是否占用回合交接。
+            bool Playing() => (bool)cues.GetType().GetProperty("PlayingExtraTurn", Instance).GetValue(cues);
+            const BattleActionOrigin primary = BattleActionOrigin.Primary, extra = BattleActionOrigin.ExtraAttack;
+            queue.Enqueue(Event(401, BattleFlowEventKind.ExtraTurnGranted, primary, false, sourceId: caster, targetId: caster));
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Damage, caster, "c1001.s1", null, primary));
+            var followUp = BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action, caster, "c1001.s2", "c_ras_skill_02", extra);
+            queue.Enqueue(followUp);
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Damage, caster, "c1001.s2", null, extra));
+            queue.Enqueue(BattlePresentationWire.Event(405, 1, BattleFlowEventKind.Damage, caster, "enemy-1", 73,
+                "c1001.s2", null, extra, null, null, null, null, BattleHitKind.None, null, false, null, null, isAdditionalDamage: true));
+            queue.Enqueue(Event(406, BattleFlowEventKind.TurnEnded, primary, false, sourceId: caster));
+            var start = Event(407, BattleFlowEventKind.TurnStarted, primary, false, sourceId: caster);
+            queue.Enqueue(start);
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action, caster,
+                "c1001.s1", "c_ras_skill_01", primary));
+            const float dt = 1f / 60f;
+            for (int i = 0; i < 600 && !Playing(); ++i) Call(simulation, "Tick", dt);
+            Assert.That(Playing(), Is.True);
+            Assert.That(queue.Contains(followUp), Is.False);
+            Assert.That(queue.Contains(start), Is.True);
+            float final = (float)Field(simulation, "lastDamageImpact");
+            Assert.That(final, Is.GreaterThan(((float[])Field(simulation, "hitTimes")).Last()));
+            Assert.That((float)Field(simulation, "actionElapsed"), Is.InRange(final - .0001f, final + .04f));
+            for (int i = 0; i < 300 && queue.Count > 0; ++i) Call(simulation, "Tick", dt);
+            Assert.That(queue, Is.Empty);
+            Assert.That(Playing(), Is.False);
+
+            // 在授予后改由其他人接棒，不能沿用旧授权。故意省略 TurnEnded，覆盖从回合开始恢复的事件批次。
+            queue.Enqueue(Event(408, BattleFlowEventKind.ExtraTurnGranted, primary, false, sourceId: caster, targetId: caster));
+            queue.Enqueue(Event(409, BattleFlowEventKind.TurnStarted, primary, false, sourceId: "enemy-1"));
+            Call(simulation, "Tick", dt);
+            Assert.That(Playing(), Is.False);
+            Assert.That(queue, Is.Empty);
+            Assert.That(Field(simulation, "pendingExtraTurn"), Is.Null);
+        }
+
+        // 归位仅剩一个浮点单位时，累计舞台时钟可能精度不足。用有界的两步预算重现，不让测试本身空转。
+        [UnityTest]
+        public IEnumerator HandoffConsumesTheLastFractionOfAFrame()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var stage = Field(simulation, "skillPresentation");
+            stage.GetType().GetField("time", Instance).SetValue(stage, 1.5f);
+            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .249999985f);
+            simulation.GetType().GetField("actionDuration", Instance).SetValue(simulation, .25f);
+            Call(simulation, "AdvancePresentation", 2e-8f);
+            Assert.That((float)Field(simulation, "actionElapsed") == .25f, Is.True,
+                "已提供足够时间到达交接点，不得因舞台时钟舍入重复等待。");
+        }
+
+        // 无参数。返回 IEnumerator。模拟命中后仍有全屏黑幕，验证恢复可见当帧开始且不会卡在回合交接处。
+        [UnityTest]
+        public IEnumerator ExtraTurnStartsOnceTheCurtainClearsDuringRecovery()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            string caster = host.SimulationSnapshot.CurrentActorId;
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var cues = Field(simulation, "actionFeedback");
+            var stage = Field(Field(simulation, "skillPresentation"), "cinematic");
+            var curtain = stage.GetType().GetProperty("CoversActors", Instance);
+            var playing = cues.GetType().GetProperty("PlayingExtraTurn", Instance);
+            // 模拟刚完成命中且仍有 0.25 秒归位时间的状态。
+            simulation.GetType().GetField("actionHasDirectHit", Instance).SetValue(simulation, true);
+            simulation.GetType().GetField("actionDuration", Instance).SetValue(simulation, .25f);
+            queue.Enqueue(Event(501, BattleFlowEventKind.ExtraTurnGranted, BattleActionOrigin.Primary, false, sourceId: caster, targetId: caster));
+            queue.Enqueue(Event(502, BattleFlowEventKind.TurnEnded, BattleActionOrigin.Primary, false, sourceId: caster));
+            queue.Enqueue(Event(503, BattleFlowEventKind.TurnStarted, BattleActionOrigin.Primary, false, sourceId: caster));
+            curtain.SetValue(stage, true);
+            Call(simulation, "PresentReadyEvents");
+            Assert.That(playing.GetValue(cues), Is.False);
+            Assert.That(queue.Peek().Kind, Is.EqualTo(BattleFlowEventKind.TurnEnded));
+            curtain.SetValue(stage, false);
+            Call(simulation, "PresentReadyEvents");
+            Assert.That(playing.GetValue(cues), Is.True);
+            for (int i = 0; i < 180 && queue.Count > 0; ++i) Call(simulation, "Tick", 1f / 60f);
+            Assert.That(queue, Is.Empty);
+            Assert.That(playing.GetValue(cues), Is.False);
         }
 
         // 无参数，返回 IEnumerator。实际应用两种挑衅，核对头顶循环、实例解除和复用时的显隐。
@@ -792,6 +960,118 @@ namespace AstralOath.Client.Tests
             Assert.That(Words("enemy-1"), Does.Contain("无法恢复"));
             Assert.That(Words("enemy-2"), Does.Contain("无法强化"));
             yield return Capture("initial-debuffs");
+        }
+
+        // 无参数，返回 IEnumerator。让派生治疗经过真实动作队列，核对星光、四人同帧恢复与收尾。
+        [UnityTest]
+        public IEnumerator ElenaHealingUsesTheStageImpactOnceForTheWholeParty()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1091");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var caster = host.SimulationSnapshot.CurrentActorId;
+            var unit = ((IDictionary)Field(simulation, "views"))[caster];
+            var words = Field(unit, "effectWords");
+            var layer = (RectTransform)Field(Field(simulation, "turnHud"), "feedbackLayer");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            int Count() => layer.GetComponentsInChildren<RawImage>().Length;
+            int[] amounts = { 3248, 2768, 2841, 1532 };
+            for (int i = 0; i < amounts.Length; ++i)
+                queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Healing, caster, "c1091.s4", null,
+                    BattleActionOrigin.ExtraAttack, amount: amounts[i], target: "ally-" + (i + 1), hitKind: BattleHitKind.None));
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action, caster,
+                "c1091.s4", "c_elena_skill_02", BattleActionOrigin.ExtraAttack, target: caster));
+            float hit = (float)Field(simulation, "impactSeconds") / 1.2f;
+            float clock = 0f;
+            IEnumerator Sample(float at, string label)
+            {
+                Call(simulation, "SetPaused", false);
+                while (clock < at)
+                {
+                    float frame = Mathf.Min(1f / 60f, at - clock);
+                    Call(simulation, "Tick", frame);
+                    clock += frame;
+                }
+                Call(simulation, "SetPaused", true);
+                yield return Capture("elena-" + label);
+            }
+            yield return Sample(.16f, "activation");
+            Assert.That(((IList)Field(words, "active")).Count, Is.EqualTo(1));
+            yield return Sample(1.1f, "stars");
+            Assert.That(((IList)Field(words, "active")).Count, Is.Zero);
+            yield return Sample(hit - .02f, "before");
+            Assert.That(Count(), Is.Zero);
+            yield return Sample(hit + .08f, "rise");
+            Assert.That(Count(), Is.EqualTo(20));
+            yield return Sample(hit + .19f, "wave");
+            yield return Sample(hit + .43f, "rest");
+            Assert.That(Count(), Is.EqualTo(20));
+            yield return Sample(hit + .76f, "tail");
+            yield return Sample(hit + 1.02f, "finish");
+            Assert.That(Count(), Is.Zero);
+        }
+
+        // 无参数，返回 IEnumerator。在同一时钟下比较受击与治疗的起跳、落稳和淡出。
+        [UnityTest]
+        public IEnumerator CriticalAndHealingNumbersRiseInWavesThenSettleTogether()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1091");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var hud = Field(simulation, "turnHud");
+            var layer = (RectTransform)Field(hud, "feedbackLayer");
+            var enemy = ((IDictionary)Field(simulation, "views"))["enemy-1"];
+            var actor = (BattlePreviewActor)enemy.GetType().GetProperty("Actor", Instance).GetValue(enemy);
+            Call(hud, "ShowDamageHit", "enemy-1", 2768, BattleHitKind.Critical, layer,
+                actor.Bounds.center, (Camera)Field(simulation, "camera"));
+            Call(simulation, "ShowHealing", Event(501, BattleFlowEventKind.Healing,
+                BattleActionOrigin.Primary, false, 3248, targetId: "ally-1"));
+            var critical = layer.Find(global::AstralOath.Client.Core.NodeLabel.Path("enemy-1"));
+            var healing = layer.Find(global::AstralOath.Client.Core.NodeLabel.Path("ally-1"));
+            float Spread(Transform root)
+            {
+                var heights = root.GetComponentsInChildren<RawImage>().Select(d => d.rectTransform.anchoredPosition.y).ToArray();
+                return heights.Max() - heights.Min();
+            }
+            void Advance(float seconds)
+            {
+                Call(Field(simulation, "actionFeedback"), "Tick", seconds);
+                Call(hud, "TickFeedback", seconds);
+            }
+
+            Advance(.09f);
+            yield return Capture("wave-rise");
+            float healRise = Spread(healing), criticalRise = Spread(critical);
+            foreach (var root in new[] { healing, critical })
+            {
+                var digits = root.GetComponentsInChildren<RawImage>();
+                Assert.That(digits.First().rectTransform.anchoredPosition.y,
+                    Is.GreaterThan(digits.Last().rectTransform.anchoredPosition.y + 40f));
+            }
+            var lead = critical.GetComponentsInChildren<RawImage>().First();
+            Assert.That(((Color32)Field(lead, "top")).g, Is.LessThan(100));
+            Advance(.13f);
+            yield return Capture("wave-fall");
+            float lateRise = Spread(critical);
+            Assert.That(((Color32)Field(lead, "top")).g, Is.GreaterThan(135));
+            Advance(.16f);
+            yield return Capture("wave-rest");
+            Assert.That(Spread(critical), Is.LessThan(.5f));
+            Assert.That(((Color32)Field(lead, "top")).g, Is.LessThan(100));
+            Assert.That(Spread(healing), Is.LessThan(.5f));
+            Advance(.36f);
+            yield return Capture("wave-tail");
+            Assert.That(healRise, Is.GreaterThan(45f));
+            Assert.That(criticalRise, Is.GreaterThan(55f));
+            Assert.That(lateRise, Is.GreaterThan(10f));
+            Assert.That(healing.gameObject.activeSelf, Is.True);
+            Advance(.37f);
+            Assert.That(healing.gameObject.activeSelf || critical.gameObject.activeSelf, Is.False);
         }
 
         // 无参数，返回 IEnumerator。实景同时治疗四人，检查躯干定位、十字上浮和光晕范围，并分阶段截取画面。

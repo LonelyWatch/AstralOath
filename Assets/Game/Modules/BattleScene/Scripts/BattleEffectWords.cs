@@ -13,6 +13,7 @@ namespace AstralOath.Client.BattleScene
     {
         internal const string LayerName = "Effect Words";
         private const float Duration = 1.10f;
+        private const float ActivationDuration = .62f;
         private const float FadeIn = .08f;
         private const float MaximumFirstStep = .10f;
         private const float MaximumHiddenSeconds = 4f;
@@ -69,8 +70,13 @@ namespace AstralOath.Client.BattleScene
             if (visible) layer.localScale = marker.localScale;
         }
 
-        // 创建或复用状态行。text 是文案，icon 是可选图标，passive 指示被动技配色，返回 void。
-        public void Show(string text, Sprite icon, bool passive)
+        // 技能发动仅显示金色名称。状态图标和神器图标使用正常的提示时长。
+        public void ShowActivation(string text) => Enqueue(text, null, Gold, ActivationDuration);
+
+        public void Show(string text, Sprite icon, bool artifact) =>
+            Enqueue(text, icon, artifact ? Violet : Gold, Duration);
+
+        private void Enqueue(string text, Sprite icon, Color color, float lifetime)
         {
             if (!layer || string.IsNullOrWhiteSpace(text)) return;
             if (!sortingCanvas)
@@ -91,7 +97,8 @@ namespace AstralOath.Client.BattleScene
             word.Root.gameObject.SetActive(true);
             word.Time = 0f;
             word.Text.text = text;
-            word.Text.color = passive ? Violet : Gold;
+            word.Lifetime = lifetime;
+            word.Text.color = color;
             word.Icon.sprite = icon;
             word.Icon.enabled = icon;
             float width = word.Text.GetPreferredValues(text).x;
@@ -123,16 +130,16 @@ namespace AstralOath.Client.BattleScene
                 // A long first frame includes time spent before this event existed.
                 float step = word.Time == 0f ? Mathf.Min(delta, MaximumFirstStep) : delta;
                 word.Time += step;
-                if (word.Time >= Duration)
+                if (word.Time >= word.Lifetime)
                 {
                     Retire(index);
                     continue;
                 }
 
-                float position = Mathf.Max(nextRow, Baseline + Rise * (word.Time / Duration));
+                float position = Mathf.Max(nextRow, Baseline + Rise * (word.Time / word.Lifetime));
                 word.Root.anchoredPosition = Vector2.up * position;
                 nextRow = position + Spacing;
-                word.Opacity.alpha = Mathf.Min(1f, Mathf.Min(word.Time / FadeIn, (Duration - word.Time) / FadeOut));
+                word.Opacity.alpha = Mathf.Min(1f, Mathf.Min(word.Time / FadeIn, (word.Lifetime - word.Time) / FadeOut));
             }
         }
 
@@ -230,7 +237,7 @@ namespace AstralOath.Client.BattleScene
             internal CanvasGroup Opacity;
             internal GameText Text;
             internal Image Icon;
-            internal float Time;
+            internal float Time, Lifetime;
 
             // info 为 TMP 完成排版后的网格，首次可为空。按最左字形含描边留出间隔，文字仍位于角色中心，返回 void。
             internal void AlignIcon(TMP_TextInfo info)

@@ -108,8 +108,8 @@ namespace AstralOath.Shared.Updates
         }
 
         // manifestUri、signatureUri 为清单和签名地址，token 控制取消；validateCandidate 在切换前验证，approveDownload 征求流量许可。
-        // downloadProgress 只计下载或导入，bundledVersion 为内置版本，takePackage 提供 ZIP，baselineId 限制母包。
-        // installingPlayer 允许新母包首次安装按平台查找旧缓存，并校验最低内容版本。返回安装结果任务，拒绝或无需更新时为 null。
+        // downloadProgress 只计下载或导入，bundledVersion 为内置版本，takePackage 提供 ZIP，baselineId 标识本机母包。
+        // installingPlayer 用于 ZIP 平台检查、首次安装复用旧缓存和校验最低内容版本。返回安装结果任务，拒绝或无需更新时为 null。
         public async Task<ContentRelease> InstallAsync(Uri manifestUri, Uri signatureUri, CancellationToken token,
             Func<ContentRelease, CancellationToken, Task> validateCandidate = null,
             Func<long, CancellationToken, Task<bool>> approveDownload = null,
@@ -168,7 +168,7 @@ namespace AstralOath.Shared.Updates
                     string payload = SafePath(staging, "files");
                     // Same-version repair retains its original download and recovery path.
                     bool usePriorReleases = manifest.Version > pointer.active;
-                    bool firstInstall = pointer.active == 0 && installingPlayer != null && installingPlayer.baselineId == baselineId;
+                    bool firstInstall = pointer.active == 0 && installingPlayer?.requiresDownloadedContent == true && installingPlayer.baselineId == baselineId;
                     var active = firstInstall ? FindPriorCache(installingPlayer, manifest.Version, token) :
                         usePriorReleases ? ReadReuseSource(pointer.active) : default;
                     var previous = usePriorReleases ? ReadReuseSource(pointer.previous) : default;
@@ -225,7 +225,7 @@ namespace AstralOath.Shared.Updates
                         using (var input = takePackage())
                         {
                             if (input == null) break;
-                            ImportPackage(input, baselineId, staging, payload, downloads, downloadProgress, token);
+                            ImportPackage(input, baselineId, installingPlayer, staging, payload, downloads, downloadProgress, token);
                         }
                         total = retained = 0;
                         foreach (var item in downloads)

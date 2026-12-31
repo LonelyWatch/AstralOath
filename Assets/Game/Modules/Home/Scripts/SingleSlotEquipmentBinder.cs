@@ -128,6 +128,8 @@ namespace AstralOath.Client.Home
                 this.heroPortrait = heroPortrait;
             }
 
+            // view（SingleSlotEquipment）为详情面板，item（EquipmentInventoryItem）为装备，count（int）为套装件数。
+            // readOnly、comparison（bool）表示预览和重铸对比。返回 void，排版后按需适配自定义装备文案。
             internal void PaintPopup(SingleSlotEquipment view, EquipmentInventoryItem item, int count, bool readOnly = false, bool comparison = false)
             {
                 view.Map.Require<Image>("popupPlate").sprite = view.Map.Require<Image>("popup_" + item.grade).sprite;
@@ -138,14 +140,22 @@ namespace AstralOath.Client.Home
                 bool template=readOnly && string.IsNullOrEmpty(item.instanceId);
                 if(template)view.Map.Require<BindingMap>("popupItem").Require<GameText>("set").text=SetName(item.setId);
                 EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect, readOnly ? StatArt(item.mainStat) : null, comparison);
+                EquipmentInfoStyle.FitMailCopy(view.Map.Require<BindingMap>("popupItem"),item,readOnly);
             }
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);
             private string F(string key, params object[] args) => GameText.Format(locale, EquipmentInventoryBinder.Prefix + key, args);
             internal Sprite Icon(EquipmentInventoryItem item) => ResolveIcon(browser, Cards, item);
 
+            // item（EquipmentInventoryItem）为装备实例，field（string）为名称或描述键。
+            // 返回 string，优先使用邮件分别指定的纯文本，未指定的字段继续查找本地文案。
             private string ItemText(EquipmentInventoryItem item, string field)
             {
+                if (item.IsMailGear)
+                {
+                    var text = field == "name" ? item.displayName : item.displayDescription;
+                    if (!string.IsNullOrWhiteSpace(text)) return text;
+                }
                 string id = Cards ? Cards.TextId(item) : null;
                 if (string.IsNullOrEmpty(id)) return null;
                 return OptionalMessage("item." + id + "." + field);

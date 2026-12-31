@@ -22,9 +22,12 @@ namespace AstralOath.Client.Mail
             return RewardItemText.Kind(reward.key);
         }
 
+        // reward（MailReward）为附件或领取回执，返回 string。邮件指定的说明仅用于装备，其他物品沿用通用说明。
         public static string GetDescription(MailReward reward)
         {
             if (reward == null) return string.Empty;
+            if (reward.kind == "equipment" && !string.IsNullOrWhiteSpace(reward.equipment?.displayDescription))
+                return reward.equipment.displayDescription;
             if (reward.kind == "energy") return RewardItemText.Description("energy");
             if (IsGmGift(reward)) return Zh["item.gmGift.description"];
             return RewardItemText.Description(reward.key);

@@ -83,6 +83,8 @@ internal sealed partial class InventoryStore
         return new(items.ToArray(), balances.GetValueOrDefault("gold"), balances.GetValueOrDefault("skystones"));
     }
 
+    // string player、instanceId 是玩家与英雄实例编号。GrowthCommand? request 为空时仅读取，CancellationToken ct 控制取消。
+    // 返回 Task<GrowthState>，完成时给出已提交或幂等重放的成长快照。
     internal Task<GrowthState> HeroGrowth(string player, string instanceId, GrowthCommand? request, CancellationToken ct)
     {
         instanceId = CanonicalId(instanceId);
@@ -109,7 +111,7 @@ internal sealed partial class InventoryStore
                 : request.Action == "specialty" ? await SwitchSpecialty(db, tx, player, operation, request, state, ct)
                 : await ApplyGrowth(db, tx, player, operation, request, state, ct);
             await OperationAudit.Record(db, tx, "inventory.hero." + request.Action, "arena_player", player,
-                "inventory_hero", instanceId, null, ct);
+                "inventory_hero", instanceId, null, ct, GrowthResult(state, after, request.Action));
             return after;
         }, ct);
     }

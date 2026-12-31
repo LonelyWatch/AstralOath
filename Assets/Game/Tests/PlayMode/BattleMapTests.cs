@@ -371,6 +371,14 @@ namespace AstralOath.Client.Tests
             Assert.That(panel.gameObject.activeInHierarchy, Is.True);
             Assert.That(panel.Require<GameText>("body").text, Does.Contain("失败").And.Contain("连胜"));
             if (!string.IsNullOrEmpty(output)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerConfirm",output,2348,1320);
+            var area = (RectTransform)panel.transform;
+            Assert.That(area.rect.height, Is.EqualTo(585f).Within(.1f), "The pause prompt must use the common height.");
+            Assert.That(area.rect.width, Is.EqualTo(((RectTransform)menu.transform).rect.width).Within(.1f));
+            var heading = panel.Require<GameText>("title");
+            Assert.That(heading.fontSize, Is.EqualTo(39f));
+            Assert.That(heading.fontStyle.HasFlag(TMPro.FontStyles.Bold), Is.True);
+            Assert.That((Color32)heading.color, Is.EqualTo(new Color32(244,244,244,255)));
+            Assert.That(panel.Require<GameText>("body").fontSize, Is.EqualTo(30f));
             panel.Require<GameButton>("cancel").onClick.Invoke();
             Assert.That(host.IsPaused, Is.True);
             Assert.That(menu.Require<GameButton>("abandon").IsInteractable(), Is.True, "Exiting must remain available after cancel.");

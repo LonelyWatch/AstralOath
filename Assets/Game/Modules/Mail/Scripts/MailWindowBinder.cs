@@ -33,7 +33,7 @@ namespace AstralOath.Client.Mail
         private MailLetter[] letters = Array.Empty<MailLetter>();
         private MailLetter detailLetter;
         private MailClaimReceipt shownReceipt;
-        private Func<string, Sprite> equipmentArt;
+        private Func<MailReward, Sprite> equipmentArt;
         public Func<string, Sprite> ExtraItemIcon { private get; set; }
         public Func<MailReward[], Task> PrepareRewardArt { private get; set; }
         public Func<RewardNoticeBinder.Presentation,CancellationToken,Task> PresentReward { private get; set; }
@@ -142,6 +142,7 @@ namespace AstralOath.Client.Mail
             catch(Exception error) when(IsRequestError(error)) { if(!Closed && generation==loadGeneration)Message("error");return false; }
             finally {if(generation==loadGeneration)loading=false;}
         }
+        // 无参数，返回 void。按当前信件刷新收件箱或历史列表，附件使用与详情相同的图标和品质框。
         private void RenderRows()
         {
             rowScope?.Dispose();rowScope=new BindingScope(scope.Token);
@@ -162,7 +163,7 @@ namespace AstralOath.Client.Mail
                 tile.gameObject.SetActive(attachment!=null);
                 if(attachment!=null)
                     RewardItemBinder.Show(tile,itemTooltip,attachment.key,RewardArt(attachment),
-                        attachment.quantity>1?Number(attachment.quantity):"");
+                        attachment.quantity>1?Number(attachment.quantity):"",frame:EquipmentFrame(attachment));
                 var inspect=map.Require<GameButton>("attachment");inspect.gameObject.SetActive(attachment!=null);
                 BindAttachment(rowScope,inspect,map.Require<Image>("icon"),attachment);
                 UnityAction inspectAction = () =>
@@ -252,11 +253,13 @@ namespace AstralOath.Client.Mail
                 return MailLabels.Format("boostUntil",until.ToLocalTime());
             return Owned(item);
         }
+        // owner（BindingScope）为行级生命周期，button（GameButton）为附件入口，icon（Image）为附件图片，
+        // item（MailReward）为当前奖励。返回 void，为长按信息绑定与列表一致的品质框。
         private void BindAttachment(BindingScope owner,GameButton button,Image icon,MailReward item)
         {
             if(item==null)return;
             HoldTooltipBinding.BindItem(owner,button.gameObject,(RectTransform)button.transform,itemTooltip,
-                icon.sprite,Kind(item),item.name,Describe(item),Owned(item),ItemFrames.Resolve(itemTooltip,item.key,icon.sprite));
+                icon.sprite,Kind(item),item.name,Describe(item),Owned(item),EquipmentFrame(item) ?? ItemFrames.Resolve(itemTooltip,item.key,icon.sprite));
         }
         private void OpenTooltip(MailReward attachment,WindowCoordinator parent,RectTransform origin)
         {
@@ -372,12 +375,14 @@ namespace AstralOath.Client.Mail
                 Message=bulk?L("bulkResult"):rewards.Length>1?L("bundleResult"):null,
                 Items=rewards.Select(item=>new RewardNoticeBinder.Item
                 {
-                    ItemId=item.key,Icon=RewardArt(item),Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=ReceiptFooter(item),
+                    ItemId=item.key,Icon=RewardArt(item),Frame=EquipmentFrame(item),
+                    Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=ReceiptFooter(item),
                     Quantity=Number(item.quantity)
                 }).ToArray()
             },scope.Token);
         }
 
+        // receipt（MailClaimReceipt）为已领取奖励，bulk（bool）表示批量领取。返回 void，供未接入通用奖励层的窗口使用。
         private void ShowReceipt(MailClaimReceipt receipt,bool bulk)
         {
             shownReceipt=receipt;var rewards=receipt.rewards??Array.Empty<MailReward>();
@@ -390,7 +395,7 @@ namespace AstralOath.Client.Mail
                     var kind = reward.kind == "material" ? MailItemDescriptions.GetKind(reward) : null;
                     if (string.IsNullOrEmpty(kind))
                         kind = L(reward.kind=="energy"?"entryCurrency":reward.kind=="currency"||reward.key=="gold"?"currency":reward.kind=="material"?"enhancementStone":"attachment");
-                    singleReward.Play(RewardArt(reward),Number(reward.quantity),kind,reward.name,reward.key);
+                    singleReward.PlayWithFrame(RewardArt(reward),Number(reward.quantity),kind,reward.name,reward.key,EquipmentFrame(reward));
                     toast.Add(()=>{singleReward.Stop();singleUntil=-1;});singleStarted=Time.unscaledTime;singleUntil=singleStarted+singleReward.Duration;
                 });
                 Play("SingleReward");return;
@@ -457,20 +462,35 @@ namespace AstralOath.Client.Mail
             notice.Show(L(key),scope);
             if(key!="loading")Play(key=="sortHint"?"UiConfirm":"UiBlocked");
         }
-        public void ConfigureGearCards(Func<string, Sprite> resolve) => equipmentArt = resolve;
+        // resolve（Func<MailReward, Sprite>）为启动页注入的装备图册查询。返回 void，邮箱不直接依赖背包模块。
+        public void ConfigureGearCards(Func<MailReward, Sprite> resolve) => equipmentArt = resolve;
 
+        // reward（MailReward）为附件或领取回执。返回 Sprite，仅为自定义装备指定品质框，其余由物品表解析。
+        private Sprite EquipmentFrame(MailReward reward)
+        {
+            if (reward?.kind != "equipment" || reward.key?.StartsWith("mail_",StringComparison.Ordinal) != true) return null;
+            var key = reward.equipment?.grade switch
+            {
+                "normal" => "rewardGrade1", "good" => "rewardGrade2", "rare" => "rewardGrade3",
+                "heroic" => "rewardGrade4", "epic" => "rewardGrade5", _ => null
+            };
+            return key == null ? null : itemTooltip.Require<Image>(key).sprite;
+        }
+
+        // image（Image）为显示节点，reward（MailReward）为附件。返回 void，同步图片、可见性和底框。
         private void SetRewardArt(Image image, MailReward reward)
         {
             image.sprite=RewardArt(reward);
             image.enabled=image.sprite;
             // List, detail, tooltip and legacy reward tiles all own a parent frame.
-            image.transform.parent.GetComponent<Image>().sprite=ItemFrames.Resolve(itemTooltip,reward?.key,image.sprite);
+            image.transform.parent.GetComponent<Image>().sprite=EquipmentFrame(reward) ?? ItemFrames.Resolve(itemTooltip,reward?.key,image.sprite);
         }
 
+        // reward（MailReward）为附件或领取回执。返回 Sprite，装备交给背包的同一查询入口，其他物品按原图标解析。
         private Sprite RewardArt(MailReward reward)
         {
             if (reward?.kind == "equipment" && equipmentArt != null)
-                return equipmentArt(reward.key);
+                return equipmentArt(reward);
             var sprite = ExtraItemIcon?.Invoke(reward?.icon);
             if (sprite)return sprite;
             if(string.IsNullOrEmpty(reward?.icon))return null;

@@ -65,3 +65,7 @@
 ### 副本强度配置
 
 058DungeonBalance 只在 undying-memory 的敌方配置与目标内容不同时替换 enemies 并递增 revision。历史迁移保留，已冻结的战斗仍使用原配置。应用前需核对区服自定义数值，后续调整用新的配置版本。
+
+### 操作结果快照
+
+游戏服升级前通过 `DatabaseMigrator` 应用 [103AuditResult.sql](Migrations/103AuditResult.sql)。它为 `game_operation_audit` 追加可空 JSON 列 `result_json`。迁移重试会检查列是否已存在，历史记录保留空值。旧服仍可省略该列写入，新服需要此列。详情与主体、对象、时间同一行写入，事务回滚时一起撤销。运行账号沿用审计表的 INSERT 权限，后台仅需读取权限。

@@ -199,7 +199,7 @@ internal static partial class Program
             }
             await WaitForService(web, admin, "/");
             step = "核对管理页资源、匿名拒绝和登录";
-            foreach (var path in new[] { "/", "/Panel.js", "/Panel.css", "/Banner.js", "/Banner.css" })
+            foreach (var path in new[] { "/", "/Panel.js", "/Panel.css", "/Banner.js", "/Banner.css", "/Gear.js" })
                 if ((await web.GetStringAsync(path, ct)).Length < 64) throw new InvalidDataException();
             using var denied = await web.GetAsync("/api/overview", ct);
             if (denied.StatusCode != HttpStatusCode.Unauthorized) throw new InvalidDataException();

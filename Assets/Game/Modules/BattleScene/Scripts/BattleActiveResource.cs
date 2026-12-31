@@ -15,7 +15,6 @@ namespace AstralOath.Client.BattleScene
         readonly BattleActiveResBar marks;
         readonly GameText number;
         readonly Sprite focus, spirit;
-        string owner;
         int maximum;
         BattleResourceKind kind;
         bool disposed;
@@ -35,15 +34,15 @@ namespace AstralOath.Client.BattleScene
             Hide();
         }
 
-        internal void Show(BattleUnitSnapshot actor, int presentedAmount)
+        // actor 为 BattleUnitSnapshot，仅提供资源类型与上限。presentedAmount 为 int 当前表现数值。返回 void，显隐由当前表现生命控制。
+        internal void Bind(BattleUnitSnapshot actor, int presentedAmount)
         {
             if (disposed) return;
-            if (actor?.Resource == null || actor.Resource.Maximum <= 0 || !actor.IsAlive)
+            if (actor?.Resource == null || actor.Resource.Maximum <= 0)
             {
                 Hide();
                 return;
             }
-            owner = actor.InstanceId;
             maximum = actor.Resource.Maximum; kind = actor.Resource.Kind;
             fill.sprite = kind switch
             {
@@ -55,26 +54,29 @@ namespace AstralOath.Client.BattleScene
             number.color = kind == BattleResourceKind.Focus ? new Color32(255, 240, 0, 255) : new Color32(255, 124, 99, 255);
             marks.SectionCount = kind == BattleResourceKind.Focus ? maximum : 1;
             marks.gameObject.SetActive(kind == BattleResourceKind.Focus && maximum > 1);
-            Paint(presentedAmount);
-            root.SetActive(true);
+            SetAmount(presentedAmount);
         }
 
-        internal void SetAmount(string actorId, int presentedAmount)
+        // alive 为 bool，指当前画面角色是否存活。返回 void，死亡时隐藏个人资源，复活时恢复。
+        internal void SetAlive(bool alive)
         {
-            if (disposed || owner == null || actorId != owner) return;
-            Paint(presentedAmount);
+            if (disposed) return;
+            bool visible = alive && maximum > 0;
+            if (root.activeSelf != visible) root.SetActive(visible);
         }
 
-        void Paint(int value)
+        // value 为 int 当前头像所绑定角色已显示的资源值。返回 void，同步数值和进度条。
+        internal void SetAmount(int value)
         {
+            if (disposed || maximum <= 0) return;
             int amount = Math.Max(0, Math.Min(value, maximum));
             fill.fillAmount = maximum > 0 ? amount / (float)maximum : 0;
             number.text = amount.ToString(CultureInfo.InvariantCulture) + "/" + maximum.ToString(CultureInfo.InvariantCulture);
         }
 
+        // 无参数，返回 void。取消资源条显示并清空此前角色的数据。
         internal void Hide()
         {
-            owner = null;
             maximum = 0;
             if (fill) { fill.fillAmount = 0; fill.sprite = null; }
             if (marks) { marks.SectionCount = 1; marks.gameObject.SetActive(false); }

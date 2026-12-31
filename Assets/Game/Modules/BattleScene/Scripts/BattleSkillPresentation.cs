@@ -60,6 +60,7 @@ namespace AstralOath.Client.BattleScene
         private (Vector3 From, Vector3 GroundFrom, Vector3 To, float Start, float Duration, float Arc, Vector4? Curve, bool HoldFocus)? motion;
         private float time;
         private float? choreographyEnd;
+        private float idleReadyAt;
 
         // One battle owns parsed data. Successive actions share it, never their clocks or live visuals.
         private sealed class SessionCache
@@ -282,12 +283,14 @@ namespace AstralOath.Client.BattleScene
         internal float IncludeIdleRecovery(float duration)
         {
             if (!caster || !choreographyEnd.HasValue) return duration;
-            Schedule(choreographyEnd.Value, caster.PlayBattleIdle);
-            choreographyEnd += BattlePreviewActor.IdleRecoveryMixSeconds;
+            // 只补足最后一次归位还欠的混合时间。较长的镜头、特效和提前切换均可消化这段时间。
+            choreographyEnd = Mathf.Max(choreographyEnd.Value, idleReadyAt);
             FullDuration = Mathf.Max(FullDuration, choreographyEnd.Value);
             return Mathf.Max(duration, choreographyEnd.Value);
         }
 
+        // presentationId 为 string 演出图标识，actor、primaryTarget 为 BattlePreviewActor 施法者与主目标，
+        // targets 为 IReadOnlyList<BattlePreviewActor> 参演目标。按图调度演出，返回 (float ImpactSeconds, float Duration) 首击与主体时长秒数。
         public (float ImpactSeconds, float Duration) Begin(string presentationId, BattlePreviewActor actor,
             BattlePreviewActor primaryTarget, IReadOnlyList<BattlePreviewActor> targets)
         {
@@ -321,6 +324,8 @@ namespace AstralOath.Client.BattleScene
                 float end = Mathf.Max(duration, impact + .15f);
                 FullDuration = end;
                 choreographyEnd = end;
+                Schedule(duration, actor.PlayBattleIdle);
+                idleReadyAt = duration + BattlePreviewActor.IdleRecoveryMixSeconds;
                 if (primary) Schedule(impact, () => Cfx(BasicHit, primary, recipients, 5, 1f, Vector2.zero, true));
                 return (impact, end);
             }
@@ -358,16 +363,21 @@ namespace AstralOath.Client.BattleScene
             HitTimes = hits.Length == 0 ? new[] { impactTime } : hits;
             float actionEnd = Mathf.Max(lead + clipDuration, hits.Length == 0 ? impactTime + .15f : hits[hits.Length - 1] + .15f);
             float fullEnd = actionEnd;
-            float lastBodyEnd = cues.Where(cue => Kind(cue.Node) == "ANI").Max(cue => cue.At + cue.Duration);
-            float idleAt = cues.Where(cue => Kind(cue.Node) == "IDLE" && cue.At >= lastBodyEnd - .001f)
-                .Select(cue => cue.At).DefaultIfEmpty(float.PositiveInfinity).Min();
+            var lastBody = cues.Last(cue => Kind(cue.Node) == "ANI");
+            float lastBodyEnd = lastBody.At + lastBody.Duration;
+            // 按已排序的指令判断最后一个身体动作之后的第一次待机。部分回跳在落地事件即被 IDLE 打断。
+            var lastIdle = cues.SkipWhile(cue => cue.Node != lastBody.Node).Skip(1).FirstOrDefault(cue => Kind(cue.Node) == "IDLE");
+            float idleAt = lastIdle.Node != null ? lastIdle.At : float.PositiveInfinity;
+            idleReadyAt = idleAt + BattlePreviewActor.IdleRecoveryMixSeconds;
             // Some stages restore the battlefield without an IDLE node. Their last body frame
             // can be a silhouette used only by the cinematic (Jenua's passive).
             if (float.IsPositiveInfinity(idleAt))
             {
                 var reveal = cues.FirstOrDefault(cue => Kind(cue.Node) == "BGSHOW" &&
                     (bool?)cue.Node["show"] == true && cue.At >= lastBodyEnd - .001f);
-                if (reveal.Node != null) Schedule(reveal.At, actor.PlayBattleIdle);
+                float settleAt = reveal.Node != null ? reveal.At : lastBodyEnd;
+                Schedule(settleAt, actor.PlayBattleIdle);
+                idleReadyAt = settleAt + BattlePreviewActor.IdleRecoveryMixSeconds;
             }
             // Sez's CAM 2 and both root-attached bursts track the displaced victim.
             // Only the cinematic follows the body. Combat and formation slots stay put.
@@ -378,6 +388,19 @@ namespace AstralOath.Client.BattleScene
                 cues.Any(cue => Kind(cue.Node) == "CAM" || Kind(cue.Node) == "CUTIN" || Kind(cue.Node) == "BGHATCH"));
             cinematic.FrameSourceCast = presentationId is "c_bellona_a01_skill_03" or "c_charles_skill_03";
             cinematic.FrameConcert = presentationId is "c_tamarinne_skill_02" or "c_tamarinne_skill_02_2";
+            // 仅给已核实的同场远程镜头启用构图约束。目标特写、隐身、画外跳跃等仍用各自的原始取景。
+            // 同一套弓手起手轨道采用 CAM 32 横移 200，箭雨分支没有这一偏移。
+            cinematic.FrameFormationWithCaster = presentationId is
+                "c_vivian_skill_02" or "m_banshee_light_skill_03" or
+                "c_tywin_skill_03" or "c_silk_skill_03" or "c_dominiel_skill_03" or "c_roman_skill_03" or
+                "c_mercedes_skill_02" or "c_mercedes_m_skill_02" or "c_baal_skill_02" or "c_baal_m_skill_02" or
+                "c_schuri_skill_02" or "c_schuri_m_skill_02" or "c_iterre_m_skill_02" or "c_staff_dark_skill_03" or
+                "c_dizzy_skill_01" or "c_leo_m_skill_03" or "c_melissa_skill_01" or
+                "c_cyborg_ice_skill_03" or "c_cyborg_dark_skill_03" ||
+                (presentationId.StartsWith("c_bow_", StringComparison.Ordinal) &&
+                 nodes.Any(n => Kind(n) == "CAM" && (int?)n["location"] == 32 && Number(n, "x") == 200f));
+            if (presentationId == "c_spear_light_c_skill_03")
+                cinematic.ReturnFrameAt = cues.FirstOrDefault(c => Kind(c.Node) == "LAYOUT" && (int?)c.Node["mode"] == 1).At;
             if (!cues.Any(cue => Kind(cue.Node) == "CAM" || Kind(cue.Node) == "ZOOM")) cinematic.ReturnToBaseline(.2f);
             foreach (var cue in cues)
             {
@@ -385,6 +408,8 @@ namespace AstralOath.Client.BattleScene
                 float at = cue.At;
                 fullEnd = Mathf.Max(fullEnd, at + cue.Duration);
                 float blockingEnd = at + cue.Duration;
+                if (node == lastBody.Node && (string)node["ani"] == "jump_back")
+                    blockingEnd = Mathf.Min(blockingEnd, idleAt);
                 if (Kind(node) == "EFFECT")
                 {
                     // Successors retain the full source completion edge in ReadCues. A free-running
@@ -410,6 +435,8 @@ namespace AstralOath.Client.BattleScene
                         if ((string)node["ani"] == "jump_back")
                         {
                             const float settle = .095f;
+                            if (node == lastBody.Node && presentationId is "c_acha_skill_01" or "c_angelica_skill_01")
+                                idleReadyAt = Mathf.Min(idleReadyAt, at + cue.Duration);
                             if (presentationId == "c_acha_skill_01")
                                 Schedule(at + cue.Duration - settle, () => SettleAchates(actor, settle));
                             else if (presentationId == "c_angelica_skill_01")
@@ -426,8 +453,11 @@ namespace AstralOath.Client.BattleScene
                             }, actor, recipients));
                         // 冒险家拉斯的白场已遮住最后的持剑姿势，回到战场的首帧应是待机。
                         if (presentationId == "c_ras_c_skill_03" && (int?)node["guid"] == 7)
+                        {
+                            if (node == lastIdle.Node) idleReadyAt = at;
                             Schedule(at, () => actor.BlendBattleIdle(0f));
-                        else Schedule(at, actor.PlayBattleIdle);
+                        }
+                        else Schedule(at, () => StartLayoutIdle(actor));
                         break;
                     case "MODEL_BODY":
                         string bodyKey = "model/" + (string)node["model_id"] + ".scsp";
@@ -448,6 +478,15 @@ namespace AstralOath.Client.BattleScene
                     case "EFFECT":
                         Schedule(at, () => Effect(node, primary, recipients));
                         break;
+                    case "BGSTAGE":
+                        // 该节点与相机共享阵型中心 41。舞台只生成一份，镜头推拉、平移时日蚀随场景一起运动。
+                        // 两个图层由同一份 CFX 的 globalZ 区分前后，保持源时长，交由演出统一回收。
+                        Schedule(at, () => CfxLayered((string)node["source"], primary, recipients,
+                            (int?)node["location"] ?? 41, Number(node, "scale", 1f),
+                            new Vector2(Number(node, "x"), Number(node, "y")), false,
+                            disableAutoFlipX: (bool?)node["disableAutoFlipX"] == true,
+                            effectId: (string)node["id"], layerContext: node));
+                        break;
                     case "CUTIN":
                         string key = "cut/fhd/" + (string)node["args"] + ".webp";
                         if (assets.TryGetValue(key, out var cutin)) Schedule(at, () => cinematic.PlayCutinWithNode(cutin, node));
@@ -462,6 +501,10 @@ namespace AstralOath.Client.BattleScene
                         var jump = (JObject)node.DeepClone();
                         jump["time"] = Number(node, "time") + Number(node, "fadeIn") + Number(node, "fadeOut");
                         Schedule(at, () => cinematic.Play(jump));
+                        break;
+                    case "ZOOM" when currentPresentationId == "c_sol_skill_03" && (int?)node["guid"] == 17:
+                        // 同一次横向追击由 17 拉远、20 保持。保留受击者末三击主动飞离和收拳后的画外退场。
+                        Schedule(at, () => cinematic.PlayWideStrike(node, idleAt));
                         break;
                     case "ZOOM" when currentPresentationId == "c_tenebria_m_skill_03" && (int?)node["guid"] == 23:
                         // 白闪后，云层的八块前景网格只覆盖画面中段。用落球的近景取景，避免露出拼片边界。
@@ -485,6 +528,23 @@ namespace AstralOath.Client.BattleScene
                         formation["location"] = 42;
                         Schedule(at, () => { cinematic.Play(formation); cinematic.HideCasterUntilLayoutReset(); });
                         break;
+                    case "CAM" when currentPresentationId == "c_elphelt_skill_03" && (int?)node["guid"] == 33:
+                        Schedule(at, () => cinematic.PlayPairCloseup(node, actor, primary));
+                        break;
+                    case "CAM" when currentPresentationId == "c_batters_skill_02" && (int?)node["guid"] == 8:
+                        // 巴托斯在横移前半段仍有冲刺动作。敌方特写到位时收起施法者与影子，布局回场时统一恢复。
+                        Schedule(at, () => cinematic.Play(node));
+                        Schedule(at + cue.Duration, cinematic.HideCasterUntilLayoutReset);
+                        break;
+                    case "CAM" when currentPresentationId == "c_mercedes_a01_skill_03" && (int?)node["guid"] == 14 && float.IsFinite(idleAt):
+                        // 魔神的暗影在横移前段仍有施法动作。保留这一段，在切到待机前收起角色和影子。
+                        Schedule(at, () => cinematic.Play(node));
+                        Schedule(idleAt, cinematic.HideCasterUntilLayoutReset);
+                        break;
+                    // 流浪者席可、丽迪卡、卡琳从特写直接切入敌方镜头，回到战场时再显示已归位的待机模型。
+                    case "CAM" when currentPresentationId == "c_karin_skill_03" && (int?)node["guid"] == 40:
+                    case "CAM" when currentPresentationId == "c_silk_m_skill_03" && (int?)node["guid"] == 17:
+                    case "CAM" when currentPresentationId == "c_lidica_skill_03" && (int?)node["guid"] == 21:
                     case "CAM" when currentPresentationId == "c_lilias_skill_03" && (int?)node["guid"] == 29:
                     case "CAM" when currentPresentationId == "c_wilderd_m_skill_03" && (int?)node["guid"] == 16:
                     case "CAM" when currentPresentationId == "c_ras_skill_03" && (int?)node["guid"] == 26:
@@ -511,7 +571,7 @@ namespace AstralOath.Client.BattleScene
                         Schedule(at, cinematic.HideCasterUntilLayoutReset);
                         break;
                     case "LAYOUT" when (int?)node["mode"] == 1:
-                        Schedule(at, () => { RestoreCasterLayout(); cinematic.Play(node); });
+                        Schedule(at, () => { RestoreCasterLayout(node); cinematic.Play(node); });
                         break;
                     case "CAM": case "ZOOM": case "DARK": case "BGSHOW": case "BGHATCH": case "LAYOUT":
                         Schedule(at, () => cinematic.Play(node));
@@ -613,6 +673,8 @@ namespace AstralOath.Client.BattleScene
             return prepared;
         }
 
+        // graph 为 JObject 演出图。解析节点触发与完成边并过滤已中断的旧特写，返回按起点排序的
+        // IEnumerable<(float At, JObject Node, float Duration, JObject[] Modulators)>，依次为起始秒、节点、时长秒及调制节点。
         private IEnumerable<(float At, JObject Node, float Duration, JObject[] Modulators)> ReadCues(JObject graph)
         {
             var source = graph["source"];
@@ -694,8 +756,11 @@ namespace AstralOath.Client.BattleScene
                     string graphId = (string)graph["id"];
                     if (end < 0f && to == "landing" &&
                         ((animation == "jump_forward" && graphId?.StartsWith("c_skeleton_", StringComparison.Ordinal) == true) ||
-                         (graphId == "c_rose_skill_01" && animation is "jump_forward" or "jump_back")))
+                         ((graphId is "c_rose_skill_01" or "c_rose_m_skill_01") && animation is "jump_forward" or "jump_back")))
                         end = EventTime(animation, "dust");
+                    // 有些回跳片段从首帧起飞，仅写 landing。按片段时间还原行程，不移动落点时刻。
+                    if (animation == "jump_back" && from == "jump" && start < 0f && to == "landing" && end > 0f)
+                        start = 0f;
                     if (start >= 0f && end < 0f)
                     {
                         end = model?.Duration(animation) ?? caster.GetBattleAnimationDuration(animation);
@@ -748,9 +813,14 @@ namespace AstralOath.Client.BattleScene
                     if (when == 0 && !durationOverride.HasValue && (string)graph["id"] == "c_tamarinne_skill_03" &&
                         (string)node["source"] == "tamarinne_skill_03_03.cfx" && nextKind is "LAYOUT" or "IDLE")
                         nextAt = at + EffectDuration((string)node["source"], includeAfterglow: false);
-                    bool scopeTravel = nextKind == "MOVE" && (int?)next["style"] == 2;
+                    // 直线回跳由 jump_back 本身表现腾空。无显式时长的归位仍应从起跳平移至落地。
+                    bool returnHome = animation == "jump_back" && (int?)next["style"] == 1 &&
+                        (int?)next["location"] == 11 && next["time"] == null;
+                    bool scopeTravel = nextKind == "MOVE" && ((int?)next["style"] == 2 || returnHome);
                     bool scopeCamera = (nextKind == "CAM" || nextKind == "ZOOM") && next["time"] == null;
-                    if (when == 0 && jumpStart.HasValue && (scopeTravel || scopeCamera))
+                    // 杀手卡尔图哈用开始边触发整段回跳，起跳标记正好在首帧。保留显式时长与延迟。
+                    bool takeoff = when == 1 && next["time"] == null && animation == "jump_back" && jumpStart == at;
+                    if ((when == 0 || takeoff) && jumpStart.HasValue && (scopeTravel || scopeCamera))
                     {
                         nextAt = jumpStart.Value;
                         nextDuration = Seconds(next, "time", finish - nextAt);
@@ -776,6 +846,38 @@ namespace AstralOath.Client.BattleScene
                 path.Remove(id);
             }
             Visit(byId[(int)graph["source"]["entrypoint"]["start"]], 0f, new HashSet<int>());
+            // 已被回场分支抢占的镜头，完成边不能重新接管。只清理末端无延时的 CAM → 特写 ZOOM，
+            // 不影响显式零时长切镜、手调时间、独立分支和带后继节点的镜头。
+            foreach (var track in edges)
+            {
+                if (Kind(byId[track.Key]) != "CAM" || !earliest.TryGetValue(track.Key, out var previous) || previous.Duration <= 0f)
+                    continue;
+                foreach (var edge in track)
+                {
+                    int cut = (int)edge["to"];
+                    var node = byId[cut];
+                    if (((int?)edge["when"] ?? 0) != 0 || Seconds(edge, "delay") != 0f || Kind(node) != "CAM" ||
+                        node["time"] != null || node[SkillTimelineOverrides.AbsoluteTimeField] != null ||
+                        (int?)node["location"] != null || !earliest.TryGetValue(cut, out var next) ||
+                        !Mathf.Approximately(next.At, previous.At + previous.Duration) || edges[cut].Count() != 1)
+                        continue;
+                    var pair = edges[cut].First();
+                    int close = (int)pair["to"];
+                    var zoom = byId[close];
+                    if ((int?)pair["when"] != 1 || Seconds(pair, "delay") != 0f || Kind(zoom) != "ZOOM" ||
+                        zoom["time"] != null || zoom[SkillTimelineOverrides.AbsoluteTimeField] != null ||
+                        Number(zoom, "scale", 1f) <= 1f || edges.Contains(close)) continue;
+                    // 里科黎司的 59 → 61 / 62 与归位 38 → 33 / 34 并行，旧特写迟到约 0.32 秒。
+                    bool reset = earliest.Any(c => c.Value.At > previous.At && c.Value.At <= next.At &&
+                        Kind(byId[c.Key]) == "LAYOUT" && (int?)byId[c.Key]["mode"] == 1);
+                    if (!reset || !earliest.Any(c => c.Value.At > previous.At && c.Value.At < next.At &&
+                        c.Value.At + c.Value.Duration > next.At && Kind(byId[c.Key]) == "CAM" &&
+                        Number(byId[c.Key], "location") == 0f && Number(byId[c.Key], "x") == 0f && Number(byId[c.Key], "y") == 0f))
+                        continue;
+                    earliest.Remove(cut);
+                    earliest.Remove(close);
+                }
+            }
             var directStops = new Dictionary<int, float>();
             foreach (int id in earliest.Keys.ToArray())
             {
@@ -972,6 +1074,9 @@ namespace AstralOath.Client.BattleScene
                 return PrimitiveDuration(part);
             float speed = PrimitiveSpeed(part);
             if (speed <= 0f) return 0f;
+            // 半速背景火星可以跨行动继续飘落，交接只需等到点火。完整寿命仍由 PrimitiveDuration 管理。
+            if ((string)part["source"] == "ken_sk3nbg" && speed == .5f && part["attach"] == null)
+                return 0f;
             var emitters = Document(EffectPath + (string)part["source"] + ".particle")?["emitters"] as JArray;
             if (emitters == null) return PrimitiveDuration(part);
             float end = 0f;
@@ -1460,6 +1565,10 @@ namespace AstralOath.Client.BattleScene
         private static bool IsConcertFinale(string source) => source is "tamarinne_skill_02_final.cfx"
             or "tamarinne_t_skill_02_hookup.cfx" or "tamarinne_skill_03_final.cfx";
 
+        // source 为技能特效名。只匹配两张共用同一地面火圈的演出图，返回是否采用战场中线。
+        private bool IsAraminthaFloor(string source) => source == "arameenta_sk2.cfx" &&
+            (currentPresentationId is "c_araminta_skill_02" or "c_araminta_m_skill_02");
+
         // 按原始锚点或已识别的屏幕层播放特效。JObject node 为特效节点，BattlePreviewActor primary 为主目标，
         // BattlePreviewActor[] targets 为本次作用对象。返回 void，仅创建表现。
         private void Effect(JObject node, BattlePreviewActor primary, BattlePreviewActor[] targets)
@@ -1479,9 +1588,13 @@ namespace AstralOath.Client.BattleScene
             if (location == 12 && targets.Length > 1 &&
                 source is "tenebria_skill_01_target.cfx" or "wildred_sk1eff_target.cfx" or "flan_skill_03_target.cfx")
                 location = 6;
-            // 该节点的位置 42 指向对方整队，参数 0 为占位值。保留阵型中心和原表 25 像素纵向偏移。
-            if (currentPresentationId == "c_baal_m_skill_02" && (int?)node["guid"] == 10 &&
+            // 两版巴尔的 42 都取敌方阵型中心，0 是占位值，保留原图 25 像素纵向偏移。
+            if ((currentPresentationId == "c_baal_m_skill_02" && (int?)node["guid"] == 10 ||
+                 currentPresentationId == "c_baal_skill_02" && (int?)node["guid"] == 4) &&
                 source == "baalcezanne_skill2.cfx" && location == 42 && anchorName == "0") anchorName = null;
+            // 弗里蒂斯人偶袭击的是目标躯干。受击方自身的 hit 可能位于武器前端，部分角色也没有该点。
+            if (currentPresentationId == "c_politis_skill_01" && (int?)node["guid"] == 14 &&
+                source == "politis_skeff_sk1_target.cfx" && location == 6 && anchorName == "hit") anchorName = "target";
             var offset = new Vector2(Number(node, "x"), Number(node, "y"));
             bool disableAutoFlipX = (bool?)node["disableAutoFlipX"] == true;
             // 末日萝菲的面具、爆炸与落石共享镜头底线，中心不随敌人的站位左右移动。
@@ -1502,6 +1615,17 @@ namespace AstralOath.Client.BattleScene
                 CfxLayered(source, primary, targets, null, Number(node, "scale", 1f) * shotScale,
                     offset + MoonShotOrigin * shotScale, false,
                     disableAutoFlipX: disableAutoFlipX, layerContext: node);
+                return;
+            }
+            // 海斯特俯冲、蛛网和爆裂共用月景画布。交汇点 energy_star 与 energyball1 分别在 470.33 和
+            // 450.97 源像素，必须和悬空受击轨迹同屏缩放。位置 2 的命中闪光仍跟随目标躯干。
+            if (!location.HasValue && string.IsNullOrEmpty(anchorName) && currentPresentationId == "c_haste_m_skill_03" &&
+                source is "haste_m_sk3_down.cfx" or "haste_m_sk3_spider.cfx" or "haste_m_sk3_boom.cfx" or
+                    "haste_m_sk3_boom_parti.cfx")
+            {
+                CfxLayered(source, primary, targets, null, Number(node, "scale", 1f) * Stage720Scale,
+                    (MoonShotOrigin + offset) * Stage720Scale, false, disableAutoFlipX: disableAutoFlipX,
+                    effectId: (string)node["id"], layerContext: node);
                 return;
             }
             if (!location.HasValue && source is "tenebria_skill_03.cfx" or "tenebria_skill_03_cloud.cfx")
@@ -1559,6 +1683,20 @@ namespace AstralOath.Client.BattleScene
                 ("c_tenebria_m_skill_03", "tenebria_m_sk3_pat.cfx") or
                 ("c_surin_m_skill_03", "surin_m_skill_03_final.cfx") or
                 ("c_baal_m_skill_03", "baal_sezan_m_skill_03_cusion.cfx"));
+            // 里科黎司 72 号的四字共用 text2 骨骼。按原槽位和 0.782 骨骼缩放，
+            // 墨迹合框约 2538 × 1224，纵向中心在原点上方 413。26 号笔触仍留在受击层。
+            if (!location.HasValue && string.IsNullOrEmpty(anchorName) && disableAutoFlipX && camera &&
+                currentPresentationId == "c_spear_light_c_skill_03" && source == "spear_light_c_skill3-3_text2.cfx")
+            {
+                // 在 1080 高的屏幕层等比收进三分之二屏高、四分之三屏宽。仅翻转留白方向，保留字序和节点原始偏移。
+                float frameWidth = 1080f * camera.aspect;
+                float fit = Mathf.Min(Number(node, "scale", 1f), Mathf.Min(frameWidth * .75f / 2538f, 720f / 1224f));
+                // 末击震屏约占屏高 10%，中心高度含源偏移后取 55%，两行均留在画内。
+                var origin = new Vector2(frameWidth * .09f, 64f - 413f * fit);
+                CfxLayered(source, primary, targets, null, fit, offset + origin, false,
+                    disableAutoFlipX: disableAutoFlipX, effectId: (string)node["id"], layerContext: node);
+                return;
+            }
             // The S3 star is on the center line in V16 (31:13.973 + frame 63).
             // Only the individual blasts (eff_05) use each target's location.
             bool starfield = currentPresentationId == "c_elena_skill_03" && string.IsNullOrEmpty(anchorName)
@@ -1576,7 +1714,7 @@ namespace AstralOath.Client.BattleScene
                 return;
             }
             if (!location.HasValue && !fullSky && !petals && !screenLayer &&
-                (offset.y != 216f || !string.IsNullOrEmpty(anchorName)))
+                ((offset.y != 216f && !IsAraminthaFloor(source)) || !string.IsNullOrEmpty(anchorName)))
             {
                 WarnSource($"EFFECT {node["guid"]} has no confirmed default location. Using the primary target.");
                 location = 5;
@@ -1596,12 +1734,36 @@ namespace AstralOath.Client.BattleScene
             else if ((int?)node["location"] == 5 &&
                 (source is "mort_skeff_sk1_1.cfx" or "mort_skeff_sk1_2.cfx" or "mort_skeff_sk2.cfx" or
                     "mort_skeff_sk3_ready.cfx" or "charge_03.cfx" or "charles_skill_03_01.cfx" or
-                    "bellona_a01_skill_03_02.cfx" or "ras_c_skill_03_01.cfx" || SharesCasterMotion(node, source)))
+                    "bellona_a01_skill_03_02.cfx" or "ras_c_skill_03_01.cfx" ||
+                    UsesCasterAtRelease(currentPresentationId, source) || SharesCasterMotion(node, source)))
                 primary = caster;
             CfxLayered(source, primary, targets, location, scale, offset, false,
                 anchorName: anchorName, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork,
                 effectId: (string)node["id"], layerContext: node);
         }
+
+        // stage 为技能图，source 为位置 5 的特效。仅已核对的施法层、枪口、起跑点返回 true，保留其余主目标挂点。
+        private static bool UsesCasterAtRelease(string stage, string source) => (stage, source) switch
+        {
+            // 取节点触发时的原点。烟尘要留在出发处，瞬移后的命中层仍独立定位。
+            ("c_ravi_skill_03", "ravie_sk3_dash.cfx") or
+            ("c_kaweric_skill_01", "kaweric_skeff_sk1_start.cfx" or "kaweric_skeff_sk1_comeback.cfx") or
+            ("c_cyborg_fire_skill_01" or "c_cyborg_ice_skill_01" or "c_cyborg_wind_skill_01", "eff_cyborg_sk1.cfx") or
+            ("c_cyborg_light_skill_01" or "c_cyborg_dark_skill_01", "eff_cyborg_sk2.cfx") or
+            // 暗安洁莉卡首段前后层与本人轨迹共用六个关键帧，终段治疗特效另按队友分派。
+            ("c_angelica_m_skill_03", "angelica_m_skill_03_01.cfx") or
+            ("c_politis_skill_01", "politis_skeff_sk1_self.cfx") or
+            ("c_kaweric_skill_02", "kaweric_skeff_sk2_self.cfx") or
+            ("c_elphelt_skill_01", "elphelt_skeff_sk1_self.cfx") or
+            ("c_kizunaai_skill_01", "kizuna_skeff_sk1_self.cfx") or
+            ("c_silk_m_skill_03", "silk_m_skill_03_self.cfx") or
+            ("c_tywin_skill_03", "tywin_eff_sk3_self.cfx") or
+            ("m_banshee_fire_skill_02" or "c_banshee_fire_c_skill_02", "banshee_skill_03_self.cfx") or
+            ("c_cyborg_ice_skill_02" or "c_cyborg_light_skill_02", "eff_cyborg_sk4_self.cfx") or
+            ("c_baal_skill_01" or "c_baal_m_skill_01", "baal_sezan_eff_casting.cfx" or "baal_sezan_eff_casting_b.cfx") or
+            ("c_baal_skill_02" or "c_baal_m_skill_02", "baal_sezan_eff_casting2.cfx" or "baal_sezan_eff_casting_b.cfx") => true,
+            _ => false
+        };
 
         private bool SharesCasterMotion(JObject effect, string source)
         {
@@ -1713,6 +1875,13 @@ namespace AstralOath.Client.BattleScene
                 if (primitives == null) return;
             }
 
+            // V32 980.69 秒仅剩右侧单个敌人，前后两层火圈仍以战场底线中点为圆心。
+            if (!location.HasValue && IsAraminthaFloor(source))
+            {
+                Vector3 floor = worldRoot.position + Vector3.down * (216f * SourcePixel);
+                SpawnAt(() => floor, caster, false);
+                return;
+            }
             if (!location.HasValue)
             {
                 if (!camera && !effectObject)
@@ -1735,7 +1904,9 @@ namespace AstralOath.Client.BattleScene
                 // 已识别的屏幕背景和前景在独立域内排序，不与角色相对位置的刀光、主特效混排。
                 bool absolute = IsConcertFinale(source) || IsRaviImpact(source) || key is "effect/celine_skill3_3_bg.cfx" or "effect/celine_skill2_bg.cfx"
                     or "effect/politis_skeff_sk3_2_f.cfx" or "effect/haste_m_sk3_bg_b.cfx"
-                    or "effect/tenebria_m_sk3_pat.cfx"
+                    or "effect/haste_m_sk3_down.cfx" or "effect/haste_m_sk3_spider.cfx"
+                    or "effect/haste_m_sk3_boom.cfx" or "effect/haste_m_sk3_boom_parti.cfx"
+                    or "effect/tenebria_m_sk3_pat.cfx" or "effect/spear_light_c_skill3-3_text2.cfx"
                     or "effect/surin_m_skill_03_final.cfx" or "effect/baal_sezan_m_skill_03_cusion.cfx";
                 var domain = absolute ? (cache.ScreenLayers ??= new SourceLayerOrder()) : cache.Layers;
                 links.EnableLayersWithSourcePlanes(domain,domain.CreateOwner(root,null,new SourceLayerAnchor(0,65,3000),WarnSource),
@@ -1843,18 +2014,47 @@ namespace AstralOath.Client.BattleScene
 
             Vector3 Position(BattlePreviewActor anchor)
             {
-                if (!anchor.TryGetPresentationAnchor(anchorName, out var position))
+                // 目标独立求点，优先保留原 center。拉斯等没有 center 的角色用受击挂点，整队效果仍逐人取均值。
+                if (!anchor.TryGetPresentationAnchor(anchorName, out var position) &&
+                    !(anchorName == "center" && (location is 2 or 42) &&
+                      (key is "effect/tamarinne_t_skill_01_target.cfx" or "effect/banshee_fire_c_skill3_1_target.cfx" or
+                          "effect/banshee_fire_c_skill3_2_target.cfx") && anchor.TryGetPresentationAnchor("target", out position)))
                     WarnSource($"CFX '{key}' locationParam '{anchorName}' is unavailable on '{anchor.name}'. Using the visual actor origin.");
-                // 锤击仅移动受击者的模型，位置 6 的火柱和命中闪光以当前模型取点，不能落回原队列。
-                if (currentPresentationId == "c_corvus_m_skill_03" && location == 6 &&
+                // 锤击与盾击只位移受击模型。位置 6 的地面层和命中闪光在生成时应取当前模型坐标。
+                if ((currentPresentationId is "c_corvus_m_skill_03" or "c_krau_skill_02") && location == 6 &&
                     string.IsNullOrEmpty(anchorName) && anchor.PresentationRenderer)
                     position = anchor.PresentationRenderer.transform.position;
                 if (hit) position.y = anchor.Bounds.center.y;
                 return position;
             }
 
+            // anchor 为原始空间挂点。仅缺省位置且双层均为 997–999 的群攻收尾余波返回队列最前角色，空间参数仍用原挂点。
+            BattlePreviewActor ForegroundAnchor(BattlePreviewActor anchor)
+            {
+                if (location != 5 || layerContext == null || layerContext["location"] != null || layerContext["globalZ"] != null ||
+                    !string.IsNullOrEmpty(anchorName) || !caster || targets == null || targets.Length < 2 ||
+                    primitives.Count != 2 || primitives[0] is not JObject wash || primitives[1] is not JObject sparks ||
+                    (string)wash["format"] != "spine" || (string)sparks["format"] != "particle" ||
+                    wash["attach"] != null || sparks["attach"] != null ||
+                    Number(wash, "globalZ") is not (997f or 998f or 999f) ||
+                    Number(sparks, "globalZ") is not (997f or 998f or 999f))
+                    return anchor;
+
+                // 继承的仅是绘制顺序，避免队列下方的单个角色穿透全队余波。
+                var front = caster;
+                foreach (var unit in targets)
+                {
+                    if (!unit || !unit.PresentationRenderer) continue;
+                    if (unit.FacingDirection == caster.FacingDirection) return anchor;
+                    if (!front.PresentationRenderer || unit.PresentationRenderer.sortingOrder > front.PresentationRenderer.sortingOrder)
+                        front = unit;
+                }
+                return front;
+            }
+
             void SpawnAt(Func<Vector3> position, BattlePreviewActor anchor, bool follow)
             {
+                var drawAnchor = ForegroundAnchor(anchor);
                 Vector2 variation = new Vector2(Sample(-spread.x, spread.x), Sample(-spread.y, spread.y));
                 var links = new CfxLinkGroup(primitives.OfType<JObject>(), WarnSource); cfxLinks.Add((effectId, links));
                 // Violet and Celine keep their final impacts visible over the white cut.
@@ -1869,7 +2069,7 @@ namespace AstralOath.Client.BattleScene
                 var owner = flash
                     ? cache.Layers.CreateOwner(flash, () => flash,
                         new SourceLayerAnchor(flash.sortingLayerID, flash.sortingOrder, flash.sharedMaterial.renderQueue), WarnSource)
-                    : cache.Layers.CreateOwner(anchor, () => anchor ? anchor.PresentationRenderer : null,
+                    : cache.Layers.CreateOwner(drawAnchor, () => drawAnchor ? drawAnchor.PresentationRenderer : null,
                         new SourceLayerAnchor(0, 55, 3000), WarnSource);
                 links.EnableLayersWithSourcePlanes(cache.Layers, owner, layerContext, false,
                     cinematic == null ? null : new Func<float, Renderer, Func<Material, bool>, SourceLayerAnchor?>(ResolveEffectPlane));
@@ -1894,7 +2094,8 @@ namespace AstralOath.Client.BattleScene
                     float side = caster.FacingDirection;
                     QueueCfx(time + Seconds(part, "delay"), links, () => {
                         if (!links.Canceled) SpawnOwned(key, part, position, anchor, scale, offset + variation, side, follow,
-                            modelTimeline: modelTimeline, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork, links: links);
+                            modelTimeline: modelTimeline, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork,
+                            links: links, drawAnchor: drawAnchor);
                     });
                 }
             }
@@ -1949,7 +2150,8 @@ namespace AstralOath.Client.BattleScene
             SpawnOwned(key, part, position, anchor, scale, offset, side, follow, screenOrder, modelTimeline, disableAutoFlipX, fixedArtwork, effectObject, null);
         private void SpawnOwned(string key, JObject part, Func<Vector3> position, BattlePreviewActor anchor, float scale,
             Vector2 offset, float side, bool follow, int? screenOrder = null, bool modelTimeline = false,
-            bool disableAutoFlipX = false, bool fixedArtwork = false, Transform effectObject = null, CfxLinkGroup links = null)
+            bool disableAutoFlipX = false, bool fixedArtwork = false, Transform effectObject = null, CfxLinkGroup links = null,
+            BattlePreviewActor drawAnchor = null)
         {
             if (links != null) { links.Resolve(part, out _, out bool expired); if (expired) return; }
             string source = (string)part["source"];
@@ -1972,8 +2174,9 @@ namespace AstralOath.Client.BattleScene
             if (key == "effect/tenebria_skill_03.cfx" &&
                 source is "tenebria_skill_03_up_moon" or "tenebria_skill_03_up_wave" or "tenebria_skill_03_up_doom_L")
                 size *= 720f / 1080f;
+            var orderRenderer = drawAnchor && drawAnchor != anchor ? drawAnchor.PresentationRenderer : renderer;
             int order = screenOrder ??
-                ((renderer ? renderer.sortingOrder : 55) + (int)Mathf.Sign(Number(part, "globalZ", 1f)) * 2);
+                ((orderRenderer ? orderRenderer.sortingOrder : 55) + (int)Mathf.Sign(Number(part, "globalZ", 1f)) * 2);
             var group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX " + key.Substring(EffectPath.Length))).transform;
             group.SetParent(effectObject ? effectObject : root, false);
             if (modelOnly) group.gameObject.layer = root.gameObject.layer;
@@ -1986,6 +2189,9 @@ namespace AstralOath.Client.BattleScene
                 translation.x -= 137.35f * SourcePixel * size * visualFacing;
             group.localRotation = Quaternion.Euler(0f, 0f, -Number(part, "rotate") * visualFacing);
             var partScale = new Vector3(Number(part, "scaleX", 1f), Number(part, "scaleY", 1f), 1f);
+            // 独立粒子的发射范围和速度属于局部空间。已挂骨骼的图层继承宿主朝向，不再翻转。
+            if (format == "particle" && string.IsNullOrEmpty((string)part["attach"]))
+                partScale.x *= visualFacing;
             Vector3 viewportAnchor = default;
             UpdatePosition(true);
             try

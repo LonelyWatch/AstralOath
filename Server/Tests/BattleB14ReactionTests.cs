@@ -223,6 +223,24 @@ public sealed class BattleB14ReactionTests
         Assert.Equal(sealedOwner, result.Events.Any(x => x.Origin == BattleActionOrigin.Counter && x.SourceId == "enemy"));
     }
 
+    // version 为 uint 规则版本。返回 void。用拉斯的指定夹攻验证魔勒只反击一次，反击后的额外技能仍按独立来源结算。
+    [Theory]
+    [InlineData(45u)]
+    [InlineData(BattlePreviewFactory.RulesVersion)]
+    public void MortRespondsToRasDualAttackOnceWhileOldBattlesRetainTheirOrder(uint version)
+    {
+        var match = Encounter("c1104", enemyFirst: true, version: version, tune: data =>
+            data.effects.Single(row => row.operation == "counter_any_ally").chanceBp = 10000);
+        var actions = Cast(match, "c1001.s2", "ally").Events.Where(e => e.Kind == BattleFlowEventKind.Action).ToArray();
+        Assert.Equal(new[] { ("enemy", BattleActionOrigin.Primary), ("other", BattleActionOrigin.DualAttack) },
+            actions.Take(2).Select(e => (e.SourceId, e.Origin)));
+        var counters = actions.Where(e => e.Origin == BattleActionOrigin.Counter).ToArray();
+        Assert.Equal(version == 45 ? new[] { "other", "enemy" } : new[] { "enemy" }, counters.Select(e => e.TargetId));
+        Assert.All(counters, e => Assert.Equal("c1104.s1", e.SkillId));
+        var support = Assert.Single(actions, e => e.SkillId == "c1104.s4" && e.Origin == BattleActionOrigin.ExtraAttack);
+        Assert.True(support.Sequence > counters[0].Sequence);
+    }
+
     [Fact]
     public void AreaAttackOnlyGrantsOneCounterEvenWithASecondSource()
     {
@@ -266,6 +284,33 @@ public sealed class BattleB14ReactionTests
         var result = Cast(m, "c1001.s1", "ally");
         Assert.Equal(!sealedOwner, result.Events.Any(x => x.SkillId == "c5050.s4"));
         Assert.Equal(sealedOwner ? 0 : 1, m.Snapshot.GetUnit("hero").GetCooldown("c5050.s2"));
+    }
+
+    // version 为战斗规则版本，provoked 表示攻击前是否已受挑衅。返回 void，验证反击不能倒推原攻击的条件。
+    [Theory]
+    [InlineData(BattlePreviewFactory.RulesVersion, false)]
+    [InlineData(BattlePreviewFactory.RulesVersion, true)]
+    [InlineData(BattlePreviewFactory.LegacyReactionRulesVersion, false)]
+    [InlineData(BattlePreviewFactory.LegacyReactionRulesVersion, true)]
+    public void CounterProvokeOnlyQualifiesAnAlreadyProvokedAttackForShuffle(uint version, bool provoked)
+    {
+        var m = Encounter("c5050", enemyFirst: true, version: version, tune: data =>
+        {
+            var row = data.effects.Single(e => e.skillId == "c5050.s1" && e.operation == "apply_status");
+            row.operation = "apply_status_unresistable";
+            row.chanceBp = 10000;
+        });
+        if (provoked) Seed(m, "enemy", BattleStatusKind.Provoke, 2, source: "hero");
+        Seed(m, "hero", BattleStatusKind.Counter, 2, 10000);
+        var result = Cast(m, "c1001.s1", "hero");
+        var counter = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Action &&
+            e.Origin == BattleActionOrigin.Counter && e.SkillId == "c5050.s1");
+        Assert.Contains(result.Events, e => e.Sequence > counter.Sequence && e.Kind == BattleFlowEventKind.StatusApplied &&
+            e.StatusKind == BattleStatusKind.RedirectedProvoke && e.TargetId == "enemy");
+        var shuffles = result.Events.Where(e => e.Kind == BattleFlowEventKind.Action && e.SkillId == "c5050.s4").ToArray();
+        Assert.Equal(provoked ? 1 : 0, shuffles.Length);
+        Assert.Equal(provoked ? 1 : 0, result.Snapshot.GetUnit("hero").GetCooldown("c5050.s2"));
+        if (provoked) Assert.Equal(version > BattlePreviewFactory.LegacyReactionRulesVersion, shuffles[0].Sequence > counter.Sequence);
     }
 
     [Fact]

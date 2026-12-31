@@ -80,20 +80,42 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         return rules.Level(Convert.ToInt64(await q.ExecuteScalarAsync(ct)));
     }
 
-    /// <summary>取得所有已首通关卡，连胜中断不会撤销首通。参数 db（MySqlConnection）为连接，tx（MySqlTransaction）为读取事务，
-    /// owner（string）为玩家 ID，ct（CancellationToken）用于取消。返回 Task&lt;HashSet&lt;string&gt;&gt;，完成后取得关卡 ID 集合。</summary>
-    private static async Task<HashSet<string>> ClearedStages(MySqlConnection db,MySqlTransaction tx,string owner,CancellationToken ct)
+    /// <summary>db（MySqlConnection）和 tx（MySqlTransaction）提供同一读快照，owner（string）是玩家编号，
+    /// stages（DungeonStage[]）为当前关卡目录，ct（CancellationToken）控制取消。
+    /// 返回 Task，完成时提供已首通关卡集合与各副本类型的最近挑战关卡集合。</summary>
+    private static async Task<(HashSet<string> Cleared, HashSet<string> Recent)> StageHistory(
+        MySqlConnection db, MySqlTransaction tx, string owner, DungeonStage[] stages, CancellationToken ct)
     {
-        using var query=Sql(db,tx,owner,
-            "SELECT DISTINCT stage_id FROM dungeon_battle WHERE "+Scope+" AND outcome=@victory AND abandoned=0",
-            ("@victory",(int)BattleOutcome.AllyVictory));
-        await using var rows=await query.ExecuteReaderAsync(ct);
-        var cleared=new HashSet<string>(StringComparer.Ordinal);
-        while(await rows.ReadAsync(ct))cleared.Add(rows.GetString(0));
-        return cleared;
+        // 只比较实际开局与扫荡的写入时间。结束、放弃、查询回执和幂等重试均不刷新时间。
+        using var query = Sql(db, tx, owner, $"""
+            SELECT stage_id, MAX(created_at), MAX(outcome=@victory AND abandoned=0)
+            FROM dungeon_battle WHERE {Scope} GROUP BY stage_id;
+            SELECT receipt->>'$.stageId' AS stage_id, MAX(created_at), 0
+            FROM dungeon_sweep WHERE {Scope} GROUP BY stage_id;
+            """, ("@victory", (int)BattleOutcome.AllyVictory));
+        await using var rows = await query.ExecuteReaderAsync(ct);
+        var cleared = new HashSet<string>(StringComparer.Ordinal);
+        var latest = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+        do
+        {
+            while (await rows.ReadAsync(ct))
+            {
+                if (rows.IsDBNull(0)) continue;
+                string id = rows.GetString(0);
+                if (rows.GetBoolean(2)) cleared.Add(id);
+                DateTime time = rows.GetDateTime(1);
+                if (time > latest.GetValueOrDefault(id)) latest[id] = time;
+            }
+        } while (await rows.NextResultAsync(ct));
+
+        // 先匹配当前目录再分组，避免已经移除的关卡挤掉仍可用的入口。时间完全相同时采用稳定的目录顺序。
+        var recent = stages.Where(stage => latest.ContainsKey(stage.Id))
+            .GroupBy(stage => stage.TypeId, StringComparer.Ordinal)
+            .Select(group => group.MaxBy(stage => latest[stage.Id])!.Id).ToHashSet(StringComparer.Ordinal);
+        return (cleared, recent);
     }
 
-    /// <summary>读取玩家副本目录、关卡开放条件及扫荡进度。参数 owner（string）为玩家 ID，ct（CancellationToken）用于取消。
+    /// <summary>读取玩家副本目录、最近挑战、关卡开放条件及扫荡进度。参数 owner（string）为玩家 ID，ct（CancellationToken）用于取消。
     /// 返回 Task&lt;object&gt;，完成后取得同一事务中的副本列表和资源快照。</summary>
     internal async Task<object> List(string owner,CancellationToken ct)
     {
@@ -104,14 +126,14 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         var energy=await RankEnergy.Read(db,tx,owner,ct);
         int rank=await Rank(db,tx,owner,ct);
         var progress=await Progress(db,tx,owner,ct);
-        var clearedStages=await ClearedStages(db,tx,owner,ct);
+        var (clearedStages,recent)=await StageHistory(db,tx,owner,current.Catalog.Stages,ct);
         var result=new{current.Revision,rank,energy=energy.Balance,naturalEnergyCap=energy.NaturalCap,
             // 旧客户端仍会比较 sweepRank，最低账号等级代表无额外门槛。
             sweepRank=1,sweepRequiredWins=SweepRequiredWins,sweepLimit=SweepLimit,
             types=current.Catalog.Types,stages=current.Catalog.Stages.Select(s=>new{s.Id,s.TypeId,s.Difficulty,s.DisplayName,
                 s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.EquipmentDropTableId,
                 unlocked=s.UnlockRank<=rank,battleAvailable=s.EnemyRef!=null && current.Enemies.Any(e=>e.Id==s.EnemyRef),
-                cleared=clearedStages.Contains(s.Id),
+                cleared=clearedStages.Contains(s.Id),recent=recent.Contains(s.Id),
                 sweepUnlocked=progress.GetValueOrDefault(s.Id).Unlocked,sweepStreak=progress.GetValueOrDefault(s.Id).Streak,
                 equipmentAvailable=CanDropEquipment(current.Catalog,s)})};
         await tx.CommitAsync(ct);return result;

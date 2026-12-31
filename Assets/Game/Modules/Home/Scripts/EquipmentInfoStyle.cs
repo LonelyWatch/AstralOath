@@ -145,6 +145,62 @@ namespace AstralOath.Client.Home
             Actions(single, false, 0);
         }
 
+        // panel（BindingMap）为背包或装备详情列，item（EquipmentInventoryItem）为当前实例，preview（bool）表示只读预览。
+        // 返回 void，长名称利用标题区换行，长说明保留原字号且仅在原说明框内纵向滚动。
+        internal static void FitMailCopy(BindingMap panel, EquipmentInventoryItem item, bool preview = false)
+        {
+            if (item.IsMailGear && !string.IsNullOrWhiteSpace(item.displayName))
+            {
+                var title = panel.Require<GameText>("name");
+                if (preview && title.GetPreferredValues(title.text,Mathf.Infinity,Mathf.Infinity).x > title.rectTransform.rect.width)
+                {
+                    Box(title.rectTransform, PopupInset + 249, 103, 365, 114);
+                    title.enableWordWrapping = true;
+                    title.enableAutoSizing = true;
+                    title.fontSizeMax = 37;
+                }
+                title.fontSizeMin = 17;
+            }
+            var label = panel.Require<GameText>("description");
+            var content = label.rectTransform;
+            var scroll = content.parent.GetComponent<ScrollRect>();
+            if (scroll && scroll.content != content) scroll = null;
+            var area = scroll ? scroll.viewport : content;
+            float width = area.rect.width, height = area.rect.height;
+            float required = item.IsMailGear && !string.IsNullOrWhiteSpace(item.displayDescription) && width > 0
+                ? Mathf.Ceil(label.GetPreferredValues(label.text, width, Mathf.Infinity).y) : 0;
+            bool overflow = height > 0 && required > height;
+            if (!scroll)
+            {
+                if (!overflow) return;
+                area = (RectTransform)new GameObject("GearDescription", typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect)).transform;
+                area.SetParent(content.parent, false);
+                area.SetSiblingIndex(content.GetSiblingIndex());
+                area.anchorMin = content.anchorMin;
+                area.anchorMax = content.anchorMax;
+                area.pivot = content.pivot;
+                area.sizeDelta = content.sizeDelta;
+                area.anchoredPosition = content.anchoredPosition;
+                content.SetParent(area, false);
+                content.anchorMin = Vector2.up;
+                content.anchorMax = Vector2.one;
+                content.pivot = new Vector2(.5f, 1);
+                scroll = area.GetComponent<ScrollRect>();
+                scroll.viewport = area;
+                scroll.content = content;
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 38;
+            }
+            scroll.StopMovement();
+            scroll.enabled = overflow;
+            area.GetComponent<RectMask2D>().enabled = overflow;
+            label.raycastTarget = overflow;
+            label.overflowMode = overflow ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
+            content.sizeDelta = new Vector2(0, overflow ? required + 2 : height);
+            content.anchoredPosition = Vector2.zero;
+        }
+
         static RectTransform Frame(Image image)
         {
             image.type = Image.Type.Sliced;
@@ -156,6 +212,9 @@ namespace AstralOath.Client.Home
 
         static readonly Color32 Muted = new Color32(152,149,148,255);
 
+        // single、item、rows（BindingMap）分别提供通用样式、当前列和属性行，bag（bool）区分背包，
+        // extra、setTop（float）是高度补偿和套装位置，templateStat（Sprite）为预览主属性图，comparison（bool）区分重铸对比。
+        // 返回 void，排布标题、说明区域、数值与套装，长介绍以视口为边界。
         static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689, Sprite templateStat = null, bool comparison = false)
         {
             float x = bag ? InsetX : PopupInset, y = bag ? InsetY : 0;
@@ -178,7 +237,9 @@ namespace AstralOath.Client.Home
             else Header(grade, name, x, y);
             var description = item.Require<GameText>("description");
             if (!bag) description.gameObject.SetActive(!comparison);
-            Box(description.rectTransform, x + 46, templateStat ? 237 : y + 214, 558, templateStat ? 136 : 90);
+            var scroll = description.transform.parent.GetComponent<ScrollRect>();
+            var bounds = scroll && scroll.content == description.rectTransform ? scroll.viewport : description.rectTransform;
+            Box(bounds, x + 46, templateStat ? 237 : y + 214, 558, templateStat ? 136 : 90);
             Text(description, templateStat ? 34 : 21, templateStat ? new Color32(143,117,116,255) : new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
             description.enableWordWrapping = true;
 

@@ -618,11 +618,11 @@ namespace AstralOath.Client.Tests
             var state = JObject.FromObject(match.Snapshot, serializer);
             var events = JArray.FromObject(match.OpeningEvents, serializer);
             var gallery = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
-            var ids = new[] { "efm01", "efr02" };
+            var ids = new[] { "efm01", "efr02", "efa08" };
             foreach (var id in ids)
             {
                 var cue = JObject.FromObject(BattleDualAttackTimingTests.Event(BattleFlowEventKind.ArtifactTriggered,
-                    "ally-1", id, null, BattleActionOrigin.Primary, target: "ally-1"), serializer);
+                    "ally-1", id, null, BattleActionOrigin.Primary, amount: id == "efa08" ? 3 : 0, target: "ally-1"), serializer);
                 cue["sequence"] = events.Count + 1;
                 events.Add(cue);
             }
@@ -658,7 +658,7 @@ namespace AstralOath.Client.Tests
                 foreach (var id in ids)
                 {
                     var entry = gallery.Find(id);
-                    var caption = words.GetComponentsInChildren<GameText>(true).Single(t => t.text == entry.template.Name);
+                    var caption = words.GetComponentsInChildren<GameText>(true).Single(t => t.text == entry.template.Name + (id == "efa08" ? "x3" : ""));
                     var icon = caption.transform.parent.GetComponentInChildren<UnityEngine.UI.Image>(true);
                     Assert.That(icon.isActiveAndEnabled, Is.True, id);
                     Assert.That(icon.sprite, Is.SameAs(entry.combatIcon), id);

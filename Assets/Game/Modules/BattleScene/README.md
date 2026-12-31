@@ -1,5 +1,11 @@
 # BattleScene
 
+## 行动交接与反馈
+
+`BattleSkillPresentation` 负责攻击动作、待机回接和镜头恢复，`BattleCinematicStage` 按当前舞台及敌我方向计算取景。区分双方同框、施法者主动出画与目标特写。仅在指定特写内收起施法者连同影子，随布局重置恢复，不改命中目标或服务端事件。跟改镜头时用 `BattleCameraRulesTests` 和 `BattleStageContactTests` 分别复查两个朝向、宽屏和末击到待机的交接点。
+
+`BattleOnlineSession` 按结算记录播放，反击和追击等候动作交接。额外回合特效在最后命中后跟随角色，完成后再交还操作权。当前行动者资源显示读取对应快照。被动触发的浮字只显示技能名，神器保留图标，可叠层效果附当前层数。竞技场退出确认使用 Common 的 `ConfirmationLayout`，取消仍停在暂停页。
+
 ## 复活与技能展示
 
 规则 45 起，角色复活时行动条头像先恢复到阵亡前的进度，随后按 `ReadinessChanged` 的绝对读数播放推条。普通行动和跳过行动仍按原流程重置。旧规则的录像与续局保留原显示方式。

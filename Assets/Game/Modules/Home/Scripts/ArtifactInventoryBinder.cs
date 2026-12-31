@@ -572,7 +572,7 @@ namespace AstralOath.Client.Home
             var prompt = ui.Sale;
             var oldTitle = ui.Get<GameText>("ConfirmTitle");
             oldTitle.transform.parent.gameObject.SetActive(!shared);
-            if (shared) HeroInventory.LayoutInventoryPrompt(prompt,pending.Action == "sell");
+            if (shared) ConfirmationLayout.Apply(prompt,pending.Action == "sell");
             prompt.gameObject.SetActive(shared);
             ui.Get<GameButton>("ConfirmShade").targetGraphic.color = new Color(0,0,0,shared ? .96f : .75f);
             DrawSaleRewards(pending.SaleItems);

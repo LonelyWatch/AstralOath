@@ -128,7 +128,7 @@ namespace AstralOath.Client.Dungeons
             }
         }
 
-        /// <summary>无参数，返回 void。按难度显示入门与正式关，切换分类时重置到列表顶部，返回时保留已选关卡。</summary>
+        /// <summary>无参数，返回 void。固定最近挑战，入门与正式关按难度完整保留。切换分类重置列表，返回时保留选中关卡。</summary>
         void PaintStages()
         {
             if (owner == null) return;
@@ -141,56 +141,99 @@ namespace AstralOath.Client.Dungeons
             PaintBackdrop();
             foreach(var entry in typeCards)entry.Value.Require<GameObject>("selected").SetActive(entry.Key==type);
             if (page == null) return;
+            var scroll = view.Get<ScrollRect>("stageScroll");
             if (selectedDifficulty < 0)
             {
-                var scroll = view.Get<ScrollRect>("stageScroll");
                 scroll.StopMovement();
                 scroll.content.anchoredPosition = Vector2.zero;
             }
-            foreach (var stage in page.stages.Where(s => s.typeId == type).OrderBy(s => s.difficulty))
+            var stages = page.stages.Where(s => s.typeId == type).OrderBy(s => s.difficulty).ToArray();
+            var recent = stages.FirstOrDefault(s => s.recent);
+            if (recent != null) PinRecent(scroll, recent);
+            foreach (var stage in stages)
+                BindStage(DungeonUiBits.Clone(view.Get<BindingMap>("stageTemplate"), rows, "Difficulty" + stage.difficulty), stage);
+        }
+
+        // ScrollRect scroll 为难度列表，DungeonStageDto stage 是当前副本最近实际挑战的关卡。
+        // 无返回值。固定卡和滚动区共用原背景，切换分类或离开时恢复原始布局。
+        void PinRecent(ScrollRect scroll, DungeonStageDto stage)
+        {
+            var frame = (RectTransform)scroll.transform;
+            var originalSize = frame.sizeDelta;
+            var originalPosition = frame.anchoredPosition;
+            var row = DungeonUiBits.Clone(view.Get<BindingMap>("stageTemplate"), rows, "RecentStage");
+            var card = (RectTransform)row.transform;
+            card.SetParent(frame.parent, false);
+            card.anchorMin = frame.anchorMin;
+            card.anchorMax = frame.anchorMax;
+            var layout = scroll.content.GetComponent<VerticalLayoutGroup>();
+            card.anchoredPosition = originalPosition + new Vector2(
+                frame.rect.xMin + layout.padding.left - card.rect.xMin, frame.rect.yMax - card.rect.yMax);
+            // 同一行的两栏沿用相同的顶端锚点和基线。标题独立于卡片的按压动画。
+            var heading = UnityEngine.Object.Instantiate(view.Get<GameText>("typeTitle"), frame.parent, false);
+            var titleRoot = heading.gameObject;
+            rows.Add(() => DungeonUiBits.Release(titleRoot));
+            heading.name = "RecentTitle";
+            heading.raycastTarget = false;
+            heading.text = locale.Resolve("dungeon.recentChallenge");
+            heading.rectTransform.anchoredPosition = new Vector2(card.anchoredPosition.x, heading.rectTransform.anchoredPosition.y);
+
+            float reserve = card.rect.height + layout.spacing;
+            frame.sizeDelta = originalSize - Vector2.up * reserve;
+            frame.anchoredPosition = originalPosition - Vector2.up * (.5f * reserve);
+            rows.Add(() =>
             {
-                var row = DungeonUiBits.Clone(view.Get<BindingMap>("stageTemplate"), rows, "Difficulty" + stage.difficulty);
-                bool canEnter = DungeonSelection.CanEnter(stage, page.rank);
-                row.Require<GameText>("title").text = stage.displayName;
-                row.Require<GameText>("cost").text = string.Format(locale.Resolve("dungeon.energy"), stage.energyCost);
-                var gate = row.Require<GameText>("gate");
-                var check = row.Require<Image>("completed");
-                var locked = (RectTransform)row.Require<GameObject>("locked").transform;
-                bool completed = canEnter && stage.cleared;
-                check.gameObject.SetActive(completed);
-                locked.gameObject.SetActive(!canEnter);
-                if (canEnter)
-                    gate.text = locale.Resolve(completed ? "dungeon.completed" : "dungeon.available");
-                else if (page.rank < stage.unlockRank || !stage.unlocked)
-                    gate.text = string.Format(locale.Resolve("dungeon.rankGate"), stage.unlockRank);
-                else
-                    gate.text = locale.Resolve(!stage.equipmentAvailable && (stage.typeId == "equipment" || stage.typeId == "accessory")
-                        ? "dungeon.equipmentPending" : "dungeon.unavailable");
-                if (completed)
-                {
-                    gate.color = check.color;
-                    gate.rectTransform.anchoredPosition = Vector2.up * (check.rectTransform.anchoredPosition.y + 1.35f);
-                }
-                if (!canEnter || completed)
-                {
-                    var marker = completed ? check.rectTransform : locked;
-                    var label = gate.rectTransform;
-                    float inset = marker.localPosition.x + marker.rect.xMax + (completed ? 5.7f : 8f) - (label.localPosition.x + label.rect.xMin);
-                    label.offsetMin += Vector2.right * Mathf.Max(0, inset);
-                }
-                row.Require<GameObject>("selected").SetActive(stage.difficulty == selectedDifficulty);
-                var button = row.Require<GameButton>("button");
-                button.KeepBrightnessWhenDisabled = true;
-                button.interactable = canEnter; button.BlockedFeedback = true;
-                button.Bind(rows, async token =>
-                {
-                    if (entering || !DungeonSelection.CanEnter(stage, page.rank)) return;
-                    selectedDifficulty = stage.difficulty;
-                    entering = true;
-                    try { await ready(stage, token); }
-                    finally { entering = false; }
-                }, () => canEnter && !entering);
+                if (!frame) return;
+                frame.sizeDelta = originalSize;
+                frame.anchoredPosition = originalPosition;
+            });
+            BindStage(row, stage);
+        }
+
+        // BindingMap row 为普通或固定关卡卡片，DungeonStageDto stage 是当前目录中的关卡。
+        // 无返回值。共用解锁、完成、消耗、选中及进入备战逻辑，不在点选时写入挑战历史。
+        void BindStage(BindingMap row, DungeonStageDto stage)
+        {
+            bool canEnter = DungeonSelection.CanEnter(stage, page.rank);
+            row.Require<GameText>("title").text = stage.displayName;
+            row.Require<GameText>("cost").text = string.Format(locale.Resolve("dungeon.energy"), stage.energyCost);
+            var gate = row.Require<GameText>("gate");
+            var check = row.Require<Image>("completed");
+            var locked = (RectTransform)row.Require<GameObject>("locked").transform;
+            bool completed = canEnter && stage.cleared;
+            check.gameObject.SetActive(completed);
+            locked.gameObject.SetActive(!canEnter);
+            if (canEnter)
+                gate.text = locale.Resolve(completed ? "dungeon.completed" : "dungeon.available");
+            else if (page.rank < stage.unlockRank || !stage.unlocked)
+                gate.text = string.Format(locale.Resolve("dungeon.rankGate"), stage.unlockRank);
+            else
+                gate.text = locale.Resolve(!stage.equipmentAvailable && (stage.typeId == "equipment" || stage.typeId == "accessory")
+                    ? "dungeon.equipmentPending" : "dungeon.unavailable");
+            if (completed)
+            {
+                gate.color = check.color;
+                gate.rectTransform.anchoredPosition = Vector2.up * (check.rectTransform.anchoredPosition.y + 1.35f);
             }
+            if (!canEnter || completed)
+            {
+                var marker = completed ? check.rectTransform : locked;
+                var label = gate.rectTransform;
+                float inset = marker.localPosition.x + marker.rect.xMax + (completed ? 5.7f : 8f) - (label.localPosition.x + label.rect.xMin);
+                label.offsetMin += Vector2.right * Mathf.Max(0, inset);
+            }
+            row.Require<GameObject>("selected").SetActive(stage.difficulty == selectedDifficulty);
+            var button = row.Require<GameButton>("button");
+            button.KeepBrightnessWhenDisabled = true;
+            button.interactable = canEnter; button.BlockedFeedback = true;
+            button.Bind(rows, async token =>
+            {
+                if (entering || !DungeonSelection.CanEnter(stage, page.rank)) return;
+                selectedDifficulty = stage.difficulty;
+                entering = true;
+                try { await ready(stage, token); }
+                finally { entering = false; }
+            }, () => canEnter && !entering);
         }
 
         Task Back() => entering ? Task.CompletedTask : category == null ? back() : SwitchCategory(null);

@@ -66,7 +66,8 @@ internal sealed class DungeonBattle
         // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules=new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.ResetRevivalReadinessRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.LegacyReactionRulesVersion,
+            BattlePreviewFactory.ResetRevivalReadinessRulesVersion,
             BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
             BattlePreviewFactory.SharedDamageLimitRulesVersion, BattlePreviewFactory.ImmediateRevivalRulesVersion
         }.ToDictionary(version=>HashRules(version,BattleAiPolicy.DungeonTargetingVersion),StringComparer.Ordinal);

@@ -63,6 +63,8 @@ internal sealed class MailEventHub
 
 internal static class MailEventStream
 {
+    // HttpContext h 为请求，ArenaStore auth 复核登录，MailStore store 读取邮箱，MailEventHub hub 提供订阅。
+    // CancellationToken ct 为客户端取消信号。返回 Task，定时心跳期间验证订阅者的身份并在断线时取消订阅。
     internal static async Task Stream(HttpContext h, ArenaStore auth, MailStore store, MailEventHub hub, CancellationToken ct)
     {
         h.Response.Headers.CacheControl = "no-store";
@@ -101,23 +103,28 @@ internal static class MailEventStream
             h.Response.ContentType = "application/x-ndjson";
             if (!await Send("sync", version))
                 return;
+            // 消息到达不能不断推迟心跳。按单调时钟排期，活跃日期始终取自摘要所在事务的数据库时钟。
+            long due = Environment.TickCount64 + 15000;
             while (!ct.IsCancellationRequested)
             {
-                using var heartbeat = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                heartbeat.CancelAfter(TimeSpan.FromSeconds(15));
-                string kind = "mail";
+                string kind;
                 long next;
-                try
+                long remaining = due - Environment.TickCount64;
+                if (remaining > 0)
                 {
-                    next = await sub.Channel.Reader.ReadAsync(heartbeat.Token);
-                    if (next <= version)
-                        continue;
+                    using var heartbeat = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    heartbeat.CancelAfter(TimeSpan.FromMilliseconds(remaining));
+                    try { next = await sub.Channel.Reader.ReadAsync(heartbeat.Token); }
+                    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { continue; }
+                    if (next <= version) continue;
+                    kind = "mail";
                 }
-                catch (OperationCanceledException)when (!ct.IsCancellationRequested)
+                else
                 {
                     kind = "heartbeat";
                     if ((await auth.Authenticate(h.Request.Headers.Authorization.ToString(), ct))?.Id != player.Id) break;
                     next = (await store.ReadSummary(player.Id, ct)).Version;
+                    due = Environment.TickCount64 + 15000;
                 }
 
                 version = Math.Max(version, next);

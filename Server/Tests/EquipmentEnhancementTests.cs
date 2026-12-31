@@ -135,6 +135,103 @@ public sealed class EquipmentEnhancementTests
         Assert.DoesNotContain(result.After.Substats, s => s.Kind is "attack" or "defense" or "defensePct");
     }
 
+    // 以确定性分位点检验已有词条的增量，同时锁定未加权的初始掉落分布。
+    [Theory]
+    [InlineData(15, 400, 400)]
+    [InlineData(16, 500, 400)]
+    [InlineData(35, 500, 500)]
+    [InlineData(36, 600, 500)]
+    [InlineData(55, 600, 600)]
+    [InlineData(56, 700, 600)]
+    [InlineData(77, 700, 700)]
+    [InlineData(78, 800, 700)]
+    [InlineData(99, 800, 800)]
+    public void EnhancementFavorsLargerValuesWhileInitialRollsKeepTheirWeights(int percentile, int gain, int initial)
+    {
+        var step = SingleMilestone(EpicWeapon(), 3, 0, bound => bound * percentile / 100);
+        Assert.False(step.Added);
+        Assert.Equal("healthPct", step.Kind);
+        Assert.Equal(gain, step.After - step.Before);
+        Assert.Equal(initial, EquipmentEnhancementEngine.RollValue(85, "epic", "healthPct", bound => bound * percentile / 100));
+    }
+
+    // 稀有装备在 +9 新增副属性也属于强化，不能误用初始装备掉落权重。
+    [Fact]
+    public void NewlyUnlockedSubstatsUseEnhancementWeightsAndPreserveTheInitialTier()
+    {
+        var item = EpicWeapon() with { Grade = "rare", Substats = [new("healthPct", 400), new("speed", 2)] };
+        var available = EquipmentEnhancementEngine.LegalSubstats(item.Slot, item.MainStat.Kind)
+            .Except(item.Substats.Select(stat => stat.Kind)).ToArray();
+        var step = SingleMilestone(item, 9, Array.IndexOf(available, "attackPct"), bound => bound * 35 / 100);
+        Assert.True(step.Added);
+        Assert.Equal("attackPct", step.Kind);
+        Assert.Equal(500, step.After);
+        Assert.Equal(400, EquipmentEnhancementEngine.RollValue(85, "rare", "attackPct", bound => bound * 35 / 100));
+    }
+
+    // 单档速度仍按原权重调用一次随机函数，不改变后续里程碑的随机序列。
+    [Fact]
+    public void FixedStatTierKeepsItsValueAndDrawBound()
+    {
+        var step = SingleMilestone(EpicWeapon() with { ItemLevel = 30 }, 3, 1, bound =>
+        {
+            Assert.Equal(1, bound);
+            return 0;
+        });
+        Assert.Equal("speed", step.Kind);
+        Assert.Equal(2, step.After - step.Before);
+    }
+
+    // 逐组核验原分位点前一格，覆盖固定攻击、防御、生命等非百分比词条及稀有末档。
+    [Fact]
+    public void AllVariableTablesReduceMinimumAndRaiseMaximumWithoutMovingEndpoints()
+    {
+        foreach (var group in EquipmentEnhancementSource.Rolls().GroupBy(row => (row.ItemLevel, row.Grade, row.Family)))
+        {
+            var (level, grade, family) = group.Key;
+            string kind = family switch
+            {
+                "percent" => "healthPct", "crit_chance_percent" => "critChanceBp",
+                "crit_damage_percent" => "critDamageBp", _ => family
+            };
+            int unit = family.EndsWith("percent", StringComparison.Ordinal) ? 100 : 1;
+            var first = group.MinBy(row => row.Value)!;
+            var last = group.MaxBy(row => row.Value)!;
+            int total = group.Sum(row => row.Weight);
+            int Draw(Func<int, int> pick) =>
+                EquipmentEnhancementEngine.RollValue(level, grade, kind, pick, enhancing: true);
+            Assert.Equal(first.Value * unit, Draw(_ => 0));
+            Assert.Equal(last.Value * unit, Draw(bound => bound - 1));
+            if (first.Value == last.Value) continue;
+
+            // 取严格小于旧分界的最后一张票，避免稀有末档的整数舍入误差。
+            int JustBelow(int cutoff) => Draw(bound => (int)(((long)cutoff * bound - 1) / total));
+            // 配表允许多行落在同一档，例如 85 级稀有百分比的 4% 占两行。
+            int low = group.Where(row => row.Value == first.Value).Sum(row => row.Weight);
+            int high = group.Where(row => row.Value == last.Value).Sum(row => row.Weight);
+            Assert.True(JustBelow(low) > first.Value * unit, group.Key.ToString());
+            Assert.Equal(last.Value * unit, JustBelow(total - high));
+        }
+    }
+
+    // 从里程碑前一经验开始，只消耗一次成功判定、一次词条选择和一次取值。
+    private static EquipmentEnhancementStep SingleMilestone(OwnedEquipment basis, int level, int index, Func<int, int> value)
+    {
+        var profile = EquipmentEnhancementEngine.Profile(basis)!;
+        var item = basis with { EnhanceLevel = level - 1, Xp = profile.XpThresholds[level] - 1,
+            MainStat = basis.MainStat with { Value = profile.MainValues[level - 1] } };
+        int calls = 0;
+        var result = EquipmentEnhancementEngine.Calculate(item, [new("ma_est1e", 1)], bound => ++calls switch
+        {
+            1 when bound == 10000 => 0,
+            2 => index,
+            3 => value(bound),
+            _ => throw new InvalidOperationException()
+        });
+        Assert.Equal(3, calls);
+        return Assert.Single(result.Steps);
+    }
+
     [Fact]
     public void IneligibleInputsAreRejectedBeforeRandomOrBalancesChange()
     {

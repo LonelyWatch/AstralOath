@@ -9,6 +9,8 @@ namespace AstralOath.Server.Inventory;
 
 internal sealed partial class InventoryStore
 {
+    // string playerId、instanceId 为玩家与装备实例编号，EquipmentEnhancementRequest input 为强化请求，
+    // CancellationToken ct 控制取消。返回 Task<EquipmentEnhancementReceipt>，完成时给出实际强化结果。
     internal async Task<EquipmentEnhancementReceipt> EnhanceEquipment(string playerId, string instanceId,
         EquipmentEnhancementRequest input, CancellationToken ct)
     {
@@ -96,7 +98,11 @@ internal sealed partial class InventoryStore
             await add.ExecuteNonQueryAsync(ct);
         }
         await OperationAudit.Record(connection, tx, "inventory.equipment.enhance", "arena_player", playerId,
-            "inventory_equipment", instanceId, null, ct);
+            "inventory_equipment", instanceId, null, ct,
+            new AuditResult(Slot: item.Slot, GoldSpent: plan.Result.ConsumedGold,
+                Hero: await WearerTemplate(connection, tx, playerId, item.EquippedHeroId, ct),
+                Enhancement: new(item.EnhanceLevel, plan.After.EnhanceLevel),
+                Experience: AuditChange.Between(item.Xp, plan.After.Xp)));
         var items = await ReadEquipmentItems(connection, tx, playerId, null, ct);
         var result = new EquipmentEnhancementReceipt(new EquipmentInventory(capacity, items.Count, version + 1, items,
             await ReadEquipmentEnhancementBalances(connection, tx, playerId, items, ct)), plan.Result);

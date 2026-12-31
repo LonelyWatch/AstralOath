@@ -101,7 +101,8 @@ public sealed class GearBattleTests
     // Isolate equipment from skill modifiers while exercising real owned-hero construction and Submit.
     internal static BattleMatch Duel(string[]? lead = null, string[]? target = null, string[]? helper = null,
         bool area = false, BattleMode mode = BattleMode.Pvp, ulong seed = 17, Action<BattleCatalogData>? edit = null,
-        string? artifact = null, uint rulesVersion = BattlePreviewFactory.RulesVersion, int artifactLevel = 0)
+        string? artifact = null, uint rulesVersion = BattlePreviewFactory.RulesVersion, int artifactLevel = 0,
+        string? defenderArtifact = null)
     {
         var ids = new[] { "lead", "target", "helper" };
         var skills = ids.Select(id => S(id + ".s1", 1, area && id == "lead" ? "all_enemies" : "one_enemy", true)).ToArray();
@@ -126,7 +127,9 @@ public sealed class GearBattleTests
         if (!string.IsNullOrEmpty(item?.HeroClass)) data.heroes[0].heroClass = item.HeroClass;
         var allies = new List<BattleOwnedHero> { Hero("lead", lead, item, artifactLevel) };
         if (helper != null) allies.Add(Hero("helper", helper));
-        var defenders = new List<BattleOwnedHero> { Hero("target", target) };
+        var defense = defenderArtifact == null ? null : AstralOath.Server.Battle.ArtifactCatalogReader.Load().Get(defenderArtifact);
+        if (!string.IsNullOrEmpty(defense?.HeroClass)) data.heroes[1].heroClass = defense.HeroClass;
+        var defenders = new List<BattleOwnedHero> { Hero("target", target, defense, defense == null ? 0 : 30) };
         if (area) defenders.Add(Hero("target", target));
         return BattlePreviewFactory.CreateOwnedDuel("gear", seed, data, allies, defenders, mode: mode, rulesVersion: rulesVersion);
     }
@@ -271,28 +274,66 @@ public sealed class GearBattleTests
         Assert.Equal(7000, result.Snapshot.GetUnit(Lead).CurrentHealth);
     }
 
-    // 参数 kind 指定保护效果，expected 为施法者应得治疗量。返回 void，非攻击、自耗与取消的攻击不能吸血。
+    // kind 为 BattleStatusKind 保护类型，version 为 uint 规则号，expected 为 int 应得治疗量。返回 void，核对吸血与防护原因。
     [Theory]
-    [InlineData(BattleStatusKind.Invincible, 374)]
-    [InlineData(BattleStatusKind.SkillNullifier, 0)]
-    public void LifestealSeparatesInvincibilityFromCancelledDamage(BattleStatusKind kind, int expected)
+    [InlineData(BattleStatusKind.Invincible, 45u, 374)]
+    [InlineData(BattleStatusKind.SkillNullifier, 45u, 0)]
+    [InlineData(BattleStatusKind.Invincible, BattlePreviewFactory.RulesVersion, 374)]
+    [InlineData(BattleStatusKind.SkillNullifier, BattlePreviewFactory.RulesVersion, 374)]
+    public void LifestealPreservesProtectedHit(BattleStatusKind kind, uint version, int expected)
     {
-        var battle = Duel(["lifesteal"], edit: SetupTurn);
+        var battle = Duel(["lifesteal"], edit: SetupTurn, rulesVersion: version);
         var start = Cast(battle, "lead.s3");
         Assert.DoesNotContain(start.Events, e => e.Kind == BattleFlowEventKind.Healing);
         Seed(battle, Target, kind, 2);
+        Seed(battle, Target, BattleStatusKind.Barrier, 2, 500);
         var result = Cast(battle, "lead.s1", Target);
-        Assert.Equal(0, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage).Amount);
+        var damage = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage);
+        Assert.Equal(0, damage.Amount);
+        Assert.Equal(BattleHitKind.Normal, damage.HitKind);
         Assert.Equal(10000, result.Snapshot.GetUnit(Target).CurrentHealth);
+        Assert.Equal(500, result.Snapshot.GetUnit(Target).Barrier);
         Assert.Equal(5000 + expected, result.Snapshot.GetUnit(Lead).CurrentHealth);
+        Assert.Equal(expected == 0 ? (BattleStatusKind?)null : kind, damage.StatusKind);
+        Assert.Null(result.Snapshot.GetUnit(Target).GetStatus(BattleStatusKind.SkillNullifier));
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.BarrierAbsorbed);
     }
 
-    // 参数 operation 为吸血技能类型。返回 void，验证受保护的两名敌人按两份伤害吸血，伤口仍为零。
+    // version 为 uint 规则号，alsoNullified 为 bool 是否还有技能免伤，expected 为 int 吸血量。返回 void，单独的魔力屏障仍沿用资源规则。
     [Theory]
-    [InlineData("lifesteal")]
-    [InlineData("team_lifesteal")]
-    [InlineData("lowest_health_ally_lifesteal")]
-    public void LifestealSkillsCountEachProtectedTargetOnceAndLeaveInjuryAtZero(string operation)
+    [InlineData(45u, true, 0)]
+    [InlineData(BattlePreviewFactory.RulesVersion, false, 0)]
+    [InlineData(BattlePreviewFactory.RulesVersion, true, 374)]
+    public void NullifierRetainsItsDamageBasisWhenMagicBarrierAlsoTriggers(uint version, bool alsoNullified, int expected)
+    {
+        var battle = Duel(["lifesteal"], rulesVersion: version, edit: data =>
+        {
+            SetupTurn(data);
+            var target = data.heroes.Single(row => row.id == "target");
+            target.resourceKind = "fighting_spirit";
+            target.resourceOpeningGain = target.resourceMaximum = 100;
+            data.effects = [.. data.effects, E("target.s1", 3, "impact", "resource_nullifier", "self", 10)];
+        });
+        Cast(battle, "lead.s3");
+        Seed(battle, Target, BattleStatusKind.MagicBarrier, 2);
+        if (alsoNullified) Seed(battle, Target, BattleStatusKind.SkillNullifier, 2);
+        var result = Cast(battle, "lead.s1", Target);
+        var target = result.Snapshot.GetUnit(Target);
+        Assert.Equal(90, target.Resource.Amount);
+        Assert.Equal(target.MaximumHealth, target.CurrentHealth);
+        Assert.Null(target.GetStatus(BattleStatusKind.SkillNullifier));
+        Assert.Equal(expected, result.Snapshot.GetUnit(Lead).CurrentHealth - 5000);
+    }
+
+    // 参数 operation 为 string 吸血技能类型，protection 为 BattleStatusKind 防护状态。返回 void，验证受保护的两名敌人按两份伤害吸血，伤口仍为零。
+    [Theory]
+    [InlineData("lifesteal", BattleStatusKind.Invincible)]
+    [InlineData("team_lifesteal", BattleStatusKind.Invincible)]
+    [InlineData("lowest_health_ally_lifesteal", BattleStatusKind.Invincible)]
+    [InlineData("lifesteal", BattleStatusKind.SkillNullifier)]
+    [InlineData("team_lifesteal", BattleStatusKind.SkillNullifier)]
+    [InlineData("lowest_health_ally_lifesteal", BattleStatusKind.SkillNullifier)]
+    public void LifestealSkillsCountEachProtectedTargetOnceAndLeaveInjuryAtZero(string operation, BattleStatusKind protection)
     {
         var battle = Duel(["injury"], area: true, edit: data =>
         {
@@ -300,7 +341,7 @@ public sealed class GearBattleTests
             data.effects = [.. data.effects, E("lead.s1", 3, "after_attack", operation, "self", 3000)];
         });
         Cast(battle, "lead.s3");
-        Seed(battle, Target, BattleStatusKind.Invincible, 2);
+        Seed(battle, Target, protection, 2);
         Seed(battle, "enemy-2", BattleStatusKind.Barrier, 2, 6000);
         var result = Cast(battle, "lead.s1", Target);
         Assert.Equal(1123, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Healing).Amount);
@@ -318,6 +359,8 @@ public sealed class GearBattleTests
     [InlineData("efw01", BattleStatusKind.Invincible)]
     [InlineData("efr01", BattleStatusKind.Barrier)]
     [InlineData("efr01", BattleStatusKind.Invincible)]
+    [InlineData("efr01", BattleStatusKind.SkillNullifier)]
+    [InlineData("efw01", BattleStatusKind.SkillNullifier)]
     public void LifestealArtifactsRecoverTheSameAmountThroughProtection(string artifact, BattleStatusKind guard)
     {
         int Healing(bool protect)
@@ -418,6 +461,80 @@ public sealed class GearBattleTests
         Assert.Contains(result.Events, e => e.SkillId == "lead.s2" && e.Origin == BattleActionOrigin.ExtraAttack);
         Assert.Equal(new[] { 2245, 2245, 1871 },
             result.Events.Where(e => e.Kind == BattleFlowEventKind.Damage).Select(e => e.Amount));
+    }
+
+    // 无参数。返回 void。反击强化和埃布利斯同时符合条件时，持有者每次受击只出手一次，另一名队友仍可独立反击。
+    [Fact]
+    public void CounterSourcesShareOneResponsePerHero()
+    {
+        for (ulong seed = 1; seed <= 32; seed++)
+        {
+            var battle = Duel(target: ["counter"], area: true, seed: seed, defenderArtifact: "efk02");
+            Seed(battle, Target, BattleStatusKind.Counter, 2, 10000);
+            Seed(battle, "enemy-2", BattleStatusKind.Counter, 2, 10000);
+            var result = Cast(battle, "lead.s1", Target);
+            var counters = result.Events.Where(e => e.Kind == BattleFlowEventKind.Action && e.Origin == BattleActionOrigin.Counter);
+            Assert.Equal(new[] { Target, "enemy-2" }, counters.Select(e => e.SourceId).OrderBy(id => id));
+            Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SourceId == Target);
+        }
+    }
+
+    // forced 是 bool，是否由技能指定夹攻。返回 void。主攻与夹攻满足同一反击条件时，应先打完夹攻并只反击主攻者一次。
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DualAndPrimaryShareOneCounterWithPriorityForTheInitiator(bool forced)
+    {
+        var battle = Duel(helper: [], edit: data =>
+        {
+            data.skills = [.. data.skills, S("target.s2", 2, "passive"), S("helper.s2", 2, "passive")];
+            data.effects = [.. data.effects, E("target.s2", 1, "on_ally_attacked", "counter_any_ally", "self", 1),
+                E("helper.s2", 1, "passive", "passive_dual_chance", "self", 10000)];
+            if (forced)
+                data.effects = [.. data.effects, E("lead.s1", 3, "after_attack", "force_dual_exclusive", "self")];
+        });
+        Seed(battle, Lead, BattleStatusKind.Counter, 2, 10000);
+        Seed(battle, Helper, BattleStatusKind.Counter, 2, 10000);
+        var actions = Cast(battle, "lead.s1", Target).Events.Where(e => e.Kind == BattleFlowEventKind.Action).ToArray();
+        Assert.Equal(new[] { BattleActionOrigin.Primary, BattleActionOrigin.DualAttack, BattleActionOrigin.Counter },
+            actions.Select(e => e.Origin));
+        Assert.Equal(Lead, actions.Last().TargetId);
+    }
+
+    // 无参数，返回 void。主攻命中但夹攻未命中时，闪避反击只选夹攻者。
+    [Fact]
+    public void EvasionCounterSelectsTheOnlyMissedAttacker()
+    {
+        var battle = Duel(helper: [], edit: data =>
+        {
+            data.skills = [.. data.skills, S("target.s3", 3, "self")];
+            data.effects = [.. data.effects, E("lead.s1", 3, "after_attack", "force_dual_exclusive", "self"),
+                E("helper.s1", 3, "impact", "forced_miss", "self", 1),
+                E("target.s3", 1, "impact", "ready_evasion_counter", "self", 1)];
+        });
+        var result = Cast(battle, "lead.s1", Target);
+        var counter = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Action && e.Origin == BattleActionOrigin.Counter);
+        Assert.Equal(Helper, counter.TargetId);
+    }
+
+    // suppressed 为 bool，是否禁止反击。返回 void。两位受击者分别反击后才结算受击型追加，禁止反击不会拦截追加。
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DefensiveExtrasFollowCountersAndNeverStartASecondCounterChain(bool suppressed)
+    {
+        var battle = Duel(area: true, edit: data =>
+        {
+            data.skills = [.. data.skills, S("target.s2", 2, "passive")];
+            data.effects = [.. data.effects, E("target.s2", 1, "after_received_aoe", "trigger_skill", "attacker", 1)];
+            if (suppressed) data.effects = [.. data.effects, E("lead.s1", 3, "impact", "suppress_counter", "self", 1)];
+        });
+        Seed(battle, Lead, BattleStatusKind.Counter, 2, 10000);
+        Seed(battle, Target, BattleStatusKind.Counter, 2, 10000);
+        Seed(battle, "enemy-2", BattleStatusKind.Counter, 2, 10000);
+        var actions = Cast(battle, "lead.s1", Target).Events.Where(e => e.Kind == BattleFlowEventKind.Action).Skip(1);
+        Assert.Equal(Enumerable.Repeat(BattleActionOrigin.Counter, suppressed ? 0 : 2)
+            .Concat(Enumerable.Repeat(BattleActionOrigin.ExtraAttack, 2)), actions.Select(e => e.Origin));
     }
 
     // Match each roll against the engine's existing chance paths using identical seeds.

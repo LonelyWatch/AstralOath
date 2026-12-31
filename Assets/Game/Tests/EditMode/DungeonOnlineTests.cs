@@ -270,6 +270,12 @@ namespace AstralOath.Client.Tests
         // version 是服务端返回的首帧版本。活跃版本可以续战，后续读帧和提交出招都必须保留首帧版本。返回 void。
         [TestCase(39)]
         [TestCase(40)]
+        [TestCase(41)]
+        [TestCase(42)]
+        [TestCase(43)]
+        [TestCase(44)]
+        [TestCase(45)]
+        [TestCase(46)]
         public void LiveBattlePinsOpeningRules(int version)
         {
             using var fixture = new Fixture();
@@ -287,7 +293,7 @@ namespace AstralOath.Client.Tests
             field.SetValue(session, new HttpClient(handler));
             Assert.That(Invoke(session, "Submit", "skill", "enemy-1", false), Is.True);
             Assert.That((int)handler.Command["rulesVersion"], Is.EqualTo(version));
-            foreach (var next in new[] { 38, 39, 40, 41 }.Where(v => v != version))
+            foreach (var next in Enumerable.Range(38, 10).Where(v => v != version))
             {
                 state["rulesVersion"] = next;
                 var error = Assert.Throws<TargetInvocationException>(() => Invoke(session, "ReadSnapshot", state));
@@ -297,7 +303,7 @@ namespace AstralOath.Client.Tests
 
         // version 为仅录像可用的历史版本或未知版本。实战首帧必须拒绝，返回 void。
         [TestCase(38)]
-        [TestCase(41)]
+        [TestCase(47)]
         public void LiveBattlePinsOpeningRulesRejectUnsupported(int version)
         {
             using var fixture = new Fixture();
@@ -402,6 +408,28 @@ namespace AstralOath.Client.Tests
                 Assert.That(error.InnerException,Is.TypeOf<ArgumentOutOfRangeException>());
             }
             finally {UnityEngine.Object.DestroyImmediate(root);}
+        }
+
+        // commands 为 int 已完成的操作数。返回 void，只有真正入场才展示初始神器，重连快照不得回灌历史提示。
+        [TestCase(0)]
+        [TestCase(2)]
+        public void OnlyFreshSessionsShowOpeningArtifacts(int commands)
+        {
+            using var f = new Fixture();
+            using var session = f.Session();
+            var payload = f.Payload();
+            payload["snapshot"]["lastCommandSequence"] = commands;
+            payload["snapshot"]["lastEventSequence"] = 1;
+            payload["events"] = new JArray(new JObject
+            {
+                ["sequence"] = 1, ["turnNumber"] = 1, ["kind"] = (int)BattleFlowEventKind.ArtifactTriggered,
+                ["sourceId"] = "ally-1", ["targetId"] = "ally-1", ["skillId"] = "efa08", ["amount"] = 3,
+                ["origin"] = (int)BattleActionOrigin.Primary, ["hitKind"] = (int)BattleHitKind.None, ["useSoulBurn"] = false
+            });
+            f.Open(session, payload);
+            var cues = (IReadOnlyList<BattleFlowEvent>)Property(session, "OpeningArtifactEvents");
+            if (commands > 0) Assert.That(cues, Is.Empty);
+            else Assert.That(cues.Single().Amount, Is.EqualTo(3));
         }
 
         [Test] public void DungeonPreservesOpeningNpcActionsInsteadOfSkippingToTheirFinalState()

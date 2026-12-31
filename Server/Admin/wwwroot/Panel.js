@@ -215,10 +215,10 @@ async function render(){
       const data=await request('overview?'+new URLSearchParams({realm}),{signal});
       if(!signal.aborted) dashboard(data);
     }else if(current==='compose'){
-      const catalog=await request('mail/catalog',{signal});
+      const catalog=await loadCatalog(signal);
       if(!signal.aborted) compose(catalog,signal);
     }else if(current==='campaigns'){
-      const [catalog,data]=await Promise.all([request('mail/catalog',{signal}),request('mail/campaigns',{signal})]);
+      const [catalog,data]=await Promise.all([loadCatalog(signal),request('mail/campaigns',{signal})]);
       if(!signal.aborted)campaignList(catalog,data.items,signal);
     }else if(current==='banners'){
       await window.renderBanners({signal,request,$,node,div,text,hint,title,icon,button,field,input,option,number,
@@ -268,7 +268,8 @@ function dashboard({metrics,realms,trend,recent,asOf}){
   }
   const all=link('audit','link inline','查看全部',icon('right'));
   const recentCard=div('card',div('bar',title('最近操作'),all),table([
-    {key:'at',label:'发生时间'},{key:'name',label:'玩家'},{key:'operation',label:'操作'},{key:'subject',label:'关联对象'}
+    {key:'at',label:'发生时间'},{key:'name',label:'玩家'},{key:'detail',label:'操作详情'},
+    {key:'operation',label:'操作'},{key:'subject',label:'关联对象'}
   ],recent));
   $('view').replaceChildren(metricsRow,div('split',plot,div('card',div('bar',title('快捷入口')),actions)),recentCard);
   resize=new ResizeObserver(()=>drawTrend(chart,trend));
@@ -319,6 +320,7 @@ function copyButton(value,short=true){
   return b;
 }
 function cell(key,value,row) {
+  if(key==='detail'||key==='rewards')return text(fmt(value),value==='未记录'?'muted':'operation-detail');
   if(key==='name' && row.playerId) {
     const name=value || String(row.playerId).slice(0,8);
     const b=button(name,()=>profile(row.playerId,row.realm),'user');
@@ -490,9 +492,20 @@ function writeTo(playerId){
   draftTarget=playerId;
   go('compose');
 }
+const gearUi={node,div,text,hint,field,input,option};
+// signal 随本次导航取消。返回当前区服的附件规则和已登记的图片标签，兼容未开放定制的旧服。
+async function loadCatalog(signal){
+  const catalog=await request('mail/catalog',{signal});
+  if(catalog.equipmentRules){
+    const pictures=await request('mail/equipment-icons',{signal});
+    catalog.pictures=Array.isArray(pictures)?pictures:[];
+  }
+  return catalog;
+}
 function rewardList(items){
   if(!items?.length) return hint('无附件');
-  return div('chips',...items.map(i=>text(i.name+' × '+number(i.quantity),'token')));
+  return div('chips',...items.map(i=>i.equipment&&window.mailEquipment.isCustom(i)?
+    window.mailEquipment.preview(gearUi,i):text(i.name+' × '+number(i.quantity),'token')));
 }
 const rewardKinds={currency:'货币',energy:'行动力',material:'材料',hero:'英雄',artifact:'神器',equipment:'装备',bundle:'礼包'};
 // 按服务端目录选择单个奖励。resources (object[]) 是可投递物品，choose (Function) 接收选中的资源。
@@ -522,8 +535,8 @@ function pickReward(resources,choose){
         if(signal.aborted)return;
         $('detail').close();choose(item);
       },'reward-choice');
-      pick.setAttribute('aria-label','选择 '+name+'（'+key+'）');
-      pick.append(text(rewardKinds[kind]||kind,'token'),div('',text(name),hint(key)),icon('right'));
+      pick.setAttribute('aria-label','选择 '+name+(kind==='hero'?'':'（'+key+'）'));
+      pick.append(text(rewardKinds[kind]||kind,'token'),div('',text(name),kind==='hero'?null:hint(key)),icon('right'));
       list.append(pick);
     }
     if(!matches.length)list.append(blank('没有符合条件的物品。请更换类型或关键词。'));
@@ -549,7 +562,9 @@ function pickReward(resources,choose){
 // 返回 object，包含表单、有效天数、模板控件与读取草稿函数。
 function draftEditor(catalog,initial){
   const {letterTypes,senders,templates}=catalog;
-  const resources=catalog.resources.map(r=>r.key==='voucher'?{...r,name:'代金券（RMB）'}:r);
+  const resources=catalog.resources.filter(r=>catalog.equipmentRules||!window.mailEquipment.isCustom(r))
+    .map(r=>r.key==='voucher'?{...r,name:'代金券（RMB）'}:r);
+  const custom=resources.find(window.mailEquipment.isCustom);
   const template=node('select',null,option('自定义邮件',''),...templates.map((t,i)=>option(t.title,i)));
   const sender=node('select',null,...senders.map(s=>option(s.name,s.id)));
   const type=node('select',null,...letterTypes.map(t=>option(t.bulkEligible?'普通邮件 · 可一键领取':'GM 邮件 · 单独领取',t.id)));
@@ -559,6 +574,11 @@ function draftEditor(catalog,initial){
   const rows=div('attachments'),selections=new Map();
   const invalid=div('error');invalid.setAttribute('role','alert');
   const add=button('添加附件',()=>pickReward(resources,attach),'link','add');
+  const createGear=custom?button('定制装备',()=>attach(custom),'','shield'):null;
+  function refreshLimit(){
+    add.disabled=rows.childElementCount>=20;
+    if(createGear)createGear.disabled=add.disabled;
+  }
   // 添加附件选择行。item (object) 为要添加的资源或已有附件，返回 void，最多 20 行。
   function attach(item){
     if(rows.childElementCount>=20)return;
@@ -567,45 +587,56 @@ function draftEditor(catalog,initial){
     const resource=button('',()=>pickReward(resources,select),'reward-selected');
     const maximum=hint(''),row=div('attachment',resource,div('reward-count',quantity,maximum));
     // 以类型和编号定位资源。value (object?) 为空表示原奖励已下架，返回 void，更新数量上限和提示。
-    function select(value){
+    const config=div('gear-config');
+    function select(value,previous){
       invalid.textContent='';
-      selections.set(row,{value,quantity});
+      config.replaceChildren();
+      const editor=window.mailEquipment.isCustom(value)?
+        window.mailEquipment.editor(gearUi,catalog.equipmentRules,catalog.pictures??[],previous):null;
+      if(editor)config.append(editor.group);
+      selections.set(row,{value,quantity,editor});
       const {name,key,kind,maxQuantity}=value??item;
-      resource.setAttribute('aria-label','更换 '+(name||'失效物品')+'（'+key+'）');
+      resource.setAttribute('aria-label','更换 '+(name||'失效物品')+(kind==='hero'?'':'（'+key+'）'));
       resource.replaceChildren(div('',text(value?name:'物品已失效，请更换',value?'':'error'),
-        hint((rewardKinds[kind]||kind)+' · '+key)),icon('search'));
+        hint(editor?'按本区服装备规则定制':(rewardKinds[kind]||kind)+(kind==='hero'?'':' · '+key))),icon('search'));
       quantity.disabled=!value;quantity.max=maxQuantity??0;
       maximum.textContent=value?'上限 '+number(maxQuantity):'已失效';
     }
-    select(resources.find(r=>r.kind===item.kind&&r.key===item.key));
-    const remove=button('',()=>{selections.delete(row);row.remove();add.disabled=false;invalid.textContent='';},'icon','close');
+    select(window.mailEquipment.isCustom(item)?custom:resources.find(r=>r.kind===item.kind&&r.key===item.key),item.equipment);
+    const remove=button('',()=>{selections.delete(row);row.remove();refreshLimit();invalid.textContent='';},'icon','close');
     remove.setAttribute('aria-label','移除附件');
-    row.append(remove);rows.append(row);add.disabled=rows.childElementCount>=20;
+    row.append(remove,config);rows.append(row);refreshLimit();
   }
   // 将 t (object?) 的邮件内容回填到所有控件，无内容时清空。返回 void。
   function populate(t){
     subject.value=t?.title||'';message.value=t?.body||'';days.value=t?.expiresInDays||7;
     type.value=t?.letterType||letterTypes[0].id;sender.value=t?.senderId||senders[0].id;
-    rows.replaceChildren();selections.clear();invalid.textContent='';add.disabled=false;
+    rows.replaceChildren();selections.clear();invalid.textContent='';refreshLimit();
     t?.attachments?.forEach(attach);
   }
   template.onchange=()=>populate(templates[template.value]);
   populate(initial);
   const form=node('form','card',title('撰写邮件'),field('模板',template),
     div('fields',field('发件人',sender),field('领取方式',type)),field('邮件标题',subject),
-    field('正文',message),div('bar wrap',node('h3',null,'奖励附件'),hint('可选 '+number(resources.length)+' 项 · 最多 20 个附件'),add),rows,invalid);
+    field('正文',message),div('bar wrap',node('h3',null,'奖励附件'),hint('可选 '+number(resources.length)+' 项 · 最多 20 个附件'),
+      div('inline',createGear,add)),rows,invalid);
   form.id='composeForm';
   // 读取邮件内容。无参数，返回 object|null，附件已下架或数量不正确时拒绝提交并提示。
   function readDraft(){
     const attachments=[];
     invalid.textContent='';
-    for(const {value,quantity} of selections.values()){
+    for(const {value,quantity,editor} of selections.values()){
       if(!value){invalid.textContent='请更换或移除已失效的物品。';return null;}
       const amount=Number(quantity.value);
       if(!Number.isSafeInteger(amount)||amount<1||amount>value.maxQuantity){
         invalid.textContent=value.name+' 的数量须为 1 至 '+number(value.maxQuantity)+' 的整数。';return null;
       }
-      attachments.push({kind:value.kind,key:value.key,quantity:amount});
+      const attachment={kind:value.kind,key:value.key,quantity:amount};
+      if(editor){
+        try{attachment.equipment=editor.read();}
+        catch(error){invalid.textContent=error.message;return null;}
+      }
+      attachments.push(attachment);
     }
     return {title:subject.value.trim(),body:message.value,expiresInDays:Number(days.value),
       letterType:type.value,senderId:sender.value,attachments};

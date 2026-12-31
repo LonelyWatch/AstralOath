@@ -1,5 +1,13 @@
 # Dungeons
 
+## 最近挑战
+
+关卡目录按副本类型展示最近一次实际开战或成功扫荡的关卡。固定入口放在原难度背景框顶部，使用与下方滚动列表相同的关卡模板、体力消耗、通关标识和备战入口。下方仍按难度由低到高展示全部关卡，包括入门和最近挑战。仅查看关卡或打开备战不改变历史。
+
+记录来自当前账号和区服的服务端目录。切换副本时重置列表位置并重建对应的最近挑战入口。没有历史或服务端未提供 `recent` 时隐藏入口并将原高度还给列表。关闭界面时恢复滚动区原始布局。
+
+PlayMode 用例 `DungeonRecentTests` 覆盖七类副本的固定位置、标题对齐、滚动到底、点击进入、切换分类和关闭清理。设置 `ASTRAL_DUNGEON_RECENT_DIR` 后可留存顶部、底部与无历史三张验收图。
+
 ## 备战刻印
 
 备战名册按实例显示头像右下角的刻印档位和右上方的保护锁。`DungeonReadyBinder` 以实例 ID 将 `lockBadge` 交给通用配队名册，同名英雄独立显示。上阵、切队和切换刻印不改变保护状态。
@@ -84,7 +92,7 @@
 
 `DungeonPageDto.revision` 对应服务器的无符号数字版本。目录 `OpenAsync(scope, selected)` 可在重新读取准入状态后恢复返回前的类别与难度。角色 `elementId` 明确选择通用等级徽章的属性底图，模型头顶复用 `HeroLevelBadge` 与职业图；四位置只改变显示布局，服务器的槽位顺序不变。`DungeonItemDto.itemLevel/setIcon` 由组合层从真实装备收据填写，普通材料保持数量格样式，不从模板字符串推算等级或套装。
 
-`ReadHeroes`、`ReadEnemies`、`ShowModel`、`ShowMvp`、`BindAvatar` 与 `MountRosterTools` 的资源和订阅归传入的 `BindingScope` 所有。英雄目录先读权威库存与属性元数据，公共名册按可见项加载，铭刻弹板仅通过`BindAvatar`读取选中成员头像；不预读全库存头像。网络委托接受取消令牌；页面请求最长十五秒，通用加载提示延迟350毫秒。关闭页面取消请求并释放模型、列表、事件和图像引用。`Start` 只转交当前阵容；客户端不结算战斗、不发放奖励、不调用领取接口。
+`ReadHeroes`、`ReadEnemies`、`ShowModel`、`ShowMvp`、`BindAvatar` 与 `MountRosterTools` 的资源和订阅归传入的 `BindingScope` 所有。英雄目录先读权威库存与属性元数据，公共名册按可见项加载，铭刻弹板仅通过`BindAvatar`读取选中成员头像；不预读全库存头像。网络委托接受取消令牌；页面请求最长十五秒。等待期间不显示加载提示，超时或网络失败后再显示对应错误。关闭页面取消请求并释放模型、列表、事件和图像引用。`Start` 只转交当前阵容；客户端不结算战斗、不发放奖励、不调用领取接口。
 
 结算仅显示组合层提供的 `DungeonRewardDto`，未知英雄经验不显示虚构数值。`InspectItem` 组合现有物品提示，`ShowStatistics` 组合战场的己方统计。`DungeonReward` 中隐藏的 `terminal` 子 `BindingMap` 供战场复制到结束动作层，键为 `leave/lobby/repeat/next`、对应 `Label` 及 `repeatCost/nextCost`；这些动作由战场协调者绑定，结算确认前不显示。
 

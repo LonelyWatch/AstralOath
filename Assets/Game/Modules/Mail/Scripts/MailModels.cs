@@ -7,7 +7,19 @@ namespace AstralOath.Client.Mail
     [Serializable, Preserve] public sealed class MailEnergy { public long balance, naturalCap, absoluteCap, revision; public int recoverySeconds, recoveryAmount; public string nextRecoveryUtc; }
     [Serializable, Preserve] public sealed class MailBalances { public long revision, gold, crystals, flags, flagCap, conquestPoints; public int flagRecoverySeconds; public string nextFlagUtc; }
     [Serializable, Preserve] public sealed class MailSummary { public string realmId, playerId, serverUtc, nextExpiryAt, dailyGoldBoostUntil; public long version; public int effectiveCount, capacity; public MailEnergy energy; public MailBalances balances; }
-    [Serializable, Preserve] public sealed class MailReward { public string kind, key, name, icon, presentation, cover; public int quantity; public MailReward[] children = Array.Empty<MailReward>(); }
+    // 邮箱仅消费发信时冻结的展示信息。领取和属性结算仍由服务端处理，入包后以装备快照为准。
+    [Serializable, Preserve] public sealed class MailEquipment
+    {
+        public string templateId, slot, setId, grade, displayDescription, displayIcon;
+        public int itemLevel;
+    }
+    [Serializable, Preserve] public sealed class MailReward
+    {
+        public string kind, key, name, icon, presentation, cover;
+        public int quantity;
+        public MailEquipment equipment;
+        public MailReward[] children = Array.Empty<MailReward>();
+    }
     [Serializable, Preserve] public sealed class MailLetter
     {
         public string deliveryId, letterType, templateId, title, body, senderId, senderName, senderIcon, deliveredAt, expiresAt, readAt, historyAt, outcome, presentation, cover;

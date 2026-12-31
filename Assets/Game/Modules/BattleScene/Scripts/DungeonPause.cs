@@ -13,7 +13,11 @@ namespace AstralOath.Client.BattleScene
         public GameButton Close=>Bindings.Require<GameButton>("close");
         public BindingMap Confirmation=>Bindings.Require<BindingMap>("confirmation");
         public GameText Title=>Bindings.Require<GameText>("title");
-        public DungeonPause(GameObject root){BindTo(root);}
+        public DungeonPause(GameObject root)
+        {
+            BindTo(root);
+            ConfirmationLayout.Apply(Confirmation);
+        }
 
         // 闯关的双方血条和暂停按钮使用独立画布。Unity 会在隐藏时重置嵌套画布的排序覆盖，每次显示后恢复。无参数和返回值。
         internal void RaiseOverlay()

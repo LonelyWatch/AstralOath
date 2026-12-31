@@ -34,6 +34,35 @@
 
 收件容量100；历史展示最近90天内最新100条。读取正文不减少收件数，服务器 UTC 到期或权威领取成功才移入历史。奖励通过既有账号锁、同一个 MySQL 事务发放；客户端动画不发奖。详情及回归由 [服务端说明](../../README.md)、[设计](../../../Docs/Plans/GameMail.md) 和 [本轮实施计划](../../../Docs/Plans/MailImplementation.md) 持续维护。
 
+## 定制装备附件
+
+管理端 `mail catalog` 中的 `equipment/custom` 是配置入口。按 `equipmentRules` 提供的部位、套装、等级、品质、主属性和图片键选择。预览和保存时服务端独立复核。玩家自发、开发 GM 接口和礼包子项不接受此配置。普通固定附件不传 `equipment`。
+
+可在操作端邮件的 `attachments` 中加入以下单个附件。
+
+```json
+{
+  "kind": "equipment", "key": "custom", "quantity": 1,
+  "equipment": {
+    "slot": "weapon", "setId": "speed", "itemLevel": 85,
+    "grade": "epic", "enhanceLevel": 15, "mainKind": "attack",
+    "name": "晨星之刃", "description": "晨星初现。", "icon": "icon_eq_weapon_complete003",
+    "substats": [
+      {"kind": "speed", "value": 9, "enhancementCount": 2},
+      {"kind": "attackPct", "value": 1200, "enhancementCount": 1},
+      {"kind": "critChanceBp", "value": 800, "enhancementCount": 1},
+      {"kind": "critDamageBp", "value": 1200, "enhancementCount": 1}
+    ]
+  }
+}
+```
+
+- 主属性数值由强化曲线确定。可选副本装备等级为 30、44、58、70、75、78、85，强化范围为 +0 至 +15。90 级仅允许 +15，并按 85 级合法词条加重铸增量验证。竞技场 88 级专有装备继续从固定模板选择。
+- 副属性按初始和新增顺序填写。百分比使用基点，1200 表示 12%。`enhancementCount` 只计强化命中次数，新增副属性本身不计一次。服务端核对主副属性互斥、品质解锁阶段、次数以及每条数值能否由合法单次取值组成。
+- 名称和说明选填，分别最多 40 和 240 个字符，仅纯文本。图片只接受当前部位已在 [GearCards](../../../Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/GearCards.gearart) 登记的精灵键。留空时分别沿用原展示。每行 1 至 10 件，整封信仍遵守 20 个附件及 100 件实例的上限。
+- 同一配置按冻结内容生成稳定键，每次领取独立生成装备实例。应用 [102MailEquipment](../Foundation/Migrations/102MailEquipment.sql) 后，名称、说明和图片随实例在领取事务内保存，强化和重铸不覆盖。该迁移只增加附表，无需重建旧装备。出售或清理实例时附表记录级联删除。
+- [MailEquipmentTests](../../Tests/MailEquipmentTests.cs) 验证可达数值、越界输入、领取幂等和重铸后展示。完整流程使用隔离测试库。
+
 ## 邮件活动管理
 
 本机管理服务沿用已登录会话和写操作防伪校验。读取列表用 `GET /api/mail/campaigns`，读取详情用 `GET /api/mail/campaigns/{id}`。同前缀下 `POST /preview` 只校验并统计，`POST /save` 创建或更新，`POST /toggle` 用 `{id,version,enabled}` 启停。Host 的 `mail campaign list|detail|preview|save|toggle` 命令执行同样操作，从标准输入接收至多 64 KiB 的 UTF-8 JSON。列表输入为 `{}`，详情只需 `id`。

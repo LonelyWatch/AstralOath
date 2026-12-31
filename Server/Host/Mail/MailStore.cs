@@ -75,12 +75,17 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         }
     }
 
-    private async Task<T> Transaction<T>(string player, Func<MySqlConnection, MySqlTransaction, DateTime, Task<T>> work, CancellationToken ct)
+    // string player 为玩家编号，work 为邮箱业务，CancellationToken ct 控制取消。bool activeSession 只用于已鉴权的客户端摘要。
+    // 返回 Task<T>，持有玩家锁后按同一数据库时间检查过期与当日在线，后台清理和其他业务不登记。
+    private async Task<T> Transaction<T>(string player, Func<MySqlConnection, MySqlTransaction, DateTime, Task<T>> work,
+        CancellationToken ct, bool activeSession = false)
     {
         await using var db = await Open(ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await Lock(db, tx, player, ct);
-        var now = await Utc(db, tx, ct);
+        var now = activeSession
+            ? await RealmActivity.Record(db, tx, player, ct)
+            : await Utc(db, tx, ct);
         await Expire(db, tx, player, now, ct);
         await tx.SaveAsync("mail_action", ct);
         try
@@ -143,12 +148,14 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             resourceRows.IsDBNull(5) ? null : DateTime.SpecifyKind(resourceRows.GetDateTime(5), DateTimeKind.Utc));
     }
 
+    // string player 为玩家编号，CancellationToken ct 控制取消，bool activeSession 区分已鉴权请求和后台过期处理。
+    // 返回 Task<MailSummary>，客户端长连及降级轮询均校验本日活动资格。
     internal Task<MailSummary> ReadSummary(string player, CancellationToken ct, bool activeSession = true) =>
         Transaction(player, async (db, tx, now) =>
         {
             if (activeSession) await ApplyLoginCampaigns(db, tx, player, now, false, ct);
             return await Summary(db, tx, player, ct);
-        }, ct);
+        }, ct, activeSession);
     private const string SelectItem = "SELECT delivery_id,delivered_at,expires_at,read_at,history_at,outcome,frozen FROM mail_delivery ";
     private static MailItem Item(MySqlDataReader r)
     {

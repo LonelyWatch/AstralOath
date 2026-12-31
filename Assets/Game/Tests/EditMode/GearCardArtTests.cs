@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using AstralOath.Editor;
 using Newtonsoft.Json.Linq;
 using UnityEditor.U2D;
@@ -14,6 +15,51 @@ namespace AstralOath.Client.Tests
 {
     public sealed class GearCardArtTests
     {
+        // 无参数，返回 void。逐个验证管理页可选图标按部位解析，强化、重铸及缺图回退均不改变普通掉落映射。
+        [Test]
+        public void MailGearUsesOnlyRegisteredSlotArtAndKeepsItAfterReforge()
+        {
+            var table = JObject.Parse(File.ReadAllText(GearCardImporter.PathName));
+            var cards = AssetDatabase.LoadAssetAtPath<GearCardArt>(GearCardImporter.PathName);
+            var embedded = AssetDatabase.LoadAllAssetsAtPath(GearCardImporter.PathName).OfType<Sprite>()
+                .ToDictionary(sprite => sprite.name);
+            var source = GearCardImporter.Compile(table, key => embedded.TryGetValue(key, out var sprite)
+                ? sprite : AssetDatabase.LoadAssetAtPath<Sprite>(GearCardImporter.Folder + key + ".png"));
+            // Unity 可为相同子资源重新创建托管包装。核对序列化引用的 GUID 和文件内 ID，不能仅比较同名图。
+            static (string guid, long id) AssetId(Sprite sprite)
+            {
+                Assert.That(sprite, Is.Not.Null);
+                Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string guid, out long id), Is.True);
+                return (guid, id);
+            }
+            var checkedIcons = new HashSet<(string, long)>();
+            foreach (var row in source.GroupBy(entry => (entry.slot, entry.sprite)).Select(group => group.First()))
+            {
+                string path = AssetDatabase.GetAssetPath(row.sprite);
+                string key = path == GearCardImporter.PathName ? row.sprite.name : Path.GetFileNameWithoutExtension(path);
+                var data = new JObject
+                {
+                    ["templateId"] = "mail_0123456789abcdef0123456789abcdef", ["slot"] = row.slot,
+                    ["setId"] = "speed", ["grade"] = "epic", ["itemLevel"] = 85, ["displayIcon"] = key
+                };
+                var item = JsonUtility.FromJson<EquipmentInventoryItem>(data.ToString());
+                Assert.That(AssetId(cards.Icon(item)), Is.EqualTo(AssetId(row.sprite)), key);
+                checkedIcons.Add(AssetId(row.sprite));
+                item.enhanceLevel = 15;
+                item.itemLevel = 90;
+                Assert.That(AssetId(cards.Icon(item)), Is.EqualTo(AssetId(row.sprite)), key);
+            }
+            Assert.That(checkedIcons.Count, Is.EqualTo(134));
+            var ordinary = new EquipmentInventoryItem { slot = "weapon", setId = "speed", grade = "epic", itemLevel = 85 };
+            var expected = cards.Icon(ordinary);
+            foreach (var invalid in new[] { "missing", "IconEqBootArena026" })
+            {
+                var item = JsonUtility.FromJson<EquipmentInventoryItem>(JsonUtility.ToJson(ordinary));
+                JsonUtility.FromJsonOverwrite("{\"templateId\":\"mail_0123456789abcdef0123456789abcdef\",\"displayIcon\":\"" + invalid + "\"}", item);
+                Assert.That(cards.Icon(item), Is.SameAs(expected), invalid);
+            }
+        }
+
         [Test]
         public void EquipmentLevelFontAlsoContainsTheRequiredTextMeshProUnderline()
         {

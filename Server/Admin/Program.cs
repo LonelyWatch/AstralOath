@@ -32,6 +32,9 @@ app.MapGet("/Panel.css", () => Results.File(Asset("Panel.css"),"text/css; charse
 app.MapGet("/Panel.js", () => Results.File(Asset("Panel.js"),"text/javascript; charset=utf-8"));
 app.MapGet("/Banner.css", () => Results.File(Asset("Banner.css"),"text/css; charset=utf-8"));
 app.MapGet("/Banner.js", () => Results.File(Asset("Banner.js"),"text/javascript; charset=utf-8"));
+app.MapGet("/Gear.js", () => Results.Stream(
+    typeof(AdminMail).Assembly.GetManifestResourceStream("AstralOath.Admin.Gear.js")!, "text/javascript; charset=utf-8"));
+EquipmentPictures.Map(app);
 BannerApi.Map(app, db.ConnectionString);
 app.MapGet("/favicon.ico", () => Results.NoContent());
 AdminQueries.Map(app,db.ConnectionString);

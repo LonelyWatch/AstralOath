@@ -479,7 +479,7 @@ namespace AstralOath.Shared.Battle
                 BattleCatalogData.EffectRow durationBonus = null;
                 var limitedDamage = new Dictionary<string, int>(StringComparer.Ordinal);
                 AttackAuras attackAuras = null;
-                var nullifiedTargets = new HashSet<string>(StringComparer.Ordinal);
+                var nullifiedTargets = new Dictionary<string, BattleStatusKind>(StringComparer.Ordinal);
                 if (origin != BattleActionOrigin.Primary)
                     Changes.Add(BattleChange.Action(actor.Id, selected?.Id, skill.id, origin, presentationId, triggeringStatus));
                 ChangeResource(actor, actor, -resourceCost);
@@ -1000,82 +1000,59 @@ namespace AstralOath.Shared.Battle
                     if (target.Alive && attacked.Contains(target.Id))
                         ApplyReceivedAttackArtifact(actor, target, hit[target.Id]);
                 ResolveAttackedPassives(actor, targets, attacked, criticallyHit, hit, allTargetAttack);
-                // The passive counts attacked allies, including those protected by invincibility or barriers.
-                if (attacked.Count != 0) ResolveTeamFocus(actor, targets, attacked);
-                ReactToFollowUp(actor, origin, attacked);
-                ResolveReceivedAoe(actor, attacked, allTargetAttack, origin);
-                if (allTargetAttack && attacked.Count > 0) ResolveTeamAreaResponse(actor);
-                ResolveAllyDamagedPassives(actor, targets, attacked, criticallyHit);
-                bool counterSuppressed = SkillModifier(program, "suppress_counter", actor, actor, multiTargetAttack) > 0;
-                var reactionCounters = ResolveLightAttackPassives(actor, attacked, origin, counterSuppressed);
-                if (targets.Any(unit => unit.Source.Slot.Position == 4 && attacked.Contains(unit.Id)))
-                    ResolveBackRowResponse(actor, origin, counterSuppressed, ref reactionCounters);
-                ResolveCoolingCounter(actor, targets, attacked, origin, counterSuppressed, ref reactionCounters);
-                ResolveTeamAttackResponses(actor, origin, attacked, counterSuppressed, ref reactionCounters);
-                if (origin == BattleActionOrigin.Counter) ResolveAfterCounter(actor);
-                ResolveSingleAllyReadiness(actor, targets, attacked, multiTargetAttack);
-                ResolveOtherAllyAttackedReadiness(actor, targets, attacked);
-                if (skill.target != "passive" && !program.Effects.Any(effect => effect.operation == "damage"))
-                    ResolveEnemyNonAttackReadiness(actor);
-                if (origin == BattleActionOrigin.Primary) ResolveAllySkillEffects(actor);
-                if (origin != BattleActionOrigin.Passive) ResolveAllyAttackPassives(actor, targets, attacked);
-                ResolvePoisonResponse(actor);
-                if (origin != BattleActionOrigin.Passive) ResolveEnemyBarrierSkill(actor);
-
-                // Counters and random Dual Attacks are limited to the primary attack window.
-                if (origin != BattleActionOrigin.Primary || hit.Count == 0)
+                var attack = new IncomingAttack
                 {
-                    FlushDeathGrowth();
-                    return presentationId;
+                    Actor = actor, Targets = targets, Hits = hit, Attacked = attacked, Critical = criticallyHit,
+                    Origin = origin, Area = allTargetAttack, Multiple = multiTargetAttack, WasTaunted = Taunted(actor),
+                    Suppressed = SkillModifier(program, "suppress_counter", actor, actor, multiTargetAttack) > 0,
+                    NonAttack = skill.target != "passive" && !program.Effects.Any(effect => effect.operation == "damage")
+                };
+                // 夹攻的伤害、技能效果和资源已经结算。保留受击事实，等主攻先选择反击目标。
+                bool sharedWindow = currentRulesVersion > BattlePreviewFactory.LegacyReactionRulesVersion;
+                if (sharedWindow && origin == BattleActionOrigin.DualAttack)
+                    dualAttack = attack;
+                else if (sharedWindow && origin == BattleActionOrigin.Primary && (hit.Count != 0 || dualAttack.HasValue))
+                {
+                    if (!dualAttack.HasValue) TryRandomDual();
+                    var claimed = new HashSet<string>(StringComparer.Ordinal);
+                    ResolveCounters(attack, claimed);
+                    if (dualAttack.HasValue) ResolveCounters(dualAttack.Value, claimed);
+                    ResolveResponses(attack, countersResolved: true);
+                    if (dualAttack.HasValue) ResolveResponses(dualAttack.Value, countersResolved: true);
                 }
-                if (!exclusiveDual && !program.Effects.Any(row => row.operation == "suppress_dual") && actor.Alive && program.Row.slot == 1 && targeting == "one_enemy" && program.Row.heroId != "preview.slime" &&
-                    selected?.Alive == true && (!soulBurn || (skill.soulBurnKind != "increase_damage_no_dual" && skill.soulBurnKind != "increase_healing_no_dual")))
+                else
                 {
+                    // 老局维持原来的掷骰顺序。反击和追加仍可触发非反击型被动，但不能再引发反击。
+                    var reacted = ResolveResponses(attack, countersResolved: false);
+                    if (origin == BattleActionOrigin.Primary && hit.Count != 0)
+                    {
+                        TryRandomDual();
+                        if (!attack.Suppressed) ResolveDirectCounters(attack, reacted, shared: false);
+                    }
+                }
+                FlushDeathGrowth();
+                return presentationId;
+
+                // 无参数，返回 void。仅有效的普通单攻允许随机夹攻，指定夹攻和禁止夹攻不再抽选。
+                void TryRandomDual()
+                {
+                    if (exclusiveDual || program.Effects.Any(row => row.operation == "suppress_dual") || !actor.Alive ||
+                        program.Row.slot != 1 || targeting != "one_enemy" || program.Row.heroId == "preview.slime" ||
+                        selected?.Alive != true || soulBurn && (skill.soulBurnKind == "increase_damage_no_dual" ||
+                        skill.soulBurnKind == "increase_healing_no_dual")) return;
                     var eligible = Allies(actor).Where(unit => unit != actor && CanReact(unit) && CanActivateOffTurn(unit)).ToArray();
                     bool forced = eligible.Length > 0 && program.Effects.Any(e => e.operation == "random_dual_attack_if_third_cooling") &&
                         actor.Cooldowns.GetValueOrDefault(FindProgram(actor, 3).Row.id) > 0;
                     var helper = forced ? Choose(eligible) : RandomDualHelper(eligible, actor);
                     if (helper != null) CastBasic(helper, selected, BattleActionOrigin.DualAttack);
                 }
-                if (counterSuppressed)
-                {
-                    FlushDeathGrowth();
-                    return presentationId;
-                }
-                var sourceCountered = ResolveCriticalCounters(actor, targets, criticallyHit);
-                foreach (var target in targets)
-                {
-                    if (!actor.Alive) break;
-                    bool counterBuff = false;
-                    if (reactionCounters?.Contains(target.Id) != true && !sourceCountered.Contains(target.Id) &&
-                        hit.ContainsKey(target.Id) && CanCounter(target) &&
-                        ((hit[target.Id] == BattleHitKind.Miss && ReadySkillEffect(target, "ready_evasion_counter") > 0) ||
-                         RollsCounter(target, hit[target.Id], out counterBuff) ||
-                         (target.SetCount("counter") > 0 && Roll(random, 3000)) ||
-                         (hit[target.Id] == BattleHitKind.Miss && target.SetCount("riposte") > 0 && Roll(random, 7000))))
-                        CastBasic(target, actor, BattleActionOrigin.Counter, counterBuff ? BattleStatusKind.Counter : (BattleStatusKind?)null);
-                }
-                if (actor.Alive)
-                {
-                    var holder = units.FirstOrDefault(unit => unit.Side != actor.Side && CanCounter(unit) &&
-                        reactionCounters?.Contains(unit.Id) != true && unit.ArtifactEffect == "ally_attacked_counter" &&
-                        targets.Any(target => target != unit && target.Side == unit.Side && attacked.Contains(target.Id)) &&
-                        Roll(random, unit.ArtifactValue));
-                    if (holder != null)
-                    {
-                        ShowArtifact(holder);
-                        CastBasic(holder, actor, BattleActionOrigin.Counter);
-                    }
-                }
-                FlushDeathGrowth();
-                return presentationId;
 
                 void ResolveRuptures()
                 {
                     foreach (var pair in pendingRuptures)
                     {
                         var target = pair.Key;
-                        if (!target.Alive || nullifiedTargets.Contains(target.Id) || !target.Has(BattleStatusKind.Rupture)) continue;
+                        if (!target.Alive || nullifiedTargets.ContainsKey(target.Id) || !target.Has(BattleStatusKind.Rupture)) continue;
                         ProjectAdditionalDamage(actor, target, ScaleHealth(target.MaximumHealth, pair.Value), attackAuras, limitedDamage);
                         if (target.Alive) continue;
                         defeatedTarget = true;
@@ -1138,7 +1115,7 @@ namespace AstralOath.Shared.Battle
             /// <param name="fullResource">bool，施法前专属资源是否已满。</param>
             /// <param name="limitedDamage">Dictionary&lt;string, int&gt;，各目标的伤害限制记录。</param>
             /// <param name="healthTargetPenetration">int，对生命值最高目标的贯穿比例。</param>
-            /// <param name="nullifiedTargets">HashSet&lt;string&gt;，伤害被无效化的目标标识集合。</param>
+            /// <param name="nullifiedTargets">Dictionary&lt;string, BattleStatusKind&gt;，本次技能各目标免伤的原因，区分技能伤害无效与资源屏障。</param>
             /// <param name="healthLostBeforeCast">int，施法者在施法前已损失的生命值。</param>
             /// <param name="attackAuras">AttackAuras，本次攻击使用的光环快照。</param>
             /// <param name="weightedCritical">bool，本次抽取到的攻击变体是否必定暴击。</param>
@@ -1149,7 +1126,7 @@ namespace AstralOath.Shared.Battle
                 bool highestDefense, bool allTargetAttack = false, Program program = null, bool multiTargetAttack = false,
                 bool speedVariant = false, bool speedBuffed = false, int attackRateOverride = 0,
                 bool conditionalIgnoreResistance = false, int missingTargetsBonus = 0, bool fullResource = false,
-                Dictionary<string, int> limitedDamage = null, int healthTargetPenetration = 0, HashSet<string> nullifiedTargets = null,
+                Dictionary<string, int> limitedDamage = null, int healthTargetPenetration = 0, Dictionary<string, BattleStatusKind> nullifiedTargets = null,
                 int healthLostBeforeCast = 0, AttackAuras attackAuras = null, bool weightedCritical = false,
                 List<(Unit Target, int Received, int Nail)> areaFollowUps = null)
             {
@@ -1240,7 +1217,7 @@ namespace AstralOath.Shared.Battle
                         int power = burnPower > 0 ? burnPower : overridePower > 0 ? overridePower : (speedVariant ? skill.speedUpPowerBp : null) ?? skill.powerBp.Value;
                         int targetHealthDamage = SkillModifier(program, "target_health_rate_bonus", actor, target, multiTargetAttack, soulBurn: soulBurn) +
                             (actor.ArtifactEffect == "target_max_hp_damage" ? actor.ArtifactValue : 0);
-                        if (actor.ArtifactEffect == "target_max_hp_damage" && result != BattleHitKind.Miss) ShowArtifact(actor);
+                        if (actor.ArtifactEffect == "target_max_hp_damage" && result != BattleHitKind.Miss) ShowArtifact(actor, atImpact: true);
                         decimal attack = EffectiveAttack(actor, attackAuras) * (1m + BasketAttackDuringDual(actor) / (decimal)Basis);
                         int damage = Damage(attack, defense, actor.MaximumHealth, rate, power,
                             healthRate, modifiers.DamageBp +
@@ -1256,14 +1233,15 @@ namespace AstralOath.Shared.Battle
                                 (1m + (target.Has(BattleStatusKind.Targeted) ? SkillModifier(program, "targeted_damage_multiplier", actor, target, multiTargetAttack) / (decimal)Basis : 0m)) * (1m - reduction / (decimal)Basis) *
                                 (allTargetAttack && !frozen && target.Has(BattleStatusKind.Stealth) ? .5m : 1m));
                         hit[target.Id] = result;
-                        if (target.Has(BattleStatusKind.MagicBarrier) && nullifiedTargets?.Contains(target.Id) != true)
+                        bool magicBlocked = false;
+                        if (target.Has(BattleStatusKind.MagicBarrier) && nullifiedTargets?.ContainsKey(target.Id) != true)
                         {
                             int cost = EquippedSkillEffect(target, "resource_nullifier");
                             if (cost > 0 && target.ResourceAmount >= cost)
                             {
                                 ChangeResource(target, target, -cost);
-                                nullifiedTargets?.Add(target.Id);
-                                damage = 0;
+                                if (nullifiedTargets != null) nullifiedTargets[target.Id] = BattleStatusKind.MagicBarrier;
+                                magicBlocked = true;
                             }
                         }
                         var nullifier = target.Status(BattleStatusKind.SkillNullifier);
@@ -1271,10 +1249,14 @@ namespace AstralOath.Shared.Battle
                         {
                             target.Statuses.Remove(nullifier);
                             Changes.Add(BattleChange.RemoveStatus(actor.Id, target.Id, nullifier));
-                            nullifiedTargets?.Add(target.Id);
+                            if (nullifiedTargets != null) nullifiedTargets[target.Id] = BattleStatusKind.SkillNullifier;
                         }
-                        if (nullifier != null || nullifiedTargets?.Contains(target.Id) == true) damage = 0;
-                        (Unit Holder, int Strength) sharing = actor == target || damage == 0 || frozen ||
+                        // 命中判定已完成。保留技能伤害供吸血和限伤计算，但不分摊、不反射、不扣盾。
+                        bool skillNullified = currentRulesVersion > BattlePreviewFactory.LegacyReactionRulesVersion &&
+                            (nullifier != null || nullifiedTargets?.GetValueOrDefault(target.Id) == BattleStatusKind.SkillNullifier);
+                        // 两种保护同时触发时沿用现有消耗规则，等保护原因确定后再决定是否清零吸血基数。
+                        if (!skillNullified && (magicBlocked || nullifier != null || nullifiedTargets?.ContainsKey(target.Id) == true)) damage = 0;
+                        (Unit Holder, int Strength) sharing = actor == target || damage == 0 || skillNullified || frozen ||
                             SkipSharing(actor, target, allTargetAttack) || target.Has(BattleStatusKind.Invincible) || SkillModifier(program, "ignore_damage_share", actor, target, multiTargetAttack) > 0
                             ? default : DamageShareHolder(target);
                         int shared = sharing.Holder == null ? 0 : ScaleHealth(damage, sharing.Strength);
@@ -1283,7 +1265,8 @@ namespace AstralOath.Shared.Battle
                         int nail = target.Strength(BattleStatusKind.MagicNail);
                         int healthBeforeImpact = target.Health;
                         var received = ProjectDamage(actor, target, damage - shared, result, limitedDamage,
-                            extinction: SkillModifier(program, "extinction", actor, target, multiTargetAttack) > 0);
+                            extinction: SkillModifier(program, "extinction", actor, target, multiTargetAttack) > 0,
+                            skillNullified: skillNullified);
                         if (received.Damage > 0) WakeOnAttackDamage(actor, target);
                         if (vampiricTouch > 0 && actor.Alive)
                             Heal(actor, actor, actor.MaximumHealth, vampiricTouch, 0);
@@ -1341,16 +1324,16 @@ namespace AstralOath.Shared.Battle
                         RandomEnemyStatus(actor, effect, DebuffChance(actor, chance));
                         break;
                     case "target_max_health_damage":
-                        if (!(nullifiedTargets?.Contains(target.Id) ?? false))
+                        if (!(nullifiedTargets?.ContainsKey(target.Id) ?? false))
                             return (ProjectAdditionalDamage(actor, target, ScaleHealth(target.MaximumHealth, effect.value),
                                 attackAuras, limitedDamage), 0);
                         break;
                     case "fixed_damage":
-                        if (!(nullifiedTargets?.Contains(target.Id) ?? false))
+                        if (!(nullifiedTargets?.ContainsKey(target.Id) ?? false))
                             return (ProjectAdditionalDamage(actor, target, effect.value, attackAuras, limitedDamage), 0);
                         break;
                     case "attacker_scaled_damage":
-                        if (!(nullifiedTargets?.Contains(target.Id) ?? false))
+                        if (!(nullifiedTargets?.ContainsKey(target.Id) ?? false))
                             return (ProjectAdditionalDamage(actor, target, AdditionalAttackDamage(actor, target, effect.value, attackAuras),
                                 attackAuras, limitedDamage), 0);
                         break;
@@ -1737,13 +1720,14 @@ namespace AstralOath.Shared.Battle
             }
 
             // source、target 是 Unit 来源与承伤者，damage 为 int 伤害，hit 为 BattleHitKind，limitedDamage 记录单次攻击已用额度。
-            // periodic 指 BattleStatusSnapshot 持续伤害，extinction 与 isAdditionalDamage 分别标识灭亡与独立追加。
+            // periodic 为 BattleStatusSnapshot 持续伤害，extinction、isAdditionalDamage 与 skillNullified 分别为 bool 灭亡、独立追加和技能伤害无效标记。
             // 返回含吸收的实际伤害、扣血量和吸血基数。独立追加各自判断限伤，不消耗或继承主击额度。
             private (int Damage, int HealthLost, int LifestealBasis) ProjectDamage(Unit source, Unit target, int damage, BattleHitKind hit,
-                Dictionary<string, int> limitedDamage = null, BattleStatusSnapshot periodic = null, bool extinction = false, bool isAdditionalDamage = false)
+                Dictionary<string, int> limitedDamage = null, BattleStatusSnapshot periodic = null, bool extinction = false,
+                bool isAdditionalDamage = false, bool skillNullified = false)
             {
                 int healthBeforeDamage = target.Health;
-                bool invincible = target.Has(BattleStatusKind.Invincible);
+                bool invincible = skillNullified || target.Has(BattleStatusKind.Invincible);
                 var barrier = target.Status(BattleStatusKind.Barrier);
                 int limit = limitedDamage == null ? Basis : AttackDamageLimit(target);
                 if (limit < Basis)
@@ -1763,7 +1747,7 @@ namespace AstralOath.Shared.Battle
                 // A real survival floor prevents damage. Ordinary overkill only caps HP-dependent effects.
                 int resolvedDamage = damage;
                 damage = (int)Math.Min(damage, Math.Max(0, target.Health - floor) + (long)(barrier?.Strength ?? 0));
-                // 只为吸血保留本次伤害。无敌不扣盾、不扣血、不触发受伤或致死保护。
+                // 无敌与技能伤害无效均保留吸血基数，不扣盾、不扣血、不触发受伤或致死保护。
                 if (invincible)
                 {
                     EmitDamage(0);
@@ -1815,7 +1799,7 @@ namespace AstralOath.Shared.Battle
                 return (damage, damage - absorb, damage);
 
                 void EmitDamage(int amount, bool prevented = false) => Changes.Add(periodic == null
-                    ? BattleChange.Damage(source.Id, target.Id, amount, hit, prevented, isAdditionalDamage)
+                    ? BattleChange.Damage(source.Id, target.Id, amount, hit, prevented, isAdditionalDamage, skillNullified)
                     : BattleChange.PeriodicDamage(periodic, target.Id, amount, prevented));
             }
 

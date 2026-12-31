@@ -225,6 +225,50 @@ namespace AstralOath.Client.Tests
             ExpectOrder("装备分数");
         }
 
+        // 无参数，返回 IEnumerator。用管理页允许的最长名称和说明核对装备详情，切回短文后不得残留滚动和点击阻挡。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MailGearLongDescriptionScrollsWithoutChangingTheNextPreview()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920, 1080));
+            const string home = "Assets/Game/Modules/Home/";
+            var inventory = Object.Instantiate(Assets.LoadAssetAtPath<GameObject>(home + "Res/Prefab/HeroInventory.prefab"),
+                render.Root.transform, false);
+            var browser = inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var preview = Object.Instantiate(browser.Require<BindingMap>("singleSlot"), render.Root.transform, false);
+            var cards = Assets.LoadAssetAtPath<HomeHeroArt>(home + "Configs/HomeHeroArt.asset").gearCards;
+            var locale = SummonClarityTests.Chinese();
+            var mail = Item("Gift",85,"epic",103);
+            var title = new string('星',40);
+            var body = string.Concat(Enumerable.Repeat("这是一件赛季纪念装备。",21)) + "专门用于测试详情。";
+            JsonUtility.FromJsonOverwrite("{\"templateId\":\"mail_0123456789abcdef0123456789abcdef\",\"displayName\":\"" +
+                title + "\",\"displayDescription\":\"" + body + "\"}",mail);
+            SingleSlotEquipmentBinder.ShowPreview(preview, browser, locale, mail, cards);
+            yield return null;
+            var column = preview.Require<BindingMap>("popupItem");
+            var name = column.Require<GameText>("name");
+            var description = column.Require<GameText>("description");
+            name.ForceMeshUpdate(true);
+            description.ForceMeshUpdate(true);
+            Assert.That(name.text, Is.EqualTo(title));
+            Assert.That(name.isTextTruncated, Is.False);
+            Assert.That(description.text, Is.EqualTo(body));
+            var scroll = description.GetComponentInParent<ScrollRect>(true);
+            Assert.That(scroll, Is.Not.Null);
+            Assert.That(scroll.enabled && scroll.vertical && !scroll.horizontal, Is.True);
+            Assert.That(description.raycastTarget, Is.True);
+            Assert.That(description.isTextTruncated, Is.False);
+            Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+            scroll.verticalNormalizedPosition = 0;
+            Assert.That(scroll.content.anchoredPosition.y, Is.GreaterThan(0));
+            SingleSlotEquipmentBinder.ShowPreview(preview, browser, locale, Item("Normal",85,"epic",103), cards);
+            yield return null;
+            Assert.That(scroll.enabled, Is.False);
+            Assert.That(description.raycastTarget, Is.False);
+            Assert.That(description.text, Is.Not.EqualTo(body));
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(0).Within(.01f));
+        }
+
+        // 无参数，返回 IEnumerator。加载背包和通用预览，核对普通、赛季及邮件装备的名称、说明和图片。
         [UnityTest, Timeout(60000)]
         public IEnumerator SelectedGearAndSharedPreviewUseConfiguredNameAndDescription()
         {
@@ -267,7 +311,10 @@ namespace AstralOath.Client.Tests
                 new EquipmentStatValue { kind = "critChanceBp", value = 500 },
                 new EquipmentStatValue { kind = "speed", value = 5 });
             axe.templateId = "eah31w";
-            var items = new[] { boots, ring, necklace, axe };
+            var mail = Item("MailAxe", 85, "epic", 103, axe.substats);
+            JsonUtility.FromJsonOverwrite(
+                @"{""templateId"":""mail_0123456789abcdef0123456789abcdef"",""displayIcon"":""IconEqWeaponArena026"",""displayName"":""纪念战斧"",""displayDescription"":""为纪念赛季胜利而铸造。""}", mail);
+            var items = new[] { boots, ring, necklace, axe, mail };
             var loading = binder.OpenAsync(false, scope,
                 new HeroInventorySnapshot { used = 1, capacity = 1000, heroes = new[] { hero } }, null,
                 new EquipmentInventorySnapshot { version = 1, used = items.Length, capacity = 500, items = items,
@@ -302,8 +349,9 @@ namespace AstralOath.Client.Tests
                 text.ForceMeshUpdate();
                 Assert.That(text.isTextTruncated, Is.False);
                 Assert.That(text.textInfo.lineCount, Is.InRange(1, 3));
-                Assert.That(name, Is.EqualTo(locale.Resolve(key + "name")));
-                Assert.That(description, Is.EqualTo(locale.Resolve(key + "description")));
+                if (item == mail) Assert.That(card.Require<Image>("icon").sprite, Is.SameAs(art.gearCards.TemplateIcon("eah31w")));
+                Assert.That(name, Is.EqualTo(item == mail ? "纪念战斧" : locale.Resolve(key + "name")));
+                Assert.That(description, Is.EqualTo(item == mail ? "为纪念赛季胜利而铸造。" : locale.Resolve(key + "description")));
                 SingleSlotEquipmentBinder.ShowPreview(preview, browser, locale, item, art.gearCards);
                 var column = preview.Require<BindingMap>("popupItem");
                 Assert.That(column.Require<GameText>("name").text, Is.EqualTo(name));

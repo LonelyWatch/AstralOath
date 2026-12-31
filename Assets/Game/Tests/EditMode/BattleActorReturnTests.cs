@@ -53,6 +53,27 @@ namespace AstralOath.Client.Tests
             Assert.That(actor.transform.localPosition, Is.EqualTo(new Vector3(4, 5, 0)), "The authoritative slot is not a bone-recovery offset.");
         }
 
+        // hiddenByLayout 为 bool，区分布局隐藏和目标层遮罩。返回 void，重新显示的首帧应当是待机骨骼，不能残留远离原点的技能尾帧。
+        [TestCase(true), TestCase(false)]
+        public void HiddenLayoutRevealsIdleWithoutTheOldTail(bool hiddenByLayout)
+        {
+            var json = JObject.Parse(SkeletonPlayerTests.Json("3.8.99"));
+            json["animations"]["b_idle"] = JObject.Parse("{\"bones\":{\"root\":{\"translate\":[{\"time\":0},{\"time\":1}]}}}");
+            var actor = Create(json.ToString(), SkeletonPlayerTests.Atlas, "page.png");
+            var player = Player(actor);
+            var body = player.Root.GetComponent<Renderer>();
+            Invoke(actor, "PlayStageAnimation", "move");
+            player.Tick(player.Duration);
+            Assert.That(Position(player, "root").x, Is.GreaterThan(.001f));
+            body.enabled = !hiddenByLayout;
+            body.forceRenderingOff = !hiddenByLayout;
+            Invoke(actor, "PlayBattleIdle");
+            body.enabled = true;
+            body.forceRenderingOff = false;
+            Assert.That(player.CurrentAnimation, Is.EqualTo("b_idle"));
+            Assert.That(Position(player, "root").x, Is.Zero.Within(.00001f));
+        }
+
         [TestCase("ras", "attacked", "ras_center")]
         [TestCase("ras", "jump_back", "ras_center")]
         [TestCase("ras", "skill3", "ras_center")]

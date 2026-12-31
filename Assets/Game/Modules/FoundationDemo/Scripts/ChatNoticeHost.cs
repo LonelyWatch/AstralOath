@@ -75,7 +75,7 @@ namespace AstralOath.Client.FoundationDemo
                     portal=(RectTransform)root.transform;
                     var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=250;
                     canvas.additionalShaderChannels=AdditionalCanvasShaderChannels.TexCoord1;
-                    var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
+                    var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
                     opening.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
                     view=await views.CreateAsync<ChatNotice>(assets,portal,opening);
                     binder=new ChatNoticeBinder(view,opening);

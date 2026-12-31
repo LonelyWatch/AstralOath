@@ -473,6 +473,10 @@
       "text": "可进行"
     },
     {
+      "key": "dungeon.recentChallenge",
+      "text": "最近挑战"
+    },
+    {
       "key": "dungeon.availableTypes",
       "text": "可进入的副本"
     },

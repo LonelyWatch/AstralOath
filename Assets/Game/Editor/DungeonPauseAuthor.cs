@@ -54,7 +54,8 @@ namespace AstralOath.Editor
                 }
                 var abandon=Button("Abandon",119,true);var restart=Button("Restart",6);var settings=Button("Settings",-107);var resume=Button("Resume",-220);
                 var confirmation=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(Common+"Prefab/SourceConfirmation.prefab"),root);
-                confirmation.name="Confirmation";Place((RectTransform)confirmation.transform,Vector2.zero,new Vector2(1920,478));confirmation.SetActive(false);
+                confirmation.name="Confirmation";
+                confirmation.SetActive(false);
                 var mapRoot=root.gameObject.AddComponent<BindingMap>();var serialized=new SerializedObject(mapRoot);var rows=serialized.FindProperty("entries");
                 (string Key,Object Value)[] entries={ ("title",title),("close",closeButton),("abandon",abandon),("restart",restart),("settings",settings),("resume",resume),("confirmation",confirmation.GetComponent<BindingMap>()) };
                 rows.arraySize=entries.Length;for(int i=0;i<entries.Length;i++){var row=rows.GetArrayElementAtIndex(i);row.FindPropertyRelative("key").stringValue=entries[i].Key;row.FindPropertyRelative("component").objectReferenceValue=entries[i].Value;}

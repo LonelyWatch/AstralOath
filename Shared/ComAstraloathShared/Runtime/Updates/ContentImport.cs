@@ -8,10 +8,10 @@ namespace AstralOath.Shared.Updates
 {
     public sealed partial class ContentUpdater
     {
-        // 只允许从同一母包的已签名清单复用与当前发布逐字节相符的内容。ZIP 中的名称绝不直接作为落盘路径。
-        // input 为已获授权的可定位 Stream，baselineId 是本机母包编号，staging、payload 为受保护的暂存目录。
+        // 同平台旧包只提供字节。安装路径、可复用内容和激活版本均由当前服务器的签名清单决定。
+        // input 为已获授权的可定位 Stream，baselineId、player 描述本机，staging、payload 为受保护的暂存目录。
         // downloads 为待下载列表，progress 为进度回调，token 控制取消。返回 void，成功时移除已验证的文件。
-        private void ImportPackage(Stream input, string baselineId, string staging, string payload,
+        private void ImportPackage(Stream input, string baselineId, PlayerBaseline player, string staging, string payload,
             List<(ContentEntry Entry, long Have)> downloads, Action<ContentDownloadProgress> progress, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -22,39 +22,44 @@ namespace AstralOath.Shared.Updates
             if (zip.Entries.Count > 4098) throw new InvalidDataException("Unexpected ZIP entry count.");
             var manifest = ParseVerified(ReadImportMetadata(zip, "manifest.json", MaxManifestBytes),
                 ReadImportMetadata(zip, "manifest.sig", trustedKey.KeySize / 8));
-            RequireCompatible(manifest);
+            // 不会执行来源包的代码，协议和表结构兼容性只在安装目标上检查。
             var entries = new Dictionary<string, ContentEntry>(StringComparer.Ordinal);
             foreach (var entry in manifest.Files) entries.Add(entry.Path, entry);
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var sources = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
             foreach (var item in zip.Entries)
             {
-                if (!names.Add(item.FullName) || (item.FullName != "manifest.json" && item.FullName != "manifest.sig" &&
-                    !entries.ContainsKey(item.FullName)))
-                    throw new InvalidDataException("Unsigned or duplicate ZIP entry.");
+                if (!names.Add(item.FullName)) throw new InvalidDataException("Duplicate ZIP entry.");
+                if (item.FullName == "manifest.json" || item.FullName == "manifest.sig") continue;
+                if (!entries.TryGetValue(item.FullName, out var signed)) throw new InvalidDataException("Unsigned ZIP entry.");
+                if (item.Length == signed.Size && !sources.ContainsKey(signed.Sha256)) sources.Add(signed.Sha256, item);
             }
             const string identity = "ReplayIdentity.json";
             var bytes = ReadImportMetadata(zip, identity, 4096);
             if (!entries.TryGetValue(identity, out var marker) || bytes.Length != marker.Size ||
-                Digest(bytes) != marker.Sha256 || !ReplayArchiveCheck.MatchesBaseline(bytes, baselineId))
-                throw new InvalidDataException("ZIP belongs to a different client.");
+                Digest(bytes) != marker.Sha256 || !ReplayArchiveCheck.MatchesImport(bytes, player, baselineId, manifest.Version))
+                throw new InvalidDataException("ZIP identity or platform does not match this client.");
 
             string pending = SafePath(staging, "import.pending");
             var imported = new HashSet<string>(StringComparer.Ordinal);
             long received = 0, total = 0;
-            foreach (var pair in downloads) total += pair.Entry.Size;
+            // 同一文件在不同版本可能改名。增量 ZIP 的清单可以列出实际未携带的文件。
+            var reusable = new List<(ContentEntry Entry, ZipArchiveEntry Part)>();
+            foreach (var pair in downloads)
+            {
+                if (!sources.TryGetValue(pair.Entry.Sha256, out var part) || part.Length != pair.Entry.Size) continue;
+                reusable.Add((pair.Entry, part));
+                total += pair.Entry.Size;
+            }
             byte[] buffer = new byte[128 * 1024];
             try
             {
-                if (File.Exists(pending)) File.Delete(pending);
-                foreach (var pair in downloads)
+                foreach (var pair in reusable)
                 {
                     token.ThrowIfCancellationRequested();
                     if (File.Exists(pending)) File.Delete(pending);
                     var expected = pair.Entry;
-                    if (!entries.TryGetValue(expected.Path, out var archived) || archived.Size != expected.Size ||
-                        archived.Sha256 != expected.Sha256) continue;
-                    var part = zip.GetEntry(expected.Path);
-                    if (part == null || part.Length != expected.Size) continue;
+                    var part = pair.Part;
                     var destination = ResolveFile(payload, expected.Path, true);
                     // 不用部分 ZIP 内容拼接 HTTP 断点。坏文件保留原断点，待用户确认后再补齐。
                     try

@@ -76,7 +76,7 @@
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
-- `GET /api/dungeons` 返回 56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为首通所需胜场数（1），`sweepLimit` 为单次上限（100）。每关的 `sweepUnlocked` 表示永久资格，`sweepStreak` 仅用于连胜统计（最多 3）。旧客户端读取的 `sweepRank` 固定为 1。
+- `GET /api/dungeons` 返回 56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为首通所需胜场数（1），`sweepLimit` 为单次上限（100）。每关的 `sweepUnlocked` 表示永久资格，`sweepStreak` 仅用于连胜统计（最多 3）。旧客户端读取的 `sweepRank` 固定为 1。关卡字段 `recent` 标记当前玩家和区服在相应副本类型中的最近一次挑战。
 - `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
 - `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。关卡未开放时返回 `409 dungeon_stage_locked`，已开放但未取得扫荡资格时返回 `409 dungeon_sweep_locked`。成功返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。
@@ -87,6 +87,12 @@ Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `
 - `POST /api/dungeons/battles/{id}/abandon`：在本人锁和事务下标记放弃，重复无额外审计；不返还已经提交的开场消耗，不发奖励或 XP。
 
 低难度持续可选，无首通／次日门槛。同一玩家／区服 requestId 配置、阵位完全相同返回原场；参数冲突 409。别人或其他区服的战斗返回 404；非法命令不追加指令、记录或奖励。
+
+## 最近挑战
+
+`DungeonStore.StageHistory` 在同一个目录读取事务内按玩家和区服汇总实际开战记录 `dungeon_battle` 和已提交的扫荡回执 `dungeon_sweep`。按 `created_at` 取当前目录内每个副本类型最近的关卡。开战后失败或放弃仍计入，查看关卡、被拒绝的请求、重复回执和后续结算不刷新时间。无记录时该类型所有关卡的 `recent` 为假。首通和扫荡资格仍只依据成功通关记录。
+
+复用已有历史，无需建表或回填。回归入口为 `DungeonHttpTests.RecentStageTracksStartsAndSweepsPerOwnerRealmAndType`。
 
 ## 事务与记录
 

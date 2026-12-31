@@ -15,3 +15,9 @@
 `POST /api/arena/telemetry` 接受 `eventId`（32 位十六进制 GUID）和白名单动作 `directory_refresh`、`directory_filter`、`directory_search`、`create_dialog_open`。服务端从 Bearer 会话解析身份、按会话和事件 ID 去重，并限制每次请求大小和频率。客户端保持少量并发，离开应用取消，请求失败不影响界面和实际业务结果。相同 ID 的重试只记一次。客户端事件仅用于定位交互路径，不能当作权威操作结果。
 
 应用 MySQL 迁移 `003_game_operation_audit.sql`。运行账号仅需对审计表的 INSERT 权限，查看留痕使用独立只读账号。上线前由服务维护确定留存期限、备份和清理方式。当前该表随数据库备份，未配置自动清理。
+
+## 成交详情
+
+[迁移 103](../../Server/Host/Foundation/Migrations/103AuditResult.sql) 为已有审计表追加可空的 `result_json`。新动作向 `OperationAudit.Record` 提供受控的 `AuditResult`，仅保存服务端确认的模板编号、部位、选项、数量和实际变动。数值变化通过 `before`、`after` 区分。沿用操作主体、对象与同一事务内的幂等逻辑。禁止序列化原始请求、完整回执或角色快照。
+
+[库存模块](../../Server/Host/Inventory/README.md#玩家操作详情) 记录支持的具体操作。[管理查询](../../Server/Admin/Queries.md#名称与操作详情) 只输出白名单字段组成的可读说明。历史操作缺少快照时保留原始操作键和对象，不依据当前角色反推当时的等级。

@@ -169,6 +169,8 @@ internal sealed class EntryStore(string? connectionString, MailStore mail, Actio
         return new EntrySession(token);
     }
 
+    // string authorization 为已登录的选服凭据，CancellationToken cancellation 控制取消。
+    // 返回 Task<ArenaSession>，入区、当日活跃与会话更新在同一事务中生效。
     public async Task<ArenaSession> SelectRealm(string authorization, CancellationToken cancellation)
     {
         const string prefix = "Bearer ";
@@ -240,6 +242,7 @@ internal sealed class EntryStore(string? connectionString, MailStore mail, Actio
             """, ("@realm", EntryEndpoints.RealmId), ("@player", player.Id)))
             await membership.ExecuteNonQueryAsync(cancellation);
         await mail.DeliverOnEntry(connection, transaction, player.Id, cancellation);
+        await RealmActivity.Record(connection, transaction, player.Id, cancellation);
         await OperationAudit.Record(connection, transaction, "entry.realm.select", "account", player.Id,
             "realm", EntryEndpoints.RealmId, null, cancellation);
         await transaction.CommitAsync(cancellation);

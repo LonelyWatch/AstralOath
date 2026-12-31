@@ -92,7 +92,7 @@ internal sealed partial class MailCatalog
         }
     }
 
-    /// <summary>MailDraft input 为信件草稿，registry 为可选的运营奖励字典。返回 MailFrozen，将实例、附件和汇总数量冻结。</summary>
+    /// <summary>MailDraft input 为信件草稿，registry 为可选的运营奖励字典。返回 MailFrozen，将实例、附件和汇总数量冻结，只有受信的管理目录允许定制装备。</summary>
     private MailFrozen FreezeCore(MailDraft input, IReadOnlyDictionary<(string Kind,string Key),MailReward>? registry = null)
     {
         var template = input.TemplateId == null ? null : config.Templates.FirstOrDefault(x => x.Id == input.TemplateId) ?? throw Invalid();
@@ -109,6 +109,12 @@ internal sealed partial class MailCatalog
             throw Invalid();
         var outer = attachments.Select(x =>
         {
+            if (x?.Equipment != null || x is { Kind: "equipment", Key: "custom" })
+            {
+                if (registry == null || x is not { Kind: "equipment", Key: "custom", Quantity: >= 1 and <= 10, Equipment: { } gear })
+                    throw Invalid();
+                return FreezeEquipment(gear, x.Quantity);
+            }
             if (registry == null || x?.Kind == "bundle")
                 return FreezeAttachment(x!, new HashSet<string>(), 0);
             if (x?.Kind == null || x.Key == null || x.Quantity is < 1 or > 1_000_000 ||
@@ -127,7 +133,7 @@ internal sealed partial class MailCatalog
     // 返回 MailReward，冻结业务键、显示信息与数量，英雄和神器的星级仍以实际模板为准。
     private MailReward FreezeAttachment(MailAttachmentInput input, HashSet<string> stack, int depth)
     {
-        if (input == null || input.Quantity is < 1 or > 1_000_000 || input.Kind == null || input.Key == null || depth > 8)
+        if (input == null || input.Equipment != null || input.Quantity is < 1 or > 1_000_000 || input.Kind == null || input.Key == null || depth > 8)
             throw Invalid();
         if (input.Kind == "bundle")
         {
