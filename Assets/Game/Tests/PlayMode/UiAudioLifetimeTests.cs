@@ -24,6 +24,12 @@ namespace AstralOath.Client.Tests
             .Select(item => item.GetComponent<AudioSource>()).Where(source => source.isPlaying && source.clip == clip).ToArray();
 
 #if UNITY_EDITOR
+        // initial 为计入项目音量后的起始值。静音时输出应保持为零，播放和释放仍按原时序检查。
+        private static bool IsFading(AudioSource source, float initial) =>
+            source && source.isPlaying && (initial == 0f
+                ? source.volume == 0f
+                : source.volume > 0f && source.volume < initial);
+
         [UnityTest]
         public IEnumerator PackagedClipSurvivesOwnerReleaseUntilItsTailEnds()
         {
@@ -44,6 +50,8 @@ namespace AstralOath.Client.Tests
             {
                 var cue = UiAudioPlayback.Play(page.GetComponent<AudioSource>(), clip);
                 var output = cue.GetComponent<AudioSource>();
+                float initial = ClientPreferences.Gain(AudioBus.UI);
+                Assert.That(output.volume, Is.EqualTo(initial).Within(.001f));
                 assets.Dispose();
                 // Let the released parent bundle unload while the independent voice is still playing.
                 if (offlineRoot != null)
@@ -56,7 +64,7 @@ namespace AstralOath.Client.Tests
                 cue.FadeOut();
                 Object.DestroyImmediate(page);
                 yield return new WaitForSecondsRealtime(.065f);
-                Assert.That(output && output.isPlaying && clip && output.volume > 0f && output.volume < 1f, Is.True);
+                Assert.That(clip && IsFading(output, initial), Is.True);
                 yield return new WaitForSecondsRealtime(.2f);
                 yield return null;
                 Assert.That(!output, Is.True);
@@ -94,6 +102,7 @@ namespace AstralOath.Client.Tests
             var next = Owner();
             try
             {
+                float gain = ClientPreferences.Gain(AudioBus.UI);
                 var previousButton = Button(first, .61f);
                 previousButton.onClick.Invoke();
                 previousButton.onClick.Invoke();
@@ -103,15 +112,15 @@ namespace AstralOath.Client.Tests
                 else previousButton.enabled = false;
                 Button(next, .38f).onClick.Invoke();
                 var incoming = Playing(clip).Except(previous).Single();
-                Assert.That(previous.All(s => s && s.isPlaying), Is.True);
+                Assert.That(previous.All(s => s && s.isPlaying && Mathf.Abs(s.volume - .61f * gain) < .001f), Is.True);
                 yield return new WaitForSecondsRealtime(.075f);
-                Assert.That(previous.All(s => s && s.isPlaying && s.volume > .01f && s.volume < .60f), Is.True);
-                Assert.That(incoming.volume, Is.EqualTo(.38f).Within(.001f));
+                Assert.That(previous.All(s => IsFading(s, .61f * gain)), Is.True);
+                Assert.That(incoming.volume, Is.EqualTo(.38f * gain).Within(.001f));
                 yield return new WaitForSecondsRealtime(.19f);
                 yield return null;
                 Assert.That(previous.All(s => !s), Is.True);
                 Assert.That(incoming && incoming.isPlaying, Is.True);
-                Assert.That(incoming.volume, Is.EqualTo(.38f).Within(.001f));
+                Assert.That(incoming.volume, Is.EqualTo(.38f * gain).Within(.001f));
             }
             finally
             {

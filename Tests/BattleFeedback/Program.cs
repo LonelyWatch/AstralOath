@@ -18,9 +18,19 @@ foreach (var pair in new[] { (BattleActionOrigin.Counter, BattleFeedbackCue.Coun
     });
 Check("extra turn is a separate event and passive is not an extra attack", () => {
     var state = new BattleFeedbackCueTracker();
+    Equal(true, state.TryTake(1, BattleFlowEventKind.Action, BattleActionOrigin.Passive, false, out var passive, out var passiveBurn));
+    Equal(BattleFeedbackCue.Passive, passive);
+    Equal(false, passiveBurn);
     Equal(false, state.TryTake(1, BattleFlowEventKind.Action, BattleActionOrigin.Passive, false, out _, out _));
     Equal(true, state.TryTake(2, BattleFlowEventKind.ExtraTurnGranted, BattleActionOrigin.Primary, false, out var cue, out var burn));
     Equal(BattleFeedbackCue.ExtraTurn, cue); Equal(false, burn);
+});
+Check("a passive never burns souls even with a stale request flag", () => {
+    var state = new BattleFeedbackCueTracker();
+    Equal(true, state.TryTake(7, BattleFlowEventKind.Action, BattleActionOrigin.Passive, true, out var cue, out var burn));
+    Equal(BattleFeedbackCue.Passive, cue); Equal(false, burn);
+    Equal(true, state.TryTake(8, BattleFlowEventKind.Action, BattleActionOrigin.ExtraAttack, false, out cue, out burn));
+    Equal(BattleFeedbackCue.ExtraAttack, cue); Equal(false, burn);
 });
 Check("repeated response cannot replay either effect", () => {
     var state = new BattleFeedbackCueTracker();
