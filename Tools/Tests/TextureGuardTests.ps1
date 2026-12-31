@@ -1,7 +1,7 @@
 #requires -Version 7.4
 # 默认用小型本机清单检查选择、校验和失败行为。-VerifyR83R84 额外核验保留的真实事故包。
 [CmdletBinding()]
-param([switch]$VerifyR83R84)
+param([switch]$VerifyR83R84,[string]$AlignedBundle)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=[IO.Path]::GetFullPath("$PSScriptRoot/../..")
@@ -37,6 +37,27 @@ Assert-GuardFailure '找不到' { & $guard -Previous $previous -Batch $batch -Ar
 $row.sha256=(Get-FileHash -LiteralPath "$prior/manifest.json").Hash.ToLowerInvariant()
 Write-TestManifest $next 2 ('2'*64)
 Assert-GuardFailure '纹理检查失败' { & $guard -Previous $previous -Batch $batch -Artifacts $art }
+
+# 可选实包由 AlignBundles.py 生成，必须包含 Texture2D。两份清单使用不同文件名以确保两边都读取内容。
+if($AlignedBundle){
+    $source=Get-Item -LiteralPath $AlignedBundle
+    if ($source.PSIsContainer -or $source.Extension -cne '.bundle' -or $source.Length -le 0) {throw '需要一个有效的变长块资源包。'}
+    $hash=(Get-FileHash -LiteralPath $source.FullName -Algorithm SHA256).Hash
+    foreach ($side in @(@{dir=$prior;v=1},@{dir=$next;v=2})){
+        $file="yooasset/Foundation/$(([string]$side.v)*32).bundle"
+        $copy=[IO.Path]::GetFullPath("$($side.dir)/$file")
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
+        [IO.File]::Copy($source.FullName,$copy)
+        Write-TestManifest $side.dir $side.v $hash $file $source.Length
+    }
+    $row.sha256=(Get-FileHash -LiteralPath "$prior/manifest.json").Hash.ToLowerInvariant()
+    $read=& $guard -Previous $previous -Batch $batch -Artifacts $art 6>&1
+    if (($read -join ' ') -notmatch '共 [1-9][0-9]* 张纹理'){throw '未实际解析变长块中的纹理。'}
+    Write-Output "$read"
+    # 指纹不符仍需阻断，防止变长分支只按路径放行。
+    Write-TestManifest $next 2 ('3'*64) $file $source.Length
+    Assert-GuardFailure '签名清单不符' { & $guard -Previous $previous -Batch $batch -Artifacts $art }
+}
 
 if($VerifyR83R84){
     $a=Get-Content "$repo/.artifacts/Hotfix/History/R83/Delivery.json" -Raw|ConvertFrom-Json

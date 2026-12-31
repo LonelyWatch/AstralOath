@@ -39,4 +39,5 @@
 - `HotUpdateBuilder` 只将 GameHome 打入母包。为兼容旧索引，仍记录编辑器设置中 BattleScene 的依赖。只有唯一差异为业务表 `ArtifactCatalog.json` 且实际启动场景、Resources 等所有原生根均无法引用它时才允许随 Yoo 交付。其他差异、原生引用和不兼容的 HybridCLR 调用仍会中止打包。战斗规则变更须随游戏服务端一起维护发布。
 - `.artifacts/Hotfix/History/R版本号/Delivery.json` 必须保留已验签的原始回执，首次从已部署批次按字节复制，后续自动记录。不要重新序列化。日常工具要求正式 Windows、Android ETC2 两端，构建根和发行根分别为 `.artifacts/b`、`.artifacts/Releases`。
 - 保留上一版安卓资源目录或 `.artifacts/Hotfix/Verify` 中对应签名清单的硬链接。安卓纹理检查使用 .NET 10 和仅构建机使用的 AssetsTools.NET 3.0.6，首次使用需还原此包。装备图册检查见[装备卡图](../../Docs/Delivery/GearCards.md)。
+- 对齐压缩块后，UnityFS 可能包含不同长度的数据块。打包机仍先核对资源包长度与 SHA-256。遇到无法随机读取的变长块时，按索引顺序在内存中解压，再按原有规则比较纹理格式。该步骤不会改写发布文件。可用 `Tools/Tests/TextureGuardTests.ps1 -AlignedBundle <含纹理的变长块包路径>` 验证读取和损坏拦截，保留 R83、R84 时可同时传入 `-VerifyR83R84` 复测历史纹理异常。
 - 可先运行 `./Tools/Hotfix/Build.ps1 -Action Plan` 检查配置和线上版本，不生成新包。完整构建仍需足够的临时空间，在同一 NTFS 卷验签后相同资源通过硬链接复用。历史交付、构建、副本和备份目录均按只读管理，不原地修改文件。

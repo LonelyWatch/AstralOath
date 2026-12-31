@@ -57,7 +57,7 @@ static Dictionary<(string Bundle, long Id), Texture> Textures(string root, Dicti
             if (stream.Length != entry.size || !Convert.ToHexString(SHA256.HashData(stream)).Equals(entry.sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("资源包与签名清单不符。");
             stream.Position = 0;
-            var bundle = manager.LoadBundleFile(stream, true);
+            var bundle = OpenBundle(manager, stream);
             var assets = manager.LoadAssetsFileFromBundle(bundle, 0, false);
             var asset = assets.file.GetAssetsOfType(AssetClassID.AssetBundle).Single();
             var name = manager.GetBaseField(assets, asset)["m_Name"].AsString;
@@ -74,6 +74,58 @@ static Dictionary<(string Bundle, long Id), Texture> Textures(string root, Dicti
         finally { manager.UnloadAll(); }
     }
     return result;
+}
+
+// manager 管理已打开包的生命周期，stream 是已核对长度及 SHA-256 的 FileStream。返回可读取的包实例。
+// AssetsTools.NET 3.0.6 的随机访问流只支持等长块。对齐后的 UnityFS 仍用该库逐块顺序解压，保留原目录和类型树。
+static BundleFileInstance OpenBundle(AssetsManager manager, FileStream stream)
+{
+    try { return manager.LoadBundleFile(stream, true); }
+    catch (NotImplementedException)
+    {
+        stream.Position = 0;
+        using var reader = new AssetsTools.NET.AssetsFileReader(stream) { BigEndian = true };
+        var header = new AssetsTools.NET.AssetBundleHeader();
+        header.Read(reader);
+        var fs = header.FileStreamHeader;
+        if (header.Signature != "UnityFS" || header.Version != 8 || fs.TotalFileSize != stream.Length ||
+            (uint)fs.Flags != 0x243 || fs.DecompressedSize is < 24 or > 4 * 1024 * 1024 ||
+            fs.CompressedSize == 0 || fs.CompressedSize > fs.DecompressedSize) throw;
+        stream.Position = header.GetBundleInfoOffset();
+        byte[] packed = new byte[fs.CompressedSize];
+        stream.ReadExactly(packed);
+        byte[] plain = LZ4ps.LZ4Codec.Decode64(packed, 0, packed.Length, (int)fs.DecompressedSize);
+        using var table = new AssetsTools.NET.AssetsFileReader(new MemoryStream(plain, false)) { BigEndian = true };
+        var info = new AssetsTools.NET.AssetBundleBlockAndDirInfo();
+        info.Read(table);
+        var blocks = info.BlockInfos;
+        long total = blocks.Sum(b => (long)b.DecompressedSize);
+        long start = header.GetFileDataOffset();
+        if (blocks.Length is < 2 or > 16384 || total > 512L * 1024 * 1024 ||
+            blocks.Any(b => b.DecompressedSize is 0 or > 131072 || b.CompressedSize == 0 ||
+                b.CompressedSize > b.DecompressedSize || b.GetCompressionType() is not (0 or 2 or 3)) ||
+            blocks.Sum(b => (long)b.CompressedSize) != stream.Length - start) throw;
+
+        using var content = new AssetsTools.NET.AssetsFileReader(new AssetsTools.NET.SegmentStream(stream, start));
+        var bundle = new AssetsTools.NET.AssetBundleFile
+        {
+            Reader = reader, Header = header, BlockAndDirInfo = info, DataReader = content, DataIsCompressed = true
+        };
+        var raw = new MemoryStream(checked((int)(total + plain.Length + 128)));
+        try
+        {
+            var writer = new AssetsTools.NET.AssetsFileWriter(raw);
+            bundle.Unpack(writer);
+            writer.Flush();
+            raw.Position = 0;
+            return manager.LoadBundleFile(raw, stream.Name, true);
+        }
+        catch
+        {
+            raw.Dispose();
+            throw;
+        }
+    }
 }
 
 record Manifest(int schemaVersion, Entry[] files);
