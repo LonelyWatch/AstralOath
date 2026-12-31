@@ -3,6 +3,9 @@
 param(
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][string]$PackageDirectory,
     [Parameter(Mandatory, ParameterSetName = 'BuildOutput')][string]$BuildOutput,
+    # 基线参数必须成对传入。仅对同平台、已签名且版本更早的本地构建生成可选补丁。
+    [Parameter(ParameterSetName = 'BuildOutput')][ValidateNotNullOrEmpty()][string]$BaseRelease,
+    [Parameter(ParameterSetName = 'BuildOutput')][ValidateNotNullOrEmpty()][string]$BaseReport,
     # 仅用于校验批次预期值，不能覆盖由构建输入决定的兼容标识。
     [Parameter(ParameterSetName = 'BuildOutput')][ValidatePattern('\A(?-i:[a-f0-9]{32})\z')][string]$PresentationArchiveId,
     [string]$Key = $env:ASTRAL_SIGNING_KEY,
@@ -35,6 +38,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if ($PSBoundParameters.ContainsKey('BaseRelease') -xor $PSBoundParameters.ContainsKey('BaseReport')) {
+    throw 'BaseRelease and BaseReport must be supplied together.'
+}
 . (Resolve-NamePath -Path (Join-Path $PSScriptRoot 'SourcePath.ps1') -Executable)
 $repo = (Resolve-Path (Resolve-NamePath -Path (Join-Path $PSScriptRoot '../..'))).Path
 $projectSource = if ($SourceRoot) { (Resolve-Path -LiteralPath (Resolve-NamePath -Path $SourceRoot)).Path } else { $repo }
@@ -123,11 +129,17 @@ $hashName = "${PackageName}_$packageVersion.hash"
 $null = Get-PackageFile $manifestName
 $null = Get-PackageFile $hashName
 $reportFile = Get-PackageFile "${PackageName}_$packageVersion.report"
-if ($reportFile.Length -gt 16MB) { throw 'Foundation build report exceeded its size limit.' }
+if ($reportFile.Length -gt 24MB) { throw 'Foundation build report exceeded its size limit.' }
 $report = Get-Content -LiteralPath (Resolve-NamePath -Path $reportFile.FullName) -Raw | ConvertFrom-Json
 if ($report.Summary.BuildPackageName -cne $PackageName -or $report.Summary.BuildPackageVersion -cne $packageVersion -or
     @($report.BundleInfos).Count -lt 1 -or @($report.BundleInfos).Count -gt 4093) {
     throw 'The build report does not describe this Foundation package.'
+}
+
+if ($BaseRelease) {
+    . (Resolve-NamePath -Path (Join-Path $PSScriptRoot 'BundlePatches.ps1') -Executable)
+    Assert-BundlePatchReport $report $platform $Version
+    $patchBase = Read-BundlePatchBase (Join-Path $repo '.artifacts') $BaseRelease $BaseReport $Key $Version $platform $ProtocolVersion
 }
 
 $registeredSources = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
@@ -263,6 +275,10 @@ if ($null -ne $replayIdentity) {
     $identityEntry.generatedBy = 'Tools/Content/PackageUnity.ps1'
     $identityEntry.generatorSha256 = (Get-FileHash -LiteralPath $PSCommandPath).Hash.ToLowerInvariant()
     $entries += $identityEntry
+}
+
+if ($BaseRelease) {
+    $entries += @(New-BundlePatchEntries $patchBase $report $work $entries)
 }
 
 $provenance = Join-Path $work 'provenance.json'

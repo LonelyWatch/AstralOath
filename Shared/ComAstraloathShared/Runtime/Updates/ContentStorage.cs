@@ -18,6 +18,7 @@ namespace AstralOath.Shared.Updates
         [DataMember(Name = "protocolVersion", IsRequired = true)] public int ProtocolVersion { get; set; }
         [DataMember(Name = "schemaVersion", IsRequired = true)] public int SchemaVersion { get; set; }
         [DataMember(Name = "files", IsRequired = true)] public ContentEntry[] Files { get; set; }
+        internal Dictionary<string, ContentPatch> Patches;
     }
 
     [DataContract]
@@ -93,6 +94,7 @@ namespace AstralOath.Shared.Updates
                 if (directories.ContainsKey(file))
                     throw new InvalidDataException("A payload path is both a file and a directory: " + file);
             }
+            ContentPatch.Split(manifest);
             return manifest;
         }
 

@@ -173,7 +173,17 @@ namespace AstralOath.Shared.Updates
                         usePriorReleases ? ReadReuseSource(pointer.active) : default;
                     var previous = usePriorReleases ? ReadReuseSource(pointer.previous) : default;
                     var reuse = new List<(string Path, string Source)>();
-                    var downloads = new List<(ContentEntry Entry, long Have)>();
+                    var downloads = new List<Transfer>();
+                    // 上次进程可能在还原过程中终止。清理半成品后再估算空间，即使本次改走完整下载也不带入安装区。
+                    if (Directory.Exists(staging))
+                        foreach (string targetPath in manifest.Patches.Keys)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            string decoded = DecodingBundle(staging, targetPath);
+                            if (File.Exists(decoded)) File.Delete(decoded);
+                        }
+                    var findSource = PatchSources(manifest, staging, active, previous, baselineId, installingPlayer, token);
+                    long patchSpace = 0;
                     long total = 0;
                     long retained = 0;
                     long reuseBytes = 0;
@@ -201,9 +211,17 @@ namespace AstralOath.Shared.Updates
                             continue;
                         }
                         if (have >= entry.Size) have = 0;
-                        downloads.Add((entry, have));
-                        total = checked(total + entry.Size);
-                        retained = checked(retained + have);
+                        var item = new Transfer { Target = entry, Retained = have };
+                        if (manifest.Patches.TryGetValue(entry.Path, out var patch))
+                        {
+                            item.Patch = patch;
+                            string source = findSource(patch.Source);
+                            if (source != null) SetSource(staging, item, source);
+                            if (item.UsePatch) patchSpace = Math.Max(patchSpace, item.Entry.Size + item.Retained);
+                        }
+                        downloads.Add(item);
+                        total = checked(total + item.Entry.Size);
+                        retained = checked(retained + item.Have);
                         required = checked(required + entry.Size - have);
                     }
                     if (scanBytes > 0)
@@ -215,7 +233,7 @@ namespace AstralOath.Shared.Updates
                     string pendingCopy = SafePath(staging, "reuse.pending");
                     if (File.Exists(pendingCopy))
                         File.Delete(pendingCopy);
-                    if (availableBytes() < required)
+                    if (availableBytes() < checked(required + 2 * patchSpace))
                         throw new IOException("Insufficient disk space for the remaining content and safety reserve.");
                     SafeDirectory(SafeDirectory(SafeDirectory(store, "staging"), Digest(bytes)), "files");
 
@@ -225,7 +243,7 @@ namespace AstralOath.Shared.Updates
                         using (var input = takePackage())
                         {
                             if (input == null) break;
-                            ImportPackage(input, baselineId, installingPlayer, staging, payload, downloads, downloadProgress, token);
+                            ImportPackage(input, baselineId, installingPlayer, staging, payload, downloads, downloadProgress, required, token);
                         }
                         total = retained = 0;
                         foreach (var item in downloads)
@@ -250,8 +268,10 @@ namespace AstralOath.Shared.Updates
                         while ((index = Interlocked.Increment(ref next)) < downloads.Count)
                         {
                             ct.ThrowIfCancellationRequested();
-                            var (entry, prior) = downloads[index];
-                            string local = ResolveFile(payload, entry.Path, true);
+                            var item = downloads[index];
+                            var entry = item.Entry;
+                            long prior = item.Have;
+                            string local = item.UsePatch ? TemporaryBundle(staging, entry.Path) : ResolveFile(payload, entry.Path, true);
                             if (File.Exists(local) && new FileInfo(local).Length >= entry.Size)
                                 File.Delete(local);
                             if (entry.Size == 0)
@@ -274,6 +294,7 @@ namespace AstralOath.Shared.Updates
                                 File.Delete(local);
                                 throw new InvalidDataException("Payload hash mismatch: " + entry.Path);
                             }
+                            if (item.UsePatch) RestoreBundle(item, local, payload, ct);
                         }
                     }
                     if (downloads.Count > 1)
@@ -281,6 +302,7 @@ namespace AstralOath.Shared.Updates
                     else
                         await TransferAsync(token).ConfigureAwait(false);
                     token.ThrowIfCancellationRequested();
+                    ClearParts(staging, manifest);
                     if (reuse.Count != 0)
                     {
                         long copied = 0;

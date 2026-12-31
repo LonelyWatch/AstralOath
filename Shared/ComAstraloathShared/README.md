@@ -1,5 +1,7 @@
 # AstralOath.Shared
 
+更新模块在验证签名后分离可选差分项。已验证的旧包可作为流式还原来源，缺失或损坏时按目标文件下载。只有完成大小与 SHA-256 核验的完整文件可以激活。共享解码器 `Runtime/Updates/BundleDelta.cs` 同时供 Unity、.NET 和 Windows PowerShell 5.1 使用，保持 C# 5 兼容。详见[分包决策](../../Docs/Architecture/Adr/BundleDelta.md)。
+
 ## 战斗规则 47
 
 防护罩转换按目标是否为敌方英雄判定。普通竞技场使用 PvE 的自动选敌策略，仍能对英雄转换。以消费时尚存的护盾量为伤害基数，先移除对应实例，再走生命、无敌及致死保护结算。规则 46 及以前的在途战斗保留原判定。[执行顺序和测试](../../Docs/Development/BattleExecution.md#规则-47-的防护罩转换)。

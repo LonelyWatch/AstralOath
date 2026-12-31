@@ -1,5 +1,17 @@
 # 内容打包与签名
 
+## 可选的旧版资源复用
+
+从仓库根目录执行。先将 `$publishedRun` 设为确实已发布的同平台批次目录。构建工具会核实旧版清单、报告与签名，使用本机 `.tools/character-assets` 的 Python、lz4、numpy 以及 `.tools/dotnet`，在独立工作区内对齐压缩块。以下命令生成本地候选，版本信息来自打包配置。
+
+```powershell
+./Tools/BuildPackage.ps1 -Action Build -Kind Full -Platform Both -Texture Etc2 -BaseBuildRun $publishedRun
+```
+
+支持差分的母包后续可传 `-Kind Hot`，日常双端热更入口自动使用发布记录。单平台签名工具 `PackageUnity.ps1` 的 `-BaseRelease` 与 `-BaseReport` 必须成对传入。缺少这两个参数时仅生成完整资源。导出完整 ZIP 时 `ResourceZip.ps1` 默认剔除可选项，导出和复验增量 ZIP 时传入相同的 `-BaseRelease`。两个 ZIP 均保留原始清单与签名。
+
+`Tools/Tests/BundleBaseTests.ps1` 可用 `-BaseBuildRun` 和 `-Trust` 指定真实归档及公钥复核。布局回归见 `BundleLayoutTests`，按块解码及非法输入见 `BundleDeltaTests`，完整导入、旧 ZIP 和中断路径见 `Tests/Content`。
+
 本目录将 Unity 的 YooAsset 构建结果转换为可验签的内容发布目录，并校验来源、依赖和载荷。客户端安装与服务端部署属于后续步骤。[母包和热更流程](../../Docs/Development/HotUpdate.md)
 
 ## 入口

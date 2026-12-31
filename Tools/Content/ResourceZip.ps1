@@ -1,5 +1,6 @@
 #requires -Version 7.4
-# 按签名清单导出当前 Foundation 资源，或验证现有 ZIP。只需公开密钥，绝不解包或扫描玩家目录。
+# 按签名清单导出 Foundation 完整或增量资源，或验证现有 ZIP。只需公钥，不解包或扫描玩家目录。
+# BaseRelease (string) 可选，传入同平台旧版签名目录时生成增量包，未指定时生成不含可选补丁的完整包。
 # Release、PublicKey、Destination (string) 是签名目录、公钥 PEM、目标 ZIP。Platform (string) 与 Version (long)
 # 指定渠道及资源版本。BaselineId、ArchiveId (string) 来自构建收据。VerifyOnly、RequireZip64 (switch) 控制只读验收及大包约束。
 # 返回 PSCustomObject，含 ZIP 的 SHA-256、字节数、平台、元数据指纹及条目数量。
@@ -13,7 +14,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('\A(?-i:[a-f0-9]{32})\z')][string]$BaselineId,
     [Parameter(Mandatory)][ValidatePattern('\A(?-i:[a-f0-9]{32})\z')][string]$ArchiveId,
     [switch]$VerifyOnly,
-    [switch]$RequireZip64
+    [switch]$RequireZip64,
+    [ValidateNotNullOrEmpty()][string]$BaseRelease
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -39,6 +41,88 @@ function Read-ResourceBytes([string]$Path,[long]$Limit){
     }finally{$inputFile.Dispose()}
 }
 
+# 读取并验签新或旧的资源清单。Source（string）为发布目录，Key（RSA）为受信公钥，Current（bool）指是否为目标版本。
+# 输出 PSCustomObject，含签名条目原序、按路径查找的文件表、补丁和对应源/目标表、元数据及原始清单摘要。
+function Read-ResourceList([string]$Source,[Security.Cryptography.RSA]$Key,[bool]$Current){
+    $raw=Read-ResourceBytes (Join-Path $Source 'manifest.json') 1MB
+    $signature=Read-ResourceBytes (Join-Path $Source 'manifest.sig') 8192
+    if($signature.Length -ne $Key.KeySize/8 -or
+        !$Key.VerifyData($raw,$signature,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)){
+        throw 'Invalid resource manifest signature.'
+    }
+    $manifest=$utf8.GetString($raw)|ConvertFrom-Json -AsHashtable -Depth 16
+    $number=$manifest.version
+    if($number -isnot [long] -or $number -lt 1 -or ($Current -and $number -ne $Version) -or (!$Current -and $number -ge $Version) -or
+        $manifest.protocolVersion -isnot [long] -or $manifest.protocolVersion -ne 1 -or
+        $manifest.schemaVersion -isnot [long] -or $manifest.schemaVersion -ne 3 -or
+        $manifest.files -isnot [array] -or $manifest.files.Count -lt 5 -or $manifest.files.Count -gt 4096){
+        throw 'Incompatible content schema or version.'
+    }
+    $items=[Collections.Generic.List[object]]::new()
+    $names=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $byPath=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    $byTarget=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    $patches=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach($entry in @(@{path='manifest.json';data=$raw},@{path='manifest.sig';data=$signature})){
+        $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($entry.data)).ToLowerInvariant()
+        $items.Add(@{path=$entry.path;size=$entry.data.Length;sha256=$hash})
+    }
+    $wanted=@('ReplayIdentity.json','yooasset/Foundation/Foundation.version',
+        "yooasset/Foundation/Foundation_foundation-$number.bytes","yooasset/Foundation/Foundation_foundation-$number.hash")
+    $bytesTotal=0L
+    foreach($row in $manifest.files){
+        if($row.path -isnot [string] -or $row.path -match '/(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])\.' -or !$names.Add($row.path) -or
+            $row.size -isnot [long] -or $row.size -le 0 -or $row.size -gt 8GB -or
+            $row.sha256 -isnot [string] -or $row.sha256 -cnotmatch '\A[a-f0-9]{64}\z'){
+            throw 'Invalid Foundation file, size, checksum or duplicate path.'
+        }
+        if($row.path -cmatch '\Ayooasset/Foundation/Delta_([a-f0-9]{32})_([a-f0-9]{32})\.bytes\z'){
+            $from="yooasset/Foundation/$($Matches[1]).bundle"
+            $to="yooasset/Foundation/$($Matches[2]).bundle"
+            if($from -ceq $to -or $byTarget.ContainsKey($to)){throw 'Invalid or ambiguous patch route.'}
+            $byTarget.Add($to,@{source=$from;file=$row})
+            [void]$patches.Add($row.path)
+        }elseif($row.path.StartsWith('yooasset/Foundation/Delta_',[StringComparison]::OrdinalIgnoreCase) -or
+            ($row.path -cnotin $wanted -and $row.path -cnotmatch '\Ayooasset/Foundation/[A-Za-z0-9_][A-Za-z0-9_-]{0,119}\.bundle\z')){
+            throw 'Unexpected Foundation payload path.'
+        }
+        $bytesTotal+=$row.size
+        $items.Add($row)
+        $byPath.Add($row.path,$row)
+    }
+    if($bytesTotal -gt 64GB -or @($wanted|Where-Object {!$byPath.ContainsKey($_)}).Count){
+        throw 'Missing Foundation metadata or excessive signed payload.'
+    }
+    # 先读完整张表再核验目标，补丁可在其对应的完整文件之前出现。
+    foreach($route in $byTarget.GetEnumerator()){
+        if(!$byPath.ContainsKey($route.Key) -or $byPath[$route.Key].size -gt 128MB -or
+           $route.Value.file.size -ge $byPath[$route.Key].size){throw 'Invalid patch target or non-saving patch.'}
+    }
+
+    # 来源元数据必须与签名完全一致，禁止替换本地母包标识。基线只要求同平台，可跨母包复用。
+    $metadata=@{}
+    foreach($name in $wanted[0],$wanted[1]){
+        $row=$byPath[$name]
+        $limit=if($name -ceq 'ReplayIdentity.json'){4096}else{128}
+        $bytes=Read-ResourceBytes (Join-Path $Source $name) $limit
+        if($bytes.LongLength -ne $row.size -or [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ine $row.sha256){
+            throw "Metadata does not match the signed checksum for $name."
+        }
+        $metadata[$name]=$utf8.GetString($bytes)
+    }
+    $identity=$metadata[$wanted[0]]|ConvertFrom-Json -AsHashtable
+    $native,$arch=if($Platform -eq 'Windows'){'StandaloneWindows64','x64'}else{'Android','ARM64'}
+    if($identity.baselineId -cnotmatch '\A[a-f0-9]{32}\z' -or $identity.archiveId -cnotmatch '\A[a-f0-9]{32}\z' -or
+        ($Current -and ($identity.baselineId -cne $BaselineId -or $identity.archiveId -cne $ArchiveId)) -or
+        $identity.platform -cne $native -or $identity.architecture -cne $arch -or
+        $identity.presentationContract -isnot [long] -or $identity.presentationContract -ne 2 -or
+        $identity.presentationPackage -cne 'Foundation' -or $identity.packageVersion -cne "foundation-$number" -or
+        $metadata[$wanted[1]].Trim() -cne "foundation-$number"){
+        throw 'Wrong platform, version, rules or mother package.'
+    }
+    [pscustomobject]@{items=$items;files=$byPath;patches=$patches;targets=$byTarget;required=$wanted;hash=$items[0].sha256}
+}
+
 $root=[IO.Path]::GetFullPath($Release,$PWD.ProviderPath)
 $target=[IO.Path]::GetFullPath($Destination,$PWD.ProviderPath)
 $pemPath=[IO.Path]::GetFullPath($PublicKey,$PWD.ProviderPath)
@@ -50,67 +134,55 @@ if([IO.Path]::GetExtension($target) -ine '.zip' -or
 }
 Assert-ResourcePath $target
 $utf8=[Text.UTF8Encoding]::new($false,$true)
-$raw=Read-ResourceBytes (Join-Path $root 'manifest.json') 1MB
-$signature=Read-ResourceBytes (Join-Path $root 'manifest.sig') 8192
 $pem=$utf8.GetString((Read-ResourceBytes $pemPath 16KB))
 if($pem -cnotmatch '\A-----BEGIN PUBLIC KEY-----[a-zA-Z0-9+/=\r\n]+-----END PUBLIC KEY-----\s*\z'){throw 'A public PEM key is required.'}
 $rsa=[Security.Cryptography.RSA]::Create()
 try{
     $rsa.ImportFromPem($pem)
-    if($rsa.KeySize -lt 2048 -or $signature.Length -ne $rsa.KeySize/8 -or
-        !$rsa.VerifyData($raw,$signature,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)){
-        throw 'Invalid resource manifest signature.'
+    if($rsa.KeySize -lt 2048){throw 'A 2048-bit or stronger RSA public key is required.'}
+    $currentList=Read-ResourceList $root $rsa $true
+    $prior=$null
+    if($PSBoundParameters.ContainsKey('BaseRelease')){
+        $basePath=[IO.Path]::GetFullPath($BaseRelease,$PWD.ProviderPath)
+        $baseRelative=[IO.Path]::GetRelativePath($basePath,$target)
+        if(!$VerifyOnly -and ![IO.Path]::IsPathRooted($baseRelative) -and !$baseRelative.StartsWith('..'+[IO.Path]::DirectorySeparatorChar)){
+            throw 'Expected a fresh ZIP path outside the signed baseline.'
+        }
+        $prior=Read-ResourceList $basePath $rsa $false
     }
 }finally{$rsa.Dispose()}
-$manifest=$utf8.GetString($raw)|ConvertFrom-Json -AsHashtable -Depth 16
-if($manifest.version -isnot [long] -or $manifest.version -ne $Version -or
-    $manifest.protocolVersion -isnot [long] -or $manifest.protocolVersion -ne 1 -or
-    $manifest.schemaVersion -isnot [long] -or $manifest.schemaVersion -ne 3 -or
-    $manifest.files -isnot [array] -or $manifest.files.Count -lt 5 -or $manifest.files.Count -gt 4096){
-    throw 'Incompatible content schema or version.'
-}
-$items=[Collections.Generic.List[object]]::new()
-$names=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach($entry in @(@{path='manifest.json';data=$raw},@{path='manifest.sig';data=$signature})){
-    $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($entry.data)).ToLowerInvariant()
-    $items.Add(@{path=$entry.path;size=$entry.data.Length;sha256=$hash})
-}
-$manifestHash=$items[0].sha256
-$wanted=@('ReplayIdentity.json','yooasset/Foundation/Foundation.version',
-    "yooasset/Foundation/Foundation_foundation-$Version.bytes","yooasset/Foundation/Foundation_foundation-$Version.hash")
-$total=$raw.LongLength+$signature.LongLength
-foreach($row in $manifest.files){
-    if($row.path -isnot [string] -or ($row.path -cnotin $wanted -and
-        $row.path -cnotmatch '\Ayooasset/Foundation/[A-Za-z0-9_][A-Za-z0-9_-]{0,119}\.bundle\z') -or
-        $row.path -match '/(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])\.' -or !$names.Add($row.path) -or
-        $row.size -isnot [long] -or $row.size -le 0 -or $row.size -gt 8GB -or
-        $row.sha256 -isnot [string] -or $row.sha256 -cnotmatch '\A[a-f0-9]{64}\z'){
-        throw 'Invalid Foundation file, size, checksum or duplicate path.'
+
+# 分两步选择载荷，以原清单顺序写入，始终保持 manifest.json 和 manifest.sig 原始字节不变。
+$omit=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$selected=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+if($prior){
+    foreach($row in $currentList.files.Values){
+        if($row.path -cin $currentList.required -or $currentList.patches.Contains($row.path)){continue}
+        if($prior.files.ContainsKey($row.path)){
+            $previous=$prior.files[$row.path]
+            if($previous.size -eq $row.size -and $previous.sha256 -ceq $row.sha256){
+                [void]$omit.Add($row.path)
+                continue
+            }
+        }
+        if(!$currentList.targets.ContainsKey($row.path)){continue}
+        $route=$currentList.targets[$row.path]
+        if(!$prior.files.ContainsKey($route.source)){continue}
+        # 可从旧共用包流式拆出多份小目标，单份目标及补丁仍按 128 MiB 上限检查。
+        if($prior.files[$route.source].size -gt 320MB){throw 'Patch source exceeds the supported size.'}
+        [void]$selected.Add($route.file.path)
+        [void]$omit.Add($row.path)
     }
+}
+$manifestHash=$currentList.hash
+$items=[Collections.Generic.List[object]]::new()
+$total=0L
+foreach($row in $currentList.items){
+    if($omit.Contains($row.path) -or ($currentList.patches.Contains($row.path) -and !$selected.Contains($row.path))){continue}
     $total+=$row.size
     $items.Add($row)
 }
-if($total -gt 32GB -or @($wanted|Where-Object {!$names.Contains($_)}).Count){throw 'Missing Foundation metadata or excessive payload.'}
-# 只读复验也要先把来源元数据绑定到签名，否则替换本地母包标识就能让另一个平台的原始 ZIP 通过身份检查。
-$metadata=@{}
-foreach($name in $wanted[0],$wanted[1]){
-    $row=$items|Where-Object path -CEQ $name
-    $limit=if($name -ceq 'ReplayIdentity.json'){4096}else{128}
-    $bytes=Read-ResourceBytes (Join-Path $root $name) $limit
-    if($bytes.LongLength -ne $row.size -or [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ine $row.sha256){
-        throw "Metadata does not match the signed checksum for $name."
-    }
-    $metadata[$name]=$utf8.GetString($bytes)
-}
-$identity=$metadata[$wanted[0]]|ConvertFrom-Json -AsHashtable
-$native,$arch=if($Platform -eq 'Windows'){'StandaloneWindows64','x64'}else{'Android','ARM64'}
-if($identity.baselineId -cne $BaselineId -or $identity.archiveId -cne $ArchiveId -or
-    $identity.platform -cne $native -or $identity.architecture -cne $arch -or
-    $identity.presentationContract -isnot [long] -or $identity.presentationContract -ne 2 -or
-    $identity.presentationPackage -cne 'Foundation' -or $identity.packageVersion -cne "foundation-$Version" -or
-    $metadata[$wanted[1]].Trim() -cne "foundation-$Version"){
-    throw 'Wrong platform, version, rules or mother package.'
-}
+if($total -gt 32GB){throw 'Excessive ZIP payload.'}
 
 $pending=if($VerifyOnly){$target}else{$target+'.'+[guid]::NewGuid().ToString('N')+'.pending'}
 $owned=$false

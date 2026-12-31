@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 await using var fixture = await Fixture.StartAsync();
+await fixture.BundleTransfers();
+if (args.Contains("--bundle-transfer")) return;
 ReplayIdentityTests.Run();
 await fixture.ImportPackages();
 await fixture.UpgradeWithLocalContent();

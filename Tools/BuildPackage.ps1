@@ -8,6 +8,8 @@ param(
     [Alias('Profile')][string]$Config = 'UserSettings/PackageLocal.json',
     # 仅供本机双端日常热更入口使用。保留默认打包与强更路径的行为。
     [switch]$DailyHotfix,
+    # 已发布的同平台 QuickPackage 批次。完整构建显式指定，日常热更按本机已发布版本自动选取。
+    [string]$BaseBuildRun,
     [ValidateRange(1L, [long]::MaxValue)][long]$ContentVersion,
     [string]$AppVersion,
     [ValidateRange(1, 2147483647)][int]$AndroidVersionCode,
@@ -176,6 +178,12 @@ function Run-Tool([string]$Script, [string[]]$Arguments, [string]$Label) {
     $info = [Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'pwsh.exe'))
     $info.UseShellExecute=$false; $info.CreateNoWindow=$true; $info.WorkingDirectory=$repository
     $info.Environment['ASTRAL_GAME_API_URL'] = $gameApiUrl
+    [void]$info.Environment.Remove('ASTRAL_BUNDLE_REFERENCE')
+    [void]$info.Environment.Remove('ASTRAL_BUNDLE_REPORT')
+    if ($bundleRefs.ContainsKey($Label)) {
+        $info.Environment['ASTRAL_BUNDLE_REFERENCE'] = $bundleRefs[$Label].release
+        $info.Environment['ASTRAL_BUNDLE_REPORT'] = $bundleRefs[$Label].report
+    }
     $info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
     foreach ($argument in @('-NoProfile','-NonInteractive','-File',$Script) + $Arguments) { $info.ArgumentList.Add($argument) }
     Write-Host "[$Label] Running..."
@@ -225,7 +233,18 @@ try {
     }
     $expectedFingerprint = [AstralOath.Editor.ReplayInputs]::Fingerprint($repository)
     $expectedArchiveId = [AstralOath.Editor.ReplayInputs]::ArchiveId($expectedFingerprint)
+    $bundleRefs = @{}
     foreach ($target in $targets) {
+        $canRestore = $Kind -eq 'Full' -or [IO.File]::Exists((Join-Path $target.baselinePath 'BundleBasis.json'))
+        if ($BaseBuildRun -and (!$canRestore -or $DailyHotfix)) {
+            throw 'Explicit bundle references require a supported player and a non-daily build.'
+        }
+        if ($BaseBuildRun -or ($DailyHotfix -and $canRestore)) {
+            . (Join-Path $PSScriptRoot 'Content/BundleBase.ps1')
+            $batchPath = if ($BaseBuildRun) { Resolve-Local $BaseBuildRun } else { '' }
+            $priorRelease = if ($DailyHotfix) { Resolve-Local $daily.Reference[$target.settingsKey] } else { '' }
+            $bundleRefs[($target.variant + 'Build')] = Resolve-BundleReference $artifactRoot $batchPath $priorRelease $target.variant $version $trust
+        }
         $mirror = $target.sourceRoot
         Assert-Child $mirror $artifactRoot
         $marker = Join-Path $mirror 'PackageOwner.json'
@@ -304,6 +323,10 @@ try {
         }
         $signArgs = @('-BuildOutput',$buildOutput,'-Key',$privatePath,'-SourceRoot',$mirror,'-Release',$release,
             '-PresentationArchiveId',$expectedArchiveId)
+        $previousBuild = $bundleRefs[($target.variant + 'Build')]
+        if ($previousBuild) {
+            $signArgs += @('-BaseRelease',$previousBuild.release,'-BaseReport',$previousBuild.report)
+        }
         Run-Tool (Join-Path $PSScriptRoot 'Content/PackageUnity.ps1') $signArgs ($target.variant + 'Sign')
         Run-Tool (Join-Path $PSScriptRoot 'Content/Release.ps1') @('-Action','Verify','-Key',$trust,'-SourceRoot',$mirror,'-Release',$release,'-SchemaVersion','3') ($target.variant + 'Verify')
         $manifest = Read-Json (Join-Path $release 'manifest.json')

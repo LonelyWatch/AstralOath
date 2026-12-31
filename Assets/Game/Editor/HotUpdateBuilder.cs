@@ -239,7 +239,7 @@ namespace AstralOath.Editor
             string aot = AotDirectory(options.baselinePath);
             var assemblies = CheckAssemblies(profile, config, compiled, aot);
             return BuildPackage(profile, output, target, variant, options.contentVersion, archive.player, config, assemblies,
-                compiled, aot, RequiredHotMetadata(compiled, config, aot, archive), false);
+                compiled, aot, RequiredHotMetadata(compiled, config, aot, archive), false, options.baselinePath);
         }
 
         // 校验归档的脚本登记。profile 为构建配置，target 为 Unity 目标平台，baselinePath 为母包路径。
@@ -601,10 +601,10 @@ namespace AstralOath.Editor
         // 构建唯一运行资源包，回放复用当前战斗资源。profile (CharacterLabBuildProfile) 为包配置，output (string) 为输出目录，
         // target (BuildTarget) 为平台，variant (string) 为构建变体，contentVersion (long) 为资源版本，player (PlayerBaseline) 为母包，
         // config (AssemblyConfig) 为入口配置，assemblies (HotUpdateAssembly[]) 为热更程序集，compiled、aot (string) 为编译及 AOT 目录，
-        // metadataNames (IEnumerable<string>) 为所需元数据名，embed (bool) 决定是否内置。返回 PackageReceipt 构建收据。
+        // metadataNames (IEnumerable<string>) 为所需元数据名，embed (bool) 决定是否内置，baseline (string) 为可选母包路径。返回 PackageReceipt 构建收据。
         private static PackageReceipt BuildPackage(CharacterLabBuildProfile profile, string output, BuildTarget target, string variant, long contentVersion,
             PlayerBaseline player, AssemblyConfig config, HotUpdateAssembly[] assemblies,
-            string compiled, string aot, IEnumerable<string> metadataNames, bool embed)
+            string compiled, string aot, IEnumerable<string> metadataNames, bool embed, string baseline = null)
         {
             string packageVersion = profile.VersionPrefix + contentVersion.ToString(CultureInfo.InvariantCulture);
             var manifest = new HotUpdateManifest
@@ -663,6 +663,7 @@ namespace AstralOath.Editor
                 package.Groups.Add(atlasDependencies);
             try
             {
+                using var layout = foundation ? BundleLayout.Apply(package) : null;
                 // Keep Unity's incremental output under the same project between releases.
                 BuiltinBuildParameters build = foundation
                     ? new FoundationBundleBuildParameters(player.baselineId, variant)
@@ -678,7 +679,7 @@ namespace AstralOath.Editor
                 build.BuildinFileCopyOption = embed ? EBuildinFileCopyOption.ClearAndCopyAll : EBuildinFileCopyOption.None;
                 build.VerifyBuildingResult = true;
                 if (foundation) build.IgnoreTypeTreeChanges = false;
-                var result = new BuiltinBuildPipeline().Run(build, false);
+                var result = foundation ? BundleAlignment.Build(build, output, baseline) : new BuiltinBuildPipeline().Run(build, false);
 
                 if (!result.Success)
                     throw new BuildFailedException(result.ErrorInfo);

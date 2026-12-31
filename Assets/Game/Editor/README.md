@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+Foundation 构建期间使用 `BundleLayout` 对非寻址依赖分组，退出时还原采集器。角色动作数据、贴图、演出和独立音频库按不同变更频率打包。原生缓存只读，`BundleAlignment` 在 YooAsset 生成物理文件名之前复用一致的 LZ4 块，记录可重用布局和物理摘要。修改规则后运行 `BundleLayoutTests`，逐平台复验纹理、Unity CRC、地址与依赖。
+
 ## 知识罐
 
 使用 `Tools/UI/同步知识罐图标` 或执行 `AstralOath.Editor.KnowledgeBottleArt.Synchronize`。在已经登记的知识罐商品纹理上生成商品与物品两个精灵，刷新背包、奖励、邮件、商店及公共图集记录。切片通过 Unity Sprite Editor 的数据接口写入。重复生成须保持纹理 GUID、两个精灵文件编号和既有引用稳定。
