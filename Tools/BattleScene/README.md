@@ -55,7 +55,9 @@ Unity 的SpriteRenderer已将实例颜色转换到渲染色域；本目录Sprite
 
 作者从 Boss 原 `animation` 的首个 Boss attachment 提取阶段边界；该动画已含 Warning，不重复拼其 standalone Warning 动画。Boss 装饰的子位置先从父126×126的左下域转换到中心域。暂停与确认只覆盖嵌套实例几何，保持Common按钮／SourceConfirmation GUID；细线采用原opacity127并按项目色彩空间合成。CLEAR上半屏位置是项目对照参数，必须在loop同相位完整截图确认，不把正式生成通过等同像素还原。
 
-### 七类固定背景
+### 八类副本共用七组背景
+
+神器强化石与饰品副本共用既有遗迹画面，按副本类型解析到已有资源，不复制背景图。
 
 `ImportDungeonBg.py` 读取 `Config/Dungeons/Backdrops.json`，只复制已选七张原横图到Common独占 `Textures/DungeonBackdrops`；`--source`／`ASTRAL_SOURCE_ROOT` 与既有来源读取器一致，`--check` 实际检查原SHA、尺寸、原PNG字节、规范导入设置和当前49关映射。目录前缀集中保存，行内原叶名保留原身份；不合成、裁图、放大或改变alpha。七源均逐像素确认alpha255，静态战场复用原Damed单色Sprite shader但关闭PMA-sRGB修正，不新增近似shader。冰湖2370像素宽使用至少4096上限，原图以sRGB、RGBA32、无mip和无压缩导入。
 

@@ -25,6 +25,64 @@ namespace AstralOath.Client.Tests
 {
     public sealed class DungeonComposeTests
     {
+        // 无参数，返回 void。扫荡与常规奖励长按使用同一物品说明、原图及品质框，奖励数量来自收据。
+        [Test]
+        public void ArtifactStoneSweepHasTheSameCatalogDetailsAsOrdinaryRewards()
+        {
+            const string root="Assets/Game/Modules/Dungeons/";
+            var art=AssetDatabase.LoadAssetAtPath<DungeonUiArt>(root+"Res/DungeonArt.asset");
+            var labels=AssetDatabase.LoadAssetAtPath<TextAsset>(root+"Configs/Labels.json");
+            var type=Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation",true);
+            var copy=(ILocaleService)Activator.CreateInstance(type.GetNestedType("DungeonCopy",BindingFlags.NonPublic),new MissingArenaCopy(),labels);
+            var make=type.GetMethod("DungeonMaterialNotice",BindingFlags.Static|BindingFlags.NonPublic);
+            Assert.NotNull(make);
+            foreach (var key in new[]{"lesserCharm","greaterCharm","epicCharm","gold"})
+            {
+                var grant=new DungeonItemDto{id=key,quantity=key=="gold"?96000:23};
+                var item=(RewardNoticeBinder.Item)make.Invoke(null,new object[]{grant,art,copy});
+                Assert.That(item.ItemId,Is.EqualTo(key));
+                Assert.That(item.Name,Is.EqualTo(copy.Resolve("dungeon.item."+key)));
+                Assert.That(item.Icon,Is.EqualTo(art.Material(key)));
+                Assert.That(item.Frame,Is.EqualTo(art.FrameForItem(key)));
+                Assert.That(item.Quantity,Is.EqualTo(key=="gold"?"96,000":"23"));
+                if (key=="gold") continue;
+                Assert.That(item.Kind,Is.EqualTo(RewardItemText.Kind(key)));
+                Assert.That(item.Description,Is.EqualTo(RewardItemText.Description(key)));
+                StringAssert.Contains("神器",item.Description);
+            }
+        }
+
+        // 无参数，返回 IEnumerator。核对副本长按读取神器库存，刷新后使用新持有量，不误取同名装备材料。
+        [UnityTest]
+        public IEnumerator ArtifactStoneHoldUsesTheCurrentArtifactInventory()
+        {
+            var type=Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation",true);
+            var read=type.GetMethod("ReadDungeonCharmAsync",BindingFlags.Static|BindingFlags.NonPublic);
+            Assert.NotNull(read);
+            var snapshot=new ArtifactInventorySnapshot {materials=new ArtifactInventoryMaterials {lesserCharm=12,greaterCharm=7,epicCharm=3}};
+            int calls=0;
+            Func<CancellationToken,Task<ArtifactInventorySnapshot>> fetch = ct =>
+            {
+                ct.ThrowIfCancellationRequested();
+                calls++;
+                return Task.FromResult(snapshot);
+            };
+            using var lifetime=new CancellationTokenSource();
+            foreach (var pair in new[] { ("ma_est6j",(long?)null),("lesserCharm",12L),("greaterCharm",7L),("epicCharm",3L),("epicCharm",8L) })
+            {
+                if(calls==3)snapshot.materials.epicCharm=8;
+                var pending=(Task<long?>)read.Invoke(null,new object[]{pair.Item1,fetch,lifetime.Token});
+                while(!pending.IsCompleted)yield return null;
+                Assert.That(pending.GetAwaiter().GetResult(),Is.EqualTo(pair.Item2),pair.Item1);
+            }
+            Assert.That(calls,Is.EqualTo(4));
+            lifetime.Cancel();
+            var canceled=(Task<long?>)read.Invoke(null,new object[]{"lesserCharm",fetch,lifetime.Token});
+            while(!canceled.IsCompleted)yield return null;
+            Assert.That(canceled.IsCanceled,Is.True);
+            Assert.That(calls,Is.EqualTo(4));
+        }
+
         [UnityTest]
         public IEnumerator NoContentAbandonAllowsExitAndOnlyConfirmedAbandonAllowsPaidRestart()
         {
@@ -193,6 +251,7 @@ namespace AstralOath.Client.Tests
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
+        // 无参数。返回 IEnumerator，验证真实副本导航、资源检查及编队请求后结束。
         [UnityTest]
         public IEnumerator ActualNavigationDelegatesComposeInspectionArtAndSquadWireShapes()
         {
@@ -215,7 +274,7 @@ namespace AstralOath.Client.Tests
             var page=services.ReadPage(owner.Token);yield return Await(page);
             Assert.That(page.Result.rank,Is.EqualTo(23));Assert.That(page.Result.energy,Is.EqualTo(77));
             Assert.That(page.Result.revision,Is.EqualTo(7UL));Assert.That(page.Result.stages[0].energyCost,Is.EqualTo(8));
-            Assert.That(page.Result.stages[0].fixedRewards[0].quantity,Is.EqualTo(48000));
+            Assert.That(page.Result.stages[0].fixedRewards[0].quantity,Is.EqualTo(24000));
             var read=services.ReadSquads(owner.Token);yield return Await(read);
             Assert.That(read.Result.squads.Length,Is.EqualTo(5));Assert.That(read.Result.maximumSquads,Is.EqualTo(9),"The wire value must not be a hardcoded 20.");
             string[] slots={new string('a',32),"",new string('c',32),new string('d',32)};
@@ -379,6 +438,7 @@ namespace AstralOath.Client.Tests
                 JObject Squad(int n)=>squads.TryGetValue(n,out var value)?(JObject)value.DeepClone():new JObject{["number"]=n,["name"]="队伍"+n,["heroInstanceIds"]=new JArray("","","","")};
                 return new JObject{["selectedSquad"]=selected,["maximumSquads"]=9,["squads"]=new JArray(Enumerable.Range(1,Count).Select(Squad))};
             }
+            // 响应副本界面测试请求。request 为 HttpRequestMessage 报文，token 为 CancellationToken 取消信号。返回 Task<HttpResponseMessage>，完成时提供模拟响应。
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
             {
                 token.ThrowIfCancellationRequested();string path=request.RequestUri.AbsolutePath;
@@ -396,7 +456,7 @@ namespace AstralOath.Client.Tests
                 else if(request.Method==HttpMethod.Put)
                 {SaveBody=await request.Content.ReadAsStringAsync();var row=JObject.Parse(SaveBody);squads[(int)row["number"]]=row;json=List().ToString();}
                 else if(path.EndsWith("gold_20",StringComparison.Ordinal))json=new JObject{["revision"]=7,["stage"]=new JObject{["id"]="gold_20"},["enemies"]=enemies.DeepClone()}.ToString();
-                else json="{\"revision\":7,\"rank\":23,\"energy\":77,\"naturalEnergyCap\":60,\"stages\":[{\"id\":\"gold_20\",\"typeId\":\"gold\",\"difficulty\":3,\"unlockRank\":20,\"energyCost\":8,\"accountExperience\":6500,\"unlocked\":true,\"battleAvailable\":true,\"equipmentAvailable\":true,\"fixedRewards\":[{\"id\":\"gold\",\"quantity\":48000}]}]}";
+                else json="{\"revision\":7,\"rank\":23,\"energy\":77,\"naturalEnergyCap\":60,\"stages\":[{\"id\":\"gold_20\",\"typeId\":\"gold\",\"difficulty\":3,\"unlockRank\":20,\"energyCost\":8,\"accountExperience\":4200,\"unlocked\":true,\"battleAvailable\":true,\"equipmentAvailable\":true,\"fixedRewards\":[{\"id\":\"gold\",\"quantity\":24000}]}]}";
                 return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(json)};
             }
         }

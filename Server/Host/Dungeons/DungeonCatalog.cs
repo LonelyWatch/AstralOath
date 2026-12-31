@@ -20,12 +20,13 @@ internal sealed class DungeonCatalog
 {
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private sealed record Table(int Schema, DungeonType[] Types, DungeonStage[] Stages, DungeonDropTable[] EquipmentDropTables);
-    private static readonly string[] TypeIds = ["equipment", "accessory", "equipment_stone", "accessory_stone", "gold", "penguin", "spirit_flower"];
+    private static readonly string[] TypeIds = ["equipment", "accessory", "equipment_stone", "accessory_stone", "gold", "penguin", "spirit_flower", "artifact_stone"];
     private static readonly string[] Grades = ["normal","good","rare","heroic","epic"];
     private static readonly Dictionary<string,string[]> Families = new(StringComparer.Ordinal)
     {
         ["gold"] = ["gold"], ["equipment_stone"] = ["ma_est2e","ma_est4e","ma_est6e"],
         ["accessory_stone"] = ["ma_est2j","ma_est4j","ma_est6j"],
+        ["artifact_stone"] = ["lesserCharm","greaterCharm","epicCharm"],
         ["penguin"] = ["ma_m8011","ma_m8021","ma_m8031"],
         ["spirit_flower"] = ["ma_elemental_1","ma_elemental_2","ma_elemental_3"]
     };
@@ -40,10 +41,12 @@ internal sealed class DungeonCatalog
         {
             // Authoring provenance is historical evidence, never a live dependency or product-file pin.
             var table = JsonSerializer.Deserialize<Table>(source,Json) ?? throw Invalid();
-            if(table.Schema != 1 || table.Types is not {Length:7} || table.Stages is not {Length:56} ||
+            if(table.Schema != 1 || table.Types is not {Length:7 or 8} || table.Stages == null ||
+                table.Stages.Length != table.Types.Length * 8 ||
                 table.EquipmentDropTables is not {Length:8}) throw Invalid();
             var types = Unique(table.Types,t=>t.Id);
-            if(!types.Keys.Order().SequenceEqual(TypeIds.Order())) throw Invalid();
+            // 旧目录仅允许完整的原七类，防止用另一套条目挤掉既有副本。
+            if(!types.Keys.Order().SequenceEqual(TypeIds.Take(types.Count).Order())) throw Invalid();
             foreach(var type in table.Types)
             {
                 if(string.IsNullOrWhiteSpace(type.DisplayName)) throw Invalid();
@@ -66,7 +69,7 @@ internal sealed class DungeonCatalog
             }
             var stages=Unique(table.Stages,s=>s.Id);
             if(stages.Values.Any(s=>!types.ContainsKey(s.TypeId)))throw Invalid();
-            foreach(var type in TypeIds)
+            foreach(var type in types.Keys)
             {
                 var difficulties=stages.Values.Where(s=>s.TypeId==type).OrderBy(s=>s.Difficulty).ToArray();
                 if(!difficulties.Select(s=>s.Difficulty).SequenceEqual(Enumerable.Range(0,8)) || difficulties[0].UnlockRank!=1 ||

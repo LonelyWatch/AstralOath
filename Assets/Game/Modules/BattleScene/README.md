@@ -1,5 +1,15 @@
 # BattleScene
 
+## 沙漠循环
+
+沙漠暴风按服务端的护盾移除、伤害和速攻值事件播放，界面不推算伤害。配有 `barrier_conversion` 的技能在移盾同帧播放独立扣血，不沿用攻击动画的多段连击，也不播放额外的驱散。普通攻击和伤害后的追加伤害继续使用各自的时点。若一名英雄只有一个公开的零冷却被动和一个单独计时的隐藏被动，技能栏、长按说明及行动条详情取同一个计时来源。存在多个独立计时器时不合并。英雄本身的施法和减伤条件不随界面遮罩改变。
+
+[四人转盾测试](../../Tests/PlayMode/BattleActionFeedbackVisualTests.cs)验证技能名称和动作期间的血量、护盾变化。[计时测试](../../Tests/PlayMode/BattlePassiveSkillHudTests.cs)验证 2、1、0 回合的遮罩。
+
+## 神器强化石副本背景
+
+`DungeonWaveArt.ResolveStage` 优先匹配当前关卡的直接配置。仅在没有专用背景时，神器强化石的八个关卡复用 `accessory` 对应难度的遗迹场景。该选择仅作用于 `BattleHudPreview` 的取景，进入、回放和结算的关卡编号保留 `artifact_stone_` 前缀。
+
 ## 行动交接与反馈
 
 `BattleSkillPresentation` 负责攻击动作、待机回接和镜头恢复，`BattleCinematicStage` 按当前舞台及敌我方向计算取景。区分双方同框、施法者主动出画与目标特写。仅在指定特写内收起施法者连同影子，随布局重置恢复，不改命中目标或服务端事件。跟改镜头时用 `BattleCameraRulesTests` 和 `BattleStageContactTests` 分别复查两个朝向、宽屏和末击到待机的交接点。

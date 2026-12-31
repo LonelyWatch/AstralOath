@@ -159,6 +159,7 @@ namespace AstralOath.Client.BattleScene
 
             internal RectTransform Root { get; }
 
+            // 显示行动条详情。unit 为 BattleUnitSnapshot 角色快照，readinessBp 为 int 速攻值基点，acting 为 bool 行动标记。返回 void。
             internal void Update(BattleUnitSnapshot unit, int readinessBp, bool acting)
             {
                 this.unit = unit;
@@ -170,6 +171,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     string skillId = slot < unit.Form.SkillIds.Count ? unit.Form.SkillIds[slot] : null;
                     skillIcons[slot].gameObject.SetActive(skillIcons[slot].sprite && BattleSkillResolver.IsSkillVisibleInForm(unit, skillId));
+                    if (skillId != null && owner.passiveTimers.TryGetValue(skillId, out var timer)) skillId = timer.id;
                     int remaining = skillId != null ? unit.GetCooldown(skillId) : 0;
                     cooldowns[slot].gameObject.SetActive(remaining > 0);
                     turns[slot].text = remaining.ToString();

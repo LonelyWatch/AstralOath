@@ -14,7 +14,8 @@ public sealed class DungeonBalanceTests
         var formations = battle.ParseEnemies(DungeonParty.Read("Enemies.json"));
         var catalog = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json"));
         var starters = catalog.Available(1).Where(s => s.Difficulty == 0).ToArray();
-        Assert.Equal(7, starters.Length);
+        Assert.Equal(8, starters.Length);
+        Assert.Contains(starters, s => s.Id == "artifact_stone_starter");
         var ai = new BattleAiPolicy(battle.Catalog);
         var skills = battle.Catalog.skills.Where(s => s.heroId == "c1001" && !s.hidden && s.slot is >= 1 and <= 3)
             .ToDictionary(s => s.id, _ => 0, StringComparer.Ordinal);
@@ -59,14 +60,40 @@ public sealed class DungeonBalanceTests
         Assert.True(Fight(battle, ai, party, formation, 43, true).Won);
     }
 
-    /// <summary>无参数，返回 void。以原普通装备队伍和两条固定种子序列检验历史难度区间。</summary>
+    /// <summary>无参数，返回 void。逐档实战检查神器强化石七个正式关，固定队伍和种子，避免因某档过难而无法通关。</summary>
+    [Fact]
+    [Trait("Category", "DungeonBalance")]
+    public void ArtifactStonePartyCanClearEveryTierWithTactics()
+    {
+        var battle = new DungeonBattle();
+        var ai = new BattleAiPolicy(battle.Catalog);
+        var formations = battle.ParseEnemies(DungeonParty.Read("Enemies.json")).ToDictionary(f => f.Id);
+        var stages = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json")).Stages
+            .Where(s => s.TypeId == "artifact_stone" && s.Difficulty > 0).OrderBy(s => s.Difficulty).ToArray();
+        Assert.Equal(Enumerable.Range(1, 7), stages.Select(s => s.Difficulty));
+        foreach (var stage in stages)
+        {
+            var squad = DungeonParty.Build(stage.Difficulty, battle.Catalog)
+                .Select((hero, i) => battle.Freeze("ally-" + i, i + 1, hero)).ToArray();
+            Assert.Equal(stage.Id, stage.EnemyRef);
+            var formation = formations[stage.Id];
+            int wins = 0;
+            foreach (int seed in new[] { 43, 117, 241, 577 })
+                if (Fight(battle, ai, squad, formation, seed, true).Won) wins++;
+            Console.WriteLine($"{stage.Id} tactical {wins}/4");
+            Assert.True(wins > 0, $"{stage.Id} failed all four tactical runs");
+        }
+    }
+
+    /// <summary>无参数，返回 void。以原普通装备队伍和两条固定种子序列检验历史 49 个正式关的难度区间。</summary>
     [Fact]
     [Trait("Category", "DungeonBalance")]
     public void FullyEnhancedOrdinaryPartyNeedsTacticsAcrossTheUnlockCurve()
     {
         var battle = new DungeonBattle();
         var formations = battle.ParseEnemies(DungeonParty.Read("Enemies.json"));
-        var stages = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json")).Stages.Where(s => s.Difficulty > 0).ToArray();
+        var stages = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json")).Stages
+            .Where(s => s.Difficulty > 0 && s.TypeId != "artifact_stone").ToArray();
         Assert.Equal(49, stages.Length);
         var ai = new BattleAiPolicy(battle.Catalog);
         int manual = 0, automatic = 0, unarmed = 0;

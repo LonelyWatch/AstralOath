@@ -1,12 +1,22 @@
 # Dungeons
 
+## 神器强化石与金币副本
+
+「强化石」依次列出装备、饰品、神器。仅当服务端目录含 `artifact_stone` 时开放第三个入口。目录回包插入新卡时，保留玩家已手动滚动的位置。尚未滚动时会让返回的关卡类型完整可见。
+
+神器强化石共八关，使用独立的 `artifact_stone_` 关卡编号，后缀依次为 `starter`、`1`、`10`、`20`、`30`、`40`、`50`、`60`。入门和难度 1 至 7 各消耗 8 点行动力。菜单与战斗共用现有遗迹画面。最近挑战、通关和扫荡均保留原关卡编号，与饰品副本各自记录。
+
+备战和结算按服务端奖励读取 `lesserCharm`、`greaterCharm`、`epicCharm`，长按从神器库存读取实际持有数量。金币副本同样按服务端数量展示，入门至难度 7 依次为 6,000、10,000、16,000、24,000、36,000、52,000、72,000、96,000 金币。
+
+修改类型卡或强化石图标后，用 `DungeonUiAuthor.SynchronizeRewardsAndTypes` 仅重建 `DungeonArt.asset` 对应引用。`SidebarFocusTests` 核对新旧目录、返回定位和滚动，`DungeonBgTests` 核对八关的菜单和战斗背景引用，`DungeonThemeCapture` 可限定 `ASTRAL_DUNGEON_THEME_TYPES=artifact_stone` 复核实际取景。
+
 ## 最近挑战
 
 关卡目录按副本类型展示最近一次实际开战或成功扫荡的关卡。固定入口放在原难度背景框顶部，使用与下方滚动列表相同的关卡模板、体力消耗、通关标识和备战入口。下方仍按难度由低到高展示全部关卡，包括入门和最近挑战。仅查看关卡或打开备战不改变历史。
 
 记录来自当前账号和区服的服务端目录。切换副本时重置列表位置并重建对应的最近挑战入口。没有历史或服务端未提供 `recent` 时隐藏入口并将原高度还给列表。关闭界面时恢复滚动区原始布局。
 
-PlayMode 用例 `DungeonRecentTests` 覆盖七类副本的固定位置、标题对齐、滚动到底、点击进入、切换分类和关闭清理。设置 `ASTRAL_DUNGEON_RECENT_DIR` 后可留存顶部、底部与无历史三张验收图。
+PlayMode 用例 `DungeonRecentTests` 覆盖八类副本的固定位置、标题对齐、滚动到底、点击进入、切换分类和关闭清理。设置 `ASTRAL_DUNGEON_RECENT_DIR` 后可留存顶部、底部与无历史三张验收图。
 
 ## 备战刻印
 
@@ -88,7 +98,7 @@ PlayMode 用例 `DungeonRecentTests` 覆盖七类副本的固定位置、标题�
 
 `DungeonMenu`、`DungeonReady`、`DungeonReward` 是普通 `UIBaseView`，业务分别由同名 Binder 管理。预制只通过 `BindingMap` 连接业务。使用 `UIViewRegistry` 注册这三个类型，资源地址为 `dungeons/menu`、`dungeons/ready`、`dungeons/reward`；图像索引为 `dungeons/art`，`Configs/Labels.json` 的 `rows[{key,text}]` 由组合层以 `dungeons/text` 读取并合入语言服务。
 
-目录将七个服务端 type 分为五组。装备和强化石各有两个子类；难度、账号等级门槛、战斗及装备可用状态完全采用服务端快照。备战保存四个位置及空位，同一英雄模板不能重复；同模板副本按原编队行为替换／移动。失败写入保留供重试，开战须等待写入成功，选择队伍失败不切换当前显示。队伍数量和名称来自服务端，不在界面固定为五个。
+目录将八个服务端 type 分为五组。装备有两个子类，强化石有三个子类。难度、账号等级门槛、战斗及装备可用状态完全采用服务端快照。备战保存四个位置及空位，同一英雄模板不能重复；同模板副本按原编队行为替换／移动。失败写入保留供重试，开战须等待写入成功，选择队伍失败不切换当前显示。队伍数量和名称来自服务端，不在界面固定为五个。
 
 `DungeonPageDto.revision` 对应服务器的无符号数字版本。目录 `OpenAsync(scope, selected)` 可在重新读取准入状态后恢复返回前的类别与难度。角色 `elementId` 明确选择通用等级徽章的属性底图，模型头顶复用 `HeroLevelBadge` 与职业图；四位置只改变显示布局，服务器的槽位顺序不变。`DungeonItemDto.itemLevel/setIcon` 由组合层从真实装备收据填写，普通材料保持数量格样式，不从模板字符串推算等级或套装。
 
@@ -140,7 +150,7 @@ PvE准备页保留本项目的真实“添加队伍”操作，与参考录像�
 
 奖励页左右黑色斜纹保持原 PNG、透明度与尺寸，复用 `SourceOverlay` 公共材质处理原 sRGB 叠图在 Linear 项目中的合成边界。该 shader 保留其既有背景无关近似，不改源图或施加经验 RGB 补偿；实际暗区误差仍以原帧同区域复拍核对。
 
-难度页背景由 `DungeonUiArt.stageBackdrops` 按七个 `typeId` 固定选择，和五种目录卡分别维护。同类型的所有难度及返回后重新打开使用同一主题，不在读取时随机。`categoryArt` 是同页全幅背层Image，复用 `AspectRatioFitter.EnvelopeParent`，Binder按实际Sprite宽高比同步；目录返回或scope关闭清空该选图，目录仍使用通用背景与原分类卡。战场主题由同一正式Presentation映射生成，不能把纵向分类卡放大成场景。
+难度页背景由 `DungeonUiArt.stageBackdrops` 按七个已登记的 `typeId` 固定选择，和五种目录卡分别维护。同类型的所有难度及返回后重新打开使用同一主题，不在读取时随机。`categoryArt` 是同页全幅背层Image，复用 `AspectRatioFitter.EnvelopeParent`，Binder按实际Sprite宽高比同步；目录返回或scope关闭清空该选图，目录仍使用通用背景与原分类卡。战场主题由同一正式Presentation映射生成，不能把纵向分类卡放大成场景。
 
 难度页顶部 `stageTopShade` 使用既有 `GrowSWhite`，直接锚到页面根视口顶边并横向伸展。左标题使用原 `dungeon.csb` 的局部 `Grow` 椭圆、透明度178；不能把另处含不透明平台的横向渐隐铺满整个左栏。难度按钮保留原正常／按压图及节点透明度178。原合成沿用 `SourceOverlay`，返回类别目录或释放scope时和所选背景一起隐藏，不残留遮底。原CSB没有定义绿色按钮着色，不能为了接近截图而臆造源色值。
 

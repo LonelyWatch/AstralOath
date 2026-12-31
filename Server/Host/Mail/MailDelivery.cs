@@ -81,6 +81,7 @@ internal sealed partial class MailStore
                 "service_day", grant.Period, null, ct);
         }
         await DeliverCampaignLetters(db, tx, player, now, ct);
+        await DeliverGoldPart(db, tx, player, now, catalog, ct);
     }
 
     /// <summary>

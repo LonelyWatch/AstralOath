@@ -220,7 +220,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$"
+            "pattern": "^(?:[a-z][a-z0-9_]*|lesserCharm|greaterCharm|epicCharm)$"
           },
           "family": {
             "enum": [
@@ -229,7 +229,8 @@
               "equipment_stone",
               "accessory_stone",
               "penguin",
-              "spirit_flower"
+              "spirit_flower",
+              "artifact_stone"
             ]
           },
           "tier": {
@@ -335,8 +336,8 @@
         },
         "additionalProperties": false
       },
-      "minItems": 7,
-      "maxItems": 7
+      "minItems": 8,
+      "maxItems": 8
     },
     "equipmentDropTables": {
       "type": "array",
@@ -398,8 +399,8 @@
       "items": {
         "$ref": "#/$defs/stage"
       },
-      "minItems": 56,
-      "maxItems": 56
+      "minItems": 64,
+      "maxItems": 64
     }
   },
   "additionalProperties": false,
@@ -417,7 +418,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$"
+          "pattern": "^(?:[a-z][a-z0-9_]*|lesserCharm|greaterCharm|epicCharm)$"
         },
         "quantity": {
           "type": "integer",
@@ -515,7 +516,8 @@
     "Equipment slot and set pools each total 10000; selections are independent random rolls.",
     "Source paths are ASCII repository-relative and contained; historical SHA checks require --verify-sources.",
     "Every fixed reward is an existing identity in its dungeon family.",
-    "Enemy references are null (disabled) or resolve a formation in sibling Enemies.json."
+    "Enemy references are null (disabled) or resolve a formation in sibling Enemies.json.",
+    "Artifact stone stages reference their own formations and use only the three exact inventory charm keys."
   ],
   "x-originalEquipmentDropSha256": "5d96c6d8d98ce365c4d0fe639fc8a7bebcc67fb9ecab8972f799f0c417488e10",
   "x-sourceSpecificationSha256": "f625a9034b98f82006c7125160cb75a40d811a0ebdf6bea2c478f2675868e372"

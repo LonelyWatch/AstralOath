@@ -41,11 +41,21 @@ function Assert-Sum([string]$path,[string]$hash) {
         if([BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') -ine $hash){throw 'digest'}
     }finally{if($stream){$stream.Dispose()};$sha.Dispose()}
 }
+# lines 为按本地批准摘要读取的 string[]。返回 void。仅接受旧版完整清单，或两件补偿工具齐备的新版清单。
+function Assert-LiveLayout([string[]]$lines) {
+    $count=[int]($lines.Length -eq 469)
+    if (($lines.Length -ne 467 -and $lines.Length -ne 469) -or
+        @($lines -clike '*  StageHost.exe').Count -ne 1 -or @($lines -clike '*  Start.cmd').Count -ne 1 -or
+        @($lines -clike '*  DeliveryKey.json').Count -ne 1 -or
+        @($lines -clike '*  GoldMakeup.ps1').Count -ne $count -or @($lines -clike '*  GoldMakeup.cmd').Count -ne $count) {
+        throw '正式服务程序清单不完整'
+    }
+}
 # dir（string）为程序目录，pin（string）为程序清单摘要。返回 void，在执行启动器前核对程序及依赖。
 function Assert-Program([string]$dir,[string]$pin) {
     Assert-Sum "$dir\Files.sha256" $pin
     $lines=[IO.File]::ReadAllLines("$dir\Files.sha256")
-    if($lines.Length -ne 467 -or !($lines -cmatch '  Start\.cmd$')){throw 'host count'}
+    Assert-LiveLayout $lines
     foreach($line in $lines){Assert-Sum "$dir\$($line.Substring(66))" $line.Substring(0,64)}
 }
 # root（string）为交付目录，hash（string）为交付回执摘要。返回 void，使用原有公钥验证双端签名、全部文件和回放身份。

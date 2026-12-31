@@ -11145,6 +11145,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags:
         UserData: Assets/Game/Common/Res/Atlas/ItemIcon
+      - CollectPath: Assets/Game/Common/Res/Textures/ItemIcon/ShopProductEf500B.png
+        CollectorGUID: 621fb8c90d3e446093188e89d53600f1
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Common/Res/Atlas/ItemIcon
       - CollectPath: Assets/Game/Common/Res/Textures/ItemIcon/Skystones.png
         CollectorGUID: af7fcc824aa954e0aebd903d56a48f48
         CollectorType: 2
@@ -28531,14 +28539,6 @@ MonoBehaviour:
         UserData: Assets/Game/Modules/Shop/Res/Atlas/Commerce
       - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductDevotion1B.png
         CollectorGUID: a053b9c4d2d14620ac804e17bdf6d236
-        CollectorType: 2
-        AddressRuleName: AddressByFileName
-        PackRuleName: UiAtlasPackRule
-        FilterRuleName: CollectAll
-        AssetTags:
-        UserData: Assets/Game/Modules/Shop/Res/Atlas/Commerce
-      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductEf500B.png
-        CollectorGUID: 621fb8c90d3e446093188e89d53600f1
         CollectorType: 2
         AddressRuleName: AddressByFileName
         PackRuleName: UiAtlasPackRule

@@ -67,7 +67,8 @@ internal sealed class TowerCatalog
         var builds = table.Builds.ToDictionary(row => row.Id, ReadBuild, StringComparer.Ordinal);
         Stages = table.Stages.Select(row => ReadStage(row, builds)).ToArray();
         Ranks = table.Ranks;
-        if (Stages.Length != 100 || !Stages.Select(s => s.Stage).SequenceEqual(Enumerable.Range(1, 100)) ||
+        const int stageCount = 130;
+        if (Stages.Length != stageCount || !Stages.Select(s => s.Stage).SequenceEqual(Enumerable.Range(1, stageCount)) ||
             Ranks is not { Count: > 0 } || Ranks[0] is not { RankId: "bronze", Division: 5, RequiredScore: 0, Skystones: 0 } ||
             Ranks.Any(r => r.WeeklySkystones is < 1 or > 1_000_000 || r.WeeklyMedals is < 1 or > 1_000_000) ||
             Ranks.Skip(1).Any(r => r.RankId is not { Length: > 0 and <= 28 } || !r.RankId.All(char.IsAsciiLetterLower) ||
@@ -81,7 +82,8 @@ internal sealed class TowerCatalog
         // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules = new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.LegacyReactionRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.ModeBarrierRulesVersion,
+            BattlePreviewFactory.LegacyReactionRulesVersion,
             BattlePreviewFactory.ResetRevivalReadinessRulesVersion,
             BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
             BattlePreviewFactory.SharedDamageLimitRulesVersion, BattlePreviewFactory.ImmediateRevivalRulesVersion

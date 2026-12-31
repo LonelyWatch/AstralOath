@@ -1,11 +1,43 @@
 """从已审定的属性预算和本期怪物目录生成副本敌阵，不改动关卡经济。"""
 import hashlib
 import json
+from copy import deepcopy
 from pathlib import Path
 
 from EnemyConfig import STAT_BOUNDS, validate_enemies
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+# result 为历史敌阵 dict，stages 为现行关卡 list[dict]。返回 None，追加独立模板与阵型，绝不复用原关卡的可变节点。
+def add_artifact_waves(result, stages):
+    selected = [s for s in stages if s['typeId'] == 'artifact_stone']
+    if not selected:
+        return
+    ids = ['artifact_stone_' + suffix for suffix in ('starter', '1', '10', '20', '30', '40', '50', '60')]
+    if sorted(s['difficulty'] for s in selected) != list(range(8)) or any(
+            s['id'] != ids[s['difficulty']] or s['enemyRef'] != s['id'] for s in selected):
+        raise ValueError('Expected eight stable artifact stone identities with matching enemy references.')
+    formations = {row['id']: row for row in result['formations']}
+    templates = {row['id']: row for row in result['templates']}
+    by_tier = {(s['typeId'], s['difficulty']): formations[s['enemyRef']] for s in stages
+               if s['typeId'] in ('gold', 'equipment_stone')}
+    for tier, ident in enumerate(ids):
+        # 沿用光精灵与金币关的首波守卫。取两类未折减的同档守卫预算均值，后续再统一处理援军和倍率。
+        formation = deepcopy(by_tier['gold', tier])
+        formation['id'] = ident
+        for wave in formation['waves']:
+            template = deepcopy(templates[wave['units'][0]['templateRef']])
+            rank = 'boss' if wave['isBoss'] else 'normal'
+            template['id'] = f'tier_{tier}_{rank}_8'
+            if not wave['isBoss']:
+                other = by_tier['equipment_stone', tier]['waves'][0]['units'][0]['templateRef']
+                for key, value in templates[other]['stats'].items():
+                    template['stats'][key] = (template['stats'][key] + value + 1) // 2
+            result['templates'].append(template)
+            for unit in wave['units']:
+                unit['templateRef'] = template['id']
+        result['formations'].append(formation)
 
 
 # catalog 和 monsters 是关卡和怪物目录字典，tuning 是可选的阵容与属性倍率字典。返回 dict，含正式敌阵和数值模板。
@@ -19,7 +51,11 @@ def compose(catalog, monsters, tuning=None):
     rosters = tuning['rosters']
     spirits = json.loads((ROOT / 'Config/Monsters/SpiritBosses.json').read_text(encoding='utf-8'))
     bosses = {row['id'] for row in spirits['bosses']} | {spirits['ruleTemplate']}
-    if set(rosters) != {s['typeId'] for s in catalog['stages']}:
+    types = {s['typeId'] for s in catalog['stages']}
+    # 092 和 096 的历史目录仍只有七类。只允许完整旧目录忽略后加的神器本。
+    if len(catalog['stages']) == 56 and 'artifact_stone' not in types and len(catalog['types']) == 7:
+        rosters = {key: row for key, row in rosters.items() if key != 'artifact_stone'}
+    if set(rosters) != types:
         raise ValueError('Every dungeon type must specify a boss.')
     for key, row in rosters.items():
         if not isinstance(row, dict) or not isinstance(row.get('boss'), str) or row['boss'] not in bosses:
@@ -30,6 +66,7 @@ def compose(catalog, monsters, tuning=None):
                 any(type(n) is not int or n <= 0 for n in row['strengthPct'])):
             raise ValueError(f'Invalid guard or difficulty settings: {key}')
     result, _ = before_bosses()
+    add_artifact_waves(result, catalog['stages'])
     result['definitions'] = [
         dict(id=row['id'], definitionId=row['id'], nameKey=row['nameKey'], formId=row['formId'],
              presentationId=row['presentationId'], element=row['element'].capitalize(), skillIds=row['skillIds'])

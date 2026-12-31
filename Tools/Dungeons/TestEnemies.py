@@ -32,6 +32,54 @@ class EnemyTests(unittest.TestCase):
         mutate(self.enemies)
         self.assertTrue(validate_enemies(self.enemies))
 
+    # self 为 EnemyTests 测试实例，返回 None。新旧模板独立，原 56 阵按上个版本的实际文件摘要逐字节核对。
+    def test_artifact_stone_has_eight_independent_budgets_and_preserves_existing_stages(self):
+        from AuthorWaves import compose
+        catalog = read_json(CATALOG)
+        monsters = read_json(ROOT / "Config/Monsters/Catalog.json")
+        stages = [s for s in catalog["stages"] if s["typeId"] == "artifact_stone"]
+        ids = ["artifact_stone_" + s for s in ("starter", "1", "10", "20", "30", "40", "50", "60")]
+        self.assertCountEqual(ids, [s["id"] for s in stages])
+        self.assertEqual(116, len(self.enemies["templates"]))
+        self.assertEqual(ids, [r["id"] for r in self.enemies["formations"][56:]])
+        old = dict(self.enemies, templates=self.enemies["templates"][:100], formations=self.enemies["formations"][:56])
+        self.assertEqual("44bc594632c07d96e3a9d3d48f22a6dda8d6b146903062652510fd736a9b35e8",
+                         BuildSeed.document_digest(old))
+        generated = compose(catalog, monsters)
+        self.assertEqual(self.enemies, generated)
+        lookup = {t["id"]: t for t in generated["templates"]}
+        self.assertEqual(116, len(lookup))
+        for tier, formation in enumerate(generated["formations"][56:]):
+            self.assertEqual(ids[tier], formation["id"])
+            self.assertEqual("spirit_l_b_fri1", formation["waves"][-1]["units"][0]["definitionRef"])
+            levels = [1, 20, 35, 50, 65, 80, 95, 110]
+            for wave in formation["waves"]:
+                rank = "boss" if wave["isBoss"] else "normal"
+                key = f"tier_{tier}_{rank}_8"
+                self.assertEqual({key}, {u["templateRef"] for u in wave["units"]})
+                self.assertEqual(levels[tier] + (10 if tier and rank == "boss" else 0), lookup[key]["level"])
+                self.assertEqual(rank.capitalize(), lookup[key]["rank"])
+                if tier == 0:
+                    self.assertEqual(lookup["tier_0_" + rank]["stats"], lookup[key]["stats"])
+        changed = copy.deepcopy(catalog)
+        next(s for s in changed["stages"] if s["id"] == ids[5])["unlockRank"] = 39
+        adjusted = compose(changed, monsters)
+        self.assertEqual(2, len(next(r for r in adjusted["formations"] if r["id"] == ids[5])["waves"]))
+        self.assertEqual(old["templates"], adjusted["templates"][:100])
+        self.assertEqual(old["formations"], adjusted["formations"][:56])
+
+    # self 为 EnemyTests 测试实例，返回 None。限制独立模板总量，并拒绝将新阵型引用到原关卡。
+    def test_artifact_stone_rejects_extra_template_or_reused_reference(self):
+        from AuthorWaves import compose
+        catalog = read_json(CATALOG)
+        monsters = read_json(ROOT / "Config/Monsters/Catalog.json")
+        extra = dict(self.enemies["templates"][-1], id="spurious_tier")
+        self.enemies["templates"].append(extra)
+        self.assertTrue(validate_enemies(self.enemies))
+        next(s for s in catalog["stages"] if s["id"] == "artifact_stone_starter")["enemyRef"] = "gold_starter"
+        with self.assertRaises(ValueError):
+            compose(catalog, monsters)
+
     def test_project_authored_enemy_catalog_is_valid(self):
         self.assertEqual([], validate_enemies(self.enemies))
 
@@ -40,7 +88,7 @@ class EnemyTests(unittest.TestCase):
         self.assertEqual(2,self.enemies['schema'],'One-wave preview Slimes do not implement the supplied original battle flow.')
         self.assertEqual('Monsters/Catalog.json',self.enemies['monsterCatalog'])
         stages=read_json(CATALOG)['stages'];formations={f['id']:f for f in self.enemies['formations']}
-        self.assertEqual(56,len(formations));bosses={}
+        self.assertEqual(64,len(formations));bosses={}
         for stage in stages:
             f=formations[stage['enemyRef']];self.assertEqual(stage['id'],f['id'])
             guards = 2 if stage['unlockRank'] >= 40 else 1
@@ -51,7 +99,7 @@ class EnemyTests(unittest.TestCase):
         self.assertEqual({'spirit_d_b_mon1'}, bosses['equipment_stone'])
         self.assertEqual({'spirit_d_b_mon1','spirit_f_b_tue1','spirit_i_b_web1','spirit_w_b_thu1','spirit_l_b_fri1'},
                          set.union(*bosses.values()))
-        self.assertEqual(133,sum(len(f['waves']) for f in formations.values()))
+        self.assertEqual(152,sum(len(f['waves']) for f in formations.values()))
 
     # self 为测试上下文。返回 None，检查关卡 ID 和难度不变时，仅调整解锁门槛即可改变守卫波数。
     def test_boss_author_uses_unlock_rank_not_stage_id_or_difficulty(self):
@@ -139,7 +187,8 @@ class EnemyTests(unittest.TestCase):
         levels = [20, 35, 50, 65, 80, 95, 110]
         templates = {t["id"]: t for t in original["templates"]}
         formations = {f["id"]: f for f in original["formations"]}
-        (catalog, baseline), changes = BuildSeed.split_starters(read_json(CATALOG), BuildSeed.before_bosses()[0])
+        prior, _ = BuildSeed.legacy_dungeons(read_json(CATALOG), self.enemies)
+        (catalog, baseline), changes = BuildSeed.split_starters(prior, BuildSeed.before_bosses()[0])
         self.assertEqual([1, 1], [row["level"] for row in changes[1]["templates"]])
         for stage in catalog["stages"]:
             for wave in formations[stage["enemyRef"]]["waves"]:
@@ -148,7 +197,7 @@ class EnemyTests(unittest.TestCase):
                     template["level"] = levels[stage["difficulty"] - 1] + (10 if wave["isBoss"] else 0)
         self.assertEqual(original, baseline)
         old = BuildSeed.before_bosses()[0]
-        for prior, current in zip(old['templates'], self.enemies['templates'], strict=True):
+        for prior, current in zip(old['templates'], self.enemies['templates'][:100], strict=True):
             for field in ('id','level','rank'):
                 self.assertEqual(prior[field],current[field])
 
@@ -161,8 +210,9 @@ class EnemyTests(unittest.TestCase):
         tuning['statPercent'] = 100
         baseline = compose(read_json(CATALOG), read_json(ROOT / 'Config/Monsters/Catalog.json'), tuning)
         self.assertEqual('44bc594632c07d96e3a9d3d48f22a6dda8d6b146903062652510fd736a9b35e8',
-                         BuildSeed.document_digest(baseline))
-        self.assertEqual(100,len(baseline['templates']))
+                         BuildSeed.document_digest(dict(baseline, templates=baseline['templates'][:100],
+                                                       formations=baseline['formations'][:56])))
+        self.assertEqual(116,len(baseline['templates']))
         for old, new in zip(baseline['templates'],self.enemies['templates'],strict=True):
             self.assertEqual(old['id'],new['id'])
             self.assertEqual(set(STAT_BOUNDS),set(new['stats']))
@@ -230,13 +280,14 @@ class EnemyTests(unittest.TestCase):
     def test_schema_one_preview_registry_is_no_longer_a_valid_authoring_source(self):
         self.invalid(lambda e:e.update(schema=1))
 
+    # self 为 EnemyTests 测试实例，返回 None。在历史关卡投影上核对 056 迁移，当前关卡另行校验。
     def test_wave_migration_preserved_first_budgets_and_only_changed_economy_enemy_refs(self):
         old, first = migration_documents("054Dungeons.sql")
         waves, enemies, monsters = migration_documents("056DungeonWaves.sql")
         script = (MIGRATIONS / "056DungeonWaves.sql").read_text(encoding="ascii").split("\n", 3)[3]
         self.assertEqual(script, BuildSeed.render_wave_upgrade(waves, enemies, monsters))
         self.assertEqual(first["templates"], enemies["templates"])
-        (current, _), _ = BuildSeed.split_starters(read_json(CATALOG), self.enemies)
+        (current, _), _ = BuildSeed.split_starters(*BuildSeed.legacy_dungeons(read_json(CATALOG), self.enemies))
         upgrades = migration_documents("067DungeonSets.sql")
         for kind, pool in zip(("equipment", "accessory"), upgrades, strict=True):
             live = next(t for t in current["types"] if t["id"] == kind)
@@ -273,7 +324,9 @@ class SeedTests(unittest.TestCase):
         registry['statProfiles']=BuildSeed.before_bosses()[1]['statProfiles']
         self.assertEqual(registry,json.loads(bytes.fromhex(encoded[2]).decode('utf-8')))
 
+    # self 为 SeedTests 测试实例，返回 None。096 只包含原有模板，新增模板不混入历史 SQL。
     def test_stat_reset_preserves_rosters_and_reproduces_migration(self):
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         with tempfile.TemporaryDirectory(dir=ROOT / ".artifacts") as folder:
             output = Path(folder) / "096DungeonStats.sql"
             write_seed(output, stat_upgrade=True)
@@ -281,7 +334,7 @@ class SeedTests(unittest.TestCase):
         old, summons = migration_documents("096DungeonStats.sql")
         self.assertEqual(100, len(old))
         self.assertEqual(7, len(summons))
-        self.assertEqual([t["stats"] for t in self.enemies["templates"]], [r[2] for r in old])
+        self.assertEqual([t["stats"] for t in self.enemies["templates"][:100]], [r[2] for r in old])
         self.assertEqual(BuildSeed.before_bosses()[1]["statProfiles"][0]["anchors"], [r[2] for r in summons])
         self.enemies["templates"][0]["stats"]["attack"] += 1
         with self.assertRaises(ValueError):
@@ -380,11 +433,13 @@ class SeedTests(unittest.TestCase):
             self.assertTrue(output.read_text(encoding="ascii").endswith(
                 BuildSeed.render_balance_upgrade(self.catalog, self.enemies)))
 
+    # self 为 SeedTests 测试实例，返回 None。核对原始关卡的 058 模板预算与历史导出。
     def test_balance_migration_reproduces_historical_sql_and_separates_all_stage_budgets(self):
         installed, = migration_documents("058DungeonBalance.sql")
         # The prior seed was exported on Windows before the current LF checkout.
         old_levels = {t["id"]: t["level"] for t in installed["templates"]}
-        (baseline, restored), _ = BuildSeed.split_starters(self.catalog, BuildSeed.before_bosses()[0])
+        prior, _ = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
+        (baseline, restored), _ = BuildSeed.split_starters(prior, BuildSeed.before_bosses()[0])
         for template in restored["templates"]:
             template["level"] = old_levels[template["id"]]
         self.assertEqual(installed, restored)
@@ -403,6 +458,7 @@ class SeedTests(unittest.TestCase):
 
     # self 为测试实例，无其他参数，返回 None。检查 080 只附加新关卡、掉落表和怪物，并可逐字节重建。
     def test_starter_upgrade_roundtrips_only_the_new_rows(self):
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         (catalog, enemies), changes = BuildSeed.split_starters(self.catalog, BuildSeed.before_bosses()[0])
         self.assertEqual(49, len(catalog["stages"]))
         self.assertEqual(98, len(enemies["templates"]))
@@ -417,6 +473,7 @@ class SeedTests(unittest.TestCase):
 
     # self 为测试实例，返回 None。校验材料迁移仅修改预期低档，旧版与新版均可重建，额外金币修改会被拒绝。
     def test_reward_upgrade_preserves_historical_migrations(self):
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         with tempfile.TemporaryDirectory(dir=ROOT / ".artifacts") as folder:
             for filename, mode in [("092DungeonBoss.sql", {"boss_upgrade": True}),
                                    ("094DungeonRewards.sql", {"reward_upgrade": True})]:
@@ -431,6 +488,7 @@ class SeedTests(unittest.TestCase):
 
     # self 为测试实例，返回 None。核对 080 和 091 可重建，并阻止意外把其他经济参数混入经验调整。
     def test_experience_upgrade_is_reproducible_and_limited_to_account_xp(self):
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         base = ROOT / ".artifacts/DungeonValidation"
         base.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="Xp", dir=base) as temporary:
@@ -444,7 +502,9 @@ class SeedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             BuildSeed.render_xp_upgrade(self.catalog, self.enemies)
 
+    # self 为 unittest.TestCase 测试用例。校验等级迁移只变更预期字段并拒绝额外改动，返回 None。
     def test_level_migration_reproduces_only_level_edits_and_rejects_other_scope(self):
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         sql = BuildSeed.render_level_upgrade(self.catalog, self.enemies)
         self.assertEqual(98, sql.count("].level',"))
         self.assertIn("WHERE realm_id='undying-memory'", sql)
@@ -478,7 +538,9 @@ class SeedTests(unittest.TestCase):
             self.assertEqual("-- Catalog SHA256 " + receipt["catalogSha256"], regenerated[0])
             self.assertEqual(old[1:], regenerated[1:])
 
+    # self 为 unittest.TestCase 测试用例。核对套装迁移只影响两个池且可重建，返回 None。
     def test_set_export_changes_only_the_two_pools_and_reproduces_migration(self):
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         self.assertTrue(hasattr(BuildSeed, "render_set_upgrade"))
         sql = BuildSeed.render_set_upgrade(self.catalog, self.enemies)
         self.assertEqual(1, sql.count("UPDATE dungeon_config"))
@@ -498,6 +560,7 @@ class SeedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             BuildSeed.render_set_upgrade(self.catalog, self.enemies)
 
+    # self 为 unittest.TestCase 测试用例。确保 LF 检出不改变套装迁移及来源核对，返回 None。
     def test_set_source_audit_and_export_survive_git_lf_checkout(self):
         original = Path.read_bytes
         def checkout(path):
@@ -505,13 +568,14 @@ class SeedTests(unittest.TestCase):
             return raw.replace(b"\r\n", b"\n") if path.suffix in (".json", ".csv") else raw
         with patch.object(Path, "read_bytes", checkout):
             self.assertEqual([], validate(self.catalog, verify_sources=True))
-            self.assertIn("JSON_SET(", BuildSeed.render_set_upgrade(self.catalog, self.enemies))
+            self.assertIn("JSON_SET(", BuildSeed.render_set_upgrade(*BuildSeed.legacy_dungeons(self.catalog, self.enemies)))
 
     # self 是测试上下文。返回 None，核对新旧快照和单语句升级，可重复构建且禁止插入任意替代首领。
     def test_boss_upgrade_contains_reviewed_plans_only(self):
         from AuthorWaves import compose
         monsters = read_json(ROOT / "Config/Monsters/Catalog.json")
         self.assertEqual(self.enemies,compose(self.catalog,monsters))
+        self.catalog, self.enemies = BuildSeed.legacy_dungeons(self.catalog, self.enemies)
         script = BuildSeed.render_boss_upgrade(self.catalog,self.enemies,monsters)
         self.assertEqual((MIGRATIONS / "092DungeonBoss.sql").read_text(encoding="ascii").split("\n",3)[3],script)
         self.assertEqual(1,script.count('UPDATE dungeon_config'))

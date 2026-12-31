@@ -37,13 +37,23 @@ def catalog_assets():
     for folder, names in groups.items():
         for name in names.split():
             alias = ''.join(word[0].upper() + word[1:] for word in name.split('_'))
-            yield shop / (alias + '.png'), folder + '/' + name + '.png'
+            destination = ROOT / 'Assets/Game/Common/Res/Textures/ItemIcon' if name == 'shop_product_ef500_b' else shop
+            yield destination / (alias + '.png'), folder + '/' + name + '.png'
 
 
+# document 为 dict 来源清单。对照现有资源身份写回商品清单，返回 None。
 def write_manifest(document):
     manifest = shop / 'Source.json'
     known = {row['asset']: row for row in json.loads(manifest.read_text(encoding='utf-8-sig'))['assets']} if manifest.exists() else {}
     rows = {row['asset']: row for row in document['assets']}
+    # 知识罐已移至公共道具图集，保留源文件、原 GUID 和目录行的位置。
+    prior = (shop / 'ShopProductEf500B.png').relative_to(ROOT).as_posix()
+    shared = 'Assets/Game/Common/Res/Textures/ItemIcon/ShopProductEf500B.png'
+    if prior in rows:
+        if shared in rows:
+            raise ValueError("Duplicate knowledge bottle artwork")
+        rows = {shared if k == prior else k: v for k, v in rows.items()}
+        known[shared] = rows[shared]
     for target, original in catalog_assets():
         path = target.relative_to(ROOT).as_posix()
         source = (RAW / original).resolve(strict=True)

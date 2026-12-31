@@ -50,6 +50,10 @@ MonoBehaviour:
     image: {fileID: 21300000, guid: f28dbcff402e22b45810d1897650c4d6, type: 3}
     icon: {fileID: 0}
     grade: 0
+  - id: artifact_stone
+    image: {fileID: 21300000, guid: 7de364c74f9276446814c466ce2e893b, type: 3}
+    icon: {fileID: 0}
+    grade: 0
   - id: gold
     image: {fileID: 21300000, guid: bf15bc1bea0a94547bd91521049d98ae, type: 3}
     icon: {fileID: 0}
@@ -138,6 +142,18 @@ MonoBehaviour:
     grade: 4
   - id: ma_est6j
     image: {fileID: 21300000, guid: de81915fc2a1545ea5e69e18e96ffd0d, type: 3}
+    icon: {fileID: 0}
+    grade: 5
+  - id: lesserCharm
+    image: {fileID: 21300000, guid: 0e5f62b1631f5815a3c0e4d10417cf86, type: 3}
+    icon: {fileID: 0}
+    grade: 2
+  - id: greaterCharm
+    image: {fileID: 21300000, guid: a85de39035a05eb6941d405544df3b5f, type: 3}
+    icon: {fileID: 0}
+    grade: 4
+  - id: epicCharm
+    image: {fileID: 21300000, guid: f61deeef33be574cb82b096d5bc6b725, type: 3}
     icon: {fileID: 0}
     grade: 5
   - id: reforge_crystal

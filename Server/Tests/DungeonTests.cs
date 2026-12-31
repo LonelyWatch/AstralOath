@@ -39,20 +39,22 @@ public sealed class DungeonTests
     private static JsonObject Candidate() => JsonNode.Parse(Source())!.AsObject();
     private static string Encode(JsonObject value) => value.ToJsonString();
 
+    // 无参数，检查八种副本各有独立入门关及原有难度。返回 void。
     [Fact]
-    public void SevenTypesIncludeAnIndependentStarterBeforeTheOriginalTiers()
+    public void EightTypesIncludeAnIndependentStarterBeforeTheOriginalTiers()
     {
         var catalog = DungeonCatalog.Parse(Source());
-        Assert.Equal(7, catalog.Types.Length);
-        Assert.Equal(56, catalog.Stages.Length);
+        Assert.Equal(8, catalog.Types.Length);
+        Assert.Equal(64, catalog.Stages.Length);
         Assert.All(catalog.Types, t => Assert.Equal(Enumerable.Range(0,8), catalog.Stages.Where(s => s.TypeId == t.Id).Select(s => s.Difficulty)));
     }
 
+    // 无参数，检查解锁后旧难度仍然可选。返回 void。
     [Fact]
     public void ImmediateUnlockKeepsLowerDifficultiesAvailable()
     {
         var catalog = DungeonCatalog.Parse(Source());
-        Assert.Equal(28, catalog.Available(27).Length);
+        Assert.Equal(32, catalog.Available(27).Length);
         Assert.Equal([1,1,10,20], catalog.Available(27).Where(s => s.TypeId == "gold").Select(s => s.UnlockRank));
     }
 
@@ -65,6 +67,7 @@ public sealed class DungeonTests
         Assert.Throws<InvalidDataException>(() => DungeonCatalog.Parse(Encode(source)));
     }
 
+    // 无参数，确保历史来源标记不影响运行时副本目录。返回 void。
     [Fact]
     public void RuntimeIgnoresHistoricalSourcePins()
     {
@@ -72,7 +75,7 @@ public sealed class DungeonTests
         source["provenance"]!["sourcePins"]![0]!["sha256"] = "changed-by-unrelated-code";
         source["references"]!["rankExperience"] = "not-a-server-file-input.json";
         var catalog = DungeonCatalog.Parse(Encode(source));
-        Assert.Equal(56, catalog.Stages.Length);
+        Assert.Equal(64, catalog.Stages.Length);
     }
 
     [Theory]
@@ -397,7 +400,7 @@ public sealed class DungeonTests
         var definitions=author.RootElement.GetProperty("definitions").EnumerateArray().ToDictionary(d=>d.GetProperty("id").GetString()!);
         var templates=author.RootElement.GetProperty("templates").EnumerateArray().ToDictionary(t=>t.GetProperty("id").GetString()!);
         var plans=author.RootElement.GetProperty("formations").EnumerateArray().ToDictionary(f=>f.GetProperty("id").GetString()!);
-        Assert.Equal(56,formations.Length);
+        Assert.Equal(64,formations.Length);
         Assert.Equal(catalog.Stages.Select(s=>s.EnemyRef).Order(),formations.Select(f=>f.Id).Order());
         DungeonHero[] allies=[new("owned",4,"c1005",60,6,6,null,0,[],Skills(battle,"c1005"))];
         var frozenMonsters=battle.FreezeMonsters();

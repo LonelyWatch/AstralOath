@@ -1,5 +1,7 @@
 # 商店导入与窄生成
 
+`ImportCommerce.py --catalog-only` 生成来源清单时识别已移到公共 `ItemIcon` 目录的知识罐商品纹理。两处均存在时中止，避免重复收集。图框及预制引用由[知识罐作者](../../Assets/Game/Editor/README.md#知识罐)维护。
+
 ## 2026-12-05 可复现生成与采用
 
 完整生成顺序为QuantityUiBuilder.Generate、CommerceUiBuilder.GenerateDialogs、ShopUiAuthor.Generate及EnhanceQuantity.Generate。ShopUiAuthor的ConfigureNew负责购买角色绑定，不能只执行GenerateLook。CashPurchaseArt/RegularPurchaseArt只改所属实例，现金复用Common卡，三种energy商品取原大图。CommerceCollect只向既有收集器追加11地址并拒绝冲突，保留全部旧字段。

@@ -43,15 +43,16 @@ namespace AstralOath.Client.Tests
         static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;task.GetAwaiter().GetResult();}
         static string Title(string id)=>string.Concat(id.Split('_').Select(part=>char.ToUpperInvariant(part[0])+part.Substring(1)));
 
+        // 无参数。返回 IEnumerator，按八种玩法的真实关卡编号验证菜单和战斗，背景资源仍只有七组。
         [UnityTest,Timeout(240000)]
-        public IEnumerator SevenTypesHaveActualMenuAndWorldFramesAtThreeAspectRatios()
+        public IEnumerator EightTypesHaveActualMenuAndWorldFramesAtThreeAspectRatios()
         {
             string output=Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_THEME_CAPTURE")??Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/DungeonRedo/ThemeNative"));
             Directory.CreateDirectory(output);
             var art=Assets.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
             var wave=Assets.LoadAssetAtPath<DungeonWaveArt>("Assets/Game/Modules/BattleScene/Configs/DungeonWaveArt.asset");
             var types=DungeonSelection.Categories.SelectMany(DungeonSelection.Types).ToArray();
-            Assert.That(types,Has.Length.EqualTo(7));Assert.That(art.stageBackdrops,Has.Length.EqualTo(7));
+            Assert.That(types,Has.Length.EqualTo(8));Assert.That(art.stageBackdrops,Has.Length.EqualTo(7));
             var requested=(Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_THEME_TYPES")??"")
                 .Split(new[]{','},StringSplitOptions.RemoveEmptyEntries);
             Assert.That(requested.All(type=>types.Contains(type)),Is.True,"A capture may select only real configured types.");
@@ -60,7 +61,12 @@ namespace AstralOath.Client.Tests
             Assert.That(new[]{"All","Menu","World"},Does.Contain(captureView));
             Assert.That(types.Select(art.StageBackdrop).All(value=>value),Is.True);
             Assert.That(types.Select(art.StageBackdrop).Distinct().Count(),Is.EqualTo(7));
-            var stages=types.ToDictionary(type=>type,type=>wave.stages.Single(value=>value.id==(type=="equipment"?"damed":type)));
+            var suffixes=new[]{"starter","1","10","20","30","40","50","60"};
+            var ids=types.ToDictionary(type=>type,type=>suffixes.Select(suffix=>type+"_"+suffix).ToArray());
+            var stages=types.ToDictionary(type=>type,type=>wave.ResolveStage(ids[type][0]));
+            Assert.That(ids.Values.SelectMany(group=>group).Distinct().Count(),Is.EqualTo(64));
+            Assert.That(types.All(type=>stages[type]!=null && ids[type].All(id=>wave.ResolveStage(id)==stages[type])),Is.True);
+            Assert.That(stages["artifact_stone"],Is.SameAs(stages["accessory"]));
             Assert.That(stages.Values.All(value=>value.stageIds.Length==8),Is.True);
             Assert.That(stages.Values.SelectMany(value=>value.stageIds).Distinct().Count(),Is.EqualTo(56));
             Assert.That(stages["equipment"].coverViewport,Is.False);
@@ -94,7 +100,7 @@ namespace AstralOath.Client.Tests
                 var accepted=new JObject{["contentHash"]="fixture-rules",["snapshot"]=Json(match.Snapshot),["events"]=new JArray(match.OpeningEvents.Select(Json)),["snapshotReset"]=false};
                 var display=(BattleCatalogData)Call(host,"AcceptOnlineSnapshot",session,(accepted,0d,0d));
                 yield return Done((Task)Call(host,"ConfigureOnlineRosterAsync",match.Snapshot,assetsOwner.Token));
-                string stageId=stages[type].stageIds.OrderBy(id=>id,StringComparer.Ordinal).First();
+                string stageId=ids[type][1];
                 Call(host,"SetDungeonUi",new DungeonBattleUi(locale.Resolve("dungeon.type."+type),_=>Task.CompletedTask,_=>Task.CompletedTask,stageId));
                 Call(host,"PrepareOnline",session,transitions,display);Call(host,"FinishOnlineEntry");
                 yield return new WaitForSecondsRealtime(.35f);
@@ -116,11 +122,11 @@ namespace AstralOath.Client.Tests
             camera.nearClipPlane=.1f;camera.farClipPlane=100;
             var canvas=menuRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
             var scaler=menuRoot.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+            var ranks=new[]{1,1,10,20,30,40,50,60};
             var pageData=new DungeonPageDto{revision=1,rank=70,energy=200,naturalEnergyCap=120,
-                stages=types.SelectMany(type=>stages[type].stageIds.OrderByDescending(id=>id.EndsWith("_starter",StringComparison.Ordinal))
-                    .ThenBy(id=>id,StringComparer.Ordinal).Select((id,index)=>new DungeonStageDto{
-                    id=id,typeId=type,difficulty=index,displayName=index==0?"入门":locale.Resolve("dungeon.type."+type)+" "+index,
-                    unlockRank=1,unlocked=true,cleared=index==0,battleAvailable=true,equipmentAvailable=true,energyCost=index+4})).ToArray()};
+                stages=types.SelectMany(type=>ids[type].Select((id,index)=>new DungeonStageDto{
+                    id=id,typeId=type,difficulty=index,displayName=index==0?"入门":"难度"+index,
+                    unlockRank=ranks[index],unlocked=true,cleared=index==0,battleAvailable=true,equipmentAvailable=true,energyCost=8})).ToArray()};
             foreach(string type in captureView=="World"?Array.Empty<string>():selectedTypes)
             for(int size=0;size<Sizes.Length;size++)
             {
@@ -149,7 +155,7 @@ namespace AstralOath.Client.Tests
             }
             Assert.That(captures.Count,Is.EqualTo(selectedTypes.Length*Sizes.Length*(captureView=="All"?2:1)));
             File.WriteAllText(Path.Combine(output,"Fixture.json"),JsonConvert.SerializeObject(new{mode="Actual Prefab/Binder/Stage/Scene; injected accepted snapshot and page rows; no HTTP, no whole-game claim",
-                captions="Difficulty captions and prices are display fixture values; stage IDs/theme mapping use the actual generated WaveArt",
+                captions="Difficulty captions and costs mirror the 8-energy catalog; stage IDs resolve through the runtime WaveArt lookup",
                 selectedTypes,captureView,captures},Formatting.Indented));
         }
 

@@ -56,6 +56,7 @@ namespace AstralOath.Client.Tests
             yield return CheckOwned("reforge_crystal", "Owned 213", "/api/inventory/equipment");
         }
 
+        // id（string）为奖励键，footer（string）为实际持有数，paths（string[]）为预期读取路径。返回 IEnumerator。
         static IEnumerator CheckOwned(string id, string footer, params string[] paths)
         {
             using var fixture = new Fixture();
@@ -65,6 +66,9 @@ namespace AstralOath.Client.Tests
             var tip = fixture.Tooltip();
             Assert.That(tip.Require<GameText>("tooltipOwned").text, Is.EqualTo(footer),
                 "The request grants 5000; its amount must never be presented as the current account balance.");
+            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            if (art.FrameForItem(id))
+                Assert.That(tip.Require<Image>("tooltipItemBackground").sprite, Is.EqualTo(art.FrameForItem(id)), id);
             CollectionAssert.AreEqual(paths, fixture.Feed.Requests);
             Assert.That(fixture.Assets.RequestOwner, Is.SameAs(hold), "The original prefab lease belongs to this hold.");
         }

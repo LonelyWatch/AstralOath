@@ -12,7 +12,8 @@ from EnemyConfig import validate_enemies
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "Config/Dungeons/Catalog.json"
 SCHEMA = ROOT / "Config/Dungeons/Schema.json"
-TYPE_IDS = {"equipment", "accessory", "equipment_stone", "accessory_stone", "gold", "penguin", "spirit_flower"}
+TYPE_IDS = {"equipment", "accessory", "equipment_stone", "accessory_stone", "gold", "penguin", "spirit_flower", "artifact_stone"}
+ARTIFACT_STONES = ("lesserCharm", "greaterCharm", "epicCharm")
 SLOTS = {"equipment": {"weapon", "helmet", "armor", "boots"}, "accessory": {"necklace", "ring"}}
 
 
@@ -81,12 +82,31 @@ def materials(catalog, root=ROOT):
                           "goldPerUnit":int(r["goldPerUnit"])} for r in csv.DictReader(handle)}
 
 
-# 校验目录。catalog 为关卡字典，root 和 catalog_path 指定仓库及配置路径，verify_sources 检查素材摘要，
-# enemies 为可选阵容字典，historical_sets 和 historical_stages 只用于重放早期迁移。返回 list[str] 错误列表。
-def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, enemies=None, historical_sets=False, historical_stages=False):
+# root 为仓库根路径。返回神器石经验字典、累计经验数组和每点金币，仿真与目录校验共用游戏服数据。
+def artifact_costs(root=ROOT):
+    source = read_json(source_path(root, "Assets/Game/Modules/Home/Configs/ArtifactCatalog.json"))
+    xp, levels, price = source["charmExperience"], source["experienceByLevel"], source["goldPerExperience"]
+    if not (len(xp) == len(ARTIFACT_STONES) and len(levels) == 31 and levels[0] == 0
+            and type(price) is int and price > 0 and all(type(n) is int for n in xp + levels)
+            and all(b > a for a, b in zip([0] + xp, xp)) and all(b > a for a, b in zip(levels, levels[1:]))):
+        raise ValueError("Invalid artifact enhancement values")
+    registry = read_json(source_path(root, "Config/Mail/Catalog.json"))["resources"]
+    if not set(ARTIFACT_STONES).issubset(r["key"] for r in registry if r["kind"] == "material"):
+        raise ValueError("Artifact stone is missing from the material registry")
+    return dict(zip(ARTIFACT_STONES, xp, strict=True)), levels, price
+
+
+# 校验目录。catalog 为关卡字典，root 和 catalog_path 指定仓库及配置路径，verify_sources 检查素材摘要。
+# enemies 为可选阵容字典。historical_sets 还原旧套装，historical_stages 和 historical_types 分别回放 49 和 56 关。
+# 返回 list[str] 错误列表。普通校验固定要求现行八类全部 64 关。
+def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, enemies=None,
+             historical_sets=False, historical_stages=False, historical_types=False):
     schema = read_json(SCHEMA)
-    if historical_stages:
-        for key, count in (("stages", 49), ("equipmentDropTables", 7)):
+    legacy = historical_stages or historical_types
+    required_types = TYPE_IDS - {"artifact_stone"} if legacy else TYPE_IDS
+    if legacy:
+        for key, count in (("types", 7), ("stages", 49 if historical_stages else 56),
+                           ("equipmentDropTables", 7 if historical_stages else 8)):
             schema["properties"][key].update(minItems=count, maxItems=count)
     errors = schema_errors(catalog, schema, schema)
     if errors:
@@ -126,7 +146,14 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             for tier, ident in enumerate(ids, 1):
                 require(f"('{ident}','material','{category}'" in seed, "Unknown source material: "+ident)
                 known[ident] = (family,tier)
+        if not legacy:
+            xp, _, _ = artifact_costs(root)
+            for tier, key in enumerate(xp, 1):
+                known[key] = ("artifact_stone", tier)
         identities = index(catalog["rewardIdentities"], "rewardIdentities")
+        # 056～096 迁移内嵌目录早于装备重铸。缺失的材料仍不能在关卡中引用。
+        if legacy and "reforge_crystal" not in identities:
+            del known["reforge_crystal"]
         require({k:(v["family"],v["tier"]) for k,v in identities.items()}==known, "Reward identity mapping differs; unknown or unallocated materials are forbidden")
         if historical_sets:
             allowed = {"speed", "critical"}  # Only for replaying the original migrations.
@@ -139,7 +166,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             require(allowed and len(allowed) == len(ids), "Invalid equipment set registry")
             require(all(re.fullmatch("[a-z][a-z0-9_]{0,20}", key) for key in ids), "Set key exceeds the dungeon template limit")
         types = index(catalog["types"], "types")
-        require(set(types)==TYPE_IDS, "Exactly the seven approved dungeon types are required")
+        require(set(types) == required_types, "Missing or unexpected dungeon types")
         for ident, typ in types.items():
             selection = typ["equipmentSelection"]
             if ident not in SLOTS:
@@ -158,7 +185,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             require(len({(r["itemLevel"],r["grade"]) for r in table["rows"]})==len(table["rows"]), "Duplicate level-grade row: "+ident)
         stages = index(catalog["stages"], "stages")
         require(all(a < b for a, b in zip(catalog["unlocks"], catalog["unlocks"][1:])), "Unlock metadata must be strictly increasing")
-        for typ in TYPE_IDS:
+        for typ in required_types:
             ordered = sorted((s for s in stages.values() if s["typeId"] == typ), key=lambda s: s["difficulty"])
             if not historical_stages and ordered:
                 starter, *ordered = ordered
@@ -194,6 +221,8 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
                         "Reforge material requires a level 85 drop: "+ident)
             else:
                 require(1 <= len(rewards) <= 3 and stage["equipmentDropTableId"] is None, "Fixed reward missing or unexpected equipment table: "+ident)
+            if typ == "artifact_stone":
+                require(stage["enemyRef"] == ident, "Artifact stone requires its own formation: "+ident)
             require(stage["enemyRef"] is None or stage["enemyRef"] in enemy_formations, "Unresolved enemy formation: "+ident)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         errors.append(str(exc))

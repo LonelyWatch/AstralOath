@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 知识罐
+
+使用 `Tools/UI/同步知识罐图标` 或执行 `AstralOath.Editor.KnowledgeBottleArt.Synchronize`。在已经登记的知识罐商品纹理上生成商品与物品两个精灵，刷新背包、奖励、邮件、商店及公共图集记录。切片通过 Unity Sprite Editor 的数据接口写入。重复生成须保持纹理 GUID、两个精灵文件编号和既有引用稳定。
+
 ### 退出确认
 
 `DungeonPauseAuthor` 创建暂停页时保留嵌套的通用确认预制，确认区域按 `ConfirmationLayout` 设置。核验副本和竞技场两处取消返回暂停、确认只触发一次，以及顶部标题和正文的最终样式。

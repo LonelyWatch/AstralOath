@@ -143,6 +143,7 @@ class GearDesigner:
         # Training items below the lowest droppable item level use their own fixed +15 budget.
         return max(1, (value * int(tier["budgetBp"]) + 5000) // 10000)
 
+    # 生成或复用六件装备。self 为 GearDesigner 设计器，hero 为dict 英雄行，role_id、tier_id 为 str 职责与装备档位。返回 dict 装备配置。
     def build(self, hero, role_id, tier_id):
         if role_id not in self.roles:
             raise ValueError(f"Unknown role {role_id}")
@@ -154,7 +155,12 @@ class GearDesigner:
         role.update({k: v for k, v in self.tunings.get((hero_id, role_id), {}).items() if v})
         tier = self.tiers[tier_id]
         level, profile, budget = (int(tier[k]) for k in ("itemLevel", "profileLevel", "budgetBp"))
-        if tier["enhance"] != "15" or not 0 <= float(tier["rollQuantile"]) <= 1 or not (
+        # 职责分配沿用原分位，实际强化另按本档分位及普通百分比词条的降档比例结算。
+        allocation = dict(tier, rollQuantile=tier["allocationQuantile"])
+        lower_bp = int(tier["lowerRollBp"])
+        if not (0 <= lower_bp <= 10000 and 0 <= float(tier["rollQuantile"]) <= float(tier["allocationQuantile"]) <= 1):
+            raise ValueError(f"Invalid substat budget at tier {tier_id}")
+        if tier["enhance"] != "15" or not (
             1 <= level < 30 and profile == 30 and 0 < budget < 10000 or
             30 <= level <= 85 and profile == level and budget == 10000):
             raise ValueError(f"Invalid equipment tier {tier_id}")
@@ -214,12 +220,23 @@ class GearDesigner:
         elif role_id in ("battery", "breaker"):
             weights["speed"] = 2.2
 
+        # kind 为 str 副属性类型。返回 float 当前缺口权重，超出暴击上限时排除。
         def merit(kind):
-            if kind == "critChanceBp" and current[kind] + self.roll(tier, kind) > 10000:
+            if kind == "critChanceBp" and current[kind] + self.roll(allocation, kind) > 10000:
                 return float("-inf")
             return weights.get(kind, .34) * (target[kind] - current[kind]) / scales[kind]
 
+        # 在六件装备上均匀分摊普通百分比降档次数。只采用强化表中相邻的合法值，不改速度或主属性。
+        lower_remainder = 5000
+        if lower_bp:
+            percent = self.roll(tier, "healthPct")
+            choices = self.rolls[tier["profileLevel"], tier["grade"], "percent"]
+            previous = max(self.scaled(tier, 100 * v) for v, w in choices
+                           if w > 0 and self.scaled(tier, 100 * v) < percent)
+
+        # piece 为 dict 装备，new 为 bool 新增词条标记。写入一次合法的副属性投点，返回 None。
         def apply_roll(piece, new):
+            nonlocal lower_remainder
             subs = piece["substats"]
             if new:
                 forbidden = {piece["mainStat"]["kind"], *(s["kind"] for s in subs)}
@@ -232,11 +249,16 @@ class GearDesigner:
                 eligible = [s["kind"] for s in subs]
             kind = max(eligible, key=merit)
             roll = self.roll(tier, kind)
+            if lower_bp and kind not in NATIVE_ROLL_FAMILY:
+                lower_remainder += lower_bp
+                if lower_remainder >= 10000:
+                    lower_remainder -= 10000
+                    roll = previous
             if new:
                 subs.append(dict(kind=kind, value=roll))
             else:
                 next(s for s in subs if s["kind"] == kind)["value"] += roll
-            add(kind, roll)
+            add(kind, self.roll(allocation, kind))
 
         grade = self.grades[tier["grade"]]
         for _ in range(grade["initialSubstats"]):
@@ -252,6 +274,7 @@ class GearDesigner:
         return build
 
 
+# 无参数，按段位、阵容与装备预算生成竞技场目录。返回 dict，含段位、装备及关卡。
 def catalog():
     heroes = indexed(TABLES / "battle_heroes.csv", "id")
     growth = indexed(TABLES / "battle_growth_presets.csv", "id")
@@ -287,6 +310,8 @@ def catalog():
     signatures = set()
     for row in rows(CONFIG / "formations.csv"):
         stage, level, source = (int(row[k]) for k in ("stage", "level", "sourceRow"))
+        if stage <= 100 and source not in history or stage > 100 and source != 0:
+            raise ValueError(f"Invalid defense source at stage {stage}")
         reward = int(row["reward"])
         if not 1 <= reward <= 1_000_000:
             raise ValueError(f"Invalid victory reward at stage {stage}")
@@ -330,11 +355,13 @@ def catalog():
                 defender.update(artifactId=artifact["id"], artifactLevel=artifact_level)
             defenders.append(defender)
         stages.append(dict(stage=stage, level=level, reward=reward, defenders=defenders,
-                           sourceRow=source, sourceMembers=match_observation(ids, history[source], links),
+                           sourceRow=source, sourceMembers=match_observation(ids, history[source], links) if source else [],
                            speedOrder=[d["slot"] for d in sorted(defenders, key=lambda d: -d["speed"])],
                            tactic=row["tactic"], plan=row["plan"]))
-    if [s["stage"] for s in stages] != list(range(1, 101)) or {s["sourceRow"] for s in stages} != set(range(1, 101)):
-        raise ValueError("All 100 stage numbers and historical source rows must occur once")
+    if [s["stage"] for s in stages] != list(range(1, 131)):
+        raise ValueError("Expected stages 1 through 130 exactly once and in order")
+    if {s["sourceRow"] for s in stages[:100]} != set(range(1, 101)):
+        raise ValueError("Each historical source must occur once across the first 100 stages")
     return dict(ranks=ranks, builds=list(designer.builds.values()), stages=stages)
 
 

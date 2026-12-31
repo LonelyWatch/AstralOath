@@ -1,5 +1,9 @@
 # Home
 
+## 知识罐
+
+神器强化材料和签到奖励中的 `bottle` 统一使用 `KnowledgeBottle`。两个入口与商店购买结果、邮件附件共用[公共图框](../../Common/README.md#共享物品图)，已有物品键和持有数量不变。
+
 ## 邮件定制装备
 
 服务端发放的 `mail_` 模板按实例读取 `displayName`、`displayDescription` 和 `displayIcon`。名称与说明可各自留空，未指定的字段沿用当前等级、套装及部位的本地文案。图片只在 [装备图册](Res/Textures/Inventory/Equipment/GearCards.gearart) 登记的同部位图片中匹配，空值、缺图或部位不符均走原掉落映射。普通装备、训练装备和赛季装备继续按原模板显示。

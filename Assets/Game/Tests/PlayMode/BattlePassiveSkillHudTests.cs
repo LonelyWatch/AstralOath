@@ -25,6 +25,39 @@ namespace AstralOath.Client.Tests
         public IEnumerator TwentySoulSkillKeepsBothCostMarkersWhileBurnIsArmed() =>
             AssertSoulCost("c1004", 1, 2);
 
+        // 无参数，返回 IEnumerator。模拟服务器返回的隐藏技能冷却快照。公开被动必须显示同一剩余时间，刷新至就绪后要清除遮罩。
+        [UnityTest]
+        public IEnumerator DesertCycleShowsStormCooldownOnThePublicPassive()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2053");
+            yield return null;
+            yield return null;
+            var host = Host();
+            var actor = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
+            Assert.That(actor.DefinitionId, Is.EqualTo("c2053"));
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var simulation = typeof(BattleHudPreview).GetField("simulation", fields).GetValue(host);
+            var refresh = simulation.GetType().GetMethod("Refresh", fields);
+            var state = actor.GetType().GetField("<Cooldowns>k__BackingField", fields);
+            var cooldowns = new System.Collections.Generic.Dictionary<string, int>();
+            state.SetValue(actor, cooldowns);
+            var skill = Hud().Require<GameButton>("skill2");
+            var shade = CooldownMask(skill);
+            Assert.That(shade.gameObject.activeSelf, Is.False);
+            for (int remaining = 2; remaining >= 0; remaining--)
+            {
+                cooldowns["c2053.s5"] = remaining;
+                refresh.Invoke(simulation, null);
+                Assert.That(actor.GetCooldown("c2053.s2"), Is.Zero, "公开技能不应被额外写入冷却。");
+                Assert.That(shade.gameObject.activeSelf, Is.EqualTo(remaining > 0));
+                Assert.That(skill.interactable, Is.False);
+                if (remaining == 0) continue;
+                Assert.That(shade.fillAmount, Is.EqualTo(remaining / 2f).Within(.001f));
+                var number = shade.GetComponentInChildren<GameText>();
+                Assert.That(number.text, Does.Contain(remaining.ToString()));
+            }
+        }
+
         private IEnumerator AssertSoulCost(string hero, int slot, int count)
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene(hero);

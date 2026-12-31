@@ -398,7 +398,7 @@
       ]
     },
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductEf500B.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/ShopProductEf500B.png",
       "source": "shop/shop_product_ef500_b.png",
       "sourceSha256": "e6d83c5a0ce8d4cc3236fa5cb3caec01a3d103d25edac4818c0c1c32147454c7",
       "guid": "621fb8c90d3e446093188e89d53600f1",

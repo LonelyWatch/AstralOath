@@ -276,6 +276,7 @@ namespace AstralOath.Client.Tests
         [TestCase(44)]
         [TestCase(45)]
         [TestCase(46)]
+        [TestCase(47)]
         public void LiveBattlePinsOpeningRules(int version)
         {
             using var fixture = new Fixture();
@@ -293,8 +294,9 @@ namespace AstralOath.Client.Tests
             field.SetValue(session, new HttpClient(handler));
             Assert.That(Invoke(session, "Submit", "skill", "enemy-1", false), Is.True);
             Assert.That((int)handler.Command["rulesVersion"], Is.EqualTo(version));
-            foreach (var next in Enumerable.Range(38, 10).Where(v => v != version))
+            for (int next = 38; next <= (int)BattlePreviewFactory.RulesVersion + 1; next++)
             {
+                if (next == version) continue;
                 state["rulesVersion"] = next;
                 var error = Assert.Throws<TargetInvocationException>(() => Invoke(session, "ReadSnapshot", state));
                 Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>(), "Switched to " + next);
@@ -303,7 +305,7 @@ namespace AstralOath.Client.Tests
 
         // version 为仅录像可用的历史版本或未知版本。实战首帧必须拒绝，返回 void。
         [TestCase(38)]
-        [TestCase(47)]
+        [TestCase((int)BattlePreviewFactory.RulesVersion + 1)]
         public void LiveBattlePinsOpeningRulesRejectUnsupported(int version)
         {
             using var fixture = new Fixture();

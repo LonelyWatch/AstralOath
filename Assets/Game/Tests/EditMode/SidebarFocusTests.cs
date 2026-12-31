@@ -31,6 +31,79 @@ namespace AstralOath.Client.Tests
             canvas = root = null;
         }
 
+        // 无参数。返回 IEnumerator，验证新旧目录切换时，强化石分类内容与可用入口一致。
+        [UnityTest] public IEnumerator ArtifactStoneStaysVisibleOnlyOnSupportingServers() => Run(StoneDirectory());
+
+        // 无参数。返回 Task，核对三个强化石入口在同一视口内可点击，旧服仅展示原有两个入口。
+        async Task StoneDirectory()
+        {
+            foreach (bool supported in new[] { true, false })
+            {
+                CreatePage(2348, 1320);
+                var catalog = Page();
+                if (supported) catalog.stages = catalog.stages.Concat(new[] { Stage("artifact_stone") }).ToArray();
+                var services = Services();
+                services.ReadPage = _ => Task.FromResult(catalog);
+                await Binder(services).OpenAsync(scope);
+                var category = map.Require<BindingMap>("categoryTemplate").transform.parent.GetComponentsInChildren<BindingMap>(true)
+                    .Single(row => row.gameObject.activeSelf && row.Require<GameText>("title").text == "dungeon.category.stone");
+                category.Require<GameButton>("button").onClick.Invoke();
+                Rebuild();
+                var names = scroll.content.GetComponentsInChildren<BindingMap>(true).Where(r => r.gameObject.activeSelf)
+                    .Select(r => r.Require<GameText>("title").text).Where(id => id.EndsWith("_stone", StringComparison.Ordinal)).ToArray();
+                var expected = supported ? new[] { "equipment_stone", "accessory_stone", "artifact_stone" }
+                    : new[] { "equipment_stone", "accessory_stone" };
+                CollectionAssert.AreEqual(expected.Select(id => "dungeon.type." + id), names);
+                foreach (var id in expected)
+                {
+                    var box = RowBounds(id);
+                    Assert.That(box.yMin, Is.GreaterThanOrEqualTo(scroll.viewport.rect.yMin - .75f), id);
+                    Assert.That(box.yMax, Is.LessThanOrEqualTo(scroll.viewport.rect.yMax + .75f), id);
+                }
+                if (supported)
+                {
+                    Row("artifact_stone").Require<GameButton>("button").onClick.Invoke();
+                    Rebuild();
+                    Assert.That(Row("artifact_stone").Require<GameObject>("selected").activeSelf, Is.True);
+                    var stages = map.Require<ScrollRect>("stageScroll").content.GetComponentsInChildren<BindingMap>()
+                        .Where(row => row.name == "Difficulty1").ToArray();
+                    Assert.That(stages.Single().Require<GameText>("title").text, Does.Contain("artifact_stone"));
+                }
+                Close();
+            }
+        }
+
+        // 无参数。返回 IEnumerator，验证目录插入神器卡后，返回的金币等后置卡不会被挤出视口。
+        [UnityTest] public IEnumerator NewArtifactCardPreservesLaterEntriesAndManualScroll() => Run(LaterEntries());
+
+        // 无参数。返回 Task，目录加载完成时修正未滚动的默认定位，保留玩家手动滚动。
+        async Task LaterEntries()
+        {
+            foreach (var type in new[] { "gold", "penguin", "spirit_flower" })
+            foreach (bool userScrolled in new[] { false, true })
+            {
+                CreatePage(2348, 1320);
+                var pending = new TaskCompletionSource<DungeonPageDto>();
+                var services = Services();
+                services.ReadPage = _ => pending.Task;
+                var opening = Binder(services).OpenAsync(scope, Stage(type));
+                Rebuild();
+                if (userScrolled) scroll.verticalNormalizedPosition = .87f;
+                Canvas.ForceUpdateCanvases();
+                float before = scroll.content.anchoredPosition.y;
+                var page = Page();
+                page.stages = page.stages.Concat(new[] { Stage("artifact_stone") }).ToArray();
+                pending.SetResult(page);
+                await opening;
+                Rebuild();
+                if (userScrolled)
+                    Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(before).Within(.01f), type);
+                else
+                    Assert.That(RowBounds(type).yMin, Is.EqualTo(scroll.viewport.rect.yMin).Within(.75f), type);
+                Close();
+            }
+        }
+
         [UnityTest] public IEnumerator LateSelectionIsFullyVisibleAtReferenceSize() => Run(LateSelections(2348, 1320));
         [UnityTest] public IEnumerator LateSelectionIsFullyVisibleOnWideWindow() => Run(LateSelections(2560, 1080));
         [UnityTest] public IEnumerator LateSelectionIsFullyVisibleOnNarrowWindow() => Run(LateSelections(1280, 960));

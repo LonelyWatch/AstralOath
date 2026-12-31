@@ -125,6 +125,10 @@
       "text": "饰品强化石"
     },
     {
+      "key": "dungeon.type.artifact_stone",
+      "text": "神器强化石"
+    },
+    {
       "key": "dungeon.type.gold",
       "text": "金币"
     },
@@ -329,6 +333,18 @@
       "text": "传说饰品强化石"
     },
     {
+      "key": "dungeon.item.lesserCharm",
+      "text": "下级神器强化石"
+    },
+    {
+      "key": "dungeon.item.greaterCharm",
+      "text": "上级神器强化石"
+    },
+    {
+      "key": "dungeon.item.epicCharm",
+      "text": "传说神器强化石"
+    },
+    {
       "key": "dungeon.search",
       "text": "搜索"
     },
@@ -486,7 +502,7 @@
     },
     {
       "key": "dungeon.category.stone.description",
-      "text": "挑战副本，获得装备与饰品强化石。"
+      "text": "挑战副本，获得装备、饰品或神器强化石。"
     },
     {
       "key": "dungeon.category.gold.description",

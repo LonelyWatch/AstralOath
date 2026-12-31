@@ -171,6 +171,7 @@ namespace AstralOath.Editor
             Feedback();
         }
 
+        // 构建神器强化页。root 为 RectTransform 页面根节点，bindings 为 List<(string Key, Object Target)> 控件绑定表。返回 void。
         private static void BuildArtifactEnhancement(RectTransform root, List<(string Key, Object Target)> bindings)
         {
             var page = Area(root, "Artifact enhancement", 0, 0, 1, 1);
@@ -299,7 +300,7 @@ namespace AstralOath.Editor
                 Link(pair.Item1 + "Banner", Picture(materialArt, pair.Item1 + " banner",
                     Load<Sprite>(InventoryTextures + "ArtifactEnhancement/stone_art" + pair.Item2 + "_l.jpg"), 0, 0, 1, 1));
             }
-            Link("bottle", Picture(materialArt, "Bottle", ArtFor("icon_bottle_01"), 0, 0, 1, 1));
+            Link("bottle", Picture(materialArt, "Bottle", KnowledgeBottleArt.Item, 0, 0, 1, 1));
             materialArt.gameObject.SetActive(false);
             Bind(page, fields.ToArray());
             ArtifactUpAuthor.ConfigureNew(page.GetComponent<BindingMap>());

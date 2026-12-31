@@ -12,6 +12,7 @@ STAT_BOUNDS = {
 }
 
 
+# enemies 为 dict 敌方配置，root 为 Path 仓库根，monster_catalog 为可选 dict 怪物目录。返回 list[str] 全部校验问题。
 def validate_enemies(enemies, *, root=Path(__file__).resolve().parents[2], monster_catalog=None):
     """Return authoring errors; every row, including unused rows, is validated."""
     errors = []
@@ -29,9 +30,11 @@ def validate_enemies(enemies, *, root=Path(__file__).resolve().parents[2], monst
         if type(value) is not int or not low <= value <= high:
             errors.append(at + ": integer outside bounds")
 
+    # value 为待验数组，at 为 str 节名。返回 list，模板额外包含神器强化石八档各自的守卫和首领。
     def rows(value, at):
-        if type(value) is not list or not 1 <= len(value) <= 100:
-            errors.append(at + ": expected 1..100 rows")
+        limit = 116 if at == "templates" else 100
+        if type(value) is not list or not 1 <= len(value) <= limit:
+            errors.append(at + f": expected 1..{limit} rows")
             return []
         return value
 

@@ -58,6 +58,7 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> passiveSources;
         private readonly HashSet<string> openingResources;
+        private readonly HashSet<string> barrierConversions;
         private readonly ILookup<string, BattleCatalogData.EffectRow> openingBuffs;
         private readonly ILookup<string, BattleCatalogData.EffectRow> afterAttackEffects;
         private readonly HashSet<BattleFlowEvent> presentedOpeningEvents = new HashSet<BattleFlowEvent>();
@@ -213,6 +214,9 @@ namespace AstralOath.Client.BattleScene
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
             passiveSources = IndexPassiveSources(catalog);
+            barrierConversions = new HashSet<string>(
+                catalog.effects.Where(row => row.operation == "barrier_conversion").Select(row => row.skillId),
+                StringComparer.Ordinal);
             openingResources = new HashSet<string>(catalog.skills.Where(row =>
                 row.resourceGain > 0 || row.resourceGainWhenBuffed > 0 || row.resourceCost > 0)
                 .Select(row => row.id), StringComparer.Ordinal);
@@ -1633,10 +1637,12 @@ namespace AstralOath.Client.BattleScene
                         bool consumed = item.StatusKind == BattleStatusKind.SkillNullifier && playback.Count > 0 &&
                             playback.Peek().Kind == BattleFlowEventKind.Damage && playback.Peek().TargetId == item.TargetId &&
                             playback.Peek().StatusKind == BattleStatusKind.SkillNullifier;
-                        bool dispel = IsDispel(item, out bool buff) && !consumed;
+                        bool converted = item.StatusKind == BattleStatusKind.Barrier && item.SourceId == presentedCasterId &&
+                            barrierConversions.Contains(presentedSkillId);
+                        bool dispel = IsDispel(item, out bool buff) && !consumed && !converted;
                         bool released = (item.StatusKind is BattleStatusKind.Provoke or BattleStatusKind.RedirectedProvoke) &&
                             item.SourceId != null && item.SourceId != item.TargetId && item.Status?.SourceId == item.SourceId;
-                        float at = consumed ? impactSeconds : released ? LastFeedbackAt(item.SourceId)
+                        float at = consumed || converted ? impactSeconds : released ? LastFeedbackAt(item.SourceId)
                             : item.SourceId == item.TargetId && !dispel ? AfterLastHitAt(item.TargetId) : EffectTriggerAt(item);
                         ScheduleFeedback(at, item.TargetId, () =>
                         {
@@ -1652,7 +1658,9 @@ namespace AstralOath.Client.BattleScene
                     int absorbed = MatchesAbsorption(item) ? pendingAbsorption.Amount : 0;
                     pendingAbsorption = null;
                     if (IsPeriodicDamage(item)) ShowPeriodicDamage(item, absorbed);
-                    else if (item.IsAdditionalDamage) ScheduleAdditionalDamage(item, absorbed);
+                    else if (item.IsAdditionalDamage) ScheduleStandaloneDamage(item, absorbed, false);
+                    else if (item.HitKind == BattleHitKind.None && item.SourceId == presentedCasterId &&
+                        barrierConversions.Contains(presentedSkillId)) ScheduleStandaloneDamage(item, absorbed, true);
                     else ScheduleDamage(item, absorbed);
                     break;
                 case BattleFlowEventKind.InjuryApplied:
@@ -1678,7 +1686,7 @@ namespace AstralOath.Client.BattleScene
                                 EffectWordLabel("battle.feedback.cooldown_reduction"), item.CooldownReduction)));
                     if (displayedActor?.InstanceId == item.TargetId)
                     {
-                        int index = Array.IndexOf(displayedActor.Form.SkillIds.ToArray(), item.SkillId);
+                        int index = turnHud.CooldownSlot(displayedActor, item.SkillId);
                         if (index >= 0)
                         {
                             if (cooldownAt <= actionElapsed) turnHud.SetCooldown(index, item.Amount);
@@ -1876,13 +1884,18 @@ namespace AstralOath.Client.BattleScene
         // item 为 BattleFlowEvent，包含到达表现时点的资源绝对值。返回 void，当前角色由视图通知左下角。
         private void PresentResource(BattleFlowEvent item) => views[item.TargetId].SetResource(item.Amount);
 
-        // item 为 BattleFlowEvent 权威追加伤害，absorbed 是 int 护盾已经吸收的部分，返回 void。
-        // 独立落点只播放受伤者的动作与语音，不重放武器打击音效，也不增加主技能的连击数。
-        private void ScheduleAdditionalDamage(BattleFlowEvent item, int absorbed)
+        // item 为 BattleFlowEvent 独立扣血事件，absorbed 为 int 已吸收量，conversion 为 bool 转盾标记，返回 void。
+        // 转盾与移盾同帧，只结算一次。普通追加仍在末击后分波，两者都不计入攻击动画的连击数。
+        private void ScheduleStandaloneDamage(BattleFlowEvent item, int absorbed, bool conversion)
         {
-            additionalWaves.TryGetValue(item.TargetId, out int wave);
-            additionalWaves[item.TargetId] = wave + 1;
-            float at = firstAdditionalImpact + wave * AdditionalDamageGap;
+            int wave = 0;
+            float at = impactSeconds;
+            if (!conversion)
+            {
+                additionalWaves.TryGetValue(item.TargetId, out wave);
+                additionalWaves[item.TargetId] = wave + 1;
+                at = firstAdditionalImpact + wave * AdditionalDamageGap;
+            }
             lastDamageImpact = Mathf.Max(lastDamageImpact, at);
             actionDuration = Mathf.Max(actionDuration, at + .15f);
             bool releaseTrail = !HasLaterSkillDamage(item);
@@ -1906,7 +1919,7 @@ namespace AstralOath.Client.BattleScene
                 // 主击数值位于下方，连续两笔追加交替落在上下两个高度，避免遮挡尚未淡出的数字。
                 world.y = bounds.min.y + (wave % 2 == 0 ? .58f : .27f) * bounds.size.y;
                 turnHud.ShowStandaloneLoss(item, view.FeedbackAnchor, world, camera,
-                    followedByAdditional: additionalWaves[item.TargetId] > wave + 1);
+                    followedByAdditional: !conversion && additionalWaves[item.TargetId] > wave + 1);
                 ShowImmortalitySave(item, view);
             });
         }
@@ -2147,10 +2160,11 @@ namespace AstralOath.Client.BattleScene
                 var image = (Image)button.targetGraphic;
                 if (TrySkill(index, out var skill) && SkillIcon(skill, SkillVariantForUnit(skill, actor)) is Sprite icon)
                     image.sprite = icon;
-                int turns = TrySkill(index, out skill) ? actor.GetCooldown(skill.id) : 0;
+                var timer = turnHud.CooldownSource(skill);
+                int turns = timer != null ? actor.GetCooldown(timer.id) : 0;
                 button.interactable = CanAct && skill != null && CanPreviewSkill(skill);
                 bool passive = skill?.target == "passive";
-                turnHud.SetSkillStyle(index, passive, skill?.cooldownTurns ?? 0,
+                turnHud.SetSkillStyle(index, passive, timer?.cooldownTurns ?? 0,
                     skill == null || BattleSkillResolver.IsSkillVisibleInForm(actor, skill.id), skill?.soulBurnCost ?? 0);
                 image.color = button.interactable || turns > 0 || passive ? Color.white : new Color(0.45f, 0.45f, 0.45f, 1f);
                 turnHud.SetCooldown(index++, turns);
@@ -2351,8 +2365,9 @@ namespace AstralOath.Client.BattleScene
 
             // Holding consumes the gesture and also breaks an existing quick-cast pair.
             lastClickedSkill = -1;
-            string cooldown = skill.cooldownTurns > 0
-                ? string.Format(Label("battle.inspect.cooldown"), skill.cooldownTurns)
+            int cooldownTurns = turnHud.CooldownSource(skill).cooldownTurns;
+            string cooldown = cooldownTurns > 0
+                ? string.Format(Label("battle.inspect.cooldown"), cooldownTurns)
                 : null;
             string soul = skill.soulGain > 0 ? string.Format(Label("battle.inspect.soul_gain"), skill.soulGain) : null;
             bool burn = skill.soulBurnCost > 0;

@@ -92,7 +92,7 @@ foreach ($line in $entries) {
     }
     $seen[$path] = $true
 }
-foreach ($path in 'Access.txt','appsettings.Production.json','server.pfx','StageHost.pdb','Extra.dll','Files.sha256') {
+foreach ($path in 'Access.txt','appsettings.Production.json','server.pfx','StageHost.pdb','Extra.dll','Files.sha256','GoldMakeup.ps1','GoldMakeup.cmd') {
     if ($seen.ContainsKey($path)) { throw "不应收录 $path" }
 }
 foreach ($path in 'Admin/wwwroot/Index.html','Admin/wwwroot/Panel.js.br','Admin/wwwroot/Banner.css.gz',
@@ -106,12 +106,17 @@ if ($PSBoundParameters.ContainsKey('LiveIp')) {
     & $pack @live
     $root = $live.Output
     $liveEntries = Get-Content -LiteralPath "$root/Files.sha256"
-    if ($liveEntries.Count -ne 466 -or @(Get-ChildItem -LiteralPath $root -File -Recurse -Force).Count -ne 467) {
+    if ($liveEntries.Count -ne 468 -or @(Get-ChildItem -LiteralPath $root -File -Recurse -Force).Count -ne 469) {
         throw '正式包文件数量不符'
     }
     $expected = @($entries)
     foreach ($name in 'PublicIp.txt','Start.cmd','Game/Acme/lego.exe','Game/Acme/LICENSE') {
         $hash = (Get-FileHash -LiteralPath "$root/$name").Hash.ToLowerInvariant()
+        $expected += "$hash  $name"
+    }
+    foreach ($name in 'GoldMakeup.ps1','GoldMakeup.cmd') {
+        $hash = (Get-FileHash -LiteralPath "$project/Server/Ops/$name").Hash.ToLowerInvariant()
+        if ((Get-FileHash -LiteralPath "$root/$name").Hash -ine $hash) { throw "补偿入口不匹配 $name" }
         $expected += "$hash  $name"
     }
     if (Compare-Object $expected $liveEntries -CaseSensitive) { throw '正式包与预演包存在额外差异' }
@@ -121,7 +126,7 @@ if ($PSBoundParameters.ContainsKey('LiveIp')) {
     $cmd = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$root/Start.cmd"))
     $expectedCmd = '@echo off','setlocal DisableDelayedExpansion','"%~dp0StageHost.exe" --live','if errorlevel 1 pause',''
     if ($cmd -cne ($expectedCmd -join "`r`n")) { throw '正式入口的路径定位、启动参数或错误停留行为不符' }
-    '正式包通过，466 份文件摘要、地址格式、启动入口、工具完整性与预演包差异已检查。'
+    '正式包通过，468 份文件摘要、地址格式、启动入口、工具完整性与预演包差异已检查。'
 }
 try { & $pack @arguments } catch {
     if (!$_.Exception.Message.Contains('已存在')) { throw }

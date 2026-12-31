@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using TMPro;
 
@@ -15,6 +16,19 @@ namespace AstralOath.Client.BattleScene
         public float entryIdleSeconds=.5f,entryRunSeconds=2f,entryTitleHoldSeconds=1f,entryTitleFadeSeconds=.5f;
         public GameObject pausePrefab;
         public DungeonStageArt[] stages=System.Array.Empty<DungeonStageArt>();
+
+        // stageId 为 string 实际关卡编号。返回 DungeonStageArt，仅查找背景，未知关卡返回 null。
+        public DungeonStageArt ResolveStage(string stageId)
+        {
+            if (string.IsNullOrEmpty(stageId)) return null;
+            var exact = stages.SingleOrDefault(row => row.stageIds?.Contains(stageId) == true);
+            const string prefix = "artifact_stone_";
+            if (exact != null || !stageId.StartsWith(prefix, System.StringComparison.Ordinal)) return exact;
+            // 新副本复用遗迹的八档画面。限定同一行，不能匹配到饰品强化石或其他关卡。
+            string background = "accessory_" + stageId.Substring(prefix.Length);
+            return stages.SingleOrDefault(row => row.id == "accessory" && row.stageIds?.Contains(background) == true);
+        }
+
         public BattleSkillPresentationAsset runArrow;
         public TextAsset runArrowCfx,runArrowParticles;
         public Texture2D runArrowDot;

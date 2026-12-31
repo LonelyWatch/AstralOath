@@ -55,13 +55,17 @@ class DungeonBgTests(unittest.TestCase):
         Path(str(asset)+'.meta').write_bytes(old)
         self.assertEqual(old,api.metadata(asset,2370,1080))
 
+    # self 为 DungeonBgTests 测试实例，返回 None。核对神器强化石使用饰品遗迹的稳定地址，不重复分配背景。
     def test_presentation_validator_accepts_declared_static_ids_but_never_unknown_or_duplicate_binding(self):
         spec=importlib.util.spec_from_file_location('dungeon_stage',ROOT/'Tools/BattleScene/ImportDungeonStage.py')
         stage=importlib.util.module_from_spec(spec);spec.loader.exec_module(stage)
         value=json.loads((ROOT/'Config/Dungeons/Presentation.json').read_text(encoding='utf-8'))
         catalog=json.loads((ROOT/'Config/Dungeons/Catalog.json').read_text(encoding='utf-8'))
         types={r['id']:r['typeId'] for r in catalog['stages']}
-        for row in value['stages']:row['presentationId']='damed' if types[row['stageId']]=='equipment' else types[row['stageId']]
+        self.assertEqual({r['stageId'] for r in value['stages']}, {k for k,v in types.items() if v!='artifact_stone'})
+        self.assertEqual('AncientRuins', next(row['name'] for row in self.configuration()['entries'] if row['id']=='accessory'))
+        bad=self.configuration();bad['entries'].append(dict(bad['entries'][0],id='artifact_stone'))
+        with self.assertRaises(ValueError):self.api().validate_config(bad)
         stage.validate_config(value)
         self.assertEqual(8,sum(row['presentationId']=='damed' for row in value['stages']))
         for mutation in ['unknown','duplicate','missing']:

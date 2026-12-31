@@ -31,6 +31,11 @@
       "guards": ["skeleton_i_e", "undeadcd_d_n_mon1", "skeleton_i_e"],
       "strengthPct": [106, 70, 77, 80, 102, 115, 98]
     },
+    "artifact_stone": {
+      "boss": "spirit_l_b_fri1",
+      "guards": ["skeleton_w_n", "undeadcd_w_n", "skeleton_f_e"],
+      "strengthPct": [107, 82, 80, 79, 79, 81, 81]
+    },
     "spirit_flower": {
       "boss": "spirit_w_b_thu1",
       "guards": ["undeadcd_w_n", "skeleton_w_n", "undeadcd_w_n"],

@@ -40,11 +40,22 @@ if($Action -eq 'Check'){
     return
 }
 
+# lines 为按本地批准摘要读取的 string[]。返回 void。仅接受旧版完整清单，或两件补偿工具齐备的新版清单。
+function Assert-LiveLayout([string[]]$lines) {
+    $count=[int]($lines.Length -eq 469)
+    if (($lines.Length -ne 467 -and $lines.Length -ne 469) -or
+        @($lines -clike '*  StageHost.exe').Count -ne 1 -or @($lines -clike '*  Start.cmd').Count -ne 1 -or
+        @($lines -clike '*  DeliveryKey.json').Count -ne 1 -or
+        @($lines -clike '*  GoldMakeup.ps1').Count -ne $count -or @($lines -clike '*  GoldMakeup.cmd').Count -ne $count) {
+        throw '正式服务程序清单不完整'
+    }
+}
+
 # 校验本机正式服验包程序以及依赖，检测到程序变动即停止。
 $pin=$local.HostDigest
 if($pin -cnotmatch '^[a-f0-9]{64}$' -or (Get-FileHash -LiteralPath "$hostDir\Files.sha256").Hash -ine $pin){throw '验包程序的清单已变化'}
 $files=[IO.File]::ReadAllLines("$hostDir\Files.sha256")
-if($files.Length -ne 467 -or !($files -cmatch '  StageHost\.exe$')){throw '验包程序清单不完整'}
+Assert-LiveLayout $files
 foreach($line in $files){
     if((Get-FileHash -LiteralPath "$hostDir\$($line.Substring(66))").Hash -ine $line.Substring(0,64)){throw '验包程序与已核验版本不一致'}
 }

@@ -203,6 +203,24 @@
       "guid": "de81915fc2a1545ea5e69e18e96ffd0d"
     },
     {
+      "id": "lesserCharm",
+      "grade": 2,
+      "sourceIcon": "icon_stone_art1",
+      "guid": "0e5f62b1631f5815a3c0e4d10417cf86"
+    },
+    {
+      "id": "greaterCharm",
+      "grade": 4,
+      "sourceIcon": "icon_stone_art2",
+      "guid": "a85de39035a05eb6941d405544df3b5f"
+    },
+    {
+      "id": "epicCharm",
+      "grade": 5,
+      "sourceIcon": "icon_stone_art3",
+      "guid": "f61deeef33be574cb82b096d5bc6b725"
+    },
+    {
       "id": "reforge_crystal",
       "grade": 5,
       "sourceIcon": "reforge_crystal",

@@ -1,5 +1,7 @@
 # 游戏内邮件目录
 
+[GoldMakeup.json](GoldMakeup.json) 用于金币副本补偿。三个占位符依次显示应补总额、本封数量和领完后待发余额。金额来自已核验的回执，仅由服务端分批发放。普通运营邮件的数量上限保持不变。
+
 `Catalog.json` 维护邮件模板、发件人、礼包和基础资源。运营管理页还会从[目标服](../../Server/Host/Mail/README.md#运营目录)加载在册物品、英雄、神器及固定装备。Host 以 `AstralOath.MailCatalog` 嵌入源 JSON，加载时检查 schema、rulesVersion、普通及 GM 两种行为、唯一 ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录后需要重新发布 Host。
 
 ## 物品说明与图标核对

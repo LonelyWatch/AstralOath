@@ -112,7 +112,7 @@ namespace AstralOath.Client.Tests
                 Capture(camera, target, "NoHistory");
 
                 // 每一类使用不同记录，覆盖入门、已完成和未通关。滚动到底仍可点击最后一关。
-                int[] last = { 6, 0, 1, 2, 3, 4, 7 };
+                int[] last = { 6, 0, 1, 2, 5, 3, 4, 7 };
                 Assert.That(types.Length, Is.EqualTo(last.Length));
                 var buttons = map.Require<ScrollRect>("typeScroll").content;
                 var corners = new Vector3[4];

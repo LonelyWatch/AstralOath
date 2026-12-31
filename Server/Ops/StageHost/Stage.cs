@@ -30,10 +30,18 @@ internal static partial class Program
         return (migrations, banners);
     }
 
+    // schema、user、password 为实例库名和私有连接参数，dbPort 是本机端口。返回仅供子进程环境变量使用的连接串。
+    private static string InstanceConnection(string schema, string user, string password, int dbPort) =>
+        new MySqlConnectionStringBuilder
+        {
+            Server = "127.0.0.1", Port = (uint)dbPort, Database = schema, UserID = user, Password = password,
+            ConnectionTimeout = 4, DefaultCommandTimeout = 75, SslMode = MySqlSslMode.Required
+        }.ConnectionString;
+
     // 启动服务并在退出时停机。fresh 指示新库，三个 int 参数依次为数据库、游戏和管理端口，hold 控制常驻，ct 控制取消。
-    // settings 是正式服的进程级配置，预演传 null。返回 Task，完成表示服务已退出。
+    // settings 是正式服的进程级配置，liveDigest 是启动时核对的程序清单摘要，预演均传 null。返回 Task，完成表示服务已退出。
     private static async Task Run(bool fresh, int dbPort, int gamePort, int adminPort, bool hold, CancellationToken ct,
-        Dictionary<string, string>? settings)
+        Dictionary<string, string>? settings, string? liveDigest)
     {
         bool live = settings != null;
         string schema = live ? "astraloath" : "astralstage";
@@ -49,11 +57,7 @@ internal static partial class Program
         string[] users = ["migrator", "game", "panel"];
         var keys = fresh ? users.Append("root").ToDictionary(u => u, _ => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)))
             : JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllBytes(secrets)) ?? throw new InvalidDataException();
-        var connections = users.ToDictionary(u => u, u => new MySqlConnectionStringBuilder
-        {
-            Server = "127.0.0.1", Port = (uint)dbPort, Database = schema, UserID = u, Password = keys[u],
-            ConnectionTimeout = 4, DefaultCommandTimeout = 75, SslMode = MySqlSslMode.Required
-        }.ConnectionString);
+        var connections = users.ToDictionary(u => u, u => InstanceConnection(schema, u, keys[u], dbPort));
         if (fresh)
         {
             step = "初始化独立 MySQL 数据目录";
@@ -78,7 +82,7 @@ internal static partial class Program
                 Utc = DateTimeOffset.UtcNow, Passed = passed, Stopped = stopped, Instance = uuid, Database = version,
                 Migrations = migrations, Players = players, Accounts = accounts, UnknownLoginRejected = unknownLoginRejected,
                 Banners = banners, Campaigns = campaigns, CampaignsAdded = campaignsAdded, AdminLogin = passed,
-                MinimumVersion = MinimumPlayer, LoopbackOnly = !live, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
+                ProgramDigest = liveDigest, MinimumVersion = MinimumPlayer, LoopbackOnly = !live, DatabasePort = dbPort, GamePort = gamePort, AdminPort = adminPort
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         try

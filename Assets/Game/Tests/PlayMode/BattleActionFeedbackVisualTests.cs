@@ -962,6 +962,72 @@ namespace AstralOath.Client.Tests
             yield return Capture("initial-debuffs");
         }
 
+        // 无参数，复放共享引擎实际产生的全队护盾和转换事件。返回 IEnumerator，逐帧检查四个血条均在动作期间消盾、扣血一次。
+        [UnityTest]
+        public IEnumerator DesertStormConvertsPartyShieldsOnTheBattleHud()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2053");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            var views = (IDictionary)Field(simulation, "views");
+            var source = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json");
+            var catalog = Newtonsoft.Json.JsonConvert.DeserializeObject<BattleCatalogData>(source.text);
+            var fast = new EquipmentPiece("speed", new EquipmentStat("health", 10000), new[] { new EquipmentStat("speed", 500) });
+            var party = Enumerable.Range(1, 4).Select(i => new BattleOwnedHero("c1008", 60, 6, 6, null, 0,
+                i == 1 ? new[] { fast } : null)).ToArray();
+            var battle = BattlePreviewFactory.CreateOwnedDuel("storm", 17, catalog,
+                new[] { new BattleOwnedHero("c2053", 60, 6, 6) }, party, mode: BattleMode.Pve);
+            var result = battle.Submit(new BattleSkillCommand("storm", battle.Snapshot.RulesVersion, 1, "grant",
+                "enemy-1", "c1008.s3", null));
+            Assert.That(result.Status, Is.EqualTo(BattleCommandStatus.Accepted));
+            var action = result.Events.Single(e => e.Kind == BattleFlowEventKind.Action && e.SkillId == "c2053.s7");
+            var shields = result.Events.Where(e => e.Kind == BattleFlowEventKind.StatusApplied &&
+                e.StatusKind == BattleStatusKind.Barrier).ToDictionary(e => e.TargetId, e => e.Status);
+            Assert.That(shields.Count, Is.EqualTo(4));
+            var hud = Field(simulation, "turnHud");
+            var initial = shields.Keys.ToDictionary(id => id, id => (long)Field(views[id], "presentedHealth"));
+            foreach (var pair in shields)
+            {
+                Call(views[pair.Key], "ApplyStatus", pair.Value);
+                Assert.That((long)Field(views[pair.Key], "presentedShield"), Is.EqualTo(pair.Value.Strength));
+            }
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            foreach (var item in result.Events.Where(e => e.Sequence > action.Sequence &&
+                (e.Kind == BattleFlowEventKind.StatusRemoved || e.Kind == BattleFlowEventKind.Damage)))
+                queue.Enqueue(item);
+            Call(simulation, "Present", action);
+            var words = Field(views[action.SourceId], "effectWords");
+            var layer = (RectTransform)Field(words, "layer");
+            Assert.That(layer.GetComponentsInChildren<GameText>().Select(t => t.text), Does.Contain("沙漠循环"));
+            // 截图会让 Unity 推进一帧。由本用例独占结算时钟，避免宿主以空闲状态刷新这次手动回放。
+            Call(simulation, "SetPaused", true);
+            yield return Capture("StormBarrier");
+            Call(simulation, "SetPaused", false);
+            for (int frame = 0; frame < 480; frame++)
+            {
+                Call(simulation, "Tick", 1f / 60f);
+                foreach (var pair in shields)
+                {
+                    long loss = initial[pair.Key] - (long)Field(views[pair.Key], "presentedHealth");
+                    long shield = (long)Field(views[pair.Key], "presentedShield");
+                    Assert.That(loss == 0 && shield == pair.Value.Strength || loss == pair.Value.Strength && shield == 0,
+                        "转盾应在移盾的同一帧显示完整伤害，不能分段扣血。");
+                }
+                if (shields.All(pair => (long)Field(views[pair.Key], "presentedHealth") ==
+                    initial[pair.Key] - pair.Value.Strength && (long)Field(views[pair.Key], "presentedShield") == 0))
+                {
+                    Call(simulation, "SetPaused", true);
+                    yield return Capture("StormImpact");
+                    Assert.That(Field(hud, "hitCount"), Is.EqualTo(0), "转盾应按目标独立扣血，不能沿用攻击动画的连击段数。");
+                    Call(simulation, "SetPaused", false);
+                    yield break;
+                }
+            }
+            Assert.Fail("实际护盾移除和转换伤害未在四个目标的技能演出中完整呈现。");
+        }
+
         // 无参数，返回 IEnumerator。让派生治疗经过真实动作队列，核对星光、四人同帧恢复与收尾。
         [UnityTest]
         public IEnumerator ElenaHealingUsesTheStageImpactOnceForTheWholeParty()

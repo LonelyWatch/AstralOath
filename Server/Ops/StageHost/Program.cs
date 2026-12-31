@@ -23,6 +23,7 @@ internal static partial class Program
     // args（string[]）指定正式启动、只读程序或资源检查、离线预演。返回 Task<int>，完成时 0 表示成功。
     private static async Task<int> Main(string[] args)
     {
+        if (args is ["--gold-makeup", ..]) return await GoldMakeup(args);
         bool live = args is ["--live"] or ["--check-live"] or ["--check-delivery", _, _];
         using var cancel = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) =>
@@ -73,7 +74,8 @@ internal static partial class Program
             using var instanceLock = live ? File.Open(Path.Combine(State, "Run.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None) : null;
             var fresh = !Directory.Exists(Path.Combine(State, "Data"));
             var settings = address == null ? null : await PrepareLive(address, fresh, cancel.Token);
-            await Run(fresh, ports[0], ports[1], ports[2], live || args.Length == 0, cancel.Token, settings);
+            await Run(fresh, ports[0], ports[1], ports[2], live || args.Length == 0, cancel.Token, settings,
+                live ? ManifestDigest(manifest) : null);
             return 0;
         }
         catch (Exception ex)
@@ -89,6 +91,15 @@ internal static partial class Program
         }
     }
 
+    // files 为包内已登记的相对路径和摘要，live 表示正式服。返回 void。新版正式入口必须与补偿工具一起发布。
+    private static void CheckStageLayout(IReadOnlyDictionary<string, string> files, bool live)
+    {
+        bool withDelivery = files.ContainsKey("DeliveryKey.json");
+        if ((!live && withDelivery) || files.Count != (withDelivery ? 469 : live ? 468 : 462)) throw new InvalidDataException();
+        foreach (var name in new[] { "Start.cmd", "PublicIp.txt", "Game/Acme/lego.exe", "Game/Acme/LICENSE", "GoldMakeup.ps1", "GoldMakeup.cmd" })
+            if (files.ContainsKey(name) != live) throw new InvalidDataException();
+    }
+
     // 从磁盘反向核对清单并拒绝重解析点。Stream manifest 是只读摘要文件，bool live 指示正式包。返回 void，发现污染或缺件时抛错。
     private static void CheckFiles(Stream manifest, bool live)
     {
@@ -99,10 +110,7 @@ internal static partial class Program
             if (line.Length < 67 || line[64..66] != "  ") throw new InvalidDataException();
             remaining.Add(line[66..], line[..64]);
         }
-        bool withDelivery = live && remaining.ContainsKey("DeliveryKey.json");
-        if (remaining.Count != (withDelivery ? 467 : live ? 466 : 462)) throw new InvalidDataException();
-        foreach (var name in new[] { "Start.cmd", "PublicIp.txt", "Game/Acme/lego.exe", "Game/Acme/LICENSE" })
-            if (remaining.ContainsKey(name) != live) throw new InvalidDataException();
+        CheckStageLayout(remaining, live);
         var dirs = new Stack<DirectoryInfo>();
         dirs.Push(new DirectoryInfo(Root));
         while (dirs.TryPop(out var dir))
@@ -126,8 +134,8 @@ internal static partial class Program
         if (remaining.Count != 0) throw new InvalidDataException();
     }
 
-    // bool live 表示正式服。返回 void，首次创建只对当前账户和 SYSTEM 开放的目录，复用时核对权限和实例标记。
-    private static void PrepareState(bool live)
+    // live 表示正式服，existingOnly 限制为在线工具读取既有实例的必要文件，绝不初始化。返回 void，核对目录和权限。
+    private static void PrepareState(bool live, bool existingOnly = false)
     {
         var dir = new DirectoryInfo(State);
         using var identity = WindowsIdentity.GetCurrent();
@@ -135,6 +143,7 @@ internal static partial class Program
         var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
         if (dir.Exists && dir.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new IOException();
         bool fresh = !dir.Exists;
+        if (existingOnly && fresh) throw new DirectoryNotFoundException();
         if (fresh)
         {
             var acl = new DirectorySecurity();
@@ -148,6 +157,13 @@ internal static partial class Program
         if (!security.AreAccessRulesProtected) throw new UnauthorizedAccessException();
         foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
             if (rule.IdentityReference != user && rule.IdentityReference != system) throw new UnauthorizedAccessException();
+        if (existingOnly)
+        {
+            // 在线进程工作时不扫描完整资源目录及 MySQL 临时文件，也不跟随链接。
+            foreach (var name in new[] { "Data", "Instance.txt", "Run.lock", "Receipt.json", "Secrets.json" })
+                if (File.GetAttributes(Path.Combine(State, name)).HasFlag(FileAttributes.ReparsePoint)) throw new IOException();
+            return;
+        }
         if (fresh && dir.EnumerateFileSystemInfos().Any()) throw new IOException();
         if (!fresh)
         {
@@ -164,8 +180,8 @@ internal static partial class Program
         }
     }
 
-    // 参数 exe 为程序绝对路径，args 为非敏感参数，env 为进程级私有设置。返回 Process，由调用者负责等待和清理。
-    private static Process Start(string exe, string[] args, Dictionary<string, string>? env = null)
+    // exe 为程序绝对路径，args 为非敏感参数，env 为进程级私有设置。返回仅保留所需变量的 ProcessStartInfo。
+    private static ProcessStartInfo BuildStartInfo(string exe, string[] args, Dictionary<string, string>? env)
     {
         var info = new ProcessStartInfo(exe)
         {
@@ -181,7 +197,13 @@ internal static partial class Program
         info.Environment["DOTNET_ENVIRONMENT"] = info.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
         if (env != null) foreach (var pair in env) info.Environment[pair.Key] = pair.Value;
         foreach (string arg in args) info.ArgumentList.Add(arg);
-        var child = Process.Start(info) ?? throw new IOException();
+        return info;
+    }
+
+    // 参数 exe 为程序绝对路径，args 为非敏感参数，env 为进程级私有设置。返回 Process，由调用者负责等待和清理。
+    private static Process Start(string exe, string[] args, Dictionary<string, string>? env = null)
+    {
+        var child = Process.Start(BuildStartInfo(exe, args, env)) ?? throw new IOException();
         if (env?.ContainsKey("Server__AcmeDirectory") == true)
             child.OutputDataReceived += (_, e) =>
             {

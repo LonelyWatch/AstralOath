@@ -66,7 +66,7 @@ MonoBehaviour:
   - key: icon_eq_stone_acce_1
     icon: {fileID: 21300000, guid: b9c857e9460b5309a813d39275543485, type: 3}
   - key: bottle
-    icon: {fileID: 21300000, guid: 2aca131d16705ebeb197cf0c31ca3106, type: 3}
+    icon: {fileID: 655113492, guid: 621fb8c90d3e446093188e89d53600f1, type: 3}
   - key: gm_gift
     icon: {fileID: 21300000, guid: 0ef986f5465a519a825957f08fb06e44, type: 3}
   - key: ma_elemental_1

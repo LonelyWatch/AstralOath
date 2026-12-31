@@ -1707,6 +1707,246 @@
         "effectivenessBp": 0,
         "effectResistanceBp": 0
       }
+    },
+    {
+      "id": "tier_0_normal_8",
+      "level": 1,
+      "rank": "Normal",
+      "stats": {
+        "attack": 8,
+        "maxHealth": 35,
+        "defense": 5,
+        "speed": 25,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_0_boss_8",
+      "level": 1,
+      "rank": "Boss",
+      "stats": {
+        "attack": 12,
+        "maxHealth": 80,
+        "defense": 10,
+        "speed": 30,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_1_normal_8",
+      "level": 20,
+      "rank": "Normal",
+      "stats": {
+        "attack": 1071,
+        "maxHealth": 2667,
+        "defense": 160,
+        "speed": 115,
+        "critChanceBp": 500,
+        "critDamageBp": 15000,
+        "effectivenessBp": 800,
+        "effectResistanceBp": 200
+      }
+    },
+    {
+      "id": "tier_1_boss_8",
+      "level": 30,
+      "rank": "Boss",
+      "stats": {
+        "attack": 1197,
+        "maxHealth": 11528,
+        "defense": 225,
+        "speed": 130,
+        "critChanceBp": 500,
+        "critDamageBp": 15000,
+        "effectivenessBp": 800,
+        "effectResistanceBp": 200
+      }
+    },
+    {
+      "id": "tier_2_normal_8",
+      "level": 35,
+      "rank": "Normal",
+      "stats": {
+        "attack": 1703,
+        "maxHealth": 4107,
+        "defense": 225,
+        "speed": 121,
+        "critChanceBp": 600,
+        "critDamageBp": 15000,
+        "effectivenessBp": 1200,
+        "effectResistanceBp": 500
+      }
+    },
+    {
+      "id": "tier_2_boss_8",
+      "level": 45,
+      "rank": "Boss",
+      "stats": {
+        "attack": 2052,
+        "maxHealth": 17864,
+        "defense": 308,
+        "speed": 136,
+        "critChanceBp": 600,
+        "critDamageBp": 15000,
+        "effectivenessBp": 1200,
+        "effectResistanceBp": 500
+      }
+    },
+    {
+      "id": "tier_3_normal_8",
+      "level": 50,
+      "rank": "Normal",
+      "stats": {
+        "attack": 2232,
+        "maxHealth": 5265,
+        "defense": 305,
+        "speed": 127,
+        "critChanceBp": 700,
+        "critDamageBp": 15000,
+        "effectivenessBp": 1600,
+        "effectResistanceBp": 800
+      }
+    },
+    {
+      "id": "tier_3_boss_8",
+      "level": 60,
+      "rank": "Boss",
+      "stats": {
+        "attack": 3094,
+        "maxHealth": 21899,
+        "defense": 406,
+        "speed": 142,
+        "critChanceBp": 700,
+        "critDamageBp": 15000,
+        "effectivenessBp": 1600,
+        "effectResistanceBp": 800
+      }
+    },
+    {
+      "id": "tier_4_normal_8",
+      "level": 65,
+      "rank": "Normal",
+      "stats": {
+        "attack": 3282,
+        "maxHealth": 7039,
+        "defense": 380,
+        "speed": 132,
+        "critChanceBp": 800,
+        "critDamageBp": 15000,
+        "effectivenessBp": 2000,
+        "effectResistanceBp": 1100
+      }
+    },
+    {
+      "id": "tier_4_boss_8",
+      "level": 75,
+      "rank": "Boss",
+      "stats": {
+        "attack": 4302,
+        "maxHealth": 29151,
+        "defense": 499,
+        "speed": 147,
+        "critChanceBp": 800,
+        "critDamageBp": 15000,
+        "effectivenessBp": 2000,
+        "effectResistanceBp": 1100
+      }
+    },
+    {
+      "id": "tier_5_normal_8",
+      "level": 80,
+      "rank": "Normal",
+      "stats": {
+        "attack": 3547,
+        "maxHealth": 5892,
+        "defense": 465,
+        "speed": 138,
+        "critChanceBp": 900,
+        "critDamageBp": 15000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1400
+      }
+    },
+    {
+      "id": "tier_5_boss_8",
+      "level": 90,
+      "rank": "Boss",
+      "stats": {
+        "attack": 6100,
+        "maxHealth": 38199,
+        "defense": 602,
+        "speed": 153,
+        "critChanceBp": 900,
+        "critDamageBp": 15000,
+        "effectivenessBp": 2400,
+        "effectResistanceBp": 1400
+      }
+    },
+    {
+      "id": "tier_6_normal_8",
+      "level": 95,
+      "rank": "Normal",
+      "stats": {
+        "attack": 4207,
+        "maxHealth": 6208,
+        "defense": 540,
+        "speed": 148,
+        "critChanceBp": 1000,
+        "critDamageBp": 15000,
+        "effectivenessBp": 2800,
+        "effectResistanceBp": 1700
+      }
+    },
+    {
+      "id": "tier_6_boss_8",
+      "level": 105,
+      "rank": "Boss",
+      "stats": {
+        "attack": 5314,
+        "maxHealth": 53909,
+        "defense": 695,
+        "speed": 163,
+        "critChanceBp": 1000,
+        "critDamageBp": 15000,
+        "effectivenessBp": 2800,
+        "effectResistanceBp": 1700
+      }
+    },
+    {
+      "id": "tier_7_normal_8",
+      "level": 110,
+      "rank": "Normal",
+      "stats": {
+        "attack": 4500,
+        "maxHealth": 7075,
+        "defense": 600,
+        "speed": 153,
+        "critChanceBp": 1100,
+        "critDamageBp": 15000,
+        "effectivenessBp": 3200,
+        "effectResistanceBp": 2000
+      }
+    },
+    {
+      "id": "tier_7_boss_8",
+      "level": 120,
+      "rank": "Boss",
+      "stats": {
+        "attack": 4669,
+        "maxHealth": 55250,
+        "defense": 773,
+        "speed": 168,
+        "critChanceBp": 1100,
+        "critDamageBp": 15000,
+        "effectivenessBp": 3200,
+        "effectResistanceBp": 2000
+      }
     }
   ],
   "formations": [
@@ -4218,6 +4458,365 @@
               "slot": 1,
               "definitionRef": "spirit_w_b_thu1",
               "templateRef": "tier_0_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_starter",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_0_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_0_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_0_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_0_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_1_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_1_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_1_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_2_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_2_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_2_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_3_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_3_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_3_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_4_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_4_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_4_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_5_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_6_boss_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifact_stone_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "reinforcements",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal_8"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal_8"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal_8"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_l_b_fri1",
+              "templateRef": "tier_7_boss_8"
             }
           ]
         }

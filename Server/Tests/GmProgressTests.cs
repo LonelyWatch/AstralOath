@@ -79,6 +79,7 @@ public sealed class GmProgressTests
         finally { await Delete(database, player); }
     }
 
+    // 无参数。返回 Task，验证跳关仅影响本人的开放进度且不产生首通和奖励。
     [MySqlFact]
     public async Task TowerSkipOnlyUnlocksThisPlayersConfiguredStageWithoutCreatingClearsOrRewards()
     {
@@ -100,7 +101,7 @@ public sealed class GmProgressTests
                 using (response) response.EnsureSuccessStatusCode();
             using var conflict = await owner.PostAsJsonAsync(Route + "/actions", action with { value = 38 }, ct);
             Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
-            foreach (int invalid in new[] { 0, 101 })
+            foreach (int invalid in new[] { 0, 131 })
             {
                 using var rejected = await owner.PostAsJsonAsync(Route + "/actions", action with { requestId = Guid.NewGuid().ToString("N"), value = invalid }, ct);
                 Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
@@ -122,7 +123,7 @@ public sealed class GmProgressTests
             lower.EnsureSuccessStatusCode();
             var unchanged = await owner.GetFromJsonAsync<JsonElement>(Route, ct);
             Assert.Equal(37, unchanged.GetProperty("towerStage").GetInt32());
-            Assert.Equal(100, unchanged.GetProperty("towerMaxStage").GetInt32());
+            Assert.Equal(130, unchanged.GetProperty("towerMaxStage").GetInt32());
             await using var db = new MySqlConnection(database); await db.OpenAsync(ct);
             using var rows = new MySqlCommand("SELECT (SELECT COUNT(*) FROM arena_tower_clear WHERE player_id=@player),(SELECT COUNT(*) FROM arena_tower_battle WHERE player_id=@player),(SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@player AND operation='development.gm.towerSkip')", db);
             rows.Parameters.AddWithValue("@player", player);

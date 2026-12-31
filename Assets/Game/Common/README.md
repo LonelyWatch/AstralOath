@@ -1,5 +1,9 @@
 # Common UI
 
+## 共享物品图
+
+`ItemIcon` 图集收录知识罐商品纹理的两个精灵。商品使用 167 × 158 的整图，物品格使用 116 × 128 的 `KnowledgeBottle`。作者和绑定由各模块负责，Common 不引用商店或背包。见[同步方法](../Editor/README.md#知识罐)。
+
 ## 通用确认与可变窗口
 
 `HotUI/ConfirmationLayout.cs` 统一设置确认弹板的标题、正文和按钮区域，业务层负责文案、取消及确认处理。复用时避免在嵌套预制和运行时分别覆盖同一布局。`SafeAreaLayout` 根据可用区域及窗口尺寸刷新画布。分屏时使用 `CanvasScaler.ScreenMatchMode.Expand` 保留可用范围，测试覆盖超宽、等宽和窄屏。

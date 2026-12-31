@@ -40,6 +40,11 @@ function Add-StageFile([string]$Root, [string]$File, [string]$Target = $File, [s
     $files.Add($Target, @{ Source = $path; Hash = $hash })
 }
 
+# OpsRoot 为 string，指向当前受版本控制的运维目录。返回 void，仅正式包加入固定的两件工具及摘要。
+function Add-StageGoldMakeup([string]$OpsRoot) {
+    foreach ($file in 'GoldMakeup.ps1','GoldMakeup.cmd') { Add-StageFile $OpsRoot $file }
+}
+
 $destination = Resolve-StagePath $Output
 if ([IO.Path]::Exists($destination)) { throw "输出路径已存在 $destination" }
 $files = @{}
@@ -89,6 +94,7 @@ if ($PSBoundParameters.ContainsKey('LiveIp')) {
         $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($content)).ToLowerInvariant()
         $files.Add($name, @{ Bytes = $content; Hash = $hash })
     }
+    Add-StageGoldMakeup $PSScriptRoot
     $package = '正式包'
 }
 foreach ($file in 'StageHost.exe','StageHost.dll','StageHost.runtimeconfig.json','StageHost.deps.json','MySqlConnector.dll') {

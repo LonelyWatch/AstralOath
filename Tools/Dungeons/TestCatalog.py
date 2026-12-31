@@ -40,10 +40,89 @@ class CatalogTests(unittest.TestCase):
                 amounts = [sum(value[r["id"]] * r["quantity"] for r in s["fixedRewards"]) for s in stages]
             self.assertTrue(all(b > a for a, b in zip(amounts, amounts[1:])), (kind, amounts))
 
-    def test_source_accepts_seven_types_each_with_starter_and_seven_tiers(self):
+    # self 为目录测试实例。返回 None，核对神器石独立关卡和真实库存键，全部档位与现有强化石关使用同一体力及账号经验。
+    def test_artifact_stages_are_independent_and_use_real_balances(self):
+        self.assertEqual({"id": "artifact_stone", "displayName": "神器强化石", "equipmentSelection": None},
+                         self.catalog["types"][-1])
+        stones = ("lesserCharm", "greaterCharm", "epicCharm")
+        self.assertEqual([{"id": key, "family": "artifact_stone", "tier": tier}
+                          for tier, key in enumerate(stones, 1)], self.catalog["rewardIdentities"][-3:])
+        compare = sorted((s for s in self.catalog["stages"] if s["typeId"] == "equipment_stone"),
+                         key=lambda stage: stage["difficulty"])
+        expected = [(1, 0, 0), (2, 0, 0), (3, 0, 0), (1, 1, 0), (2, 1, 0), (0, 2, 0), (2, 2, 0), (1, 0, 1)]
+        for stage, source, counts in zip(self.catalog["stages"][-8:], compare, expected, strict=True):
+            ident = source["id"].replace("equipment_stone_", "artifact_stone_")
+            self.assertEqual(stage, dict(source, id=ident, typeId="artifact_stone", enemyRef=ident,
+                             fixedRewards=[{"id": key, "quantity": n} for key, n in zip(stones, counts) if n]))
+            self.assertEqual(8, stage["energyCost"])
+
+    # self 为目录测试实例。返回 None，要求八类均有入门及七档正式关卡。
+    def test_source_accepts_eight_types_each_with_starter_and_seven_tiers(self):
         self.assertEqual([], validate(self.catalog))
-        self.assertEqual(7, len(self.catalog["types"]))
-        self.assertEqual(56, len(self.catalog["stages"]))
+        self.assertEqual(8, len(self.catalog["types"]))
+        self.assertEqual(64, len(self.catalog["stages"]))
+
+    # self 为目录测试实例。返回 None，历史 56 关与 49 关只接受对应的迁移标志。
+    def test_pre_artifact_catalog_requires_explicit_legacy_mode(self):
+        old = copy.deepcopy(self.catalog)
+        old["types"] = old["types"][:-1]
+        old["rewardIdentities"] = old["rewardIdentities"][:-3]
+        old["stages"] = old["stages"][:-8]
+        for stage in old["stages"]:
+            if stage["typeId"] == "gold":
+                stage["fixedRewards"][0]["quantity"] //= 2
+        self.assertTrue(validate(old))
+        self.assertEqual([], validate(old, historical_types=True))
+        # 早期 056 至 096 尚未投放重铸材料，只允许旧版本缺失这一个物品。
+        current = copy.deepcopy(self.catalog)
+        for sample in (old, current):
+            sample["rewardIdentities"] = [r for r in sample["rewardIdentities"] if r["id"] != "reforge_crystal"]
+            for stage in sample["stages"]:
+                stage["fixedRewards"] = [r for r in stage["fixedRewards"] if r["id"] != "reforge_crystal"]
+        self.assertTrue(validate(current))
+        self.assertEqual([], validate(old, historical_types=True))
+        incomplete = copy.deepcopy(old)
+        incomplete["rewardIdentities"].pop()
+        self.assertTrue(validate(incomplete, historical_types=True))
+        self.assertEqual(1584000, enhancement_budget(old)["goldProduced"])
+        old["stages"] = [s for s in old["stages"] if s["difficulty"]]
+        old["equipmentDropTables"] = [r for r in old["equipmentDropTables"] if r["id"] != "drop_starter"]
+        self.assertTrue(validate(old, historical_types=True))
+        self.assertEqual([], validate(old, historical_stages=True))
+        self.assertEqual(1584000, enhancement_budget(old)["goldProduced"])
+
+    # self 为目录测试实例。返回 None，大小写变体、错发其他家族和复制旧副本敌阵都应拒绝。
+    def test_only_registered_artifact_charm_keys_and_own_formations_are_accepted(self):
+        for invalid in ("lessercharm", "LesserCharm", "lesserCHARM", "fakeCharm", "ma_est2e"):
+            with self.subTest(invalid=invalid):
+                candidate = copy.deepcopy(self.catalog)
+                candidate["rewardIdentities"][-3]["id"] = invalid
+                for stage in candidate["stages"][-8:]:
+                    for reward in stage["fixedRewards"]:
+                        if reward["id"] == "lesserCharm":
+                            reward["id"] = invalid
+                self.assertTrue(validate(candidate))
+        candidate = copy.deepcopy(self.catalog)
+        candidate["stages"][-1]["enemyRef"] = "equipment_stone_60"
+        self.assertTrue(validate(candidate))
+        self.invalid(lambda c: c["stages"][-1]["fixedRewards"][0].update(id="ma_est2e"))
+
+    # self 为目录测试实例。返回 None，实测每档强化经验与实际喂入计费，满破以已有五次突破为前提。
+    def test_artifact_budget_counts_whole_stones_and_overflow_gold(self):
+        import Simulate
+        model = Simulate.artifact_budget(self.catalog)
+        self.assertEqual(360, model["energyBudget"])
+        self.assertEqual([1800, 3600, 5400, 7200, 9000, 10800, 14400, 18000],
+                         [row["xpPerRun"] for row in model["stages"]])
+        normal, capped = model["stages"][-1]["targets"]
+        self.assertEqual((15, 36000, 2, 396000, 5, 56), tuple(normal[k] for k in
+            ("level", "requiredExperience", "stoneRuns", "goldConsumed", "goldRuns", "energy")))
+        self.assertEqual((30, 139500, 140400, 8, 1544400, 17, 200), tuple(capped[k] for k in
+            ("level", "requiredExperience", "fedExperience", "stoneRuns", "goldConsumed", "goldRuns", "energy")))
+        self.assertEqual(900, capped["wastedExperience"])
+        self.assertEqual(37800, model["stages"][5]["targets"][0]["fedExperience"])
+        labels = {r["关卡ID"]: r["该类型实际奖励"] for r in stage_rows(self.catalog)}
+        self.assertEqual("下级神器强化石×1；传说神器强化石×1", labels["artifact_stone_60"])
 
     def test_stage_rewards_distinguish_equipment_guarantee_from_accessories(self):
         rewards = {r["关卡ID"]: r["该类型实际奖励"] for r in stage_rows(self.catalog)}
@@ -207,11 +286,11 @@ class SimulationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog = read_json(CATALOG)
 
-    # self 为测试实例，返回 None。校验各档七类副本经验一致、体力不变，模拟开服三天的领体与额外购体。
+    # self 为测试实例，返回 None。校验各档八类副本经验一致、体力不变，模拟开服三天的领体与额外购体。
     def test_launch_energy_and_skystone_purchases(self):
         stages = self.catalog["stages"]
         for difficulty, xp in enumerate([450, 900, 1000, 4200, 11500, 15500, 20000, 25000]):
-            self.assertEqual([(8, xp)] * 7, [(s["energyCost"], s["accountExperience"])
+            self.assertEqual([(8, xp)] * 8, [(s["energyCost"], s["accountExperience"])
                                             for s in stages if s["difficulty"] == difficulty])
         # 开服一次性 888，每日 4 片叶子、免费及友情体力，可再用 120 天空石买四次。
         for daily, expected in [(400, [27, 32, 38]), (640, [28, 37, 43])]:
@@ -288,12 +367,21 @@ class SimulationTests(unittest.TestCase):
     def test_old_difficulty_remains_available(self):
         self.assertEqual(["gold_starter","gold_1","gold_10","gold_20"], [s["id"] for s in available_stages(self.catalog,27,"gold")])
 
+    # self 为目录测试实例。返回 None，核对八档金币逐档翻倍，体力、账号经验和材料类型不变。
+    def test_gold_stages_double_all_eight_tiers(self):
+        rows = sorted((r for r in self.catalog["stages"] if r["typeId"] == "gold"), key=lambda r: r["difficulty"])
+        self.assertEqual([8] * 8, [s["energyCost"] for s in rows])
+        self.assertEqual([450, 900, 1000, 4200, 11500, 15500, 20000, 25000], [s["accountExperience"] for s in rows])
+        old = [3000, 5000, 8000, 12000, 18000, 26000, 36000, 48000]
+        self.assertEqual([[{"id": "gold", "quantity": 2 * n}] for n in old], [s["fixedRewards"] for s in rows])
+
+    # self 为 unittest.TestCase 测试用例。核对跨副本体力预算对 85 级传说装备的供给，返回 None。
     def test_combined_360_budget_cross_family_two_85_epic(self):
         result = enhancement_budget(self.catalog)
         self.assertEqual(360, result.get("energy"))
         self.assertEqual(12, result.get("stoneRuns"))
         self.assertEqual(33, result.get("goldRuns"))
-        self.assertEqual(1584000, result.get("goldProduced"))
+        self.assertEqual(3168000, result.get("goldProduced"))
         self.assertEqual(1584000, result.get("goldConsumed"))
         self.assertEqual(15000, result.get("unfedStoneExperience"))
         self.assertEqual([82032,82032], result.get("requiredExperience"))

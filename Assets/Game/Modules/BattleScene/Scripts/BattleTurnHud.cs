@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using TMPro;
@@ -37,6 +38,8 @@ namespace AstralOath.Client.BattleScene
         private readonly UnityAction toggleDetails;
         private readonly IReadOnlyDictionary<string, Sprite> sprites;
         private readonly IReadOnlyDictionary<string, BattleCatalogData.SkillRow> skillDefinitions;
+        private readonly Dictionary<string, BattleCatalogData.SkillRow> passiveTimers =
+            new Dictionary<string, BattleCatalogData.SkillRow>(StringComparer.Ordinal);
         private Sprite PassiveFrame => sprites.GetValueOrDefault("_frame_passive");
         private Sprite PassiveCooldown => sprites.GetValueOrDefault("cm_cool_skill_passive");
         private Sprite ActiveCooldown => sprites.GetValueOrDefault("cm_cool_skill");
@@ -67,6 +70,11 @@ namespace AstralOath.Client.BattleScene
         {
         }
 
+        // 构造行动界面，无返回值。map 为 BindingMap 控件表，label 为 Func<BattleUnitSnapshot,string> 角色名生成器。
+        // sprites 为 IReadOnlyDictionary<string,Sprite> 图标表，damageFont 为 TMP_FontAsset 飘字字体。
+        // inspectSkill 为 Action<BattleUnitSnapshot,int,Image> 技能长按回调，inspectStatus 为 Action<BattleStatusSnapshot,Image> 状态查看回调。
+        // closeInspection 为 Action 关闭回调，statusArt 为 BattleStatusArt 状态美术，skillDefinitions 为 IReadOnlyDictionary<string,BattleCatalogData.SkillRow> 技能定义。
+        // presentation 为 BattleUnitPresentationProfile 表现配置，cooldownFormat 为 string 冷却文案格式。
         internal BattleTurnHud(BindingMap map, Func<BattleUnitSnapshot, string> label,
             IReadOnlyDictionary<string, Sprite> sprites, TMP_FontAsset damageFont,
             Action<BattleUnitSnapshot, int, Image> inspectSkill,
@@ -76,6 +84,18 @@ namespace AstralOath.Client.BattleScene
         {
             this.sprites = sprites;
             this.skillDefinitions = skillDefinitions;
+            if (skillDefinitions != null)
+            {
+                // 常驻被动和触发效果可以分开计时。只合并一对一的公开槽与隐藏计时器，不能用其中一个代表多个独立冷却。
+                foreach (var group in skillDefinitions.Values.Where(s => s.target == "passive").GroupBy(s => s.heroId))
+                {
+                    var timers = group.Where(s => s.hidden && s.cooldownTurns > 0).ToArray();
+                    if (timers.Length != 1) continue;
+                    var visible = group.Where(s => !s.hidden).ToArray();
+                    if (visible.Length == 1 && visible[0].cooldownTurns == 0)
+                        passiveTimers.Add(visible[0].id, timers[0]);
+                }
+            }
             comparePortraits = ComparePortraits;
             this.inspectSkill = inspectSkill;
             this.inspectStatus = inspectStatus;
@@ -257,6 +277,21 @@ namespace AstralOath.Client.BattleScene
         internal void SetSkillStyle(int index, bool passive, int maximumTurns, bool visible, int soulBurnCost) =>
             cooldowns[index].SetStyle(passive ? PassiveFrame : null, passive ? PassiveCooldown : ActiveCooldown,
                 maximumTurns, visible, passive ? 0 : soulBurnCost);
+
+        // skill 是公开技能。返回其界面取数用的技能定义，保留实际出招和事件编号。
+        internal BattleCatalogData.SkillRow CooldownSource(BattleCatalogData.SkillRow skill) =>
+            skill != null && passiveTimers.TryGetValue(skill.id, out var timer) ? timer : skill;
+
+        // unit 为当前显示的角色，skillId 为事件中的实际计时技能。返回公开按钮下标，隐藏且无法对应的计时器返回 -1。
+        internal int CooldownSlot(BattleUnitSnapshot unit, string skillId)
+        {
+            for (int i = 0; i < unit.Form.SkillIds.Count && i < cooldowns.Count; i++)
+            {
+                var id = unit.Form.SkillIds[i];
+                if (id == skillId || passiveTimers.TryGetValue(id, out var timer) && timer.id == skillId) return i;
+            }
+            return -1;
+        }
 
         internal void SetCooldown(int index, int turns) => cooldowns[index].Show(turns);
 

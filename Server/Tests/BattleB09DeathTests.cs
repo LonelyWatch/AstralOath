@@ -70,6 +70,7 @@ public sealed class BattleB09DeathTests
         else Assert.Empty(gains);
     }
 
+    // revive 为 bool 是否立即复活。验证转盾致死只触发一次敌方阵亡监听。返回 void。
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -79,7 +80,7 @@ public sealed class BattleB09DeathTests
         var listener = S("ally0.s2", 2, "passive");
         var data = D([convert, listener], [E(convert.id, 1, "impact", "barrier_conversion"),
             E(listener.id, 1, "after_enemy_defeated", "readiness_fixed", "self", 1000)]);
-        var match = BattleB09ReactiveTests.Match(data, allies: 1, otherEnemies: 1, mode: BattleMode.Pvp);
+        var match = BattleB09ReactiveTests.Match(data, allies: 1, otherEnemies: 1, mode: BattleMode.Pvp, enemyHero: true);
         SetHealth(match, "enemy", 500);
         Seed(match, "enemy", BattleStatusKind.Barrier, 2, 1000);
         if (revive) Seed(match, "enemy", BattleStatusKind.ReviveBuff, 2, 3000);

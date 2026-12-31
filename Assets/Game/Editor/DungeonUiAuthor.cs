@@ -117,6 +117,32 @@ namespace AstralOath.Editor
             }
         }
 
+        // 无参数，返回 void。仅更新副本类型卡和掉落物引用，不重新导入素材、场景或预制。
+        public static void SynchronizeRewardsAndTypes()
+        {
+            var art = Load<DungeonUiArt>(ArtPath);
+            ConfigureRewardsAndTypes(art);
+            EditorUtility.SetDirty(art);
+            AssetDatabase.SaveAssetIfDirty(art);
+        }
+
+        // art 为 DungeonUiArt 副本界面资源。返回 void，完整生成与增量同步共用相同的素材引用。
+        static void ConfigureRewardsAndTypes(DungeonUiArt art)
+        {
+            var source = JsonUtility.FromJson<SourceList>(File.ReadAllText(Root + "SourceManifest.json"));
+            if (source.materialIcons == null || source.materialIcons.Select(row => row.id).Distinct().Count() != source.materialIcons.Length)
+                throw new InvalidDataException("Dungeon material identities must be explicit and unique.");
+            art.materialIcons = source.materialIcons.Select(row =>
+            {
+                if (row.grade < 0 || row.grade > 5 || row.id != "gold" && row.grade == 0)
+                    throw new InvalidDataException("Unsupported dungeon material grade: " + row.id);
+                return new DungeonUiArt.Entry { id = row.id, grade = row.grade, image = Load<Sprite>(AssetDatabase.GUIDToAssetPath(row.guid)) };
+            }).ToArray();
+            art.typeCards = new[] { ("equipment","Fire"), ("accessory","Ice"), ("equipment_stone","Dark"), ("accessory_stone","Ice"),
+                ("artifact_stone","Light"), ("gold","Wind"), ("penguin","Dark"), ("spirit_flower","Wind") }.Select(pair=>Entry(pair.Item1,Cards+"Weekly"+pair.Item2+".png")).ToArray();
+        }
+
+        // 无参数，返回 DungeonUiArt，完整构建副本界面资源。
         static DungeonUiArt BuildArt()
         {
             var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>(ArtPath);
@@ -130,15 +156,7 @@ namespace AstralOath.Editor
             art.readyFloorCenters = floorBases.Select(point => (new Vector2(91.77f,-62.41f) + point * (.9f*.98f) - new Vector2(640,360)) * 1.5f).ToArray();
             art.readyFloorSize = new Vector2(258,122) * (.9f*.98f*1.5f);
             art.readyFloorYOffset = -3.75f; art.readySquadTop = 108f; art.readySquadWidth = 225f;
-            var source = JsonUtility.FromJson<SourceList>(File.ReadAllText(Root + "SourceManifest.json"));
-            if (source.materialIcons == null || source.materialIcons.Select(row => row.id).Distinct().Count() != source.materialIcons.Length)
-                throw new InvalidDataException("Dungeon material identities must be explicit and unique.");
-            art.materialIcons = source.materialIcons.Select(row =>
-            {
-                if (row.grade < 0 || row.grade > 5 || row.id != "gold" && row.grade == 0)
-                    throw new InvalidDataException("Unsupported dungeon material grade: " + row.id);
-                return new DungeonUiArt.Entry { id = row.id, grade = row.grade, image = Load<Sprite>(AssetDatabase.GUIDToAssetPath(row.guid)) };
-            }).ToArray();
+            ConfigureRewardsAndTypes(art);
             art.frames = Enumerable.Range(1, 5).Select(i => Entry("quality" + i, ArenaUiBuilder.InventoryFramePath(i))).ToArray();
             art.monsterFaces = new[] { ("Fire", "1"), ("Ice", "2"), ("Wind", "3"), ("Dark", "5") }.Select(pair =>
                 Entry(pair.Item1, "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Readiness/M000" + pair.Item2 + "S.png")).ToArray();
@@ -150,8 +168,6 @@ namespace AstralOath.Editor
             art.categories = DungeonSelection.Categories.Select((id, i) => new DungeonUiArt.Entry
             { id = id, image = Load<Sprite>(Cards + names[i] + "Card.png"), icon = art.Material(icons[i]) }).ToArray();
             art.categories[0].icon = Load<Sprite>(HomeArt + "Equipment/IconEqWeaponArena026.png");
-            art.typeCards = new[] { ("equipment","Fire"), ("accessory","Ice"), ("equipment_stone","Dark"), ("accessory_stone","Ice"),
-                ("gold","Wind"), ("penguin","Dark"), ("spirit_flower","Wind") }.Select(pair=>Entry(pair.Item1,Cards+"Weekly"+pair.Item2+".png")).ToArray();
             EditorUtility.SetDirty(art); return art;
         }
         static DungeonUiArt.Entry Entry(string id, string path) => new DungeonUiArt.Entry { id = id, image = Load<Sprite>(path) };

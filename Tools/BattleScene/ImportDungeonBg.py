@@ -24,6 +24,7 @@ def data_bytes(value):
 def digest(data):return hashlib.sha256(data).hexdigest()
 
 
+# value 为背景目录 dict，返回经校验的同一 dict。神器强化石借用饰品遗迹，不增加纹理。
 def validate_config(value):
     fields={'schemaVersion','sourceDirectory','sourcePrefix','sourcePixel','combatBrightness','entries'}
     require(type(value) is dict and set(value)==fields and value['schemaVersion']==1,'Unsupported backdrop configuration fields.')
@@ -32,8 +33,10 @@ def validate_config(value):
         require(type(value[key]) in (int,float) and math.isfinite(value[key]),'Backdrop '+key+' must be finite.')
     require(0<value['sourcePixel']<=1 and 0<=value['combatBrightness']<=1,'Invalid backdrop scale or combat brightness.')
     types={r['id'] for r in json.loads((ROOT/'Config/Dungeons/Catalog.json').read_text(encoding='utf-8'))['types']}
+    require({'artifact_stone','accessory'} <= types, 'The artifact trial must point to the accessory backdrop.')
+    types.remove('artifact_stone')
     rows=value['entries']
-    require(type(rows) is list and len(rows)==len(types)==7,'Exactly one fixed backdrop per current dungeon type is required.')
+    require(type(rows) is list and len(rows)==len(types)==7,'Exactly seven unique backdrops are required.')
     seen={key:set() for key in ['id','name','source','sha256']}
     for row in rows:
         require(type(row) is dict and set(row)=={'id','name','source','sha256','width','height','menu','battle','battleScale','battleAnchorY'},'Unknown backdrop entry fields.')
@@ -42,7 +45,7 @@ def validate_config(value):
         require(type(row['source']) is str and re.fullmatch(r'[A-Za-z0-9_]+\.png',row['source']) is not None,'Backdrop source must be one original ASCII PNG leaf under the shared prefix.')
         require(type(row['sha256']) is str and re.fullmatch(r'[0-9a-f]{64}',row['sha256']) is not None,'Backdrop source needs a pinned SHA256.')
         require(all(type(row[k]) is int and 1<=row[k]<=8192 for k in ['width','height']) and row['width']>row['height'],'Only bounded original whole horizontal backgrounds are allowed.')
-        require(row['menu'] is True and type(row['battle']) is bool and row['battle']==(row['id']!='equipment'),'All seven menus use original backgrounds; equipment battle keeps the reviewed Damed stage.')
+        require(row['menu'] is True and type(row['battle']) is bool and row['battle']==(row['id']!='equipment'),'Each menu uses its assigned original backdrop and equipment battle keeps the reviewed Damed stage.')
         for key,minimum,maximum in [('battleScale',1,2),('battleAnchorY',0,1)]:
             require(type(row[key]) in (int,float) and math.isfinite(row[key]) and minimum<=row[key]<=maximum,'Invalid finite backdrop framing: '+key)
         for key in seen:

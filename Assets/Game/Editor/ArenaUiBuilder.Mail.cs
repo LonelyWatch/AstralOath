@@ -99,7 +99,7 @@ namespace AstralOath.Editor
                 string id=(string)row["id"],path=(string)row["path"];
                 if(string.IsNullOrEmpty(path)||!path.EndsWith(".png",StringComparison.OrdinalIgnoreCase)||id=="RewardTitleFrames"||id=="SingleRewardFrames")continue;
                 if(string.IsNullOrEmpty(id)||!ids.Add(id))throw new InvalidDataException("Mail artwork identity is missing or duplicated: "+id);
-                yield return (id,Load<Sprite>(path));
+                yield return (id,id == "bottle" ? KnowledgeBottleArt.Item : Load<Sprite>(path));
             }
         }
         private static void SetLetterDim(Image shade)

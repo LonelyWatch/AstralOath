@@ -475,6 +475,37 @@ namespace AstralOath.Client.FoundationDemo
             scope.Add(()=>{Canvas.willRenderCanvases-=player.Tick;player.Dispose();});
         }
 
+        // id 为 string 掉落编号，fetch 为 Func<CancellationToken, Task<ArtifactInventorySnapshot>> 神器库存读取函数，
+        // ct 为 CancellationToken 长按生命周期。返回 Task<long?>，非神器石交由其他库存继续处理。
+        private static async Task<long?> ReadDungeonCharmAsync(string id,
+            Func<CancellationToken, Task<ArtifactInventorySnapshot>> fetch, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (id is not ("lesserCharm" or "greaterCharm" or "epicCharm")) return null;
+            var bag = (await fetch(ct))?.materials;
+            ct.ThrowIfCancellationRequested();
+            if (bag == null) throw new System.IO.InvalidDataException("Missing artifact material balances.");
+            int count = id switch { "lesserCharm" => bag.lesserCharm, "greaterCharm" => bag.greaterCharm, _ => bag.epicCharm };
+            if (count < 0) throw new System.IO.InvalidDataException("Invalid artifact material balance.");
+            return count;
+        }
+
+        // item（DungeonItemDto）为实发奖励，art（DungeonUiArt）提供物品图和品质框，copy（ILocaleService）提供副本文案。
+        // 返回 RewardNoticeBinder.Item 用于预览、普通结算和扫荡奖励。持有量另按背包实际余额读取。
+        private static RewardNoticeBinder.Item DungeonMaterialNotice(DungeonItemDto item, DungeonUiArt art, ILocaleService copy)
+        {
+            string kind=RewardItemText.Kind(item.id);
+            string description=RewardItemText.Description(item.id);
+            return new RewardNoticeBinder.Item
+            {
+                ItemId=item.id,Icon=art.Material(item.id),Frame=art.FrameForItem(item.id),HasMaterialFrame=true,
+                Name=copy.Resolve("dungeon.item."+item.id),
+                Kind=string.IsNullOrEmpty(kind)?copy.Resolve("dungeon.item.kind"):kind,
+                Description=string.IsNullOrEmpty(description)?copy.Resolve("dungeon.item.description"):description,
+                Quantity=item.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)
+            };
+        }
+
         // item（DungeonItemDto）为奖励，anchor（RectTransform）为长按位置，owner（BindingScope）管理取消，
         // art（DungeonUiArt）与 copy（ILocaleService）提供图标和文案。返回 Task，读取持有量后显示提示。
         private async Task InspectDungeonItem(DungeonItemDto item,RectTransform anchor,BindingScope owner,DungeonUiArt art,ILocaleService copy)
@@ -483,6 +514,8 @@ namespace AstralOath.Client.FoundationDemo
             // 无参数，返回 Task<long> 表示最新持有量。装备材料走专用库存接口，完整背包可能超过通用请求的 512 KiB 限制。
             async Task<long> ReadOwned()
             {
+                var charm = await ReadDungeonCharmAsync(item.id, token => firstReads.ReadArtifactsAsync(token), owner.Token);
+                if (charm.HasValue) return charm.Value;
                 if(item.id=="reforge_crystal")
                 {
                     var bag=await equipment.FetchAsync(owner.Token);
@@ -519,11 +552,11 @@ namespace AstralOath.Client.FoundationDemo
             var overlay=BattleOnlineLaunch.IsActive?BattleOnlineLaunch.DungeonOverlayRoot:parent;
             ShowDungeonHold("dungeon-item",prefab,overlay,owner,map=>
             {
-                var kind=RewardItemText.Kind(item.id);
-                var description=RewardItemText.Description(item.id);
-                ItemTooltipBinder.Show(map,anchor,string.IsNullOrEmpty(kind)?copy.Resolve("dungeon.item.kind"):kind,copy.Resolve("dungeon.item."+item.id),
-                    string.IsNullOrEmpty(description)?copy.Resolve("dungeon.item.description"):description,420,string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
-                map.Require<Image>("tooltipIcon").sprite=art.Material(item.id);
+                var detail=DungeonMaterialNotice(item,art,copy);
+                ItemTooltipBinder.Show(map,anchor,detail.Kind,detail.Name,detail.Description,420,
+                    string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
+                map.Require<Image>("tooltipIcon").sprite=detail.Icon;
+                if (detail.Frame) map.Require<Image>("tooltipItemBackground").sprite=detail.Frame;
             });
         }
 
@@ -558,17 +591,13 @@ namespace AstralOath.Client.FoundationDemo
             };
         }
 
+        // owner（BindingScope）管理页面，receipt（SweepReceipt）为扫荡收据，art（DungeonUiArt）与 copy（ILocaleService）提供展示数据。
+        // 返回 Task，奖励弹板关闭后继续处理升级通知。
         private async Task ShowSweepReceipt(BindingScope owner,SweepReceipt receipt,DungeonUiArt art,ILocaleService copy)
         {
             var items=new List<RewardNoticeBinder.Item>();
             foreach(var material in receipt.rewards.materials)
-                items.Add(new RewardNoticeBinder.Item
-                {
-                    Icon=art.Material(material.id),Frame=art.FrameForItem(material.id),HasMaterialFrame=true,
-                    Name=copy.Resolve("dungeon.item."+material.id),Kind=copy.Resolve("dungeon.item.kind"),
-                    Description=copy.Resolve("dungeon.item.description"),
-                    Quantity=material.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)
-                });
+                items.Add(DungeonMaterialNotice(material,art,copy));
             if(receipt.rewards.equipment.Length!=0)
             {
                 var inventory=await pages.Inventory.Get();

@@ -281,6 +281,63 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameButton>("confirm").gameObject.activeInHierarchy, Is.True);
         }
 
+        // 无参数。返回 IEnumerator，按难度 6 和 7 的实际两组掉落分别查看三档神器强化石图标和数量。
+        [UnityTest]
+        public IEnumerator ArtifactStoneRewardsMatchTheTwoLastCatalogTiers()
+        {
+            const string root = "Assets/Game/Modules/Dungeons/";
+            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>(root+"Res/DungeonArt.asset");
+            var labels = AssetDatabase.LoadAssetAtPath<TextAsset>(root+"Configs/Labels.json");
+            var type = Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation",true);
+            var copy = (ILocaleService)Activator.CreateInstance(type.GetNestedType("DungeonCopy",BindingFlags.NonPublic),
+                Members,null,new object[]{new MissingCopy(),labels},null);
+            var output = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_CHARM_CAPTURE");
+            foreach (var tier in new[] {6,7})
+            {
+                using var render = new AnchorRenderScope(new Vector2Int(2348,1320));
+                using var owner = new BindingScope(default);
+                var map = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ResultPath),render.Root.transform,false).GetComponent<BindingMap>();
+                var services = new DungeonUiServices { RewardIcon=art.Material, RewardFrame=art.FrameForItem };
+                var items = new[]
+                {
+                    new DungeonItemDto {id="lesserCharm",quantity=tier==6?2:1},
+                    new DungeonItemDto {id=tier==6?"greaterCharm":"epicCharm",quantity=tier==6?2:1}
+                };
+                var receipt = new DungeonRewardDto
+                {
+                    battleId=tier==6?"artifact_stone_50":"artifact_stone_60", outcome="ally_win",rank=60,
+                    accountExperience=tier==6?20000:25000,items=items
+                };
+                var opening = new DungeonRewardBinder(new DungeonReward(map),copy,services,()=>Task.CompletedTask).OpenAsync(owner,receipt);
+                yield return Await(opening);
+                opening.GetAwaiter().GetResult();
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                var content = map.Require<ScrollRect>("rewardScroll").content;
+                var rows = content.Cast<Transform>().Where(node=>node.gameObject.activeSelf)
+                    .Select(node=>node.GetComponent<BindingMap>().Require<BindingMap>("item")).ToArray();
+                Assert.That(rows.Length,Is.EqualTo(2));
+                for (int i=0;i<rows.Length;i++)
+                {
+                    var key = items[i].id;
+                    var icon = rows[i].Require<Image>("icon");
+                    var frame = rows[i].Require<Image>("frame");
+                    Assert.That(icon.isActiveAndEnabled && frame.isActiveAndEnabled, Is.True,key);
+                    Assert.That(icon.sprite,Is.EqualTo(art.Material(key)),key);
+                    Assert.That(frame.sprite,Is.EqualTo(art.Frame("quality"+ItemFrames.Grade(key))),key);
+                    Assert.That(rows[i].Require<GameText>("quantity").text,Is.EqualTo(tier==6?"2":"1"),key);
+                }
+                if (!string.IsNullOrEmpty(output))
+                {
+                    var pane = render.Corners((RectTransform)map.Require<GameObject>("rewardPane").transform);
+                    var top = pane.Max(p=>p.y);
+                    var bottom = render.Corners((RectTransform)rows[0].transform).Min(p=>p.y)-48;
+                    var bounds = render.Crop(new[]{new[]{new Vector2(pane.Min(p=>p.x),bottom),new Vector2(pane.Max(p=>p.x),top)}},0);
+                    render.Capture(new AnchorRenderScope.Frame{state="ArtifactStoneTier"+tier,crop=bounds},output,null);
+                }
+            }
+        }
+
         // 无参数，返回 IEnumerator。逐帧检查结算混合掉落、三档企鹅内框、千分位和装备专属显示。
         [UnityTest]
         public IEnumerator ResultHidesOnlySingleEquipmentCounts()

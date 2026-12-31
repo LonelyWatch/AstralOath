@@ -1,12 +1,18 @@
 # 副本服务端
 
-新对局使用战斗规则 45。恢复摘要保留规则 44 和对应选敌版本，已有对局继续使用原先的回合初复活行为。
+## 神器强化石与双倍金币
+
+[迁移 105](../Foundation/Migrations/105ArtifactGold.sql) 在原有七类目录上追加八个神器强化石关卡和独立敌阵，按原值加倍每档金币。迁移保留玩家进度、原敌方数值和其他副本配置。当前默认目录共有八类、64 关、116 个敌人模板和 152 波。见[掉落与成本](../../../Config/Dungeons/README.md)。
+
+版本切换前已开战、切换后才获胜的金币局，按冻结的基础金币翻倍后再叠加既有增益。该次结算写入 `goldAdjusted`，避免[补偿工具](../../Ops/README.md)重复计算。切换前已发奖的场次以实际入账回执计算。启动和迁移均不会发补偿。
+
+新局使用战斗规则 47，怪物仍不受护盾转换影响。服务端保留规则 39～46 对应的摘要和选敌策略，旧局按原规则执行。
 
 新局的 `targeting.v5.dungeon.weighted.v1` 调整英雄的完全重置选人，怪物的前排加权不变。恢复存档仍要求战斗目录和原规则摘要匹配，v4、v3 的自动行动按各自历史策略生成。
 
 `reforge_crystal` 仅由装备与饰品本高难度固定奖励发放，重复扫荡按实际完成局数累计。掉落数量见 `Config/Dungeons/Catalog.json`。
 
-新局绑定战斗规则 44 和当前站位选敌策略。英雄自动选技优先考虑能直接获得额外回合的技能。规则 43 的存档保留原顺序，副本怪物选技不变。规则 40、41 的存档继续匹配各自的完整摘要和原限伤方式。服务端恢复存档时同时识别规则 39 的站位选敌版本与此前的属性选敌版本，沿用原局吸血和选敌规则。战斗、装备、怪物、神器目录仍需匹配，客户端提交的版本和摘要必须与原局一致。
+自战斗规则 44 起，英雄自动选技优先考虑能直接获得额外回合的技能。规则 43 的存档保留原顺序，副本怪物选技不变。规则 40、41 的存档继续匹配各自的完整摘要和原限伤方式。服务端恢复存档时同时识别规则 39 的站位选敌版本与此前的属性选敌版本，沿用原局吸血和选敌规则。战斗、装备、怪物、神器目录仍需匹配，客户端提交的版本和摘要必须与原局一致。
 
 ## 入门与正式关
 
@@ -46,13 +52,13 @@
 
 新局摘要使用 `BattleAiPolicy.DungeonTargetingVersion`。恢复时只接受本局保存的摘要，上一版在其他规则和资源摘要一致时仍走原选敌策略。相同战斗种子、指令序号和站位可重现目标，已保存的回放仍读取原始事件。
 
-独立的七类副本、每类八档难度入口。副本不借用竞技场旗帜或首通公式；玩家使用真实库存编队，权威技能指令走共享 Battle 和现有 `BattlePreviewRoom`，敌方用现有技能 AI，模式固定 PvE。敌阵按配置的连续波次推进，怪物定义与技能来自独立 `BattleMonsterCatalog`，不会插入库存英雄表。项目关卡的数值和敌阵编排由项目配表定义；不能把它们称为原作未取得的波次表或怪物属性公式。
+独立的八类副本、每类八档难度入口。副本不借用竞技场旗帜或首通公式；玩家使用真实库存编队，权威技能指令走共享 Battle 和现有 `BattlePreviewRoom`，敌方用现有技能 AI，模式固定 PvE。敌阵按配置的连续波次推进，怪物定义与技能来自独立 `BattleMonsterCatalog`，不会插入库存英雄表。项目关卡的数值和敌阵编排由项目配表定义；不能把它们称为原作未取得的波次表或怪物属性公式。
 
 ## 配置与导入边界
 
 作者源是 `Config/Dungeons/Catalog.json`、`Enemies.json` 与独立怪物目录；源码已注册服务、HTTP及嵌入资源，数据库 `dungeon_config` 以 `realm_id` 为主键，`revision/catalog/enemies/monsters` 同一行原子更新。`monsters` 保存完整 `BattleMonsterCatalog.Data`（含召唤属性锚点），列表和全新开场每次重新读当前行，不用嵌入文件或进程级目录缓存作产品数值默认。运营改表无需重启；未知程序、条件或状态在构造目录时严格拒绝。幂等开场重试先按本人／区服请求身份读取原尝试；已开场战斗的读取、指令、结果和放弃只用冻结数据，即使当前配置被删或误配也可继续。新开场和列表仍对缺失／非法配置拒绝。
 
-`DungeonCatalog.Parse(string)` 做 schema 1、56 关／等级门槛、正数资源、现有库存身份、整万概率、合法部位／套装的运行时语义校验。每类难度必须完整且唯一为 1..7，各难度解锁门槛递增、1..10000；关卡 ID 是独立唯一 ASCII 身份，不从门槛生成。运营把 `equipment_10` 解锁等级调成 8 时保留原 ID，历史记录不随之重命名；实际账号上限仍由现有 Rank 表决定。它不读取作者 `references`，不拿 `provenance` 的产品文件全 SHA 当实时运行约束；作者工具的来源核查与运行时语义分别负责不同事情。正数运营奖励／经验、体力和有效权重可按同版本 schema 调整；已有尝试始终使用自己的冻结数据。
+`DungeonCatalog.Parse(string)` 做 schema 1、64 关／等级门槛、正数资源、现有库存身份、整万概率、合法部位／套装的运行时语义校验。迁移前兼容七类 56 关。每类包含入门和难度 1..7，各自的难度编号须完整且唯一，各难度解锁门槛递增、1..10000；关卡 ID 是独立唯一 ASCII 身份，不从门槛生成。运营把 `equipment_10` 解锁等级调成 8 时保留原 ID，历史记录不随之重命名；实际账号上限仍由现有 Rank 表决定。它不读取作者 `references`，不拿 `provenance` 的产品文件全 SHA 当实时运行约束；作者工具的来源核查与运行时语义分别负责不同事情。正数运营奖励／经验、体力和有效权重可按同版本 schema 调整；已有尝试始终使用自己的冻结数据。
 
 `DungeonBattle.ParseEnemies(string, BattleMonsterCatalog)` 接受显式波次源 `{schema:2,definitions:[...],templates:[...],formations:[{id,waves:[{id,isBoss,units:[{slot,definitionRef,templateRef}]}]}]}`。每场 1–10 波，波次 ID 唯一，波内 1–4 个敌人。definition 显式给出 `id/definitionId/nameKey/formId/presentationId/element/skillIds`，并与本次同区服配置行解析的目录逐字段核对；无显式参数时的 `AstralOath.MonsterCatalog` 嵌入值仅用于源验证和测试，不作为正常开场的配置回退。不能从图名或英雄 ID 推造怪物。template 显式给出 `id/level/rank/stats`，rank 精确为 Normal/Elite/Boss，stats 是现有 BattleStats 的八个整数字段，无额外夹击率字段。schema 1 单波格式与 `preview.slime` 仅供已有预览和显式隔离回归数据使用，不作为真实怪物缺失时的产品回退。
 
@@ -76,7 +82,7 @@
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
-- `GET /api/dungeons` 返回 56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为首通所需胜场数（1），`sweepLimit` 为单次上限（100）。每关的 `sweepUnlocked` 表示永久资格，`sweepStreak` 仅用于连胜统计（最多 3）。旧客户端读取的 `sweepRank` 固定为 1。关卡字段 `recent` 标记当前玩家和区服在相应副本类型中的最近一次挑战。
+- `GET /api/dungeons` 返回 64 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRequiredWins` 为首通所需胜场数（1），`sweepLimit` 为单次上限（100）。每关的 `sweepUnlocked` 表示永久资格，`sweepStreak` 仅用于连胜统计（最多 3）。旧客户端读取的 `sweepRank` 固定为 1。关卡字段 `recent` 标记当前玩家和区服在相应副本类型中的最近一次挑战。
 - `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
 - `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。关卡未开放时返回 `409 dungeon_stage_locked`，已开放但未取得扫荡资格时返回 `409 dungeon_sweep_locked`。成功返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。

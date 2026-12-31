@@ -38,11 +38,33 @@ public sealed partial class DungeonHttpTests
         return registry;
     }
 
+    // 无参数，返回 JsonNode。096 只处理历史模板，按追加数量与标识校验边界后提取原 56 关。
+    private static JsonNode BeforeArtifactTrial()
+    {
+        var current = JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        var templates = current["templates"]!.AsArray();
+        var formations = current["formations"]!.AsArray();
+        Assert.Equal(116, templates.Count);
+        Assert.Equal(64, formations.Count);
+        for (int i = 115; i >= 100; --i)
+        {
+            Assert.EndsWith("_8", templates[i]!["id"]!.GetValue<string>());
+            templates.RemoveAt(i);
+        }
+        for (int i = 63; i >= 56; --i)
+        {
+            Assert.StartsWith("artifact_stone_", formations[i]!["id"]!.GetValue<string>());
+            formations.RemoveAt(i);
+        }
+        return current;
+    }
+
+    // 无参数，返回 void。核对历史的 096 修正保持原关卡阵容、等级及召唤档位。
     [Fact]
     public void DungeonStatsRemoveOnlyTheGlobalTwentyPercentIncrease()
     {
         var original = PublishedBossWaves();
-        var current = JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        var current = BeforeArtifactTrial();
         var templates = original["templates"]!.AsArray();
         Assert.Equal(100, templates.Count);
         for (int i = 0; i < templates.Count; ++i)
@@ -62,13 +84,14 @@ public sealed partial class DungeonHttpTests
             JsonNode.Parse(Fixture.Source("../Monsters/Catalog.json"))));
     }
 
+    // 无参数，返回 Task，完成时已核对 096 的历史默认值、运营改动和重复执行结果。
     [MySqlFact]
     public async Task DungeonStatsMigrationRestoresDefaultsByIdAndKeepsOperatorEdits()
     {
         string sql = DungeonMigration("096DungeonStats");
         await using var f = await Fixture.Create();
         var previous = PublishedBossWaves();
-        var expected = JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        var expected = BeforeArtifactTrial();
         var custom = previous["templates"]![0]!.DeepClone();
         custom["id"] = "operator_guard";
         foreach (var waves in new[] { previous, expected })

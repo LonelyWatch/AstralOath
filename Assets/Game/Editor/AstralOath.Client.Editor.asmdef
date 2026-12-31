@@ -16,6 +16,7 @@
     "AstralOath.Client.Arena",
     "AstralOath.Client.Shop",
     "UnityEngine.UI",
+    "Unity.2D.Sprite.Editor",
     "Unity.TextMeshPro",
     "YooAsset",
     "YooAsset.Editor",

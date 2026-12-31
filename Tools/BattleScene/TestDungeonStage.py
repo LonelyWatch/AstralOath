@@ -13,8 +13,10 @@ class DungeonStageTests(unittest.TestCase):
         path=ROOT/'Tools/BattleScene/ImportDungeonStage.py'
         self.assertTrue(path.is_file(),'The original layered scene needs a formal selective importer.')
         spec=importlib.util.spec_from_file_location('dungeon_stage',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+    # self 为 DungeonStageTests 测试实例，返回 dict。神器强化石使用饰品的同档背景，不单独导出贴图。
     def config(self):
         stages=json.loads((ROOT/'Config/Dungeons/Catalog.json').read_text(encoding='utf-8'))['stages']
+        stages=[r for r in stages if r['typeId']!='artifact_stone']
         return dict(schemaVersion=1,presentations=[dict(id='damed',address='battle/dungeon-stage/damed',asset='Damed/DamedStageArt.asset',sourcePixel=.01,projectionScale=1.942,combatBrightness=.5,sourceProjections=[],anchorMode='SetupBounds',viewportFillLayers=[1],cameraOrigin=dict(x=0,y=430),cameraOffset=dict(x=0,y=0),referenceFrame=dict(x=0,y=0,width=1,height=1),designSize=dict(x=1280,y=720),runDistance=160,scrollScale=1)],stages=[dict(stageId=r['id'],presentationId='damed' if r['typeId']=='equipment' else r['typeId']) for r in stages])
     def test_exact_original_stage_identity_and_all_twenty_five_layers(self):
         source=self.api().read_stage(self.source)
@@ -40,8 +42,18 @@ class DungeonStageTests(unittest.TestCase):
         self.assertEqual(35,len(source['sources']));self.assertNotIn('Damed.sca',payload)
         for name in payload:self.assertRegex(Path(name).stem,r'^[A-Z][A-Za-z0-9]{0,19}$')
         self.assertTrue(all(x['sourceId'].startswith('SevenEpicRaw/') for x in source['sources']))
+    # self 为 DungeonStageTests 测试实例，返回 None。验证 56 条显式绑定和 8 条已知别名，拒绝缺档、重复与越界。
     def test_all_current_stages_map_explicitly_and_unsafe_paths_are_rejected(self):
         api=self.api();config=self.config();api.validate_config(config)
+        catalog=json.loads((ROOT/'Config/Dungeons/Catalog.json').read_text(encoding='utf-8'))
+        aliases=[s['id'] for s in catalog['stages'] if s['typeId']=='artifact_stone']
+        self.assertEqual(8,len(aliases))
+        self.assertEqual({r['stageId'] for r in config['stages'] if r['presentationId']=='accessory'},
+                         {v.replace('artifact_stone_', 'accessory_', 1) for v in aliases})
+        bad=self.config();bad['stages'].append(dict(stageId=aliases[0], presentationId='accessory'))
+        with self.assertRaises(ValueError):api.validate_config(bad)
+        bad=self.config();next(r for r in bad['stages'] if r['stageId']=='accessory_60')['presentationId']='gold'
+        with self.assertRaises(ValueError):api.validate_config(bad)
         self.assertEqual(56,len(config['stages']));self.assertEqual(7,len({x['presentationId'] for x in config['stages']}))
         self.assertEqual(8,sum(x['presentationId']=='damed' for x in config['stages']))
         for asset in ['../Bad.asset','Damed/中文.asset','C:/Private/Stage.asset']:

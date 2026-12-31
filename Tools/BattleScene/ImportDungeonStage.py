@@ -27,6 +27,7 @@ def read_stage(source):
     require(len(level)==4 and all(r['image']=='damed' for r in level) and menu[0]['monster_id']=='spirit_d_b_mon1','Original dark altar no longer selects Damed.')
     ambient=next(r['ambient_color'] for r in tables['background_ambient'] if r['id']=='damed')
     return dict(id='damed',layers=layers,ambient=ambient,levelRows=level,menuRows=menu,tables=pins)
+# value 为场景绑定 dict，backdrop_config 为可选背景目录 dict，返回通过校验的 value。
 def validate_config(value,backdrop_config=None):
     require(isinstance(value,dict) and value.get('schemaVersion')==1,'Unsupported dungeon presentation schema.')
     presentations=value.get('presentations');bindings=value.get('stages')
@@ -58,6 +59,14 @@ def validate_config(value,backdrop_config=None):
     backdrops=validate_backdrops(backdrop_config or json.loads((ROOT/'Config/Dungeons/Backdrops.json').read_text(encoding='utf-8')))
     allowed={'damed'}|{r['id'] for r in backdrops['entries'] if r['battle']}
     stage_rows=json.loads((ROOT/'Config/Dungeons/Catalog.json').read_text(encoding='utf-8'))['stages']
+    # 客户端按关卡 ID 后缀复用相同难度的饰品遗迹，作者文件只存唯一场景绑定。
+    aliases=[r for r in stage_rows if r['typeId']=='artifact_stone']
+    stage_rows=[r for r in stage_rows if r['typeId']!='artifact_stone']
+    ruins={r['id']:r['difficulty'] for r in stage_rows if r['typeId']=='accessory'}
+    require(len(aliases)==len(ruins)==8 and
+            {r['id']:r['difficulty'] for r in aliases}==
+            {'artifact_stone_'+k.removeprefix('accessory_'):v for k,v in ruins.items()},
+            'Every artifact trial requires a distinct accessory stage at the same difficulty.')
     ids={r['id'] for r in stage_rows}
     expected={r['id']:('damed' if r['typeId']=='equipment' else r['typeId']) for r in stage_rows}
     require(isinstance(bindings,list) and len(bindings)==len(ids) and all(type(r) is dict and set(r)=={'stageId','presentationId'} and r['presentationId'] in allowed for r in bindings),'Every dungeon needs one explicit known presentation binding.')

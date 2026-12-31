@@ -9,6 +9,7 @@ using AstralOath.Server.Summon;
 using MySqlConnector;
 
 namespace AstralOath.Server.Mail;
+// 构造邮件仓储，无返回值。connectionString 为可空 string 数据库连接串，catalog 为 MailCatalog 邮件目录，clock 为可空 TimeProvider 时钟。
 internal sealed partial class MailStore(string? connectionString, MailCatalog catalog, TimeProvider? clock = null)
 {
     private readonly SummonStore summon = new(connectionString, SummonCatalog.Load(AstralOath.Server.Battle.ArtifactCatalogReader.Load()), false, TimeProvider.System);
@@ -245,6 +246,8 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         return ClaimCore(player, Id(input.RequestId), input.DeliveryIds.Select(Id).Distinct().Order().ToArray(), true, ct);
     }
 
+    // 领取邮件及续发金币差额。player、request 为 string 玩家与请求编号，ids 为 string[] 信件列表，bulk 为 bool 批领标记。
+    // ct 为 CancellationToken 取消信号。返回 Task<MailClaimReceipt>，事务完成后得到领取回执。
     private Task<MailClaimReceipt> ClaimCore(string player, string request, string[] ids, bool bulk, CancellationToken ct) => Transaction(player, async (db, tx, now) =>
     {
         byte[] digest = Digest(new { action = bulk ? "claimAll" : "claim", ids });
@@ -273,6 +276,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             try
             {
                 await InventoryStore.GrantRewards(db, tx, player, item.Rewards, "mail-" + id, summon, ct);
+                await ClaimGoldPart(db, tx, player, item, ct);
             }
             catch (EntryProblem problem)when (bulk && problem.Code is "hero_inventory_full" or "artifact_inventory_full" or "equipment_inventory_full" or "resource_overflow")
             {

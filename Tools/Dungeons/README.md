@@ -1,5 +1,9 @@
 # 副本校验与仿真
 
+## 神器强化石与金币升级
+
+运行 `python -B Tools/Dungeons/BuildSeed.py --artifact-upgrade --output .artifacts/105ArtifactGold.sql`，与[已登记迁移](../../Server/Host/Foundation/Migrations/105ArtifactGold.sql)逐字节比对。此脚本只导出 SQL。升级时锁定第一次生效的区服配置修订号，按原有金币数值翻倍，追加独立的神器强化石关卡与敌阵。验证命令包括 `TestCatalog.py`、`TestEnemies.py`、`TestArtifact.py`。历史迁移通过各自的原始目录投影复建，禁止用新目录覆盖旧迁移。
+
 当前副本使用 100% 预算。运行 `python -B Tools/Dungeons/AuthorWaves.py` 生成敌阵，运行 `python -B Tools/Dungeons/BuildSeed.py --stat-upgrade --output .artifacts/096DungeonStats.sql` 复核 [096](../../Server/Host/Foundation/Migrations/096DungeonStats.sql)。从 092 提取原默认值，按模板 ID 和召唤物等级逐项比较。完整种子和迁移均恢复 056 召唤属性，保留共享目录和已冻结的旧战斗。历史 092、094 仍按当时 120% 预算生成。
 
 从仓库根目录运行 `python Tools/Dungeons/BuildSeed.py --reward-upgrade --output .artifacts/094DungeonRewards.sql` 可复核 [094](../../Server/Host/Foundation/Migrations/094DungeonRewards.sql)。生成器按关卡 ID 对照旧默认奖励与当前目录的 13 项调整，旧版迁移仍使用当时的奖励。用 `python -m unittest discover -s Tools/Dungeons -p "Test*.py"` 验证新旧迁移、相邻档位收益及基础配置。
@@ -35,7 +39,7 @@ python -B Tools/Dungeons/BuildSeed.py --boss-upgrade --output .artifacts/Dungeon
 
 `Validate.py` 读取Catalog、Schema和Enemies；成功exit0，结构/关系/身份/敌阵非法exit1，输出Catalog SHA。默认允许合法门槛、XP、费用、奖励与概率编辑；`--verify-sources` 才核历史来源SHA和原始概率。`--catalog` 可检查同schema候选，其引用仍从所属仓库根解析。Schema只使用本地支持的词汇，扩词汇须同步读取器。
 
-`Simulate.py` 默认summary，可选rank/budget/stages，执行前语义校验。`--format csv` 仅stages导出56行审阅表，不是另一配置入口；CLI非法exit2，配置非法exit1。`serverIntegrated` / `battleIntegrated=false` 说明这次离线模型没有执行联网、战斗或事务，**不表示现项目没有这些能力**。产品状态见[服务端模块](../../Server/Host/Dungeons/README.md)与交付证据。
+`Simulate.py` 默认summary，可选rank/budget/stages，执行前语义校验。`--format csv` 仅在 stages 模式导出 64 行审阅表，不是另一配置入口；CLI非法exit2，配置非法exit1。`serverIntegrated` / `battleIntegrated=false` 说明这次离线模型没有执行联网、战斗或事务，**不表示现项目没有这些能力**。产品状态见[服务端模块](../../Server/Host/Dungeons/README.md)与交付证据。
 
 账号模型每次选择最高已解锁经验难度，全胜并立即结算或按给定单场时长；不计任务、竞技场和购买体力。一天从建号算86400秒，240秒回复一点，到自然上限暂停；升级半上限返体逐级向上取整，溢出及日末余额结转。0秒为理论上界，60秒模型才计战斗占时和自然回复损失。检查点为该时刻结算后、下一场前。
 
@@ -47,7 +51,7 @@ python -B Tools/Dungeons/BuildSeed.py --boss-upgrade --output .artifacts/Dungeon
 
 `TestEnemies.py` 用 100% 配置重建上调前的 100 个模板并核对原始摘要，再逐项检查恢复后的属性、召唤配置和历史迁移。测试不读取本地快照。两项旧养成标定保留原断言及默认运行行为，可通过 `Category=DungeonBalance` 单独筛选。
 
-回归覆盖56关完整性、整万概率、可调门槛与稳定ID、合法资源/家族、可选历史审计、路径边界、布尔冒充整数、全部敌阵定义与引用、半返体、有限战斗时长和低档持续可选。默认校验、来源审计与数据库/客户端验收分开；纯Python通过不能替代权威发奖、回放或Native验证。职责见[配置模块](../../Config/Dungeons/README.md)。
+回归覆盖 64 关完整性、整万概率、可调门槛与稳定ID、合法资源/家族、可选历史审计、路径边界、布尔冒充整数、全部敌阵定义与引用、半返体、有限战斗时长和低档持续可选。默认校验、来源审计与数据库/客户端验收分开；纯Python通过不能替代权威发奖、回放或Native验证。职责见[配置模块](../../Config/Dungeons/README.md)。
 
 队伍源 `Squads.json` 现含 `squadCount/maxSquadCount/namePattern`：初始数量与可新增上限分离，最大值不得小于初始数量，均须落在 SQL 正 SMALLINT UNSIGNED 范围。`TestSquads.py --sync-seed` 只从该源正规生成新增 `057DungeonSquadEdit.sql`，不会改已经应用的055；默认只校验源、边界与确定性迁移。057添加按玩家保存的数量、自定义名及规则最大值，并保留旧队伍/选择。运行工具不连接数据库。
 

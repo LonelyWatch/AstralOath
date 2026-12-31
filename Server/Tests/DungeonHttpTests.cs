@@ -12,13 +12,36 @@ public sealed partial class DungeonHttpTests
     private const string Api="/api/dungeons";
     private const string Realm="undying-memory";
 
+    // 参数 text 是当前目录 JSON。返回 JsonNode，恢复 080–096 迁移当时的奖励与关卡，避免拿后来加的关卡反测旧迁移。
+    private static JsonNode BeforeArtifactCatalog(string text)
+    {
+        var source = JsonNode.Parse(text)!;
+        foreach (var field in new[] { "types", "stages", "rewardIdentities" })
+        {
+            var rows = source[field]!.AsArray();
+            foreach (var item in rows.ToArray())
+                if ((string?)item!["id"] == "artifact_stone" || (string?)item["typeId"] == "artifact_stone" ||
+                    (string?)item["family"] is "artifact_stone" or "reforge")
+                    rows.Remove(item);
+        }
+        foreach (var stage in source["stages"]!.AsArray())
+        {
+            if ((string?)stage!["typeId"] == "gold")
+                stage["fixedRewards"]![0]!["quantity"] = (int)stage["fixedRewards"]![0]!["quantity"]! / 2;
+            if ((string?)stage["typeId"] is "equipment" or "accessory")
+                stage["fixedRewards"] = new JsonArray();
+        }
+        Assert.Equal(56, source["stages"]!.AsArray().Count);
+        return source;
+    }
+
     /// <summary>无参数，返回 Task。用首发英雄和正式怪物表检查 080、091、092、096 顺序升级、独立进度和培养闭环。</summary>
     [MySqlFact]
     public async Task StarterDataSurvivesRetryAndFreshPlayersCanEarnAndEnhanceGear()
     {
         await using var f = await Fixture.Create();
-        var catalog = JsonNode.Parse(f.Catalog)!;
-        var enemies = JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        var catalog = BeforeArtifactCatalog(f.Catalog);
+        var enemies = BeforeArtifactTrial();
         using var bossScript = new StreamReader(typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly
             .GetManifestResourceStream("AstralOath.Server.Foundation.Migrations.092DungeonBoss.sql")!);
         var bossSql = await bossScript.ReadToEndAsync();
@@ -192,11 +215,12 @@ public sealed partial class DungeonHttpTests
         await AssertXpMigration(f, expected);
     }
 
+    // 无参数。返回 Task，验证迁移保留本服配置且只增加一次修订号。
     [MySqlFact]
     public async Task DungeonLevelMigrationPreservesLocalTuningAndOnlyIncrementsRevisionOnce()
     {
         await using var f=await Fixture.Create();
-        var expected=JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        var expected=BeforeArtifactTrial();
         var templates=expected["templates"]!.AsArray();
         // 066 只作用于当时的 98 份模板，入门模板由后续的 080 增量安装。
         foreach(var item in templates.Where(t=>t!["id"]!.GetValue<string>().StartsWith("tier_0_",StringComparison.Ordinal)).ToArray())
@@ -370,11 +394,11 @@ public sealed partial class DungeonHttpTests
             await Win(returned,id,retry.GetProperty("contentHash").GetString()!,current.GetProperty("snapshot"));
             var result=await SocialFixture.Get(returned,Api+"/battles/"+id+"/result");
             Assert.Equal((int)BattleOutcome.AllyVictory,result.GetProperty("outcome").GetInt32());
-            Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+            Assert.Equal(gold+10000,await f.Balance(owner,"gold"));
             Assert.Equal(HttpStatusCode.NoContent,(await returned.PostAsJsonAsync(Api+"/battles/"+abandon+"/abandon",new{})).StatusCode);
             Assert.True((await SocialFixture.Get(returned,Api+"/battles/"+abandon+"/result")).GetProperty("abandoned").GetBoolean());
             Assert.Equal(HttpStatusCode.Conflict,(await returned.GetAsync(Api+"/battles/"+abandon)).StatusCode);
-            Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+            Assert.Equal(gold+10000,await f.Balance(owner,"gold"));
         }
     }
 
@@ -392,7 +416,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.start' AND subject_id=@id",("@id",id)));
         var terminal=await Win(client,id,attempts[0].GetProperty("contentHash").GetString()!,attempts[0].GetProperty("opening").GetProperty("snapshot"));
         await Task.WhenAll(Enumerable.Range(0,2).Select(_=>SocialFixture.Post(client,Api+"/battles/"+id+"/commands",terminal)));
-        Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        Assert.Equal(gold+10000,await f.Balance(owner,"gold"));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
         var result=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
         long experience=JsonNode.Parse(f.Catalog)!["stages"]!.AsArray().Single(s=>s!["id"]!.GetValue<string>()=="gold_1")!["accountExperience"]!.GetValue<long>();
@@ -417,9 +441,9 @@ public sealed partial class DungeonHttpTests
         await Win(client,first.GetProperty("roomId").GetString()!,first.GetProperty("contentHash").GetString()!,first.GetProperty("opening").GetProperty("snapshot"));
         var second=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
         await Win(client,second.GetProperty("roomId").GetString()!,second.GetProperty("contentHash").GetString()!,second.GetProperty("opening").GetProperty("snapshot"));
-        Assert.Equal(gold+5000+12345,await f.Balance(owner,"gold"));
+        Assert.Equal(gold+10000+12345,await f.Balance(owner,"gold"));
         var firstResult=await SocialFixture.Get(client,Api+"/battles/"+first.GetProperty("roomId").GetString()+"/result");
-        Assert.Equal(5000,firstResult.GetProperty("rewards").GetProperty("materials")[0].GetProperty("quantity").GetInt32());
+        Assert.Equal(10000,firstResult.GetProperty("rewards").GetProperty("materials")[0].GetProperty("quantity").GetInt32());
         Assert.Equal(originalXp,firstResult.GetProperty("accountExperience").GetInt64());
         Assert.Equal(originalXp*2+1,await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner)));
     }
@@ -453,6 +477,7 @@ public sealed partial class DungeonHttpTests
         Assert.True((await SocialFixture.Get(client,path+"/result")).GetProperty("abandoned").GetBoolean());
     }
 
+    // 无参数。返回 Task，验证奖励溢出时结算与审计一并回滚，并可重试原请求。
     [MySqlFact]
     public async Task TerminalRewardOverflowRollsBackCommandOutcomeAndAuditThenRetriesOriginalInput()
     {
@@ -482,7 +507,7 @@ public sealed partial class DungeonHttpTests
         await f.Execute("UPDATE inventory_artifact_material SET balance=0 WHERE player_id=@player AND realm_id=@realm AND material_id='gold'",("@player",owner));
         var final=await SocialFixture.Post(client,path+"/commands",failed);
         Assert.Equal((int)BattleOutcome.AllyVictory,final.GetProperty("snapshot").GetProperty("outcome").GetInt32());
-        Assert.Equal(5000,await f.Balance(owner,"gold"));
+        Assert.Equal(10000,await f.Balance(owner,"gold"));
     }
 
     private static async Task AssertNoReplay(Fixture f,string id)
@@ -544,6 +569,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
     }
 
+    // 无参数。返回 Task，验证波次间重启后不重复扣费、重播或提前发奖。
     [MySqlFact]
     public async Task IntermediateWaveSurvivesRestartWithoutReplayEarlyRewardOrSecondCharge()
     {
@@ -583,7 +609,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal((int)BattleCommandStatus.Duplicate,duplicate.GetProperty("status").GetInt32());
         var last=await Win(second,id,hash,resumed.GetProperty("snapshot"));
         await SocialFixture.Post(second,path+"/commands",last);
-        Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        Assert.Equal(gold+10000,await f.Balance(owner,"gold"));
         Assert.Equal(energy-8,await f.Balance(owner,"energy"));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
         var end=(await SocialFixture.Get(second,path)).GetProperty("snapshot");

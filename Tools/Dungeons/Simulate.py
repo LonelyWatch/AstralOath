@@ -1,4 +1,4 @@
-"""只读副本模拟与 56 关审阅表导出，不连接服务或写文件。"""
+"""只读副本模拟与 64 关审阅表导出，不连接服务或写文件。"""
 import argparse
 import bisect
 import csv
@@ -10,7 +10,7 @@ import re
 import sys
 from fractions import Fraction
 
-from Validate import ROOT, CATALOG, materials, read_json, source_path, validate
+from Validate import ROOT, CATALOG, artifact_costs, materials, read_json, source_path, validate
 
 
 # 参数 catalog 为目录字典，rank 为账号等级，type_id 为可选类别 ID。返回 list[dict]，入门排在正式难度之前。
@@ -194,11 +194,49 @@ def enhancement_budget(catalog, root=ROOT):
             "returnedPowder":sum(t["returnedPowder"] for t in targets),"targets":targets}
 
 
+# catalog 为当前目录，root 为仓库根路径。返回 dict，逐档核算同难度石头和金币本，单独列出未喂入和溢出经验。
+def artifact_budget(catalog, root=ROOT):
+    xp, levels, price = artifact_costs(root)
+    gold = {s["difficulty"]: s for s in catalog["stages"] if s["typeId"] == "gold"}
+    stages = sorted((s for s in catalog["stages"] if s["typeId"] == "artifact_stone"), key=lambda s: s["difficulty"])
+    model = catalog["accountModel"]
+    budget = model["daySeconds"] // model["recoverSeconds"]
+    rows = []
+    for stage in stages:
+        coins = gold[stage["difficulty"]]
+        per_gold = sum(r["quantity"] for r in coins["fixedRewards"] if r["id"] == "gold")
+        rewards = stage["fixedRewards"]
+        per_run = sum(xp[r["id"]] * r["quantity"] for r in rewards)
+        targets = []
+        for level in (15, 30):
+            required = levels[level]
+            runs = math.ceil(required / per_run)
+            # 最少场次下选择够用且经验浪费最少的整颗材料。强化金币按喂入值计费，上限外经验不返还。
+            bounds = [min(r["quantity"] * runs, math.ceil(required / xp[r["id"]])) for r in rewards]
+            choices = ((sum(q * xp[r["id"]] for q, r in zip(counts, rewards)), sum(counts), counts)
+                       for counts in itertools.product(*(range(n + 1) for n in bounds)))
+            fed, _, counts = min(option for option in choices if option[0] >= required)
+            cost = fed * price
+            coin_runs = math.ceil(cost / per_gold)
+            energy = runs * stage["energyCost"] + coin_runs * coins["energyCost"]
+            targets.append({"level": level, "requiredExperience": required, "fedExperience": fed,
+                            "fedMaterials": [{"id": r["id"], "quantity": n} for r, n in zip(rewards, counts) if n],
+                            "unfedStoneExperience": per_run * runs - fed, "wastedExperience": fed - required,
+                            "stoneRuns": runs, "goldConsumed": cost, "goldRuns": coin_runs,
+                            "energy": energy, "withinDailyBudget": energy <= budget})
+        rows.append({"id": stage["id"], "difficulty": stage["difficulty"], "xpPerRun": per_run,
+                     "stoneEnergyPerRun": stage["energyCost"], "goldPerRun": per_gold,
+                     "goldEnergyPerRun": coins["energyCost"], "targets": targets})
+    return {"basis": "From +0 with no materials or gold. +30 assumes five limit breaks. No bonus or rank refunds.",
+            "energyBudget": budget, "goldPerExperience": price, "charmExperience": xp, "stages": rows}
+
+
 # 参数 catalog 为配置目录字典。按客户端展示顺序逐行返回 dict，供 CSV 和 JSON 审阅。
 def stage_rows(catalog):
     names={t["id"]:t["displayName"] for t in catalog["types"]}
     labels={"gold":"金币","reforge_crystal":"星辉熔晶","ma_est2e":"下级装备强化石","ma_est4e":"上级装备强化石","ma_est6e":"传说装备强化石",
             "ma_est2j":"下级饰品强化石","ma_est4j":"上级饰品强化石","ma_est6j":"传说饰品强化石",
+            "lesserCharm":"下级神器强化石","greaterCharm":"上级神器强化石","epicCharm":"传说神器强化石",
             "ma_m8011":"初始企鹅","ma_m8021":"老练企鹅","ma_m8031":"传说企鹅",
             "ma_elemental_1":"下级精灵之花","ma_elemental_2":"上级精灵之花","ma_elemental_3":"最上级精灵之花"}
     tables={t["id"]:t for t in catalog["equipmentDropTables"]}
@@ -215,9 +253,10 @@ def stage_rows(catalog):
                "该类型实际奖励":reward,"开放规则":"当日解锁，低难度持续可选"}
 
 
+# 无参数，按命令行选项推算副本经验、金币及材料消耗。返回 int，成功时为 0。
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode",choices=["summary","rank","budget","stages"],default="summary")
+    parser.add_argument("--mode",choices=["summary","rank","budget","artifact","stages"],default="summary")
     parser.add_argument("--format",choices=["json","csv"],default="json")
     parser.add_argument("--days",type=int,default=4)
     parser.add_argument("--battle-seconds",type=int,default=0)
@@ -241,6 +280,8 @@ def main():
         result["rank"]=rank_progress(catalog,days=args.days,battle_seconds=args.battle_seconds)
     if args.mode in ["summary","budget"]:
         result["enhancementBudget"]=enhancement_budget(catalog)
+    if args.mode in ["summary","artifact"]:
+        result["artifactBudget"]=artifact_budget(catalog)
     if args.mode=="stages":
         result["stages"]=list(stage_rows(catalog))
     result.update(catalogSha256=hashlib.sha256(CATALOG.read_bytes()).hexdigest(),serverIntegrated=False,battleIntegrated=False)

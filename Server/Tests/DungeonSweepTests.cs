@@ -283,13 +283,13 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(24,result.GetProperty("energyCost").GetInt32());
         Assert.Equal(energy-24,result.GetProperty("energy").GetInt64());
         Assert.Equal(3,result.GetProperty("accountExperience").GetInt32());
-        Assert.Equal(15000,Assert.Single(result.GetProperty("rewards").GetProperty("materials").EnumerateArray()).GetProperty("quantity").GetInt32());
+        Assert.Equal(30000,Assert.Single(result.GetProperty("rewards").GetProperty("materials").EnumerateArray()).GetProperty("quantity").GetInt32());
         await RejectSweep(client,SweepGold,input with {count=2},"request_conflict");
         await RejectSweep(client,SweepGear,input,"request_conflict");
         await f.Execute("UPDATE dungeon_config SET revision=revision+1 WHERE realm_id=@realm");
         Assert.True(JsonElement.DeepEquals(result,await PostWithBody(client,SweepGold,input)));
         Assert.Equal(energy-24,await f.Balance(owner,"energy"));
-        Assert.Equal(gold+15000,await f.Balance(owner,"gold"));
+        Assert.Equal(gold+30000,await f.Balance(owner,"gold"));
         Assert.Equal(before+3,await f.Count(xp,("@player",owner)));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player",("@player",owner)));
     }
@@ -387,7 +387,7 @@ public sealed partial class DungeonHttpTests
         using var success=Assert.Single(attempts,r=>r.StatusCode==HttpStatusCode.OK);
         using var failure=Assert.Single(attempts,r=>r.StatusCode==HttpStatusCode.Conflict);
         Assert.Equal("energy_insufficient",(await failure.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        Assert.Equal(gold+10000,await f.Balance(owner,"gold"));
         Assert.Equal(0,await f.Balance(owner,"energy"));
 
         await f.Execute(setBalance,("@balance",8),("@item","energy"),("@player",owner));

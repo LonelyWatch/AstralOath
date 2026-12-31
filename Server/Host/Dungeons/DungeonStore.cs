@@ -22,14 +22,15 @@ internal sealed record DungeonEquipmentReward(string InstanceId,string TemplateI
         item.SetId,item.ItemLevel,item.EnhanceLevel,item.Grade,item.MainStat,item.Substats,item.EnhancementProfileId);
 }
 
+// 构造副本仓储，无返回值。config 为 IConfiguration 服务配置，inventory 为 InventoryStore 背包，battle 为 DungeonBattle 战斗服务，cache 为 ArenaBattleCatalog 共享战斗目录。
 internal sealed partial class DungeonStore(IConfiguration config,InventoryStore inventory,DungeonBattle battle,ArenaBattleCatalog cache)
 {
     private sealed record Current(ulong Revision,DungeonCatalog Catalog,DungeonFormation[] Enemies,BattleMonsterCatalog Monsters);
     private sealed record DungeonReceipt(DungeonReward[] Materials,DungeonEquipmentReward[] Equipment,int EnergyRefund=0);
     private sealed record Attempt(string Id,ulong Seed,string RulesHash,DungeonFrozen Frozen,ulong Revision,
-        int Outcome,bool Abandoned,byte[] RequestHash,string? Loot,string? RankUp);
+        int Outcome,bool Abandoned,byte[] RequestHash,string? Loot,string? RankUp,ulong ConfigRevision);
     private const string Scope="player_id=@player AND realm_id=@realm";
-    private const string Fields="id,seed,rules_hash,frozen,revision,outcome,abandoned,request_hash,reward_receipt,rank_up_receipt";
+    private const string Fields="id,seed,rules_hash,frozen,revision,outcome,abandoned,request_hash,reward_receipt,rank_up_receipt,config_revision";
 
     internal static DungeonStart Canonical(DungeonStart? input)
     {
@@ -198,7 +199,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             }
             var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,drops,
                 battle.FreezeMonsters(current.Monsters),cache.PresentationArchiveId);
-            attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null);
+            attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null,current.Revision);
             room=battle.Create(attempt.Id,attempt.Seed,allies,enemies,frozen.Monsters);
             var energy=await RankEnergy.Read(db,tx,owner,ct);
             string operation=Guid.NewGuid().ToString("N");
@@ -346,6 +347,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await OperationAudit.Record(db,tx,"dungeon.abandon","arena_player",owner,"dungeon_battle",id,null,ct);
     }
 
+    // 结算副本并冻结奖励回执。db 为 MySqlConnection 连接，tx 为 MySqlTransaction 本局事务，owner 为 string 玩家编号。
+    // attempt 为 Attempt 对局，outcome 为 BattleOutcome 结果，ct 为 CancellationToken 取消信号。返回 Task，完成时本事务已保存结算。
     private static async Task Finish(MySqlConnection db,MySqlTransaction tx,string owner,Attempt attempt,BattleOutcome outcome,CancellationToken ct)
     {
         if(outcome==BattleOutcome.InProgress)return;
@@ -370,9 +373,20 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             return;
         }
         if(outcome!=BattleOutcome.AllyVictory)return;
-        var (loot,rank)=await Grant(db,tx,owner,attempt.Id,attempt.Frozen.Rewards,attempt.Frozen.Equipment,stage.AccountExperience,ct);
+        // 跨版本未完成的旧金币局保留原始战斗快照，结算时按原奖励加倍，并在回执标记已补足。
+        var rewards=attempt.Frozen.Rewards;
+        bool upgraded=false;
+        if(stage.TypeId=="gold")
+        {
+            using var query=Sql(db,tx,null,"SELECT first_double_revision FROM dungeon_gold_rollout WHERE realm_id=@realm");
+            upgraded=attempt.ConfigRevision<Convert.ToUInt64(await query.ExecuteScalarAsync(ct));
+            if(upgraded)
+                rewards=rewards.Select(r=>r.Id=="gold" ? r with {Quantity=checked(r.Quantity*2)} : r).ToArray();
+        }
+        var (loot,rank)=await Grant(db,tx,owner,attempt.Id,rewards,attempt.Frozen.Equipment,stage.AccountExperience,ct);
+        string frozenLoot=upgraded ? Encode(new {loot.Materials,loot.Equipment,goldAdjusted=true}) : Encode(loot);
         using var receipt=Sql(db,tx,owner,"UPDATE dungeon_battle SET reward_receipt=@loot,rank_up_receipt=@rank WHERE "+Scope+" AND id=@id",
-            ("@loot",Encode(loot)),("@rank",rank==null?null:Encode(rank)),("@id",attempt.Id));
+            ("@loot",frozenLoot),("@rank",rank==null?null:Encode(rank)),("@id",attempt.Id));
         await receipt.ExecuteNonQueryAsync(ct);
         await OperationAudit.Record(db,tx,"dungeon.reward","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
     }
@@ -423,12 +437,13 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         return await ReadAttempt(query,ct) ?? throw new EntryProblem(404,"dungeon_battle_not_found");
     }
 
+    // query 是 MySqlCommand 对局查询，ct 是 CancellationToken 取消信号。返回 Task<Attempt?>，完成时得到含开局配置版本的对局或空值。
     private static async Task<Attempt?> ReadAttempt(MySqlCommand query,CancellationToken ct)
     {
         await using var row=await query.ExecuteReaderAsync(ct);
         if(!await row.ReadAsync(ct))return null;
         return new(row.GetString(0),row.GetUInt64(1),row.GetString(2),Decode<DungeonFrozen>(row.GetString(3)),row.GetUInt64(4),
-            row.GetInt32(5),row.GetBoolean(6),(byte[])row[7],row.IsDBNull(8)?null:row.GetString(8),row.IsDBNull(9)?null:row.GetString(9));
+            row.GetInt32(5),row.GetBoolean(6),(byte[])row[7],row.IsDBNull(8)?null:row.GetString(8),row.IsDBNull(9)?null:row.GetString(9),row.GetUInt64(10));
     }
 
     /// <summary>参数 db 为连接，tx 为读取事务，attempt 为存档，ct 为取消令牌。返回 Task&lt;BattlePreviewRoom&gt;，按开战时的选敌规则重放玩家指令。</summary>

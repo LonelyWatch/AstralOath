@@ -58,7 +58,7 @@ if (args is ["account-admin"])
 
 if (args.FirstOrDefault() == "mail")
 {
-    using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+    using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(args is ["mail", "gold-makeup", ..] ? 30 : 2));
     Console.CancelKeyPress += (_, signal) => { signal.Cancel = true; deadline.Cancel(); };
     Environment.ExitCode = await MailCli.Run(args, connectionString, deadline.Token);
     return;

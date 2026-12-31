@@ -13,11 +13,16 @@ namespace AstralOath.Client.Tests
             new DungeonHeroDto { instanceId="b",templateId="c1001" },
             new DungeonHeroDto { instanceId="c",templateId="c1005" }
         };
-        [Test] public void FiveCategoriesCoverSevenTypesExactlyOnce()
+        // 无参数，返回 void。强化石菜单保留旧顺序并在末位接入独立的神器关卡。
+        [Test] public void FiveCategoriesCoverEightTypesExactlyOnce()
         {
             Assert.That(DungeonSelection.Categories.Length,Is.EqualTo(5));
             Assert.That(DungeonSelection.Categories.SelectMany(DungeonSelection.Types),Is.EquivalentTo(new[]{
-                "equipment","accessory","equipment_stone","accessory_stone","gold","penguin","spirit_flower"}));
+                "equipment","accessory","equipment_stone","accessory_stone","artifact_stone","gold","penguin","spirit_flower"}));
+            Assert.That(DungeonSelection.Types("stone"), Is.EqualTo(new[] { "equipment_stone", "accessory_stone", "artifact_stone" }));
+            var stage = new DungeonStageDto { typeId="artifact_stone", unlockRank=10, unlocked=true, battleAvailable=true };
+            Assert.That(DungeonSelection.CanEnter(stage, 10), Is.True);
+            Assert.That(DungeonSelection.CanEnter(stage, 9), Is.False);
         }
         [Test] public void UnknownCategoryDoesNotCreateAnotherDungeon()
         { Assert.Throws<ArgumentException>(()=>DungeonSelection.Types("fake")); }

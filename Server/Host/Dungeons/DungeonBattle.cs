@@ -66,7 +66,8 @@ internal sealed class DungeonBattle
         // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules=new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.LegacyReactionRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.ModeBarrierRulesVersion,
+            BattlePreviewFactory.LegacyReactionRulesVersion,
             BattlePreviewFactory.ResetRevivalReadinessRulesVersion,
             BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
             BattlePreviewFactory.SharedDamageLimitRulesVersion, BattlePreviewFactory.ImmediateRevivalRulesVersion
@@ -145,6 +146,8 @@ internal sealed class DungeonBattle
             else _=Owned(unit.HeroId,unit.Level,unit.Stars,unit.Awakenings,unit.ArtifactId,unit.ArtifactLevel,unit.Equipment,unit.SkillRanks);
     }
 
+    // 解析怪物阵容。root 为 JsonElement 敌方配置，source 为 string 来源标识，registry 为可空 BattleMonsterCatalog 怪物目录。
+    // 返回 DungeonFormation[]，按配置生成各关的防守阵容。
     private DungeonFormation[] ResolveMonsters(JsonElement root,string source,BattleMonsterCatalog? registry)
     {
         int schema=root.GetProperty("schema").GetInt32();
@@ -169,7 +172,7 @@ internal sealed class DungeonBattle
             }
         }
         var table=JsonSerializer.Deserialize<MonsterTable>(source,DungeonCatalog.Json) ?? throw Invalid();
-        var definitions=Rows(table.Definitions,d=>d.Id);var templates=Rows(table.Templates,t=>t.Id);
+        var definitions=Rows(table.Definitions,d=>d.Id);var templates=Rows(table.Templates,t=>t.Id,116);
         var formations=Rows(table.Formations,f=>f.Id);
         foreach(var definition in definitions.Values)ValidateDefinition(definition.DefinitionId,definition.NameKey,
             definition.FormId,definition.PresentationId,definition.Element,definition.SkillIds,registry);
@@ -210,9 +213,10 @@ internal sealed class DungeonBattle
         if(names.Length!=fields.Length || !names.Order().SequenceEqual(fields.Order()))throw Invalid();
     }
 
-    private static Dictionary<string,T> Rows<T>(T[] rows,Func<T,string> id) where T:class
+    // 校验数量并按标识建索引。rows 为 T[] 数据，id 为 Func<T,string> 主键选择器，maximum 为 int 行数上限。返回 Dictionary<string,T>。
+    private static Dictionary<string,T> Rows<T>(T[] rows,Func<T,string> id,int maximum=100) where T:class
     {
-        if(rows is not {Length:>=1 and <=100} || rows.Any(r=>r==null || !DungeonCatalog.Key(id(r))) ||
+        if(rows is not {Length:>=1} || rows.Length>maximum || rows.Any(r=>r==null || !DungeonCatalog.Key(id(r))) ||
             rows.Select(id).Distinct(StringComparer.Ordinal).Count()!=rows.Length)throw Invalid();
         return rows.ToDictionary(id,StringComparer.Ordinal);
     }

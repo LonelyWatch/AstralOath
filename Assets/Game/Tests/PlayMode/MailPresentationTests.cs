@@ -326,6 +326,42 @@ namespace AstralOath.Client.Tests
         }
 
         // 无参数，返回 IEnumerator。邮件单件回执应复用奖励格并按邮件的物品标识选择底图。
+        // 无参数，返回协程。检查大额补偿的分组数字、知识罐图标和领取后奖励展示，验证真实预制不截断。
+        [UnityTest]
+        public IEnumerator GoldMakeupAndBottleUseFullQuantitiesAndSharedArtwork()
+        {
+            var api = new Replies();
+            var resources = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/Catalog.json"))["resources"];
+            var gold = resources.Single(x => (string)x["key"] == "gold").ToObject<MailReward>();
+            var jar = resources.Single(x => (string)x["key"] == "bottle").ToObject<MailReward>();
+            gold.quantity = 50000000;
+            jar.quantity = 1;
+            api.inbox[0].title = "金币副本奖励补发";
+            api.inbox[0].attachments = api.inbox[0].rewards = new[]{gold};
+            api.inbox[1].title = jar.name;
+            api.inbox[1].attachments = api.inbox[1].rewards = new[]{jar};
+            using var session = new MailSession(api);
+            using var page = new Page(session);
+            yield return new WaitForSecondsRealtime(.4f);
+            yield return Frame(page.root, "GoldAndBottle", 2348, 1320, "ASTRAL_MAIL_REVIEW_DIR");
+            var rows = page.Get<ScrollRect>("scroll").content;
+            var row = rows.Cast<Transform>().Single(t => t.name == NodeLabel.Format("Mail 0")).GetComponent<BindingMap>();
+            var jarRow = rows.Cast<Transform>().Single(t => t.name == NodeLabel.Format("Mail 1")).GetComponent<BindingMap>();
+            var amount = row.Require<GameText>("quantity");
+            amount.ForceMeshUpdate();
+            Assert.That(amount.text, Is.EqualTo("50,000,000"));
+            Assert.That(amount.isTextTruncated, Is.False, "inbox");
+            Assert.That(jarRow.Require<Image>("icon").sprite.name, Is.EqualTo("KnowledgeBottle"));
+            page.Row("0");
+            yield return new WaitForSecondsRealtime(.36f);
+            yield return Frame(page.root, "GoldReceipt", 2348, 1320, "ASTRAL_MAIL_REVIEW_DIR");
+            var item = page.Get<GameObject>("singleReward").GetComponent<BindingMap>().Require<BindingMap>("item");
+            var label = item.Require<GameText>("quantity");
+            label.ForceMeshUpdate();
+            Assert.That(label.text, Is.EqualTo("50,000,000"));
+            Assert.That(label.isTextTruncated, Is.False, "reward");
+        }
+
         [UnityTest]
         public IEnumerator SingleReceiptUsesSharedItemGrade()
         {

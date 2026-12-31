@@ -24,7 +24,12 @@ namespace AstralOath.Client.Dungeons
         public Sprite Category(string id) => Array.Find(categories, e => e.id == id)?.image;
         public Sprite CategoryIcon(string id) => Array.Find(categories, e => e.id == id)?.icon;
         public Sprite TypeCard(string id) => Array.Find(typeCards,e=>e.id==id)?.image;
-        public Sprite StageBackdrop(string typeId) => Array.Find(stageBackdrops,e=>e.id==typeId)?.image;
+        // typeId 为 string 副本类型。返回 Sprite，仅在没有专属底图时为神器强化石借用已有的遗迹背景。
+        public Sprite StageBackdrop(string typeId)
+        {
+            var image = Array.Find(stageBackdrops, e => e.id == typeId)?.image;
+            return !image && typeId == "artifact_stone" ? Array.Find(stageBackdrops, e => e.id == "accessory")?.image : image;
+        }
         public Sprite Material(string id) => Array.Find(materialIcons, e => e.id == id)?.image;
         public Sprite Frame(string id) => Array.Find(frames, e => e.id == id)?.image;
         public Sprite FrameForItem(string id)

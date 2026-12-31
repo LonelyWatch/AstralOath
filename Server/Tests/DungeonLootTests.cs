@@ -6,11 +6,12 @@ using Xunit;
 
 public sealed class DungeonLootTests
 {
+    // 无参数，校验全关卡的装备容量准入条件。返回 void。
     [Fact]
     public void AllConfiguredStagesHaveAnEquipmentCompatibleEntryGate()
     {
         var catalog = ReadCatalog();
-        Assert.Equal(56, catalog.Stages.Length);
+        Assert.Equal(64, catalog.Stages.Length);
         foreach (var stage in catalog.Stages)
         {
             Assert.True(DungeonStore.CanDropEquipment(catalog, stage), stage.Id);

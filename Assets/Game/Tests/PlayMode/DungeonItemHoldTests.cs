@@ -116,6 +116,7 @@ namespace AstralOath.Client.Tests
             yield return null;
         }
 
+        // 无参数。返回 IEnumerator，确认短按物品不触发长按提示后结束。
         [UnityTest]
         public IEnumerator AShortTapDoesNotRequestTheHoldTooltip()
         {
@@ -130,7 +131,7 @@ namespace AstralOath.Client.Tests
                 ExecuteEvents.Execute(row.Require<GameButton>("button").gameObject, pointer, ExecuteEvents.pointerClickHandler);
                 Assert.That(fixture.Inspections, Is.Zero, "A reward tap must not open the long-press tooltip.");
                 var tile = row.Require<BindingMap>("item");
-                Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo("5,000"));
+                Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo("10,000"));
                 Assert.That(tile.Require<Image>("frame").sprite, Is.Not.Null);
             }
         }
@@ -203,6 +204,7 @@ namespace AstralOath.Client.Tests
             public BindingScope InspectionScope;
             public Func<BindingScope, Task> Inspect = _ => Task.CompletedTask;
 
+            // 无参数。返回 Task，完成时副本入口和测试物品已就绪。
             public async Task Open()
             {
                 root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -217,7 +219,7 @@ namespace AstralOath.Client.Tests
                 var instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ReadyPath), root.transform, false);
                 page = instance.GetComponent<BindingMap>();
                 var stage = new DungeonStageDto { id = "gold_1", typeId = "gold", displayName = "Fixture", energyCost = 4, unlocked = true, battleAvailable = true, unlockRank = 1,
-                    fixedRewards = new[] { new DungeonItemDto { id = "gold", quantity = 5000 } } };
+                    fixedRewards = new[] { new DungeonItemDto { id = "gold", quantity = 10000 } } };
                 var squads = new DungeonSquadsDto { selectedSquad = 1, squads = new[] { new DungeonSquadDto { number = 1, name = "One", heroInstanceIds = new[] { "a", "", "", "" } } } };
                 var services = new DungeonUiServices
                 {

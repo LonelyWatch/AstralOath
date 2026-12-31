@@ -74,7 +74,7 @@ namespace AstralOath.Editor
                 ["token_stigma"]=item+"Stigma",["sp_herobox_3"]=item+"SpHerobox3",["sp_herobox_5"]=item+"SpHerobox3",
                 ["sp_heromselect_3"]=item+"SpHeromselect3",
                 ["sp_artibox_5"]=item+"SpArtibox3",["icon_eq_stone_acce_2"]=gear+"IconEqStoneAcce2",
-                ["icon_eq_stone_acce_1"]=gear+"IconEqStoneAcce1",["bottle"]=mail+"Bottle",["gm_gift"]=mail+"GmGift",
+                ["icon_eq_stone_acce_1"]=gear+"IconEqStoneAcce1",["bottle"]=KnowledgeBottleArt.Path,["gm_gift"]=mail+"GmGift",
                 ["ma_elemental_1"]=Home+"Res/Textures/Inventory/Growth/MaElemental1",["ma_elemental_2"]=item+"MaElemental2",
                 ["to_epic"]=item+"ToEpic",["to_mystic"]=item+"ToMystic",["to_galaxy"]=item+"ToGalaxy",
                 ["to_covenant"]=item+"ToCovenant",["to_crystal"]=item+"ToCrystal",["to_stamina"]=item+"ToStamina",
@@ -87,7 +87,7 @@ namespace AstralOath.Editor
                 ["imprintWorld"]=Home+"Res/Textures/Inventory/Growth/HeroJodiacStoneSkill"
             };
             art.items=art.items.Where(x=>!icons.ContainsKey(x.key)).Concat(icons.Select(row=>
-                new RookieRewardArt.Entry{key=row.Key,icon=Load<Sprite>(row.Value+".png")})).ToArray();
+                new RookieRewardArt.Entry{key=row.Key,icon=row.Key=="bottle" ? KnowledgeBottleArt.Item : Load<Sprite>(row.Value+".png")})).ToArray();
         }
 
         [MenuItem("Tools/游戏主页/生成萌新签到")]

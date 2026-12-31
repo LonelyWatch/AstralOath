@@ -7,6 +7,7 @@ using Xunit;
 
 public sealed class TowerDefenseTests
 {
+    // 无参数，检查公布速度包含觉醒、转职和套装修正。返回 void。
     [Fact]
     public void PublishedSpeedsIncludeAwakeningsSpecialtyAndSets()
     {
@@ -14,6 +15,9 @@ public sealed class TowerDefenseTests
         using var stream = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArenaTower")!;
         using var catalog = JsonDocument.Parse(stream);
         TowerHero[] allies = [new("starter", "c1001", 1, 60, 6, 6, null, 0, [])];
+        // 独立验收时按固定种子导出真实开局快照。默认测试只做断言，不写文件。
+        bool report = Environment.GetEnvironmentVariable("ASTRALOATH_TOWER_REPORT") == "1";
+        var positions = new HashSet<(int Stage, int Slot)>();
         foreach (var stage in tower.Stages)
         {
             var authored = catalog.RootElement.GetProperty("stages")[stage.Stage - 1].GetProperty("defenders");
@@ -22,11 +26,22 @@ public sealed class TowerDefenseTests
             foreach (var defender in opening.Units.Where(unit => unit.Slot.Side == BattleSide.Enemy))
             {
                 Assert.Equal(authored[defender.Slot.Position - 1].GetProperty("speed").GetInt32(), defender.Stats.Speed);
-                Assert.InRange(defender.Stats.CritChanceBp, 0, 10000);
+                var stats = defender.Stats;
+                int slot = defender.Slot.Position;
+                Assert.InRange(slot, 1, 4);
+                Assert.True(positions.Add((stage.Stage, slot)));
+                Assert.Equal(stage.Defenders[slot - 1].HeroId, defender.DefinitionId);
+                Assert.InRange(stats.CritChanceBp, 0, 10000);
+                Assert.True(stats.MaxHealth > 0 && stats.Attack > 0 && stats.Defense > 0 && stats.Speed > 0);
+                if (report)
+                    Console.WriteLine($"TowerOpening,{stage.Stage},{slot},{defender.DefinitionId},{stats.Attack},{stats.MaxHealth}," +
+                        $"{stats.Defense},{stats.Speed},{stats.CritChanceBp},{stats.CritDamageBp},{stats.EffectivenessBp},{stats.EffectResistanceBp}");
             }
         }
+        Assert.Equal(520, positions.Count);
     }
 
+    // 无参数，核对守方从训练队到全套装备的成长区间。返回 void。
     [Fact]
     public void DefenseProgressesFromTrainingThroughFullyGearedTeams()
     {
@@ -38,6 +53,12 @@ public sealed class TowerDefenseTests
         Check(80, 55, 85, "epic");
         Check(90, 60, 85, "epic");
         Check(100, 60, 85, "epic");
+        foreach (int number in Enumerable.Range(101, 30))
+        {
+            Check(number, 60, 85, "epic");
+            Assert.All(tower.Stage(number).Defenders, d =>
+                Assert.Equal((6, 6, 30), (d.Stars, d.Awakenings, d.ArtifactLevel)));
+        }
         var heroes = ArenaBattleCatalog.ReadEmbeddedCatalog().Item1.heroes.ToDictionary(h => h.id);
         var artifacts = ArtifactCatalogReader.Load();
         int previousLevel = 0, previousArtifact = 0;
@@ -72,8 +93,9 @@ public sealed class TowerDefenseTests
         }
     }
 
+    // 无参数，核对第 100 关装备与神器及旧快照的冻结行为。返回 void。
     [Fact]
-    public void FinalDefenseAppliesRealGearAndArtifactsWhileOldSnapshotsStayArtifactFree()
+    public void Stage100AppliesRealGearAndArtifactsWhileOldSnapshotsStayArtifactFree()
     {
         var tower = new TowerCatalog();
         var final = tower.Stage(100);

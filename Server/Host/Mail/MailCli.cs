@@ -22,9 +22,23 @@ internal static class MailCli
     {
         Console.OutputEncoding = new UTF8Encoding(false);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        deadline.CancelAfter(TimeSpan.FromMinutes(arguments is ["mail", "gold-makeup", ..] ? 30 : 2));
         try
         {
+            if (arguments is ["mail", "gold-makeup", ..])
+            {
+                string? expected = arguments switch
+                {
+                    ["mail", "gold-makeup", "preview"] => null,
+                    ["mail", "gold-makeup", "apply", { Length: 64 } hash]
+                        when hash.All(c => char.IsAsciiDigit(c) || c is >= 'a' and <= 'f') => hash,
+                    _ => throw InvalidArguments()
+                };
+                var makeup = new MailStore(connectionString, MailCatalog.Load());
+                var report = await makeup.GoldMakeup(expected, OperatorId(), deadline.Token);
+                Console.WriteLine(JsonSerializer.Serialize(report, Json));
+                return 0;
+            }
             if (arguments is ["mail", "catalog"])
             {
                 var directory = await new MailStore(connectionString, MailCatalog.Load()).OperatorCatalog(deadline.Token);

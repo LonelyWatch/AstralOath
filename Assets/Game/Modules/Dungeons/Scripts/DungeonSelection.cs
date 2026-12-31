@@ -6,10 +6,11 @@ namespace AstralOath.Client.Dungeons
     public static class DungeonSelection
     {
         public static string[] Categories => new[] { "equipment", "stone", "gold", "penguin", "spirit_flower" };
+        // category 为 string 副本分类。返回 string[]，按目录显示顺序列出分类内的独立副本。
         public static string[] Types(string category) => category switch
         {
             "equipment" => new[] { "equipment", "accessory" },
-            "stone" => new[] { "equipment_stone", "accessory_stone" },
+            "stone" => new[] { "equipment_stone", "accessory_stone", "artifact_stone" },
             "gold" => new[] { "gold" }, "penguin" => new[] { "penguin" },
             "spirit_flower" => new[] { "spirit_flower" },
             _ => throw new ArgumentException("Unknown dungeon category.", nameof(category))

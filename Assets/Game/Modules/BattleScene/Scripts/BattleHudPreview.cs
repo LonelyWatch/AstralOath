@@ -671,6 +671,8 @@ namespace AstralOath.Client.BattleScene
             return entryHud;
         }
 
+        // session 为 BattleOnlineSession 对局，assets 为 BattleOnlineTransitionAssets 转场资源，catalog 为 BattleCatalogData 展示配置。
+        // 返回 void，按当前对局与关卡装配场景和 HUD，不改动关卡身份。
         internal void PrepareOnline(BattleOnlineSession session, BattleOnlineTransitionAssets assets, BattleCatalogData catalog)
         {
             double started = Time.realtimeSinceStartupAsDouble;
@@ -692,7 +694,7 @@ namespace AstralOath.Client.BattleScene
                 viewport.UseOnlineBackdrop(InstallOnlineBackdrop(backdrop), referenceFrame);
             else
             {
-                var stage=waveArt?.stages.SingleOrDefault(row=>row.stageIds?.Contains(dungeonUi?.StageId)==true);
+                var stage=waveArt?.ResolveStage(dungeonUi?.StageId);
                 if(stage==null)throw new InvalidDataException("No original layered presentation is configured for dungeon stage: "+dungeonUi?.StageId);
                 dungeonStage=new DungeonStage(stage,viewport.GetComponent<Camera>(),stageBackground,session.Snapshot.Wave?.Count??1);
                 stageBackground=dungeonStage.Background;dungeonStage.SetWavePosition((session.Snapshot.Wave?.Index??1)-1);

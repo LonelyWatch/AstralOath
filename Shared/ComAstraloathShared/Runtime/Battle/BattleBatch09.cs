@@ -87,9 +87,16 @@ namespace AstralOath.Shared.Battle
                 }
             }
 
+            // 按对局规则转换敌方剩余护盾。actor、target 分别为 Unit 施法者和受击目标，limitedDamage 为 Dictionary<string,int> 本次伤害限额记录。
+            // 返回 int 实际扣血量，护盾先被移除，无敌等保护再参与结算。
             private int ConvertBarrier(Unit actor, Unit target, Dictionary<string, int> limitedDamage)
             {
-                if (mode != BattleMode.Pvp || !target.Alive || target.Side == actor.Side) return 0;
+                if (!target.Alive || target.Side == actor.Side) return 0;
+                // 普通竞技场用 PvE 的选敌规则，但防守方仍是英雄。只有旧局沿用按模式判定的转换规则。
+                bool eligible = currentRulesVersion <= BattlePreviewFactory.ModeBarrierRulesVersion
+                    ? mode == BattleMode.Pvp
+                    : target.Source.IsHero;
+                if (!eligible) return 0;
                 var barrier = target.Status(BattleStatusKind.Barrier);
                 if (barrier == null) return 0;
                 target.Statuses.Remove(barrier);

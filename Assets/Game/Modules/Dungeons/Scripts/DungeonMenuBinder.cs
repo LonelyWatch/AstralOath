@@ -40,6 +40,7 @@ namespace AstralOath.Client.Dungeons
             return OpenAsync(scope);
         }
 
+        // scope 为 BindingScope 页面生命周期。返回 Task，目录回包后按服务端提供的副本类型更新入口。
         public async Task OpenAsync(BindingScope scope)
         {
             owner = scope; entering = false; page = null; view.Show();
@@ -65,13 +66,29 @@ namespace AstralOath.Client.Dungeons
             DungeonUiBits.Visible(view.Get<GameObject>("stagePanel"), category != null);
             DungeonUiBits.Visible(view.Get<GameObject>("categoryPanel"), category == null);
             RevealSelectedType();
+            var content = view.Get<ScrollRect>("typeScroll").content;
+            var initialOffset = content.anchoredPosition;
+            var initialType = type;
             var next = await DungeonUiBits.Request(scope, view.Get<GameText>("status"), locale, services.ReadPage);
             scope.Token.ThrowIfCancellationRequested();
             if (owner != scope || next == null) return;
             page = next; view.Get<GameText>("status").text = "";
+            // 旧目录没有神器强化石。收到目录后再开放新卡，不能让玩家进入没有关卡的列表。
+            bool supported = page.stages.Any(s => s.typeId == "artifact_stone");
+            var artifact = typeCards["artifact_stone"].gameObject;
+            // 插入新卡会推低金币等后置条目。仅在目录加载期间没有切换或滚动时恢复初始焦点。
+            bool reveal = artifact.activeSelf != supported && type == initialType && content.anchoredPosition == initialOffset;
+            artifact.SetActive(supported);
+            if (!supported && type == "artifact_stone")
+            {
+                type = DungeonSelection.Types("stone")[0];
+                selectedDifficulty = -1;
+            }
             if (category != null) PaintStages();
+            if (reveal) RevealSelectedType();
         }
 
+        // scope 为 BindingScope 页面生命周期。返回 void，保留绑定顺序和原有的类型卡模板。
         void TypeCards(BindingScope scope)
         {
             typeCards.Clear();view.Get<GameText>("typeTitle").text=locale.Resolve("dungeon.availableTypes");
@@ -81,6 +98,7 @@ namespace AstralOath.Client.Dungeons
                 string selectedType=itemType,selectedGroup=group;
                 var row=DungeonUiBits.Clone(view.Get<BindingMap>("typeTemplate"),scope,"Type"+typeCards.Count);
                 typeCards.Add(selectedType,row);row.Require<GameText>("title").text=locale.Resolve("dungeon.type."+selectedType);
+                if (selectedType == "artifact_stone" && type != selectedType) row.gameObject.SetActive(false);
                 DungeonUiBits.Sprite(row.Require<Image>("art"),services.Art?services.Art.TypeCard(selectedType):null);
                 row.Require<GameButton>("button").Bind(scope,_=>
                 {
@@ -90,6 +108,7 @@ namespace AstralOath.Client.Dungeons
             }
         }
 
+        // 无参数，返回 void。让选中项完整入画，进入强化石分类时尽量同时展示该分类的全部入口。
         void RevealSelectedType()
         {
             if (type == null || !typeCards.TryGetValue(type, out var selected)) return;
@@ -105,6 +124,18 @@ namespace AstralOath.Client.Dungeons
                 bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y);
             }
             var bounds = list.viewport.rect;
+            if (category == "stone" && type == "equipment_stone")
+            {
+                // 从目录点入时必须能看见第三张。较矮的视口优先保证当前选中项完整可见。
+                foreach (var id in DungeonSelection.Types(category))
+                {
+                    var card = typeCards[id];
+                    if (!card.gameObject.activeSelf || card == selected) continue;
+                    card.Require<Image>("art").rectTransform.GetWorldCorners(corners);
+                    float next = list.viewport.InverseTransformPoint(corners[0]).y;
+                    if (top - next <= bounds.height) bottom = Mathf.Min(bottom, next);
+                }
+            }
             float correction = bottom < bounds.yMin ? bounds.yMin - bottom :
                 top > bounds.yMax ? bounds.yMax - top : 0;
             if (Mathf.Approximately(correction, 0)) return;

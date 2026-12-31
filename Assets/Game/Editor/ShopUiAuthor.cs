@@ -607,6 +607,7 @@ namespace AstralOath.Editor
             }
         }
 
+        // 将商品原画和共用物品图标登记到商店。map 为 BindingMap 预制绑定表。返回 void。
         static void ConfigureCatalog(BindingMap map)
         {
             ConfigureSeasonDirectory(map);
@@ -622,8 +623,8 @@ namespace AstralOath.Editor
             var art=Region(root,"CatalogArt",0,0,0,0);
             Add(map,"catalogArt",art.gameObject);
             art.gameObject.SetActive(false);
+            Picture(Region(art,"shop_product_ef500_b",0,0,1,1),KnowledgeBottleArt.Product);
             foreach(var (id,path) in new []{
-                ("shop_product_ef500_b","Commerce/ShopProductEf500B"),
                 ("shop_product_est2f_b","Commerce/ShopProductEst2fB"),
                 ("shop_product_est4f_b","Commerce/ShopProductEst4fB"),
                 ("shop_icon_ma_m8021","Commerce/ShopIconMaM8021"),
@@ -662,6 +663,7 @@ namespace AstralOath.Editor
             })
                 Picture(Region(art,id,0,0,1,1),Q.Load<Sprite>(Textures+path+".png"));
 
+            Picture(Region(art,"reward_bottle",0,0,1,1),KnowledgeBottleArt.Item);
             const string tokens=Common+"Textures/ItemIcon/";
             const string growth=Inventory+"Growth/";
             const string gear=Inventory+"EquipmentEnhancement/";
@@ -670,7 +672,6 @@ namespace AstralOath.Editor
                 ("ma_m8021",growth+"IconMaM8021"),("ma_elemental_1",growth+"MaElemental1"),
                 ("energy",tokens+"ToStamina"),("gold",tokens+"TokenGold"),
                 ("ma_gradejump_1",growth+"IconMaGradejump1"),("ma_awakenjump_1",growth+"IconMaAwakenjump1"),
-                ("bottle",Inventory+"ArtifactEnhancement/IconBottle01"),
                 ("ma_est4e",gear+"IconEqStoneEquip2"),("ma_est4j",gear+"IconEqStoneAcce2"),
                 ("ma_moragora1",tokens+"MaMoragora1"),("skystones",tokens+"TokenCrystal"),
                 ("epicBookmarks",rookie+"TicketRare2"),("bookmarks",tokens+"TokenTicketRare"),

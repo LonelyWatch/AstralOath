@@ -15,18 +15,18 @@ public sealed partial class DungeonHttpTests
         await SetRankTen(f, account.Id);
         long before = await f.Balance(account.Id, "gold");
         await SweepAttempt(client, heroes);
-        Assert.Equal(before + 5000, await f.Balance(account.Id, "gold"));
+        Assert.Equal(before + 10000, await f.Balance(account.Id, "gold"));
 
         var mail = Assert.Single((await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray(),
             item => item.GetProperty("templateId").GetString() == "dailyQuest");
         await SocialFixture.Post(client, "/api/mail/claim",
             new { requestId = SocialFixture.Id(), deliveryId = mail.GetProperty("deliveryId").GetString() });
-        long claimed = before + 5000 + 300000;
+        long claimed = before + 10000 + 300000;
         Assert.Equal(claimed, await f.Balance(account.Id, "gold"));
         await SweepAttempt(client, heroes);
-        Assert.Equal(claimed + 5000, await f.Balance(account.Id, "gold"));
-        await SweepAttempt(client, heroes);
         Assert.Equal(claimed + 10000, await f.Balance(account.Id, "gold"));
+        await SweepAttempt(client, heroes);
+        Assert.Equal(claimed + 20000, await f.Balance(account.Id, "gold"));
 
         // Previously activated boosts still apply to new settlements until they expire.
         await f.Execute("""
@@ -37,12 +37,12 @@ public sealed partial class DungeonHttpTests
         var page = await SocialFixture.Get(client, Api);
         ulong revision = page.GetProperty("revision").GetUInt64();
         var sweep = new { requestId = SocialFixture.Id(), count = 2, revision };
-        Assert.Equal(11000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
+        Assert.Equal(22000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
         await f.Execute("UPDATE daily_gold_boost SET expires_at=UTC_TIMESTAMP(6) - INTERVAL 1 SECOND WHERE player_id=@player",
             ("@player", account.Id));
-        Assert.Equal(11000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
-        Assert.Equal(5000, Quantity(await SocialFixture.Post(client, SweepGold, new { requestId = SocialFixture.Id(), count = 1, revision })));
-        Assert.Equal(claimed + 10000 + 11000 + 5000, await f.Balance(account.Id, "gold"));
+        Assert.Equal(22000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
+        Assert.Equal(10000, Quantity(await SocialFixture.Post(client, SweepGold, new { requestId = SocialFixture.Id(), count = 1, revision })));
+        Assert.Equal(claimed + 20000 + 22000 + 10000, await f.Balance(account.Id, "gold"));
 
         static int Quantity(JsonElement receipt) => receipt.GetProperty("rewards").GetProperty("materials")
             .EnumerateArray().Single(r => r.GetProperty("id").GetString() == "gold").GetProperty("quantity").GetInt32();

@@ -16,6 +16,54 @@ namespace AstralOath.Client.Tests
         const string Root="Assets/Game/Common/Res/Textures/DungeonBackdrops/";
         static readonly string[] Types={"equipment","accessory","equipment_stone","accessory_stone","gold","penguin","spirit_flower"};
 
+        // 无参数，返回 void。只共享遗迹图片，不改原始关卡编号、进度和关卡表。
+        [Test]
+        public void ArtifactStoneUsesAncientRuinsForOnlyItsEightTiers()
+        {
+            var art=AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            var waves=AssetDatabase.LoadAssetAtPath<DungeonWaveArt>("Assets/Game/Modules/BattleScene/Configs/DungeonWaveArt.asset");
+            var method=typeof(DungeonWaveArt).GetMethod("ResolveStage",BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance);
+            Assert.NotNull(method,"战斗预览与实战需要同一个副本场景查找入口");
+            var original=waves.stages.Single(x=>x.id=="accessory");
+            Assert.That(art.StageBackdrop("artifact_stone"),Is.SameAs(art.StageBackdrop("accessory")));
+            Assert.That(AssetDatabase.GetAssetPath(art.StageBackdrop("artifact_stone")),Does.EndWith("AncientRuins.png"));
+            foreach(string suffix in new[] {"starter","1","10","20","30","40","50","60"})
+            {
+                string key="artifact_stone_"+suffix;
+                Assert.That(method.Invoke(waves,new object[]{key}),Is.SameAs(original),key);
+                Assert.That(original.stageIds,Does.Not.Contain(key),"共享背景不可覆写饰品关卡");
+            }
+            foreach(string invalid in new[] {"artifact_stone_0","artifact_stone_70","artifact_stone_stone_1","artifact_stone_01"})
+                Assert.That(method.Invoke(waves,new object[]{invalid}),Is.Null,invalid);
+            foreach(var stage in waves.stages)
+            foreach(string key in stage.stageIds)
+                Assert.That(method.Invoke(waves,new object[]{key}),Is.SameAs(stage),key);
+        }
+
+        // 无参数，返回 void。副本菜单、奖励预览和结算的三级神器强化石应和已有强化面板使用同一套物品图和品质框。
+        [Test]
+        public void ArtifactStoneMenuAndRewardArtUseExistingSprites()
+        {
+            const string root="Assets/Game/Modules/Dungeons/";
+            var art=AssetDatabase.LoadAssetAtPath<DungeonUiArt>(root+"Res/DungeonArt.asset");
+            var labels=Newtonsoft.Json.Linq.JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(root+"Configs/Labels.json").text)["rows"]
+                .ToDictionary(r=>(string)r["key"], r=>(string)r["text"]);
+            Assert.That(art.TypeCard("artifact_stone"),Is.Not.Null);
+            Assert.That(art.TypeCard("artifact_stone"),Is.Not.SameAs(art.TypeCard("accessory_stone")));
+            Assert.That(labels["dungeon.type.artifact_stone"],Is.EqualTo("神器强化石"));
+            Assert.That(labels["dungeon.category.stone.description"],Does.Contain("神器"));
+            foreach(var row in new[] {("lesserCharm",1,"下级"),("greaterCharm",2,"上级"),("epicCharm",3,"传说")})
+            {
+                string id=row.Item1;
+                var icon=art.Material(id);
+                Assert.That(icon,Is.Not.Null,id);
+                Assert.That(AssetDatabase.GetAssetPath(icon),Does.EndWith("/ArtifactEnhancement/IconStoneArt"+row.Item2+".png"));
+                Assert.That(art.FrameForItem(id),Is.Not.Null,id);
+                Assert.That(art.FrameForItem(id),Is.SameAs(art.Frame("quality"+AstralOath.Client.Common.ItemFrames.Grade(id))));
+                Assert.That(labels["dungeon.item."+id],Is.EqualTo(row.Item3+"神器强化石"));
+            }
+        }
+
         [Test]
         public void CommonAtlasGenerationExplicitlyExcludesWholeDungeonBackgrounds()
         {

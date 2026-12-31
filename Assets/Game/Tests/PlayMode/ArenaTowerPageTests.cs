@@ -249,7 +249,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(dialog.Require<GameObject>("row").GetComponent<BindingMap>().Require<GameText>("weeklyMedals"), Is.Not.Null);
                 var list=page.Require<ScrollRect>("list");
                 var rows=list.content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
-                Assert.That(table.stages.Length, Is.EqualTo(100));
+                CollectionAssert.AreEqual(Enumerable.Range(1,130), table.stages.Select(entry => entry.stage));
                 Assert.That(rows.Length,Is.InRange(5,7),"Reuse the same small set of populated opponent plates.");
                 BindingMap StageRow(int stage) => rows.Single(r => r.Require<GameText>("label").text == string.Format(locale.Resolve("tower.stage"),stage));
                 var season = page.transform.Find(NodeLabel.Path("Season profile/Season")).GetComponent<GameText>();
@@ -448,7 +448,13 @@ namespace AstralOath.Client.Tests
                 var entryOffset=list.verticalNormalizedPosition;
                 list.verticalNormalizedPosition=0;
                 list.onValueChanged.Invoke(list.normalizedPosition);
-                Assert.That(StageRow(100).Require<GameButton>("choose").interactable,Is.False);
+                var lastRow = StageRow(130);
+                var lastRect = (RectTransform)lastRow.transform;
+                Assert.That(list.viewport.rect.Contains(list.viewport.InverseTransformPoint(lastRect.TransformPoint(lastRect.rect.center))), Is.True);
+                Assert.That(lastRow.Require<GameButton>("choose").interactable, Is.False);
+                Assert.That(lastRow.Require<GameButton>("inspect").interactable, Is.False);
+                Assert.That(lastRow.Require<GameText>("state").text,
+                    Is.EqualTo(string.Format(locale.Resolve("tower.row"), table.stages.Last().level, locale.Resolve("tower.locked"))));
                 list.verticalNormalizedPosition=1;
                 list.onValueChanged.Invoke(list.normalizedPosition);
                 Assert.That(StageRow(1).Require<GameButton>("inspect").interactable,Is.True);
