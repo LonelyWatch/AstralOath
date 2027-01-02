@@ -210,6 +210,11 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             typ, rank = stage["typeId"], stage["unlockRank"]
             require(typ in types, "Unknown type: "+ident)
             rewards = stage["fixedRewards"]
+            chance = stage.get("chanceRewards")
+            if chance:
+                require(typ == "equipment" and (ident, stage["difficulty"]) in (("equipment_50", 6), ("equipment_60", 7))
+                        and not rewards and "reforge_crystal" in identities,
+                        "Chance rewards require a high equipment stage without fixed materials: " + ident)
             require(len({r["id"] for r in rewards})==len(rewards), "Duplicate fixed reward: "+ident)
             for reward in rewards:
                 item = identities.get(reward["id"])
@@ -217,7 +222,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             if typ in SLOTS:
                 require(stage["equipmentDropTableId"] in tables, "Equipment reward/table differs: "+ident)
                 rows = tables[stage["equipmentDropTableId"]]["rows"]
-                require(not rewards or any(row["itemLevel"] == 85 and row["probabilityBp"] > 0 for row in rows),
+                require(not (rewards or chance) or any(row["itemLevel"] == 85 and row["probabilityBp"] > 0 for row in rows),
                         "Reforge material requires a level 85 drop: "+ident)
             else:
                 require(1 <= len(rewards) <= 3 and stage["equipmentDropTableId"] is None, "Fixed reward missing or unexpected equipment table: "+ident)

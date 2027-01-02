@@ -17,14 +17,63 @@ public sealed class DungeonTests
             "Config", "Dungeons", name));
     }
 
-    /// <summary>无参数。核对固定产出仅随可掉落 85 级装备或饰品的关卡发放，拒绝夹带其他道具。</summary>
+    // 无参数。概率材料只能出自装备本最高两档，不能与保底重复，也不能配置为零概率或必掉。
+    [Fact]
+    public void ReforgeChanceCannotLeakAcrossTiersOrPayTwice()
+    {
+        foreach (var (stage, id, qty, bp, fixedToo) in new[]
+        {
+            ("equipment_50","gold",3,2000,false), ("equipment_50","reforge_crystal",3,2000,true),
+            ("equipment_50","reforge_crystal",0,2000,false), ("equipment_50","reforge_crystal",3,0,false),
+            ("equipment_60","reforge_crystal",4,10000,false), ("equipment_40","reforge_crystal",4,3000,false),
+            ("accessory_60","reforge_crystal",4,3000,false)
+        })
+        {
+            var source = Candidate();
+            var row = source["stages"]!.AsArray().Single(x => (string?)x!["id"] == stage)!;
+            row["fixedRewards"] = fixedToo ? JsonNode.Parse("""[{"id":"reforge_crystal","quantity":4}]""") : new JsonArray();
+            row["chanceRewards"] = new JsonArray(new JsonObject { ["id"] = id, ["quantity"] = qty, ["probabilityBp"] = bp });
+            Assert.Throws<InvalidDataException>(() => DungeonCatalog.Parse(Encode(source)));
+        }
+    }
+
+    // 无参数，核对装备本每次单独抽取。命中区间左闭右开，扫荡只累计命中次数。
+    [Fact]
+    public void ReforgeChanceRollsPerClearWithoutChangingOrdinaryRewards()
+    {
+        var catalog = DungeonCatalog.Parse(Source());
+        foreach (var stage in catalog.Stages)
+        {
+            if (stage.Id is not ("equipment_50" or "equipment_60"))
+            {
+                Assert.Null(stage.ChanceRewards);
+                var rewards = DungeonStore.RollMaterials(stage, 2, _ => throw new InvalidOperationException());
+                Assert.Equal(stage.FixedRewards.Select(x => x with { Quantity = 2 * x.Quantity }), rewards);
+                continue;
+            }
+            int bp = stage.Difficulty == 6 ? 2000 : 3000;
+            int quantity = stage.Difficulty == 6 ? 3 : 4;
+            Assert.Empty(stage.FixedRewards);
+            Assert.Equal(new DungeonChanceReward("reforge_crystal", quantity, bp), Assert.Single(stage.ChanceRewards!));
+            Assert.Empty(DungeonStore.RollMaterials(stage, 1, _ => bp));
+            Assert.Equal(quantity, Assert.Single(DungeonStore.RollMaterials(stage, 1, _ => bp-1)).Quantity);
+            var draws = new Queue<int>([0, bp, 9999, bp-1]);
+            var batch = DungeonStore.RollMaterials(stage, 4, bound => { Assert.Equal(10000, bound); return draws.Dequeue(); });
+            Assert.Empty(draws);
+            Assert.Equal(new DungeonReward("reforge_crystal", quantity * 2), Assert.Single(batch));
+            Assert.Empty(DungeonStore.RollMaterials(stage, 100, _ => 9999));
+            Assert.Equal(quantity * 100, Assert.Single(DungeonStore.RollMaterials(stage, 100, _ => 0)).Quantity);
+        }
+    }
+
+    /// <summary>无参数。核对饰品固定奖励，兼容旧服装备保底配置，拒绝夹带其他道具。</summary>
     [Fact]
     public void ReforgeCrystalsFollowOnlyTheTwoHighestGearTiers()
     {
         var catalog = DungeonCatalog.Parse(Source());
         foreach (var stage in catalog.Stages)
         {
-            int count = stage.TypeId is "equipment" or "accessory" ? stage.Difficulty switch { 7 => 8, 6 => 4, _ => 0 } : 0;
+            int count = stage.TypeId == "accessory" ? stage.Difficulty switch { 7 => 8, 6 => 4, _ => 0 } : 0;
             Assert.Equal(count, stage.FixedRewards.SingleOrDefault(x => x.Id == "reforge_crystal")?.Quantity ?? 0);
         }
         foreach (var pair in new[] { ("equipment_40","reforge_crystal"), ("accessory_60","gold"), ("gold_60","reforge_crystal") })

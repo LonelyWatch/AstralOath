@@ -134,7 +134,8 @@ namespace AstralOath.Client.Home
             Listen(Get<GameButton>("cancel"), CloseDialog);
             Listen(Get<GameButton>("confirm"), () => { if (!busy && targetId != null) _ = SubmitAsync(scope.Token); });
             BindSingleSlot(scope);
-            unlockedEquipmentPlate = bagPane.Require<GameButton>("lock").GetComponent<Image>().sprite;
+            // 两个按钮共用深色底。缓存页的锁按钮可能还显示上一件装备的白底，取不随锁定状态变化的分享按钮。
+            unlockedEquipmentPlate = bagPane.Require<GameButton>("share").GetComponent<Image>().sprite;
             BindEquipmentLock(scope, bagPane, () => selected);
             BindEquipmentLock(scope, singleView.Map.Require<BindingMap>("popupItem"), WornSlotItem);
             BindEquipmentEnhancement(scope);

@@ -243,6 +243,8 @@ def stage_rows(catalog):
     type_order = {t["id"]: index for index, t in enumerate(catalog["types"])}
     for stage in sorted(catalog["stages"], key=lambda row: (type_order[row["typeId"]], row["difficulty"])):
         reward="；".join(labels[r["id"]]+"×"+str(r["quantity"]) for r in stage["fixedRewards"])
+        for bonus in stage.get("chanceRewards", []):
+            reward = f'{bonus["probabilityBp"] / 100:g}%概率获得{labels[bonus["id"]]}×{bonus["quantity"]}'
         table=stage["equipmentDropTableId"]
         if table:
             levels=sorted({r["itemLevel"] for r in tables[table]["rows"]})

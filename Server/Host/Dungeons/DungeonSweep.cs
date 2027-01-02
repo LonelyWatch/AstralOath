@@ -81,12 +81,7 @@ internal sealed partial class DungeonStore
         int cost=checked(stage.EnergyCost*input.Count);
         if(energy.Balance<cost)throw new EntryProblem(409,"energy_insufficient");
         long experience=checked(stage.AccountExperience*input.Count);
-        var rewards=stage.FixedRewards.Select(r=>
-        {
-            long quantity=(long)r.Quantity*input.Count;
-            if(quantity>1000000000)throw new EntryProblem(409,"resource_overflow");
-            return r with{Quantity=(int)quantity};
-        }).ToArray();
+        var rewards=RollMaterials(stage,input.Count,RandomNumberGenerator.GetInt32);
         var equipment=Enumerable.Range(0,input.Count)
             .SelectMany(_=>RollEquipment(current.Catalog,stage,ArenaBattleCatalog.NewSeed())).ToArray();
 

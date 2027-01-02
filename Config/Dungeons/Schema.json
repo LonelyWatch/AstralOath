@@ -504,6 +504,35 @@
               "pattern": "^[a-z][a-z0-9_]*$"
             }
           ]
+        },
+        "chanceRewards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "quantity",
+              "probabilityBp"
+            ],
+            "properties": {
+              "id": {
+                "const": "reforge_crystal"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "probabilityBp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9999
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false

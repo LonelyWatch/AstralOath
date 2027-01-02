@@ -283,14 +283,35 @@ namespace AstralOath.Client.Dungeons
                 PaintRewards(map.Require<BindingMap>("rewardTemplate"), stage, scope, "GuideReward");
             });
         }
-        // template（BindingMap）为普通物品模板，stage（DungeonStageDto）提供固定掉落，scope（BindingScope）管理长按生命周期，prefix（string）区分页面行名。返回 void。
+        // template（BindingMap）为物品模板，stage（DungeonStageDto）提供关卡预览，scope（BindingScope）管理长按生命周期，
+        // prefix（string）区分备战和攻略行名。返回 void。只有概率奖励在格子上沿显示掉率，数量仍为单次命中所得。
         void PaintRewards(BindingMap template, DungeonStageDto stage, BindingScope scope, string prefix)
         {
-            for(int i=0;i<stage.fixedRewards.Length;i++)
+            int index = 0;
+            foreach (var item in stage.fixedRewards ?? Array.Empty<DungeonItemDto>()) Add(item);
+            foreach (var item in stage.chanceRewards ?? Array.Empty<DungeonItemDto>())
             {
-                var item=stage.fixedRewards[i];var row=DungeonUiBits.Clone(template,scope,prefix+i);
-                DungeonUiBits.Reward(row,item,services);
-                DungeonItemHold.Bind(row,item,services,scope);
+                if (item == null || item.probabilityBp <= 0 || item.probabilityBp > 10000) continue;
+                var tile = Add(item);
+                var caption = tile.Require<GameText>("caption");
+                var frame = tile.Require<Image>("frame").rectTransform;
+                caption.rectTransform.sizeDelta = new Vector2(frame.sizeDelta.x - 4f, 32f);
+                caption.rectTransform.anchoredPosition = frame.anchoredPosition + Vector2.up * (frame.sizeDelta.y * .5f - 15f);
+                caption.fontSharedMaterial = tile.Require<GameText>("quantity").fontSharedMaterial;
+                caption.color = new Color32(255, 219, 114, 255);
+                caption.fontSize = 26;
+                caption.enableWordWrapping = false;
+                caption.raycastTarget = false;
+                caption.text = (item.probabilityBp / 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+                caption.gameObject.SetActive(true);
+            }
+
+            BindingMap Add(DungeonItemDto item)
+            {
+                var row = DungeonUiBits.Clone(template, scope, prefix + index++);
+                DungeonUiBits.Reward(row, item, services);
+                DungeonItemHold.Bind(row, item, services, scope);
+                return row.Require<BindingMap>("item");
             }
         }
     }

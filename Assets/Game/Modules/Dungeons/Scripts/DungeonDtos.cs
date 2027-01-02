@@ -17,6 +17,7 @@ namespace AstralOath.Client.Dungeons
         public bool unlocked, battleAvailable, equipmentAvailable, sweepUnlocked, cleared, recent;
         public int sweepStreak;
         public DungeonItemDto[] fixedRewards = Array.Empty<DungeonItemDto>();
+        public DungeonItemDto[] chanceRewards = Array.Empty<DungeonItemDto>();
     }
     [Serializable] public sealed class DungeonSweepRequest
     {
@@ -37,6 +38,7 @@ namespace AstralOath.Client.Dungeons
         public string id, instanceId;
         public long quantity;
         public int itemLevel;
+        public int probabilityBp; // 仅关卡预览使用，实际结算数量取自已发放的 items。
         public Sprite setIcon;
         internal bool IsEquipment => itemLevel > 0 || !string.IsNullOrEmpty(instanceId);
     }

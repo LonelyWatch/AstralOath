@@ -12,6 +12,70 @@ public sealed partial class DungeonHttpTests
     private const string SweepGold=Api+"/stages/gold_1/sweep";
     private const string SweepGear=Api+"/stages/equipment_1/sweep";
 
+    /// <summary>无参数。模拟旧库的空奖励和旧保底，验证增量迁移、掉落冻结和扫荡重试，返回异步任务。</summary>
+    [MySqlFact]
+    public async Task ReforgeChanceMigratesOnceAndReceiptsNeverRollTwice()
+    {
+        await using var f = await Fixture.Create();
+        await f.UseWaves();
+        var legacy = JsonNode.Parse(f.Catalog)!;
+        var stages = legacy["stages"]!.AsArray();
+        JsonNode Stage(string id) => stages.Single(s => (string?)s!["id"] == id)!;
+        Stage("equipment_50").AsObject().Remove("chanceRewards");
+        Stage("equipment_60").AsObject().Remove("chanceRewards");
+        Stage("equipment_60")["fixedRewards"] = JsonNode.Parse("""[{"id":"reforge_crystal","quantity":8}]""");
+        var ids = legacy["rewardIdentities"]!.AsArray();
+        ids.Remove(ids.Single(x => (string?)x!["id"] == "reforge_crystal"));
+        await f.Execute("UPDATE dungeon_config SET catalog=@old WHERE realm_id=@realm", ("@old",legacy.ToJsonString()));
+        var migration = DungeonMigration("107ReforgeChance");
+        Assert.Equal(1, await f.Execute(migration));
+        Assert.Equal(0, await f.Execute(migration));
+        var result = JsonNode.Parse(await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))!;
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(f.Catalog)!["stages"], result["stages"]));
+        Assert.Single(result["rewardIdentities"]!.AsArray(), x => (string?)x!["id"]=="reforge_crystal");
+
+        var (client, owner, heroes) = await f.Player();
+        using var account = client;
+        await SetRankTen(f,owner);
+        await f.Execute("UPDATE player_rank_progress SET experience=(SELECT experience FROM player_rank_level_config WHERE `rank`=60) WHERE player_id=@player AND realm_id=@realm", ("@player",owner));
+        const string item = "reforge_crystal";
+        foreach (var (id,bp,qty) in new[] { ("equipment_50",2000,3), ("equipment_60",3000,4) })
+        {
+            var page = await SocialFixture.Get(client, Api);
+            var stage = page.GetProperty("stages").EnumerateArray().Single(s=>s.GetProperty("id").GetString()==id);
+            var path = Api+"/stages/"+id;
+            Assert.Equal(bp, stage.GetProperty("chanceRewards")[0].GetProperty("probabilityBp").GetInt32());
+            var detail = (await SocialFixture.Get(client, path)).GetProperty("stage");
+            Assert.Equal(qty, detail.GetProperty("chanceRewards")[0].GetProperty("quantity").GetInt32());
+            Assert.Empty(detail.GetProperty("fixedRewards").EnumerateArray());
+            long before = await f.Balance(owner,item);
+            var start = new { requestId=SocialFixture.Id(), heroInstanceIds=heroes };
+            var invite = await SocialFixture.Post(client,path+"/start",start);
+            string battle = invite.GetProperty("roomId").GetString()!;
+            var frozen = JsonSerializer.Deserialize<JsonElement>(await f.Text(
+                "SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id",("@id",battle))).GetProperty("rewards");
+            Assert.Equal(battle, (await SocialFixture.Post(client,path+"/start",start)).GetProperty("roomId").GetString());
+            var command = await Win(client,battle,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot"));
+            await SocialFixture.Post(client,Api+"/battles/"+battle+"/commands",command);
+            var loot = (await SocialFixture.Get(client,Api+"/battles/"+battle+"/result")).GetProperty("rewards");
+            Assert.True(JsonElement.DeepEquals(frozen,loot.GetProperty("materials")));
+            Assert.InRange(frozen.GetArrayLength(),0,1);
+            Assert.Equal(before+qty*frozen.GetArrayLength(),await f.Balance(owner,item));
+            before = await f.Balance(owner,item);
+            var sweep = new { requestId=SocialFixture.Id(), count=6, revision=page.GetProperty("revision").GetUInt64() };
+            var receipt = await PostWithBody(client,path+"/sweep",sweep);
+            Assert.True(JsonElement.DeepEquals(receipt,await PostWithBody(client,path+"/sweep",sweep)));
+            var rewards = receipt.GetProperty("rewards");
+            var materials = rewards.GetProperty("materials");
+            Assert.InRange(materials.GetArrayLength(),0,1);
+            int total = materials.GetArrayLength()==0 ? 0 : materials[0].GetProperty("quantity").GetInt32();
+            Assert.InRange(total,0,qty*sweep.count);
+            Assert.Equal(0,total%qty);
+            Assert.Equal(before+total,await f.Balance(owner,item));
+            AssertGearDrops(rewards.GetProperty("equipment"),sweep.count);
+        }
+    }
+
     /// <summary>无参数，返回 Task。验证同关重开或换关会中断旧战斗，仅清该关连胜，重复开局和迟到的旧指令不会另发奖励。</summary>
     [MySqlFact]
     public async Task SweepNewBattleInterruptsOnlyTheUnfinishedStage()

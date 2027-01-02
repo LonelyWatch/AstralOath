@@ -18,6 +18,37 @@ class CatalogTests(unittest.TestCase):
         mutate(self.catalog)
         self.assertTrue(validate(self.catalog), "Invalid catalog must be rejected")
 
+    # 验证装备专属判定与饰品保底相互独立。无参数，无返回值。
+    def test_crystals_are_rolled_only_in_two_equipment_stages(self):
+        rows = {s["id"]: s for s in self.catalog["stages"]}
+        self.assertEqual({"equipment_50", "equipment_60"}, {k for k, s in rows.items() if "chanceRewards" in s})
+        labels = {s["关卡ID"]: s["该类型实际奖励"] for s in stage_rows(self.catalog)}
+        for suffix, quantity, bp, fixed in [("50", 3, 2000, 4), ("60", 4, 3000, 8)]:
+            stage = rows["equipment_" + suffix]
+            self.assertEqual([], stage["fixedRewards"])
+            self.assertEqual([dict(id="reforge_crystal", quantity=quantity, probabilityBp=bp)], stage["chanceRewards"])
+            self.assertIn(f"{bp / 100:g}%概率获得星辉熔晶×{quantity}", labels[stage["id"]])
+            self.assertEqual([dict(id="reforge_crystal", quantity=fixed)], rows["accessory_" + suffix]["fixedRewards"])
+
+    # 无参数，无返回值。配置拒绝越界、叠发、非装备关和不合法的奖励。
+    def test_crystal_chance_rejects_malformed_or_duplicate_rewards(self):
+        valid = dict(id="reforge_crystal", quantity=3, probabilityBp=2000)
+        for stage_id, rewards, fixed in [
+                ("equipment_50", [], []),
+                ("equipment_50", [dict(valid, probabilityBp=0)], []),
+                ("equipment_50", [dict(valid, probabilityBp=10000)], []),
+                ("equipment_50", [dict(valid, quantity=10000001)], []),
+                ("equipment_60", [dict(valid, probabilityBp=10001)], []),
+                ("equipment_60", [dict(valid, quantity=0)], []),
+                ("equipment_60", [dict(valid, id="gold")], []),
+                ("equipment_60", [valid, valid], []),
+                ("equipment_50", [valid], [dict(id="reforge_crystal", quantity=4)]),
+                ("equipment_40", [valid], []), ("accessory_60", [valid], [])]:
+            config = copy.deepcopy(self.catalog)
+            stage = next(s for s in config["stages"] if s["id"] == stage_id)
+            stage.update(chanceRewards=rewards, fixedRewards=fixed)
+            self.assertTrue(validate(config), (stage_id, rewards, fixed))
+
     # self 为目录测试实例，返回 None。验证相同体力下材料关保持入门保底、正式档位收益严格递增。
     def test_material_stages_improve_on_the_starter_without_a_new_tie(self):
         for kind, unit in [
@@ -78,6 +109,7 @@ class CatalogTests(unittest.TestCase):
         for sample in (old, current):
             sample["rewardIdentities"] = [r for r in sample["rewardIdentities"] if r["id"] != "reforge_crystal"]
             for stage in sample["stages"]:
+                stage.pop("chanceRewards", None)
                 stage["fixedRewards"] = [r for r in stage["fixedRewards"] if r["id"] != "reforge_crystal"]
         self.assertTrue(validate(current))
         self.assertEqual([], validate(old, historical_types=True))

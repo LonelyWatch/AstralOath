@@ -400,7 +400,8 @@ namespace AstralOath.Client.Home
                 rect.sizeDelta = new Vector2(iw, ih) * Unit;
                 rect.anchoredPosition = Vector2.zero;
                 icon.preserveAspect = true;
-                icon.color = new Color(1, 1, 1, info ? .42f : unavailable ? .11f : 1);
+                // 锁图和底板由 PaintEquipmentLock 成对更新，重新排版仅调整其位置和尺寸。
+                if (key != "lock") icon.color = new Color(1, 1, 1, info ? .42f : unavailable ? .11f : 1);
             }
         }
 

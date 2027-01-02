@@ -132,7 +132,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             // 旧客户端仍会比较 sweepRank，最低账号等级代表无额外门槛。
             sweepRank=1,sweepRequiredWins=SweepRequiredWins,sweepLimit=SweepLimit,
             types=current.Catalog.Types,stages=current.Catalog.Stages.Select(s=>new{s.Id,s.TypeId,s.Difficulty,s.DisplayName,
-                s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.EquipmentDropTableId,
+                s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.ChanceRewards,s.EquipmentDropTableId,
                 unlocked=s.UnlockRank<=rank,battleAvailable=s.EnemyRef!=null && current.Enemies.Any(e=>e.Id==s.EnemyRef),
                 cleared=clearedStages.Contains(s.Id),recent=recent.Contains(s.Id),
                 sweepUnlocked=progress.GetValueOrDefault(s.Id).Unlocked,sweepStreak=progress.GetValueOrDefault(s.Id).Streak,
@@ -197,7 +197,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
                 int capacity=await EquipmentCapacity(db,tx,owner,ct);
                 await InventoryStore.RequireEquipmentRoom(db,tx,owner,capacity,drops.Length,ct);
             }
-            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,drops,
+            var rewards=RollMaterials(stage,1,RandomNumberGenerator.GetInt32);
+            var frozen=new DungeonFrozen(stage,allies,enemies,rewards,drops,
                 battle.FreezeMonsters(current.Monsters),cache.PresentationArchiveId);
             attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null,current.Revision);
             room=battle.Create(attempt.Id,attempt.Seed,allies,enemies,frozen.Monsters);
@@ -232,6 +233,26 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         var table=catalog.EquipmentDropTables.Single(t=>t.Id==stage.EquipmentDropTableId);
         return table.Rows.All(row=>type.EquipmentSelection!.Slots.All(slot=>type.EquipmentSelection.Sets.All(set=>
             DungeonEquipFactory.CanGenerate(row.ItemLevel,row.Grade,slot.Id,set.Id))));
+    }
+
+    /// <summary>stage 为已校验关卡，count 为实际挑战次数，draw 按给定上界生成独立的随机整数。
+    /// 返回可直接冻结或入账的材料。未命中不生成零数量条目，也不消耗装备和战斗的随机序列。</summary>
+    internal static DungeonReward[] RollMaterials(DungeonStage stage, int count, Func<int,int> draw)
+    {
+        if (stage.ChanceRewards is [var bonus])
+        {
+            int hits = 0;
+            for (int i = 0; i < count; i++)
+                if (draw(10000) < bonus.ProbabilityBp) hits++;
+            return hits == 0 ? [] : [new DungeonReward(bonus.Id, checked(hits * bonus.Quantity))];
+        }
+        if (count == 1) return stage.FixedRewards;
+        return stage.FixedRewards.Select(r =>
+        {
+            long quantity = (long)r.Quantity * count;
+            if (quantity > 1000000000) throw new EntryProblem(409,"resource_overflow");
+            return r with { Quantity = (int)quantity };
+        }).ToArray();
     }
 
     internal static EquipmentGrant[] FreezeEquipment(DungeonCatalog catalog,DungeonStage stage,ulong seed)

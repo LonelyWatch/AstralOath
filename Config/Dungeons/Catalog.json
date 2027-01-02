@@ -881,10 +881,12 @@
       "unlockRank": 50,
       "energyCost": 8,
       "accountExperience": 20000,
-      "fixedRewards": [
+      "fixedRewards": [],
+      "chanceRewards": [
         {
           "id": "reforge_crystal",
-          "quantity": 4
+          "quantity": 3,
+          "probabilityBp": 2000
         }
       ],
       "equipmentDropTableId": "drop_50",
@@ -898,10 +900,12 @@
       "unlockRank": 60,
       "energyCost": 8,
       "accountExperience": 25000,
-      "fixedRewards": [
+      "fixedRewards": [],
+      "chanceRewards": [
         {
           "id": "reforge_crystal",
-          "quantity": 8
+          "quantity": 4,
+          "probabilityBp": 3000
         }
       ],
       "equipmentDropTableId": "drop_60",

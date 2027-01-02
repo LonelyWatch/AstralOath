@@ -282,8 +282,9 @@ namespace AstralOath.Client.Tests
             private readonly BindingScope scope = new BindingScope(CancellationToken.None);
             private readonly EquipmentInventoryApi api;
             /// <summary>构建背包测试界面。capture 是渲染环境，transfer 指定候选装备是否已被占用，
-            /// sale 可指定售卖回执，batch 为真时提供同部位多选和锁定装备。构造完成后得到可释放的 Inventory 实例。</summary>
-            internal Inventory(Capture capture, bool transfer = false, SaleReceipt sale = null, bool batch = false)
+            /// sale 可指定售卖回执，batch 为真时提供同部位多选和锁定装备。wornLocked 为真时锁定已佩戴装备，
+            /// reused 为真时复用上次显示锁定底板的视图。构造完成后得到可释放的 Inventory 实例。</summary>
+            internal Inventory(Capture capture, bool transfer = false, SaleReceipt sale = null, bool batch = false, bool wornLocked = false, bool reused = false)
             {
                 Root = capture.Instantiate("HeroInventory");
                 // Keep the fixture focused on the production equipment page and its overlays.
@@ -295,6 +296,10 @@ namespace AstralOath.Client.Tests
                 var snapshot = new EquipmentInventorySnapshot { capacity = 500, used = 2, version = 1,
                     items = new[] { Item(3, hero: hero.instanceId), Item(15, "followup-candidate", transfer ? "donor" : null) }, materials = new EquipmentEnhancementBalances() };
                 JsonUtility.FromJsonOverwrite(@"{""saleGold"":25525,""salePowder"":396,""salePowderKind"":""ma_est1e""}", snapshot.items[1]);
+                snapshot.items[0].locked = wornLocked;
+                if (reused)
+                    map.Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane").Require<GameButton>("lock")
+                        .GetComponent<Image>().sprite = map.Require<Image>("artifactDetailSkillActive").sprite;
                 // 无模拟传输时禁止任何网络请求。
                 api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
                     _ => sale == null ? throw new InvalidOperationException("Network is forbidden in this offline Canvas fixture.") :
@@ -594,6 +599,59 @@ namespace AstralOath.Client.Tests
             Assert.That(manage.GetComponent<BindingMap>().Require<GameText>("label").text, Is.EqualTo("管理"));
             Assert.That(bag.Require<GameText>("capacity").text, Is.EqualTo("2/500"));
             Assert.That(dialog.activeSelf, Is.False);
+        }
+
+        // 无参数，返回 IEnumerator。依次验证已锁装备、背包重排与未锁装备，确认锁与按钮底色始终可区分。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator LockedEquipmentGlyphContrastsAfterLayoutAndSelection()
+        {
+            using var capture = new Capture();
+            using var inventory = new Inventory(capture, wornLocked:true);
+            var root = inventory.Root.GetComponent<BindingMap>();
+            var popup = inventory.Single.Require<BindingMap>("popupItem");
+            yield return Visible(inventory.Single.Require<GameObject>("popup"));
+            void Check(BindingMap pane, bool locked, string frame)
+            {
+                capture.Frame(frame);
+                var control = pane.Require<GameButton>("lock");
+                var glyph = control.transform.Find("Icon").GetComponent<Image>();
+                Assert.That(control.IsInteractable(), Is.True);
+                Assert.That(glyph.isActiveAndEnabled, Is.True);
+                Assert.That(glyph.sprite, Is.SameAs(root.Require<Image>(locked ? "artifactLockOn" : "artifactLockOff").sprite));
+                Assert.That(glyph.color, Is.EqualTo(locked ? Color.black : Color.white), frame);
+            }
+            Check(popup, true, "lock-worn");
+            inventory.Bag();
+            var bag = root.Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", Hidden).Invoke(view, new object[] { inventory.Root });
+            view.Validate();
+            var rows = bag.Require<ScrollRect>("items").content.GetComponentsInChildren<BindingMap>();
+            void Select(string id) => rows.First(row => row.name == NodeLabel.Format(id)).Require<GameButton>("select").onClick.Invoke();
+            Select("followup-current");
+            Canvas.ForceUpdateCanvases();
+            Call(view, "LayoutBagPage");
+            Check(bag, true, "lock-bag");
+            Select("followup-candidate");
+            Check(bag, false, "unlock-bag");
+            inventory.Worn();
+            yield return Visible(inventory.Single.Require<GameObject>("popup"));
+            Check(popup, true, "lock-reopened");
+        }
+
+        // 背包停在锁定装备时再次绑定同一页面，未锁装备应恢复开锁白字与深色按钮。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator UnlockedEquipmentRestoresDarkPlateOnReboundInventory()
+        {
+            using var capture = new Capture();
+            using var inventory = new Inventory(capture, reused:true);
+            var popup = inventory.Single.Require<BindingMap>("popupItem");
+            yield return Visible(inventory.Single.Require<GameObject>("popup"));
+            capture.Frame("lock-rebound");
+            var button = popup.Require<GameButton>("lock");
+            Assert.That(button.GetComponent<Image>().sprite, Is.SameAs(popup.Require<GameButton>("share").GetComponent<Image>().sprite));
+            Assert.That(button.transform.Find("Icon").GetComponent<Image>().color, Is.EqualTo(Color.white));
         }
 
         [UnityTest, Timeout(30000)]

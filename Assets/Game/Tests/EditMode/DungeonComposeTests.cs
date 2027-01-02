@@ -36,7 +36,7 @@ namespace AstralOath.Client.Tests
             var copy=(ILocaleService)Activator.CreateInstance(type.GetNestedType("DungeonCopy",BindingFlags.NonPublic),new MissingArenaCopy(),labels);
             var make=type.GetMethod("DungeonMaterialNotice",BindingFlags.Static|BindingFlags.NonPublic);
             Assert.NotNull(make);
-            foreach (var key in new[]{"lesserCharm","greaterCharm","epicCharm","gold"})
+            foreach (var key in new[]{"lesserCharm","greaterCharm","epicCharm","gold","reforge_crystal"})
             {
                 var grant=new DungeonItemDto{id=key,quantity=key=="gold"?96000:23};
                 var item=(RewardNoticeBinder.Item)make.Invoke(null,new object[]{grant,art,copy});
@@ -48,7 +48,14 @@ namespace AstralOath.Client.Tests
                 if (key=="gold") continue;
                 Assert.That(item.Kind,Is.EqualTo(RewardItemText.Kind(key)));
                 Assert.That(item.Description,Is.EqualTo(RewardItemText.Description(key)));
-                StringAssert.Contains("神器",item.Description);
+                if (key == "reforge_crystal")
+                {
+                    Assert.That(item.Name, Is.EqualTo("星辉熔晶"));
+                    Assert.That(item.Frame, Is.Not.Null.And.SameAs(art.Frame("quality5")));
+                    Assert.That(item.Icon, Is.Not.Null);
+                    StringAssert.Contains("重铸", item.Description);
+                }
+                else StringAssert.Contains("神器",item.Description);
             }
         }
 

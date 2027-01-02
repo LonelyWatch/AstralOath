@@ -116,6 +116,35 @@ namespace AstralOath.Client.Tests
             yield return null;
         }
 
+        // tier（int）为装备本的难度。返回 IEnumerator，在备战和首领攻略中核实掉率、数量及真实图标。
+        [UnityTest]
+        public IEnumerator ReforgeChanceUsesTheCatalogOnBothRewardSurfaces([Values(6, 7)] int tier)
+        {
+            using var fixture = new Fixture();
+            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(new
+            {
+                id = tier == 6 ? "equipment_50" : "equipment_60", typeId = "equipment", difficulty = tier, displayName = "难度" + tier,
+                fixedRewards = Array.Empty<object>(), unlocked = true, battleAvailable = true, energyCost = 8,
+                chanceRewards = new[] { new { id = "reforge_crystal", quantity = tier == 6 ? 3 : 4, probabilityBp = tier == 6 ? 2000 : 3000 } }
+            });
+            var stage = Newtonsoft.Json.JsonConvert.DeserializeObject<DungeonStageDto>(json);
+            yield return Await(fixture.Open(stage));
+            foreach (bool guide in new[] { false, true })
+            {
+                var tile = fixture.Reward(guide).Require<BindingMap>("item");
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(tile.Require<Image>("icon").sprite, Is.Not.Null.And.SameAs(art.Material("reforge_crystal")));
+                Assert.That(tile.Require<Image>("frame").sprite, Is.SameAs(art.Frame("quality5")));
+                Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo(tier == 6 ? "3" : "4"));
+                var rate = tile.Require<GameText>("caption");
+                Assert.That(rate.gameObject.activeInHierarchy && !rate.raycastTarget, Is.True);
+                Assert.That(rate.text, Is.EqualTo(tier == 6 ? "20%" : "30%"));
+                UiProof.Save(tile.GetComponentInParent<Canvas>().rootCanvas, Environment.GetEnvironmentVariable("ASTRAL_REFORGE_CHANCE_DIR"),
+                    (guide ? "Guide" : "Ready") + tier, 1920, 1080);
+            }
+        }
+
         // 无参数。返回 IEnumerator，确认短按物品不触发长按提示后结束。
         [UnityTest]
         public IEnumerator AShortTapDoesNotRequestTheHoldTooltip()
@@ -132,6 +161,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(fixture.Inspections, Is.Zero, "A reward tap must not open the long-press tooltip.");
                 var tile = row.Require<BindingMap>("item");
                 Assert.That(tile.Require<GameText>("quantity").text, Is.EqualTo("10,000"));
+                Assert.That(tile.Require<GameText>("caption").gameObject.activeInHierarchy, Is.False);
                 Assert.That(tile.Require<Image>("frame").sprite, Is.Not.Null);
             }
         }
@@ -204,8 +234,8 @@ namespace AstralOath.Client.Tests
             public BindingScope InspectionScope;
             public Func<BindingScope, Task> Inspect = _ => Task.CompletedTask;
 
-            // 无参数。返回 Task，完成时副本入口和测试物品已就绪。
-            public async Task Open()
+            // custom（DungeonStageDto）可替换默认金币关卡。返回 Task，完成时副本入口和测试物品已就绪。
+            public async Task Open(DungeonStageDto custom = null)
             {
                 root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var scaler = root.GetComponent<CanvasScaler>();
@@ -218,12 +248,14 @@ namespace AstralOath.Client.Tests
                 }
                 var instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ReadyPath), root.transform, false);
                 page = instance.GetComponent<BindingMap>();
-                var stage = new DungeonStageDto { id = "gold_1", typeId = "gold", displayName = "Fixture", energyCost = 4, unlocked = true, battleAvailable = true, unlockRank = 1,
+                var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+                var stage = custom ?? new DungeonStageDto { id = "gold_1", typeId = "gold", displayName = "Fixture", energyCost = 4, unlocked = true, battleAvailable = true, unlockRank = 1,
                     fixedRewards = new[] { new DungeonItemDto { id = "gold", quantity = 10000 } } };
                 var squads = new DungeonSquadsDto { selectedSquad = 1, squads = new[] { new DungeonSquadDto { number = 1, name = "One", heroInstanceIds = new[] { "a", "", "", "" } } } };
                 var services = new DungeonUiServices
                 {
-                    ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 10, energy = 100, stages = new[] { stage } }),
+                    RewardIcon = art.Material, RewardFrame = art.FrameForItem,
+                    ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 70, energy = 100, stages = new[] { stage } }),
                     ReadHeroes = _ => Task.FromResult(new[] { new DungeonHeroDto { instanceId = "a", templateId = "c1001", name = "Hero", level = 1, stars = 3 } }),
                     ReadSquads = _ => Task.FromResult(squads), ReadEnemies = (_, __) => Task.FromResult(new[] { new DungeonEnemyDto { id = "boss", name = "Boss", level = 1, isBoss = true } }),
                     SelectSquad = (_, __) => Task.FromResult(squads), SaveSquad = (_, __) => Task.FromResult(squads),

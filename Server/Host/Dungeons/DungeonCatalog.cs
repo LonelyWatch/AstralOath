@@ -8,13 +8,15 @@ using AstralOath.Shared.Battle;
 namespace AstralOath.Server.Dungeons;
 
 internal sealed record DungeonReward(string Id, int Quantity);
+internal sealed record DungeonChanceReward(string Id, int Quantity, int ProbabilityBp);
 internal sealed record DungeonWeight(string Id, int WeightBp);
 internal sealed record DungeonSelection(string Mode, DungeonWeight[] Slots, DungeonWeight[] Sets);
 internal sealed record DungeonType(string Id, string DisplayName, DungeonSelection? EquipmentSelection);
 internal sealed record DungeonDrop(int ItemLevel, string Grade, int ProbabilityBp);
 internal sealed record DungeonDropTable(string Id, DungeonDrop[] Rows);
 internal sealed record DungeonStage(string Id, string TypeId, int Difficulty, string DisplayName, int UnlockRank,
-    int EnergyCost, long AccountExperience, DungeonReward[] FixedRewards, string? EquipmentDropTableId, string? EnemyRef);
+    int EnergyCost, long AccountExperience, DungeonReward[] FixedRewards, string? EquipmentDropTableId, string? EnemyRef,
+    DungeonChanceReward[]? ChanceRewards = null);
 
 internal sealed class DungeonCatalog
 {
@@ -80,11 +82,18 @@ internal sealed class DungeonCatalog
                 if(string.IsNullOrWhiteSpace(stage.DisplayName) ||
                     stage.EnergyCost is <1 or >1000000 || stage.AccountExperience is <1 or >1000000000 ||
                     stage.FixedRewards==null || (stage.EnemyRef!=null && !Key(stage.EnemyRef))) throw Invalid();
+                if (stage.ChanceRewards != null &&
+                    (type != "equipment" || (stage.Id, stage.Difficulty) is not (("equipment_50", 6) or ("equipment_60", 7)) ||
+                     stage.FixedRewards.Length != 0 || stage.ChanceRewards is not
+                         [{ Id: Inventory.EquipmentReforge.Material, Quantity: >= 1 and <= 10000000, ProbabilityBp: >= 1 and < 10000 }]))
+                    throw Invalid();
                 if(type is "equipment" or "accessory")
                 {
                     if (stage.EquipmentDropTableId == null || !drops.TryGetValue(stage.EquipmentDropTableId, out var drop)) throw Invalid();
-                    if (stage.FixedRewards.Length != 0 && (stage.FixedRewards is not [{ Id: Inventory.EquipmentReforge.Material, Quantity: >= 1 and <= 1000000000 }] ||
-                        !drop.Rows.Any(row => row.ItemLevel == 85 && row.ProbabilityBp > 0))) throw Invalid();
+                    if (stage.FixedRewards.Length != 0 &&
+                        stage.FixedRewards is not [{ Id: Inventory.EquipmentReforge.Material, Quantity: >= 1 and <= 1000000000 }]) throw Invalid();
+                    if ((stage.FixedRewards.Length != 0 || stage.ChanceRewards != null) &&
+                        !drop.Rows.Any(row => row.ItemLevel == 85 && row.ProbabilityBp > 0)) throw Invalid();
                 }
                 else if(stage.EquipmentDropTableId!=null || stage.FixedRewards.Length is <1 or >3 ||
                     stage.FixedRewards.Any(r=>r==null || !Families[type].Contains(r.Id) || r.Quantity is <1 or >1000000000) ||

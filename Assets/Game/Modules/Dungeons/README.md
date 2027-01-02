@@ -1,5 +1,9 @@
 # Dungeons
 
+## 装备副本重铸材料
+
+备战与首领攻略根据关卡目录的 `chanceRewards` 显示星辉熔晶。物品上沿为掉落概率，下沿为单次命中数量。当前难度 6 为 20% 获得 3 颗，难度 7 为 30% 获得 4 颗。固定奖励和旧目录不显示概率。结算及扫荡只读取实际奖励，长按仍查看当前持有量。测试见 [备战和攻略](../../Tests/PlayMode/DungeonItemHoldTests.cs)、[战斗结算](../../Tests/EditMode/DungeonRewardTests.cs) 和 [扫荡](../../Tests/EditMode/DungeonComposeTests.cs)。
+
 ## 神器强化石与金币副本
 
 「强化石」依次列出装备、饰品、神器。仅当服务端目录含 `artifact_stone` 时开放第三个入口。目录回包插入新卡时，保留玩家已手动滚动的位置。尚未滚动时会让返回的关卡类型完整可见。

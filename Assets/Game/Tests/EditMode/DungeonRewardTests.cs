@@ -73,16 +73,24 @@ namespace AstralOath.Client.Tests
                 {
                     new DungeonItemDto { id = "gold", quantity = 300000 },
                     new DungeonItemDto { id = "equipment", instanceId = "gear", quantity = 1, itemLevel = 85 },
-                    new DungeonItemDto { id = "ma_est2e", quantity = 1 }
+                    new DungeonItemDto { id = "ma_est2e", quantity = 1 },
+                    new DungeonItemDto { id = "reforge_crystal", quantity = 4 }
                 }};
-                var services = new DungeonUiServices { CanSellReward = _ => true, SellRewards = (_, __) => Task.FromResult(true) };
+                var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+                var services = new DungeonUiServices { RewardIcon = art.Material, RewardFrame = art.FrameForItem,
+                    CanSellReward = _ => true, SellRewards = (_, __) => Task.FromResult(true) };
                 var opening = new DungeonRewardBinder(new DungeonReward(map), new Locale(), services, () => Task.CompletedTask)
                     .OpenAsync(owner, result);
                 while (!opening.IsCompleted) yield return null;
                 opening.GetAwaiter().GetResult();
                 var rows = map.Require<ScrollRect>("rewardScroll").content.Cast<Transform>()
                     .Where(t => t.gameObject.activeSelf).Select(t => t.GetComponent<BindingMap>()).ToArray();
-                Assert.That(rows.Length, Is.EqualTo(3));
+                Assert.That(rows.Length, Is.EqualTo(4));
+                var crystal = rows[3].Require<BindingMap>("item");
+                Assert.That(crystal.Require<Image>("icon").sprite, Is.Not.Null.And.SameAs(art.Material("reforge_crystal")));
+                Assert.That(crystal.Require<Image>("frame").sprite, Is.Not.Null.And.SameAs(art.Frame("quality5")));
+                Assert.That(crystal.Require<GameText>("quantity").text, Is.EqualTo("4"));
+                Assert.That(crystal.Require<GameText>("caption").text, Is.Empty);
                 Assert.That(rows[0].Require<BindingMap>("item").Require<GameText>("quantity").text, Is.EqualTo("300,000"));
                 Assert.That(rows[2].Require<BindingMap>("item").Require<GameText>("quantity").text, Is.EqualTo("1"));
                 Assert.That(rows[1].Require<GameText>("level").text, Is.EqualTo("85"));

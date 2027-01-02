@@ -1,5 +1,9 @@
 # 副本校验与仿真
 
+## 装备熔晶增量
+
+用 `python -B Tools/Dungeons/BuildSeed.py --reforge-upgrade --output .artifacts/DungeonValidation/107ReforgeChance.sql` 导出[装备熔晶迁移](../../Server/Host/Foundation/Migrations/107ReforgeChance.sql)。生成器对照 105 的作者目录，校验此次仅改变装备本两档奖励。导出历史迁移时恢复原始固定奖励与配置摘要。运行 `python -B Tools/Dungeons/Simulate.py --mode stages` 检查各档奖励和触发概率。
+
 ## 神器强化石与金币升级
 
 运行 `python -B Tools/Dungeons/BuildSeed.py --artifact-upgrade --output .artifacts/105ArtifactGold.sql`，与[已登记迁移](../../Server/Host/Foundation/Migrations/105ArtifactGold.sql)逐字节比对。此脚本只导出 SQL。升级时锁定第一次生效的区服配置修订号，按原有金币数值翻倍，追加独立的神器强化石关卡与敌阵。验证命令包括 `TestCatalog.py`、`TestEnemies.py`、`TestArtifact.py`。历史迁移通过各自的原始目录投影复建，禁止用新目录覆盖旧迁移。

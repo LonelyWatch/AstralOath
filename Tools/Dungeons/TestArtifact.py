@@ -28,6 +28,23 @@ class ArtifactSeedTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 seed.write_seed(target, stat_upgrade=True, artifact_upgrade=True)
 
+    # 无参数，返回 None。检查装备熔晶独立迁移只携带二档配置，并可与历史副本迁移分别复建。
+    def test_crystal_upgrade_carries_the_two_default_tables_only(self):
+        folder = ROOT / ".artifacts" / "DungeonValidation"
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder) as temp:
+            target = Path(temp) / "107ReforgeChance.sql"
+            info = seed.write_seed(target, reforge_upgrade=True)
+            self.assertTrue(info["reforgeUpgrade"])
+            installed = ROOT / "Server/Host/Foundation/Migrations" / target.name
+            self.assertEqual(installed.read_text("ascii"), target.read_text("ascii"))
+            changes, = seed.migration_documents(target.name)
+            stages = {s["id"]: s for s in read_json(CATALOG)["stages"]}
+            self.assertEqual([[key, n, [dict(id="reforge_crystal", quantity=qty)], stages[key]["chanceRewards"]]
+                              for key, n, qty in [("equipment_50", 6, 4), ("equipment_60", 7, 8)]], changes)
+            with self.assertRaises(ValueError):
+                seed.write_seed(target, reforge_upgrade=True, artifact_upgrade=True)
+
     # 无参数，返回 None。超出本次评审范围的来源变更须被拒绝。
     def test_other_existing_changes_do_not_hide_inside_patch(self):
         catalog = read_json(CATALOG)

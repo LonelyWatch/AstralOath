@@ -36,6 +36,7 @@ def legacy_dungeons(catalog, enemies):
                 reward["quantity"] //= 2
     source["rewardIdentities"] = [r for r in source["rewardIdentities"] if r["family"] not in ("artifact_stone", "reforge")]
     for stage in source["stages"]:
+        stage.pop("chanceRewards", None)
         if stage["typeId"] in ("equipment", "accessory") and stage["fixedRewards"] in (
                 [{"id": "reforge_crystal", "quantity": 4}], [{"id": "reforge_crystal", "quantity": 8}]):
             stage["fixedRewards"] = []
@@ -633,6 +634,57 @@ WHERE rollout.realm_id='undying-memory' AND rollout.first_double_revision=0;
 """
 
 
+# catalog 是当前目录字典。返回 105 的作者目录，保留当时的固定熔晶数量以复核文件摘要。
+def before_reforge_chance(catalog):
+    previous = copy.deepcopy(catalog)
+    for stage in previous["stages"]:
+        if stage.pop("chanceRewards", None):
+            stage["fixedRewards"] = [{"id": "reforge_crystal", "quantity": {6: 4, 7: 8}[stage["difficulty"]]}]
+    return previous
+
+
+# catalog、enemies、monsters 为完整副本及怪物字典。返回 str，仅改目标关卡的默认奖励，已经开场的奖励保留原值。
+def render_reforge_upgrade(catalog, enemies, monsters):
+    encoded_documents(catalog, enemies, dungeon_registry(monsters))
+    old = before_reforge_chance(catalog)
+    if document_digest(old) != (ROOT / "Server/Host/Foundation/Migrations/105ArtifactGold.sql").read_text("ascii").splitlines()[0].split()[-1]:
+        raise ValueError("Unexpected changes beyond the two equipment reward tables.")
+    changes = [[s["id"], s["difficulty"], prev["fixedRewards"], s["chanceRewards"]]
+               for s, prev in zip(catalog["stages"], old["stages"], strict=True) if s.get("chanceRewards")]
+    if len(changes) != 2:
+        raise ValueError("Expected two equipment chance rewards.")
+    encoded = json.dumps(changes, sort_keys=True, separators=(",", ":")).encode().hex().upper()
+    return f"""UPDATE dungeon_config AS dest
+JOIN (
+    SELECT src.realm_id, src.revision, s.pos,
+        COUNT(p.stage_id) OVER (PARTITION BY src.realm_id) AS changed,
+        JSON_ARRAYAGG(CASE WHEN p.stage_id IS NULL THEN s.stage ELSE
+            JSON_SET(s.stage,'$.fixedRewards',JSON_ARRAY(),'$.chanceRewards',p.bonus) END)
+            OVER (PARTITION BY src.realm_id ORDER BY s.pos
+                  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS stages
+    FROM dungeon_config AS src
+    JOIN JSON_TABLE(src.catalog,'$.stages[*]' COLUMNS(
+        pos FOR ORDINALITY, stage JSON PATH '$', stage_id VARCHAR(80) PATH '$.id',
+        kind VARCHAR(80) PATH '$.typeId', difficulty INT PATH '$.difficulty',
+        rewards JSON PATH '$.fixedRewards')) AS s ON TRUE
+    LEFT JOIN JSON_TABLE(CAST(CONVERT(0x{encoded} USING utf8mb4) AS JSON),'$[*]' COLUMNS(
+        stage_id VARCHAR(80) PATH '$[0]', difficulty INT PATH '$[1]',
+        old_fixed JSON PATH '$[2]', bonus JSON PATH '$[3]')) AS p
+        ON BINARY s.stage_id=BINARY p.stage_id AND BINARY s.kind='equipment' AND s.difficulty=p.difficulty
+        AND (s.rewards=JSON_ARRAY() OR s.rewards=p.old_fixed)
+        AND JSON_CONTAINS_PATH(s.stage,'one','$.chanceRewards')=0
+    WHERE src.realm_id='undying-memory'
+) AS patch ON dest.realm_id=patch.realm_id AND dest.revision=patch.revision AND patch.pos=1
+SET dest.catalog=JSON_SET(dest.catalog,'$.stages',patch.stages,
+    '$.rewardIdentities',IF(JSON_CONTAINS(dest.catalog,JSON_OBJECT('id','reforge_crystal'),'$.rewardIdentities'),
+        JSON_EXTRACT(dest.catalog,'$.rewardIdentities'),
+        JSON_ARRAY_APPEND(JSON_EXTRACT(dest.catalog,'$.rewardIdentities'),'$',
+            JSON_OBJECT('id','reforge_crystal','family','reforge','tier',NULL)))),
+    dest.revision=patch.revision+1
+WHERE patch.changed>0;
+"""
+
+
 def checked_output(path):
     """Only repository artifacts, or an explicit absolute D-drive output on Windows."""
     path = Path(path)
@@ -661,8 +713,8 @@ def checked_output(path):
 
 
 # output 为制品输出路径，互斥的 *_upgrade 布尔参数指定增量，默认生成完整种子。返回 dict，含路径、模式和摘要。
-def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False, reward_upgrade=False, stat_upgrade=False, artifact_upgrade=False):
-    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade, reward_upgrade, stat_upgrade, artifact_upgrade)) > 1:
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False, set_upgrade=False, starter_upgrade=False, xp_upgrade=False, boss_upgrade=False, reward_upgrade=False, stat_upgrade=False, artifact_upgrade=False, reforge_upgrade=False):
+    if sum((wave_upgrade, balance_upgrade, level_upgrade, set_upgrade, starter_upgrade, xp_upgrade, boss_upgrade, reward_upgrade, stat_upgrade, artifact_upgrade, reforge_upgrade)) > 1:
         raise ValueError("Choose only one upgrade mode.")
     output = checked_output(output)
     documents, pins = [], []
@@ -684,7 +736,10 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
         pins[0] = document_digest(documents[0])
     if boss_upgrade or reward_upgrade:
         pins[1] = document_digest(boosted_roster(documents[0], monsters))
-    render = (render_artifact_upgrade if artifact_upgrade else render_stat_upgrade if stat_upgrade else render_reward_upgrade if reward_upgrade else render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
+    if artifact_upgrade:
+        documents[0] = before_reforge_chance(documents[0])
+        pins[0] = document_digest(documents[0])
+    render = (render_reforge_upgrade if reforge_upgrade else render_artifact_upgrade if artifact_upgrade else render_stat_upgrade if stat_upgrade else render_reward_upgrade if reward_upgrade else render_boss_upgrade if boss_upgrade else render_xp_upgrade if xp_upgrade else render_starter_upgrade if starter_upgrade else render_set_upgrade if set_upgrade else render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
               else render_wave_upgrade if wave_upgrade else render_seed)
     if level_upgrade or set_upgrade or starter_upgrade or xp_upgrade:
         documents[1], monsters = historical_roster(*documents, monsters)
@@ -711,7 +766,7 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgra
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
             "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,"setUpgrade":set_upgrade,"starterUpgrade":starter_upgrade,"xpUpgrade":xp_upgrade,
-            "bossUpgrade":boss_upgrade, "rewardUpgrade":reward_upgrade, "statUpgrade":stat_upgrade, "artifactUpgrade":artifact_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
+            "bossUpgrade":boss_upgrade, "rewardUpgrade":reward_upgrade, "statUpgrade":stat_upgrade, "artifactUpgrade":artifact_upgrade, "reforgeUpgrade":reforge_upgrade, "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
 # 无参数，解析命令行指定的导出目标和迁移模式。返回 int，0 为成功，1 为配置或输出异常。
@@ -719,6 +774,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Explicit ASCII .artifacts or absolute D-drive output; never a product migration")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--reforge-upgrade', action='store_true', help='Replace only the two default equipment crystal rewards.')
     mode.add_argument('--artifact-upgrade', action='store_true', help='Append artifact charm stages and double gold in one guarded upgrade.')
     mode.add_argument('--stat-upgrade', action='store_true', help='Restore default dungeon stats and summon anchors without changing overrides.')
     mode.add_argument('--reward-upgrade',action='store_true',help='Update low-tier material stages still granting original rewards.')
@@ -731,7 +787,7 @@ def main():
     mode.add_argument('--starter-upgrade',action='store_true',help='Append the seven starter stages without replacing the original tiers.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade, reward_upgrade=args.reward_upgrade, stat_upgrade=args.stat_upgrade, artifact_upgrade=args.artifact_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade, set_upgrade=args.set_upgrade, starter_upgrade=args.starter_upgrade, xp_upgrade=args.xp_upgrade, boss_upgrade=args.boss_upgrade, reward_upgrade=args.reward_upgrade, stat_upgrade=args.stat_upgrade, artifact_upgrade=args.artifact_upgrade, reforge_upgrade=args.reforge_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:
