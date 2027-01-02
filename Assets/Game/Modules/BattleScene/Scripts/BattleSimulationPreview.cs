@@ -2857,13 +2857,13 @@ namespace AstralOath.Client.BattleScene
                 if (death.StatusOpacity <= 0f && marker.activeSelf) marker.SetActive(false);
                 if (death.IsComplete) slot.gameObject.SetActive(false);
             }
-            // progress 为 float 金光层播放比例。返回 void，先起光，再显示血条，人物在白光峰值前后渐显。
+            // progress 为 float 金光层播放比例。返回 void，先起光，再显示血条，白光收窄时人物渐显。
             public void SetRevivalProgress(float progress)
             {
                 float opacity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.16f, .33f, progress));
                 if (markerGroup) markerGroup.alpha = originalMarkerAlpha * opacity;
                 if (opacity >= 1f) SetDefeatProjection(false);
-                death?.SetRevivalOpacity(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.34f, .6f, progress)));
+                death?.SetRevivalProgress(progress);
             }
 
             private void PrepareDeath()

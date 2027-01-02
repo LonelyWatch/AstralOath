@@ -117,18 +117,24 @@ namespace AstralOath.Client.BattleScene
                 bones[name] = new JObject { ["scale"] = scales, ["translate"] = positions };
                 tracks[name] = new JObject { ["color"] = colors };
             }
-            // 脚底余光晚于光柱熄灭。白芯先从脚下收起，外沿随后上移。
-            Light("flash5", (0f, .8f, .14f, 0f, "FFF5C900"), (.055f, 3.4f, .6f, 0f, "FFFBDFFF"),
-                (.32f, 4.7f, 1f, 0f, "FFF6BEFF"), (.74f, 4f, .66f, 0f, "FFE380FF"), (1.17f, 1.4f, .2f, 0f, "FFD06000"));
-            // 神圣牺牲实战约 01:58.2，窄柱先横向扩光，随后收回竖光。借用已隔离的羽翼光斑槽，不能持续盖住显形动作。
-            Light("flash4", (0f, 1f, 1f, 220f, "FFF6E000"), (.24f, 3f, 4f, 220f, "FFF6E000"),
-                (.36f, 12f, 8.4f, 220f, "FFF5C1E8"), (.46f, 7f, 6f, 235f, "FFDD8938"), (.52f, 4f, 4f, 260f, "FFCC7200"));
-            Light("flash8", (0f, 4f, .1f, 0f, "FFDA6400"), (.09f, 11f, 2f, 0f, "FFE589B0"),
-                (.22f, 25f, 11f, 0f, "FFE385D0"), (.36f, 96f, 8f, 0f, "FFCD63EE"),
-                (.48f, 44f, 11f, 0f, "FFD16EC0"), (.60f, 29f, 10f, 55f, "FFDD7478"), (.84f, 9f, 9f, 480f, "FFD96600"));
-            Light("flash7", (0f, 2f, .1f, 0f, "FFFFFF00"), (.06f, 5f, .25f, 0f, "FFFFFF12"), (.16f, 13f, 9f, 0f, "FFFFFAFF"),
-                (.25f, 31f, 12f, 0f, "FFFFFFFF"), (.36f, 73f, 8f, 0f, "FFFFFFFF"), (.47f, 33f, 12f, 28f, "FFFFFAFA"),
-                (.6f, 15f, 9f, 500f, "FFF9D0A0"), (.76f, 5f, 8f, 840f, "FFF9D000"));
+            // 脚下扁光先亮后灭。独立的低位光斑托住细光下端，给主光柱一个贴地的圆底。
+            Light("flash5", (0f, 1f, .14f, 0f, "FFF5C900"), (.055f, 4f, .72f, 0f, "FFFBDFFF"),
+                (.21f, 5.4f, 1.1f, 0f, "FFFADFFF"), (.36f, 8.2f, 1.6f, 0f, "FFF3C3FF"),
+                (.5f, 5.7f, 1.1f, 0f, "FFE585FF"), (.74f, 4f, .66f, 0f, "FFD469BD"), (1.17f, 1.4f, .2f, 0f, "FFD06000"));
+            Light("flash6", (0f, 1f, .5f, 40f, "FFF6CE00"), (.16f, 4.5f, 1.7f, 45f, "FFF6CEC0"),
+                (.25f, 6.8f, 2.2f, 48f, "FFF8DCFF"), (.36f, 10.6f, 3.2f, 64f, "FFF8DBFF"),
+                (.47f, 6.6f, 2.5f, 60f, "FFEAAAE8"), (.62f, 5.4f, 2.2f, 75f, "FFD2618C"), (.76f, 3f, 2f, 115f, "FFC65C00"));
+            // 神圣牺牲实战 01:58.22 至 01:59.40，白芯先收，金边在人物显形时仍亮，最后向上淡出。
+            Light("flash4", (0f, 1f, 1f, 205f, "FFF6E000"), (.22f, 5f, 4f, 205f, "FFF6E030"),
+                (.36f, 11.3f, 7.8f, 205f, "FFECABE8"), (.47f, 9.8f, 6.8f, 235f, "FFCF6DBF"),
+                (.58f, 8.8f, 6.8f, 300f, "FFBF589B"), (.74f, 6f, 5f, 390f, "FFCC683A"), (.87f, 4f, 4f, 420f, "FFE88500"));
+            Light("flash8", (0f, 4f, .1f, 0f, "FFDA6400"), (.09f, 14f, 2f, 0f, "FFE589B0"),
+                (.22f, 50f, 11f, 0f, "FFD06CDA"), (.36f, 106f, 10.5f, 0f, "FFBC4CF8"),
+                (.47f, 62f, 11f, 0f, "FFBE4FED"), (.58f, 51f, 10f, 28f, "FFC553CB"),
+                (.72f, 41f, 9f, 125f, "FFD36B68"), (.89f, 20f, 8f, 420f, "FFD96600"));
+            Light("flash7", (0f, 2f, .1f, 0f, "FFFFFF00"), (.06f, 5f, .25f, 0f, "FFFFFF12"), (.16f, 28f, 9f, 0f, "FFFFFAFF"),
+                (.25f, 51f, 11f, 0f, "FFFFFFFF"), (.36f, 80f, 10.5f, 0f, "FFFFFFFF"), (.47f, 44f, 11f, 12f, "FFFFF5FF"),
+                (.55f, 35f, 10f, 145f, "FFF7D4DA"), (.67f, 24f, 9f, 400f, "FFF3C57A"), (.79f, 10f, 8f, 780f, "FFF9D000"));
             return doc.ToString(Newtonsoft.Json.Formatting.None);
         }
 

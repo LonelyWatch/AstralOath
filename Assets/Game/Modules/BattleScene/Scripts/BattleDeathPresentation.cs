@@ -11,6 +11,9 @@ namespace AstralOath.Client.BattleScene
     {
         private static readonly int Brightness = Shader.PropertyToID("_PresentationBrightness");
         private static readonly int Opacity = Shader.PropertyToID("_PresentationOpacity");
+        private static readonly int Tint = Shader.PropertyToID("_PresentationTint");
+        private Vector4[] revivalTints;
+        private bool lit;
         private const float SilhouetteBrightness = .014f;
         private const float MaximumBurstOverlap = .075f;
         private readonly Renderer[] renderers;
@@ -136,13 +139,17 @@ namespace AstralOath.Client.BattleScene
             if (found) effects.transform.position = bounds.center;
         }
 
-        // opacity 为 float 复活显形比例。返回 void，用本体及脚底阴影原始透明度同步显形，保留已有材质属性。
-        internal void SetRevivalOpacity(float opacity)
+        // progress 为 float 复活光效进度。返回 void，先显形，暖光退去后还原脚下阴影和本体着色。
+        internal void SetRevivalProgress(float progress)
         {
-            if (!disposed && !started) Apply(1f, opacity);
+            if (disposed || started) return;
+            float opacity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.34f, .6f, progress));
+            float warmth = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.44f, .74f, progress));
+            Apply(1f, opacity, opacity > 0f ? warmth : 0f);
         }
 
-        private void Apply(float brightness, float opacity)
+        // brightness、opacity 为 float 本体明暗和透明度，warmth 为 float 复活余光强度。返回 void，保留其余材质参数。
+        private void Apply(float brightness, float opacity, float warmth = 0f)
         {
             for (int i = 0; i < renderers.Length; i++)
             {
@@ -150,9 +157,26 @@ namespace AstralOath.Client.BattleScene
                 renderer.GetPropertyBlock(block);
                 block.SetFloat(Brightness, originalBrightness[i] * brightness);
                 block.SetFloat(Opacity, originalOpacity[i] * opacity);
+                if (warmth > 0f || lit)
+                {
+                    // 只在本次显形开始时采样，避免每帧叠乘。自然收光、重置和销毁都还原该值。
+                    if (!lit)
+                    {
+                        revivalTints ??= new Vector4[renderers.Length];
+                        revivalTints[i] = block.HasVector(Tint) ? block.GetVector(Tint) : Vector4.one;
+                    }
+                    var light = Vector4.Lerp(Vector4.one, new Vector4(3.8f, 2.25f, .68f, 1f), warmth);
+                    block.SetVector(Tint, Vector4.Scale(revivalTints[i], light));
+                }
                 renderer.SetPropertyBlock(block);
             }
-            if (shadow) { var color = originalShadow; color.a *= opacity; shadow.color = color; }
+            lit = warmth > 0f;
+            if (shadow)
+            {
+                var color = originalShadow;
+                color.a *= opacity * (1f - warmth);
+                shadow.color = color;
+            }
         }
         public void Reset()
         {

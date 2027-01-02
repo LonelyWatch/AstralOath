@@ -538,6 +538,10 @@ namespace AstralOath.Client.Tests
             Capture("revival-040", size);
             Advance(.34f);
             Assert.That(BodyAlpha(), Is.GreaterThan(.95f), "The standing hero must be visible as the beam recedes.");
+            var warmth = opacity.GetVector("_PresentationTint");
+            Assert.That(warmth.x, Is.GreaterThan(1.05f), "The gold light should still catch the hero as the column recedes.");
+            Assert.That(warmth.x, Is.GreaterThan(warmth.y));
+            Assert.That(warmth.y, Is.GreaterThan(warmth.z));
             Assert.That(skeleton.Time, Is.GreaterThan(.55f));
             otherBody.GetPropertyBlock(opacity);
             float secondAlpha = opacity.GetFloat("_PresentationOpacity");
@@ -553,6 +557,7 @@ namespace AstralOath.Client.Tests
             var revived = match.Snapshot.GetUnit(first);
             Assert.That(hp.fillAmount, Is.EqualTo((float)revived.CurrentHealth / revived.MaximumHealth).Within(.01f));
             AdvanceWords(.35f);
+            Assert.That(opacity.GetVector("_PresentationTint"), Is.EqualTo(Vector4.one), "Do not tint the next action.");
             Capture("revival-109", size);
             Assert.That(Visible(second), Is.True);
             Assert.That(Busy(), Is.True, "The group must block input until the last pose finishes.");
@@ -705,7 +710,7 @@ namespace AstralOath.Client.Tests
                 camera.Render();
                 apply.Invoke(viewport, new object[] { size, new Rect(Vector2.zero, size) });
                 int commands = 0, idle = 0;
-                bool checkedBeam = false, checkedFade = false;
+                bool checkedBeam = false, checkedRim = false, checkedFade = false;
                 var elapsed = type.GetField("revivalElapsed", Private);
                 for (int frame = 0; frame < fps * 35; frame++)
                 {
@@ -729,7 +734,7 @@ namespace AstralOath.Client.Tests
                             type.GetField("rejectedAutoSequence", Private).SetValue(simulation, match.Snapshot.LastCommandSequence);
                             if (++idle > fps)
                             {
-                                if (self) Assert.That(checkedBeam && checkedFade, Is.True, "Missing the single-target revival flash or recovery.");
+                                if (self) Assert.That(checkedBeam && checkedRim && checkedFade, Is.True, "Missing the single-target revival flash or recovery.");
                                 yield break;
                             }
                         }
@@ -764,11 +769,24 @@ namespace AstralOath.Client.Tests
                             checkedBeam = true;
                             Assert.That(HalfWidth(400), Is.InRange(140, 200), "The brief flare should span about two hero heights.");
                             Assert.That(HalfWidth(490), Is.InRange(85, 170), "The lower half should also open out.");
+                            Assert.That(HalfWidth(550), Is.InRange(100, 150), "The base must stay wide at the feet.");
+                            Assert.That(HalfWidth(565), Is.InRange(60, 130), "The lower edge should curve under the feet.");
+                            Assert.That(HalfWidth(590), Is.Zero, "Do not extend the white core into the foreground.");
                         }
-                        else if ((float)elapsed.GetValue(simulation) >= .55f)
+                        else if (!checkedRim && (float)elapsed.GetValue(simulation) >= .55f)
+                        {
+                            checkedRim = true;
+                            Assert.That(HalfWidth(400), Is.LessThan(75), "Clear the bloom before the hero stands up.");
+                            // 血条左上方的树叶底色为绿色，显形时仍应有一圈暖金色余光。
+                            Color32 rim = image.GetPixel(255, size.y - 1 - 340);
+                            Assert.That(rim.r, Is.GreaterThan(165));
+                            Assert.That(rim.r - rim.b, Is.GreaterThan(45));
+                        }
+                        else if ((float)elapsed.GetValue(simulation) >= .85f)
                         {
                             checkedFade = true;
-                            Assert.That(HalfWidth(400), Is.LessThan(75), "Clear the bloom before the hero stands up.");
+                            Color32 leaves = image.GetPixel(255, size.y - 1 - 340);
+                            Assert.That(leaves.r, Is.LessThan(110), "The warm rim should recede after the hero stands up.");
                         }
                     }
                     yield return null;

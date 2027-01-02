@@ -142,6 +142,45 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，无返回值。暂停不得累加金色，复活中断或重播后必须还原角色材质与阴影。
+        [Test]
+        public void RevivalRestoresTintAndShadowOnInterruption()
+        {
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleDeathPresentation, AstralOath.Client.BattleScene", true);
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Revival owner"), typeof(MeshRenderer));
+            var body = root.GetComponent<MeshRenderer>();
+            var shadow = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Revival shadow"), typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            shadow.transform.SetParent(root.transform);
+            var tint = new Vector4(.6f, .7f, .8f, 1f);
+            var block = new MaterialPropertyBlock();
+            block.SetVector("_PresentationTint", tint);
+            body.SetPropertyBlock(block);
+            var original = shadow.color = new Color(.2f, .1f, .05f, .65f);
+            var presentation = (IDisposable)Activator.CreateInstance(type, root.transform, null, new Dictionary<string, Texture2D>(), shadow, body);
+            try
+            {
+                var show = type.GetMethod("SetRevivalProgress", BindingFlags.NonPublic | BindingFlags.Instance);
+                show.Invoke(presentation, new object[] { .56f });
+                body.GetPropertyBlock(block);
+                var first = block.GetVector("_PresentationTint");
+                Assert.That(first.x, Is.GreaterThan(tint.x));
+                Assert.That(shadow.color.a, Is.LessThan(original.a));
+                show.Invoke(presentation, new object[] { .56f });
+                body.GetPropertyBlock(block);
+                Assert.That(block.GetVector("_PresentationTint"), Is.EqualTo(first));
+                type.GetMethod("Reset").Invoke(presentation, null);
+                body.GetPropertyBlock(block);
+                Assert.That(block.GetVector("_PresentationTint"), Is.EqualTo(tint));
+                Assert.That(shadow.color, Is.EqualTo(original));
+                show.Invoke(presentation, new object[] { .55f });
+                presentation.Dispose();
+                body.GetPropertyBlock(block);
+                Assert.That(block.GetVector("_PresentationTint"), Is.EqualTo(tint));
+                Assert.That(shadow.color, Is.EqualTo(original));
+            }
+            finally { presentation.Dispose(); Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void ExplicitBodyDoesNotTintRetiredOrAuxiliaryRenderers()
         {
