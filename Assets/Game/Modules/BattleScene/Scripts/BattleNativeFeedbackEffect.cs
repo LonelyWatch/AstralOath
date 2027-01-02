@@ -63,7 +63,10 @@ namespace AstralOath.Client.BattleScene
             return doc.ToString(Newtonsoft.Json.Formatting.None);
         }
 
-        // json 是 string 类型的苏醒表现源数据。返回 string，复活时保留 effecttarget 金光，移除增益专属的头顶羽翼轨。
+        // 苏醒前十帧只有头顶增益提示。独立的复活时钟从地面亮起时开始。
+        internal const float RevivalLightStart = 10f / 30f;
+
+        // json 为 string 类型的苏醒表现源数据。返回 string，实际复活复用光斑和竖光，保留十四条细光的原生变形轨。
         // 保留原始插槽和皮肤索引，避免重排 Spine 的变形、绘制顺序及附件引用。
         private static string RevivalLight(string json)
         {
@@ -79,33 +82,50 @@ namespace AstralOath.Client.BattleScene
                 tracks.Remove((string)slot["name"]);
             }
 
-            // 保留原有纵向光丝。用下层光晕形成先亮后收的白金光柱，身体在收光时显现。
-            // 仅处理复活专用缓存，不改变获得苏醒时的头顶羽翼或其他提示。
+            // 位置以脚下为零点，细光的起点在父骨下方约 214 个素材单位。
+            var animation = doc["animations"]["animation"];
+            var bones = animation["bones"];
             var skin = doc["skins"]["default"];
-            if (skin["flash8"]?["flash"] is JObject core && tracks["flash8"] is JObject track &&
-                doc["slots"].OfType<JObject>().FirstOrDefault(s => (string)s["name"] == "flash8") is JObject slot8)
+            bones["effecttarget"]["translate"][0]["y"] = 214;
+            // name 为插槽名，keys 为相对秒数、宽高倍率、上升距离、颜色。返回 void，仅修改本场缓存的复活副本。
+            void Light(string name, params (float At, float X, float Y, float Lift, string Tint)[] keys)
             {
-                slot8["additive"] = true;
-                core["scaleX"] = 1.32f;
-                core["scaleY"] = 2.4f;
-                // 把纵向光柱的中心上移到身躯上半部，避免下沿穿过脚底照亮下方操作区。
-                foreach (var key in doc["animations"]["animation"]["bones"]["flash8"]["translate"].OfType<JObject>())
-                    key["y"] = Number(key, "y") + 140f;
-                track["color"] = new JArray(
-                    new JObject { ["time"] = .3333f, ["color"] = "FFCC6100" },
-                    new JObject { ["time"] = .46f, ["color"] = "FFE095CC" },
-                    new JObject { ["time"] = .73f, ["color"] = "FFFFE9FF" },
-                    new JObject { ["time"] = .97f, ["color"] = "FFF2BDDC" },
-                    new JObject { ["time"] = 1.10f, ["color"] = "FFCF6540" },
-                    new JObject { ["time"] = 1.23f, ["color"] = "FFC44800" });
+                bool column = name != "flash5";
+                string region = column ? "revive_slide" : "flash";
+                var slot = doc["slots"].Single(s => (string)s["name"] == name);
+                slot["additive"] = true;
+                slot["attachment"] = region;
+                var bone = doc["bones"].Single(b => (string)b["name"] == name);
+                bone["parent"] = "root";
+                if (column)
+                {
+                    // 将原生细光转向上方，完整保留条带两端的渐变。其余十四条细光继续使用原始变形轨。
+                    bone["rotation"] = 180;
+                    skin[name] = skin[region].DeepClone();
+                }
+                var scales = new JArray();
+                var positions = new JArray();
+                var colors = new JArray();
+                foreach (var key in keys)
+                {
+                    float at = RevivalLightStart + key.At;
+                    scales.Add(new JObject { ["time"] = at, ["x"] = key.X, ["y"] = key.Y });
+                    // 发光起点距条带尖端约 11 个素材单位，按纵向倍率补偿，避免上冲时光柱与地面脱开。
+                    positions.Add(new JObject { ["time"] = at, ["y"] = key.Lift - (column ? 11f * key.Y : 0f) });
+                    colors.Add(new JObject { ["time"] = at, ["color"] = key.Tint });
+                }
+                bones[name] = new JObject { ["scale"] = scales, ["translate"] = positions };
+                tracks[name] = new JObject { ["color"] = colors };
             }
-            if (skin["flash5"]?["flash"] is JObject halo)
-            {
-                halo["scaleY"] = 1.42f;
-                halo["scaleX"] = 1.18f;
-                foreach (var key in doc["animations"]["animation"]["bones"]["flash5"]["translate"].OfType<JObject>())
-                    key["y"] = Number(key, "y") + 54f;
-            }
+            // 脚底余光晚于光柱熄灭。白芯先从脚下收起，外沿随后上移。
+            Light("flash5", (0f, .8f, .14f, 0f, "FFF5C900"), (.055f, 3.4f, .6f, 0f, "FFFBDFFF"),
+                (.32f, 4.7f, 1f, 0f, "FFF6BEFF"), (.74f, 4f, .66f, 0f, "FFE380FF"), (1.17f, 1.4f, .2f, 0f, "FFD06000"));
+            Light("flash8", (0f, 4f, .1f, 0f, "FFDA6400"), (.09f, 9f, 2f, 0f, "FFE589B0"),
+                (.22f, 19f, 11f, 0f, "FFE385D0"), (.41f, 29f, 12f, 0f, "FFE18CCE"),
+                (.57f, 21f, 10f, 55f, "FFDD7478"), (.84f, 9f, 9f, 480f, "FFD96600"));
+            Light("flash7", (0f, 2f, .1f, 0f, "FFFFFF00"), (.06f, 4f, .25f, 0f, "FFFFFF12"), (.16f, 10f, 9f, 0f, "FFFFFAFF"),
+                (.36f, 26f, 12f, 0f, "FFFFFFFF"), (.44f, 23f, 12f, 28f, "FFFFFAFA"),
+                (.6f, 12f, 9f, 500f, "FFF9D0A0"), (.76f, 5f, 8f, 840f, "FFF9D000"));
             return doc.ToString(Newtonsoft.Json.Formatting.None);
         }
 
@@ -170,7 +190,7 @@ namespace AstralOath.Client.BattleScene
         private bool disposed, heldForOwner, finishRequested;
         internal readonly GameObject Root;
         private readonly Renderer healingCross, dispelBackdrop;
-        private readonly bool buffGain;
+        private readonly bool buffGain, revival;
         internal bool Active { get; private set; }
         internal float Duration => (heldForOwner ? finishAt : duration) + fadeSeconds;
         internal float Elapsed => time;
@@ -184,6 +204,7 @@ namespace AstralOath.Client.BattleScene
         // sortingLayer、sortingOrder 为 int 渲染层及次序，revival 为 bool 实际复活标记。构造场景内独立反馈，无返回值。
         internal BattleNativeFeedbackEffect(Library library, string source, Transform parent, float pixelScale, int sortingLayer, int sortingOrder, bool revival)
         {
+            this.revival = revival;
             buffGain = source is "stse_attackpower_up" or "stse_defense_up" or "stse_accuracy_up" or "stse_counter"
                 or "stse_speed_up" or "stse_immune_weak" or "stse_evade" or "stse_immortality" or "stse_revive"
                 or "stse_defense_reflect" or "stse_critup";
@@ -207,7 +228,7 @@ namespace AstralOath.Client.BattleScene
                     if (scale <= 0) throw new FormatException("Invalid feedback scale: " + source);
                     var group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name)).transform;
                     group.SetParent(Root.transform, false);
-                    group.localPosition = new Vector3(Number(data, "x"), Number(data, "y"), 0) * pixelScale;
+                    if (!revival) group.localPosition = new Vector3(Number(data, "x"), Number(data, "y"), 0) * pixelScale;
                     group.localRotation = Quaternion.Euler(0, 0, -Number(data, "rotate"));
                     group.localScale = Vector3.one * (soften ? scale * .91f : scale);
                     part.Root = group.gameObject;
@@ -370,7 +391,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     var group = parts[i].Root.transform;
                     var position = group.position;
-                    position.z = depth - .02f * (i + 1);
+                    position.z = depth + (revival ? .02f : -.02f) * (i + 1);
                     group.position = position;
                     foreach (var renderer in parts[i].Renderers)
                     {

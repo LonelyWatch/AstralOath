@@ -692,15 +692,18 @@ namespace AstralOath.Client.BattleScene
             Rect? referenceFrame = useMockBackdrop && assets.mockBackdropFrame.width > 0 && assets.mockBackdropFrame.height > 0
                 ? assets.mockBackdropFrame : (Rect?)null;
             if(session.PresentationMode!=OnlineBattleMode.Dungeon)
+            {
                 viewport.UseOnlineBackdrop(InstallOnlineBackdrop(backdrop), referenceFrame);
+                viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
+            }
             else
             {
                 var stage=waveArt?.ResolveStage(dungeonUi?.StageId);
                 if(stage==null)throw new InvalidDataException("No original layered presentation is configured for dungeon stage: "+dungeonUi?.StageId);
+                viewport.SetDungeonFraming(units);
                 dungeonStage=new DungeonStage(stage,viewport.GetComponent<Camera>(),stageBackground,session.Snapshot.Wave?.Count??1);
                 stageBackground=dungeonStage.Background;dungeonStage.SetWavePosition((session.Snapshot.Wave?.Index??1)-1);
             }
-            viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
             entryHud=EnsureHudGate();
             entryHud.interactable=true;
             entryHud.alpha = 0f;
@@ -838,8 +841,6 @@ namespace AstralOath.Client.BattleScene
             if (onlineAssets != null)
             {
                 var viewport = GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>();
-                viewport.ApplyOnlineActorScale(allyActors);
-                viewport.ApplyOnlineActorScale(enemyActors);
                 if(online?.PresentationMode==OnlineBattleMode.Dungeon)
                     foreach(var unit in online.Snapshot.Units)
                     {
@@ -850,6 +851,9 @@ namespace AstralOath.Client.BattleScene
                         viewport.PositionDungeonActor(actor,unit.Slot,unit.MonsterRank==MonsterRank.Boss,
                             DungeonDisplayScale(actor,unit,art,online.Snapshot.Units));
                     }
+                else viewport.ApplyOnlineActorScale(enemyActors);
+                // 副本英雄也在最终阵位上核对武器边距，敌方怪物保留原始体型与同模型补偿。
+                viewport.ApplyOnlineActorScale(allyActors);
             }
             double modelsReady = Time.realtimeSinceStartupAsDouble;
             UpdateBinding(catalog);
@@ -1040,6 +1044,7 @@ namespace AstralOath.Client.BattleScene
             if (errors.Count > 0) throw new AggregateException("Battle presentation cleanup failed.", errors);
         }
 
+        // 无参数，返回 void，释放当前战斗表现并复位副本镜头，供同场景重新绑定。
         private void ClearBinding()
         {
             var battle = simulation;
@@ -1048,7 +1053,15 @@ namespace AstralOath.Client.BattleScene
             var binding = binder;
             binder = null;
             binding?.Dispose();
-            if(dungeonStage!=null){stageBackground=dungeonStage.PriorBackground;dungeonStage.Dispose();dungeonStage=null;}
+            if (dungeonStage != null)
+            {
+                stageBackground = dungeonStage.PriorBackground;
+                dungeonStage.Dispose();
+                dungeonStage = null;
+                if (TryGetComponent<Canvas>(out var canvas) && canvas.worldCamera &&
+                    canvas.worldCamera.TryGetComponent<BattlePreviewViewport>(out var viewport))
+                    viewport.SetDungeonFraming(null);
+            }
         }
     }
 }

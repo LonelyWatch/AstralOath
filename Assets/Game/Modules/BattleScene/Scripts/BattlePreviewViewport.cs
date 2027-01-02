@@ -11,7 +11,12 @@ namespace AstralOath.Client.BattleScene
     {
         private const float DesignAspect = 16f / 9f;
         private const float MaximumHorizontalExpansion = 1.12f;
-        private const float OnlineBattleCameraScale = .90f;
+        // 副本和竞技场共享常态推近倍率，保留两种场地原有的取景差异。
+        private const float CombatCameraScale = .95f;
+        private const float MinimumDungeonAspectFit = .84f;
+        // 副本左侧的行动头像会沿轨道上下移动，为后排外伸武器保留整段轨道。
+        private const float DungeonAllyRailInset = .03f;
+        private const float OnlineBattleCameraScale = .90f * CombatCameraScale;
         private const float OnlineBattleActorScale = 1.17f;
         private const float OnlineBorderMargin = .02f;
         private const float ArenaBackdropHorizontalZoom = 1.65f;
@@ -21,10 +26,11 @@ namespace AstralOath.Client.BattleScene
         // Feet in the 16:9 battle view, ordered front, lower, upper, rear.
         private static readonly Vector2[] OnlineAllyFeet =
         {
-            new Vector2(.334f, .253f),
-            new Vector2(.226f, .139f),
-            new Vector2(.221f, .372f),
-            new Vector2(.107f, .265f)
+            new Vector2(.334f, .273f),
+            new Vector2(.226f, .172f),
+            new Vector2(.221f, .387f),
+            // 推近时保持原后排脚点至武器安全边界的世界距离。
+            new Vector2(OnlineBorderMargin + (.107f - OnlineBorderMargin) / CombatCameraScale, .285f)
         };
         private static readonly Vector2 DesignSize = new Vector2(1920f, 1080f);
         private static readonly Rect FullViewport = new Rect(0, 0, 1, 1);
@@ -36,6 +42,8 @@ namespace AstralOath.Client.BattleScene
         private RectTransform hud, top, rail, active, soul, skills, detailsClose, detailsBackdrop;
         private readonly List<(RectTransform Item, Vector2 Position)> topRight = new List<(RectTransform, Vector2)>();
         private Backdrop sky, ground;
+        private Transform dungeonUnits;
+        private float dungeonLift;
         private SpriteRenderer onlineBackdrop;
         private Rect? onlineBackdropFrame;
         private float onlineBackdropScale = 1f;
@@ -111,15 +119,34 @@ namespace AstralOath.Client.BattleScene
             appliedSafeArea = safe;
         }
 
+        // units（Transform）为副本双方共用的站位根，传 null 退出。返回 void，统一设置镜头及宽屏脚点基准。
+        internal void SetDungeonFraming(Transform units)
+        {
+            if (dungeonUnits) dungeonUnits.position -= Vector3.up * dungeonLift;
+            dungeonUnits = units;
+            dungeonLift = 0f;
+            if (units) onlineBackdrop = null;
+            UpdateBaseline(stageCamera.aspect);
+            ResizeBackdrop();
+        }
+
+        // aspect（float）为屏幕宽高比。返回 void，按基准比例更新镜头并保留入场和技能的临时缩放。
         private void UpdateBaseline(float aspect)
         {
             float previous = BaselineSize;
-            float framing = onlineBackdrop ? designSize * OnlineBattleCameraScale : designSize;
-            // The lower arena slots stay clear of the bottom HUD on ultrawide displays.
+            float framing = designSize * (onlineBackdrop ? OnlineBattleCameraScale : dungeonUnits ? CombatCameraScale : 1f);
             float aspectFit = aspect < DesignAspect ? DesignAspect / aspect : 1f;
             if (!onlineBackdrop && aspect >= DesignAspect)
-                aspectFit = Mathf.Min(1f, DesignAspect * MaximumHorizontalExpansion / aspect);
+                aspectFit = Mathf.Clamp(DesignAspect * MaximumHorizontalExpansion / aspect, dungeonUnits ? MinimumDungeonAspectFit : 0f, 1f);
             BaselineSize = framing * aspectFit;
+            if (dungeonUnits)
+            {
+                // 宽屏沿用副本的推近基准，按被裁掉的高度整体抬升阵位。
+                // 保持下排脚点，同时避免改写技能运镜的世界原点、受击位移及镜头回落轨迹。
+                float lift = Mathf.Max(0f, framing - BaselineSize) * 2f * (.5f - OnlineAllyFeet[1].y);
+                dungeonUnits.position += Vector3.up * (lift - dungeonLift);
+                dungeonLift = lift;
+            }
             if (stageCamera.orthographic && previous > 0)
                 stageCamera.orthographicSize *= BaselineSize / previous;
         }
@@ -256,7 +283,8 @@ namespace AstralOath.Client.BattleScene
         {
             // Startup idle bounds are evaluated once. Larger silhouettes keep their
             // authored composition as camera or attachments move during skills.
-            float halfWidth = designSize * OnlineBattleCameraScale * DesignAspect * (1f - 2f * OnlineBorderMargin);
+            float cameraScale = dungeonUnits ? CombatCameraScale : OnlineBattleCameraScale;
+            float halfWidth = designSize * cameraScale * DesignAspect * (1f - 2f * OnlineBorderMargin);
             foreach (var actor in team)
             {
                 actor.SetBattleDisplayScale(1f);
@@ -301,14 +329,17 @@ namespace AstralOath.Client.BattleScene
             if (min < max) { left = min; right = max; }
         }
 
+        // actor（BattlePreviewActor）为站位演员，slot（BattleSlot）为阵位，boss（bool）区分首领，
+        // sourceScale（float）为原始模型倍率。返回 void，开场及增援均按同一副本镜头放置脚点。
         internal void PositionDungeonActor(BattlePreviewActor actor,BattleSlot slot,bool boss,float sourceScale=1f)
         {
             // Dungeon reference12:40: the single boss stays on the right, rather than in the PvP front slot.
             var feet=boss?new Vector2(.84f,.25f):OnlineAllyFeet[slot.Position-1];
-            if(slot.Side==BattleSide.Enemy && !boss)feet.x=1f-feet.x;
-            float height=designSize*2f,width=height*DesignAspect;
+            if (slot.Side == BattleSide.Ally) feet.x += DungeonAllyRailInset;
+            else if (!boss) feet.x = 1f - feet.x;
+            float height=designSize*CombatCameraScale*2f,width=height*DesignAspect;
             var position=actor.transform.parent.position;
-            actor.transform.parent.position=new Vector3((feet.x-.5f)*width,(feet.y-.5f)*height,position.z);
+            actor.transform.parent.position=new Vector3((feet.x-.5f)*width,(feet.y-.5f)*height+dungeonLift,position.z);
             actor.SetBattleDisplayScale(OnlineBattleActorScale*sourceScale);
         }
 

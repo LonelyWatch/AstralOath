@@ -448,7 +448,7 @@ namespace AstralOath.Client.Tests
         [UnityTest,Timeout(150000)]
         public IEnumerator FirstBossCastShowsWaveHealthAndOnlyItsOwnCharges() => PlayBossWave(true);
 
-        // immediateCast（bool）控制是否由火焰精灵王先手。返回 IEnumerator，驱动真实战斗场景消费共享战斗生成的事件队列。
+        // immediateCast（bool）控制是否由火焰精灵王先手。返回 IEnumerator，核对副本入场镜头并驱动真实场景消费共享战斗生成的事件队列。
         IEnumerator PlayBossWave(bool immediateCast)
         {
             var catalogAsset=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json");
@@ -622,6 +622,7 @@ namespace AstralOath.Client.Tests
             AssertTravelMap(hud,false,true);
             foreach(var enemyActor in enteringEnemies)
                 Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.False);
+            BattleMapTests.AssertCombatFraming(host, true);
             WriteRenderState(hud,"WaveOneRenderState");
             yield return Capture("WaveOne");
             if(immediateCast)

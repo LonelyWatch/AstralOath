@@ -18,6 +18,7 @@ namespace AstralOath.Client.BattleScene
     {
         private readonly Dictionary<string, SkillAudio> skills = new Dictionary<string, SkillAudio>(StringComparer.Ordinal);
         private const string SlimeSkillId = "preview.slime.s1";
+        private const string RevivalEvent = "event:/effect/stse_revive";
         private const string BurnReadyEvent = "event:/battle/soulburn/ready";
         private const string ImpactBankAddress = "battlescene/source/sound/gerneal.bank";
         private readonly Dictionary<string, string> hitVoices = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -33,6 +34,7 @@ namespace AstralOath.Client.BattleScene
         public int StartedVoiceCount { get; private set; }
         public int StartedEffectCount { get; private set; }
         public int StartedHitCount { get; private set; }
+        public int StartedRevivalCount { get; private set; }
         public int StartedBurnReadyCount { get; private set; }
         public int StartedTurnReadyCount { get; private set; }
         public int StartedVictoryVoiceCount {get;private set;}
@@ -211,6 +213,12 @@ namespace AstralOath.Client.BattleScene
         {
             if(!IsAvailable || heroId==null || !victoryVoices.TryGetValue(heroId,out var path) || !Start(path))return false;
             StartedVictoryVoiceCount++;return true;
+        }
+
+        // 无参数，返回 void。每批复活播放一次公共音效，沿用战斗混音与回放清理逻辑。
+        public void PlayRevival()
+        {
+            if (IsAvailable && Start(RevivalEvent)) StartedRevivalCount++;
         }
 
         public void PlayBurnReady()

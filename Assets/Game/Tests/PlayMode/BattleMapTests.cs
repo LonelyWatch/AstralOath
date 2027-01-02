@@ -167,7 +167,44 @@ namespace AstralOath.Client.Tests
         [UnityTest, Timeout(90000)]
         public IEnumerator TowerOpeningSoulsAndAutoUsePlayerTurn() => RunTowerBattle(BattleOutcome.InProgress, true);
 
-        // outcome（BattleOutcome）指定对局状态，checkAuto（bool）选择托管或退出流程，返回 IEnumerator 供 PlayMode 运行。
+        // host（BattleHudPreview）为已入场战斗，dungeon（bool）标识副本。返回 void，核对常态镜头、后排边距和下排脚点。
+        internal static void AssertCombatFraming(BattleHudPreview host, bool dungeon)
+        {
+            var camera = host.GetComponent<Canvas>().worldCamera;
+            var viewport = camera.GetComponent<BattlePreviewViewport>();
+            var units = host.gameObject.scene.GetRootGameObjects().Single(root => root.name == NodeLabel.Format("Units")).transform;
+            var allies = units.Find(NodeLabel.Path("Allies"));
+            float previous = camera.orthographicSize;
+            try
+            {
+                foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960) })
+                {
+                    Call(viewport, "ApplyScreen", size, new Rect(Vector2.zero, size));
+                    float aspectFit = Mathf.Max(1f, (16f / 9f) / camera.aspect);
+                    if (dungeon && camera.aspect > 16f / 9f)
+                        aspectFit = Mathf.Clamp(1.12f * (16f / 9f) / camera.aspect, .84f, 1f);
+                    float original = 5.4f * (dungeon ? 1f : .90f) * aspectFit;
+                    Assert.That(original / camera.orthographicSize, Is.InRange(1.045f, 1.075f), "战斗镜头拉近幅度 " + size);
+                    var lower = camera.WorldToViewportPoint(allies.GetChild(1).position);
+                    var rear = camera.WorldToViewportPoint(allies.GetChild(3).position);
+                    Assert.That(lower.y, Is.GreaterThanOrEqualTo(.16f), "下排避开底部技能栏 " + size);
+                    var upper = camera.WorldToViewportPoint(allies.GetChild(2).position);
+                    if (camera.aspect >= 16f / 9f)
+                        Assert.That(upper.y - lower.y, Is.GreaterThan(.2f), "上下排错开 " + size);
+                    Assert.That(upper.y, Is.LessThan(.49f), "上排预留头顶状态栏 " + size);
+                    Assert.That(rear.x, Is.GreaterThanOrEqualTo(dungeon ? .14f : .106f), "后排武器避开副本行动序列并保留屏幕边距 " + size);
+                    Assert.That(camera.WorldToViewportPoint(allies.GetChild(0).position).x - rear.x,
+                        Is.GreaterThan(.15f), "保留前后排间距 " + size);
+                }
+            }
+            finally
+            {
+                Call(viewport, "ApplyScreen", new Vector2Int(Screen.width, Screen.height), Screen.safeArea);
+            }
+            Assert.That(camera.orthographicSize, Is.EqualTo(previous).Within(.001f), "切换长宽比后不得叠加倍率");
+        }
+
+        // outcome（BattleOutcome）指定对局状态，checkAuto（bool）选择托管镜头或退出流程，返回 IEnumerator 供 PlayMode 运行。
         IEnumerator RunTowerBattle(BattleOutcome outcome, bool checkAuto = false)
         {
             Assert.That(BattleOnlineLaunch.IsActive, Is.False);
@@ -237,6 +274,8 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(1.55f);
                 Call(host, "FinishOnlineEntry");
                 yield return null;
+                AssertCombatFraming(host, false);
+                if (!string.IsNullOrEmpty(shots)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "TowerReady", shots, 2348, 1320);
                 Assert.That(ally.Cast<Transform>().Count(item => item.gameObject.activeInHierarchy), Is.EqualTo(2));
                 Assert.That(enemy.gameObject.activeInHierarchy, Is.True);
                 Assert.That(enemy.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(0));

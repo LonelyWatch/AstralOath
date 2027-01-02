@@ -249,6 +249,17 @@ namespace AstralOath.Tests
             var revival = Call(library, "Skeleton", "stse_revive", .01f, false);
             var gainSlots = Newtonsoft.Json.Linq.JObject.Parse((string)Property(buff, "Json"))["animations"]["animation"]["slots"];
             var lightSlots = Newtonsoft.Json.Linq.JObject.Parse((string)Property(revival, "Json"))["animations"]["animation"]["slots"];
+            var source = (Newtonsoft.Json.Linq.JObject)Call(library, "Document", "effect/stse_revive.scsp");
+            var playback = Newtonsoft.Json.Linq.JObject.Parse((string)Property(revival, "Json"));
+            foreach (string path in new[] { "skins.default.revive_slide", "animations.animation.bones.revive_slide14",
+                         "animations.animation.slots.revive_slide14", "animations.animation.ffd.default.revive_slide" })
+                Assert.That(Newtonsoft.Json.Linq.JToken.DeepEquals(playback.SelectToken(path), source.SelectToken(path)), Is.True, path);
+            // 脚底为椭圆光斑，主光必须使用竖向条带，禁止再把增益的放射光盘盖在人物身上。
+            foreach (var scale in playback["animations"]["animation"]["bones"]["flash5"]["scale"])
+                Assert.That((float)scale["y"], Is.LessThan((float)scale["x"] * .3f));
+            foreach (string name in new[] { "flash7", "flash8" })
+                Assert.That(Newtonsoft.Json.Linq.JToken.DeepEquals(playback["skins"]["default"][name],
+                    source["skins"]["default"]["revive_slide"]), Is.True, "Preserve the authored feathering at both ends.");
             Assert.That(lightSlots["revive_wing_1"], Is.Null);
             Assert.That(lightSlots["revive_ring"], Is.Null);
             Assert.That(lightSlots["flash7"], Is.Not.Null);

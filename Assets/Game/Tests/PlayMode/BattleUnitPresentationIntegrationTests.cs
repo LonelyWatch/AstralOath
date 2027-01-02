@@ -393,6 +393,7 @@ namespace AstralOath.Client.Tests
             Assert.That(actor.gameObject.activeInHierarchy, Is.True);
         }
         // 无参数。返回协程，在真实战斗场景中消费两次真实阵亡与群体复活事件，检查退场后模型、生命和行动条。
+        // 无参数。返回 IEnumerator，用实战事件验证同批两人同时起光、恢复头像和起身，并只等待一段演出。
         [UnityTest] public IEnumerator TeamRevivalReturnsBothRetiredActorsAndTheirTurnPortraits()
         {
             typeof(BattleHudPreview).GetField("allyHeroIds", Private).SetValue(host,
@@ -455,9 +456,24 @@ namespace AstralOath.Client.Tests
             Present(action.SkillId, action.TargetId, BattleFlowEventKind.UnitRevived);
             string first = queue.Peek().TargetId;
             string second = queue.Last().TargetId;
+            // 两人之间夹有复活保护时，仍需同帧起光，保护本身不能越过复活动画。
+            var firstRevival = queue.Dequeue();
+            var lastRevival = queue.Dequeue();
+            queue.Enqueue(firstRevival);
+            var benefit = BattleDualAttackTimingTests.Event(BattleFlowEventKind.StatusApplied, "ally-1", null,
+                null, BattleActionOrigin.Primary, BattleStatusKind.Immunity, target: first);
+            typeof(BattleFlowEvent).GetField("<TurnNumber>k__BackingField", Private).SetValue(benefit, firstRevival.TurnNumber);
+            queue.Enqueue(benefit);
+            queue.Enqueue(lastRevival);
+            bool HasProtection()
+            {
+                var statuses = new List<BattleStatusSnapshot>();
+                views[first].GetType().GetMethod("CopyPresentedStatuses").Invoke(views[first], new object[] { statuses });
+                return statuses.Any(s => s.Kind == BattleStatusKind.Immunity);
+            }
             type.GetField("actionDuration", Private).SetValue(simulation, 21f);
             Advance(0f);
-            Assert.That(queue.Count, Is.EqualTo(2), "Both revivals wait for the skill's recovery.");
+            Assert.That(queue.Count, Is.EqualTo(3), "Both revivals and protection wait for the skill's recovery.");
             type.GetField("actionElapsed", Private).SetValue(simulation, 21f);
             Advance(.04f);
             var returned = Actor(views[first]);
@@ -477,7 +493,19 @@ namespace AstralOath.Client.Tests
             Assert.That(BodyAlpha(), Is.Zero, "Light must lead the hero's reappearance.");
             Assert.That(marker.alpha, Is.Zero);
             Assert.That(Visible(first), Is.True);
-            Assert.That(Visible(second), Is.False, "The second hero waits for the first effect.");
+            Assert.That(Visible(second), Is.True, "Both portraits must return on the first frame.");
+            var voice = type.GetField("voice", Private).GetValue(simulation);
+            Assert.That(voice.GetType().GetProperty("StartedRevivalCount").GetValue(voice), Is.EqualTo(1),
+                "One FMOD cue for the entire revival group.");
+            var partner = Actor(views[second]);
+            var otherLight = partner.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_revive"));
+            Assert.That(otherLight && otherLight.gameObject.activeInHierarchy, Is.True);
+            var otherPose = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor).GetField("player", Private).GetValue(partner);
+            var otherBody = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(partner);
+            var otherMarker = (CanvasGroup)views[second].GetType().GetField("markerGroup", Private).GetValue(views[second]);
+            Assert.That(queue, Is.Empty);
+            Assert.That(otherPose.CurrentAnimation, Is.EqualTo("rise"));
+            Assert.That(otherMarker.alpha, Is.EqualTo(marker.alpha).Within(.001f));
             Assert.That(Busy(), Is.True);
             float paused = skeleton.Time;
             yield return null;
@@ -485,31 +513,50 @@ namespace AstralOath.Client.Tests
             Assert.That(BodyAlpha(), Is.Zero);
             var size = new Vector2Int(1280, 720);
             var words = views[first].GetType().GetMethod("TickEffectWords");
-            words.Invoke(views[first], new object[] { .04f });
+            void AdvanceWords(float seconds)
+            {
+                foreach (var id in fallen) words.Invoke(views[id], new object[] { seconds });
+            }
+            AdvanceWords(.04f);
             Capture("revival-004", size);
             Advance(.36f);
             Assert.That(marker.alpha, Is.GreaterThan(.95f));
             Assert.That(BodyAlpha(), Is.Zero, "Health appears before the hero.");
-            words.Invoke(views[first], new object[] { .36f });
+            Assert.That(HasProtection(), Is.False);
+            var health = views[first].GetType().GetField("status", Private).GetValue(views[first]);
+            var actual = match.Snapshot.GetUnit(first);
+            Assert.That((float)health.GetType().GetProperty("LossEnd", Private).GetValue(health),
+                Is.EqualTo((float)actual.CurrentHealth / actual.MaximumHealth).Within(.001f),
+                "The previous life must not leave a red trail over the restored health.");
+            Assert.That(skeleton.Time, Is.InRange(.23f, .34f), "The rise starts behind the light.");
+            Assert.That(otherMarker.alpha, Is.EqualTo(marker.alpha).Within(.001f));
+            AdvanceWords(.36f);
             Capture("revival-040", size);
             Advance(.34f);
-            Assert.That(BodyAlpha(), Is.InRange(.05f, .95f));
-            words.Invoke(views[first], new object[] { .34f });
+            Assert.That(BodyAlpha(), Is.GreaterThan(.95f), "The standing hero must be visible as the beam recedes.");
+            Assert.That(skeleton.Time, Is.GreaterThan(.55f));
+            otherBody.GetPropertyBlock(opacity);
+            float secondAlpha = opacity.GetFloat("_PresentationOpacity");
+            Assert.That(secondAlpha, Is.EqualTo(BodyAlpha()).Within(.001f));
+            Assert.That(skeleton.CurrentAnimation, Is.EqualTo("rise"));
+            Assert.That(otherPose.CurrentAnimation, Is.EqualTo("rise"));
+            Assert.That(otherPose.Time, Is.EqualTo(skeleton.Time).Within(.001f));
+            AdvanceWords(.34f);
             Capture("revival-074", size);
             Advance(.35f);
             Assert.That(BodyAlpha(), Is.EqualTo(1f).Within(.001f));
             var hp = (Image)views[first].GetType().GetProperty("Health").GetValue(views[first]);
             var revived = match.Snapshot.GetUnit(first);
             Assert.That(hp.fillAmount, Is.EqualTo((float)revived.CurrentHealth / revived.MaximumHealth).Within(.01f));
-            words.Invoke(views[first], new object[] { .35f });
+            AdvanceWords(.35f);
             Capture("revival-109", size);
-            Assert.That(Visible(second), Is.False, "The first hero settles before the next light begins.");
-            for (int i = 0; i < 90 && queue.Count > 0; i++) Advance(.04f);
-            Assert.That(queue.Count, Is.Zero);
             Assert.That(Visible(second), Is.True);
-            Assert.That(Busy(), Is.True, "Last revival must block input even after the queue emptied.");
-            Advance(4f);
-            Assert.That(Busy(), Is.False);
+            Assert.That(Busy(), Is.True, "The group must block input until the last pose finishes.");
+            Advance(.4f);
+            Assert.That(Busy(), Is.False, "Do not wait one full animation per fallen ally.");
+            Assert.That(HasProtection(), Is.True);
+            Assert.That(otherPose.CurrentAnimation, Is.Not.EqualTo("rise"));
+            Assert.That(otherLight.gameObject.activeSelf || effect.gameObject.activeSelf, Is.False);
             Assert.That(skeleton.CurrentAnimation, Is.Not.EqualTo("rise"));
             yield return null;
             foreach (string id in fallen)
@@ -555,6 +602,8 @@ namespace AstralOath.Client.Tests
             Assert.That(queue.Count, Is.EqualTo(2));
             for (int i = 0; i < 60 && Dead(); i++) Advance(.05f);
             Assert.That(Dead(), Is.False);
+            var voice = type.GetField("voice", Private).GetValue(simulation);
+            Assert.That(voice.GetType().GetProperty("StartedRevivalCount").GetValue(voice), Is.EqualTo(1));
             Assert.That(queue.Count, Is.EqualTo(1), "The event after self revival cannot interrupt the light.");
             victim.GetType().GetMethod("CopyPresentedStatuses").Invoke(victim, new object[] { shown });
             Assert.That(shown.Any(s => s.Kind == BattleStatusKind.ReviveBuff), Is.False,

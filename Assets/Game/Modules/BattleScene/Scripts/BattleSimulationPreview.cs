@@ -717,7 +717,12 @@ namespace AstralOath.Client.BattleScene
 
         private BattleUnitSnapshot Actor => PresentationUnit(Snapshot.CurrentActorId);
         private bool IsTurnEntryPlaying => Actor != null && views.TryGetValue(Actor.InstanceId, out var view) && view.Actor.IsTurnEntryPlaying;
-        private View reviving;
+        // 起身前段隐藏在白光里，显形时已接近站立。
+        private const float RevivalPoseStart = .11f;
+        private readonly List<View> reviving = new(4);
+        private readonly Queue<BattleFlowEvent> revivalBenefits = new();
+        private float revivalElapsed;
+        private float revivalLightDuration;
         private float revivalRemaining;
         private bool HasActionPresentation => revivalRemaining > 0f || skippedTurnRemaining > 0f || healthCostRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
             (recoveryStages != null && recoveryStages.Count != 0);
@@ -997,9 +1002,15 @@ namespace AstralOath.Client.BattleScene
                     float stepSeconds = Mathf.Min(remaining, revivalRemaining);
                     remaining -= stepSeconds;
                     revivalRemaining -= stepSeconds;
-                    if (reviving?.Actor) reviving.Actor.TickRevivalPose(stepSeconds);
-                    actionFeedback.TickRevival(reviving?.Actor, stepSeconds);
-                    reviving?.SetRevivalProgress(actionFeedback.RevivalProgress);
+                    revivalElapsed += stepSeconds;
+                    actionFeedback.TickRevival(stepSeconds);
+                    float progress = revivalLightDuration > 0f ? Mathf.Clamp01(revivalElapsed / revivalLightDuration) : 1f;
+                    float poseDelta = Mathf.Clamp(revivalElapsed - revivalLightDuration * RevivalPoseStart, 0f, stepSeconds);
+                    foreach (var revived in reviving)
+                    {
+                        if (revived.Actor) revived.Actor.TickRevivalPose(poseDelta);
+                        revived.SetRevivalProgress(progress);
+                    }
                     foreach (var view in views.Values) view.TickVisual(stepSeconds);
                     turnHud.Tick(stepSeconds);
                     skillBanner.Tick(stepSeconds, false);
@@ -1059,11 +1070,16 @@ namespace AstralOath.Client.BattleScene
         // 无参数。返回 void，自然结束或中途销毁时一并还原角色、阴影、血条及表现时钟。
         private void EndRevival()
         {
-            reviving?.SetRevivalProgress(1f);
-            if (reviving?.Actor) reviving.Actor.EndRevivalPose();
-            reviving = null;
+            foreach (var revived in reviving)
+            {
+                revived.SetRevivalProgress(1f);
+                if (revived.Actor) revived.Actor.EndRevivalPose();
+            }
+            reviving.Clear();
+            revivalElapsed = revivalLightDuration = 0f;
             revivalRemaining = 0f;
             actionFeedback.EndRevival();
+            while (revivalBenefits.Count != 0) Present(revivalBenefits.Dequeue());
         }
 
         private void TickRecoveries(float delta)
@@ -1117,6 +1133,29 @@ namespace AstralOath.Client.BattleScene
         private static bool IsTurnEndArtifact(BattleFlowEvent item) =>
             item.Kind == BattleFlowEventKind.ArtifactTriggered && item.PresentationId == BattleFlowEvent.TurnEndArtifactPresentation;
 
+        // 无参数，返回 int，表示同一结算批次到最后一个复活目标的事件数。任一目标仍在退场时整批等待。
+        private int ReadyRevivalSpan()
+        {
+            int turn = playback.Peek().TurnNumber;
+            int index = 0, span = 0;
+            foreach (var next in playback)
+            {
+                if (next.TurnNumber != turn) break;
+                index++;
+                if (next.Kind == BattleFlowEventKind.UnitRevived)
+                {
+                    if (views[next.TargetId].BlocksNextAction) return 0;
+                    span = index;
+                }
+                // 复活可附带保护、状态清除和套装拉条。不得跨越下一次行动、伤害或回合交接。
+                else if (next.Kind is not (BattleFlowEventKind.StatusApplied or BattleFlowEventKind.StatusRemoved or
+                    BattleFlowEventKind.ReadinessChanged or BattleFlowEventKind.ResourceChanged or
+                    BattleFlowEventKind.CooldownChanged or BattleFlowEventKind.StatusDurationChanged or
+                    BattleFlowEventKind.EffectRejected or BattleFlowEventKind.ArtifactStateChanged)) break;
+            }
+            return span;
+        }
+
         // 无参数，返回 void。分段消费权威事件，回合交接等待当前动作、金环与恢复轨道。
         private void PresentReadyEvents()
         {
@@ -1130,10 +1169,19 @@ namespace AstralOath.Client.BattleScene
                     if (pendingExtraTurn != null) PresentExtraTurnAtHandoff();
                     if (HasActionPresentation || actionFeedback.PlayingExtraTurn) return;
                 }
-                // Wait for every hit, recovery track and defeat fade before restoring a unit. The next
-                // event (including a protection buff or another revival) stays behind this one.
-                if (item.Kind == BattleFlowEventKind.UnitRevived &&
-                    (HasActionPresentation || views[item.TargetId].BlocksNextAction)) return;
+                if (item.Kind == BattleFlowEventKind.UnitRevived)
+                {
+                    if (HasActionPresentation || actionElapsed < impactSeconds) return;
+                    int span = ReadyRevivalSpan();
+                    if (span == 0) return;
+                    for (int i = 0; i < span; i++)
+                    {
+                        var next = playback.Dequeue();
+                        if (next.Kind == BattleFlowEventKind.UnitRevived) Present(next);
+                        else revivalBenefits.Enqueue(next);
+                    }
+                    continue;
+                }
                 if(item.Kind==BattleFlowEventKind.WaveStarted && (HasActionPresentation || views.Values.Any(view=>view.BlocksNextAction)))return;
                 if(item.Kind==BattleFlowEventKind.UnitAdded && item.AddedUnit!=null && views.Any(pair=>
                     presentationRoster.Find(pair.Key)?.Slot.Equals(item.AddedUnit.Slot)==true && pair.Value.BlocksNextAction))return;
@@ -1763,12 +1811,15 @@ namespace AstralOath.Client.BattleScene
                 {
                     var revived = views[item.TargetId];
                     revived.Show(true);
-                    revived.ResetRevivedStatuses();
-                    revived.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
+                    revived.RestoreRevival(item.RemainingHealth.Value, item.MaximumHealth.Value);
                     turnHud.RestoreUnit(item.TargetId);
-                    reviving = revived;
-                    revivalRemaining = Mathf.Max(revived.Actor.BeginRevivalPose(), actionFeedback.BeginRevival(revived.Actor));
-                    revived.SetRevivalProgress(actionFeedback.RevivalProgress);
+                    if (reviving.Count == 0) voice.PlayRevival();
+                    reviving.Add(revived);
+                    float light = actionFeedback.BeginRevival(revived.Actor);
+                    revivalLightDuration = Mathf.Max(revivalLightDuration, light);
+                    float rise = revived.Actor.BeginRevivalPose();
+                    revivalRemaining = Mathf.Max(revivalRemaining, Mathf.Max(light, light * RevivalPoseStart + rise));
+                    revived.SetRevivalProgress(light > 0f ? 0f : 1f);
                     revived.ShowEffectWord(EffectWordLabel("battle.feedback.revive"));
                     if (revivalRemaining <= 0f) EndRevival();
                     break;
@@ -2570,6 +2621,7 @@ namespace AstralOath.Client.BattleScene
                 if (hold) hold.Held = null;
             playback.Clear();
             pendingFeedback.Clear();
+            revivalBenefits.Clear();
             EndRevival();
             pendingAbsorption = null;
             skillPresentation.Dispose();
@@ -2811,7 +2863,7 @@ namespace AstralOath.Client.BattleScene
                 float opacity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.16f, .33f, progress));
                 if (markerGroup) markerGroup.alpha = originalMarkerAlpha * opacity;
                 if (opacity >= 1f) SetDefeatProjection(false);
-                death?.SetRevivalOpacity(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.4f, .82f, progress)));
+                death?.SetRevivalOpacity(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.34f, .6f, progress)));
             }
 
             private void PrepareDeath()
@@ -3035,25 +3087,29 @@ namespace AstralOath.Client.BattleScene
             public void AdjustHealth(int delta, int maximum) => SetHealth(presentedHealth + delta, maximum);
 
             // health 为 long 表现生命，maximum 为 int 当前上限。返回 void，同步治疗、消耗、复活或全量校正。
-            public void SetHealth(long health, int maximum)
+            public void SetHealth(long health, int maximum) => PresentHealth(health, maximum, false);
+
+            // health 为 long 本次生命，maximum 为 int 上限，immediate 为 bool 是否立即对齐前后两条血量。返回 void。
+            private void PresentHealth(long health, int maximum, bool immediate)
             {
                 presentedHealth = health;
                 maximumHealth = maximum;
-                status.UpdateHealth(health, maximum, false);
+                status.UpdateHealth(health, maximum, immediate);
                 HealthChanged?.Invoke(PresentedHealth, PresentedMaximumHealth);
             }
 
             public void CopyPresentedStatuses(List<BattleStatusSnapshot> target)=>statusIcons.CopyPresentedTo(target);
 
-            // 无参数。返回 void。复活事件已清空上一条生命的状态；后续逐项移除通知需等演出结束才播放。
+            // health 为 long 复活生命，maximum 为 int 当前上限。返回 void，清除上一条生命的状态和伤害残影。
             // 不能直接读回合末快照，否则复活后新获得的护盾等也会提前出现。
-            public void ResetRevivedStatuses()
+            public void RestoreRevival(long health, int maximum)
             {
                 statusIcons.Reconcile(Array.Empty<BattleStatusSnapshot>());
                 SetControlStates(false, false);
                 SetStealth(false);
                 invincible = false;
                 SetShield(0);
+                PresentHealth(health, maximum, true);
             }
 
             public void RefreshStatuses(BattleUnitSnapshot state)

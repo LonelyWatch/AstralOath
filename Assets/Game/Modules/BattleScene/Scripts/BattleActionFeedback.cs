@@ -90,33 +90,31 @@ namespace AstralOath.Client.BattleScene
                 _ => (null, null)
             };
 
-        // 前十帧只有苏醒增益的头顶羽翼，目标光层从第十一帧才有可见内容。
-        private const float RevivalLightStart = 10f / 30f;
-        private BattleNativeFeedbackEffect revival;
-        internal float RevivalProgress => revival == null ? 1f :
-            Mathf.InverseLerp(RevivalLightStart, revival.Duration, revival.Elapsed);
+        private readonly List<BattleNativeFeedbackEffect> revivalLights = new(4);
 
         // actor 为 BattlePreviewActor 复活目标。返回 float，表示金光层实际剩余的播放秒数。
         internal float BeginRevival(BattlePreviewActor actor)
         {
-            revival = Show("stse_revive", actor, "target");
-            if (revival == null) return 0f;
-            revival.Tick(RevivalLightStart);
-            return Mathf.Max(0f, revival.Duration - RevivalLightStart);
+            // 先在站位上定位，后续不跟随起身动作中的躯干偏移。
+            var light = Show("stse_revive", actor, "shadow");
+            if (light == null) return 0f;
+            light.Tick(BattleNativeFeedbackEffect.RevivalLightStart);
+            revivalLights.Add(light);
+            return Mathf.Max(0f, light.Duration - BattleNativeFeedbackEffect.RevivalLightStart);
         }
 
-        // actor 为 BattlePreviewActor 复活目标，seconds 为 float 战斗时间增量。返回 void，推进复活专用轨。
-        internal void TickRevival(BattlePreviewActor actor, float seconds)
+        // seconds 为 float 战斗时间增量。返回 void，整批光效使用同一段战斗时间。
+        internal void TickRevival(float seconds)
         {
-            if (revival?.Active != true || !actor) return;
-            Place(actor, revival, "target");
-            revival.Tick(seconds);
+            foreach (var light in revivalLights)
+                if (light.Active) light.Tick(seconds);
         }
 
+        // 无参数，返回 void。正常收尾与回放跳转都释放本批光效的独占播放权。
         internal void EndRevival()
         {
-            revival?.Stop();
-            revival = null;
+            foreach (var light in revivalLights) light.Stop();
+            revivalLights.Clear();
         }
 
         // source 为 string 特效名，actor 为 BattlePreviewActor 持有者，bone 为可空 string 骨点。
@@ -138,7 +136,7 @@ namespace AstralOath.Client.BattleScene
                 const float pixelScale = .01f;
                 effect = new BattleNativeFeedbackEffect(library, source, actor.transform, pixelScale,
                     renderer ? renderer.sortingLayerID : 0, renderer ? renderer.sortingOrder + 5 : 60,
-                    revival: source == "stse_revive" && bone == "target");
+                    revival: source == "stse_revive" && bone == "shadow");
                 effects.Add(key, effect);
             }
             effect.Play();
@@ -153,7 +151,7 @@ namespace AstralOath.Client.BattleScene
             if (disposed) return;
             foreach (var pair in effects)
             {
-                if (!pair.Value.Active || pair.Value == revival) continue;
+                if (!pair.Value.Active || revivalLights.Contains(pair.Value)) continue;
                 if (!pair.Key.Actor) { pair.Value.Stop(); continue; }
                 Place(pair.Key.Actor, pair.Value, pair.Key.Bone, pair.Key.Source);
                 pair.Value.Tick(delta);
@@ -167,7 +165,7 @@ namespace AstralOath.Client.BattleScene
             var body = actor.PresentationRenderer;
             if (!body || !effect.Root) return;
             var center = bone != null && actor.TryGetPresentationAnchor(bone, out var anchor)
-                ? anchor : actor.Bounds.center;
+                ? anchor : bone == "shadow" ? actor.transform.position : actor.Bounds.center;
             var parentScale = effect.Root.transform.parent.lossyScale;
             var bodyScale = body.transform.lossyScale;
             effect.Root.transform.localScale = new Vector3(Mathf.Abs(bodyScale.x) / Mathf.Max(.000001f, Mathf.Abs(parentScale.x)),
