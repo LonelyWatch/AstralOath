@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 2027-01-02　R89 在线更新候选
+
+本机按 R88 的 0.4.3 母包与规则 47 准备[双端游戏内热更新](Development/HotUpdate.md#r88-到-r89-的在线更新范围)，待验收，未切换正式服。日常开发工程保留规则 48。服务端逻辑、数据迁移和客户端内置着色器另行交付。
+
 ## 2027-01-02　锁定反馈与复活演出
 
 本地接入[装备锁定预览](../Assets/Game/Modules/Home/README.md)和[单件回执](../Server/Host/Inventory/README.md)。服务端无需数据库迁移。调整[复活表现](../Assets/Game/Modules/BattleScene/README.md)，战斗规则不变。均待本机验收，未更新正式服。
