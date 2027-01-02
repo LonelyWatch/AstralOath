@@ -108,9 +108,11 @@ namespace AstralOath.Client.Tests
             private readonly Canvas surface;
             private readonly Camera camera;
             private RenderTexture target;
-            private readonly string directory = Environment.GetEnvironmentVariable("ASTRAL_ENHANCEMENT_CAPTURE_DIR");
-            internal Capture()
+            private readonly string directory;
+            /// <summary>output（string）是可选截图目录，缺省沿用强化测试目录。构造函数无返回值，建立离线画布与相机。</summary>
+            internal Capture(string output = null)
             {
+                directory = output ?? Environment.GetEnvironmentVariable("ASTRAL_ENHANCEMENT_CAPTURE_DIR");
                 Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Offline equipment followup capture"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
                 surface = Root.GetComponent<Canvas>(); surface.sortingOrder = 30000;
                 camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Followup capture camera"), typeof(Camera)).GetComponent<Camera>();
@@ -536,6 +538,146 @@ namespace AstralOath.Client.Tests
             Assert.That(lastPage, Is.GreaterThan(0f));
             Assert.That(new[] { afterUpdate, afterSale, scroll.content.anchoredPosition.y },
                 Is.EqualTo(new[] { offset, offset, lastPage }).Within(1f), "刷新与售卖应保留原位置，超过末行时只收回到新末页。");
+        }
+
+        /// <summary>无参数，返回 IEnumerator。用真实装备背包工具条核对等级和分数边界、原有条件、受保护装备及无效区间。</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BagSaleRulesFilterLevelAndScoreInclusively()
+        {
+            using var capture = new Capture(Environment.GetEnvironmentVariable("ASTRAL_BAG_RULE_CAPTURE"));
+            var receipt = new SaleReceipt();
+            using var inventory = new Inventory(capture, sale: receipt);
+            inventory.Bag();
+            var binder = Field(inventory, "binder");
+            var bag = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            var items = Enumerable.Range(1, 10).Select(index =>
+            {
+                var item = Item(index == 7 ? 1 : 0, index.ToString("D32", CultureInfo.InvariantCulture));
+                item.itemLevel = 78;
+                item.grade = "good";
+                item.saleGold = 125;
+                item.salePowder = 2;
+                item.salePowderKind = "ma_est1e";
+                return item;
+            }).ToArray();
+            items[0].itemLevel = 70;
+            items[1].itemLevel = 85;
+            items[2].itemLevel = 69;
+            items[3].itemLevel = 86;
+            items[4].substats[2].value += 100;
+            items[5].grade = "heroic";
+            items[6].mainStat.value = items[0].mainStat.value;
+            items[7].locked = true;
+            items[8].equippedHeroId = "donor";
+            items[9].saleGold = 0;
+            int score = EquipmentScoreCalculator.Calculate(items[0].ToPiece());
+            Assert.That(EquipmentScoreCalculator.Calculate(items[4].ToPiece()), Is.EqualTo(score + 1));
+            Call(binder, "OnRemoteInventory", new EquipmentInventorySnapshot
+            {
+                capacity = 500, used = items.Length, version = 2, items = items, materials = new EquipmentEnhancementBalances()
+            });
+            yield return null;
+            bag.Require<GameButton>("review").onClick.Invoke();
+            yield return null;
+            var tools = bag.transform.Find(NodeLabel.Format("BagSaleTools")).GetComponent<BindingMap>();
+            // key（string）是实际整理控件的绑定键。返回 void，检查可用后触发其点击事件。
+            void Click(string key)
+            {
+                var button = tools.Require<GameButton>(key);
+                Assert.That(button.isActiveAndEnabled && button.IsInteractable(), Is.True, key);
+                button.onClick.Invoke();
+            }
+            Click("settings");
+            yield return null;
+            var rules = tools.Require<RectTransform>("rules");
+            capture.Frame("empty");
+            // key（string）为条件栏子节点名。返回可见且可编辑的 TMP_InputField。
+            TMPro.TMP_InputField Input(string key)
+            {
+                var field = rules.Find(key)?.GetComponent<TMPro.TMP_InputField>();
+                Assert.That(field && field.isActiveAndEnabled && field.IsInteractable(), Is.True, key);
+                return field;
+            }
+            var min = Input("LevelMin");
+            var max = Input("LevelMax");
+            var limit = Input("ScoreMax");
+            Assert.That(new[] { min.text, max.text, limit.text }, Is.All.Empty);
+            min.text = "70";
+            max.text = "85";
+            limit.text = score.ToString(CultureInfo.InvariantCulture);
+            Click("dismiss");
+            Click("settings");
+            yield return null;
+            Assert.That(new[] { min.text, max.text, limit.text }, Is.EqualTo(new[] { "70", "85", score.ToString(CultureInfo.InvariantCulture) }));
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", Hidden).Invoke(view, new object[] { inventory.Root });
+            view.Validate();
+            var corners = new Vector3[4];
+            var screen = (RectTransform)capture.Root.transform;
+            foreach (int width in new[] { 1400, 2348, 1920 })
+            {
+                capture.Resize(width);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Call(view, "LayoutBagPage");
+                yield return null;
+                capture.Frame(width == 1920 ? "rules" : "rules-" + width);
+                rules.GetWorldCorners(corners);
+                Assert.That(corners.All(point => screen.rect.Contains(screen.InverseTransformPoint(point))), Is.True, "条件框超出屏幕 " + width);
+                foreach (var input in new[] { min, max, limit })
+                {
+                    ((RectTransform)input.transform).GetWorldCorners(corners);
+                    Assert.That(corners.All(point => rules.rect.Contains(rules.InverseTransformPoint(point))), Is.True, input.name + " 超出条件框 " + width);
+                }
+            }
+            Click("dismiss");
+            Click("auto");
+            yield return null;
+            var chosen = (List<string>)Field(binder, "bagChoices");
+            Assert.That(chosen, Is.EquivalentTo(items.Take(2).Select(item => item.instanceId)));
+            Assert.That(tools.Require<GameText>("count").text, Is.EqualTo("[ 2 ]"));
+            capture.Frame("selected");
+            Click("settings");
+            limit.text = "";
+            Click("dismiss");
+            Click("auto");
+            Assert.That(chosen, Is.EquivalentTo(new[] { items[0].instanceId, items[1].instanceId, items[4].instanceId }));
+            Click("settings");
+            max.text = "";
+            Click("dismiss");
+            Click("auto");
+            Assert.That(chosen, Is.EquivalentTo(new[] { items[0].instanceId, items[1].instanceId, items[3].instanceId, items[4].instanceId }));
+            Click("settings");
+            min.text = "";
+            max.text = "85";
+            Click("dismiss");
+            Click("auto");
+            Assert.That(chosen, Is.EquivalentTo(new[] { items[0].instanceId, items[1].instanceId, items[2].instanceId, items[4].instanceId }));
+            Click("settings");
+            max.text = "";
+            Click("dismiss");
+            Click("auto");
+            Assert.That(chosen, Is.EquivalentTo(items.Take(5).Select(item => item.instanceId)));
+            Click("reset");
+            Click("settings");
+            limit.text = "0";
+            Click("dismiss");
+            Click("auto");
+            Assert.That(chosen, Is.Empty, "分数上限 0 不能等同于不限");
+            Click("settings");
+            limit.text = "";
+            min.text = "85";
+            max.text = "70";
+            Click("dismiss");
+            Click("auto");
+            Assert.That(rules.gameObject.activeInHierarchy, Is.True);
+            yield return null;
+            capture.Frame("invalid");
+            Assert.That(rules.Find("LevelTitle").GetComponent<GameText>().text, Is.EqualTo("最低等级不能高于最高等级"));
+            Assert.That(chosen, Is.Empty);
+            Assert.That(tools.Require<GameButton>("sell").IsInteractable(), Is.False);
+            Assert.That(receipt.Calls, Is.Zero);
         }
 
         /// <summary>无参数。验证受保护装备不可加入、默认自动选择、同部位多选以及成交后退出整理。返回 IEnumerator 等待真实界面和模拟 HTTP 回执。</summary>

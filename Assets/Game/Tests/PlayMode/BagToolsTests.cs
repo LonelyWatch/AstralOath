@@ -94,6 +94,7 @@ namespace AstralOath.Client.Tests
             Assert.That(rect.anchoredPosition, Is.EqualTo(origin));
         }
 
+        // 无参数，返回 IEnumerator。用完整背包入口核验排序、部位选择、整理条件框的命中和键盘录入。
         [UnityTest, Timeout(60000)]
         public IEnumerator EquipmentToolbarUsesScoreAndRetainsTheFilteredInventory()
         {
@@ -211,6 +212,33 @@ namespace AstralOath.Client.Tests
             yield return null;
             Assert.That(manage.GetComponent<BindingMap>().Require<GameText>("label").text, Is.EqualTo("取消"));
             Assert.That(pane.Require<GameButton>("filter_ring").gameObject.activeInHierarchy, Is.False);
+            var tools = pane.transform.Find(NodeLabel.Format("BagSaleTools")).GetComponent<BindingMap>();
+            Click(tools.Require<GameButton>("settings"));
+            yield return null;
+            var rules = tools.Require<RectTransform>("rules");
+            var inputs = rules.GetComponentsInChildren<TMPro.TMP_InputField>();
+            Assert.That(inputs.Length, Is.EqualTo(3));
+            foreach (var input in inputs)
+            {
+                var corners = render.Corners((RectTransform)input.transform);
+                var pointer = new PointerEventData(events) { position = (corners[0] + corners[2]) * .5f };
+                var hits = new List<RaycastResult>();
+                raycaster.Raycast(pointer, hits);
+                Assert.That(hits, Is.Not.Empty, input.name);
+                Assert.That(hits[0].gameObject.GetComponentInParent<TMPro.TMP_InputField>(), Is.SameAs(input));
+                pointer.pointerPressRaycast = hits[0];
+                ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                yield return null;
+                Assert.That(input.isFocused, Is.True, input.name);
+                foreach (char ch in "-7a.5") input.ProcessEvent(new Event { type = EventType.KeyDown, character = ch });
+                Assert.That(input.text, Is.EqualTo("75"), input.name);
+            }
+            events.SetSelectedGameObject(null);
+            Click(rules.Find("ClearLimits").GetComponent<GameButton>());
+            Assert.That(inputs.All(input => input.text.Length == 0), Is.True);
+            tools.Require<GameButton>("dismiss").onClick.Invoke();
+            yield return null;
             Click(manage);
             yield return null;
             Assert.That(pane.Require<GameButton>("filter_ring").gameObject.activeInHierarchy, Is.True);

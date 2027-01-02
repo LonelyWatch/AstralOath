@@ -115,6 +115,76 @@ namespace AstralOath.Client.Home
             Position(empty, Vector2.one, -343 * scale, -214 - (root.rect.height - 214) * .5f, 623 * scale, root.rect.height - 214);
         }
 
+        /// <summary>只扩展装备页实例。tools（BindingMap）为整理工具条，template（TMP_InputField）为通用搜索框，
+        /// locale（ILocaleService）提供标签。返回等级上下限、分数上限、清空按钮和区间标题，供 Binder 绑定。</summary>
+        internal static (TMP_InputField min, TMP_InputField max, TMP_InputField score, GameButton clear, GameText title)
+            AddSaleLimits(BindingMap tools, TMP_InputField template, ILocaleService locale)
+        {
+            var rules = tools.Require<RectTransform>("rules");
+            float left = rules.rect.width;
+            // 原有两列按比例锚定。保留原始父级尺寸，让九宫格和点击范围单独向右延展。
+            var columns = (RectTransform)new GameObject("SaleColumns", typeof(RectTransform)).transform;
+            columns.SetParent(rules, false);
+            Position(columns, Vector2.up, left * .5f, -rules.rect.height * .5f, left, rules.rect.height);
+            var divider = (RectTransform)rules.Find("Divider");
+            while (rules.GetChild(1) != columns) rules.GetChild(1).SetParent(columns, false);
+            rules.sizeDelta += new Vector2(390, 0);
+            var separator = Object.Instantiate(divider, rules, false);
+            separator.name = "LimitDivider";
+            Position(separator, Vector2.up, left, -rules.rect.height * .5f, divider.rect.width, divider.rect.height);
+
+            // name（string）为节点名，key（string）为文案后缀，x、y、width（float）为栏内中心和宽度。返回 GameText。
+            GameText Caption(string name, string key, float x, float y, float width)
+            {
+                var label = Object.Instantiate(tools.Require<GameText>("band0Text"), rules, false);
+                label.name = name;
+                Position(label.rectTransform, Vector2.up, left + x, -y, width, 60);
+                label.alignment = TextAlignmentOptions.Center;
+                label.color = Color.white;
+                label.raycastTarget = false;
+                label.enableWordWrapping = false;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 20;
+                label.fontSizeMax = 30;
+                label.text = locale.Resolve(EquipmentInventoryBinder.Prefix + key);
+                return label;
+            }
+
+            // name（string）为节点名，x、y、width（float）为栏内中心和宽度。返回独立的 TMP_InputField，不沿用搜索词。
+            TMP_InputField Input(string name, float x, float y, float width)
+            {
+                var field = Object.Instantiate(template, rules, false);
+                field.name = name;
+                Position((RectTransform)field.transform, Vector2.up, left + x, -y, width, 64);
+                field.textViewport.anchorMin = Vector2.zero;
+                field.textViewport.anchorMax = Vector2.one;
+                field.textViewport.offsetMin = new Vector2(9, 3);
+                field.textViewport.offsetMax = new Vector2(-9, -3);
+                var hint = (TMP_Text)field.placeholder;
+                hint.text = locale.Resolve(EquipmentInventoryBinder.Prefix + "saleUnlimited");
+                hint.alignment = field.textComponent.alignment = TextAlignmentOptions.Center;
+                hint.fontSize = 26;
+                field.textComponent.fontSize = 32;
+                field.SetTextWithoutNotify(string.Empty);
+                return field;
+            }
+
+            var title = Caption("LevelTitle", "sortItemLevel", 195, 64, 330);
+            var min = Input("LevelMin", 99, 140, 138);
+            Caption("LevelTo", "saleTo", 195, 140, 54);
+            var max = Input("LevelMax", 291, 140, 138);
+            Caption("ScoreTitle", "saleScoreMax", 195, 217, 330);
+            var score = Input("ScoreMax", 195, 294, 330);
+            var clear = Object.Instantiate(tools.Require<GameButton>("reset"), rules, false);
+            clear.name = "ClearLimits";
+            Position((RectTransform)clear.transform, Vector2.up, left + 195, -370, 330, 64);
+            Position((RectTransform)clear.transform.GetChild(0), Vector2.one * .5f, -76, 0, 36, 36);
+            var caption = Caption("ClearCaption", "saleClear", 195, 370, 180);
+            caption.transform.SetParent(clear.transform, false);
+            Position(caption.rectTransform, Vector2.one * .5f, 21, 0, 180, 60);
+            return (min, max, score, clear, title);
+        }
+
         /// <summary>设置多选遮罩。rect 是装备格内的蒙层，返回 void，复用勾号并让卡片的触摸穿透。</summary>
         internal static void FitCheck(RectTransform rect)
         {

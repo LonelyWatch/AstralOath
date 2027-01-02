@@ -87,14 +87,58 @@ namespace AstralOath.Client.Home
                 bagTools.Require<GameText>("band" + i + "Text").text = ranges[i];
                 Listen("band" + i, () => { autoBands[index] ^= true; SetSaleRules(true); });
             }
+            var limits = EquipmentBagLayout.AddSaleLimits(bagTools, page.Require<TMP_InputField>("search"), locale);
+            // field（TMP_InputField）为空时采用 fallback（int）；value（out int）为非负边界。返回 bool，非法输入不能扩大选择范围。
+            bool Read(TMP_InputField field, int fallback, out int value)
+            {
+                value = fallback;
+                return field.text.Length == 0 || int.TryParse(field.text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+            }
+
+            // _（string）为本次输入的值。返回 void，联动两端校验，编辑期间不改动玩家已有的选择。
+            void RefreshLimits(string _)
+            {
+                bool valid = Read(limits.min, 0, out int low) && Read(limits.max, int.MaxValue, out int high) && low <= high;
+                limits.title.text = L(valid ? "sortItemLevel" : "saleRangeError");
+                limits.title.color = valid ? Color.white : new Color32(255, 128, 100, 255);
+                limits.clear.interactable = limits.min.text.Length + limits.max.text.Length + limits.score.text.Length > 0;
+            }
+
+            foreach (var input in new[] { limits.min, limits.max, limits.score })
+            {
+                input.contentType = TMP_InputField.ContentType.IntegerNumber;
+                input.keyboardType = TouchScreenKeyboardType.NumberPad;
+                input.characterLimit = 3;
+                input.onValidateInput = (_, __, ch) => ch >= '0' && ch <= '9' ? ch : '\0';
+                input.onValueChanged.AddListener(RefreshLimits);
+                dialogScope.Add(() =>
+                {
+                    if (!input) return;
+                    input.onValueChanged.RemoveListener(RefreshLimits);
+                    input.onValidateInput = null;
+                });
+            }
+            limits.clear.BindForWindow(dialogScope, () =>
+            {
+                limits.min.text = limits.max.text = limits.score.text = string.Empty;
+            });
+            RefreshLimits(string.Empty);
             Listen("auto", () =>
             {
                 bagChoices.Clear();
                 selected = null;
+                if (!Read(limits.min, 0, out int low) || !Read(limits.max, int.MaxValue, out int high) ||
+                    low > high || !Read(limits.score, int.MaxValue, out int score))
+                {
+                    PaintDetail();
+                    SetSaleRules(true);
+                    return;
+                }
                 foreach (var item in reviewItems)
                 {
                     int grade = Array.IndexOf(BagGrades, item.grade);
                     if (!CanSell(item) || grade < 0 || !autoGrades[grade] || !autoBands[(item.enhanceLevel + 4) / 5]) continue;
+                    if (item.itemLevel < low || item.itemLevel > high || (score != int.MaxValue && ItemScore(item) > score)) continue;
                     bagChoices.Add(item.instanceId);
                     selected = item;
                 }
