@@ -100,6 +100,8 @@ namespace AstralOath.Client.BattleScene
             {
                 case BattleFlowEventKind.UnitDefeated: target["currentHealth"] = 0; break;
                 case BattleFlowEventKind.UnitRevived:
+                    // 中间快照从复活事件开始一条新生命。无需等旧状态逐条移除，后续获得的状态仍按事件写入。
+                    target["statuses"] = new JArray();
                     if ((uint)state["rulesVersion"] <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion)
                         target["readinessBp"] = 0;
                     break;

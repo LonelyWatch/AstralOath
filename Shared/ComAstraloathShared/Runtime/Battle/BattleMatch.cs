@@ -209,13 +209,14 @@ namespace AstralOath.Shared.Battle
             if (change.Kind == BattleFlowEventKind.UnitRevived)
             {
                 if (unit.Health != 0 || unit.IsExtinct) return;
-                unit.Health = Math.Min(unit.MaximumHealth, change.Amount);
-                if (version <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion) unit.Readiness = 0;
+                // 上一条生命的状态先退场，再发复活事件。复活技能附带的同名新状态由后续变更独立施加。
                 var priorStatuses = unit.Statuses.ToArray();
                 unit.Statuses.Clear();
-                Emit(events, change.Kind, source, target, unit.Health, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
                 foreach (var status in priorStatuses)
                     Emit(events, BattleFlowEventKind.StatusRemoved, source, target, statusKind: status.Kind, status: status);
+                unit.Health = Math.Min(unit.MaximumHealth, change.Amount);
+                if (version <= BattlePreviewFactory.ResetRevivalReadinessRulesVersion) unit.Readiness = 0;
+                Emit(events, change.Kind, source, target, unit.Health, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
                 return;
             }
             // 死亡神器必须在持有者阵亡时写入触发提示与次数，否则复活后会重复发动。

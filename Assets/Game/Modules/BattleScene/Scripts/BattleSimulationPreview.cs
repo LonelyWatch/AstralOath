@@ -1156,6 +1156,11 @@ namespace AstralOath.Client.BattleScene
             return span;
         }
 
+        // revival 和 next 均为 BattleFlowEvent，分别是复活与紧随其后的候选事件。返回 bool，识别旧记录的清理段。
+        private static bool IsPreviousLifeRemoval(BattleFlowEvent revival, BattleFlowEvent next) =>
+            next.Kind == BattleFlowEventKind.StatusRemoved && next.TurnNumber == revival.TurnNumber &&
+            next.SourceId == revival.SourceId && next.TargetId == revival.TargetId;
+
         // 无参数，返回 void。分段消费权威事件，回合交接等待当前动作、金环与恢复轨道。
         private void PresentReadyEvents()
         {
@@ -1177,8 +1182,20 @@ namespace AstralOath.Client.BattleScene
                     for (int i = 0; i < span; i++)
                     {
                         var next = playback.Dequeue();
-                        if (next.Kind == BattleFlowEventKind.UnitRevived) Present(next);
-                        else revivalBenefits.Enqueue(next);
+                        if (next.Kind != BattleFlowEventKind.UnitRevived)
+                        {
+                            // 同批下一位阵亡者的旧状态已在倒下时清空，不属于起身后的增益或驱散。
+                            if (next.Kind != BattleFlowEventKind.StatusRemoved || !views[next.TargetId].DeathStarted)
+                                revivalBenefits.Enqueue(next);
+                            continue;
+                        }
+                        Present(next);
+                        // 旧记录紧跟复活写出同一来源、同一目标的清理事件。仅消费连续清理，遇到新状态立即停止。
+                        while (playback.Count > 0 && IsPreviousLifeRemoval(next, playback.Peek()))
+                        {
+                            playback.Dequeue();
+                            i++;
+                        }
                     }
                     continue;
                 }
@@ -1686,6 +1703,7 @@ namespace AstralOath.Client.BattleScene
                         ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
                         {
                             var view = views[item.TargetId];
+                            if (view.DeathStarted) return;
                             view.ApplyStatus(item.Status);
                             ShowStatusGain(item);
                         });
@@ -1810,7 +1828,6 @@ namespace AstralOath.Client.BattleScene
                 case BattleFlowEventKind.UnitRevived:
                 {
                     var revived = views[item.TargetId];
-                    revived.Show(true);
                     revived.RestoreRevival(item.RemainingHealth.Value, item.MaximumHealth.Value);
                     turnHud.RestoreUnit(item.TargetId);
                     if (reviving.Count == 0) voice.PlayRevival();
@@ -2911,6 +2928,7 @@ namespace AstralOath.Client.BattleScene
                 next.SetPropertyBlock(targetBlock);
             }
 
+            // 无参数，返回 void。在阵亡姿态开始时收起本条生命的状态，供后续复活技能安全地预激活骨骼。
             public void BeginDeath()
             {
                 if (deathStarted) return;
@@ -2920,8 +2938,7 @@ namespace AstralOath.Client.BattleScene
                 defeatTargetBounds.Expand(new Vector3(0.25f, 0.25f, 0.5f));
                 deathStarted = true;
                 effectWords.Clear();
-                SetStealth(false);
-                SetShield(0);
+                ClearLifeStatuses();
                 // A form change or replay seek can replace the original renderer.
                 if (death?.OwnsBody(Actor.PresentationRenderer) != true)
                 {
@@ -2929,7 +2946,6 @@ namespace AstralOath.Client.BattleScene
                     PrepareDeath();
                 }
                 Actor.BeginDefeatPose();
-                SetControlStates(false, false);
                 Actor.SetPaused(true);
                 death.Begin();
             }
@@ -3104,12 +3120,19 @@ namespace AstralOath.Client.BattleScene
             // 不能直接读回合末快照，否则复活后新获得的护盾等也会提前出现。
             public void RestoreRevival(long health, int maximum)
             {
+                ClearLifeStatuses();
+                Show(true);
+                PresentHealth(health, maximum, true);
+            }
+
+            // 无参数，返回 void。同步清除头顶图标与角色身上的持续特效，避免复用显示节点时闪现旧状态。
+            private void ClearLifeStatuses()
+            {
                 statusIcons.Reconcile(Array.Empty<BattleStatusSnapshot>());
                 SetControlStates(false, false);
                 SetStealth(false);
                 invincible = false;
                 SetShield(0);
-                PresentHealth(health, maximum, true);
             }
 
             public void RefreshStatuses(BattleUnitSnapshot state)

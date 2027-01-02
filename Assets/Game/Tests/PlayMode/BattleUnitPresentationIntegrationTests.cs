@@ -440,7 +440,16 @@ namespace AstralOath.Client.Tests
             BattlePreviewActor Actor(object view) => (BattlePreviewActor)view.GetType().GetProperty("Actor").GetValue(view);
             // 场景样例角色为 60 级，回归对局的两位队友为 1 级。同步真实上限，避免把等级差显示成受伤。
             foreach (string id in fallen)
-                views[id].GetType().GetMethod("PresentSnapshot", Private).Invoke(views[id], new object[] { match.Snapshot.GetUnit(id) });
+            {
+                var target = views[id];
+                target.GetType().GetMethod("PresentSnapshot", Private).Invoke(target, new object[] { match.Snapshot.GetUnit(id) });
+                foreach (var kind in new[] { BattleStatusKind.Immunity, BattleStatusKind.Poison })
+                {
+                    var old = Activator.CreateInstance(typeof(BattleStatusSnapshot), Private, null,
+                        new object[] { kind, 2, 500, id, kind == BattleStatusKind.Immunity ? 61UL : 62UL }, null);
+                    target.GetType().GetMethod("ApplyStatus").Invoke(target, new[] { old });
+                }
+            }
             Present("c1007.s3", "ally-2", BattleFlowEventKind.UnitDefeated);
             foreach (string id in fallen)
             {
@@ -464,6 +473,10 @@ namespace AstralOath.Client.Tests
                 null, BattleActionOrigin.Primary, BattleStatusKind.Immunity, target: first);
             typeof(BattleFlowEvent).GetField("<TurnNumber>k__BackingField", Private).SetValue(benefit, firstRevival.TurnNumber);
             queue.Enqueue(benefit);
+            var cleanup = BattleDualAttackTimingTests.Event(BattleFlowEventKind.StatusRemoved, "ally-1", null,
+                null, BattleActionOrigin.Primary, BattleStatusKind.Poison, target: second);
+            typeof(BattleFlowEvent).GetField("<TurnNumber>k__BackingField", Private).SetValue(cleanup, lastRevival.TurnNumber);
+            queue.Enqueue(cleanup);
             queue.Enqueue(lastRevival);
             bool HasProtection()
             {
@@ -473,9 +486,11 @@ namespace AstralOath.Client.Tests
             }
             type.GetField("actionDuration", Private).SetValue(simulation, 21f);
             Advance(0f);
-            Assert.That(queue.Count, Is.EqualTo(3), "Both revivals and protection wait for the skill's recovery.");
+            Assert.That(queue.Count, Is.EqualTo(4), "Both revivals and protection wait for the skill's recovery.");
             type.GetField("actionElapsed", Private).SetValue(simulation, 21f);
             Advance(.04f);
+            var delayed = (Queue<BattleFlowEvent>)type.GetField("revivalBenefits", Private).GetValue(simulation);
+            CollectionAssert.AreEqual(new[] { benefit }, delayed, "Previous-life cleanup cannot play as a dispel after rising.");
             var returned = Actor(views[first]);
             var effect = returned.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_revive"));
             Assert.That(effect && effect.gameObject.activeInHierarchy, Is.True, "The revival effect belongs to the fallen hero.");
@@ -510,6 +525,12 @@ namespace AstralOath.Client.Tests
             Assert.That(queue, Is.Empty);
             Assert.That(otherPose.CurrentAnimation, Is.EqualTo("rise"));
             Assert.That(otherMarker.alpha, Is.EqualTo(marker.alpha).Within(.001f));
+            foreach (string id in fallen)
+            {
+                var effects = new List<BattleStatusSnapshot>();
+                views[id].GetType().GetMethod("CopyPresentedStatuses").Invoke(views[id], new object[] { effects });
+                Assert.That(effects, Is.Empty, id + " must start rising without previous-life statuses.");
+            }
             Assert.That(Busy(), Is.True);
             float paused = skeleton.Time;
             yield return null;
@@ -604,11 +625,16 @@ namespace AstralOath.Client.Tests
                 null, BattleActionOrigin.Primary, target: "ally-1", remainingHealth: 300);
             typeof(BattleFlowEvent).GetField("<MaximumHealth>k__BackingField", Private).SetValue(restore, 1000);
             queue.Enqueue(restore);
+            // 旧顺序在复活后紧跟移除。清理必须同时消费，不能等动画结束再补一次驱散。
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.StatusRemoved, "ally-1", null,
+                null, BattleActionOrigin.Primary, BattleStatusKind.ReviveBuff, target: "ally-1"));
             queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.TurnEnded, "enemy-1", null,
                 null, BattleActionOrigin.Primary));
             Advance(.05f);
             Assert.That(Dead(), Is.True, "Auto revive must not cancel the fatal pose.");
-            Assert.That(queue.Count, Is.EqualTo(2));
+            victim.GetType().GetMethod("CopyPresentedStatuses").Invoke(victim, new object[] { shown });
+            Assert.That(shown, Is.Empty, "A fallen unit must retire its status icons before its slot can be reactivated.");
+            Assert.That(queue.Count, Is.EqualTo(3));
             for (int i = 0; i < 60 && Dead(); i++) Advance(.05f);
             Assert.That(Dead(), Is.False);
             var voice = type.GetField("voice", Private).GetValue(simulation);

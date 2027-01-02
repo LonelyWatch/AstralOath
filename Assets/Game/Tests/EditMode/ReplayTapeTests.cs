@@ -215,6 +215,54 @@ namespace AstralOath.Client.Tests
             Assert.That(JToken.DeepEquals(resumed["snapshot"], end), Is.True);
         }
 
+        // 无参数，返回 void。旧录像可能没有逐条移除事件，回退到两次人机行动中间只应保留复活后的新状态。
+        [Test]
+        public void RewindingAcrossRevivalKeepsOnlyTheNewLifeStatuses()
+        {
+            var data = Sample();
+            var start = (JObject)data.Detail["initial"];
+            start["currentActorId"] = "enemy";
+            start["lastCommandSequence"] = 0;
+            var old = new JArray(
+                new JObject { ["kind"] = (int)BattleStatusKind.ReviveBuff, ["instanceId"] = 7 },
+                new JObject { ["kind"] = (int)BattleStatusKind.Poison, ["instanceId"] = 8 });
+            var protection = new JObject { ["kind"] = (int)BattleStatusKind.Immunity, ["instanceId"] = 9 };
+            start["units"] = new JArray(
+                new JObject { ["instanceId"] = "hero", ["currentHealth"] = 100, ["statuses"] = old },
+                new JObject { ["instanceId"] = "enemy", ["currentHealth"] = 100, ["statuses"] = new JArray() });
+            var update = (JObject)data.Tape[0]["update"];
+            var events = (JArray)update["events"];
+            events.Add(new JObject { ["sequence"] = 1, ["kind"] = (int)BattleFlowEventKind.Action,
+                ["turnNumber"] = 1, ["sourceId"] = "enemy", ["origin"] = (int)BattleActionOrigin.Primary });
+            events.Add(new JObject { ["sequence"] = 2, ["kind"] = (int)BattleFlowEventKind.UnitDefeated, ["targetId"] = "hero" });
+            events.Add(new JObject { ["sequence"] = 3, ["kind"] = (int)BattleFlowEventKind.UnitRevived,
+                ["targetId"] = "hero", ["remainingHealth"] = 30 });
+            events.Add(new JObject { ["sequence"] = 4, ["kind"] = (int)BattleFlowEventKind.StatusApplied,
+                ["targetId"] = "hero", ["status"] = protection });
+            events.Add(new JObject { ["sequence"] = 5, ["kind"] = (int)BattleFlowEventKind.Action,
+                ["turnNumber"] = 2, ["sourceId"] = "hero", ["origin"] = (int)BattleActionOrigin.Primary });
+            var end = (JObject)start.DeepClone();
+            end["lastEventSequence"] = events.Count;
+            end["lastCommandSequence"] = 2;
+            end["turnNumber"] = 3;
+            end["units"][0]["currentHealth"] = 30;
+            end["units"][0]["statuses"] = new JArray(protection.DeepClone());
+            update["snapshot"] = end;
+            data.Detail["result"] = end.DeepClone();
+
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+            var type = Find("ReplayBattleSession");
+            using var session = (IDisposable)Activator.CreateInstance(type, members, null, new[] { Parse(data) }, null);
+            // direction（int）取 1 前进或 -1 后退，返回 JObject 对应操作结束时的快照。
+            JObject Step(int direction) => (JObject)type.GetMethod("Step", members).Invoke(session, new object[] { direction, false });
+            Step(1);
+            Assert.That(JToken.DeepEquals(Step(1), end), Is.True);
+            var middle = Step(-1);
+            Assert.That((int)middle["lastEventSequence"], Is.EqualTo(4));
+            Assert.That(middle["units"][0]["statuses"].Select(s => (int)s["instanceId"]), Is.EqualTo(new[] { 9 }));
+            Assert.That(JToken.DeepEquals(Step(-1)["units"][0]["statuses"], old), Is.True);
+        }
+
         [Test]
         public void InFlightStepAdvancesExactlyOneRecordedOperationAndHoldsThatSnapshot()
         {

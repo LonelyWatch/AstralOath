@@ -115,6 +115,40 @@ public sealed class BattleReviveOrderTests
         Assert.Equal(legacy ? 2900 : 3000, result.Snapshot.GetUnit("enemy").CurrentHealth);
     }
 
+    // 无参数，返回 void。多人同次苏醒时逐人先移除旧增益和减益，随后才能复活并获得同名新增益。
+    [Fact]
+    public void RevivalClearsPreviousLifeBeforeRestoringEachTarget()
+    {
+        var skill = S("hero.s3", 3, "all_enemies", true);
+        var passive = S("enemy.s2", 2, "passive");
+        passive.cooldownTurns = 5;
+        var data = D([skill, passive], [
+            E(skill.id, 1, "impact", "damage"),
+            E(passive.id, 1, "on_defeated", "self_revive", "self", 7000),
+            E(passive.id, 2, "on_defeated", "apply_status", "self", 5000, "AttackUp", 2)]);
+        var match = Start(data, enemies: 1, enemyHealth: 1, otherHealth: 1);
+        Seed(match, "enemy", BattleStatusKind.AttackUp, 2, 3000);
+        Seed(match, "other0", BattleStatusKind.ReviveBuff, 2, 3000);
+        Seed(match, "other0", BattleStatusKind.Poison, 2, 500, "hero");
+
+        var result = Cast(match, skill.id, "enemy");
+        foreach (var id in new[] { "enemy", "other0" })
+        {
+            var events = result.Events.Where(e => e.TargetId == id).ToArray();
+            var death = Assert.Single(events, e => e.Kind == BattleFlowEventKind.UnitDefeated);
+            var revival = Assert.Single(events, e => e.Kind == BattleFlowEventKind.UnitRevived);
+            var removed = events.Where(e => e.Kind == BattleFlowEventKind.StatusRemoved).ToArray();
+            Assert.Equal(id == "enemy" ? 1 : 2, removed.Length);
+            Assert.All(removed, e => Assert.True(death.Sequence < e.Sequence && e.Sequence < revival.Sequence,
+                $"{id} {e.StatusKind} removal {e.Sequence} must precede revival {revival.Sequence}"));
+            if (id == "enemy")
+                Assert.Contains(events, e => e.Kind == BattleFlowEventKind.StatusApplied &&
+                    e.StatusKind == BattleStatusKind.AttackUp && e.Sequence > revival.Sequence);
+        }
+        Assert.Empty(result.Snapshot.GetUnit("other0").Statuses);
+        Assert.Equal(5000, Assert.Single(result.Snapshot.GetUnit("enemy").Statuses).Strength);
+    }
+
     [Fact]
     public void MultipleSelfRevivalsWaitForAllTargetsAndIgnoreTheRemainingEffects()
     {

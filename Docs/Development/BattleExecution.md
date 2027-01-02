@@ -16,6 +16,10 @@
 
 资料参照[当前技能说明](https://e7rtabot.com/stats/desert-jewel-basar)、[被动改版记录](https://e7baron.com/news/14524321)和[护盾转换效果说明](https://gacha-data.com/epic-seven/effects/)。
 
+## 复活时的状态事件
+
+对每名符合复活条件的阵亡者，先清空旧状态并逐条发送 `StatusRemoved`，再恢复生命值并发送 `UnitRevived`。技能或神器新赋予的状态在复活后通过 `StatusApplied` 写入，即使与旧状态同名也保留。调整只涉及事件先后及画面刷新，事件总数、复活资格与行动条不变。参见[权威事件顺序测试](../../Server/Tests/BattleReviveOrderTests.cs)、[场景测试](../../Assets/Game/Tests/PlayMode/BattleUnitPresentationIntegrationTests.cs)和[回放中间快照测试](../../Assets/Game/Tests/EditMode/ReplayTapeTests.cs)。
+
 ## 规则 45 的复活与回合初结算
 
 - 伤害、阵亡、复活仍按原事件顺序结算。回合初的烧伤或中毒结算结束时，若当前角色已经苏醒，保留当前回合编号并继续检查行动条件。已经消耗的苏醒和旧状态不会再次结算。如果最终仍为阵亡状态，照常推进到下一行动者。
