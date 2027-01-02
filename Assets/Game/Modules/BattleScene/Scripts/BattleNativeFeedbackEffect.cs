@@ -90,7 +90,7 @@ namespace AstralOath.Client.BattleScene
             // name 为插槽名，keys 为相对秒数、宽高倍率、上升距离、颜色。返回 void，仅修改本场缓存的复活副本。
             void Light(string name, params (float At, float X, float Y, float Lift, string Tint)[] keys)
             {
-                bool column = name != "flash5";
+                bool column = name is "flash7" or "flash8";
                 string region = column ? "revive_slide" : "flash";
                 var slot = doc["slots"].Single(s => (string)s["name"] == name);
                 slot["additive"] = true;
@@ -120,12 +120,15 @@ namespace AstralOath.Client.BattleScene
             // 脚底余光晚于光柱熄灭。白芯先从脚下收起，外沿随后上移。
             Light("flash5", (0f, .8f, .14f, 0f, "FFF5C900"), (.055f, 3.4f, .6f, 0f, "FFFBDFFF"),
                 (.32f, 4.7f, 1f, 0f, "FFF6BEFF"), (.74f, 4f, .66f, 0f, "FFE380FF"), (1.17f, 1.4f, .2f, 0f, "FFD06000"));
-            Light("flash8", (0f, 4f, .1f, 0f, "FFDA6400"), (.09f, 9f, 2f, 0f, "FFE589B0"),
-                (.22f, 19f, 11f, 0f, "FFE385D0"), (.41f, 29f, 12f, 0f, "FFE18CCE"),
-                (.57f, 21f, 10f, 55f, "FFDD7478"), (.84f, 9f, 9f, 480f, "FFD96600"));
-            Light("flash7", (0f, 2f, .1f, 0f, "FFFFFF00"), (.06f, 4f, .25f, 0f, "FFFFFF12"), (.16f, 10f, 9f, 0f, "FFFFFAFF"),
-                (.36f, 26f, 12f, 0f, "FFFFFFFF"), (.44f, 23f, 12f, 28f, "FFFFFAFA"),
-                (.6f, 12f, 9f, 500f, "FFF9D0A0"), (.76f, 5f, 8f, 840f, "FFF9D000"));
+            // 神圣牺牲实战约 01:58.2，窄柱先横向扩光，随后收回竖光。借用已隔离的羽翼光斑槽，不能持续盖住显形动作。
+            Light("flash4", (0f, 1f, 1f, 220f, "FFF6E000"), (.24f, 3f, 4f, 220f, "FFF6E000"),
+                (.36f, 12f, 8.4f, 220f, "FFF5C1E8"), (.46f, 7f, 6f, 235f, "FFDD8938"), (.52f, 4f, 4f, 260f, "FFCC7200"));
+            Light("flash8", (0f, 4f, .1f, 0f, "FFDA6400"), (.09f, 11f, 2f, 0f, "FFE589B0"),
+                (.22f, 25f, 11f, 0f, "FFE385D0"), (.36f, 96f, 8f, 0f, "FFCD63EE"),
+                (.48f, 44f, 11f, 0f, "FFD16EC0"), (.60f, 29f, 10f, 55f, "FFDD7478"), (.84f, 9f, 9f, 480f, "FFD96600"));
+            Light("flash7", (0f, 2f, .1f, 0f, "FFFFFF00"), (.06f, 5f, .25f, 0f, "FFFFFF12"), (.16f, 13f, 9f, 0f, "FFFFFAFF"),
+                (.25f, 31f, 12f, 0f, "FFFFFFFF"), (.36f, 73f, 8f, 0f, "FFFFFFFF"), (.47f, 33f, 12f, 28f, "FFFFFAFA"),
+                (.6f, 15f, 9f, 500f, "FFF9D0A0"), (.76f, 5f, 8f, 840f, "FFF9D000"));
             return doc.ToString(Newtonsoft.Json.Formatting.None);
         }
 
@@ -396,7 +399,8 @@ namespace AstralOath.Client.BattleScene
                     foreach (var renderer in parts[i].Renderers)
                     {
                         renderer.sortingLayerID = body.sortingLayerID;
-                        renderer.sortingOrder = body.sortingOrder;
+                        // 场景 ActorDrawOrder 为 0 至 80。扩光统一置于角色层下方，避免前排的光遮住后排队友。
+                        renderer.sortingOrder = revival ? Math.Min(-1, body.sortingOrder - 1) : body.sortingOrder;
                     }
                 }
                 return;

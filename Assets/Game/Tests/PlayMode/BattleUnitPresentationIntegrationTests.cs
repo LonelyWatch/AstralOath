@@ -500,6 +500,10 @@ namespace AstralOath.Client.Tests
             var partner = Actor(views[second]);
             var otherLight = partner.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_revive"));
             Assert.That(otherLight && otherLight.gameObject.activeInHierarchy, Is.True);
+            // 最靠前的复活目标也必须把扩光绘在其他存活角色后面。
+            foreach (var fx in new[] { effect, otherLight })
+                foreach (var r in fx.GetComponentsInChildren<Renderer>(true))
+                    Assert.That(r.sortingOrder, Is.LessThan(body.sortingOrder), "The bloom must not cover teammates.");
             var otherPose = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor).GetField("player", Private).GetValue(partner);
             var otherBody = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(partner);
             var otherMarker = (CanvasGroup)views[second].GetType().GetField("markerGroup", Private).GetValue(views[second]);
@@ -701,6 +705,8 @@ namespace AstralOath.Client.Tests
                 camera.Render();
                 apply.Invoke(viewport, new object[] { size, new Rect(Vector2.zero, size) });
                 int commands = 0, idle = 0;
+                bool checkedBeam = false, checkedFade = false;
+                var elapsed = type.GetField("revivalElapsed", Private);
                 for (int frame = 0; frame < fps * 35; frame++)
                 {
                     paused.SetValue(simulation, false);
@@ -721,7 +727,11 @@ namespace AstralOath.Client.Tests
                         {
                             // 最后一个动作自然结束后留一小段待机，不让下一位 AI 自动出招。
                             type.GetField("rejectedAutoSequence", Private).SetValue(simulation, match.Snapshot.LastCommandSequence);
-                            if (++idle > fps) yield break;
+                            if (++idle > fps)
+                            {
+                                if (self) Assert.That(checkedBeam && checkedFade, Is.True, "Missing the single-target revival flash or recovery.");
+                                yield break;
+                            }
                         }
                     }
                     foreach (var actor in actors)
@@ -733,7 +743,34 @@ namespace AstralOath.Client.Tests
                     RenderTexture.active = target;
                     image.ReadPixels(new Rect(0, 0, size.x, size.y), 0, 0, false);
                     RenderTexture.active = oldActive;
+                    // 固定的 1280×720 苏醒录制中，站位中心 x=340，人物高约 160 像素。右侧有存活队友，仅测左半边。
                     File.WriteAllBytes(Path.Combine(folder, frame.ToString("D4") + ".png"), image.EncodeToPNG());
+                    if (self && !checkedFade && (float)elapsed.GetValue(simulation) >= .35f)
+                    {
+                        // top 为距画面上缘的像素行。返回 int，从站位中心向左计算连续白芯的像素半宽。
+                        int HalfWidth(int top)
+                        {
+                            int width = 0;
+                            while (width < 210)
+                            {
+                                Color32 pixel = image.GetPixel(340 - width, size.y - 1 - top);
+                                if (Math.Min(pixel.r, Math.Min(pixel.g, pixel.b)) < 240) break;
+                                width++;
+                            }
+                            return width;
+                        }
+                        if (!checkedBeam)
+                        {
+                            checkedBeam = true;
+                            Assert.That(HalfWidth(400), Is.InRange(140, 200), "The brief flare should span about two hero heights.");
+                            Assert.That(HalfWidth(490), Is.InRange(85, 170), "The lower half should also open out.");
+                        }
+                        else if ((float)elapsed.GetValue(simulation) >= .55f)
+                        {
+                            checkedFade = true;
+                            Assert.That(HalfWidth(400), Is.LessThan(75), "Clear the bloom before the hero stands up.");
+                        }
+                    }
                     yield return null;
                 }
                 Assert.Fail("Revival presentation did not settle within 35 seconds.");
