@@ -646,16 +646,19 @@ namespace AstralOath.Client.Summon
             request.channel = currentChannel?.Invoke() ?? 1;
             drawGeneration++;
             api.Pending = request;
-            await ReturnFromConfirmation();
-            token.ThrowIfCancellationRequested();
-            await DrawPending(request, token);
+            await DrawPending(request, token, ReturnFromConfirmation());
         }
 
-        private async Task DrawPending(SummonRequest request, CancellationToken token)
+        // request 是 SummonRequest 已确认的抽取，token 为窗口 CancellationToken，closing 为可选的确认层退场 Task。
+        // 返回 Task。请求与退场同时进行，二者都完成后才能按回执播放对应品级的演出，恢复请求无需再次退场。
+        private async Task DrawPending(SummonRequest request, CancellationToken token, Task closing = null)
         {
             try
             {
-                var receipt = await api.DrawAsync(request, token);
+                var draw = api.DrawAsync(request, token);
+                if (closing != null) await Task.WhenAll(draw, closing);
+                var receipt = await draw;
+                token.ThrowIfCancellationRequested();
                 await ShowReceipt(receipt, token);
             }
             catch (SummonRequestException error) when (error.Status >= 400 && error.Status < 500)

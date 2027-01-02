@@ -9,6 +9,7 @@ namespace AstralOath.Client.BattleScene
         internal readonly BindingScope Scope=new BindingScope(default);
         internal readonly BattleReplayData Data;
         internal readonly ReplayClock Clock=new ReplayClock();
+        private readonly ReplayActionTape actions;
         private int next;
         private bool waiting;
         internal int CurrentIndex => next;
@@ -27,14 +28,21 @@ namespace AstralOath.Client.BattleScene
             idleTurns=0;
         }
         internal string ErrorKey { get; private set; }
-        internal ReplayBattleSession(BattleReplayData data){Data=data??throw new ArgumentNullException(nameof(data));CurrentTurn=(int)data.Detail["initial"]["turnNumber"];Scope.Add(Clock.Dispose);}
+        // data（BattleReplayData）为已核对的事件磁带。构造本地操作游标，无返回值。
+        internal ReplayBattleSession(BattleReplayData data)
+        {
+            Data=data??throw new ArgumentNullException(nameof(data));
+            actions=new ReplayActionTape(data);
+            CurrentTurn=(int)data.Detail["initial"]["turnNumber"];
+            Scope.Add(Clock.Dispose);
+        }
         internal JObject Tick(double delta,bool canPresent,bool actorReady)
         {
-            if(next>=Data.Count||ErrorKey!=null||!canPresent)return null;
-            if(!waiting){Clock.Start((long)Data.Frames[next]["decisionMilliseconds"]);waiting=true;}
+            if(next>=actions.Count||ErrorKey!=null||!canPresent)return null;
+            if(!waiting){Clock.Start(actions.Delay(next));waiting=true;}
             if(!Clock.Tick(delta,next==0||actorReady))return null;
-            var frame=Data.Frames[next++];waiting=false;
-            int turn=(int)frame["update"]["snapshot"]["turnNumber"];
+            var update=actions.Update(next++);waiting=false;
+            int turn=(int)update["snapshot"]["turnNumber"];
             // Opening state and repeated frames for one turn aren't completed turns.
             if(next>1 && turn>CurrentTurn && ControlsVisible)
             {
@@ -42,21 +50,21 @@ namespace AstralOath.Client.BattleScene
                 if(idleTurns>=2)ControlsVisible=false;
             }
             CurrentTurn=turn;
-            return (JObject)frame["update"];
+            return update;
         }
 
-        // Record zero is the opening; every subsequent recorded entry is one accepted operation.
+        // 操作 0 是首次出手前的开场。早期的一个存档帧可能包含多次人机操作。
         // Snapshot already points at the accepted operation while its presentation is in flight.
         // Buttons always move relative to that saved operation, never finish it a second time.
         internal bool CanStep(int direction,bool presenting) => ErrorKey==null &&
-            (direction==-1 ? next>1 : direction==1 && next<Data.Count && Data.Count>1);
+            (direction==-1 ? next>1 : direction==1 && next<actions.Count && actions.Count>1);
 
         internal JObject Step(int direction,bool presenting)
         {
             if(!CanStep(direction,presenting))return null;
             if(direction<0)next--;
-            else next=Math.Min(Data.Count,Math.Max(2,next+1));
-            var snapshot=(JObject)Data.Frames[next-1]["update"]["snapshot"];
+            else next=Math.Min(actions.Count,Math.Max(2,next+1));
+            var snapshot=actions.Snapshot(next-1);
             CurrentTurn=(int)snapshot["turnNumber"];
             waiting=false;
             Clock.Start(0);

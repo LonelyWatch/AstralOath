@@ -247,6 +247,41 @@ namespace AstralOath.Client.Tests
             Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject.activeSelf, Is.False);
         }
 
+        // 无参数，返回 IEnumerator。水扇被动收势至敌方反击前，已回到持续播放的待机，不能在原图等待点定格。
+        [UnityTest]
+        public IEnumerator SeasideBellonaSettlesBeforeAQueuedCounter()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var id = host.SimulationSnapshot.CurrentActorId;
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, id, "c5071.s6", null, BattleActionOrigin.ExtraAttack));
+            queue.Enqueue(Event(BattleFlowEventKind.Action, "enemy-1", BattlePreviewFactory.SlimeSkillId, null,
+                BattleActionOrigin.Counter, target: id));
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, "enemy-1", BattlePreviewFactory.SlimeSkillId, null,
+                BattleActionOrigin.Counter, target: id));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, id, "c5071.s6",
+                "c_bellona_a01_skill_02", BattleActionOrigin.ExtraAttack));
+            var caster = Field(Field(simulation, "skillPresentation"), "caster");
+            var player = Field(caster, "player");
+            var duration = (float)Field(simulation, "actionDuration");
+            Call(simulation, "Tick", PlaybackSeconds(duration - .28f));
+            bool stillCasting = (bool)Field(caster, "playingBattleAnimation");
+            var capture = Environment.GetEnvironmentVariable("ASTRAL_UNIT_CAPTURE_DIR");
+            if (!string.IsNullOrEmpty(capture))
+                BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, capture, "FanRecovery.png");
+            Call(simulation, "Tick", PlaybackSeconds(.28f) + .001f);
+            Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo(BattlePreviewFactory.SlimeSkillId));
+            Assert.That(Field(caster, "playingBattleAnimation"), Is.False);
+            Assert.That(stillCasting, Is.False, "An authored delay after skill2 must not freeze its final pose.");
+            Assert.That((float)player.GetType().GetProperty("Time", Instance).GetValue(player), Is.GreaterThan(.15f));
+            if (!string.IsNullOrEmpty(capture))
+                BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, capture, "FanCounterStart.png");
+        }
+
         [UnityTest]
         public IEnumerator AnExtraAttackWaitsForThePreviousCastersIdleBlend() =>
             WaitForPreviousIdle(BattleActionOrigin.ExtraAttack);

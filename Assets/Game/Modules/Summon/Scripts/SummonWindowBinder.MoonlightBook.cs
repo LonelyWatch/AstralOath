@@ -85,6 +85,12 @@ namespace AstralOath.Client.Summon
             var popup = UnityEngine.Object.Instantiate(confirmationTemplate, layer, false);
             popup.name = "Confirmation";
             popup.SetActive(false);
+            // 背包的共用确认框可能刚淡出。克隆层独立开关，不能继承透明但仍拦截点按的退出状态。
+            if (popup.TryGetComponent<CanvasGroup>(out var surface))
+            {
+                surface.alpha = 1f;
+                surface.interactable = surface.blocksRaycasts = true;
+            }
             var panel = popup.GetComponentInChildren<BannerTextLayout>(true).GetComponent<BindingMap>();
             panel.Require<GameText>("title").text = title;
             panel.Require<GameText>("cancelLabel").text = L("button.cancel");

@@ -277,6 +277,11 @@ namespace AstralOath.Client.Tests
             for (int i = 0; i < 200 && reply.Posts.IsEmpty; ++i) yield return new WaitForSecondsRealtime(.02f);
             Assert.That(reply.Posts.Count,Is.EqualTo(1));
             Assert.That(page.Updated,Is.Null);
+            Assert.That(map.Require<GameObject>("strike").activeSelf,Is.True, "Strike starts before the response.");
+            Assert.That(map.Require<GameObject>("confirmation").activeSelf,Is.False);
+            yield return new WaitForSecondsRealtime(1.8f);
+            Assert.That(map.Require<GameObject>("strike").activeSelf,Is.True);
+            Assert.That(page.Updated,Is.Null);
             Assert.That(map.Require<GameObject>("outcome").activeSelf,Is.False);
             Assert.That((bool)page.Call("Back"),Is.True);
             Assert.That(map.gameObject.activeSelf,Is.True);

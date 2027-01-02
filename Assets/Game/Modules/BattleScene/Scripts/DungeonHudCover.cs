@@ -44,14 +44,14 @@ namespace AstralOath.Client.BattleScene
             if(visible)
             {
                 previousIgnore=strip.ignoreParentGroups;
-                previousRaycasts=strip.blocksRaycasts;
+                previousRaycasts=top.UncoveredRaycasts;
                 strip.ignoreParentGroups=true;
-                strip.blocksRaycasts=true;
+                top.UncoveredRaycasts=true;
             }
             else
             {
                 strip.ignoreParentGroups=previousIgnore;
-                strip.blocksRaycasts=previousRaycasts;
+                top.UncoveredRaycasts=previousRaycasts;
             }
         }
         public void Dispose(){ShowEntryTop(false);skillsVisible=true;Show(true,true);}
@@ -64,6 +64,16 @@ namespace AstralOath.Client.BattleScene
             readonly Dictionary<MeshRenderer,bool> meshes=new Dictionary<MeshRenderer,bool>();
             float alpha;
             bool input,raycasts,covered,dimmed;
+            // 弹板与进场动画可以先后结束。遮罩期间只修改收起弹板后要恢复的布尔值，隐藏的顶栏继续不接收点击。
+            internal bool UncoveredRaycasts
+            {
+                get => covered ? raycasts : canvas.blocksRaycasts;
+                set
+                {
+                    if (covered) raycasts = value;
+                    else canvas.blocksRaycasts = value;
+                }
+            }
             internal Group(GameObject root)
             {
                 this.root=root;canvas=root.GetComponent<CanvasGroup>();

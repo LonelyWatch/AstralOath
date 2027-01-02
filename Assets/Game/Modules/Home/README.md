@@ -182,7 +182,15 @@
 
 `RookieRewardArt` 对应 `home/rookie-rewards`，补充背包和邮件使用的图标。自选箱归入道具，按不同物品 ID 堆叠。打开选择列表前用 `HeroInventoryApi.FetchChoicesAsync` 获取服务端允许的候选。确认时用 `RedeemChoiceAsync` 提交模板和操作 ID，结果不确定时沿用同一组合重试。三类自选箱共用[选择页](../Summon/README.md#月光自选箱)，可查看对应的通用详情。确认操作复用背包的 `transferPrompt` 和内嵌的 `SourceConfirmation`。服务器确认后刷新英雄与道具缓存。
 
+## 装备强化与重铸的网络等待
+
+投料与第一锤在确认后立即播放。慢回复时强化保持在 1.60 秒的蓄力段，重铸最多推进到 1.05 秒。回执通过后才进入完成段，动画只更新表现。拒绝时恢复材料和操作，连接异常保留原请求号。回归见[强化](../../Tests/PlayMode/EquipmentEnhancementPresentationTests.cs)及[重铸](../../Tests/PlayMode/ReforgeTests.cs)。
+
 ## 英雄升级、升星与技能强化
+
+确认后立即播放企鹅、升星、技能或灵药的前段光效。刻印在提交时点亮材料，回执未到时停在 0.53 秒的悬停位置。神器强化先让材料飞向法阵，最迟在 1.10 秒聚光峰值等待。服务器确认后才展示结果、播放成功声效和刷新等级。失败时还原原材料显示，重试沿用原有请求编号规则。回归覆盖 [升级等待](../../Tests/PlayMode/HeroInventoryOnlineTests.Growth.cs)、[刻印悬停](../../Tests/PlayMode/HeroInventoryOnlineTests.MemoryPage.cs)和[神器强化失败恢复](../../Tests/PlayMode/HeroInventoryOnlineTests.ArtifactMaterials.cs)。
+
+觉醒星图沿用 `zodiac2` 的十二份布局。`ReGroConstellati6DB8.chart` 将源锚点换算到 Unity 连线的底边中心，保留线段方向和长度。双子座左侧头部连线的源锚点在顶部，其他连线在底部。更新 `Constellations.json` 后执行 `AstralOath.Editor.ArenaUiBuilder.SyncHomeConstellations`，仅将星图写入 `HomeHeroArt.asset`。测试 `AwakeningConstellationsConnectBothEndsToStars` 从这份实际使用的资源核查每个端点和每颗星。
 
 `HeroInventoryBinder.Growth` 在英雄数据和内容就绪后显示页面。升级达到星级上限时，第一次点升星只打开花托预览，预览页确认后才提交。升星成功时刷新英雄概览，再在概览上方显示结果。切换技能费用表时固定技能栏，仅滑动右侧内容。
 

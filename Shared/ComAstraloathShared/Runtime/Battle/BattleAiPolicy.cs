@@ -299,13 +299,14 @@ namespace AstralOath.Shared.Battle
         {
             bool dungeonMonster = dungeonSeed.HasValue && actor.Slot.Side == BattleSide.Enemy && actor.MonsterRank.HasValue;
             bool weightedSingle = dungeonMonster && !legacyDungeonTargeting && targetRule == "one_enemy";
-            // Rank invincibility instead of filtering it so an all-invincible team remains targetable.
+            bool rankedTies = snapshot.RulesVersion > BattlePreviewFactory.CappedImmortalRulesVersion;
+            // 无敌降级而不排除，以免全队无敌时没有合法目标。
             var ranked = snapshot.Units
                 .Where(unit => BattleTargeting.CanSelectUnit(snapshot, actor, targetRule, unit))
                 .Select(unit =>
                 {
-                    // 副本怪物单攻只区分无敌状态，避免属性或残血将其他合法站位排除在抽取范围外。
-                    int relation = weightedSingle ? 0 : EpicSevenCombatMath.ElementRelation(actor.Element, unit.Element);
+                    // 旧版怪物单攻忽略克制。新局先找可伤害的克制目标，再在同一优先级内分配站位权重。
+                    int relation = weightedSingle && !rankedTies ? 0 : EpicSevenCombatMath.ElementRelation(actor.Element, unit.Element);
                     var priority = (Invincible: unit.GetStatus(BattleStatusKind.Invincible) != null,
                         NoAdvantage: relation <= 0, Health: weightedSingle ? 0m : HealthRatio(unit), Disadvantage: relation < 0);
                     return (Unit: unit, Priority: priority);
@@ -315,17 +316,24 @@ namespace AstralOath.Shared.Battle
                 .ToArray();
             if (ranked.Length == 0) return null;
             var best = ranked[0];
-            if (!dungeonMonster) return best.Unit;
+            if (!rankedTies && !dungeonMonster) return best.Unit;
 
             int tied = 1;
             while (tied < ranked.Length && ranked[tied].Priority == best.Priority) tied++;
             if (tied == 1) return best.Unit;
 
-            // Each tied slot has one ticket. Slot 1, if present, is first and gets one extra.
-            // Use a separate roll per command so repeated queries never advance damage or proc rolls.
-            int tickets = best.Unit.Slot.Position == 1 ? tied + 1 : tied;
+            // 新局仅副本怪物的单攻给前排额外一票。角色自动、竞技场与多目标技能在同档中等权。
+            bool doubleFront = (rankedTies ? weightedSingle : dungeonMonster) && best.Unit.Slot.Position == 1;
+            int tickets = doubleFront ? tied + 1 : tied;
+            // 双端以战斗标识和指令序号独立抽签，不依赖进程的字符串哈希，也不消费命中、暴击随机流。
+            ulong seed = dungeonSeed.GetValueOrDefault();
+            if (!dungeonMonster)
+            {
+                seed = 14695981039346656037UL;
+                foreach (char c in snapshot.BattleId) seed = unchecked((seed ^ c) * 1099511628211UL);
+            }
             const ulong targetingStream = 0x94D049BB133111EBUL;
-            var random = new BattleRandom(unchecked(dungeonSeed.Value ^ (snapshot.LastCommandSequence + 1) * targetingStream));
+            var random = new BattleRandom(unchecked(seed ^ (snapshot.LastCommandSequence + 1) * targetingStream));
             int pick = (int)(random.NextUInt64() % (ulong)tickets);
             return ranked[pick == tied ? 0 : pick].Unit;
         }

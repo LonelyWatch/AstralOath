@@ -16,7 +16,7 @@ namespace AstralOath.Client.BattleScene
     {
         readonly BindingScope scope=new BindingScope(CancellationToken.None);
         readonly DungeonPause view;
-        readonly Action<bool> pause;
+        readonly Action<bool> showPanel;
         readonly DungeonBattleUi context;
         readonly WindowCoordinator windows;
         readonly Func<string,string> label;
@@ -24,12 +24,13 @@ namespace AstralOath.Client.BattleScene
         BattleOnlineTransitionAssets.Copy towerCopy;
         bool commanding;
         internal bool IsOpen=>view.Root && view.Root.activeSelf;
-        internal bool TowerDisconnected => tower?.Terminated == true;
+        internal bool Commanding => commanding;
+        internal Func<bool> CanExit { private get; set; }
         internal DungeonPauseBinder(Transform parent,GameObject prefab,Func<string,string> label,
-            Action<bool> pause,DungeonBattleUi context)
+            Action<bool> showPanel,DungeonBattleUi context)
         {
             if(!prefab)throw new InvalidOperationException("The dungeon pause prefab is missing.");
-            this.pause=pause??throw new ArgumentNullException(nameof(pause));this.context=context;this.label=label;
+            this.showPanel=showPanel??throw new ArgumentNullException(nameof(showPanel));this.context=context;this.label=label;
             windows=new WindowCoordinator(scope.Token);windows.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();
             var root=UnityEngine.Object.Instantiate(prefab,parent,false);root.name="DungeonPause";
             var owner=parent.GetComponentInParent<Canvas>();var overlay=root.GetComponent<Canvas>();overlay.worldCamera=owner.worldCamera;overlay.sortingLayerID=owner.sortingLayerID;
@@ -60,21 +61,31 @@ namespace AstralOath.Client.BattleScene
             view.Abandon.interactable = true;
         }
         static void Caption(GameButton button,string value)=>button.GetComponentInChildren<TMP_Text>(true).text=value;
-        // 暂停本局表现，重新启用已隐藏的闯关画布，避免头部 HUD 漏出或抢占点击。无参数和返回值。
+        // 菜单只接管手动操作。最后一击尚在播放时允许打开，但已结算的战斗不能弃权或重开。
         internal void Show()
         {
             if(commanding)return;
-            pause(true);
+            showPanel(true);
+            bool live=CanExit?.Invoke()!=false;
+            view.Abandon.interactable=live && (tower!=null || context?.Abandon!=null);
+            view.Restart.interactable=live && context?.Restart!=null;
             view.Show();
             view.Root.transform.SetAsLastSibling();
             view.RaiseOverlay();
         }
-        internal void Hide(){if(commanding)return;windows.TryCloseOverlay();view.Hide();pause(false);}
+        // 无参数，返回 void。正常请求等待回执。对局已结束时撤销过期确认，避免再走一次退出。
+        internal void Hide()
+        {
+            if (commanding && CanExit?.Invoke()!=false) return;
+            windows.TryCloseOverlay();
+            view.Hide();
+            showPanel(false);
+        }
         // restart 为 true 时仅允许副本重新挑战。闯关的“退出对局”必须先明确失败及资源影响。返回 void。
         void Confirm(bool restart)
         {
             var command=restart?context?.Restart:context?.Abandon;
-            if(commanding || (command==null && (tower==null || restart)))return;
+            if(commanding || !IsOpen || CanExit?.Invoke()==false || (command==null && (tower==null || restart)))return;
             windows.ShowOverlay("DungeonConfirm",layer=>
             {
                 var map=view.Confirmation;var panel=view.Title.transform.parent.gameObject;panel.SetActive(false);map.gameObject.SetActive(true);
@@ -90,6 +101,7 @@ namespace AstralOath.Client.BattleScene
         async Task Command(Func<CancellationToken,Task> command,CancellationToken token)
         {
             if(commanding)return;
+            if(CanExit?.Invoke()==false){Hide();return;}
             commanding=true;
             var cancel=view.Confirmation.Require<GameButton>("cancel");
             cancel.SetAvailability(true,pending:true);

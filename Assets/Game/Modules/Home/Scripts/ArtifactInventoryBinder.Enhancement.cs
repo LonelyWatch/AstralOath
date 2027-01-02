@@ -44,6 +44,8 @@ namespace AstralOath.Client.Home
         private AudioSource forgeAudio;
         private Material slotLight, dialLight, coreLight;
         private bool finishPending;
+        private bool awaitingEnhancement;
+        private const float ChargeHold = 1.10f;
         private const int SparksPerSlot = 4;
         private readonly Image[,] sparks = new Image[EnhancementSlots, SparksPerSlot + 1];
         private readonly Vector2[] emissionPoints = new Vector2[EnhancementSlots];
@@ -429,18 +431,25 @@ namespace AstralOath.Client.Home
             busy = true;
             try
             {
+                enhancementMessage = null;
+                EnhancementControl<GameText>("status").text = string.Empty;
+                EnhancementControl<GameButton>("submit").interactable = false;
+                for (int i = 0; i < request.inputs.Length; i++) EnhancementControl<Image>("material" + i).enabled = false;
+                BeginEnhancementFeedback(request.inputs.Length);
+                awaitingEnhancement = true;
                 snapshot = await api.EnhanceAsync(target, request.id, request.inputs, token);
+                token.ThrowIfCancellationRequested();
+                awaitingEnhancement = false;
                 unresolvedEnhancements.Remove(target);
                 enhancementTarget = selected = FindIngredient(target);
                 ingredients.Clear();
                 enhancementMessage = null;
                 if (!token.IsCancellationRequested && EnhancementOpen && enhancementPage.isActiveAndEnabled)
                 {
-                    // Commit the server snapshot immediately. Keep the cost and old levels visible
-                    // until the white flash, so the new values are revealed together.
-                    for (int i = 0; i < request.inputs.Length; i++) EnhancementControl<Image>("material" + i).enabled = false;
-                    BeginEnhancementFeedback(request.inputs.Length);
-                    await Task.Delay(1850, token);
+                    // 回执前只聚光，慢网时从蓄力末尾继续，快网时保持原有时长。
+                    float played = Mathf.Clamp(Time.unscaledTime - successTime, 0, ChargeHold);
+                    successTime = Time.unscaledTime - played;
+                    await Task.Delay(TimeSpan.FromSeconds(1.85f - played), token);
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
@@ -452,7 +461,19 @@ namespace AstralOath.Client.Home
             }
             catch (System.IO.IOException) { enhancementMessage = "action_failed"; }
             catch (System.Net.Http.HttpRequestException) { enhancementMessage = "action_failed"; }
-            finally { busy = false; }
+            finally
+            {
+                if (awaitingEnhancement)
+                {
+                    awaitingEnhancement = false;
+                    if (!token.IsCancellationRequested)
+                    {
+                        forgeSounds.FadeOut();
+                        ClearMaterialFeedback();
+                    }
+                }
+                busy = false;
+            }
             if (token.IsCancellationRequested) return;
             Refresh(false);
             onChanged();
@@ -572,6 +593,7 @@ namespace AstralOath.Client.Home
             for (int i = 0; i < rotatingRunes.Length; i++)
                 rotatingRunes[i].localRotation = Quaternion.Euler(0, 0, seconds * RuneDegreesPerSecond[i]);
             float age = Time.unscaledTime - successTime;
+            if (awaitingEnhancement) age = Mathf.Min(age, ChargeHold);
             if (finishPending && age >= 1.79f)
             {
                 finishPending = false;
@@ -580,7 +602,7 @@ namespace AstralOath.Client.Home
             DrawEnhancementFeedback(Time.unscaledTime - materialAddedAt, age, seconds);
         }
 
-        // Display-only. The inventory reply is already applied before these pulses start.
+        // 只负责材料和法阵演出。白闪与成功音必须等待服务端确认。
         private void DrawEnhancementFeedback(float addedAge, float successAge, float seconds)
         {
             if (addedAge < .75f && ingredients.Count > 0)

@@ -843,6 +843,60 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。在真实场景按致死事件顺序验证神器图标、名称、复活交接和最终回收。
+        [UnityTest]
+        public IEnumerator FatalArtifactCaptionSurvivesDeathAndRevival()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/Efk01.png");
+            Assert.That(icon, Is.Not.Null);
+            var gallery = AssetDatabase.LoadAssetAtPath<global::AstralOath.Client.Home.ArtifactArtCatalog>(
+                "Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            host.SetArtifactCueLookup(gallery.BattleCue);
+            const string id = "ally-1";
+            var view = ((IDictionary)Field(simulation, "views"))[id];
+            var layer = (RectTransform)Field(Field(view, "effectWords"), "layer");
+            var originalParent = layer.parent;
+            var camera = Field(simulation, "camera");
+            int maximum = host.SimulationSnapshot.GetUnit(id).MaximumHealth;
+            ulong sequence = 97;
+            // kind 是 BattleFlowEventKind 事件类型，skill 是可空的 string 神器标识。返回 void，投递一次表现事件。
+            void Present(BattleFlowEventKind kind, string skill = null)
+            {
+                Call(simulation, "Present", BattlePresentationWire.Event(++sequence, 1, kind,
+                    kind == BattleFlowEventKind.UnitDefeated ? "enemy-1" : id, id, 0, skill, null,
+                    BattleActionOrigin.Primary, null, null, null, null, BattleHitKind.None, null, false, maximum / 4, maximum));
+            }
+            Present(BattleFlowEventKind.UnitDefeated);
+            Present(BattleFlowEventKind.ArtifactTriggered, "efk01");
+            Call(simulation, "ShowDueFeedback");
+            Call(view, "TickDeath", .55f, 0f, float.PositiveInfinity);
+            Call(view, "LateTick", camera);
+            Call(view, "TickEffectWords", .1f);
+            yield return Capture("fatal-artifact");
+            Assert.That(layer.GetComponentsInChildren<GameText>().Select(t => t.text), Is.EqualTo(new[] { "神圣牺牲" }));
+            Assert.That(layer.GetComponentsInChildren<Image>().Count(t => t.enabled && t.sprite == icon), Is.EqualTo(1));
+            Assert.That(layer.parent, Is.Not.SameAs(originalParent));
+            Call(view, "TickDeath", 1f, 0f, float.PositiveInfinity);
+            Present(BattleFlowEventKind.UnitRevived);
+            Call(view, "SetRevivalProgress", .1f);
+            Call(view, "LateTick", camera);
+            Call(view, "TickEffectWords", .1f);
+            Assert.That(layer.parent, Is.Not.SameAs(originalParent), "The fading health marker must not hide the fatal artifact.");
+            Assert.That(layer.gameObject.activeInHierarchy, Is.True);
+            Call(view, "SetRevivalProgress", .4f);
+            Call(view, "LateTick", camera);
+            Assert.That(layer.parent, Is.SameAs(originalParent));
+            Assert.That(layer.GetComponentsInChildren<GameText>().Select(t => t.text), Is.EquivalentTo(new[] { "神圣牺牲", "复活" }));
+            Call(view, "TickEffectWords", 1.2f);
+            Assert.That(layer.GetComponentsInChildren<GameText>(), Is.Empty);
+        }
+
         // 用同一末击时间检查施加者阵亡、灭亡双提示和单独的禁复活提示。
         [UnityTest]
         public IEnumerator DefeatFeedbackWaitsForTheHitAndOutlivesTheHealthPlate()

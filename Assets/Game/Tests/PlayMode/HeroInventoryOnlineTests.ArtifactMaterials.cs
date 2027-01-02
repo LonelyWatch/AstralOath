@@ -530,6 +530,50 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数。返回 IEnumerator，挂起强化请求，确认聚光先于回执，失败后原材料和等级保持不变。
+        [UnityTest]
+        public IEnumerator ArtifactChargePrecedesReceiptAndRestoresRejectedOffer()
+        {
+            using var scope = new BindingScope(default);
+            var response = new TaskCompletionSource<string>();
+            int requests = 0;
+            Task<string> Hold(CancellationToken token)
+            {
+                requests++;
+                token.Register(() => response.TrySetCanceled());
+                return response.Task;
+            }
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"), Hold, scope.Token);
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var account = new HeroInventorySnapshot { capacity = 100, used = 1, heroes = new[] {
+                new HeroInventoryItem { instanceId = "hero", templateId = "c1001", level = 1, stars = 3 } } };
+            var inventory = new ArtifactInventorySnapshot { capacity = 400, used = 1,
+                materials = new ArtifactInventoryMaterials { gold = 1000000, epicCharm = 2 },
+                artifacts = new[] { new ArtifactInventoryItem { instanceId = "target", templateId = "efk03",
+                    level = 1, limitBreaks = 5 } } };
+            var open = OpenArtifactMaterialReview(false, scope, api, art, account, inventory);
+            yield return Wait(() => open.IsCompleted, "Inventory did not open.");
+            var bag = open.GetAwaiter().GetResult();
+            Click(bag, "tabArtifacts");
+            Click(bag, "artifactAction_enhance");
+            var page = bag.Require<BindingMap>("artifactEnhancement");
+            yield return new WaitForSecondsRealtime(.3f);
+            Click(VisibleRows(page, "candidates").Single(card => card.name == NodeLabel.Format("epicCharm")), "artifactCardButton");
+            var cost = page.Require<GameText>("cost").text;
+            Click(page, "submit");
+            page.Require<GameButton>("submit").onClick.Invoke();
+            Assert.That(requests, Is.EqualTo(1));
+            Assert.That(page.Require<Image>("material0").enabled, Is.False);
+            yield return new WaitForSecondsRealtime(1.65f);
+            Assert.That(page.Require<Image>("targetFlash").color.a, Is.LessThan(.2f));
+            Assert.That(page.Require<GameText>("cost").text, Is.EqualTo(cost));
+            response.SetException(new System.IO.IOException("Simulated lost enhancement receipt."));
+            yield return Wait(() => page.Require<Image>("material0").enabled, "The offering was not restored.");
+            Assert.That(page.Require<GameText>("status").text, Is.Not.Empty);
+            Assert.That(inventory.artifacts[0].level, Is.EqualTo(1));
+            Assert.That(inventory.materials.epicCharm, Is.EqualTo(2));
+        }
+
         [UnityTest]
         public IEnumerator ArtifactEnhancementShowsSelectionAndKeepsCurrentExperience()
         {

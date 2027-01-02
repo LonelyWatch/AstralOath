@@ -250,7 +250,7 @@ public sealed class BattleRoster21To25Tests
         if (expected)
         {
             Assert.All(hits, hit => Assert.Equal(1, hit.RemainingHealth));
-            Assert.Equal(0, hits[1].Amount);
+            Assert.All(hits, hit => Assert.True(hit.Amount > health));
         }
     }
 

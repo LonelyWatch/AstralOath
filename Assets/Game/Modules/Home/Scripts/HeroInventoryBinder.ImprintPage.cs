@@ -817,11 +817,13 @@ namespace AstralOath.Client.Home
                 gate.interactable = false;
                 try
                 {
-                    bool success = await owner.SubmitMemoryAsync(chosen.Select(x => x.instanceId).ToArray(), material, quantity);
-                    lifetime.Token.ThrowIfCancellationRequested();
-                    if (!success) return;
-                    // 回执确定消耗后才播放特效。表现层不扣除材料，不修改英雄档位。
-                    await Animate();
+                    var receipt = owner.SubmitMemoryAsync(chosen.Select(x => x.instanceId).ToArray(), material, quantity);
+                    if (!await Animate(receipt))
+                    {
+                        // 失败时恢复隐去的原材料，不清空选择和重试请求号。
+                        if (!lifetime.Token.IsCancellationRequested) Refresh();
+                        return;
+                    }
                     lifetime.Token.ThrowIfCancellationRequested();
                     owner.PlayGrowthSound("levelSuccessSound");
                     Result(before, owner.growthState.imprintRank);
@@ -834,7 +836,7 @@ namespace AstralOath.Client.Home
                 }
             }
 
-            // 回执后先点亮材料，金色光球飞向人物，再扫过法阵并短暂照白角色轮廓。
+            // 点击后先点亮材料，回执确认才飞向人物，再扫过法阵并短暂照白角色轮廓。
             // 角色闪白与法阵扫光独立驱动，离开页面或取消任务时均还原。
             // 石板每次放入都从白芯重新点亮。撤下、切页或开始结算时不再延续上一段光效。
             // HeroEnchantCircle 原始 1396 × 999 图集的 scan_glow2。
@@ -1075,8 +1077,8 @@ namespace AstralOath.Client.Home
                 }
             }
 
-            // 无参数。返回 Task，服务端确认后播放完整演出，正常结束或取消均清除临时光层并恢复人物。
-            async Task Animate()
+            // receipt（Task<bool>）为服务端回执。返回 Task<bool>，仅确认成功并播放完毕后展示结果。
+            async Task<bool> Animate(Task<bool> receipt)
             {
                 var circle = owner.growthCircle;
                 var trail = Rect("MemoryLight", root, 0, 0, 0, 0);
@@ -1093,11 +1095,20 @@ namespace AstralOath.Client.Home
                     var burst = circle?.page ? new OfferingBurst(this, trail) : null;
                     owner.PlayGrowthSound("skillSuccessSound");
                     double start = Time.realtimeSinceStartupAsDouble;
-                    bool rising = false, illuminated = false;
+                    bool rising = false, illuminated = false, confirmed = false;
                     while (true)
                     {
                         token.ThrowIfCancellationRequested();
                         float t = (float)(Time.realtimeSinceStartupAsDouble - start);
+                        if (!confirmed && (receipt.IsCompleted || t >= .53f))
+                        {
+                            // .53 秒前是材料悬停，离开槽位飞向角色前必须确认。
+                            if (!await receipt) return false;
+                            token.ThrowIfCancellationRequested();
+                            confirmed = true;
+                            t = Mathf.Min(t, .53f);
+                            start = Time.realtimeSinceStartupAsDouble - t;
+                        }
                         if (trail.gameObject.activeSelf)
                         {
                             for (int i = 0; i < flights.Length; i++)
@@ -1126,7 +1137,7 @@ namespace AstralOath.Client.Home
                         // 人物下方保持底色。仅调整原有渐变，名称、材料槽和操作按钮不跟随闪白。
                         if (footShade) footShade.rectTransform.localScale = new Vector3(1, 1 + .46f * peak, 1);
                         if (footShade) footShade.color = Color.Lerp(originalShade, Color.white, peak * .56f);
-                        if (t >= 2.4f) break;
+                        if (t >= 2.4f) return true;
                         await Task.Yield();
                     }
                 }

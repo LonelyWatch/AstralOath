@@ -63,6 +63,24 @@ namespace AstralOath.Client.BattleScene
             return doc.ToString(Newtonsoft.Json.Formatting.None);
         }
 
+        // json 是 string 类型的苏醒表现源数据。返回 string，复活时保留 effecttarget 金光，移除增益专属的头顶羽翼轨。
+        // 保留原始插槽和皮肤索引，避免重排 Spine 的变形、绘制顺序及附件引用。
+        private static string RevivalLight(string json)
+        {
+            var doc = JObject.Parse(json);
+            var top = new HashSet<string>(StringComparer.Ordinal) { "effecttop" };
+            foreach (var bone in doc["bones"])
+                if (top.Contains((string)bone["parent"])) top.Add((string)bone["name"]);
+            var tracks = (JObject)doc["animations"]["animation"]["slots"];
+            foreach (var slot in doc["slots"].OfType<JObject>())
+            {
+                if (!top.Contains((string)slot["bone"])) continue;
+                slot.Remove("attachment");
+                tracks.Remove((string)slot["name"]);
+            }
+            return doc.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
         internal sealed class Library
         {
             private readonly Dictionary<string, BattleSkillPresentationAsset> assets;
@@ -97,8 +115,9 @@ namespace AstralOath.Client.BattleScene
                     throw new InvalidOperationException("Incomplete native action feedback skeleton: " + source);
                 for (int i = 0; i < asset.pages.Length; i++) pages.Add(asset.pageNames[i], asset.pages[i]);
                 string json = asset.document.text;
-                result = new SkeletonPlayerSource(buff ? SoftenBuffLight(json) : json,
-                    asset.atlas.text, pages, asset.premultipliedAlpha, pixelScale);
+                if (buff) json = SoftenBuffLight(json);
+                else if (source == "stse_revive") json = RevivalLight(json);
+                result = new SkeletonPlayerSource(json, asset.atlas.text, pages, asset.premultipliedAlpha, pixelScale);
                 Factory.Prepare(result);
                 skeletons.Add(key, result);
                 return result;
@@ -131,10 +150,17 @@ namespace AstralOath.Client.BattleScene
         // Library library 是场内资源表，string source 是效果名，Transform parent 是挂点，float pixelScale 为像素缩放，
         // int sortingLayer 和 int sortingOrder 分别为初始排序层和顺序。构造函数创建可复用反馈实例，无返回值。
         internal BattleNativeFeedbackEffect(Library library, string source, Transform parent, float pixelScale, int sortingLayer, int sortingOrder)
+            : this(library, source, parent, pixelScale, sortingLayer, sortingOrder, false) { }
+
+        // library 为 Library 资源表，source 为 string 资源名，parent 为 Transform 父节点，pixelScale 为 float 像素比例。
+        // sortingLayer、sortingOrder 为 int 渲染层及次序，revival 为 bool 实际复活标记。构造场景内独立反馈，无返回值。
+        internal BattleNativeFeedbackEffect(Library library, string source, Transform parent, float pixelScale, int sortingLayer, int sortingOrder, bool revival)
         {
             buffGain = source is "stse_attackpower_up" or "stse_defense_up" or "stse_accuracy_up" or "stse_counter"
                 or "stse_speed_up" or "stse_immune_weak" or "stse_evade" or "stse_immortality" or "stse_revive"
                 or "stse_defense_reflect" or "stse_critup";
+            // 复活光效也由人物所在队列遮挡，但不套用头顶增益提示的缩小和降亮处理。
+            bool soften = buffGain && !revival;
             Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native Feedback " + source));
             Root.transform.SetParent(parent, false);
             Root.SetActive(false);
@@ -155,13 +181,13 @@ namespace AstralOath.Client.BattleScene
                     group.SetParent(Root.transform, false);
                     group.localPosition = new Vector3(Number(data, "x"), Number(data, "y"), 0) * pixelScale;
                     group.localRotation = Quaternion.Euler(0, 0, -Number(data, "rotate"));
-                    group.localScale = Vector3.one * (buffGain ? scale * .91f : scale);
+                    group.localScale = Vector3.one * (soften ? scale * .91f : scale);
                     part.Root = group.gameObject;
                     parts.Add(part);
                     int order = sortingOrder + parts.Count;
                     if ((string)data["format"] == "spine")
                     {
-                        part.Spine = library.Factory.Create(library.Skeleton(name, pixelScale, buffGain), group);
+                        part.Spine = library.Factory.Create(library.Skeleton(name, pixelScale, soften), group);
                         var animations = part.Spine.Animations.ToDictionary(a => a.Name, a => a.Duration, StringComparer.Ordinal);
                         string[] clips = ((string)data["ani"] ?? (animations.ContainsKey("animation") ? "animation" : animations.Keys.First())).Split(',');
                         part.First = clips[0];

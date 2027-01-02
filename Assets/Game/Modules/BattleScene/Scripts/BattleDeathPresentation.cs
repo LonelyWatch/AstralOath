@@ -136,6 +136,12 @@ namespace AstralOath.Client.BattleScene
             if (found) effects.transform.position = bounds.center;
         }
 
+        // opacity 为 float 复活显形比例。返回 void，用本体及脚底阴影原始透明度同步显形，保留已有材质属性。
+        internal void SetRevivalOpacity(float opacity)
+        {
+            if (!disposed && !started) Apply(1f, opacity);
+        }
+
         private void Apply(float brightness, float opacity)
         {
             for (int i = 0; i < renderers.Length; i++)

@@ -41,6 +41,7 @@ namespace AstralOath.Client.Home
         private readonly Image[,] sparks = new Image[5, 6];
         private readonly GameText gain;
         private readonly Image experienceFill;
+        private const float ChargeHold = 1.6f;
         private int consumed;
         private long previewXp;
         private float detailWidth;
@@ -365,7 +366,7 @@ namespace AstralOath.Client.Home
             RefreshDetails(next);
             // During the forge animation the new wallet is already authoritative. Keep the
             // previous attributes and recipe price until the result cue, without a second deduction.
-            var wallet = animating ? presentedReceipt : inventory;
+            var wallet = presentedReceipt ?? inventory;
             Get<GameText>("balance").text = Number(wallet.materials?.gold ?? 0);
             Get<GameText>("cost").text = Number(Cost());
             if (exp != previewXp)
@@ -400,7 +401,7 @@ namespace AstralOath.Client.Home
                 map.gameObject.SetActive(row != null); if (row == null) continue;
                 map.Require<Image>("icon").sprite = MaterialIcon(row);
                 map.Require<GameText>("quantityLabel").text = L("quantityLabel");
-                int reserved = animating ? 0 : Quantity(row.id);
+                int reserved = presentedReceipt != null ? 0 : Quantity(row.id);
                 long stock = wallet.materials?.items?.FirstOrDefault(item => item.kind == row.id)?.quantity ?? 0;
                 map.Require<GameText>("quantity").text = reserved == 0 ? Number(stock) : F("selectedQuantity", Number(stock - reserved), reserved);
                 map.Require<GameText>("quantity").color = reserved > 0 ? new Color32(112, 172, 42, 255) : Color.white;
@@ -434,9 +435,15 @@ namespace AstralOath.Client.Home
             var inputs = retryMaterials ?? SelectedRules().Select(row => new EquipmentEnhancementMaterial { kind = row.id, quantity = Quantity(row.id) }).ToArray();
             if (inputs.Length == 0) return;
             if (requestId == null) { requestId = Guid.NewGuid().ToString("N"); requestVersion = inventory.version; }
-            retryMaterials = inputs; submitting = true; message = L("submitting"); Refresh();
+            retryMaterials = inputs; submitting = true; message = null;
             try
             {
+                // 先播放投料。回执到达前只显示预留，保持选材和原始库存可恢复。
+                presentedReceipt = null; lastResult = null; resultSweepStart = -1;
+                animating = true; consumed = 0; animationStart = Time.unscaledTime; startPlayed = finishPlayed = false;
+                _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false);
+                _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
+                Refresh();
                 var receipt = await api.EnhanceAsync(target.instanceId, requestId, inputs, requestVersion, scope.Token);
                 if (Closed) return;
                 // The receipt is already authoritative. The visual clock only delays the presentation of its snapshot.
@@ -444,8 +451,7 @@ namespace AstralOath.Client.Home
                 lastResult = receipt.result;
                 changed(receipt.inventory);
                 retryMaterials = null; requestId = null; message = null;
-                animating = true; consumed = 0; animationStart = Time.unscaledTime; startPlayed = finishPlayed = false;
-                _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false); _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
+                animationStart = Mathf.Max(animationStart, Time.unscaledTime - ChargeHold);
                 Refresh();
             }
             catch (OperationCanceledException) when (Closed) { }
@@ -473,7 +479,12 @@ namespace AstralOath.Client.Home
             {
                 if (!Closed) { message = L("retry"); Debug.LogWarning("Equipment enhancement awaiting receipt: " + error.GetType().Name); }
             }
-            finally { submitting = false; if (!Closed) Refresh(); }
+            finally
+            {
+                submitting = false;
+                if (presentedReceipt == null) { animating = false; consumed = 0; }
+                if (!Closed) Refresh();
+            }
         }
 
         private void Play(string key) => sounds.Play(Get<AudioSource>("audio"), Get<AudioSource>(key).clip);
@@ -485,6 +496,7 @@ namespace AstralOath.Client.Home
                 RefreshDetails(PreviewLevel(target.xp + SelectionExperience()));
             float idle = Time.unscaledTime - idleStart;
             float elapsed = animating ? Time.unscaledTime - animationStart : -1;
+            if (animating && presentedReceipt == null) elapsed = Mathf.Min(elapsed, ChargeHold);
             if (animating && elapsed >= .48f && !startPlayed) { startPlayed = true; Play("startSound"); }
             if (animating && elapsed >= 2.21f && !finishPlayed)
             {

@@ -346,7 +346,10 @@ namespace AstralOath.Shared.Battle
                 (projectedImmortalitySave || afterBarrier >= unit.Health);
             int damage = floor == 0 ? afterBarrier : Math.Min(unit.Health - floor, afterBarrier);
             unit.Health = Math.Max(floor, unit.Health - damage);
-            Emit(events, BattleFlowEventKind.Damage, source, unit.Id, damage,
+            // 生命快照仍受不死保护，攻击跳字报告扣盾后的命中值。持续伤害不改变原口径。
+            int reported = version > BattlePreviewFactory.CappedImmortalRulesVersion && immortalityPreventedLethalDamage &&
+                (hit != BattleHitKind.None || isAdditionalDamage) ? afterBarrier : damage;
+            Emit(events, BattleFlowEventKind.Damage, source, unit.Id, reported,
                 statusKind: skillNullified ? BattleStatusKind.SkillNullifier : periodic?.Kind ?? (invincible ? BattleStatusKind.Invincible : (BattleStatusKind?)null),
                 status: periodic, hitKind: hit, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth,
                 immortalityPreventedLethalDamage: immortalityPreventedLethalDamage, isAdditionalDamage: isAdditionalDamage);

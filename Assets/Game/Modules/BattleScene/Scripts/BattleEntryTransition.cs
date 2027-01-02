@@ -51,6 +51,12 @@ namespace AstralOath.Client.BattleScene
         internal Task CloseAsync(CancellationToken token) => gate != null ? gate.CloseAsync(token) : FadeAsync(true, token);
         internal Task OpenAsync(CancellationToken token) => gate != null ? gate.OpenAsync(token) : FadeAsync(false, token);
         internal Task IgniteAsync(CancellationToken token) => gate != null ? gate.IgniteAsync(token) : Task.CompletedTask;
+        // 无参数，返回 void。黑幕淡出或竞技场开门后，进场特效不再拦截顶栏操作。
+        internal void ReleaseInput()
+        {
+            if (curtain) curtain.GetComponent<Image>().raycastTarget = false;
+            else gate?.ReleaseInput();
+        }
         internal void TickClosed() => gate?.TickClosed();
 
         private async Task FadeAsync(bool closing, CancellationToken token)

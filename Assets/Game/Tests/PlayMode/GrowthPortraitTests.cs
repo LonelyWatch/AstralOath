@@ -39,7 +39,7 @@ namespace AstralOath.Client.Tests
             }
             var plain = Surface("NativePortrait");
             var growth = Surface("GrowthPortrait");
-            using var nativePortrait = new HeroRosterPortrait(plain, 512, true, 45000, matchSurfaceAspect: true);
+            using var nativePortrait = new HeroRosterPortrait(plain, string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ASTRAL_FACE_CAPTURE")) ? 512 : 3072, true, 45000, matchSurfaceAspect: true);
             using var growthPortrait = new HeroRosterPortrait(growth, 512, true, 47000, growthCircle: catalog.growthCircle, matchSurfaceAspect: true);
             try
             {
@@ -47,11 +47,29 @@ namespace AstralOath.Client.Tests
                 Canvas.ForceUpdateCanvases();
                 foreach (var portrait in new[] { nativePortrait, growthPortrait })
                     portrait.FrameToStage(layout, 720, new Vector2(.5f, 0), new Vector2(6, 0));
-                foreach (string heroId in new[] { "c1001", "c1005", "c1062" })
+                foreach (string heroId in new[] { "c1001", "c1005", "c1062", "c1054", "c2054" })
                 {
                     var hero = catalog.heroes.Single(item => item.id == heroId);
                     Assert.That(nativePortrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(hero.id)) && growthPortrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(hero.id)), Is.True, heroId);
                     Compare("Show");
+                    string folder = System.Environment.GetEnvironmentVariable("ASTRAL_FACE_CAPTURE");
+                    if (!string.IsNullOrEmpty(folder))
+                    {
+                        var rt = (RenderTexture)plain.texture;
+                        var portraitCamera = Resources.FindObjectsOfTypeAll<Camera>().Single(item => item.targetTexture == rt);
+                        portraitCamera.Render();
+                        var readback = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+                        var previous = RenderTexture.active;
+                        try
+                        {
+                            RenderTexture.active = rt;
+                            readback.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+                            readback.Apply();
+                            System.IO.Directory.CreateDirectory(folder);
+                            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, heroId + ".png"),readback.EncodeToPNG());
+                        }
+                        finally { RenderTexture.active = previous; Object.Destroy(readback); }
+                    }
                     foreach (var portrait in new[] { nativePortrait, growthPortrait }) portrait.BeginZoom(.88f, .05f);
                     for (int frame = 0; frame < 4; frame++)
                     {

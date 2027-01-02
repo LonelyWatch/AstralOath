@@ -536,6 +536,7 @@ namespace AstralOath.Client.Tests
                 Capture(canvas.worldCamera, output, "battle-skill-cast.png");
         }
 
+        // 无参数。返回 IEnumerator，按多段攻击、免伤与持续伤害验证伤害跳字和实际血条各自的时点。
         [UnityTest]
         public IEnumerator ImmortalitySaveRisesFromTheProtectedActorOnlyAtDamageFeedback()
         {
@@ -557,7 +558,8 @@ namespace AstralOath.Client.Tests
                 .Count(word => word.text == "不死");
             BattleFlowEvent Hit(ulong sequence, bool prevented, BattleStatusKind? periodic = null) =>
                 BattlePresentationWire.Event(sequence, preview.SimulationSnapshot.TurnNumber, BattleFlowEventKind.Damage,
-                    preview.SimulationSnapshot.CurrentActorId, target.InstanceId, 0, null, null, BattleActionOrigin.Primary,
+                    preview.SimulationSnapshot.CurrentActorId, target.InstanceId,
+                    prevented && !periodic.HasValue ? target.MaximumHealth * 4 : 0, null, null, BattleActionOrigin.Primary,
                     periodic, null, null, null, BattleHitKind.Normal, null, false, 1, target.MaximumHealth, prevented);
             void Advance(float time)
             {
@@ -585,10 +587,15 @@ namespace AstralOath.Client.Tests
             Assert.That(NullifierWords(), Is.EqualTo(1));
             Advance(.3f);
             Assert.That(NullifierWords(), Is.EqualTo(1));
+            var targets = (System.Collections.IDictionary)simulationType.GetField("views", PrivateInstance).GetValue(simulation);
+            var protectedView = targets[target.InstanceId];
+            var health = protectedView.GetType().GetProperty("PresentedHealth", PrivateInstance);
             present.Invoke(simulation, new object[] { Hit(3, true) });
             Advance(.1f);
+            Assert.That((long)health.GetValue(protectedView), Is.GreaterThanOrEqualTo(1L));
             Assert.That(CountImmortalityWords(), Is.Zero, "Wait for the authored last hit.");
             Advance(.3f);
+            Assert.That((long)health.GetValue(protectedView), Is.EqualTo(1L));
             Assert.That(CountImmortalityWords(), Is.EqualTo(1));
 
             present.Invoke(simulation, new object[] { Hit(4, true, BattleStatusKind.Poison) });

@@ -135,8 +135,9 @@ internal sealed class BattlePreviewRoom
     public BattlePreviewRoom(BattleMatch match, string ally, string enemy, DateTimeOffset expiresAt, string contentHash, BattleAiPolicy ai)
         : this(match, ally, enemy, expiresAt, contentHash, ai, automaticEnemy: false) { }
 
+    // openingSteps 是录制方可选的 List<BattlePreviewUpdate>，构造时写入开场和逐次出手，房间不留引用。
     internal BattlePreviewRoom(BattleMatch match, string ally, string enemy, DateTimeOffset expiresAt,
-        string contentHash, BattleAiPolicy ai, bool automaticEnemy)
+        string contentHash, BattleAiPolicy ai, bool automaticEnemy, List<BattlePreviewUpdate>? openingSteps = null)
     {
         this.match = match;
         this.ai = ai;
@@ -146,10 +147,11 @@ internal sealed class BattlePreviewRoom
         ContentHash = contentHash;
         ExpiresAt = expiresAt;
         history = match.OpeningEvents.ToList();
+        openingSteps?.Add(new BattlePreviewUpdate(ContentHash, match.Snapshot, false, match.OpeningEvents));
         if (automaticEnemy)
         {
             var before = match.Snapshot;
-            ResolveAutomaticTurns(history);
+            ResolveAutomaticTurns(history, openingSteps);
             if (match.Snapshot.LastCommandSequence > before.LastCommandSequence)
                 openingSnapshot = before;
         }
@@ -180,11 +182,17 @@ internal sealed class BattlePreviewRoom
     public BattlePreviewCommandReply? Submit(BattleSide side, BattlePreviewCommand command)
         => SubmitCore(side, command, $"{(int)side}:{command.CommandId}");
 
+    // side（BattleSide）和 command（BattlePreviewCommand）是本次出招，steps（List<BattlePreviewUpdate>）仅接收新受理的各次操作。
+    // 返回 BattlePreviewCommandReply 或 null，实战回执仍为原始合并结果，重试不会追加记录。
+    internal BattlePreviewCommandReply? SubmitRecorded(BattleSide side, BattlePreviewCommand command, List<BattlePreviewUpdate> steps)
+        => SubmitCore(side, command, $"{(int)side}:{command.CommandId}", steps);
+
     // A separate entry point makes the identity namespace impossible to select in a client payload.
     public BattlePreviewCommandReply? SubmitTimeout(BattleSide side, BattlePreviewCommand command)
         => SubmitCore(side, command, $"server-timeout:{(int)side}:{command.Sequence}");
 
-    private BattlePreviewCommandReply? SubmitCore(BattleSide side, BattlePreviewCommand command, string identity)
+    private BattlePreviewCommandReply? SubmitCore(BattleSide side, BattlePreviewCommand command, string identity,
+        List<BattlePreviewUpdate>? steps = null)
     {
         lock (gate)
         {
@@ -201,7 +209,8 @@ internal sealed class BattlePreviewRoom
             // A reconnect after player input resumes at the latest state.
             openingSnapshot = null;
             var events = new List<BattleFlowEvent>(result.Events);
-            ResolveAutomaticTurns(events);
+            steps?.Add(new BattlePreviewUpdate(ContentHash, result.Snapshot, false, result.Events));
+            ResolveAutomaticTurns(events, steps);
             history.AddRange(events);
             if (history.Count > MaximumRetainedEvents)
                 history.RemoveRange(0, history.Count - MaximumRetainedEvents);
@@ -212,7 +221,7 @@ internal sealed class BattlePreviewRoom
         }
     }
 
-    private void ResolveAutomaticTurns(List<BattleFlowEvent> events)
+    private void ResolveAutomaticTurns(List<BattleFlowEvent> events, List<BattlePreviewUpdate>? steps)
     {
         var snapshot = match.Snapshot;
         while (snapshot.Outcome == BattleOutcome.InProgress)
@@ -227,6 +236,7 @@ internal sealed class BattlePreviewRoom
                 $"{actorType}:{sequence}", snapshot.CurrentActorId, choice.SkillId, choice.TargetId));
             if (result.Status != BattleCommandStatus.Accepted)
                 throw new InvalidOperationException($"Automatic battle action was rejected: {result.Status}.");
+            steps?.Add(new BattlePreviewUpdate(ContentHash, result.Snapshot, false, result.Events));
             events.AddRange(result.Events);
             snapshot = match.Snapshot;
         }

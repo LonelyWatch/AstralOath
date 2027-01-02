@@ -8,6 +8,65 @@ public sealed class BattleAiPolicyTests
     private readonly Xunit.Abstractions.ITestOutputHelper output;
     public BattleAiPolicyTests(Xunit.Abstractions.ITestOutputHelper output) => this.output = output;
 
+    // targetRule 为 string 敌方目标类型。返回 void，同一命令多次查询一致，不同对局的同权目标均可入选。
+    [Theory]
+    [InlineData("one_enemy")]
+    [InlineData("two_enemies")]
+    [InlineData("all_enemies")]
+    public void EquallyRankedTargetsDoNotFavorTheFirstSlot(string targetRule)
+    {
+        var catalog = Catalog(s3: targetRule);
+        var policy = new BattleAiPolicy(catalog);
+        var hits = new int[4];
+        var formation = new BattleFormation(new[] { Unit("actor", "hero", Enemy, 1, Fire, speed: 10000),
+            Unit("front", "target", Ally, 1, Wind), Unit("top", "target", Ally, 2, Wind),
+            Unit("bottom", "target", Ally, 3, Wind), Unit("back", "target", Ally, 4, Wind) });
+        for (int i = 0; i < 512; i++)
+        {
+            var state = new BattleMatch($"tower-{i}", BattlePreviewFactory.RulesVersion, 17, formation,
+                new BattleSkillResolver(catalog, randomDualChanceBp: 0)).Snapshot;
+            var choice = policy.ChooseAction(state);
+            Assert.Equal(choice.TargetId, policy.ChooseTarget(state, "hero.s3").TargetId);
+            hits[state.GetUnit(choice.TargetId).Slot.Position - 1]++;
+        }
+        output.WriteLine(targetRule + " " + string.Join("/", hits));
+        Assert.All(hits, total => Assert.InRange(total, 85, 171));
+    }
+
+    // 无参数，返回 void。怪物单攻在可选克制目标中抽签，前排加权不能越过属性、无敌和隐身约束。
+    [Fact]
+    public void DungeonAdvantagePrecedesFormationWhenNotForced()
+    {
+        var catalog = Catalog(s3: "one_enemy");
+        var state = new BattleMatch("dungeon", BattlePreviewFactory.RulesVersion, 17, new BattleFormation(new[] {
+            Unit("actor", "hero", Enemy, 1, Fire, speed: 10000), Unit("front", "target", Ally, 1, Dark, health: 1),
+            Unit("top", "target", Ally, 2, Ice), Unit("rear", "target", Ally, 4, Wind) }),
+            new BattleSkillResolver(catalog, randomDualChanceBp: 0)).Snapshot;
+        for (ulong seed = 0; seed < 50; seed++)
+            Assert.Equal("rear", new BattleAiPolicy(catalog, seed).ChooseAction(state).TargetId);
+    }
+
+    // 无参数，返回 void。副本怪物面对同属性同血量目标时，单攻前排两票，群攻主目标各一票。
+    [Fact]
+    public void OnlySingleTargetDungeonMonstersWeightTheFront()
+    {
+        var catalog = Catalog(s3: "all_enemies");
+        var state = new BattleMatch("weights", BattlePreviewFactory.RulesVersion, 17, new BattleFormation(new[] {
+            Unit("actor", "hero", Enemy, 1, Fire, speed: 10000), Unit("front", "target", Ally, 1, Wind),
+            Unit("top", "target", Ally, 2, Wind), Unit("bottom", "target", Ally, 3, Wind), Unit("back", "target", Ally, 4, Wind) }),
+            new BattleSkillResolver(catalog, randomDualChanceBp: 0)).Snapshot;
+        int single = 0, area = 0;
+        for (ulong seed = 0; seed < 1024; seed++)
+        {
+            var ai = new BattleAiPolicy(catalog, seed);
+            if (ai.ChooseTarget(state, "hero.s1").TargetId == "front") single++;
+            if (ai.ChooseTarget(state, "hero.s3").TargetId == "front") area++;
+        }
+        output.WriteLine($"single={single}, area={area}");
+        Assert.InRange(single, 350, 470);
+        Assert.InRange(area, 200, 310);
+    }
+
     [Fact]
     public void OffensiveAutoUsesHighestLegalSkillAndFavorsElementBeforeHealth()
     {

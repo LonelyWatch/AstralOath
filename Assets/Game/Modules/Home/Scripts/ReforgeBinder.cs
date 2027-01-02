@@ -39,6 +39,7 @@ namespace AstralOath.Client.Home
         private int slot;
         private bool ascending, posting;
         private string request;
+        private const float ImpactDuration = 1.72f, ImpactHold = 1.05f;
         private float impactStart = -1;
         private float receiptStart = -1;
         private bool firstHit, secondHit;
@@ -432,37 +433,41 @@ namespace AstralOath.Client.Home
             var original = selected;
             var token = owner.Token;
             request ??= Guid.NewGuid().ToString("N");
+            bool accepted = false;
             try
             {
+                // 第一锤与网络请求并行，确认成功后再落第二锤并展示对比卡。
+                Panel("confirmation").SetActive(false);
+                firstHit = secondHit = false;
+                impactStart = Time.unscaledTime;
+                Get<Image>("hammer").color = Color.blue;
+                Panel("strike").SetActive(true);
+                Play("clank");
                 var fresh = await api.ChangeAsync("reforge",request,"",original.instanceId,original.slot,inventory.version,token);
                 token.ThrowIfCancellationRequested();
                 var result = fresh.items.FirstOrDefault(row => row.instanceId == original.instanceId);
                 if (result?.itemLevel != 90 || fresh.version <= inventory.version || fresh.materials?.reforge?.previews == null)
                 {
-                    Panel("confirmation").SetActive(false);
                     toast.Show(L("reject"),owner);
                     return;
                 }
                 // 数据先落地。被关闭、跳过或中断的动效不能影响装备及扣款。
                 update(fresh);
                 if (token.IsCancellationRequested) return;
-                Panel("confirmation").SetActive(false);
                 Receive(fresh);
                 Select(null,false);
                 before = PaintReceipt(before,"before",original);
                 after = PaintReceipt(after,"after",result);
                 view.FitReceipt(before,after);
-                firstHit = secondHit = false;
-                impactStart = Time.unscaledTime;
-                Get<Image>("hammer").color = Color.blue;
-                Panel("strike").SetActive(true);
-                Play("clank");
+                impactStart = Mathf.Max(impactStart,Time.unscaledTime - ImpactHold);
+                accepted = true;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (EquipmentRequestException error) when (!token.IsCancellationRequested && (int)error.Status < 500)
             {
                 request = null;
-                Panel("confirmation").SetActive(false);
+                impactStart = -1;
+                Panel("strike").SetActive(false);
                 string key = error.Code == "equipment_gold_insufficient" ? "poor" :
                     error.Code == "equipment_material_insufficient" ? "missing" : "reject";
                 toast.Show(L(key),owner);
@@ -485,6 +490,7 @@ namespace AstralOath.Client.Home
             {
                 if (token.IsCancellationRequested) return;
                 // 连接在提交后中断时保留请求号，允许以相同报价重试，不在本地扣款。
+                Panel("confirmation").SetActive(true);
                 toast.Show(L("again"),owner);
                 if (!(error is OperationCanceledException || error is System.IO.IOException ||
                     error is System.Net.Http.HttpRequestException)) Debug.LogException(error);
@@ -494,6 +500,11 @@ namespace AstralOath.Client.Home
                 posting = false;
                 if (!token.IsCancellationRequested)
                 {
+                    if (!accepted)
+                    {
+                        impactStart = -1;
+                        Panel("strike").SetActive(false);
+                    }
                     Button("confirm").interactable = true;
                     Button("cancel").interactable = true;
                 }
@@ -516,7 +527,8 @@ namespace AstralOath.Client.Home
             }
             if (receiptStart >= 0 && view.FadeReceipt(Time.unscaledTime - receiptStart)) receiptStart = -1;
             if (impactStart < 0) return;
-            float phase = Mathf.Clamp01((Time.unscaledTime-impactStart)/1.72f);
+            float elapsed = Time.unscaledTime - impactStart;
+            float phase = Mathf.Clamp01((posting ? Mathf.Min(elapsed,ImpactHold) : elapsed)/ImpactDuration);
             float color = QualitySettings.activeColorSpace == ColorSpace.Linear ? Mathf.LinearToGammaSpace(phase) : phase;
             Get<Image>("hammer").color = new Color(color,0,1,1);
             if (!firstHit && phase >= .32f) { firstHit = true; Play("metal",.64f); }
@@ -527,6 +539,7 @@ namespace AstralOath.Client.Home
         /// <summary>切换到已提前填好的结算卡片。无参数，无返回值。</summary>
         private void ShowReceipt()
         {
+            if (posting || impactStart < 0) return;
             impactStart = -1;
             Panel("strike").SetActive(false);
             Panel("empty").SetActive(false);

@@ -1,5 +1,7 @@
 # Core
 
+线性空间的骨骼预乘贴图在半透明边缘逐像素还原颜色再插值，避免眼、鼻和嘴附近的白边。不透明区继续单次采样。[着色器](Skeletons/Resources/AstralOathSkeleton.shader) 随内置 Resources 发布，编辑器验证后还需随下次母包在目标图形接口复测。
+
 [LoginReturn](LoginReturn.cs) 是一轮登录独占的确认信号，停止旧业务后即作废。所有者及释放顺序见[会话生命周期](../../../Docs/Architecture/Adr/SessionReturn.md)。
 
 骨骼播放器可选实现 `ISkeletonRegionModifier`。每帧在求出当前附件顶点后回调槽名、骨骼空间坐标缓冲和有效长度。调用方只在回调内原位调整指定槽位，不能保留缓冲、改动源附件或 UV。传入 `null` 或释放播放器时清除回调。

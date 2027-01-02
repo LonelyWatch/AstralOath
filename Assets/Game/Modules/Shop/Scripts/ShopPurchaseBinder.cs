@@ -60,6 +60,7 @@ namespace AstralOath.Client.Shop
             });
             view.Get<GameButton>("cancel").BindBack(scope, cancel ?? close);
             var confirm = view.Get<GameButton>("confirm");
+            var feedback = new ListEntrance(scope);
             bool originalBrightness = confirm.KeepBrightnessWhenDisabled;
             scope.Add(() => { if (confirm) confirm.KeepBrightnessWhenDisabled = originalBrightness; });
             view.Get<GameButton>("confirm").Bind(scope, async token =>
@@ -74,12 +75,15 @@ namespace AstralOath.Client.Shop
                 if (intents.Pending(this.offer.id) == null && this.offer.maxQuantity < 1) return;
                 sending = true;
                 Paint();
+                // 提交时只让购买键短暂回亮。服务端确认成交后，领奖与弹板退场并行，不提前关闭重试入口。
+                feedback.Play((RectTransform)confirm.transform, Vector2.zero, .18f, .72f);
                 try
                 {
                     var receipt = await intents.SubmitOfferAsync(this.offer, Math.Max(1, quantity.Value), page.revision, submit, token);
                     token.ThrowIfCancellationRequested();
-                    await close();
-                    if (present != null) await present(new ShopGrant(receipt, confirmedQuote, product, locale));
+                    var closing = close();
+                    if (present == null) await closing;
+                    else await Task.WhenAll(closing, present(new ShopGrant(receipt, confirmedQuote, product, locale)));
                     await received(receipt);
                 }
                 catch (IOException error)

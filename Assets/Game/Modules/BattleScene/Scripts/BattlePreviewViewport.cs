@@ -251,6 +251,7 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // team 为 IReadOnlyList<BattlePreviewActor> 单方阵容。返回 void，仅在进场时按待机画面左右留边约束倍率。
         internal void ApplyOnlineActorScale(IReadOnlyList<BattlePreviewActor> team)
         {
             // Startup idle bounds are evaluated once. Larger silhouettes keep their
@@ -261,13 +262,43 @@ namespace AstralOath.Client.BattleScene
                 actor.SetBattleDisplayScale(1f);
                 var bounds = actor.Bounds;
                 float feet = actor.transform.position.x;
+                float left = bounds.min.x, right = bounds.max.x;
+                if (feet + (left - feet) * OnlineBattleActorScale < -halfWidth ||
+                    feet + (right - feet) * OnlineBattleActorScale > halfWidth)
+                    RefineActorEdges(actor.PresentationRenderer, ref left, ref right);
                 float scale = OnlineBattleActorScale;
-                if (bounds.min.x < feet)
-                    scale = Mathf.Min(scale, (feet + halfWidth) / (feet - bounds.min.x));
-                if (bounds.max.x > feet)
-                    scale = Mathf.Min(scale, (halfWidth - feet) / (bounds.max.x - feet));
+                if (left < feet)
+                    scale = Mathf.Min(scale, (feet + halfWidth) / (feet - left));
+                if (right > feet)
+                    scale = Mathf.Min(scale, (halfWidth - feet) / (right - feet));
                 actor.SetBattleDisplayScale(Mathf.Max(1f, scale));
             }
+        }
+
+        // body 为 Renderer 角色骨骼，left、right 为 ref float 世界横坐标。返回 void，仅在将要缩小时剔除无面积的面片。
+        private static void RefineActorEdges(Renderer body, ref float left, ref float right)
+        {
+            if (!body || !body.TryGetComponent<MeshFilter>(out var filter)) return;
+            var mesh = filter.sharedMesh;
+            if (!mesh || !mesh.isReadable) return;
+            // 末日萝菲待机时 w_axe_bar_02 收缩成远离斧头的一个点。Mesh.bounds 仍包含这些不绘制的顶点。
+            var vertices = mesh.vertices;
+            var indices = mesh.triangles;
+            var matrix = body.localToWorldMatrix;
+            float min = float.PositiveInfinity, max = float.NegativeInfinity;
+            for (int i = 0; i + 2 < indices.Length; i += 3)
+            {
+                var a = vertices[indices[i]];
+                var b = vertices[indices[i + 1]];
+                var c = vertices[indices[i + 2]];
+                if ((b.x - a.x) * (c.y - a.y) == (b.y - a.y) * (c.x - a.x)) continue;
+                float ax = matrix.MultiplyPoint3x4(a).x;
+                float bx = matrix.MultiplyPoint3x4(b).x;
+                float cx = matrix.MultiplyPoint3x4(c).x;
+                min = Mathf.Min(min, Mathf.Min(ax, Mathf.Min(bx, cx)));
+                max = Mathf.Max(max, Mathf.Max(ax, Mathf.Max(bx, cx)));
+            }
+            if (min < max) { left = min; right = max; }
         }
 
         internal void PositionDungeonActor(BattlePreviewActor actor,BattleSlot slot,bool boss,float sourceScale=1f)

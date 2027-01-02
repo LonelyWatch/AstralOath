@@ -7,6 +7,46 @@ using Xunit;
 
 public sealed class TowerDefenseTests
 {
+    // 无参数，返回 void。核对原有实战回复、自动行动录制、单步事件连续性及相同指令重试。
+    [Fact]
+    public void ReplayCapturesEachAutomaticOperationWithoutChangingLiveResponsesOrRetryingCommands()
+    {
+        var tower = new TowerCatalog();
+        var stage = tower.Stage(20);
+        TowerHero[] allies = [new("starter", "c1001", 1, 60, 6, 6, null, 0, [])];
+        var opening = new List<BattlePreviewUpdate>();
+        var recorded = tower.CreateRoom("tower-recorded", 42, allies, stage, openingSteps: opening);
+        var original = tower.CreateRoom("tower-recorded", 42, allies, stage);
+        var start = original.Read(0);
+        Assert.Equal(0UL, opening[0].Snapshot.LastCommandSequence);
+        Assert.Equal(start.Snapshot.LastCommandSequence + 1, (ulong)opening.Count);
+        Assert.Equal(start.Events.Select(e => e.Sequence), opening.SelectMany(s => s.Events).Select(e => e.Sequence));
+        var state = start.Snapshot;
+        var actor = state.GetUnit(state.CurrentActorId);
+        var target = state.Units.First(u => u.Slot.Side == BattleSide.Enemy && u.IsAlive);
+        var command = new BattlePreviewCommand(state.RulesVersion, state.LastCommandSequence + 1, "attack",
+            actor.InstanceId, actor.Form.SkillIds[0], target.InstanceId, false, original.ContentHash);
+        var steps = new List<BattlePreviewUpdate>();
+        var reply = recorded.SubmitRecorded(BattleSide.Ally, command, steps)!;
+        Assert.Equal(BattleCommandStatus.Accepted, reply.Status);
+        var expected = original.Submit(BattleSide.Ally, command)!;
+        Assert.Equal(JsonSerializer.Serialize(expected), JsonSerializer.Serialize(reply));
+        Assert.True(steps.Count > 1);
+        Assert.Same(reply.Snapshot, steps[^1].Snapshot);
+        Assert.Equal(reply.Events, steps.SelectMany(s => s.Events));
+        foreach (var step in steps)
+        {
+            Assert.Equal(state.LastCommandSequence + 1, step.Snapshot.LastCommandSequence);
+            Assert.Equal(state.LastEventSequence + 1, step.Events[0].Sequence);
+            Assert.Equal(step.Snapshot.LastEventSequence, step.Events[^1].Sequence);
+            Assert.Equal(state.CurrentActorId, step.Events[0].SourceId);
+            state = step.Snapshot;
+        }
+        steps.Clear();
+        Assert.Equal(BattleCommandStatus.Duplicate, recorded.SubmitRecorded(BattleSide.Ally, command, steps)!.Status);
+        Assert.Empty(steps);
+    }
+
     /// <summary>无参数，返回 void。逐个核对 800 名守方的真实开局速度、站位及 131 关起的配装档次。</summary>
     [Fact]
     public void PublishedSpeedsIncludeAwakeningsSpecialtyAndSets()

@@ -223,6 +223,7 @@ namespace AstralOath.Tests
             Assert.That(particle.GetComponentsInChildren<MeshFilter>().Sum(x => x.sharedMesh.vertexCount), Is.GreaterThan(0));
         }
 
+        // 无参数。返回 void，通过粒子播放器的实际材质归属校验预乘，避免依赖不可逆的动态节点短名。
         [Test]
         public void NativeParticleMaterialsConsumeSourcePremultipliedAlphaOnce()
         {
@@ -230,13 +231,30 @@ namespace AstralOath.Tests
             {
                 var effect = New(source);
                 Call(effect, "Play"); Call(effect, "Tick", .2f);
+                var particles = ParticleRunner(effect);
                 var renderers = EffectRoot(effect).GetComponentsInChildren<MeshRenderer>()
-                    .Where(r => global::AstralOath.Client.Core.NodeLabel.Original(r.gameObject.name).StartsWith("HUD particle ", StringComparison.Ordinal)).ToArray();
-                Assert.That(renderers, Is.Not.Empty);
+                    .Where(r => (bool)Call(particles, "OwnsMaterial", r.sharedMaterial)).ToArray();
+                Assert.That(renderers, Is.Not.Empty, source);
                 foreach (var renderer in renderers)
                     Assert.That(renderer.sharedMaterial.GetFloat("_PremultipliedAlpha"), Is.EqualTo(1f),
                         "Native white particle RGB already contains alpha; applying it twice erases the outer glow.");
             }
+        }
+
+        // 无参数。返回 void，验证真正复活与获得苏醒两种表现分别缓存，光柱沿用目标层，羽翼只在获得增益时出现。
+        [Test]
+        public void RevivingUsesTheTargetLightWithoutTheBuffWings()
+        {
+            var buff = Call(library, "Skeleton", "stse_revive", .01f, true);
+            var revival = Call(library, "Skeleton", "stse_revive", .01f, false);
+            var gainSlots = Newtonsoft.Json.Linq.JObject.Parse((string)Property(buff, "Json"))["animations"]["animation"]["slots"];
+            var lightSlots = Newtonsoft.Json.Linq.JObject.Parse((string)Property(revival, "Json"))["animations"]["animation"]["slots"];
+            Assert.That(lightSlots["revive_wing_1"], Is.Null);
+            Assert.That(lightSlots["revive_ring"], Is.Null);
+            Assert.That(lightSlots["flash7"], Is.Not.Null);
+            Assert.That(lightSlots["revive_slide14"], Is.Not.Null);
+            Assert.That(gainSlots["revive_wing_1"], Is.Not.Null);
+            Assert.That(Call(library, "Skeleton", "stse_revive", .01f, true), Is.SameAs(buff));
         }
 
         [Test]

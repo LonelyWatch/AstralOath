@@ -137,7 +137,8 @@ namespace AstralOath.Client.BattleScene
         private DungeonBattleUi dungeonUi;
         private DungeonStage dungeonStage;
         private BattleOnlineArrival arrival;
-        private CanvasGroup entryHud, entryUnitStatus;
+        private CanvasGroup entryHud, entryUnitStatus, entryTowerTop;
+        private bool priorTowerIgnore;
         private bool ownsEntryUnitStatus, priorEntryStatusIgnore, priorEntryStatusBlocks;
         private float priorEntryStatusAlpha;
         private bool dungeonArrivalComplete;
@@ -738,6 +739,14 @@ namespace AstralOath.Client.BattleScene
                 return;
             }
             else arrival?.Begin();
+            if (online.Mode == OnlineBattleMode.Tower)
+            {
+                // 竞技场开门后只放行顶栏。技能、魂力和队伍面板继续等待进场结束。
+                var top = hud.Require<GameButton>("pause").transform.parent;
+                if (!top.TryGetComponent(out entryTowerTop)) entryTowerTop = top.gameObject.AddComponent<CanvasGroup>();
+                priorTowerIgnore = entryTowerTop.ignoreParentGroups;
+                entryTowerTop.ignoreParentGroups = true;
+            }
             // Level and HP follow the characters during the entry without enabling the action HUD.
             AcquireEntryUnitStatus();
             if (online.Mode == OnlineBattleMode.ArtifactTrial) return;
@@ -786,6 +795,13 @@ namespace AstralOath.Client.BattleScene
             : arrival?.Complete ?? true;
         internal bool OnlineArrivalEffectsComplete => arrival?.EffectsComplete ?? true;
 
+        // 无参数，返回 void。进场结束或提前卸载时恢复竞技场顶栏原有的输入继承设置。
+        private void RestoreTowerTop()
+        {
+            if (entryTowerTop) entryTowerTop.ignoreParentGroups = priorTowerIgnore;
+            entryTowerTop = null;
+        }
+
         internal void FinishOnlineEntry()
         {
             if (online?.Mode == OnlineBattleMode.Dungeon) simulation.RequireDungeonSkills();
@@ -800,6 +816,7 @@ namespace AstralOath.Client.BattleScene
             ReleaseEntryUnitStatus();
             entryHud.alpha = 1f;
             entryHud.blocksRaycasts = true;
+            RestoreTowerTop();
             simulation?.FinishOnlineEntry();
         }
 
@@ -995,6 +1012,7 @@ namespace AstralOath.Client.BattleScene
             Cleanup(() => arrival?.Dispose());
             arrival = null;
             Cleanup(ReleaseEntryUnitStatus);
+            Cleanup(RestoreTowerTop);
             Cleanup(ClearBinding);
             Cleanup(() => dungeonAudio?.Dispose());
             dungeonAudio = null;

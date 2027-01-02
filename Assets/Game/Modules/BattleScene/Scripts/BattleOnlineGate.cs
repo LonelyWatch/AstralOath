@@ -109,6 +109,8 @@ namespace AstralOath.Client.BattleScene
         internal Task CloseAsync(CancellationToken token) => PlayAsync(assets.closeCfx, assets.doorClose, true, token);
         internal Task OpenAsync(CancellationToken token) => PlayAsync(assets.openCfx, assets.doorOpen, false, token);
         internal Task IgniteAsync(CancellationToken token) => PlayAsync(assets.ignitionCfx, null, false, token);
+        // 无参数，返回 void。保留开场画面和特效，把点击交还给底层 HUD。
+        internal void ReleaseInput() => picture.raycastTarget = false;
 
         // The middle gate layer has an authored .5s closed loop. The door panels
         // use zero-duration loop poses and remain visible without redrawing them.

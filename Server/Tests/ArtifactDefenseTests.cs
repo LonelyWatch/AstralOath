@@ -148,7 +148,7 @@ public sealed class ArtifactDefenseTests
         }
     }
 
-    // 无参数，返回 void。复活效果成功后，同一场战斗内第二次死亡不能再次触发神圣牺牲。
+    // 无参数，返回 void。神圣牺牲在阵亡与复活之间发出一次提示，第二次阵亡不再触发。
     [Fact]
     public void SacrificeCanOnlyReviveOnce()
     {
@@ -157,7 +157,13 @@ public sealed class ArtifactDefenseTests
             data.growthPresets.Single(p => p.id == "target").speedMilli = 580000;
             data.skills.Single(s => s.id == "target.s1").attackRateBp = 80000;
         });
-        Assert.True(Cast(battle, "target.s1", Lead).Snapshot.GetUnit(Lead).IsAlive);
+        var first = Cast(battle, "target.s1", Lead);
+        Assert.True(first.Snapshot.GetUnit(Lead).IsAlive);
+        var defeated = Assert.Single(first.Events, e => e.Kind == BattleFlowEventKind.UnitDefeated && e.TargetId == Lead);
+        var artifact = Assert.Single(first.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SourceId == Lead);
+        var revived = Assert.Single(first.Events, e => e.Kind == BattleFlowEventKind.UnitRevived && e.TargetId == Lead);
+        Assert.Equal("efk01", artifact.SkillId);
+        Assert.True(defeated.Sequence < artifact.Sequence && artifact.Sequence < revived.Sequence);
         var second = Cast(battle, "target.s1", Lead);
         Assert.False(second.Snapshot.GetUnit(Lead).IsAlive);
         Assert.DoesNotContain(second.Events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SourceId == Lead);

@@ -251,7 +251,19 @@ namespace AstralOath.Client.BattleScene
         }
 
         private Func<Task> returnFromBattle;
-        private bool panelOpening;
+        private CancellationTokenSource panelLifetime;
+        internal bool ExitPending => dungeonPause?.Commanding == true;
+
+        // 无参数，返回 void。战斗已进入结算或连接已终止时，撤销聊天、帮助及失效的退出操作。
+        internal void CloseBattlePanels()
+        {
+            if (dungeonPause?.IsOpen == true) dungeonPause.Hide();
+            var lifetime = panelLifetime;
+            if (lifetime == null) return;
+            panelLifetime = null;
+            lifetime.Cancel();
+            Simulation.ShowPanel(false);
+        }
 
         // actions 是本场入口，dungeon 表示可使用副本帮助，返回 void。所有弹板共用一次打开保护。
         internal void ConfigureActions(BattleHudActions actions, bool dungeon)
@@ -272,20 +284,24 @@ namespace AstralOath.Client.BattleScene
             var token = scope.Token;
             async void Click()
             {
-                if (panelOpening || leaving || token.IsCancellationRequested || Simulation.IsPaused ||
-                    Simulation.Snapshot.Outcome != BattleOutcome.InProgress) return;
-                panelOpening = true;
+                if (panelLifetime != null || dungeonPause?.IsOpen == true || leaving ||
+                    token.IsCancellationRequested || !Simulation.CanUseTopControls) return;
+                using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
+                panelLifetime = lifetime;
                 try
                 {
                     Simulation.ShowPanel(true);
-                    await open(hud.transform, token);
+                    await open(hud.transform, lifetime.Token);
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+                catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
                 catch (Exception error) { Debug.LogWarning("Battle " + name + ": " + error.GetType().Name); }
                 finally
                 {
-                    panelOpening = false;
-                    if (!token.IsCancellationRequested) Simulation.ShowPanel(false);
+                    if (panelLifetime == lifetime)
+                    {
+                        panelLifetime = null;
+                        if (!token.IsCancellationRequested) Simulation.ShowPanel(false);
+                    }
                 }
             }
             Bind(button, Click);
@@ -297,7 +313,10 @@ namespace AstralOath.Client.BattleScene
             BattleOnlineSession tower = null, BattleOnlineTransitionAssets.Copy copy = null)
         {
             if(Simulation==null||!art||!art.pausePrefab)throw new InvalidOperationException("Dungeon controls require their scene-owned authored prefab.");
-            dungeonPause=new DungeonPauseBinder(hud.transform,art.pausePrefab,label,Simulation.SetPaused,context);
+            dungeonPause=new DungeonPauseBinder(hud.transform,art.pausePrefab,label,Simulation.ShowPanel,context)
+            {
+                CanExit = () => Simulation.Snapshot.Outcome == BattleOutcome.InProgress && !Simulation.ConnectionEnded
+            };
             scope.Add(dungeonPause.Dispose);pause.gameObject.SetActive(true);pause.interactable=true;
             if (tower != null) dungeonPause.ConfigureTower(tower, copy);
             auto.gameObject.SetActive(true);
@@ -429,11 +448,11 @@ namespace AstralOath.Client.BattleScene
         // 处理战斗中的暂停或返回按钮。无参数，返回 void。结算确认单独走联机退出流程。
         internal void PauseBattle()
         {
-            if (panelOpening) return;
+            if (panelLifetime != null || leaving) return;
             // 只有被服务端明确终止的会话保留原先直接返回入口。暂时断线时仍等待服务端确认。
-            if(dungeonPause!=null && !dungeonPause.TowerDisconnected)
+            if(dungeonPause!=null && !Simulation.ConnectionEnded)
             {
-                if (!dungeonPause.IsOpen && !Simulation.IsPaused && Simulation.Snapshot.Outcome == BattleOutcome.InProgress)
+                if (!dungeonPause.IsOpen && Simulation.CanUseTopControls)
                     dungeonPause.Show();
                 return;
             }

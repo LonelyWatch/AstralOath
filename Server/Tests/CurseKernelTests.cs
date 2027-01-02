@@ -107,7 +107,13 @@ public sealed class CurseKernelTests
         var match=Make([Mark(),Status("bearer","bearer",Enum.Parse<BattleStatusKind>(protection),10000)],
             bearerHealth:initial==0?10000:initial);
         var r=Use(match,"striker.hit","peer");
-        Assert.Equal(loss,Assert.Single(Damage(r,"bearer","source")).Amount);
+        var hit = Assert.Single(Damage(r,"bearer","source"));
+        if (protection == "Immortality")
+        {
+            Assert.Equal(Scale(Received(r,"peer","striker"),4500), hit.Amount);
+            Assert.Equal(initial - loss, hit.RemainingHealth);
+        }
+        else Assert.Equal(loss, hit.Amount);
         if(protection=="Barrier")
             Assert.Equal(Scale(Received(r,"peer","striker"),4500),Received(r,"bearer","source"));
     }

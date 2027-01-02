@@ -190,6 +190,39 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。弱网购买时立即出现按键反馈，校验成交后领奖与关闭弹板同时开始。
+        [UnityTest]
+        public IEnumerator PurchaseAcknowledgesInputBeforeReceiptAndOverlapsClose()
+        {
+            using var purchase = new Surface("ShopPurchase");
+            var item = Offer("energy.leaf");
+            var page = Page("first", item);
+            var reply = new TaskCompletionSource<ShopReceiptDto>();
+            var fade = new TaskCompletionSource<bool>();
+            var sent = new List<ShopExchangeDto>();
+            bool closing = false, presented = false, refreshed = false;
+            new ShopPurchaseBinder(new ShopPurchase(purchase.Map), new Labels(), new ShopIntents(),
+                (request, _) => { sent.Add(request); return reply.Task; }).Open(purchase.Scope, page, item, null, null,
+                () => { closing = true; return fade.Task; },
+                _ => { refreshed = true; return Task.CompletedTask; }, null,
+                _ => { presented = true; return Task.CompletedTask; });
+            var button = purchase.Map.Require<GameButton>("confirm");
+            button.onClick.Invoke();
+            button.onClick.Invoke();
+            Assert.That(sent.Count, Is.EqualTo(1));
+            Assert.That(presented || closing || refreshed, Is.False);
+            var feedback = button.GetComponent<CanvasGroup>();
+            Assert.That(feedback && feedback.alpha > 0 && feedback.alpha < 1, Is.True, "提交时需有即时动效");
+            reply.SetResult(new ShopReceiptDto { requestId = sent[0].requestId, offerId = item.id,
+                quantity = sent[0].quantity, page = page });
+            yield return Until(() => closing);
+            Assert.That(presented, Is.True, "奖励可以与弹板淡出同时开始");
+            Assert.That(refreshed, Is.False);
+            fade.SetResult(true);
+            yield return Until(() => refreshed && feedback.alpha == 1f);
+            Assert.That(sent.Count, Is.EqualTo(1));
+        }
+
         [UnityTest]
         public IEnumerator ShopQuantityRetriesTheOriginalTotalAndCashNeverSubmits()
         {

@@ -208,14 +208,15 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             await SpendFlag(db,tx,owner,ct);
             var team = owned.Select((h, i) => TowerHero.Freeze(ids[i], slots[i].slot, h)).ToArray();
             attempt = new Attempt("tower-" + Guid.NewGuid().ToString("N"), ArenaBattleCatalog.NewSeed(), tower.RulesHash, team, defense, 0);
-            room = tower.CreateRoom(attempt.Id, attempt.Seed, team, defense);
+            var openingSteps = new List<BattlePreviewUpdate>();
+            room = tower.CreateRoom(attempt.Id, attempt.Seed, team, defense, openingSteps: openingSteps);
             using var insert = Sql(db, tx, owner, """
                 INSERT INTO arena_tower_battle(id,player_id,realm_id,request_id,stage,seed,rules_hash,allies,defense,created_at)
                 VALUES(@id,@player,@realm,@req,@stage,@seed,@hash,@team,@defense,UTC_TIMESTAMP(6))
                 """, ("@id", attempt.Id), ("@req", key.ToString("N")), ("@stage", stage), ("@seed", attempt.Seed), ("@hash", attempt.Hash),
                 ("@team", Encode(team)), ("@defense", Encode(defense)));
             await insert.ExecuteNonQueryAsync(ct);
-            await BeginRecord(db,tx,owner,attempt,room,ct);
+            await BeginRecord(db, tx, owner, attempt, openingSteps, ct);
             await OperationAudit.Record(db, tx, "arena.tower.challenge", "arena_player", owner, "tower_battle", attempt.Id, null, ct);
             await Finish(db, tx, owner, attempt, room.Read(0).Snapshot.Outcome, ct);
         }
@@ -297,13 +298,15 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         if (command.ContentHash != attempt.Hash) throw new EntryProblem(400, "invalid_tower_command");
         if (attempt.Surrendered) throw new EntryProblem(409, "tower_surrendered");
         // Never mutate the shared read cache before our command transaction commits.
-        var room = await Restore(db, tx, owner, attempt, ct);
-        if(attempt.Revision==0)await BeginRecord(db,tx,owner,attempt,room,ct);
-        var result = room.Submit(BattleSide.Ally, command) ?? throw new EntryProblem(403, "tower_wrong_side");
+        var openingSteps = attempt.Revision == 0 && !await BattleRecordStore.Exists(db, tx, id, ct)
+            ? new List<BattlePreviewUpdate>() : null;
+        var room = await Restore(db, tx, owner, attempt, ct, openingSteps);
+        if (openingSteps != null) await BeginRecord(db, tx, owner, attempt, openingSteps, ct);
+        var steps = new List<BattlePreviewUpdate>();
+        var result = room.SubmitRecorded(BattleSide.Ally, command, steps) ?? throw new EntryProblem(403, "tower_wrong_side");
         if (result.Status == BattleCommandStatus.Accepted)
         {
-            await BattleRecordStore.Append(db,tx,id,BattleSide.Ally,command,0,0,false,
-                new BattlePreviewUpdate(attempt.Hash,result.Snapshot,false,result.Events),ct);
+            await AppendActions(db, tx, id, steps, command, ct);
             using var add = Sql(db, tx, owner, "INSERT INTO arena_tower_command(battle_id,sequence,payload) VALUES(@id,@seq,@cmd)",
                 ("@id", id), ("@seq", command.Sequence), ("@cmd", Encode(command)));
             await add.ExecuteNonQueryAsync(ct);
@@ -386,17 +389,36 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         PresentationGate.RequireClient(cache.PresentationArchiveId, await q.ExecuteScalarAsync(ct) as string);
     }
 
-    private async Task BeginRecord(MySqlConnection db,MySqlTransaction tx,string owner,Attempt a,BattlePreviewRoom room,CancellationToken ct)
+    private async Task BeginRecord(MySqlConnection db,MySqlTransaction tx,string owner,Attempt a,List<BattlePreviewUpdate> steps,CancellationToken ct)
     {
         using var q=Sql(db,tx,owner,"SELECT display_name,avatar_id FROM arena_player WHERE id=@player");
         RecordSeat ally;
         await using(var row=await q.ExecuteReaderAsync(ct))
         {if(!await row.ReadAsync(ct))throw new EntryProblem(401,"unauthorized");ally=new RecordSeat(row.GetString(0),row.GetString(1));}
-        var initial=room.Read(0);
+        var initial=steps[0];
         var meta=BattleRecordStore.Metadata(a.Seed,a.Hash,initial.Snapshot.RulesVersion,ally,
             new RecordSeat("第 "+a.Stage.Stage+" 关",a.Stage.HeroIds[0]),
             new{allies=a.Heroes,defense=a.Stage},cache.PresentationArchiveId);
         await BattleRecordStore.Begin(db,tx,a.Id,EntryEndpoints.RealmId,"tower",owner,null,meta,initial,ct);
+        await AppendActions(db, tx, a.Id, steps, null, ct);
+    }
+
+    // db（MySqlConnection）和 tx（MySqlTransaction）沿用本局事务，id（string）为战斗编号。
+    // steps（List<BattlePreviewUpdate>）是逐指令权威状态，command（BattlePreviewCommand）为空时首帧已由 Begin 保存。
+    // ct（CancellationToken）控制取消。返回 Task，人机或强制出招仅记录像，不进入玩家指令表。
+    private static async Task AppendActions(MySqlConnection db, MySqlTransaction tx, string id, List<BattlePreviewUpdate> steps,
+        BattlePreviewCommand? command, CancellationToken ct)
+    {
+        for (int i = command == null ? 1 : 0; i < steps.Count; i++)
+        {
+            var side = BattleSide.Ally;
+            if (i > 0)
+            {
+                var before = steps[i - 1].Snapshot;
+                side = before.GetUnit(before.CurrentActorId).Slot.Side;
+            }
+            await BattleRecordStore.Append(db, tx, id, side, i == 0 ? command : null, 0, 0, false, steps[i], ct);
+        }
     }
 
     private async Task<Attempt> Owned(MySqlConnection db, MySqlTransaction tx, string owner, string id, CancellationToken ct)
@@ -416,9 +438,10 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5), (BattleOutcome)r.GetInt32(6), r.GetBoolean(7));
     }
 
-    private async Task<BattlePreviewRoom> Restore(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, CancellationToken ct)
+    private async Task<BattlePreviewRoom> Restore(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, CancellationToken ct,
+        List<BattlePreviewUpdate>? openingSteps = null)
     {
-        var room = tower.CreateRoom(a.Id, a.Seed, a.Heroes, a.Stage, a.Hash);
+        var room = tower.CreateRoom(a.Id, a.Seed, a.Heroes, a.Stage, a.Hash, openingSteps);
         using var q = Sql(db, tx, owner, "SELECT payload FROM arena_tower_command WHERE battle_id=@id ORDER BY sequence", ("@id", a.Id));
         await using var rows = await q.ExecuteReaderAsync(ct);
         while (await rows.ReadAsync(ct))

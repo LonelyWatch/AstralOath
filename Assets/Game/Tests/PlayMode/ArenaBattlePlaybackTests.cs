@@ -717,6 +717,72 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。使用两套同源萝菲模型，逐站位核对实战大小、外侧留边和实际骨骼比例。
+        [UnityTest]
+        public IEnumerator RaviVariantsKeepTheirSourceScaleInMatchingBattleSlots()
+        {
+            Scene scene = default;
+            // loaded 是 Scene 新场景，mode 是 LoadSceneMode 加载方式。返回 void，在首次装载模型前指定双方阵容。
+            void Configure(Scene loaded, LoadSceneMode mode)
+            {
+                if (loaded.path != BattleOnlineLaunch.ScenePath) return;
+                var host = loaded.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+                typeof(BattleHudPreview).GetField("allyHeroIds", Members).SetValue(host, Enumerable.Repeat("c2019", 4).ToArray());
+                typeof(BattleHudPreview).GetField("enemyHeroIds", Members).SetValue(host, Enumerable.Repeat("c1019", 4).ToArray());
+            }
+            SceneManager.sceneLoaded += Configure;
+            try
+            {
+                scene = EditorSceneManager.LoadSceneInPlayMode(BattleOnlineLaunch.ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return null;
+                yield return null;
+                var roots = scene.GetRootGameObjects();
+                var host = roots.Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+                var simulation = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
+                simulation.GetType().GetMethod("SetPaused", Members).Invoke(simulation, new object[] { true });
+                var viewport = host.GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>();
+                var units = roots.Single(root => root.name == NodeLabel.Format("Units")).transform;
+                var allies = units.Find(NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
+                var enemies = units.Find(NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
+                Assert.That(allies.Length, Is.EqualTo(4));
+                Assert.That(enemies.Length, Is.EqualTo(4));
+                typeof(BattlePreviewViewport).GetMethod("PositionOnlineFormation", Members).Invoke(viewport, new object[] { allies, enemies });
+                var adjust = typeof(BattlePreviewViewport).GetMethod("ApplyOnlineActorScale", Members);
+                var scale = typeof(BattlePreviewActor).GetProperty("BattleDisplayScale", Members);
+                foreach (var team in new[] { allies, enemies })
+                {
+                    adjust.Invoke(viewport, new object[] { team });
+                    foreach (var actor in team)
+                    {
+                        var id = (string)typeof(BattlePreviewActor).GetProperty("HeroId", Members).GetValue(actor);
+                        Assert.That(id, Is.EqualTo(team == allies ? "c2019" : "c1019"));
+                        var size = (float)scale.GetValue(actor);
+                        var root = actor.transform.lossyScale.y;
+                        var bounds = actor.Bounds;
+                        TestContext.WriteLine($"{id} slot={actor.transform.parent.GetSiblingIndex()+1} root={root:F3} display={size:F3} height={bounds.size.y:F3} minX={bounds.min.x:F3} maxX={bounds.max.x:F3}");
+                    }
+                }
+                yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "ravi-slots",
+                    Environment.GetEnvironmentVariable("ASTRAL_ACTION_FEEDBACK_CAPTURE_DIR"));
+                for (int slot = 0; slot < allies.Length; ++slot)
+                {
+                    Assert.That((float)scale.GetValue(allies[slot]), Is.EqualTo((float)scale.GetValue(enemies[slot])).Within(.001f),
+                        "同一站位的萝菲不能仅因武器差异缩小，站位 " + (slot + 1));
+                }
+                // 后排再向左移动半个世界单位，斧刃自身已触及原留边，仍须执行缩放保护。
+                var rear = allies[3];
+                Assert.That((float)scale.GetValue(rear), Is.EqualTo(1.17f).Within(.001f));
+                rear.transform.parent.position += Vector3.left * .5f;
+                adjust.Invoke(viewport, new object[] { allies });
+                Assert.That((float)scale.GetValue(rear), Is.InRange(1f, 1.16f));
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= Configure;
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+            }
+        }
+
         [UnityTest]
         public IEnumerator OnlineActorDisplayScalePreservesShadowAndGroundFeet()
         {

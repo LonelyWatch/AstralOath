@@ -362,6 +362,7 @@ namespace AstralOath.Client.BattleScene
                 SetActorArt("Element", "cm_icon_promfire");
                 SetActorArt("Class", "cm_icon_role_knight");
                 activePortrait.Restore();
+                if (activeHpFill is BattleActiveHealthBar bar) bar.SetEffectiveTrack(1f);
                 activeHpFill.fillAmount = oldHpFill;
                 soulFill.fillAmount = oldSoulFill;
                 for (int i = 0; i < buttons.Length; i++)
@@ -701,13 +702,13 @@ namespace AstralOath.Client.BattleScene
             UpdateDungeonHudCover();
         }
 
-        private bool DungeonMenuCovered=>online?.Mode==OnlineBattleMode.Dungeon&&(IsPaused||rankVisible||dungeonResultPresented&&dungeonOverlayBlocked);
+        private bool DungeonMenuCovered=>online?.Mode==OnlineBattleMode.Dungeon&&(panelOpen||IsPaused||rankVisible||dungeonResultPresented&&dungeonOverlayBlocked);
         private bool DungeonCombatCovered=>DungeonMenuCovered||dungeonResultPresented||waveTransition?.IsRunning==true||waveTransition?.HoldingClear==true;
         private void UpdateDungeonHudCover()
         {
             dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered,dungeonClearPresented&&!dungeonResultPresented);
             dungeonHudCover?.SetPlayerSkillsVisible(!autoBattle);
-            dungeonSpeed?.SetInteractable(!IsPaused&&!dungeonResultPresented&&Snapshot.Outcome==BattleOutcome.InProgress);
+            dungeonSpeed?.SetInteractable(CanUseTopControls);
             bool playing = !IsPaused && Snapshot.Outcome == BattleOutcome.InProgress;
             bool showAutoSkills = !DungeonMenuCovered && !dungeonResultPresented && !cinematicVisible &&
                 (online?.Mode != OnlineBattleMode.Tower || !entering && playing);
@@ -716,7 +717,7 @@ namespace AstralOath.Client.BattleScene
 
         private BattleUnitSnapshot Actor => PresentationUnit(Snapshot.CurrentActorId);
         private bool IsTurnEntryPlaying => Actor != null && views.TryGetValue(Actor.InstanceId, out var view) && view.Actor.IsTurnEntryPlaying;
-        private BattlePreviewActor reviving;
+        private View reviving;
         private float revivalRemaining;
         private bool HasActionPresentation => revivalRemaining > 0f || skippedTurnRemaining > 0f || healthCostRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
             (recoveryStages != null && recoveryStages.Count != 0);
@@ -797,13 +798,19 @@ namespace AstralOath.Client.BattleScene
             ShowOnlineResult();
         }
         private bool panelOpen;
+        internal bool ConnectionEnded => online?.Terminated == true;
+        // 权威快照可能先于最后一击到达。菜单和倍速以实际演出交接为界，战斗指令仍以快照为准。
+        internal bool CanUseTopControls => !IsPaused && !ConnectionEnded && !rankVisible && !dungeonClearPresented &&
+            !dungeonResultPresented && resultPanel == null && mockResultPanel == null &&
+            (Snapshot.Outcome == BattleOutcome.InProgress ||
+             (online?.Mode is OnlineBattleMode.Dungeon or OnlineBattleMode.Tower) && Busy);
 
-        // visible 为聊天或帮助是否遮挡操作。单人演出可暂停，实时对局照常同步，仅锁住本机点选。返回 void。
+        // visible 表示聊天、帮助或退出菜单占用手动输入。动画、托管与收包仍然继续。
         internal void ShowPanel(bool visible)
         {
             panelOpen = visible;
-            SetPaused(visible);
-            if (IsPaused) return;
+            if (visible) CloseInspection();
+            UpdateDungeonHudCover();
             UpdateSkillAvailability();
             hud.Require<GameButton>("soulBurn").interactable = CanAct && BurnSlot() >= 0;
             SyncTargetSelection();
@@ -904,6 +911,12 @@ namespace AstralOath.Client.BattleScene
             soulGauge.Tick(delta);
             if(waveTransition?.IsRunning==true)
             {
+                // 换波期间不消费战斗队列，但末击的跳字与技能条仍需按原有时长淡出。
+                if (!dungeonClearPresented)
+                {
+                    turnHud.TickFeedback(actionDelta);
+                    skillBanner.Tick(actionDelta, false);
+                }
                 // Travelling starts as soon as the bodies fade. Keep the old
                 // roster's smoke on its action clock without advancing combat.
                 float remaining=waveTransition.VictoryTimeLeft;
@@ -933,7 +946,7 @@ namespace AstralOath.Client.BattleScene
             if (Snapshot.Outcome != BattleOutcome.InProgress) return;
             if (autoBattle || Actor.Slot.Side == BattleSide.Enemy || ai.IsForcedAction(Snapshot))
             {
-                if (online != null && (!CanUseAuto || !online.CanSubmit || onlineInputSuspended)) return;
+                if (online != null && (!CanUseAuto || !online.CanSubmit || onlineInputSuspended || binder.ExitPending)) return;
                 if (rejectedAutoSequence == Snapshot.LastCommandSequence) return;
                 var choice = dungeonAutoSkills!=null?dungeonAutoSkills.Choose(ai,Snapshot):ai.ChooseAction(Snapshot);
                 if (choice != null && !Submit(choice.SkillId, choice.TargetId, choice.UseSoulBurn) && online == null)
@@ -984,8 +997,9 @@ namespace AstralOath.Client.BattleScene
                     float stepSeconds = Mathf.Min(remaining, revivalRemaining);
                     remaining -= stepSeconds;
                     revivalRemaining -= stepSeconds;
-                    if (reviving) reviving.TickRevivalPose(stepSeconds);
-                    actionFeedback.TickRevival(reviving, stepSeconds);
+                    if (reviving?.Actor) reviving.Actor.TickRevivalPose(stepSeconds);
+                    actionFeedback.TickRevival(reviving?.Actor, stepSeconds);
+                    reviving?.SetRevivalProgress(actionFeedback.RevivalProgress);
                     foreach (var view in views.Values) view.TickVisual(stepSeconds);
                     turnHud.Tick(stepSeconds);
                     skillBanner.Tick(stepSeconds, false);
@@ -1042,9 +1056,11 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // 无参数。返回 void，自然结束或中途销毁时一并还原角色、阴影、血条及表现时钟。
         private void EndRevival()
         {
-            if (reviving) reviving.EndRevivalPose();
+            reviving?.SetRevivalProgress(1f);
+            if (reviving?.Actor) reviving.Actor.EndRevivalPose();
             reviving = null;
             revivalRemaining = 0f;
             actionFeedback.EndRevival();
@@ -1195,7 +1211,7 @@ namespace AstralOath.Client.BattleScene
         // 切换自动意图。无参数，返回 void。原本只选中、还未提交的烧魂随手动操作取消。
         public void ToggleAuto()
         {
-            if (!CanSwitchAuto || IsPaused || Snapshot.Outcome != BattleOutcome.InProgress) return;
+            if (!CanSwitchAuto || !CanUseTopControls) return;
             if (useSoulBurn && !onlineInputSuspended)
             {
                 useSoulBurn = false;
@@ -1352,7 +1368,7 @@ namespace AstralOath.Client.BattleScene
             // events have played. Fetch from the current cursor once presentation has settled.
             var previous = Snapshot;
             bool couldAct = CanAct;
-            var update = online.Tick(!Busy, !IsTurnEntryPlaying);
+            var update = online.Tick(!Busy && !binder.ExitPending, !IsTurnEntryPlaying);
             if (update == null)
             {
                 if (!online.Healthy)
@@ -1360,7 +1376,11 @@ namespace AstralOath.Client.BattleScene
                     SuspendOnlineInput();
                     banner.text = online.ClockUnavailable ? onlineCopy.clockUnavailable :
                         online.Terminated ? onlineCopy.connectionEnded : onlineCopy.reconnecting;
-                    if (online.Terminated && resultPanel == null) binder.ShowOnlineReturn();
+                    if (online.Terminated && resultPanel == null)
+                    {
+                        binder.CloseBattlePanels();
+                        binder.ShowOnlineReturn();
+                    }
                 }
                 return;
             }
@@ -1745,8 +1765,9 @@ namespace AstralOath.Client.BattleScene
                     revived.Show(true);
                     revived.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
                     turnHud.RestoreUnit(item.TargetId);
-                    reviving = revived.Actor;
-                    revivalRemaining = Mathf.Max(reviving.BeginRevivalPose(), actionFeedback.BeginRevival(reviving));
+                    reviving = revived;
+                    revivalRemaining = Mathf.Max(revived.Actor.BeginRevivalPose(), actionFeedback.BeginRevival(revived.Actor));
+                    revived.SetRevivalProgress(actionFeedback.RevivalProgress);
                     revived.ShowEffectWord(EffectWordLabel("battle.feedback.revive"));
                     if (revivalRemaining <= 0f) EndRevival();
                     break;
@@ -1911,7 +1932,7 @@ namespace AstralOath.Client.BattleScene
                     turnHud.PlayReadinessHit(item.TargetId);
                 }
                 if (absorbed > 0) view.AbsorbShield(absorbed);
-                view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? unit.MaximumHealth, releaseTrail);
+                view.ApplyDamageHit(DisplayedLoss(item, view, item.Amount), item.MaximumHealth ?? unit.MaximumHealth, releaseTrail);
                 if (item.StatusKind == BattleStatusKind.Invincible)
                     view.ShowEffectWord(inspectionContent.StatusName(BattleStatusKind.Invincible));
                 var bounds = view.Actor.Bounds;
@@ -1930,7 +1951,7 @@ namespace AstralOath.Client.BattleScene
             var view = views[item.TargetId];
             var unit = PresentationUnit(item.TargetId);
             // The hit clock drives individual reactions, shield consumption and damage numbers.
-            // Numbers include overkill. ApplyDamageHit independently clamps the bar to zero.
+            // 跳字保留完整伤害，血条逐段扣除并遵守不死保护。
             bool violetSlash = skillPresentation.IsVioletSlash && hitTimes.Length == 5;
             var hits = violetSlash
                 ? BattleDamageSequence.VioletSlash(item.Amount + absorbed, hitTimes, impactSeconds)
@@ -1964,7 +1985,7 @@ namespace AstralOath.Client.BattleScene
                     if (!skillPresentation.OwnsNodeAnimationPose(view.Actor))
                         view.Actor.PlayBattleAnimation("attacked");
                     if (shieldLoss > 0) view.AbsorbShield(shieldLoss);
-                    view.ApplyDamageHit(healthLoss, item.MaximumHealth ?? unit.MaximumHealth, releaseTrail);
+                    view.ApplyDamageHit(DisplayedLoss(item, view, healthLoss), item.MaximumHealth ?? unit.MaximumHealth, releaseTrail);
                     if (item.HitKind != BattleHitKind.Miss || healthLoss > 0 || shieldLoss > 0)
                         turnHud.PlayReadinessHit(item.TargetId);
                     var bounds = view.Actor.Bounds;
@@ -1979,6 +2000,12 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // item 为 BattleFlowEvent 命中事件，view 为 View 目标视图，amount 为 int 单段穿盾量。
+        // 返回 int 本段实际扣条量，不死生效时中间帧也必须保留最后一点生命。
+        private static int DisplayedLoss(BattleFlowEvent item, View view, int amount) =>
+            item.ImmortalityPreventedLethalDamage ? (int)Math.Min(amount, Math.Max(0L, view.PresentedHealth - 1L)) : amount;
+
+        // item 为 BattleFlowEvent 命中事件，view 为 View 目标视图，返回 void，仅在命中时提示不死。
         private void ShowImmortalitySave(BattleFlowEvent item, View view)
         {
             if (item.ImmortalityPreventedLethalDamage)
@@ -2246,6 +2273,7 @@ namespace AstralOath.Client.BattleScene
         private void PaintActiveHealth(long health, int maximum)
         {
             activeHp.text = $"{health}/{maximum}";
+            if (activeHpFill is BattleActiveHealthBar bar) bar.SetEffectiveTrack(activeView?.PresentedHealthTrack ?? 1f);
             activeHpFill.fillAmount = maximum > 0 ? health / (float)maximum : 0f;
             activeResource.SetAlive(health > 0);
         }
@@ -2468,6 +2496,9 @@ namespace AstralOath.Client.BattleScene
         // 按当前模式展示联机终局，结算确认直接返回原入口。无参数，返回 void。
         private void ShowOnlineResult()
         {
+            if (panelOpen && Snapshot.Outcome != BattleOutcome.InProgress &&
+                online?.Mode is OnlineBattleMode.Dungeon or OnlineBattleMode.Tower)
+                binder.CloseBattlePanels();
             if(online?.PresentationMode==OnlineBattleMode.Dungeon)
             {
                 if(online.Mode==OnlineBattleMode.Dungeon)
@@ -2682,6 +2713,7 @@ namespace AstralOath.Client.BattleScene
             internal long PresentedHealth => Math.Max(0L, presentedHealth);
             internal float PresentedLossEnd => status.LossEnd;
             internal int PresentedMaximumHealth => Math.Max(0, maximumHealth);
+            internal float PresentedHealthTrack => status.EffectiveTrack;
             public RectTransform FeedbackAnchor { get; }
             public Vector3 Center => Actor.Bounds.center;
             public bool Contains(Ray ray, bool allowInactive = false) =>
@@ -2741,7 +2773,7 @@ namespace AstralOath.Client.BattleScene
                 bool keepMarker = deathStarted ? death.StatusOpacity > 0f : shown;
                 bool bodyVisible = keepMarker && BattlePreviewActor.IsBodyVisible(body);
                 if (showingDefeatWords)
-                    effectWords.ShowDetachedLayer(death.BodyComplete || BattlePreviewActor.IsBodyVisible(body));
+                    effectWords.ShowDetachedLayer(!deathStarted || death.BodyComplete || BattlePreviewActor.IsBodyVisible(body));
                 else if (status.UsesBossHeader) effectWords.ShowDetachedLayer(bodyVisible && effectWords.ActiveLayer);
                 bool visible = bodyVisible && !status.UsesBossHeader;
                 if (marker.activeSelf != visible) marker.SetActive(visible);
@@ -2772,6 +2804,15 @@ namespace AstralOath.Client.BattleScene
                 if (death.StatusOpacity <= 0f && marker.activeSelf) marker.SetActive(false);
                 if (death.IsComplete) slot.gameObject.SetActive(false);
             }
+            // progress 为 float 金光层播放比例。返回 void，先起光，再显示血条，人物在白光峰值前后渐显。
+            public void SetRevivalProgress(float progress)
+            {
+                float opacity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.16f, .33f, progress));
+                if (markerGroup) markerGroup.alpha = originalMarkerAlpha * opacity;
+                if (opacity >= 1f) SetDefeatProjection(false);
+                death?.SetRevivalOpacity(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.4f, .82f, progress)));
+            }
+
             private void PrepareDeath()
             {
                 death = new BattleDeathPresentation(Actor.transform, deathParticles,
@@ -2865,12 +2906,13 @@ namespace AstralOath.Client.BattleScene
                 hiddenRevivalBody = null;
             }
 
+            // value 是 bool，指示角色是否存活可见。返回 void，未播完的阵亡提示等复活血条完全显现再接回。
             public void Show(bool value)
             {
                 ReleaseRevivalTarget();
                 shown = value;
                 bool resurrecting = value && deathStarted;
-                if (resurrecting || (!value && !showingDefeatWords)) ClearWords();
+                if (!value && !showingDefeatWords) ClearWords();
                 if (resurrecting)
                 {
                     // A disabled slot has destroyed its skeleton renderers. Rebind only after
@@ -2888,9 +2930,12 @@ namespace AstralOath.Client.BattleScene
                 UpdateStatusVisibility(Actor.PresentationRenderer);
             }
 
+            // text 为 string 提示，icon 为可选 Sprite，artifact 为 bool 神器触发标记。返回 void，阵亡后仅允许神器提示。
             public void ShowEffectWord(string text, Sprite icon = null, bool artifact = false)
             {
-                if (shown && !deathStarted) effectWords.Show(text, icon, artifact);
+                if (deathStarted && artifact) SetDefeatProjection(true);
+                else if (!shown || deathStarted) return;
+                effectWords.Show(text, icon, artifact);
             }
 
             // text 为被动技能名称。只在施法者身上显示一次短提示，保留顶部技能横幅。
@@ -2899,13 +2944,21 @@ namespace AstralOath.Client.BattleScene
                 if (shown && !deathStarted) effectWords.ShowActivation(text);
             }
 
-            // extinction 为可选灭亡文案，blocked 为禁止复活文案。无返回值，复用本角色的浮字队列，独立于血条淡出。
+            // detached 是 bool，表示提示是否跟随阵亡坐标而非血条。返回 void，切换投影不重置浮字寿命。
+            private void SetDefeatProjection(bool detached)
+            {
+                if (showingDefeatWords == detached) return;
+                showingDefeatWords = detached;
+                if (detached)
+                    defeatWordAnchor = Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : defeatTargetBounds.center;
+                effectWords.SetDetached(detached || status.UsesBossHeader);
+            }
+
+            // extinction 为可空 string 灭亡文案，blocked 为 string 禁止复活文案。返回 void，复用本角色的浮字队列。
             public void ShowDefeatWords(string extinction, string blocked)
             {
-                if (!deathStarted || showingDefeatWords) return;
-                showingDefeatWords = true;
-                defeatWordAnchor = Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : defeatTargetBounds.center;
-                effectWords.SetDetached(true);
+                if (!deathStarted) return;
+                SetDefeatProjection(true);
                 if (extinction != null) effectWords.Show(extinction, null, false);
                 effectWords.Show(blocked, null, false);
             }
@@ -2916,12 +2969,11 @@ namespace AstralOath.Client.BattleScene
                 if (showingDefeatWords && !effectWords.ActiveLayer) ClearWords();
             }
 
+            // 无参数，返回 void。清空提示并恢复本角色默认投影层。
             private void ClearWords()
             {
                 effectWords.Clear();
-                if (!showingDefeatWords) return;
-                showingDefeatWords = false;
-                effectWords.SetDetached(status.UsesBossHeader);
+                SetDefeatProjection(false);
             }
 
             public void ClearTransientFeedback()

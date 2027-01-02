@@ -437,6 +437,9 @@ namespace AstralOath.Client.Tests
             }
             bool Visible(string id) => (bool)portraits[id].GetType().GetProperty("Visible", Private).GetValue(portraits[id]);
             BattlePreviewActor Actor(object view) => (BattlePreviewActor)view.GetType().GetProperty("Actor").GetValue(view);
+            // 场景样例角色为 60 级，回归对局的两位队友为 1 级。同步真实上限，避免把等级差显示成受伤。
+            foreach (string id in fallen)
+                views[id].GetType().GetMethod("PresentSnapshot", Private).Invoke(views[id], new object[] { match.Snapshot.GetUnit(id) });
             Present("c1007.s3", "ally-2", BattleFlowEventKind.UnitDefeated);
             foreach (string id in fallen)
             {
@@ -462,12 +465,45 @@ namespace AstralOath.Client.Tests
             Assert.That(effect && effect.gameObject.activeInHierarchy, Is.True, "The revival effect belongs to the fallen hero.");
             var skeleton = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor).GetField("player", Private).GetValue(returned);
             Assert.That(skeleton.CurrentAnimation, Is.EqualTo("rise"));
+            var body = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(returned);
+            var marker = (CanvasGroup)views[first].GetType().GetField("markerGroup", Private).GetValue(views[first]);
+            var opacity = new MaterialPropertyBlock();
+            // 无参数。返回 float，读取正在复活的身体透明度，未覆盖着色器时默认不透明。
+            float BodyAlpha()
+            {
+                body.GetPropertyBlock(opacity);
+                return opacity.HasFloat("_PresentationOpacity") ? opacity.GetFloat("_PresentationOpacity") : 1f;
+            }
+            Assert.That(BodyAlpha(), Is.Zero, "Light must lead the hero's reappearance.");
+            Assert.That(marker.alpha, Is.Zero);
             Assert.That(Visible(first), Is.True);
             Assert.That(Visible(second), Is.False, "The second hero waits for the first effect.");
             Assert.That(Busy(), Is.True);
             float paused = skeleton.Time;
             yield return null;
             Assert.That(skeleton.Time, Is.EqualTo(paused).Within(.001f));
+            Assert.That(BodyAlpha(), Is.Zero);
+            var size = new Vector2Int(1280, 720);
+            var words = views[first].GetType().GetMethod("TickEffectWords");
+            words.Invoke(views[first], new object[] { .04f });
+            Capture("revival-004", size);
+            Advance(.36f);
+            Assert.That(marker.alpha, Is.GreaterThan(.95f));
+            Assert.That(BodyAlpha(), Is.Zero, "Health appears before the hero.");
+            words.Invoke(views[first], new object[] { .36f });
+            Capture("revival-040", size);
+            Advance(.34f);
+            Assert.That(BodyAlpha(), Is.InRange(.05f, .95f));
+            words.Invoke(views[first], new object[] { .34f });
+            Capture("revival-074", size);
+            Advance(.35f);
+            Assert.That(BodyAlpha(), Is.EqualTo(1f).Within(.001f));
+            var hp = (Image)views[first].GetType().GetProperty("Health").GetValue(views[first]);
+            var revived = match.Snapshot.GetUnit(first);
+            Assert.That(hp.fillAmount, Is.EqualTo((float)revived.CurrentHealth / revived.MaximumHealth).Within(.01f));
+            words.Invoke(views[first], new object[] { .35f });
+            Capture("revival-109", size);
+            Assert.That(Visible(second), Is.False, "The first hero settles before the next light begins.");
             for (int i = 0; i < 90 && queue.Count > 0; i++) Advance(.04f);
             Assert.That(queue.Count, Is.Zero);
             Assert.That(Visible(second), Is.True);
@@ -488,6 +524,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数。返回 IEnumerator，验证自体复活不覆盖死亡动画，且复活结束前不会进入下一事件。
         [UnityTest] public IEnumerator SelfRevivalWaitsForDefeatAndBlocksTheNextEventUntilItEnds()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
@@ -512,7 +549,7 @@ namespace AstralOath.Client.Tests
             Assert.That(queue.Count, Is.EqualTo(2));
             for (int i = 0; i < 60 && Dead(); i++) Advance(.05f);
             Assert.That(Dead(), Is.False);
-            Assert.That(queue.Count, Is.EqualTo(1), "The event after self revival cannot interrupt the wings.");
+            Assert.That(queue.Count, Is.EqualTo(1), "The event after self revival cannot interrupt the light.");
             Assert.That(victim.GetType().GetProperty("PresentedHealth", Private).GetValue(victim), Is.EqualTo(300));
             Advance(.2f);
             Assert.That(queue.Count, Is.EqualTo(1));
@@ -1056,11 +1093,69 @@ namespace AstralOath.Client.Tests
             Call("SetHealthCapacity", 1000, 800);
             Assert.That(hp.fillAmount, Is.EqualTo(.6f).Within(.001f));
             Assert.That(injury.enabled, Is.True);
+            Assert.That((Color32)injury.color, Is.EqualTo(new Color32(129, 50, 45, 255)));
             Assert.That(injury.rectTransform.anchorMax.x - injury.rectTransform.anchorMin.x, Is.EqualTo(.2f).Within(.001f));
             Assert.That(trail.enabled, Is.True);
             Call("TickVisual", 1.35f);
             Assert.That(trail.enabled, Is.False);
             Assert.That(injury.enabled, Is.True);
+            yield return null;
+        }
+
+        // 无参数。返回 IEnumerator。检查当前角色生命网格的裂伤占位，覆盖满血、治疗、叠加、换人和初始快照。
+        [UnityTest]
+        public IEnumerator InjuryPersistsInTheActiveHealthMeshUntilTheCapResets()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var view = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["enemy-1"];
+            var bar = map.Require<Image>("activeHpFill");
+            var redraw = bar.GetType().GetMethod("OnPopulateMesh", Private, null, new[] { typeof(VertexHelper) }, null);
+            var actor = host.SimulationSnapshot.GetUnit("enemy-1");
+            void Select(BattleUnitSnapshot unit) => simulation.GetType().GetMethod("ShowActorPortrait", Private)
+                .Invoke(simulation, new object[] { unit, true });
+            void Call(string name, params object[] args) => view.GetType().GetMethod(name).Invoke(view, args);
+            void Check(float green, float damaged)
+            {
+                using var mesh = new VertexHelper();
+                redraw.Invoke(bar, new object[] { mesh });
+                var rect = bar.GetPixelAdjustedRect();
+                float width = rect.width - Mathf.Min(rect.width * .25f, rect.height * .36f);
+                float first = 1f, last = 0f, greenEnd = 0f;
+                var vertex = new UIVertex();
+                for (int i = 0; i < mesh.currentVertCount; i++)
+                {
+                    mesh.PopulateUIVertex(ref vertex, i);
+                    if (Mathf.Abs(vertex.position.y - rect.yMin) > .001f) continue;
+                    float fraction = (vertex.position.x - rect.xMin) / width;
+                    var tint = vertex.color;
+                    if (tint.r == 129 && tint.g == 50 && tint.b == 45)
+                    {
+                        first = Mathf.Min(first, fraction);
+                        last = Mathf.Max(last, fraction);
+                    }
+                    if (tint.g > tint.r) greenEnd = Mathf.Max(greenEnd, fraction);
+                }
+                Assert.That(first, Is.EqualTo(1f - damaged).Within(.001f), "裂伤起点");
+                Assert.That(last, Is.EqualTo(damaged > 0 ? 1f : 0f).Within(.001f), "裂伤终点");
+                Assert.That(greenEnd, Is.EqualTo(green).Within(.001f), "可恢复区间中的当前生命");
+            }
+            Select(actor);
+            Check(1f, 0f);
+            Call("SetHealthCapacity", 1000, 1000);
+            Call("SetHealth", 600L, 1000);
+            Call("SetHealthCapacity", 1000, 800);
+            Check(.6f, .2f);
+            Call("SetHealth", 800L, 800);
+            Check(.8f, .2f);
+            Assert.That(map.Require<GameText>("activeHp").text, Is.EqualTo("800/800"));
+            Call("SetHealthCapacity", 1000, 650);
+            Check(.65f, .35f);
+            Select(host.SimulationSnapshot.GetUnit("ally-1"));
+            Check(1f, 0f);
+            Select(actor);
+            Check(.65f, .35f);
+            Call("SetHealthCapacity", 1000, 1000);
+            Check(.65f, 0f);
             yield return null;
         }
 

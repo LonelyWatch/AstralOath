@@ -603,7 +603,8 @@ namespace AstralOath.Client.Tests
             Assert.That((int)wire.Request["expectedCost"], Is.EqualTo(1200));
             Assert.That(wire.Request["sourceInstanceIds"].Values<string>(), Is.EqualTo(new[] { "duplicate" }));
             Assert.That(Find("MemoryResult"), Is.Null);
-            Assert.That(Find("MemoryLight"), Is.Null, "The transfer starts only after a successful receipt.");
+            Assert.That(Find("MemoryLight"), Is.Not.Null, "The offering lights before the receipt, without granting the imprint.");
+            Assert.That(wire.Hero.imprintRank, Is.Zero);
             wire.Accept.TrySetResult(true);
             yield return Wait(() => Find("MemoryLight"), "Material animation");
             var flight = Find("MemoryLight");

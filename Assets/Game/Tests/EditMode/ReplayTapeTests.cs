@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using AstralOath.Shared.Battle;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
@@ -37,7 +38,9 @@ namespace AstralOath.Client.Tests
         [TestCase(44, true)]
         [TestCase(45, true)]
         [TestCase(46, true)]
-        [TestCase(47, false)]
+        [TestCase(47, true)]
+        [TestCase(48, true)]
+        [TestCase(49, false)]
         public void WorkspaceSupportsOnlyTheKnownCompatibleAttackTapes(int version, bool compatible)
         {
             var data = Sample();
@@ -132,6 +135,84 @@ namespace AstralOath.Client.Tests
             Advance();Check(false);
             type.GetMethod("Fail",members).Invoke(session,null);
             Check(true);
+        }
+
+        // opening（bool）区分开场敌方先手与玩家出手后连动，返回 void。历史录像只在整串行动末保存快照。
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AutomaticActionsCanRewindThroughTheOpeningAndResumeWithoutRepeatingHits(bool opening)
+        {
+            var data = Sample();
+            var start = (JObject)data.Detail["initial"];
+            string first = opening ? "enemy1" : "player";
+            start["currentActorId"] = first;
+            start["lastCommandSequence"] = 0;
+            start["lastEventSequence"] = 1;
+            start["units"] = new JArray(new[] { "player", "enemy1", "enemy2" }
+                .Select(id => new JObject { ["instanceId"] = id, ["currentHealth"] = 100 }));
+            var openingUpdate = (JObject)data.Tape[0]["update"];
+            openingUpdate["snapshot"] = start.DeepClone();
+            var events = (JArray)openingUpdate["events"];
+            int sequence = 0;
+            void Add(BattleFlowEventKind kind, int turn, string source, BattleActionOrigin origin = BattleActionOrigin.Primary)
+            {
+                events.Add(new JObject { ["sequence"] = ++sequence, ["turnNumber"] = turn, ["sourceId"] = source,
+                    ["kind"] = (int)kind, ["origin"] = (int)origin });
+            }
+            Add(BattleFlowEventKind.TurnStarted, 1, first);
+            if (opening) openingUpdate["openingSnapshot"] = start.DeepClone();
+            else
+            {
+                var frame = (JObject)data.Tape[0].DeepClone();
+                frame["index"] = 1;
+                frame["decisionMilliseconds"] = frame["totalWaitMilliseconds"] = 1000;
+                frame["update"]["events"] = events = new JArray();
+                data.Tape.Add(frame);
+            }
+            Add(BattleFlowEventKind.Action, 1, first);
+            Add(BattleFlowEventKind.Action, 1, "enemy1", BattleActionOrigin.Counter);
+            Add(BattleFlowEventKind.Damage, 1, "enemy1", BattleActionOrigin.Counter);
+            events.Last["targetId"] = "player";
+            events.Last["remainingHealth"] = 75;
+            Add(BattleFlowEventKind.TurnStarted, 2, "enemy2");
+            Add(BattleFlowEventKind.Action, 2, "enemy2");
+            Add(BattleFlowEventKind.Damage, 2, "enemy2");
+            events.Last["targetId"] = "player";
+            events.Last["remainingHealth"] = 20;
+            Add(BattleFlowEventKind.TurnStarted, 3, "player");
+            var end = data.Tape.Last["update"]["snapshot"];
+            end["lastEventSequence"] = sequence;
+            end["lastCommandSequence"] = 2;
+            end["currentActorId"] = "player";
+            end["turnNumber"] = 3;
+            end["units"][0]["currentHealth"] = 20;
+            data.Detail["result"] = end.DeepClone();
+
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+            var type = Find("ReplayBattleSession");
+            using var session = (IDisposable)Activator.CreateInstance(type, members, null, new[] { Parse(data) }, null);
+            JObject Tick(double delta) => (JObject)type.GetMethod("Tick", members).Invoke(session, new object[] { delta, true, true });
+            JObject Step(int direction) => (JObject)type.GetMethod("Step", members).Invoke(session, new object[] { direction, false });
+            var clock = type.GetField("Clock", members).GetValue(session);
+            Assert.That(JToken.DeepEquals(Tick(0)["snapshot"], start), Is.True, "Opening must precede enemy actions.");
+            if (!opening) Assert.That(Tick(.5), Is.Null, "Keep the recorded human decision wait.");
+            var middle = Tick(opening ? 0 : .5)["snapshot"];
+            Assert.That((int)middle["turnNumber"], Is.EqualTo(2));
+            Assert.That((string)middle["currentActorId"], Is.EqualTo("enemy2"));
+            Assert.That((int)middle["units"][0]["currentHealth"], Is.EqualTo(75));
+            Assert.That((int)middle["lastCommandSequence"], Is.EqualTo(1));
+            Assert.That((int)middle["lastEventSequence"], Is.EqualTo(5));
+            Assert.That(JToken.DeepEquals(Tick(0)["snapshot"], end), Is.True);
+            Assert.That(Step(1), Is.Null);
+            Assert.That(JToken.DeepEquals(Step(-1), middle), Is.True);
+            Assert.That(JToken.DeepEquals(Step(-1), start), Is.True);
+            Assert.That(Step(-1), Is.Null);
+            Assert.That(JToken.DeepEquals(Step(1), middle), Is.True);
+            Assert.That(Tick(100), Is.Null);
+            clock.GetType().GetProperty("Paused").SetValue(clock, false);
+            var resumed = Tick(0);
+            Assert.That(resumed["events"].Select(e => (int)e["sequence"]), Is.EqualTo(new[] { 6, 7, 8 }));
+            Assert.That(JToken.DeepEquals(resumed["snapshot"], end), Is.True);
         }
 
         [Test]

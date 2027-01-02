@@ -576,6 +576,65 @@ namespace AstralOath.Client.Tests
             Assert.IsFalse(sent);
         }
 
+        // 无参数，返回 IEnumerator。背包用过同一个确认弹板再开自选箱时，克隆层不能继承透明、禁用的退出状态。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator ChoiceConfirmationAfterTicketFadeStillReceivesClicks()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(null, render, SummonClarityTests.Chinese(), choiceOnly: true);
+            var bag = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
+            var template = UnityEngine.Object.Instantiate(bag.GetComponent<BindingMap>().Require<GameObject>("transferPrompt"),
+                page.canvas.transform, false);
+            var panels = new UIPanelBase.Panels(page.scope.Token);
+            var enter = panels.SetVisibleAsync(template, true);
+            while (!enter.IsCompleted) yield return null;
+            Assert.That(enter.GetAwaiter().GetResult(), Is.True);
+            var leave = panels.SetVisibleAsync(template, false);
+            while (!leave.IsCompleted) yield return null;
+            Assert.That(leave.GetAwaiter().GetResult(), Is.True);
+            var source = template.GetComponent<CanvasGroup>();
+            Assert.That(source.alpha, Is.Zero);
+            Assert.That(source.interactable, Is.False);
+            var options = new ChoiceBoxOptions { kind = "hero", itemId = "rookie_hero_choice", quantity = 1,
+                templateIds = new[] { "c1089", "c1017" } };
+            bool sent = false;
+            var selection = page.binder.OpenChoiceAsync(page.scope, options, Array.Empty<string>(), template, (_, _) =>
+            {
+                sent = true;
+                return Task.FromResult<ChoiceBoxReceipt>(null);
+            });
+            yield return new WaitForSecondsRealtime(.45f);
+            if (selection.IsFaulted) selection.GetAwaiter().GetResult();
+            var stage = page.view.Root.transform.Find("ChoiceBox/Selection");
+            stage.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
+            var modal = stage.parent.Find("Confirmation");
+            var popup = modal.GetComponent<CanvasGroup>();
+            Assert.That(modal.gameObject.activeInHierarchy, Is.True);
+            Assert.That(popup.alpha, Is.EqualTo(1f), "透明的全屏确认层会吞掉所有点按");
+            Assert.That(popup.blocksRaycasts, Is.True);
+            Capture(render, "TicketConfirmationAfterFade");
+            var panel = modal.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
+            Assert.That(panel.Require<GameButton>("confirm").IsInteractable(), Is.True);
+            var cancel = panel.Require<GameButton>("cancel");
+            Assert.That(cancel.IsInteractable(), Is.True);
+            cancel.onClick.Invoke();
+            Assert.That(modal.gameObject.activeSelf, Is.False);
+            Assert.That(source.alpha, Is.Zero, "不能反向修改背包里已关闭的原弹板");
+            Assert.That(source.interactable, Is.False);
+            var choose = stage.Find("Choose").GetComponent<GameButton>();
+            Assert.That(choose.IsInteractable(), Is.True);
+            choose.onClick.Invoke();
+            Assert.That(modal.gameObject.activeInHierarchy && cancel.IsInteractable(), Is.True);
+            cancel.onClick.Invoke();
+            Assert.That(modal.gameObject.activeSelf, Is.False);
+            stage.Find("Cancel").GetComponent<GameButton>().onClick.Invoke();
+            var until = Time.realtimeSinceStartupAsDouble + 2;
+            while (!selection.IsCompleted && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.That(selection.IsCompleted, Is.True);
+            selection.GetAwaiter().GetResult();
+            Assert.That(sent, Is.False);
+        }
+
         private static readonly Vector2Int[] ChoiceSizes = { Source, new(2464, 1200), new(1536, 1152) };
 
         /// <summary>参数 size 为待验证的窗口分辨率。返回 IEnumerator，验证弹板、取消、重复点击与独立获得演出。</summary>

@@ -90,15 +90,22 @@ namespace AstralOath.Client.BattleScene
                 _ => (null, null)
             };
 
-        // The resurrection wings have their own clock so a large frame cannot cut them off at a skill handoff.
+        // 前十帧只有苏醒增益的头顶羽翼，目标光层从第十一帧才有可见内容。
+        private const float RevivalLightStart = 10f / 30f;
         private BattleNativeFeedbackEffect revival;
+        internal float RevivalProgress => revival == null ? 1f :
+            Mathf.InverseLerp(RevivalLightStart, revival.Duration, revival.Elapsed);
 
+        // actor 为 BattlePreviewActor 复活目标。返回 float，表示金光层实际剩余的播放秒数。
         internal float BeginRevival(BattlePreviewActor actor)
         {
             revival = Show("stse_revive", actor, "target");
-            return revival?.Duration ?? 0f;
+            if (revival == null) return 0f;
+            revival.Tick(RevivalLightStart);
+            return Mathf.Max(0f, revival.Duration - RevivalLightStart);
         }
 
+        // actor 为 BattlePreviewActor 复活目标，seconds 为 float 战斗时间增量。返回 void，推进复活专用轨。
         internal void TickRevival(BattlePreviewActor actor, float seconds)
         {
             if (revival?.Active != true || !actor) return;
@@ -130,7 +137,8 @@ namespace AstralOath.Client.BattleScene
                 // reduction produced only a 1.5-character-height ring.
                 const float pixelScale = .01f;
                 effect = new BattleNativeFeedbackEffect(library, source, actor.transform, pixelScale,
-                    renderer ? renderer.sortingLayerID : 0, renderer ? renderer.sortingOrder + 5 : 60);
+                    renderer ? renderer.sortingLayerID : 0, renderer ? renderer.sortingOrder + 5 : 60,
+                    revival: source == "stse_revive" && bone == "target");
                 effects.Add(key, effect);
             }
             effect.Play();

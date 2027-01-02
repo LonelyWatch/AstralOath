@@ -52,7 +52,8 @@ public sealed class DungeonWaveTests
 
     /// <summary>version 是 uint 战斗版本，targeting 是可空 string 选敌版本，空值表示新局。返回 void，核对恢复后选敌和续战。</summary>
     [Theory]
-    [InlineData(47u, null)]
+    [InlineData(48u, null)]
+    [InlineData(47u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(46u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(45u, "targeting.v5.dungeon.weighted.v1")]
     [InlineData(44u, "targeting.v5.dungeon.weighted.v1")]
@@ -101,7 +102,8 @@ public sealed class DungeonWaveTests
             Assert.Equal(JsonSerializer.Serialize(expected.Snapshot, DungeonCatalog.Json),
                 JsonSerializer.Serialize(actual.Snapshot, DungeonCatalog.Json));
         }
-        Assert.Equal(legacy ? new[] { 3 } : new[] { 1, 3 }, slots.Order());
+        // 火属性怪物在规则 48 起优先选择自然属性的三号位。旧版混合属性加权仍可选两个位置。
+        Assert.Equal(legacy || version >= 48 ? new[] { 3 } : new[] { 1, 3 }, slots.Order());
         var error = Assert.Throws<EntryProblem>(() => battle.Create("tie", 1, allies, formation, frozen, "unknown"));
         Assert.Equal("battle_content_mismatch", error.Code);
     }

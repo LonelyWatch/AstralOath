@@ -107,6 +107,8 @@ namespace AstralOath.Client.BattleScene
         internal bool FrameConcert { get; set; }
         private const float ConcertCrop = .84f;
         internal bool FrameFormationWithCaster { get; set; }
+        private const float TargetReach = .88f;
+        private const float CasterPadding = .34f;
         private (BattlePreviewActor Caster, BattlePreviewActor Victim)? closingPair;
 
         // node 为 JObject 镜头，actor、victim 为 BattlePreviewActor。返回 void，让同框镜头的推近终点适应画幅。
@@ -205,7 +207,7 @@ namespace AstralOath.Client.BattleScene
                 // 不追逐每帧摆动的弓弦和披风。角色锚定镜头的落点固定，避免快速连续推拉时左右摇摆。
                 float half = camera.orthographicSize * camera.aspect;
                 float reach = location == 1 ? originalSize * camera.aspect * .5f
-                    : half - Mathf.Min(originalSize * .5f, half * .34f);
+                    : half - Mathf.Min(originalSize * .5f, half * CasterPadding);
                 float center = Mathf.Clamp(point.x, caster.position.x - reach, caster.position.x + reach);
                 // 受击队列始终优先。只约束向施法者一侧的调整，不把准备或退场特写拉向目标。
                 if (center != point.x)
@@ -213,7 +215,7 @@ namespace AstralOath.Client.BattleScene
                     foreach (var target in targets)
                     {
                         if (!target) continue;
-                        float limit = half * .88f;
+                        float limit = half * TargetReach;
                         if (center < point.x) center = Mathf.Min(point.x, Mathf.Max(center, target.position.x - limit));
                         else center = Mathf.Max(point.x, Mathf.Min(center, target.position.x + limit));
                     }
@@ -233,10 +235,23 @@ namespace AstralOath.Client.BattleScene
             return center - shakeOffset + camera.transform.rotation * (offset * SourceScreenScale);
         }
 
+        // 无参数。返回正交半高。仅在指定同框镜头放不下施法者和最远目标时退焦，避免平移挤出另一侧。
         private float EffectiveSize()
         {
-            if (!background || !background.activeSelf || !hasMapBounds) return requestedSize;
-            return Mathf.Max(.01f, Mathf.Min(requestedSize, mapBounds.size.y * .5f, mapBounds.size.x / (2f * camera.aspect)));
+            float size = requestedSize;
+            if (FrameFormationWithCaster && caster &&
+                (pan?.Location ?? (hasFocus ? activeFocusLocation : 0)) is 2 or 32 or 41 or 42)
+            {
+                float span = 0f;
+                foreach (var target in targets)
+                    if (target) span = Mathf.Max(span, Mathf.Abs(caster.position.x - target.position.x));
+                // 对应 FocusPoint 中施法者背侧留白的两个分支，取满足视野的最小半宽。
+                float half = Mathf.Min((span + originalSize * .5f) / (1f + TargetReach),
+                    span / (1f - CasterPadding + TargetReach));
+                size = Mathf.Max(size, half / camera.aspect);
+            }
+            if (!background || !background.activeSelf || !hasMapBounds) return size;
+            return Mathf.Max(.01f, Mathf.Min(size, mapBounds.size.y * .5f, mapBounds.size.x / (2f * camera.aspect)));
         }
         private float GroundOffset(int location)
         {

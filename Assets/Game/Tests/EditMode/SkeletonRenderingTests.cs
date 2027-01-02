@@ -108,6 +108,59 @@ namespace AstralOath.Client.Tests
             Assert.That(mesh.GetTriangles(2)[0], Is.EqualTo(8));
         }
 
+        // 无参数。返回 void，在线性空间合成同色底和 sRGB 预乘五官边缘，插值位置不应出现更亮的轮廓。
+        [Test]
+        public void PortraitEdgesPreserveSkinToneAcrossTransparentTexels()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null || QualitySettings.activeColorSpace != ColorSpace.Linear)
+                Assert.Ignore("Requires a linear GPU rendering context.");
+            var skin = new Color32(230, 186, 164, 255);
+            var pixels = new Color32[256];
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = i % 4 == 0 ? skin : i % 4 == 1 ? new Color32(115, 93, 82, 128) : new Color32(0, 0, 0, 0);
+            texture.SetPixels32(pixels);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            texture.Apply(false, false);
+            var mesh = Create(@"{""name"":""face"",""bone"":""root"",""attachment"":""quad""}",
+                @"""face"":{""quad"":{""width"":2,""height"":2}}", true);
+            mesh.vertices = new[] { new Vector3(-1,-1), new Vector3(-1,1), new Vector3(1,1), new Vector3(1,-1) };
+            mesh.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
+            mesh.triangles = new[] { 0,1,2,0,2,3 };
+            var background = ((Color)skin).linear;
+            var target = RenderTexture.GetTemporary(128, 16, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var readback = new Texture2D(128, 16, TextureFormat.RGBA32, false, true);
+            var previous = RenderTexture.active;
+            var commands = new CommandBuffer();
+            try
+            {
+                commands.SetRenderTarget(target);
+                commands.ClearRenderTarget(false, true, new Color(background.r, background.g, background.b, 0));
+                commands.SetViewProjectionMatrices(Matrix4x4.identity, Matrix4x4.identity);
+                commands.DrawMesh(mesh, Matrix4x4.identity, player.Root.GetComponent<MeshRenderer>().sharedMaterial);
+                Graphics.ExecuteCommandBuffer(commands);
+                RenderTexture.active = target;
+                readback.ReadPixels(new Rect(0,0,128,16),0,0);
+                readback.Apply();
+                Assert.That(readback.GetPixel(0, 8).a, Is.GreaterThan(.95f));
+                Assert.That(readback.GetPixel(20, 8).a, Is.LessThan(.05f));
+                for (int x = 0; x < 128; x++)
+                {
+                    var actual = readback.GetPixel(x, 8);
+                    Assert.That(actual.r, Is.EqualTo(background.r).Within(.012f), "red " + x);
+                    Assert.That(actual.g, Is.EqualTo(background.g).Within(.012f), "green " + x);
+                    Assert.That(actual.b, Is.EqualTo(background.b).Within(.012f), "blue " + x);
+                }
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                commands.Release();
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(readback);
+            }
+        }
+
         [TestCase(180)][TestCase(270)]
         public void UnsupportedRegionRotationFailsExplicitly(int degrees)
         {

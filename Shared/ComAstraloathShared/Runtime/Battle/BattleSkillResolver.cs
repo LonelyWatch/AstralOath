@@ -903,7 +903,7 @@ namespace AstralOath.Shared.Battle
                             attackRateOverride, SkillModifier(program, "ignore_resistance", actor, target, multiTargetAttack, fullResource: fullResource) > 0,
                             missingTargetsBonus, fullResource, limitedDamage, target == highestHealth ? healthPenetration : 0,
                             nullifiedTargets, healthLostBeforeCast, attackAuras,
-                            weightedAttack?.operation == "weighted_critical_variant", areaFollowUps);
+                            weightedAttack?.operation == "weighted_critical_variant", areaFollowUps, defeated);
                         if (previousReadiness > 0 && target.Readiness == 0)
                         {
                             readinessDrained ??= new HashSet<string>(StringComparer.Ordinal);
@@ -928,8 +928,10 @@ namespace AstralOath.Shared.Battle
                         }
                         attacked.Add(target.Id);
                         QueueReceivedDefense(target, hit[target.Id]);
-                        defeatedTarget |= !target.Alive || inflictedDefeat;
                         if (!target.Alive || inflictedDefeat) defeated.Add(target.Id);
+                        // 分摊者与主目标都计入施法者本次击杀，后续技能条件须在本段之后立即可见。
+                        defeatedTarget |= !target.Alive || inflictedDefeat ||
+                            (currentRulesVersion > BattlePreviewFactory.CappedImmortalRulesVersion && defeated.Count > 0);
                         if (hit[target.Id] == BattleHitKind.Critical)
                         {
                             attackCritical = true;
@@ -1120,6 +1122,7 @@ namespace AstralOath.Shared.Battle
             /// <param name="attackAuras">AttackAuras，本次攻击使用的光环快照。</param>
             /// <param name="weightedCritical">bool，本次抽取到的攻击变体是否必定暴击。</param>
             /// <param name="areaFollowUps">群攻本段结束后按序处理的目标、受击量和魔法钉追加伤害。为空时直接处理。</param>
+            /// <param name="defeated">HashSet&lt;string&gt;，本次施法击杀的敌方单位 ID，供分摊致死去重。非技能调用可为空。</param>
             /// <returns>实际扣血量、攻击吸血基数，非伤害效果均为零。</returns>
             private (int HealthLost, int LifestealBasis) ApplyEffect(Unit actor, Unit target, BattleCatalogData.SkillRow skill, BattleCatalogData.EffectRow effect,
                 Modifiers modifiers, bool soulBurn, BattleHitKind lastHit, Dictionary<string, BattleHitKind> hit,
@@ -1128,7 +1131,7 @@ namespace AstralOath.Shared.Battle
                 bool conditionalIgnoreResistance = false, int missingTargetsBonus = 0, bool fullResource = false,
                 Dictionary<string, int> limitedDamage = null, int healthTargetPenetration = 0, Dictionary<string, BattleStatusKind> nullifiedTargets = null,
                 int healthLostBeforeCast = 0, AttackAuras attackAuras = null, bool weightedCritical = false,
-                List<(Unit Target, int Received, int Nail)> areaFollowUps = null)
+                List<(Unit Target, int Received, int Nail)> areaFollowUps = null, HashSet<string> defeated = null)
             {
                 int bonusChance = ChanceBonus(effect, actor, target);
                 int burnChance = soulBurn && effect.phase == "after_hit"
@@ -1270,7 +1273,7 @@ namespace AstralOath.Shared.Battle
                         if (received.Damage > 0) WakeOnAttackDamage(actor, target);
                         if (vampiricTouch > 0 && actor.Alive)
                             Heal(actor, actor, actor.MaximumHealth, vampiricTouch, 0);
-                        if (shared > 0) ApplyArtifactDamageShare(actor, sharing.Holder, shared, sharing.Strength);
+                        if (shared > 0) ApplyArtifactDamageShare(actor, sharing.Holder, shared, sharing.Strength, defeated);
                         if (reflect > 0 && received.Damage > 0 && actor.Alive)
                         {
                             ProjectDamage(target, actor, Math.Min(target.MaximumHealth, ScaleHealth(received.Damage, reflect)), BattleHitKind.None);
@@ -1744,14 +1747,16 @@ namespace AstralOath.Shared.Battle
                     floor = Math.Min(target.Health, Math.Max(1, ScaleHealth(target.MaximumHealth,
                         lethal.Effects.Single(effect => effect.phase == "on_lethal_damage" &&
                             (effect.operation == "life_floor" || effect.operation == "life_floor_once")).value)));
-                // A real survival floor prevents damage. Ordinary overkill only caps HP-dependent effects.
+                // 不死只限制实际扣血。攻击的显示与吸血沿用限伤后、扣盾前的数值，普通击杀和被动保命仍按原上限。
                 int resolvedDamage = damage;
+                bool preserveImmortalHit = floor == 1 && lethal == null && (hit != BattleHitKind.None || isAdditionalDamage) &&
+                    currentRulesVersion > BattlePreviewFactory.CappedImmortalRulesVersion;
                 damage = (int)Math.Min(damage, Math.Max(0, target.Health - floor) + (long)(barrier?.Strength ?? 0));
                 // 无敌与技能伤害无效均保留吸血基数，不扣盾、不扣血、不触发受伤或致死保护。
                 if (invincible)
                 {
                     EmitDamage(0);
-                    return (0, 0, damage);
+                    return (0, 0, preserveImmortalHit ? resolvedDamage : damage);
                 }
                 int absorb = Math.Min(damage, barrier?.Strength ?? 0);
                 if (absorb > 0)
@@ -1760,7 +1765,7 @@ namespace AstralOath.Shared.Battle
                     else SetStatus(target, barrier.Kind, barrier.RemainingTurns, barrier.Strength - absorb, barrier.SourceId);
                 }
                 target.Health = Math.Max(0, target.Health - (damage - absorb));
-                EmitDamage(floor == 0 ? resolvedDamage : damage, immortalityPreventedLethalDamage);
+                EmitDamage(floor == 0 || preserveImmortalHit ? resolvedDamage : damage, immortalityPreventedLethalDamage);
                 if (target.Has(BattleStatusKind.Laceration))
                     ApplyInjury(source, target, damage - absorb, 5000);
                 if (lethal != null) ResolveLethalProtection(target, lethal);
@@ -1796,7 +1801,7 @@ namespace AstralOath.Shared.Battle
                     }
                 }
 
-                return (damage, damage - absorb, damage);
+                return (damage, damage - absorb, preserveImmortalHit ? resolvedDamage : damage);
 
                 void EmitDamage(int amount, bool prevented = false) => Changes.Add(periodic == null
                     ? BattleChange.Damage(source.Id, target.Id, amount, hit, prevented, isAdditionalDamage, skillNullified)

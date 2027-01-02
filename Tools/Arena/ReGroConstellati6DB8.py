@@ -29,8 +29,13 @@ def chart(sign,data):
         if kind=="Sprite" and re.fullmatch(r"l_\d+(?:_\d+)?",name):
             rotation=math.radians(unpack("ff",widget[2])[0])
             length=unpack("ff",widget[11])[1]*unpack("ff",widget[8])[1]
-            lines.append({"x":round(x,3),"y":round(y,3),"dx":round(math.sin(rotation)*length,3),
-                          "dy":round(math.cos(rotation)*length,3),"width":round(abs(unpack("ff",widget[11])[0]*unpack("ff",widget[8])[0]),3)})
+            dx,dy=math.sin(rotation)*length,math.cos(rotation)*length
+            # Unity 连线以底边中心为轴。按原图锚点平移起点，保留贴图朝向和线段长度。
+            anchor_x,anchor_y=unpack("ff",widget[9])
+            if anchor_x!=.5:
+                raise ValueError(f"{sign}/{name}: unsupported horizontal pivot {anchor_x}")
+            lines.append({"x":round(x-anchor_y*dx,3),"y":round(y-anchor_y*dy,3),"dx":round(dx,3),
+                          "dy":round(dy,3),"width":round(abs(unpack("ff",widget[11])[0]*unpack("ff",widget[8])[0]),3)})
         if node[1]:
             p=target(node[1])
             for index in range(unpack("I",p)[0]):visit(target(p+4+4*index))

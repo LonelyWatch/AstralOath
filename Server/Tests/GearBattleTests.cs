@@ -259,6 +259,60 @@ public sealed class GearBattleTests
         Assert.Equal(5000 + expected, result.Snapshot.GetUnit(Lead).CurrentHealth);
     }
 
+    // version 为 uint 战斗规则，hp、shield、amount、healing 均为 int，依次表示当前血量、护盾、扣盾后伤害和吸血。返回 void，核对不死的伤害口径与最低血量。
+    [Theory]
+    [InlineData(47u, 1, 0, 0, 0)]
+    [InlineData(48u, 1, 0, 1871, 374)]
+    [InlineData(48u, 200, 871, 1000, 374)]
+    [InlineData(48u, 1, 1871, 0, 374)]
+    public void ImmortalTargetPreservesTheHit(uint version, int hp, int shield, int amount, int healing)
+    {
+        var battle = Duel(["lifesteal"], edit: SetupTurn, rulesVersion: version);
+        Cast(battle, "lead.s3");
+        BattleB09DeathTests.SetHealth(battle, Target, hp);
+        Seed(battle, Target, BattleStatusKind.Immortality, 2);
+        if (shield > 0) Seed(battle, Target, BattleStatusKind.Barrier, 2, shield);
+        var result = Cast(battle, "lead.s1", Target);
+        var hit = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage && e.TargetId == Target);
+        Assert.Equal(amount, hit.Amount);
+        Assert.Equal(shield < 1871, hit.ImmortalityPreventedLethalDamage);
+        Assert.Equal(1, hit.RemainingHealth);
+        Assert.Equal(1, result.Snapshot.GetUnit(Target).CurrentHealth);
+        Assert.Equal(0, result.Snapshot.GetUnit(Target).Barrier);
+        Assert.Equal(5000 + healing, result.Snapshot.GetUnit(Lead).CurrentHealth);
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.UnitDefeated);
+    }
+
+    // version 为 uint 战斗规则，guardHp、targetHp 为 int 分摊者与主目标生命，revive 为 bool 是否带苏醒，kills 为 int 击杀数，reward 为 bool 是否触发技能。返回 void。
+    [Theory]
+    [InlineData(47u, 100, 10000, false, 1, false)]
+    [InlineData(48u, 100, 10000, false, 1, true)]
+    [InlineData(48u, 100, 10000, true, 1, true)]
+    [InlineData(48u, 100, 100, false, 2, true)]
+    [InlineData(48u, 10000, 10000, false, 0, false)]
+    public void SharedDamageCreditsTheKillingSkill(uint version, int guardHp, int targetHp, bool revive, int kills, bool reward)
+    {
+        const string guard = "enemy-2";
+        var battle = Duel(area: true, rulesVersion: version, artifact: "ef313", artifactLevel: 30, edit: data =>
+        {
+            data.skills[0].target = "one_enemy";
+            var onKill = E("lead.s1", 3, "after_attack", "grant_soul", "self", 7);
+            onKill.condition = "defeated_target";
+            data.effects = [.. data.effects, onKill];
+        });
+        BattleB09DeathTests.SetHealth(battle, guard, guardHp);
+        BattleB09DeathTests.SetHealth(battle, Target, targetHp);
+        Seed(battle, guard, BattleStatusKind.Escort, 2, 4000);
+        if (revive) Seed(battle, guard, BattleStatusKind.ReviveBuff, 2, 3000);
+        var result = Cast(battle, "lead.s1", Target);
+        Assert.Equal(kills, result.Events.Count(e => e.Kind == BattleFlowEventKind.UnitDefeated && e.SourceId == Lead));
+        // 满级鬼怪明灯为每名阵亡敌人提供一个灵魂，防止分摊者在即时回调与技能收尾重复记账。
+        var soul = result.Events.Where(e => e.Kind == BattleFlowEventKind.SoulChanged).Select(e => e.Amount).ToArray();
+        Assert.Equal(kills + (reward ? 1 : 0), soul.Length);
+        Assert.Equal(kills + (reward ? 7 : 0), soul.LastOrDefault());
+        Assert.Equal(revive || guardHp == 10000, result.Snapshot.GetUnit(guard).IsAlive);
+    }
+
     // 无参数，返回 void。即使攻击伤害超过剩余血量，溢出的部分仍不能用于吸血。
     [Fact]
     public void LifestealStillExcludesOverkill()

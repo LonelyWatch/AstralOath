@@ -69,6 +69,60 @@ namespace AstralOath.Tests
             Assert.That(ready, Is.EqualTo(span).Within(.001f), "已完成待机切换的技能不应增加空窗。");
         }
 
+        // right 为 bool，区分左右阵营。返回 void，验证没有回程 MOVE 时按 jump_back 的起跳和落地事件连续归位。
+        [TestCase(false), TestCase(true)]
+        public void MissingReturnMoveTravelsDuringJumpBack(bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot("c1070", "c_krau_skill_02", right, 960);
+            var jump = shot.Cues.Last(cue => (string)cue.Node["ani"] == "jump_back");
+            var actor = shot.Caster.transform;
+            var shadow = (Transform)shot.Caster.GetType().GetProperty("PresentationShadow", Members).GetValue(shot.Caster);
+            Vector3 home = actor.position, ground = shadow.position;
+            shot.SeekStage(jump.At);
+            float distance = Vector3.Distance(actor.position, home);
+            Assert.That(distance, Is.GreaterThan(1f));
+            shot.SeekStage(jump.At + .2f);
+            Assert.That(Vector3.Distance(actor.position, home) / distance, Is.InRange(.35f, .65f), "跳跃中点");
+            Assert.That(Vector3.Distance(actor.position - home, shadow.position - ground), Is.LessThan(.01f));
+            shot.SeekStage(jump.At + .401f);
+            Assert.That(Vector3.Distance(actor.position, home), Is.LessThan(.01f), "落地时已归位");
+            shot.SeekStage(jump.At + jump.Duration + .1f);
+            Assert.That(shot.Model.CurrentAnimation, Does.Contain("idle"));
+            Assert.That(Vector3.Distance(shadow.position, ground), Is.LessThan(.01f));
+        }
+
+        // hero、graph 是 string 角色和技能，right 是 bool 镜像阵营。返回 void，检查显式待机晚到时身体不会停在末帧。
+        [TestCase("c1071", "c_bellona_skill_02", false)]
+        [TestCase("c5071", "c_bellona_a01_skill_02", true)]
+        public void DelayedIdleKeepsTheBodyMovingAtHome(string hero, string graph, bool right)
+        {
+            using var shot = new BattleStageContactTests.Shot(hero, graph, right, 960, true);
+            var body = shot.Cues.Last(cue => (string)cue.Node["etty"] == "ANI");
+            float end = body.At + body.Duration;
+            float idle = shot.Cues.Last(cue => (string)cue.Node["etty"] == "IDLE").At;
+            Assert.That(idle - end, Is.GreaterThan(.45f));
+            shot.SeekStage(end - .02f);
+            Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("skill2"));
+            shot.SeekStage(end + .2f);
+            Assert.That(shot.Model.CurrentAnimation, Does.Contain("idle"));
+            float phase = shot.Model.Time;
+            shot.SeekStage(end + .3f);
+            Assert.That(shot.Model.Time, Is.GreaterThan(phase));
+        }
+
+        // 无参数。返回 void，普通回跳落地后的收势片段已能完成待机混合，不必停在末帧再启动。
+        [Test]
+        public void LandingTailBlendsBeforeTheJumpClipEnds()
+        {
+            using var shot = new BattleStageContactTests.Shot("c1001", "c_ras_skill_01", false, 960);
+            var jump = shot.Cues.Last(cue => (string)cue.Node["ani"] == "jump_back");
+            shot.SeekStage(jump.At + .45f);
+            Assert.That(shot.Model.CurrentAnimation, Is.EqualTo("jump_back"));
+            shot.SeekStage(jump.At + jump.Duration - .025f);
+            Assert.That(shot.Model.CurrentAnimation, Does.Contain("idle"));
+            Assert.That(shot.Model.Time, Is.GreaterThan(.09f));
+        }
+
         // 回跳只有落地事件时，移动也应覆盖实际回跳片段，避免在落地帧整段平移。
         [TestCase("c1012", "c_corvus_skill_01")]
         [TestCase("c1013", "c_cartuja_skill_01")]

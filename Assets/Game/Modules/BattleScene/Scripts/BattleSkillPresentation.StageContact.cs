@@ -205,11 +205,17 @@ namespace AstralOath.Client.BattleScene
             if (side == 0 && (Mathf.Abs(center.x) > half.x || Mathf.Abs(center.y) > half.y)) return;
             // 左侧云层网格最大旋转 0.81°，内缩其外沿，避免画角漏缝。矩形拼片的两边必须同高。
             if (side < 0 && count > 8) frame += new Vector2(half.y, half.x) * (2f * Mathf.Sin(.81f * Mathf.Deg2Rad));
-            float scale = Mathf.Max(1f, Mathf.Max(side == 0 ? frame.x / half.x : 0f, frame.y / half.y));
+            // 镜像拼片以原接缝为缩放轴，按较远的屏幕边缘算两侧共用倍率。分开向外推会在横移时露出中缝。
+            // 云层是独立变形网格，内沿有意留空，仍只约束外沿。
+            bool joined = side != 0 && count == 8;
+            float seam = center.x - side * half.x;
+            float fillX = side == 0 ? frame.x / half.x : joined ? (frame.x + Mathf.Abs(seam)) / (2f * half.x) : 0f;
+            float scale = Mathf.Max(1f, Mathf.Max(fillX, frame.y / half.y));
             var slack = Vector2.Max(Vector2.zero, half * scale - frame);
             var adjusted = Vector2.Min(slack, Vector2.Max(-slack, center));
-            if (side < 0) adjusted.x = Mathf.Min(center.x, half.x * scale - frame.x);
-            if (side > 0) adjusted.x = Mathf.Max(center.x, frame.x - half.x * scale);
+            if (joined) adjusted.x = seam + side * half.x * scale;
+            else if (side < 0) adjusted.x = Mathf.Min(center.x, half.x * scale - frame.x);
+            else if (side > 0) adjusted.x = Mathf.Max(center.x, frame.x - half.x * scale);
             if (outline >= 3 && outline * 2 <= count)
             {
                 // 变形网格外轮廓的角可能在包围框内缩。用四个角穿过轮廓的实际交点求补偿，保留内部变形。

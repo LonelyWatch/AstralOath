@@ -82,7 +82,8 @@ internal sealed class TowerCatalog
         // 这些版本共用选敌策略，按原局摘要恢复各自的自动选技、挑衅、限伤与复活规则。
         currentTargetingRules = new[]
         {
-            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.ModeBarrierRulesVersion,
+            BattlePreviewFactory.RulesVersion, BattlePreviewFactory.CappedImmortalRulesVersion,
+            BattlePreviewFactory.ModeBarrierRulesVersion,
             BattlePreviewFactory.LegacyReactionRulesVersion,
             BattlePreviewFactory.ResetRevivalReadinessRulesVersion,
             BattlePreviewFactory.SlotFirstRulesVersion, BattlePreviewFactory.RetainedProvokeRulesVersion,
@@ -153,7 +154,8 @@ internal sealed class TowerCatalog
         hash == previousTargetingHash || hash == legacyTargetingHash || hash == previousRulesHash);
 
     /// <summary>按战斗编号、种子、队伍和关卡创建房间，只有恢复旧局时才由服务端传入存档摘要。</summary>
-    internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage, string? restoredRulesHash = null)
+    internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage, string? restoredRulesHash = null,
+        List<BattlePreviewUpdate>? openingSteps = null)
     {
         var hash = restoredRulesHash ?? RulesHash;
         if (!SupportsRules(hash)) throw new EntryProblem(409, "battle_content_mismatch");
@@ -173,6 +175,6 @@ internal sealed class TowerCatalog
         var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray(),
             mode: BattleMode.Pve, rulesVersion: version);
         var policy = currentPolicy ? ai : new BattleAiPolicy(battle, legacyRevival: hash != previousTargetingHash, legacyReset: true);
-        return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, hash, policy, automaticEnemy: true);
+        return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, hash, policy, automaticEnemy: true, openingSteps: openingSteps);
     }
 }

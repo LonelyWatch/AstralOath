@@ -162,6 +162,12 @@ namespace AstralOath.Client.Tests
                 Assert.That(added.SelectMany(canvas => canvas.GetComponentsInChildren<UnityEngine.UI.RawImage>(true)), Is.Empty,
                     "The plain dungeon fade must not construct the native gate render target.");
             }
+            var shield = dungeon
+                ? added.Single(canvas => canvas.name == "DungeonEntryFade").GetComponent<UnityEngine.UI.Graphic>()
+                : doors.Single().GetComponentInChildren<UnityEngine.UI.RawImage>(true);
+            Assert.That(shield.raycastTarget, Is.True, "转场未结束时应拦截底层点击。");
+            type.GetMethod("ReleaseInput", Members).Invoke(transition, null);
+            Assert.That(shield.raycastTarget, Is.False, "战斗画面已经显示后，透明转场层不能截获顶栏点击。");
         }
 
         [UnityTest]

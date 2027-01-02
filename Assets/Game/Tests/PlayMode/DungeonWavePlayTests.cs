@@ -31,7 +31,7 @@ namespace AstralOath.Client.Tests
         Scene scene;BindingScope owner;IDisposable session;
 
         // target 表示顶栏实际节点。使用当前输入系统验证最先命中的控制，返回 void。
-        static void AssertTopHit(Transform target)
+        internal static void AssertTopHit(Transform target)
         {
             Canvas.ForceUpdateCanvases();
             var input=UnityEngine.EventSystems.EventSystem.current;
@@ -160,8 +160,49 @@ namespace AstralOath.Client.Tests
                 pending.SetResult(true);yield return null;
                 no.onClick.Invoke();
                 Assert.That(overlay.gameObject.activeSelf,Is.False);
+                // 若上一条战斗指令先一步产生了胜负，则交由自然结算，过期请求不能继续退出。
+                bool live=true;
+                type.GetProperty("CanExit",Members).SetValue(menu,new Func<bool>(()=>live));
+                pending=new TaskCompletionSource<bool>();
+                pause.Require<GameButton>("abandon").onClick.Invoke();
+                yes.onClick.Invoke();
+                Assert.That(requests,Is.EqualTo(2));
+                live=false;
+                Call(menu,"Hide");
+                Assert.That(request.IsCancellationRequested,Is.True);
+                Assert.That(pause.gameObject.activeSelf,Is.False);
             }
             finally{pending.TrySetResult(true);Object.Destroy(root);}
+        }
+
+        // initial 为顶栏原先的射线开关。返回 void，验证聊天等弹板横跨进场结束时不会留下不可见的点击区。
+        [TestCase(true), TestCase(false)]
+        public void EntryTopKeepsTheModalInputGateAndRestoresThePriorState(bool initial)
+        {
+            var root=new GameObject("EntryTopFixture",typeof(RectTransform),typeof(BindingMap));
+            try
+            {
+                foreach(var key in new[]{"Active Unit","Combat Readiness","Unit Status","Soul Gauge","Skills","Top Bar"})
+                    new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(key),typeof(RectTransform)).transform.SetParent(root.transform,false);
+                var top=root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")).gameObject.AddComponent<CanvasGroup>();
+                top.blocksRaycasts=initial;
+                var type=typeof(DungeonBattleUi).Assembly.GetType("AstralOath.Client.BattleScene.DungeonHudCover",true);
+                using var cover=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{root.GetComponent<BindingMap>()},null);
+                Call(cover,"ShowEntryTop",true);
+                Assert.That(top.blocksRaycasts,Is.True);
+                Call(cover,"Show",false,false,false);
+                Call(cover,"ShowEntryTop",false);
+                Assert.That(top.blocksRaycasts,Is.False,"进场结束时仍由弹板遮住的顶栏不能截获点击。");
+                Call(cover,"Show",true,true,false);
+                Assert.That(top.blocksRaycasts,Is.EqualTo(initial),"收起弹板时还原进场前的顶栏设置。");
+                Assert.That(top.ignoreParentGroups,Is.False);
+                Call(cover,"Show",false,false,false);
+                Call(cover,"ShowEntryTop",true);
+                Assert.That(top.blocksRaycasts,Is.False,"已有弹板时新进场也不能越过遮罩。");
+                cover.Dispose();
+                Assert.That(top.blocksRaycasts,Is.EqualTo(initial));
+            }
+            finally{Object.DestroyImmediate(root);}
         }
 
         [UnityTest]
@@ -477,13 +518,14 @@ namespace AstralOath.Client.Tests
             Assert.That((bool)stagedVoice.GetType().GetProperty("IsAvailable",Members).GetValue(stagedVoice),Is.True);
             var transitions=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
             var waveArt=(DungeonWaveArt)Field(host,"waveArt");Assert.That(waveArt.stages,Is.Not.Empty,"Generate the reviewed layered dungeon stage first.");
-            int abandoned=0,restarted=0,chatOpened=0;
+            int abandoned=0,restarted=0,chatOpened=0,helpOpened=0;
             var chatClosed=new TaskCompletionSource<bool>();
+            var helpClosed=new TaskCompletionSource<bool>();
             Func<Transform,System.Threading.CancellationToken,Task> openChat=(root,cancellation)=>
             {
                 chatOpened++;return chatClosed.Task;
             };
-            Call(host,"SetHudActions",new BattleHudActions{Chat=openChat,Help=(_,__)=>Task.CompletedTask});
+            Call(host,"SetHudActions",new BattleHudActions{Chat=openChat,Help=(_,__)=>{helpOpened++;return helpClosed.Task;}});
             Call(host,"SetDungeonUi",new DungeonBattleUi("原素材多波验证",_=>{abandoned++;return Task.CompletedTask;},_=>{restarted++;return Task.CompletedTask;},waveArt.stages[0].stageIds[0]));
             Call(host,"PrepareOnline",session,transitions,displayCatalog);
             var simulation=Field(host,"simulation");var hud=(BindingMap)Field(host,"hud");
@@ -545,7 +587,10 @@ namespace AstralOath.Client.Tests
                     Assert.That(chat.IsInteractable()&&chat.targetGraphic.raycastTarget,Is.True);
                     chat.onClick.Invoke();chat.onClick.Invoke();
                     Assert.That(chatOpened,Is.EqualTo(1));
-                    Assert.That(host.IsPaused,Is.True);
+                    Assert.That(host.IsPaused,Is.False);
+                    float beforeChat=(float)Field(entryRun,"entryTime");
+                    yield return null;
+                    Assert.That((float)Field(entryRun,"entryTime"),Is.GreaterThan(beforeChat),"打开聊天不应冻结跑动。");
                     chatClosed.SetResult(true);
                     yield return null;
                     Assert.That(host.IsPaused,Is.False);
@@ -605,9 +650,10 @@ namespace AstralOath.Client.Tests
             Assert.That(autoPanel.blocksRaycasts,Is.True);
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.False);
             ManualControls();
-            hud.Require<GameButton>("pause").onClick.Invoke();Assert.That((bool)simulation.GetType().GetProperty("IsPaused",Members).GetValue(simulation),Is.True);
+            hud.Require<GameButton>("pause").onClick.Invoke();Assert.That(host.IsPaused,Is.False);
             var pause=hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
             Assert.That(pause.gameObject.activeSelf,Is.True);Assert.That(pause.Require<GameButton>("settings").interactable,Is.False);
+            Assert.That((bool)Field(simulation,"panelOpen"),Is.True);
             yield return null;
             AssertDungeonHud(hud,false,false);
             AssertStageShade(simulation,true);
@@ -615,6 +661,7 @@ namespace AstralOath.Client.Tests
             yield return Capture("Pause");
             pause.Require<GameButton>("abandon").onClick.Invoke();var confirm=pause.Require<BindingMap>("confirmation");
             Assert.That(confirm.gameObject.activeSelf,Is.True);Assert.That(abandoned,Is.Zero);
+            Assert.That(host.IsPaused,Is.False);
             yield return Capture("AbandonConfirmation");confirm.Require<GameButton>("cancel").onClick.Invoke();
             Assert.That(confirm.gameObject.activeSelf,Is.False);Assert.That(abandoned,Is.Zero);
             pause.Require<GameButton>("restart").onClick.Invoke();Assert.That(restarted,Is.Zero);
@@ -623,6 +670,7 @@ namespace AstralOath.Client.Tests
             Assert.That(restarted,Is.EqualTo(1));Assert.That(abandoned,Is.Zero);
             pause.Require<GameButton>("close").onClick.Invoke();pause.Require<GameButton>("resume").onClick.Invoke();
             Assert.That((bool)simulation.GetType().GetProperty("IsPaused",Members).GetValue(simulation),Is.False);
+            Assert.That((bool)Field(simulation,"panelOpen"),Is.False);
             yield return null;
             AssertDungeonHud(hud,true,true);
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True,"Covering the HUD must retain its scoped button listeners.");
@@ -644,6 +692,9 @@ namespace AstralOath.Client.Tests
             var phases=new HashSet<int>();bool ready=false;var queueTrace=new List<object>();
             bool checkedCast=false;
             bool runningWithTail=false;
+            var turnHud=Field(simulation,"turnHud");
+            bool HasImpacts()=>(bool)turnHud.GetType().GetProperty("HasImpactFeedback",Members).GetValue(turnHud);
+            bool healingShown=false;
             const double presentationLimitSeconds=60;
             double queueStart=Time.realtimeSinceStartupAsDouble;float queueDelta=0,nextTraceAt=0;int queueFrames=0;
             for(;queueDelta<presentationLimitSeconds && Time.realtimeSinceStartupAsDouble-queueStart<presentationLimitSeconds;queueFrames++)
@@ -679,6 +730,17 @@ namespace AstralOath.Client.Tests
                 bool HasDeathTail()=>views.Values.Cast<object>().Any(view=>(bool)view.GetType().GetProperty("IsDying",Members).GetValue(view));
                 if(running)ManualControls();
                 if(running && phase==0 && !runningWithTail)runningWithTail=HasDeathTail();
+                if(!immediateCast && running && phase==0 && !healingShown)
+                {
+                    // 换波交接帧仍有上一波的治疗跳字。只注入表现，不改变血量、队列和转场时长。
+                    var recipient=previousHero.InstanceId;
+                    var actor=(BattlePreviewActor)views[recipient].GetType().GetProperty("Actor",Members).GetValue(views[recipient]);
+                    var heal=BattleDualAttackTimingTests.Event(BattleFlowEventKind.Healing,recipient,null,null,
+                        BattleActionOrigin.Primary,amount:842,target:recipient);
+                    Call(turnHud,"ShowImpact",heal,Field(turnHud,"feedbackLayer"),actor.Bounds.center,Field(simulation,"camera"));
+                    Assert.That(HasImpacts(),Is.True);
+                    healingShown=true;
+                }
                 float phaseTime=phase==0?(float)Field(transition,"elapsed"):((AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"boss")).Time;
                 if(running && !phases.Contains(phase) && phaseTime>(phase==2?1.9f:phase==1?.95f:.5f))
                 {
@@ -686,6 +748,12 @@ namespace AstralOath.Client.Tests
                     AssertStageShade(simulation,false);
                     if(phase==0)AssertTravelMap(hud,true,false,phaseTime/waveArt.runSeconds);
                     phases.Add(phase);yield return Capture(phase==0?"Running":phase==1?"Warning":"BossIntro");
+                    if(!immediateCast && phase==1)
+                    {
+                        Assert.That(healingShown,Is.True);
+                        Assert.That(HasImpacts(),Is.False,"The previous wave's healing, damage and combo must fade before WARNING.");
+                        Assert.That(casterName.gameObject.activeInHierarchy,Is.False,"The previous skill banner must not freeze during travel.");
+                    }
                     if(phase==2)
                     {
                         Assert.That(runningWithTail,Is.True,"The first wave must hand off without waiting for every particle.");
@@ -772,7 +840,7 @@ namespace AstralOath.Client.Tests
                 var cutinTime=presentation.GetType().GetProperty("CutinRemainingSeconds",Members);
                 long previousHealth=(long)presented.GetValue(bossView);
                 int maximum=(int)bossView.GetType().GetProperty("PresentedMaximumHealth",Members).GetValue(bossView);
-                bool sawCamera=false,sawHit=false,sawDeath=false;
+                bool sawCamera=false,sawHit=false,sawDeath=false,checkedCutin=false;
                 var bossFailures=new HashSet<string>();
                 var terminal=Activator.CreateInstance(updateType,true);
                 updateType.GetField("Snapshot",Members).SetValue(terminal,match.Snapshot);updateType.GetField("Events",Members).SetValue(terminal,terminalEvents.ToArray());
@@ -820,30 +888,60 @@ namespace AstralOath.Client.Tests
                         Assert.That(notifications, Is.Zero, "MVP must not open under the rank notice.");
                         AssertDungeonHud(hud,false,false);
                     }
-                    else if(!running && notifications==0 && (float)cutinTime.GetValue(Field(simulation,"skillPresentation"))<=0f)
+                    else if(!running && notifications==0 && (float)cutinTime.GetValue(Field(simulation,"skillPresentation"))>0f)
+                    {
+                        if (checkedCutin) continue;
+                        checkedCutin=true;
+                        foreach(string key in new[]{"Help","Speed","Auto","Chat","Pause"})
+                            AssertTopHit(topGroup.transform.Find(key));
+                    }
+                    else if(!running && notifications==0)
                     {
                         bool camera=(bool)Field(simulation,"cinematicVisible");
                         long health=(long)presented.GetValue(bossView);
                         bool hit=health<previousHealth;
                         bool death=health==0 && (bool)dying.GetValue(bossView);
                         bool visible=fill.isActiveAndEnabled && header.GetComponentsInParent<CanvasGroup>(true).All(group=>group.alpha>.001f);
-                        if(!visible)BossFailure("Boss header disappeared during "+(death?"defeat":hit?"damage":camera?"a non-cut-in camera move":"ordinary combat")+".");
+                        if(!visible && !pause.gameObject.activeSelf)BossFailure("Boss header disappeared during "+(death?"defeat":hit?"damage":camera?"a non-cut-in camera move":"ordinary combat")+".");
                         if(Mathf.Abs(fill.fillAmount-health/(float)maximum)>.0001f)
                             BossFailure("Boss fill does not match presented health on the same frame.");
                         if(hit && trail.fillAmount<=fill.fillAmount)
                             BossFailure("Damage must leave a visible red trail, including the lethal hit.");
                         previousHealth=health;
-                        if(camera && !sawCamera){sawCamera=true;yield return Capture("BossCamera");}
+                        if(camera && !sawCamera)
+                        {
+                            sawCamera=true;
+                            foreach(string key in new[]{"Help","Speed","Auto","Chat","Pause"})
+                                AssertTopHit(topGroup.transform.Find(key));
+                            topGroup.transform.Find("Help").GetComponent<GameButton>().onClick.Invoke();
+                            Assert.That(helpOpened,Is.EqualTo(1));
+                            Assert.That(host.IsPaused,Is.False);
+                            Assert.That((bool)Field(simulation,"panelOpen"),Is.True);
+                            helpClosed.SetResult(true);
+                            yield return Capture("BossCamera");
+                        }
                         if(hit && !sawHit)
                         {
                             sawHit=true;
                             AssertDungeonSkillBanner(hud,waveArt);
                             yield return Capture("BossHit");
                         }
-                        if(death && !sawDeath){sawDeath=true;yield return Capture("BossDeath");}
+                        if(death && !sawDeath)
+                        {
+                            sawDeath=true;yield return Capture("BossDeath");
+                            foreach(string key in new[]{"Help","Speed","Auto","Chat","Pause"})
+                                AssertTopHit(topGroup.transform.Find(key));
+                            hud.Require<GameButton>("pause").onClick.Invoke();
+                            Assert.That(pause.gameObject.activeSelf,Is.True,"末击仍在播放时可以打开菜单。");
+                            Assert.That(host.IsPaused,Is.False);
+                            pause.Require<GameButton>("abandon").onClick.Invoke();
+                            confirm.Require<GameButton>("confirm").onClick.Invoke();
+                            Assert.That(abandoned,Is.Zero,"服务端已结算，不能再弃权。");
+                        }
                     }
                     if(running && (int)Field(transition,"phase")==3)
                     {
+                        Assert.That(pause.gameObject.activeSelf,Is.False,"结算自动收起菜单。");
                         Assert.That(header.gameObject.activeInHierarchy,Is.False,"CLEAR must retire the boss header.");
                         Assert.That(notifications,Is.Zero,"The reward page must wait for the original CLEAR presentation.");
                         var player=(AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"clear");

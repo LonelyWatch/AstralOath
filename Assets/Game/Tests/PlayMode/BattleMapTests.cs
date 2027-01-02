@@ -151,9 +151,9 @@ namespace AstralOath.Client.Tests
             Assert.That(rows.Count, Is.EqualTo(7));
         }
 
-        // 无参数，返回 IEnumerator。真实爬塔场景配合隔离的弃权回执，核验暂停、取消、继续和重复确认。
+        // 无参数，返回 IEnumerator。真实爬塔场景配合隔离的弃权回执，核验菜单不暂停、取消、继续和重复确认。
         [UnityTest, Timeout(90000)]
-        public IEnumerator TowerPauseFreezesAndConfirmsSurrender() => RunTowerBattle(BattleOutcome.InProgress);
+        public IEnumerator TowerMenuKeepsPlayingAndConfirmsSurrender() => RunTowerBattle(BattleOutcome.InProgress);
 
         // 无参数，返回 IEnumerator。验证普通竞技场胜利结算的确认按钮只返回一次。
         [UnityTest, Timeout(90000)]
@@ -219,6 +219,8 @@ namespace AstralOath.Client.Tests
             Call(host, "PrepareOnline", online, source, catalog);
             var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Instance).GetValue(host);
             var gate = hud.GetComponent<CanvasGroup>();
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Instance).GetValue(host);
+            bool PanelOpen() => (bool)simulation.GetType().GetField("panelOpen", Instance).GetValue(simulation);
             if (checkAuto)
             {
                 var shots = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE");
@@ -228,6 +230,8 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 if (!string.IsNullOrEmpty(shots)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"SoulEntry",shots,2348,1320);
                 Assert.That(gate.alpha, Is.Zero);
+                foreach (string key in new[] { "Auto", "Chat", "Pause" })
+                    DungeonWavePlayTests.AssertTopHit(hud.Require<GameButton>("pause").transform.parent.Find(key));
                 Assert.That(ally.GetChild(0).gameObject.activeInHierarchy, Is.False, "Soul book orbs leaked through the arrival gate.");
                 Assert.That(enemy.gameObject.activeInHierarchy, Is.False, "Opponent dots and orbs must wait for the HUD.");
                 yield return new WaitForSecondsRealtime(1.55f);
@@ -255,8 +259,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(feed.Attack, Is.Null, "Turning off before the decision must preserve manual control.");
                 auto.onClick.Invoke();
                 strip.Require<GameButton>("autoButton0").onClick.Invoke();
+                hud.Require<GameButton>("pause").onClick.Invoke();
+                var options = hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
+                options.Require<GameButton>("abandon").onClick.Invoke();
+                Assert.That(options.Require<BindingMap>("confirmation").gameObject.activeInHierarchy, Is.True);
+                Assert.That(host.IsPaused, Is.False);
                 for (int i = 0; i < 90 && feed.Attack == null; i++) yield return null;
                 Assert.That(feed.Attack, Is.Not.Null, "The player's automatic choice must reach the tower command endpoint.");
+                options.Require<BindingMap>("confirmation").Require<GameButton>("cancel").onClick.Invoke();
+                options.Require<GameButton>("resume").onClick.Invoke();
                 Assert.That((string)feed.Attack["actorId"], Is.EqualTo(state.CurrentActorId));
                 Assert.That((string)feed.Attack["skillId"], Is.EqualTo(state.GetUnit(state.CurrentActorId).Form.SkillIds[0]));
                 Assert.That((ulong)feed.Attack["sequence"], Is.EqualTo(state.LastCommandSequence + 1));
@@ -277,13 +288,35 @@ namespace AstralOath.Client.Tests
             gate.alpha = 1; gate.blocksRaycasts = true;
             if (outcome != BattleOutcome.InProgress)
             {
+                var options = hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
+                if (outcome == BattleOutcome.AllyVictory)
+                {
+                    hud.Require<GameButton>("pause").onClick.Invoke();
+                    options.Require<GameButton>("abandon").onClick.Invoke();
+                    Assert.That(options.Require<BindingMap>("confirmation").gameObject.activeInHierarchy, Is.True);
+                }
+                else
+                {
+                    hud.Require<GameButton>("pause").transform.parent.Find("Chat").GetComponent<GameButton>().onClick.Invoke();
+                    Assert.That(PanelOpen(), Is.True);
+                }
                 var initial = match.Snapshot;
                 var terminal = BattlePresentationWire.Snapshot(initial.BattleId, initial.RulesVersion,
                     initial.LastCommandSequence, initial.LastEventSequence, initial.TurnNumber, null, outcome,
                     initial.AllySoul, initial.EnemySoul, initial.Units.ToArray(), initial.Frenzy, initial.Mode);
                 sessionType.GetProperty("Snapshot", Instance).SetValue(online, terminal);
-                var simulation = typeof(BattleHudPreview).GetField("simulation", Instance).GetValue(host);
                 Call(simulation, "ShowOnlineResult");
+                Assert.That(options.gameObject.activeSelf, Is.False);
+                Assert.That(PanelOpen(), Is.False);
+                if (outcome == BattleOutcome.EnemyVictory)
+                {
+                    var endingChat = navigation.GetType().GetField("chatPanel", Instance).GetValue(navigation);
+                    var endingToken = (CancellationToken)endingChat.GetType().GetProperty("Token", Instance).GetValue(endingChat);
+                    Assert.That(endingToken.IsCancellationRequested, Is.True, "结算当帧应撤销聊天窗口的生命周期。");
+                    // SocialPanel 在同步上下文变化时把销毁操作派回 Unity 线程。
+                    yield return null;
+                    Assert.That((bool)endingChat.GetType().GetProperty("IsOpen", Instance).GetValue(endingChat), Is.False);
+                }
                 var result = hud.GetComponentsInChildren<BindingMap>(true)
                     .Single(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
                 var finish = result.Require<GameButton>("confirm");
@@ -328,7 +361,8 @@ namespace AstralOath.Client.Tests
             chat.OnPointerClick(pointer);
             chat.onClick.Invoke();
             Assert.That(chats, Is.EqualTo(1));
-            Assert.That(host.IsPaused, Is.True);
+            Assert.That(PanelOpen(), Is.True);
+            Assert.That(host.IsPaused, Is.False);
             yield return new WaitForSecondsRealtime(.35f);
             if (chatOpening.IsFaulted) throw chatOpening.Exception;
             var social = navigation.GetType().GetField("chatPanel", Instance).GetValue(navigation);
@@ -339,7 +373,7 @@ namespace AstralOath.Client.Tests
             var closeChat = chatMap.Require<GameButton>("close");
             Assert.That(chatMap.GetComponentsInChildren<TMPro.TMP_Text>().Any(text => text.text.Contains("大家好")), Is.True);
             if (!string.IsNullOrEmpty(output)) yield return BattleActionFeedbackVisualTests.CaptureScene(scene,"TowerChat",output,2348,1320);
-            Assert.That(host.IsPaused, Is.True);
+            Assert.That(host.IsPaused, Is.False);
             pause.onClick.Invoke();
             Assert.That(hud.transform.Find("DungeonPause").gameObject.activeSelf, Is.False);
             var chatRaycaster = closeChat.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>();
@@ -350,14 +384,15 @@ namespace AstralOath.Client.Tests
             Assert.That(hits[0].gameObject.GetComponentInParent<GameButton>(), Is.EqualTo(closeChat));
             closeChat.OnPointerClick(pointer);
             float resumeBy = Time.realtimeSinceStartup + 3f;
-            while(host.IsPaused && Time.realtimeSinceStartup < resumeBy) yield return null;
+            while(PanelOpen() && Time.realtimeSinceStartup < resumeBy) yield return null;
             Assert.That(chatOpening.Status, Is.EqualTo(TaskStatus.RanToCompletion));
             Assert.That(host.IsPaused, Is.False);
             Assert.That(feed.Requests, Is.Zero);
             Assert.That(pause.isActiveAndEnabled && pause.IsInteractable(), Is.True, "Tower must expose pause beside chat.");
             Assert.That(hud.Require<GameButton>("auto").isActiveAndEnabled, Is.True);
             pause.onClick.Invoke();
-            Assert.That(host.IsPaused, Is.True);
+            Assert.That(host.IsPaused, Is.False);
+            Assert.That(PanelOpen(), Is.True);
             var menu = hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
             Assert.That(menu.gameObject.activeInHierarchy, Is.True);
             Assert.That(menu.GetComponent<Canvas>().overrideSorting, Is.True);
@@ -380,7 +415,8 @@ namespace AstralOath.Client.Tests
             Assert.That((Color32)heading.color, Is.EqualTo(new Color32(244,244,244,255)));
             Assert.That(panel.Require<GameText>("body").fontSize, Is.EqualTo(30f));
             panel.Require<GameButton>("cancel").onClick.Invoke();
-            Assert.That(host.IsPaused, Is.True);
+            Assert.That(host.IsPaused, Is.False);
+            Assert.That(PanelOpen(), Is.True);
             Assert.That(menu.Require<GameButton>("abandon").IsInteractable(), Is.True, "Exiting must remain available after cancel.");
             Assert.That(feed.Requests, Is.Zero);
             menu.Require<GameButton>("resume").onClick.Invoke();
@@ -392,15 +428,15 @@ namespace AstralOath.Client.Tests
             confirm.onClick.Invoke(); confirm.onClick.Invoke();
             menu.Require<GameButton>("close").onClick.Invoke();
             Assert.That(feed.Requests, Is.EqualTo(1));
-            Assert.That(host.IsPaused, Is.True);
+            Assert.That(host.IsPaused, Is.False);
             feed.Reply(HttpStatusCode.ServiceUnavailable, "{}");
             for(int i=0; i<30 && !panel.Require<GameText>("body").text.Contains("重试"); i++) yield return null;
             Assert.That(panel.Require<GameText>("body").text, Does.Contain("重试"));
-            Assert.That(host.IsPaused, Is.True);
+            Assert.That(host.IsPaused, Is.False);
             confirm.onClick.Invoke();
             Assert.That(feed.Requests, Is.EqualTo(2));
             feed.Reply(HttpStatusCode.Conflict, "{\"code\":\"tower_battle_finished\"}");
-            for(int i=0; i<30 && host.IsPaused; i++) yield return null;
+            for(int i=0; i<30 && PanelOpen(); i++) yield return null;
             Assert.That(host.IsPaused, Is.False, "Natural outcome won the race, resume the original battle result.");
             Assert.That(menu.gameObject.activeInHierarchy, Is.False);
             int returned = 0, exited = 0;

@@ -202,7 +202,8 @@ namespace AstralOath.Client.BattleScene
             return true;
         }
 
-        private void TickFeedback(float delta)
+        // delta 为战斗表现秒数。换波行进时只推进飘字和连击，不推进隐藏的行动条。
+        internal void TickFeedback(float delta)
         {
             foreach (var popup in impactLabels)
             {

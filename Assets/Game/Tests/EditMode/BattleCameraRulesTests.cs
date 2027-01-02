@@ -596,6 +596,49 @@ namespace AstralOath.Tests
             Assert.That(Layers(), Is.Empty, "返回战场后不应残留星空或全局照明");
         }
 
+        // flip 为底图朝向，aspect 为画幅，pan 为相机横移量。返回 void，验证两块连续底图在宽屏横移时不露缝。
+        [TestCase(-1f, 2.5f, 2f), TestCase(1f, 2.5f, -2f)]
+        [TestCase(-1f, 16f / 9f, -2f), TestCase(1f, 4f / 3f, 4f)]
+        public void SkillAdaptivePlateKeepsItsJoinDuringPan(float flip, float aspect, float pan)
+        {
+            var body = Create(false);
+            body.position = Vector3.zero;
+            body.localScale = new Vector3(flip, 1f, 1f);
+            camera.aspect = aspect;
+            camera.transform.position += Vector3.right * pan;
+            var cover = stage.GetType().Assembly.GetType("AstralOath.Client.BattleScene.BattleSkillPresentation", true)
+                .GetMethod("CoverBackdrop", BindingFlags.Static | BindingFlags.NonPublic);
+            var left = new[] { -9f,-6f, 0f,-6f, 0f,6f, -9f,6f };
+            var right = new[] { 0f,-6f, 9f,-6f, 9f,6f, 0f,6f };
+            cover.Invoke(null, new object[] { camera, body, left, 8, -1, 0 });
+            cover.Invoke(null, new object[] { camera, body, right, 8, 1, 0 });
+            Assert.That(left[0], Is.LessThanOrEqualTo(pan * flip - 5f * aspect));
+            Assert.That(right[2], Is.GreaterThanOrEqualTo(pan * flip + 5f * aspect));
+            Assert.That(left[2], Is.EqualTo(0f).Within(.001f), "左图内边应保留在原始接缝上。");
+            Assert.That(right[0], Is.EqualTo(left[2]).Within(.001f), "左右图不可被推开。");
+            Assert.That(left[1], Is.EqualTo(right[1]).Within(.001f), "接缝两侧的地平线必须同高。");
+        }
+
+        // right 表示镜像方向，width 为画幅宽度。返回 void，窄屏同框镜头必须保留施法者和命中目标。
+        [TestCase(false, 720), TestCase(true, 720), TestCase(false, 960), TestCase(true, 1350)]
+        public void SkillAdaptiveFormationKeepsBothSidesInFrame(bool right, int width)
+        {
+            var target = Create(false);
+            var caster = new GameObject("Caster").transform;
+            caster.SetParent(root.transform);
+            target.position = new Vector3(right ? -4.6f : 4.6f, -3f);
+            caster.position = new Vector3(-target.position.x, -3f);
+            camera.aspect = width / 540f;
+            Call("Begin", caster, new[] {target}, false);
+            stage.GetType().GetProperty("FrameFormationWithCaster", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(stage, true);
+            Call("Play", JObject.Parse("{'etty':'CAM','location':32,'time':180}"));
+            Call("Play", JObject.Parse("{'etty':'ZOOM','scale':1.3,'time':180}"));
+            Call("Tick", .2f);
+            Assert.That(camera.WorldToViewportPoint(caster.position).x, Is.InRange(.1f,.9f));
+            Assert.That(camera.WorldToViewportPoint(target.position).x, Is.InRange(.055f,.945f));
+        }
+
         // 无参数。返回 void，同一张远景的左右镜像拼接，不能各自居中覆盖画面并吞掉拼缝。
         [Test]
         public void SkillBackgroundMirroredSkyKeepsTheMiddleSeam()
@@ -781,6 +824,56 @@ namespace AstralOath.Tests
             stage = Activator.CreateInstance(type, camera, (Action<bool>)(value=>{}), background);
             Call("Begin", target, new[]{target}, false); return target;
         }
+        // 无参数，返回 void。逐图检查单目标镜头指令的数值与两侧对称性，实际多人构图另由带资源的演出用例验证。
+        [Test]
+        public void SkillAdaptiveCameraNodesMirrorAcrossTheCatalog()
+        {
+            var target = Create(false);
+            var caster = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Caster")).transform;
+            caster.SetParent(root.transform);
+            var actorType = Type.GetType("AstralOath.Client.BattleScene.BattlePreviewActor, AstralOath.Client.BattleScene", true);
+            var actor = caster.gameObject.AddComponent(actorType);
+            var faceLeft = actorType.GetField("faceLeft", BindingFlags.Instance | BindingFlags.NonPublic);
+            var directory = System.IO.Path.Combine(Application.dataPath, "Game/Modules/CharacterPresentation/Res/Characters");
+            int total = 0, graphs = 0;
+            foreach (var owner in System.IO.Directory.EnumerateDirectories(directory))
+            {
+                var folder = System.IO.Path.Combine(owner, "Configs/Stagept");
+                if (!System.IO.Directory.Exists(folder)) continue;
+                foreach (var path in System.IO.Directory.EnumerateFiles(folder, "*.json"))
+                {
+                    var graph = JObject.Parse(File.ReadAllText(path));
+                    var nodes = graph["source"]["entities"].OfType<JObject>()
+                        .Where(n => (string)n["etty"] is "CAM" or "ZOOM").ToArray();
+                    graphs++;
+                    total += nodes.Length;
+                    var baseline = new Vector3[nodes.Length];
+                    foreach (float aspect in new[] { 4f / 3f, 16f / 9f, 2.5f })
+                    foreach (int facing in new[] { 1, -1 })
+                    {
+                        camera.aspect = aspect;
+                        caster.position = new Vector3(-5 * facing, -2, 0);
+                        target.position = new Vector3(4 * facing, -3, 0);
+                        faceLeft.SetValue(actor, facing < 0);
+                        Call("Begin", caster, new[] { target }, false);
+                        for (int index = 0; index < nodes.Length; index++)
+                        {
+                            Call("Play", nodes[index]);
+                            Call("Tick", 60f);
+                            var p = camera.transform.position;
+                            var frame = new Vector3(p.x * facing, p.y, camera.orthographicSize);
+                            if (facing == 1) baseline[index] = frame;
+                            if (!(frame.z > 0 && Vector3.Distance(baseline[index], frame) < .001f))
+                                Assert.Fail($"{path} node {nodes[index]["guid"]} at {aspect}: {baseline[index]} / {frame}");
+                        }
+                    }
+                }
+            }
+            TestContext.WriteLine($"{graphs} graphs, {total} camera and zoom nodes, 3 aspects, 2 directions");
+            Assert.That(graphs, Is.GreaterThanOrEqualTo(591));
+            Assert.That(total, Is.GreaterThanOrEqualTo(4793));
+        }
+
         [Test] public void FocusingKeepsTheTargetsOriginalGroundFramingWhileZooming()
         {
             var target=Create(false); float y=camera.WorldToViewportPoint(target.position).y;

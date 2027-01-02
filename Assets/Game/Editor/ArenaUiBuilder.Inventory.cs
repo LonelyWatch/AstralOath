@@ -229,6 +229,19 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(catalog);
         }
 
+        // 无参数，返回 void。只同步已导入的十二星座坐标，不重建英雄资料和背包预制体。
+        public static void SyncHomeConstellations()
+        {
+            var catalog = Load<HomeHeroArt>(HomeHeroArtPath);
+            var charts = JsonUtility.FromJson<HomeHeroArt.Constellations>(
+                File.ReadAllText(InventoryTextures + "Growth/Constellations.json"));
+            if (charts?.signs?.Length != 12 || charts.signs.Any(s => s.points?.Length != 12 || s.edges == null || s.edges.Length == 0))
+                throw new InvalidDataException("Incomplete hero awakening constellations.");
+            catalog.constellations = charts;
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssetIfDirty(catalog);
+        }
+
         // Hero releases update only the existing hero index and full specialty stat profiles.
         public static void SyncHomeHeroes()
         {

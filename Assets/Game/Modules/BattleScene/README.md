@@ -14,7 +14,9 @@
 
 `BattleSkillPresentation` 负责攻击动作、待机回接和镜头恢复，`BattleCinematicStage` 按当前舞台及敌我方向计算取景。区分双方同框、施法者主动出画与目标特写。仅在指定特写内收起施法者连同影子，随布局重置恢复，不改命中目标或服务端事件。跟改镜头时用 `BattleCameraRulesTests` 和 `BattleStageContactTests` 分别复查两个朝向、宽屏和末击到待机的交接点。
 
-`BattleOnlineSession` 按结算记录播放，反击和追击等候动作交接。额外回合特效在最后命中后跟随角色，完成后再交还操作权。当前行动者资源显示读取对应快照。被动触发的浮字只显示技能名，神器保留图标，可叠层效果附当前层数。竞技场退出确认使用 Common 的 `ConfirmationLayout`，取消仍停在暂停页。
+指定双方同框的攻击镜头根据施法者和最远目标的横向跨度，在窄屏上限制推近幅度。成对的矩形背景沿拼缝同步放大，保留云层网格的透明区。`SkillAdaptiveCameraNodesMirrorAcrossTheCatalog` 在 4∶3、16∶9、5∶2 三种比例下以左右单目标检查所有演出图的 CAM 和 ZOOM 指令。该测试验证镜头数值和对称性，多人战场的实际可见区域由单独的构图测试覆盖。
+
+`BattleOnlineSession` 按结算记录播放，反击和追击等候动作交接。额外回合特效在最后命中后跟随角色，完成后再交还操作权。当前行动者资源显示读取对应快照。被动触发的浮字只显示技能名，神器保留图标，可叠层效果附当前层数。竞技场退出确认使用 Common 的 `ConfirmationLayout`，取消后仍停在退出菜单。
 
 ## 复活与技能展示
 
@@ -23,6 +25,8 @@
 技能辅助说明按觉醒条件过滤额外回合。夏绿蒂双刀在有强化且非夹攻的分支使用既有群攻演出，目标数量由战斗逻辑决定。详见[本轮验收记录](../../../../Docs/Delivery/HeroText.md)。
 
 ## 阵亡与状态反馈
+
+神圣牺牲等致死时触发的神器在 `UnitDefeated` 之后仍会收到 `ArtifactTriggered`。实战和回放按该事件显示神器图标和名称，沿用阵亡位置独立投影，血条淡出时提示继续显示。`UnitRevived` 只追加「复活」，待血条淡入完成后将仍在显示的阵亡提示接回角色，不重放神器或重置提示时长。仅收到复活事件时不推断神器。对应[表现测试](../../Tests/PlayMode/BattleActionFeedbackVisualTests.cs)和[触发顺序测试](../../../../Server/Tests/ArtifactDefenseTests.cs)。
 
 普通挑衅和转移挑衅按已显示的状态实例共用一枚循环怒符。标记跟随目标的 `top` 骨骼，最后一个实例解除、阵亡或重置快照时同步清除。通过 `BattleRosterPolicy` 将 `taunt_angry.cfx` 及其骨骼依赖收进共享资源。详见[挑衅和追加受击对照](../../../../Docs/Delivery/CombatCue.md)。
 
@@ -50,21 +54,25 @@
 
 ## 复活演出
 
-主动复活与苏醒等被动复活均消费权威 `UnitRevived` 事件。当前技能、追击收势、命中反馈和目标阵亡淡出完成后，按事件顺序恢复目标模型、血量和行动条。已有复活羽翼 `stse_revive` 跟随目标躯干，角色播放模型自带的 `rise` 起身并衔接待机。单体技能可先取得亡者的骨骼位置，此时仍隐藏角色。
+主动复活和苏醒等被动复活均按权威 `UnitRevived` 事件播放。当前技能、追击收势、命中反馈和目标阵亡淡出完成后，按事件顺序恢复生命值和行动条。单体技能可先取得亡者的骨骼位置，此时仍隐藏角色。
 
-起身和羽翼共用战斗演出时钟，支持暂停和副本加速。二者都完成后才推进下一事件，自动与手动出手、回放步进和结算遵循相同约束。退出时立即释放演出。恢复已结算的快照时不补播旧事件。
+参考[神圣牺牲实战 01:57–02:00](https://www.youtube.com/watch?v=8vM_8L3_mYM&t=117s)和[复活实战 00:19–00:21](https://www.youtube.com/watch?v=PgkG2kSM4j8&t=19s)，先出现竖光，再显示血条，最后人物和阴影一同显现。获得苏醒时保留 `stse_revive` 头顶羽翼。实际复活仅播放该资源的 `effecttarget` 金光层，跳过开头仅有羽翼的十帧。现有素材的可见时长约 1.2 秒。血条在进度 16% 至 33% 显示，人物和阴影在 40% 至 82% 渐显。以上时间为项目素材的采样值。
+
+模型 `rise` 起身与金光共用战斗演出时钟，支持暂停和副本加速。二者都完成后才推进下一事件，自动与手动出手、回放步进和结算遵循相同约束。退出时立即释放演出。恢复已结算的快照时不补播旧事件。见[原生光层隔离测试](../../Tests/EditMode/BattleNativeFeedbackTests.cs)和[群体复活及自体复活测试](../../Tests/PlayMode/BattleUnitPresentationIntegrationTests.cs)。
 
 ## 战斗操作和结算交接
 
-- 普通竞技场右上角的自动按钮复用副本的旋转箭头及四人技能开关。每场默认手动，关闭某位英雄的技能开关后自动使用普攻。仅本方回合且会话允许提交时发出原战斗指令。暂停、等待回执和对局结束时不追加指令，真人模拟战、观战及回放不显示该按钮。
+- 普通竞技场右上角的自动按钮复用副本的旋转箭头及四人技能开关。每场默认手动，关闭某位英雄的技能开关后自动使用普攻。仅本方回合且会话允许提交时发出原战斗指令。等待出手或退出请求回执、对局已结束时不追加指令，真人模拟战、观战及回放不显示该按钮。
 - 联机入场时，独立绘制的魂力光球与对手计量条随操作栏一起显示。进场完成才从开局快照恢复初始魂力，包括神器提供的部分。
 
-- 副本右上角倍速、自动、聊天和暂停由战斗 HUD 单独处理输入。倍速复用演出时钟，自动按钮的箭头绕固定字母旋转，角色技能开关随面板滑入。保持服务端出手顺序和计时规则。
-- 战斗入口通过 `BattleHudActions` 注入当前账号频道与返回操作。聊天打开时可暂停的战斗挂起演出，联机对局继续接收事件并阻止误触。退出时清理按钮和面板绑定。
+- 副本右上角提供帮助、倍速、自动、聊天和退出菜单，普通竞技场提供自动、聊天和退出菜单。进场跑动、技能演出、换波及末击期间，顶栏可独立操作。倍速复用演出时钟，自动按钮的箭头绕固定字母旋转，角色技能开关随面板滑入。
+- 战斗入口通过 `BattleHudActions` 注入当前账号频道与返回操作。打开聊天、帮助、退出菜单或退出确认时，窗口接管手动输入，战斗演出、自动出手和收包继续。结算时收起失效窗口，战斗回放仍可独立暂停。
 - 状态飘字依据实际文字网格的左边缘为图标留出间隙。改变字长、换字体和复用节点后重新测量。
 - CLEAR 开场保留，循环等待最多 0.35 秒。剩余阵亡烟尘在该时段内播完，尚无回执时继续显示徽记。
 
 ## 战斗小人的手持物和回合特效
+
+联机布阵按待机模型的左右边界保留画面边距。若初始包围盒会压低显示倍率，`BattlePreviewViewport.ApplyOnlineActorScale` 在入场时复核一次有面积的三角形。末日萝菲收起的斧柄部件 `w_axe_bar_02` 顶点重叠，在后排不再挤占留边。实际伸出的武器仍参与判断，原有站位透视、脚点和阴影保持不变。可运行[同站位萝菲对照测试](../../Tests/PlayMode/ArenaBattlePlaybackTests.cs)核对四个站位及真实越界保护。
 
 编队的 `BattlePreviewActor.IdleAttachments` 使用现有身体和离屏舞台，身体更新后读取骨骼位置并推进挂件。只加载模型待机时间轴及其特效依赖。战斗场景仍由原有技能舞台处理技能和回合特效。
 
@@ -121,6 +129,8 @@
 ## 受治疗反馈
 
 治疗数字与 heal_hp_01 以角色 target 挂点为中心，无该挂点时退回模型包围盒中心。BattleTurnHudFeedback 为治疗独立控制字号、渐变和跳动幅度，数字节点再次用于伤害时重新读取对应参数。BattleHudParticles 只为当前治疗实例调整十字、光点与局部柔光，护盾和解除效果仍独立触发。PlayMode 的 PartyHealingRisesLocallyAndCentersEachAmountOnItsRecipient 可用 ASTRAL_ACTION_FEEDBACK_CAPTURE_DIR 保存四人治疗三个时刻的画面。
+
+副本换波时，上一波的治疗数字、伤害数字、连击和技能条在行进期间按战斗倍速继续淡出，暂停时同步停止。换波动画继续使用原时长，下一波的战斗事件仍需等入场完成后播放。回归用例 `DungeonWavePlayTests.QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss` 在换波时模拟一笔 +842 的治疗提示，并检查首领警告画面。
 
 ## 入门关战场绑定
 
@@ -188,6 +198,8 @@ BattleDualAttackTimingTests 用瑟琳 S3 验证一名目标入镜、两名角色
 
 ## 2026-12-20 战斗反馈与回放
 
+回放步进使用独立的操作游标。普通竞技场第 0 步停在任何人机先手之前，后续操作都能逐步前进、回退并保持暂停。旧录像可能把开场和几次人机出手合并在一帧。此时按录制的主指令划分事件区间，反击、夹攻、追加和被动仍属于原指令，恢复播放时不重复前一段命中或等待。旧帧的中间画面只还原事件中记录的数值，自然跑条等没有逐步记录的内容沿用最近快照和显式变化。新录像每步直接读取权威快照。详见[回放格式](../../../../Server/Host/BattleRecords/README.md)与[步进测试](../../Tests/EditMode/ReplayTapeTests.cs)。
+
 伤害数字使用服务器减伤、护盾结算后的数值，溢出伤害不再按残余生命截断。血条最低为零，吸血等依赖实际失血的效果仍按实际扣血算。无敌在第一次命中提示。海边的维尔萝娜 S3 在出手时显示获得的专注力，满专注须等我方受伤才触发 S2。资源文案沿用技能数据和本地化键。
 
 瑟琳 S3 修正追击坐标。死亡表现依次播放受击、暗化和淡出，战斗内预热结算素材。回放暂停复用战斗暂停布局，点击非控件区域切换控制条，连续两回合无操作后隐藏。
@@ -196,13 +208,13 @@ BattleDualAttackTimingTests 用瑟琳 S3 验证一名目标入镜、两名角色
 
 `BattleSimulationPreview` 按索引顺序保留同名精灵的第一项。第 8 关复现中，怪物资源和英雄资源分别持有同名的 `sk_m0003_i`，像素一致而资源标识不同。客户端原先把重复名称当成构造错误，服务端已受理的挑战在开场中断。保留两份原资源，继续复用原挑战请求号。回归见 `PreviewSkillTests`。
 
-## 暂停时的背景
+## 实战退出菜单
 
-`DungeonPause.prefab` 由 `DungeonPauseAuthor.Generate` 生成。独立遮罩只作用于暂停菜单下方。美术校对使用暂停前后仍在相同位置的场景区域。暂停时消失的 HUD 不适合作为背景亮度基准。
+`DungeonPause.prefab` 由 `DungeonPauseAuthor.Generate` 生成。独立遮罩只作用于菜单下方。校对亮度时使用菜单开关前后仍在相同位置的场景区域，避免使用临时隐藏的 HUD。
 
-竞技场闯关实战的右上角并列显示聊天和暂停。打开任一窗口都会冻结本地演出与操作，关闭后继续原局。暂停菜单复用 `DungeonPause.prefab` 的退出和继续按钮，隐藏重新挑战和设置。点击「退出对局」会先说明判负、中断连胜和旗帜消耗，取消确认返回暂停菜单。确认后通过当前会话提交 `POST /api/arena/tower/battles/{id}/surrender`，收到服务端确认才返回竞技场。请求失败时可在原弹板重试。若最后一条出招已先结算，继续播放原局结果。模拟战、观战和录像不挂载闯关投降操作。
+竞技场闯关复用 `DungeonPause.prefab` 的退出和继续按钮，隐藏重新挑战和设置。点击「退出对局」会先说明判负、中断连胜和旗帜消耗，取消确认返回菜单。确认后通过当前会话提交 `POST /api/arena/tower/battles/{id}/surrender`，收到服务端确认才返回竞技场。请求失败时可在原弹板重试。若最后一条出招已先结算，禁止再发起退出，继续播放原局结果。模拟战、观战和录像不挂载闯关投降操作。
 
-PlayMode 的 `BattleMapTests.TowerPauseFreezesAndConfirmsSurrender` 使用实战场景、真实频道预制和模拟 HTTP 回执，覆盖打开并关闭聊天、暂停、继续、取消、重复点击、失败重试与结算竞态。服务端的实际扣费、判负和幂等由独立测试核对。
+PlayMode 的 `BattleMapTests.TowerMenuKeepsPlayingAndConfirmsSurrender` 使用实战场景、真实频道预制和模拟 HTTP 回执，覆盖打开并关闭聊天、退出菜单、继续、取消、重复点击、失败重试与结算竞态。服务端的实际扣费、判负和幂等由独立测试核对。
 
 ## 战斗规则兼容
 
@@ -254,7 +266,7 @@ PlayMode 的 `BattleMapTests.TowerPauseFreezesAndConfirmsSurrender` 使用实战
 
 `BattleMonsterAssets` 是本模块自己的不可变载荷，由 Editor `MonsterBattleAuthor` 投影原角色表现索引，借用同一批模型、纹理、文字与声音对象，不新增运行时业务程序集引用。`DungeonWaveAuthor` 正式调用 `DungeonStageAuthor.Build()` 绑定关卡分层映射，再生成 `DungeonWaveArt` 及独立 `DungeonPause.prefab`（后者由 `DungeonPauseAuthor` 嵌套原 Common 按钮、原弹框生成），场景仍只按字段引用 WaveArt，作者不整写场景。原Boss/Warning闭包通过 `ImportDungeonWaves.py`，UI音频通过 `ImportDungeonAudio.py` 的原事件PCM入口，图形／声音的实际验收状态记入本轮交付记录。
 
-`LoadDungeonAsync` 的可选尾参数 `DungeonBattleUi(stageTitle, abandon, restart, stageId)` 由所属导航提供。实时副本显示暂停与自动按钮；自动选择仍提交到原服务端命令入口，不在本地推进权威结果。暂停只冻结表现、语音和场景动态。暂停页使用原四按钮布局，设置入口保持禁用；放弃／重开先由同一 `WindowCoordinator` 下的嵌套 `SourceConfirmation` 确认，独立 scope 随关窗、换页、退出释放，实际扣费和奖励仍归服务端。
+`LoadDungeonAsync` 的可选尾参数 `DungeonBattleUi(stageTitle, abandon, restart, stageId)` 由所属导航提供。实时副本显示退出菜单与自动按钮。自动选择仍提交到原服务端命令入口。菜单使用原四按钮布局，设置入口保持禁用。放弃或重开先由同一 `WindowCoordinator` 下的嵌套 `SourceConfirmation` 确认，独立 scope 随关窗、换页、退出释放，实际扣费和奖励仍归服务端。
 
 场景选择必须在 `DungeonWaveArt.stages` 中按明确 `stageId` 找到映射；缺失即拒绝，不以森林替代。`DungeonStageCatalog` 承载作者的分层预制、同纹理 Sprite 子资产、原生 Spine/CFX 闭包和原字段审计。`DungeonStage` 只拥有世界层级与表现时钟，换波按各层 parallax 平移，回放跳步和快照重置恢复对应波的相位，退出恢复原背景。镜头构图、runDistance 与原 scroll 时间单位在 Native 对照前仍是项目初值，不称原作精确公式。怪物回合的大立绘直接播放该怪物的原肖像骨骼，借用原纹理并由场景释放，不放大小头像。
 
@@ -499,6 +511,8 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 ## 信息条与动作恢复
 
+角色技能收尾按模型的实际落地事件衔接。回跳图没有回程位移时，在起跳至落地之间让身体和影子同步归位。落地后仍有至少 0.15 秒且位移已结束，才使用末段混合待机。按落点提前结束的跳跃仍由原图打断，雅卡泰斯与安洁莉卡的普通攻击沿用单独校准。远程动作完成后若还需等待镜头或特效，只有原位可见且没有后续走位的施法者会提前进入待机，离场剪影继续等待原回场节点。对应回归见 `BattleLateStageTests`。
+
 普通攻击/技能的 CAM、BGHATCH 不整体隐藏生命、等级和状态；各单位信息条随身体Renderer显示，LAYOUT排除旁观者时其条组同步隐藏；全屏 CUTIN 使用幕布覆盖这些信息。技能与 Burn 控制仍按回合/演出管理。BGHATCH 同时保留原 PNG alpha 与预乘混合，不能通过换图或角色参数调整掩盖纹理编码问题。
 
 动作回待机须连续衔接并收敛到完整的目标姿态，检查旧版运行库遗漏键、尾轨清理、循环、暂停和实例隔离。源码、红绿测试、平台边界见[本轮修复记录](../../../../Docs/Delivery/BattPresentatiFiB2B9.md)；后续角色导入遵守[源演出规范](../../../../Docs/Development/BattSouPresentatABF0.md)。Core 桥接改变需新母包，不能只发布业务 DLL。
@@ -513,6 +527,8 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 ## 血条跟随、损血与死亡
 
 `BattleUnitStatusPresentation` 按实际命中时刻扣减绿条。英雄头顶条使用 `hp_bar.csb` 的 56×6 设计尺寸，跟随骨骼和镜头，排除角色模型的静态放大倍率。护盾与损血段共用 `GameHudBarSh` 贴图，各自控制区间和颜色。多段攻击累积失血，每次实际扣血只让这段短闪三次。末击后保留 0.5 秒，再用约 0.67 秒匀速收回。夹攻、追加攻击和反击各自记录起始生命。
+
+裂伤按原始生命上限与当前有效上限之差占据血条末端。头顶条的 `hp_dhp` 与行动者面板 `unit_plate.csb` 的 `hp/dhp` 使用同一暗红色（RGB 129、50、45）。左下角生命数字显示当前值和有效上限，斜边血条按原始上限保留裂伤段。治疗至有效满血、护盾变化和受击尾条收回均不覆盖该段。换人时读取新行动者已播放的生命状态，退场复用时清空。回归见 `BattleUnitPresentationIntegrationTests.Injury` 前缀用例。
 
 `DungeonBossHud` 读取同一受击进度，以 `DungeonWaveArt.healthTrail` 保留橙红上沿。首领条按二十等分显示，四分点使用长刻度。以命中为第 0 帧，60 帧每秒时首领第 30 帧开始回收，英雄第 31 帧开始回收。暂停和倍速跟随动作时间。首领属性使用公共编队的无环图，更新已有配置可单独执行 `DungeonWaveAuthor.InstallBossElements`。竞技场双方总血条由 `BattleOnlineHud.TeamBar` 独立显示。
 

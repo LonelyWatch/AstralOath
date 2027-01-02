@@ -480,8 +480,8 @@ public sealed class ArenaTowerTests
         var details = await SocialFixture.Get(client, recordPath);
         Assert.True(JsonElement.DeepEquals(terminal, details.GetProperty("result")));
         var tape = (await SocialFixture.Get(client, recordPath + "/replay")).GetProperty("steps");
-        Assert.Equal(3, tape.GetArrayLength());
-        var final = tape[2].GetProperty("update");
+        Assert.Equal(snapshot.GetProperty("lastCommandSequence").GetInt32() + 2, tape.GetArrayLength());
+        var final = tape[tape.GetArrayLength() - 1].GetProperty("update");
         Assert.True(JsonElement.DeepEquals(terminal, final.GetProperty("snapshot")));
         Assert.True(JsonElement.DeepEquals(end, Assert.Single(final.GetProperty("events").EnumerateArray())));
         Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE subject_id=@p AND operation='arena.tower.surrender'", id));
@@ -511,7 +511,8 @@ public sealed class ArenaTowerTests
         Assert.Equal((int)BattleOutcome.EnemyVictory, delta.GetProperty("snapshot").GetProperty("outcome").GetInt32());
         Assert.Equal((int)BattleFlowEventKind.BattleEnded, Assert.Single(delta.GetProperty("events").EnumerateArray()).GetProperty("kind").GetInt32());
         Assert.Equal(accepted ? 1 : 0, await f.Count("SELECT COUNT(*) FROM arena_tower_command WHERE battle_id=@p", id));
-        Assert.Equal(accepted ? 3 : 2, await f.Count("SELECT COUNT(*) FROM battle_replay_step WHERE record_id=(SELECT id FROM battle_record WHERE source_id=@p)", id));
+        Assert.Equal(snapshot.GetProperty("lastCommandSequence").GetInt32() + 2,
+            await f.Count("SELECT COUNT(*) FROM battle_replay_step WHERE record_id=(SELECT id FROM battle_record WHERE source_id=@p)", id));
     }
 
     private static string RewardPath(JsonElement invite) => Tower + "/battles/" + invite.GetProperty("roomId").GetString() + "/reward";
@@ -567,6 +568,20 @@ public sealed class ArenaTowerTests
         var invite = await SocialFixture.Post(player, Tower + "/stages/100/challenge",
             new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { heroes[0] } });
         Assert.Equal((int)BattleOutcome.EnemyVictory, invite.GetProperty("opening").GetProperty("snapshot").GetProperty("outcome").GetInt32());
+        var opening = invite.GetProperty("opening");
+        var recordId = await f.Count("SELECT id FROM battle_record WHERE source_id=@p", invite.GetProperty("roomId").GetString()!);
+        var steps = (await SocialFixture.Get(player, "/api/battle-records/" + recordId + "/replay")).GetProperty("steps");
+        Assert.Equal(1 + opening.GetProperty("snapshot").GetProperty("lastCommandSequence").GetInt32(), steps.GetArrayLength());
+        Assert.True(JsonElement.DeepEquals(opening.GetProperty("openingSnapshot"), steps[0].GetProperty("update").GetProperty("snapshot")));
+        Assert.True(JsonElement.DeepEquals(opening.GetProperty("snapshot"), steps[steps.GetArrayLength() - 1].GetProperty("update").GetProperty("snapshot")));
+        var log = steps.EnumerateArray().SelectMany(step => step.GetProperty("update").GetProperty("events").EnumerateArray()).ToArray();
+        Assert.True(JsonElement.DeepEquals(opening.GetProperty("events"), JsonSerializer.SerializeToElement(log)));
+        foreach (var step in steps.EnumerateArray().Skip(1))
+        {
+            Assert.Equal((int)BattleSide.Enemy, step.GetProperty("side").GetInt32());
+            Assert.Equal(0, step.GetProperty("decisionMilliseconds").GetInt32());
+            Assert.Equal(step.GetProperty("index").GetInt32(), step.GetProperty("update").GetProperty("snapshot").GetProperty("lastCommandSequence").GetInt32());
+        }
         var receipt = await SocialFixture.Get(player, Tower + "/battles/" + invite.GetProperty("roomId").GetString() + "/reward");
         AssertReward(receipt, 100, 0, 0, 0);
         using var surrender = await player.PostAsJsonAsync(Tower + "/battles/" + invite.GetProperty("roomId").GetString() + "/surrender", new { });

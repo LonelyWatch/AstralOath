@@ -58,6 +58,7 @@ namespace AstralOath.Client.Tests
             internal readonly Uri Endpoint;
             private readonly string rules, receipt;
             internal int Rejection;
+            internal TaskCompletionSource<bool> Hold;
             private int posted;
             internal Replies(EquipmentEnhancementRules rules, EquipmentEnhancementReceipt receipt, int rejection = 0)
             {
@@ -79,6 +80,7 @@ namespace AstralOath.Client.Tests
                         {
                             using var reader = new StreamReader(request.Request.InputStream, Encoding.UTF8);
                             Posts.Enqueue(await reader.ReadToEndAsync());
+                            if (Hold != null) await Task.WhenAny(Hold.Task, Task.Delay(10000));
                             text = receipt;
                             if (++posted == 1 && Rejection != 0) { status = Rejection; text = "{\"code\":\"test_rejection\"}"; }
                         }
@@ -89,7 +91,7 @@ namespace AstralOath.Client.Tests
                 }
                 catch (Exception) when (!listener.IsListening) { }
             }
-            public void Dispose() { listener.Stop(); listener.Close(); }
+            public void Dispose() { Hold?.TrySetCanceled(); listener.Stop(); listener.Close(); }
         }
 
         private sealed class Page : IDisposable
@@ -289,9 +291,19 @@ namespace AstralOath.Client.Tests
             Assert.That(slot.enabled, Is.True);
             Assert.That(powder.text, Does.Contain("(-5)"));
             Assert.That(replies.Posts, Is.Empty);
+            replies.Hold = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             page.Click("submit");
+            yield return Wait(() => !replies.Posts.IsEmpty);
+            Assert.That(map.Require<GameText>("status").text, Is.Empty, "No waiting caption over the animation.");
+            yield return new WaitForSecondsRealtime(2.35f);
+            Assert.That(slot.enabled, Is.False, "Material flight begins during the request.");
+            Assert.That(page.Changes, Is.Zero);
+            Assert.That(map.Require<GameText>("mainValue").text, Is.EqualTo("12%"));
+            Assert.That(map.Require<GameObject>("successToast").activeInHierarchy, Is.False);
+            Assert.That(map.Require<GameButton>("submit").interactable, Is.False);
+            Assert.That(powder.text, Does.Contain("(-5)"));
+            replies.Hold.SetResult(true);
             yield return Wait(() => page.Changes == 1);
-            yield return new WaitForSecondsRealtime(.78f);
             Canvas.ForceUpdateCanvases();
             bool consumed = !slot.enabled && map.Require<GameText>("ingredientCount0").text == "" &&
                 map.Require<GameText>("balance").text == "148,586,596" && powder.text == "9,995";

@@ -550,13 +550,16 @@ namespace AstralOath.Client.Home
             return string.Join("\n",lines);
         }
 
-        async Task<double> PlayPromotionLight(HeroRosterPortrait portrait,CancellationToken token)
+        // portrait（HeroRosterPortrait）为演出立绘，token（CancellationToken）控制窗口生命周期，
+        // started（double?）为已播放的升星光效起点。返回 Task<double>，给出成功结果的显示时刻。
+        async Task<double> PlayPromotionLight(HeroRosterPortrait portrait,CancellationToken token,double? started=null)
         {
             PlayGrowthSound("levelSuccessSound");
-            double cue=Time.realtimeSinceStartupAsDouble;
+            double now=Time.realtimeSinceStartupAsDouble;
+            double cue=started.HasValue?Math.Max(started.Value,now-1.230):now;
             double backdropStart=cue+1.230;
             double resultStart=cue+1.270;
-            portrait.ReplayPromotionStar();
+            if(!started.HasValue)portrait.ReplayPromotionStar();
             await WaitUntilCue(backdropStart,token);
             _=enterResultBackdrop(.494f,backdropStart);
             await WaitUntilCue(resultStart,token);
@@ -740,12 +743,18 @@ namespace AstralOath.Client.Home
             sending=true;Caption("status","");PaintGrowth();
             try
             {
-                var updated=await growthApi.ApplyGrowthAsync(id,request,token);
+                double? started=null;
+                if(request.action=="promote")
+                {
+                    started=Time.realtimeSinceStartupAsDouble;
+                    trainingPortrait.ReplayPromotionStar();
+                }
+                var updated=await ApplyWithOfferingLight(id,request,token);
                 token.ThrowIfCancellationRequested();
                 if(selected?.instanceId!=id || updated.instanceId!=id)return;
                 double? resultStart=null;
                 if(request.action=="promote")
-                    resultStart=await PlayPromotionLight(trainingPortrait,token);
+                    resultStart=await PlayPromotionLight(trainingPortrait,token,started);
                 if(selected?.instanceId!=id)return;
                 growthState=updated;selected.level=updated.level;selected.stars=updated.stars;selected.awakenings=updated.awakenings;
                 SyncImprint(selected,updated);
@@ -808,6 +817,38 @@ namespace AstralOath.Client.Home
                 Debug.LogWarning("Hero growth submit: "+error.GetType().Name);
             }
             finally{sending=false;if(!token.IsCancellationRequested && growth)PaintGrowth();}
+        }
+
+        // id（string）是英雄实例，request（HeroGrowthCommand）为已锁定的报价，token（CancellationToken）随页面取消。
+        // 返回 Task<HeroGrowthState>，等待时只点亮本次材料或技能，属性和结果均由提交回执决定。
+        async Task<HeroGrowthState> ApplyWithOfferingLight(string id, HeroGrowthCommand request, CancellationToken token)
+        {
+            PenguinLight pulse=null;
+            try
+            {
+                if(request.action=="level") PulsePenguins();
+                else if (growthCircle?.page && request.action is "ascend" or "awaken" or "skill")
+                {
+                    string key=request.action=="skill"?"skillIcon"+chosenSkill:
+                        request.action=="awaken"?"awakeningPotionIcon":"promotionIcon";
+                    pulse=new PenguinLight(G<Image>(key).rectTransform,growthCircle.page,G<MerurinClaimEffect>("skillLight").material)
+                        {Strength=.55f};
+                }
+                var receipt=growthApi.ApplyGrowthAsync(id,request,token);
+                double start=Time.unscaledTimeAsDouble;
+                while(pulse!=null && !receipt.IsCompleted && !token.IsCancellationRequested)
+                {
+                    float age=(float)(Time.unscaledTimeAsDouble-start);
+                    pulse.Show(1f-Mathf.InverseLerp(0,.35f,age),.72f+.24f*Mathf.Cos(age*6));
+                    await Task.Yield();
+                }
+                return await receipt;
+            }
+            finally
+            {
+                if(request.action=="level" && !token.IsCancellationRequested) StopPenguinLights();
+                pulse?.Destroy();
+            }
         }
     }
 }

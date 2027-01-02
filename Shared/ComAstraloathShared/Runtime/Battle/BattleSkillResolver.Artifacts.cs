@@ -280,11 +280,19 @@ namespace AstralOath.Shared.Battle
                 return best;
             }
 
-            private void ApplyArtifactDamageShare(Unit attacker, Unit holder, int shared, int strength)
+            // attacker、holder 为 Unit 攻击者与分摊者，shared、strength 为 int 分摊量与万分比，defeated 为本次施法击杀 ID 集。返回 void。
+            private void ApplyArtifactDamageShare(Unit attacker, Unit holder, int shared, int strength, HashSet<string> defeated)
             {
                 if (holder.ArtifactEffect == "aurius" && holder.ArtifactValue == strength) ShowArtifact(holder);
-                ProjectDamage(attacker, holder, shared, BattleHitKind.None);
-                if (!holder.Alive) ResolveEnemyDefeats(attacker, 1);
+                int before = holder.Health;
+                var result = ProjectDamage(attacker, holder, shared, BattleHitKind.None);
+                if (currentRulesVersion <= BattlePreviewFactory.CappedImmortalRulesVersion || defeated == null)
+                {
+                    if (!holder.Alive) ResolveEnemyDefeats(attacker, 1);
+                    return;
+                }
+                // 即使本次伤害后立即苏醒，也已发生一次真实阵亡。统一在技能结束时结算击杀被动和神器。
+                if (attacker.Side != holder.Side && before > 0 && result.HealthLost >= before) defeated.Add(holder.Id);
             }
 
             private decimal EffectiveDefense(Unit target) => target.DefenseWithAura(

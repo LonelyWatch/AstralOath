@@ -10,6 +10,8 @@ namespace AstralOath.Client.BattleScene
         // hp_bar.csb uses the neutral 2x6 game_hud_bar_sh strip for both sh and hp_red.
         // The texture itself supplies the 241/220 brightness and single-pixel highlight.
         private static readonly Color32 TrailFlashColor = new Color32(255, 255, 153, 255);
+        // hp_bar.csb 的 2×6 hp_dhp 为纯色，unit_plate.csb 的 hp/dhp 在进度纹理上使用相同颜色。
+        internal static readonly Color32 InjuryTint = new Color32(129, 50, 45, 255);
         // 1x, 60 Hz reference at 12:53.233 (hero) and 13:14.633 (boss).
         // Use action time even when rendering at a different frame rate.
         // First visible retraction step at frame 30 on the boss, frame 31 overhead.
@@ -37,6 +39,8 @@ namespace AstralOath.Client.BattleScene
         // The boss header uses the same presented hit interval, without the overhead
         // pulse, injury or shield scaling. Never advance a second clock on a HUD repaint.
         internal float LossEnd => Mathf.Clamp01(Mathf.Max(target, visibleTrail));
+        // 仅表示裂伤后仍可恢复的区间。护盾压缩与受击尾条不改变此值。
+        internal float EffectiveTrack => maximum > 0 && uninjuredMaximum > maximum ? maximum / (float)uninjuredMaximum : 1f;
 
         // Smooth non-hit corrections (e.g. health costs) and barrier changes independently.
         public float DamageSeconds { get; set; } = .16f;
@@ -97,7 +101,7 @@ namespace AstralOath.Client.BattleScene
             injury = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Injury"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             injury.transform.SetParent(health.transform, false);
             injury.rectTransform.sizeDelta = Vector2.zero;
-            injury.color = new Color32(120, 72, 148, 255);
+            injury.color = InjuryTint;
             injury.raycastTarget = false;
             injury.enabled = false;
 
@@ -153,8 +157,14 @@ namespace AstralOath.Client.BattleScene
         public void SetHealthCapacity(int original, int effective)
         {
             if (disposed) return;
+            int previousOriginal = uninjuredMaximum;
             uninjuredMaximum = Math.Max(original, effective);
-            if (!initialized || maximum == effective || effective <= 0) return;
+            if (!initialized || effective <= 0) return;
+            if (maximum == effective)
+            {
+                if (previousOriginal != uninjuredMaximum) RefreshBars();
+                return;
+            }
             // Percentages inside the playable region change with the cap, while their physical
             // positions and the existing red trail remain in original maximum-HP units.
             float ratio = maximum / (float)effective;
@@ -300,7 +310,7 @@ namespace AstralOath.Client.BattleScene
             // The source layout has separate HP and shield strips. Fit both into the fixed track,
             // preserving empty HP space until the combined visible amount exceeds maximum HP.
             float combined = visibleHealth + (float)(visibleShield / maximum);
-            float effectiveTrack = maximum / (float)Mathf.Max(maximum, uninjuredMaximum);
+            float effectiveTrack = EffectiveTrack;
             float healthTrack = effectiveTrack / Mathf.Max(1f, combined);
             float healthEnd = visibleHealth * healthTrack;
             float shieldEnd = combined * healthTrack;

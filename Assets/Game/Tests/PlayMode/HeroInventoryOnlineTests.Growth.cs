@@ -23,6 +23,26 @@ namespace AstralOath.Client.Tests
 {
     public sealed partial class HeroInventoryOnlineTests
     {
+        // 无参数，返回 void。使用实装英雄图集中的星图，核查每根连线的两端和每颗星都有接点。
+        [Test]
+        public void AwakeningConstellationsConnectBothEndsToStars()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var signs = art.constellations.signs;
+            Assert.That(signs.Length, Is.EqualTo(12));
+            foreach (var sign in signs)
+            {
+                var stars = sign.points.Select(p => new Vector2(p.x, p.y)).ToArray();
+                var tips = sign.edges.SelectMany(e => new[] { new Vector2(e.x, e.y), new Vector2(e.x + e.dx, e.y + e.dy) }).ToArray();
+                Assert.That(stars.Length, Is.EqualTo(12), sign.sign);
+                // 小星直径 28，导出坐标保留三位小数，端点允许 1 个源像素的贴边余量。
+                foreach (var tip in tips)
+                    Assert.That(stars.Min(p => Vector2.Distance(p, tip)), Is.LessThanOrEqualTo(15f), sign.sign + " end " + tip);
+                foreach (var star in stars)
+                    Assert.That(tips.Min(p => Vector2.Distance(p, star)), Is.LessThanOrEqualTo(15f), sign.sign + " star " + star);
+            }
+        }
+
         sealed class TrainingAudio : Core.IAssetService
         {
             public Task<T> LoadAsync<T>(string address,Core.BindingScope owner) where T : UnityEngine.Object
@@ -37,6 +57,7 @@ namespace AstralOath.Client.Tests
         sealed class TrainingReply : HttpMessageHandler
         {
             public readonly TaskCompletionSource<bool> PageRead = new();
+            public readonly TaskCompletionSource<bool> LevelReply = new();
             public int Reads, Writes;
             public HeroGrowthCommand LastCommand;
             public readonly HeroGrowthState State = new HeroGrowthState
@@ -59,7 +80,7 @@ namespace AstralOath.Client.Tests
                 {
                     var command=JsonUtility.FromJson<HeroGrowthCommand>(await request.Content.ReadAsStringAsync());
                     LastCommand=command;
-                    if(++Writes==1 && command.action=="level")State.level=50;
+                    if(++Writes==1 && command.action=="level"){await LevelReply.Task;State.level=50;}
                     else if(State.level==State.levelCap && command.action=="promote"){State.stars=6;State.levelCap=60;}
                     else return new HttpResponseMessage(HttpStatusCode.Conflict);
                 }
@@ -157,9 +178,15 @@ namespace AstralOath.Client.Tests
             int idle=LightCount();
             Click(growth,"autofill");
             Assert.That(LightCount(),Is.GreaterThan(idle),"Auto-fill lights the chosen penguin.");
+            yield return Wait(()=>LightCount()==idle,"Selection effect clears");
             Click(growth,"submit");
-            Assert.That(LightCount(),Is.EqualTo(idle));
+            Assert.That(LightCount(),Is.GreaterThan(idle),"Light the offering immediately while waiting for the receipt.");
+            Assert.That(owned.level,Is.EqualTo(49));
+            Assert.That(Panel("result").activeSelf,Is.False);
+            Assert.That(Voice(),Is.Null);
+            wire.LevelReply.TrySetResult(true);
             yield return Settled("result");
+            Assert.That(LightCount(),Is.EqualTo(idle));
             Assert.That(Voice(),Is.Not.Null);
             Assert.That(Voice().GetComponent<AudioSource>().clip.name,Is.EqualTo("LevelJaC1095"));
             Click(growth,"closeResult");

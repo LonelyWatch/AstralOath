@@ -379,6 +379,33 @@ namespace AstralOath.Client.BattleScene
                 Schedule(settleAt, actor.PlayBattleIdle);
                 idleReadyAt = settleAt + BattlePreviewActor.IdleRecoveryMixSeconds;
             }
+            // 最后一段跳回仍由自身跳跃事件决定落点。只有没有回程位移的图才从当前坐标补平移。
+            if ((string)lastBody.Node["ani"] == "jump_back")
+            {
+                float takeoff = actor.GetBattleAnimationEventTime("jump_back", "jump");
+                float landing = actor.GetBattleAnimationEventTime("jump_back", "landing");
+                if (landing <= 0f) landing = actor.GetBattleAnimationEventTime("jump_back", "dust");
+                if (landing > takeoff && takeoff >= 0f && landing <= lastBody.Duration &&
+                    !cues.Any(c => Kind(c.Node) == "MOVE" && c.At + c.Duration > lastBody.At))
+                    Schedule(lastBody.At + takeoff, () => BeginMissingReturn(landing - takeoff));
+
+                // 着地后的余量足够时，在收势里完成混合。保留提前打断的回跳以及单独校正过的落地姿态。
+                float blendAt = lastBodyEnd - BattlePreviewActor.IdleRecoveryMixSeconds;
+                if (landing > 0f && lastBody.At + landing <= blendAt && idleAt >= lastBodyEnd &&
+                    presentationId is not ("c_acha_skill_01" or "c_angelica_skill_01") &&
+                    !cues.Any(c => Kind(c.Node) == "MOVE" && c.At + c.Duration > blendAt))
+                {
+                    Schedule(blendAt, () => StartLayoutIdle(actor));
+                    idleReadyAt = lastBodyEnd;
+                }
+            }
+            else if (float.IsFinite(idleAt) && idleAt - lastBodyEnd >= BattlePreviewActor.IdleRecoveryMixSeconds &&
+                !cues.Any(c => c.At + c.Duration > lastBodyEnd && (Kind(c.Node) == "MOVE" ||
+                    Kind(c.Node) == "NODE_ANI" && (int?)c.Node["target_node"] == 5)))
+            {
+                // 远程招式的打击与运镜可能继续很久。人物在原地完成动作后就进入待机，不冻结末帧。
+                Schedule(lastBodyEnd, BeginStationaryIdle);
+            }
             // Sez's CAM 2 and both root-attached bursts track the displaced victim.
             // Only the cinematic follows the body. Combat and formation slots stay put.
             var cameraTargets = recipients.Select(target => target.transform).ToArray();
@@ -1395,6 +1422,24 @@ namespace AstralOath.Client.BattleScene
                 var slot = caster.transform.parent;
                 casterShadow.position = slot ? slot.TransformPoint(value) : value;
             }
+        }
+
+        // duration 为 float，表示回跳起飞至着地之间的秒数。返回 void，补足无位移指令的回跳，保留模型自带的腾空。
+        private void BeginMissingReturn(float duration)
+        {
+            if (!caster || motion.HasValue || caster.transform.localPosition == home) return;
+            var from = caster.transform.localPosition;
+            var ground = casterShadow ? home + ShadowInSlot - shadowHome : from;
+            motion = (from, ground, home, time, duration, 0f, null, false);
+        }
+
+        // 无参数。返回 void，仅在场内原位、没有独立走位或演出遮挡的情况下提前释放末帧。
+        private void BeginStationaryIdle()
+        {
+            if (!caster || motion.HasValue || caster.transform.localPosition != home ||
+                cinematic.CoversActors || OwnsNodeAnimationPose(caster)) return;
+            var body = caster.PresentationRenderer;
+            if (BattlePreviewActor.IsBodyVisible(body) && !BodyOutsideFrame(body)) caster.PlayBattleIdle();
         }
 
         private void PlayMove(JObject node, BattlePreviewActor primary, BattlePreviewActor[] targets, float duration)

@@ -102,6 +102,49 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。确认弹板仍在淡出时，抽取应只发一次，揭晓必须等淡出完成。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator DrawStartsDuringConfirmationFade()
+        {
+            using var render = new AnchorRenderScope(Sizes[1]);
+            using var page = new Page(state =>
+            {
+                state.bookmarks = 75;
+                var banner = state.banners[0];
+                banner.revision = Revision(1);
+                banner.bookmarksPerDraw = 5;
+                banner.payment = "bookmarks";
+            }, render, SummonClarityTests.Chinese());
+            var ui = new Screen(page, render);
+            ui.Replies.Respond = body => new
+            {
+                requestId = (string)body["requestId"], bannerId = "covenant", revision = Revision(1),
+                count = 1, payment = "bookmarks", bookmarks = 70, cost = 5,
+                results = new[] { new SummonReward { instanceId = "draw", position = 1, kind = "hero",
+                    templateId = "c3004", stars = 3 } }
+            };
+            yield return null;
+            ui.Click("single");
+            yield return page.WaitForBanner();
+            var fade = new TaskCompletionSource<bool>();
+            page.binder.FadePanel = (_, opening) => opening ? Task.FromResult(true) : fade.Task;
+            try
+            {
+                ui.Click("confirmYes");
+                ui.Button("confirmYes").onClick.Invoke();
+                yield return null;
+                Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1), "淡出不能延迟抽取请求或导致重复抽取");
+                Assert.That(page.map.Require<GameObject>("revealPanel").activeInHierarchy, Is.False);
+            }
+            finally { fade.TrySetResult(true); }
+            var until = Time.realtimeSinceStartupAsDouble + 5;
+            while (!ui.Button("skip").isActiveAndEnabled && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.That(ui.Button("skip").isActiveAndEnabled, Is.True);
+            ui.Click("skip");
+            yield return page.WaitForBanner();
+            Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1));
+        }
+
         private static readonly int[] EpicBalances = { 0, 15, 50 };
 
         // epic 为保存前后的史诗书签数。返回 IEnumerator，检查愿望单改选只更新名单和版本，两个报价始终按各自整单余额显示。
