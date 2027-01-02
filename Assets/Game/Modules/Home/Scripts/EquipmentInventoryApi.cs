@@ -52,6 +52,14 @@ namespace AstralOath.Client.Home
         public EquipmentStatValue[] substats;
         [NonSerialized] private EquipmentPiece piece;
 
+        /// <summary>仅复制目标装备。locked（bool）为服务端确认的保护状态，返回 EquipmentInventoryItem，保留原属性、报价与战斗缓存。</summary>
+        internal EquipmentInventoryItem WithLock(bool locked)
+        {
+            var copy = (EquipmentInventoryItem)MemberwiseClone();
+            copy.locked = locked;
+            return copy;
+        }
+
         public EquipmentPiece ToPiece()
         {
             if (piece != null) return piece;
@@ -120,6 +128,21 @@ namespace AstralOath.Client.Home
             SendAsync(new Mutation { action = action, requestId = requestId, heroInstanceId = heroInstanceId,
                 instanceId = instanceId, slot = slot, expectedVersion = expectedVersion }, token);
 
+        /// <summary>提交单件装备保护操作。basis（EquipmentInventorySnapshot）为已确认库存，item（EquipmentInventoryItem）为目标，
+        /// locked（bool）为期望状态，requestId（string）为幂等号，token（CancellationToken）随页面取消。
+        /// 返回 Task&lt;EquipmentInventorySnapshot&gt;，完成时提供经验证的更新库存，不修改调用方快照。</summary>
+        internal Task<EquipmentInventorySnapshot> ChangeLockAsync(EquipmentInventorySnapshot basis, EquipmentInventoryItem item,
+            bool locked, string requestId, CancellationToken token)
+        {
+            if (basis?.items == null || basis.version < 0 || item == null || string.IsNullOrEmpty(item.instanceId) ||
+                string.IsNullOrEmpty(requestId)) throw new ArgumentException("Invalid equipment lock request.");
+            return SendAsync(new Mutation
+            {
+                action = locked ? "lock" : "unlock", requestId = requestId,
+                instanceId = item.instanceId, slot = item.slot, expectedVersion = basis.version
+            }, token, basis);
+        }
+
         internal Task<EquipmentInventorySnapshot> ChangeLoadoutAsync(string requestId, string heroInstanceId,
             EquipmentInventoryItem[] items, long expectedVersion, CancellationToken token) =>
             ChangePiecesAsync("loadout", requestId, heroInstanceId, items, expectedVersion, token);
@@ -134,7 +157,10 @@ namespace AstralOath.Client.Home
                 changes = Array.ConvertAll(items, item => new SlotChange { slot = item.slot, instanceId = item.instanceId })
             }, token);
 
-        private async Task<EquipmentInventorySnapshot> SendAsync(Mutation mutation, CancellationToken token)
+        /// <summary>发送装备请求。mutation（Mutation）为空时读取，token（CancellationToken）控制取消，仅锁操作提供
+        /// lockBasis（EquipmentInventorySnapshot）协商增量。返回 Task&lt;EquipmentInventorySnapshot&gt;，验证成功后再通知库存变更。</summary>
+        private async Task<EquipmentInventorySnapshot> SendAsync(Mutation mutation, CancellationToken token,
+            EquipmentInventorySnapshot lockBasis = null)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
             deadline.CancelAfter(TimeSpan.FromSeconds(12));
@@ -146,6 +172,7 @@ namespace AstralOath.Client.Home
                 using var request = new HttpRequestMessage(mutation == null ? HttpMethod.Get : HttpMethod.Post,
                     mutation == null ? inventory : actions);
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+                if (lockBasis != null) request.Headers.Add("X-Equipment-Lock-Delta", "1");
                 if (mutation != null)
                     request.Content = new StringContent(JsonUtility.ToJson(mutation), Encoding.UTF8, "application/json");
                 dispatched = mutation != null;
@@ -161,7 +188,8 @@ namespace AstralOath.Client.Home
                     dispatched = dispatched && (response.StatusCode == HttpStatusCode.Conflict || (int)response.StatusCode >= 500);
                     throw new EquipmentRequestException(response.StatusCode, code);
                 }
-                var result = Validate(JsonUtility.FromJson<EquipmentInventorySnapshot>(json));
+                var result = lockBasis == null ? Validate(JsonUtility.FromJson<EquipmentInventorySnapshot>(json))
+                    : ReadLockResponse(json, mutation, lockBasis);
                 dispatched = false;
                 if (mutation != null) InventoryChanged?.Invoke(result);
                 return result;
@@ -174,6 +202,46 @@ namespace AstralOath.Client.Home
             {
                 if (dispatched && !lifetime.IsCancellationRequested) InventoryUncertain?.Invoke();
             }
+        }
+
+        [Serializable, Preserve] private sealed class LockReceipt
+        {
+            public string lockAction, instanceId, requestId;
+            public long baseVersion = -1, version = -1;
+        }
+
+        /// <summary>核对 json（string）回执、mutation（Mutation）原请求和 basis（EquipmentInventorySnapshot）基准。
+        /// 返回 EquipmentInventorySnapshot，增量只替换目标装备，无法确认的回执交由调用方回读。</summary>
+        private static EquipmentInventorySnapshot ReadLockResponse(string json, Mutation mutation, EquipmentInventorySnapshot basis)
+        {
+            var receipt = new LockReceipt();
+            try
+            {
+                // 旧服忽略协商头并返回完整库存，按原路径仅反序列化一次。
+                if (json.IndexOf("\"lockAction\"", StringComparison.Ordinal) < 0)
+                    return Validate(JsonUtility.FromJson<EquipmentInventorySnapshot>(json));
+                JsonUtility.FromJsonOverwrite(json, receipt);
+            }
+            catch (Exception error) when (error is ArgumentException or InvalidDataException)
+            {
+                throw new IOException("Malformed equipment lock response.", error);
+            }
+
+            bool locked = mutation.action == "lock";
+            int index = Array.FindIndex(basis.items, row => row.instanceId == mutation.instanceId);
+            if (index < 0 || basis.items[index].slot != mutation.slot || receipt.lockAction != mutation.action ||
+                receipt.requestId != mutation.requestId || receipt.instanceId != mutation.instanceId ||
+                receipt.baseVersion != mutation.expectedVersion || receipt.baseVersion != basis.version ||
+                receipt.version < 0 || receipt.version - receipt.baseVersion != (basis.items[index].locked == locked ? 0 : 1))
+                throw new IOException("Mismatched equipment lock response.");
+
+            var items = (EquipmentInventoryItem[])basis.items.Clone();
+            items[index] = items[index].WithLock(locked);
+            return new EquipmentInventorySnapshot
+            {
+                capacity = basis.capacity, used = basis.used, version = receipt.version,
+                items = items, materials = basis.materials
+            };
         }
 
         private static EquipmentInventorySnapshot Validate(EquipmentInventorySnapshot value)

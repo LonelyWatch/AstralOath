@@ -16,7 +16,7 @@ namespace AstralOath.Client.Home
             var button = card.Select;
             HoldTooltipBinding.Bind(button.gameObject, owner, () =>
             {
-                if (busy || picker || requestId != null || !bagPane.gameObject.activeInHierarchy) return;
+                if (!CanBrowseEquipment || picker || requestId != null || !bagPane.gameObject.activeInHierarchy) return;
                 if (!bagHoldPreview)
                 {
                     // 只在首次长按时克隆一份只读预览，放在滚动遮罩外。所有格子共用，面板退出时销毁。

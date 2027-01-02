@@ -598,6 +598,82 @@ public sealed class EquipmentInventoryTests
         }
     }
 
+    /// <summary>无参数。返回 Task，验证装备锁增量回执、旧客户端兼容、越权与过期拒绝、事务幂等及审计。</summary>
+    [MySqlFact]
+    public async Task EquipmentLockDeltaIsSmallAndIdempotent()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        using var factory = new WebApplicationFactory<Program>();
+        using var app = Configure(factory, database, true);
+        using var client = app.CreateClient();
+        using var legacy = app.CreateClient();
+        using var stranger = app.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Equipment-Lock-Delta", "1");
+        stranger.DefaultRequestHeaders.Add("X-Equipment-Lock-Delta", "1");
+        string player = await InventoryTests.OpenGuest(client, "delta_" + Id()[..10], ct);
+        string other = await InventoryTests.OpenGuest(stranger, "delta_" + Id()[..10], ct);
+        legacy.DefaultRequestHeaders.Authorization = client.DefaultRequestHeaders.Authorization;
+        await using var db = new MySqlConnection(database);
+        await db.OpenAsync(ct);
+        try
+        {
+            var initial = await Read(client, ct);
+            var item = initial.GetProperty("items")[0];
+            var protect = Action(item, "", Version(initial)) with { Action = "lock" };
+            await Send(stranger, protect with { ExpectedVersion = Version(await Read(stranger, ct)) }, HttpStatusCode.NotFound, ct);
+            var replies = await Task.WhenAll(Send(client, protect, HttpStatusCode.OK, ct), Send(client, protect, HttpStatusCode.OK, ct));
+            var locked = replies[0];
+            Assert.Equal(5, locked.EnumerateObject().Count());
+            Assert.Equal(protect.Action, locked.GetProperty("lockAction").GetString());
+            Assert.Equal(protect.InstanceId, locked.GetProperty("instanceId").GetString());
+            Assert.Equal(protect.RequestId, locked.GetProperty("requestId").GetString());
+            Assert.Equal(Version(initial), locked.GetProperty("baseVersion").GetInt64());
+            Assert.Equal(Version(initial) + 1, Version(locked));
+            Assert.Equal(locked.ToString(), replies[1].ToString());
+            Assert.True((await Read(client, ct)).GetProperty("items")[0].GetProperty("locked").GetBoolean());
+            Assert.Equal("request_conflict", (await Send(legacy, protect, HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
+            Assert.Equal("equipment_version_conflict", (await Send(client, protect with { RequestId = Id() },
+                HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
+            var same = protect with { RequestId = Id(), ExpectedVersion = Version(locked) };
+            Assert.Equal(Version(locked), Version(await Send(client, same, HttpStatusCode.OK, ct)));
+            var unlock = same with { RequestId = Id(), Action = "unlock" };
+            var unlocked = await Send(client, unlock, HttpStatusCode.OK, ct);
+            Assert.Equal("unlock", unlocked.GetProperty("lockAction").GetString());
+            Assert.Equal(Version(locked) + 1, Version(unlocked));
+            Assert.Equal(locked.ToString(), (await Send(client, protect, HttpStatusCode.OK, ct)).ToString());
+            Assert.False((await Read(client, ct)).GetProperty("items")[0].GetProperty("locked").GetBoolean());
+            using var verify = new MySqlCommand("""
+                SELECT MAX(OCTET_LENGTH(receipt)),
+                    (SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@player AND
+                        operation IN ('inventory.equipment.lock','inventory.equipment.unlock'))
+                FROM inventory_equipment_operation WHERE player_id=@player;
+                """, db);
+            verify.Parameters.AddWithValue("@player", player);
+            await using (var reader = await verify.ExecuteReaderAsync(ct))
+            {
+                Assert.True(await reader.ReadAsync(ct));
+                Assert.InRange(reader.GetInt64(0), 1L, 300L);
+                Assert.Equal(2L, reader.GetInt64(1));
+            }
+            var old = protect with { RequestId = Id(), ExpectedVersion = Version(unlocked) };
+            var full = await Send(legacy, old, HttpStatusCode.OK, ct);
+            Assert.True(full.GetProperty("items")[0].GetProperty("locked").GetBoolean());
+            Assert.Equal("request_conflict", (await Send(client, old, HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
+            string hero = InventoryTests.AssertStarters(await InventoryTests.Read(client, ct))[0];
+            Assert.Equal(hero, Owner(await Send(client, Action(item, hero, Version(full)), HttpStatusCode.OK, ct), item));
+        }
+        finally
+        {
+            using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id IN (@a,@b);", db);
+            clean.Parameters.AddWithValue("@a", player);
+            clean.Parameters.AddWithValue("@b", other);
+            await clean.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
     [MySqlFact]
     public async Task DevelopmentGrantRequiresExplicitOptIn()
     {

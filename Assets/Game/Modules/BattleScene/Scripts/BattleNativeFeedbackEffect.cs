@@ -78,6 +78,34 @@ namespace AstralOath.Client.BattleScene
                 slot.Remove("attachment");
                 tracks.Remove((string)slot["name"]);
             }
+
+            // 保留原有纵向光丝。用下层光晕形成先亮后收的白金光柱，身体在收光时显现。
+            // 仅处理复活专用缓存，不改变获得苏醒时的头顶羽翼或其他提示。
+            var skin = doc["skins"]["default"];
+            if (skin["flash8"]?["flash"] is JObject core && tracks["flash8"] is JObject track &&
+                doc["slots"].OfType<JObject>().FirstOrDefault(s => (string)s["name"] == "flash8") is JObject slot8)
+            {
+                slot8["additive"] = true;
+                core["scaleX"] = 1.32f;
+                core["scaleY"] = 2.4f;
+                // 把纵向光柱的中心上移到身躯上半部，避免下沿穿过脚底照亮下方操作区。
+                foreach (var key in doc["animations"]["animation"]["bones"]["flash8"]["translate"].OfType<JObject>())
+                    key["y"] = Number(key, "y") + 140f;
+                track["color"] = new JArray(
+                    new JObject { ["time"] = .3333f, ["color"] = "FFCC6100" },
+                    new JObject { ["time"] = .46f, ["color"] = "FFE095CC" },
+                    new JObject { ["time"] = .73f, ["color"] = "FFFFE9FF" },
+                    new JObject { ["time"] = .97f, ["color"] = "FFF2BDDC" },
+                    new JObject { ["time"] = 1.10f, ["color"] = "FFCF6540" },
+                    new JObject { ["time"] = 1.23f, ["color"] = "FFC44800" });
+            }
+            if (skin["flash5"]?["flash"] is JObject halo)
+            {
+                halo["scaleY"] = 1.42f;
+                halo["scaleX"] = 1.18f;
+                foreach (var key in doc["animations"]["animation"]["bones"]["flash5"]["translate"].OfType<JObject>())
+                    key["y"] = Number(key, "y") + 54f;
+            }
             return doc.ToString(Newtonsoft.Json.Formatting.None);
         }
 

@@ -54,6 +54,7 @@ internal sealed record EquipmentMutation(string? RequestId, string? Action, stri
     string? HeroInstanceId, string? Slot, long? ExpectedVersion,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EquipmentChange[]? Changes = null);
 internal sealed record EquipmentChange(string? Slot, string? InstanceId);
+internal sealed record EquipmentLockDelta(string LockAction, string InstanceId, string RequestId, long BaseVersion, long Version);
 
 internal sealed record EquipmentEnhancementBalances(long Gold, EquipmentEnhancementBalance[] Items, ReforgeCatalog? Reforge = null);
 internal sealed record EquipmentEnhancementBalance(string Kind, long Quantity);

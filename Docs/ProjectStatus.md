@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 2027-01-02　锁定反馈与复活演出
+
+本地接入[装备锁定预览](../Assets/Game/Modules/Home/README.md)和[单件回执](../Server/Host/Inventory/README.md)。服务端无需数据库迁移。调整[复活表现](../Assets/Game/Modules/BattleScene/README.md)，战斗规则不变。均待本机验收，未更新正式服。
+
 ## 2027-01-02　装备背包整理
 
 本地 Unity 工程已接入[装备等级区间和分数上限](../Assets/Game/Modules/Home/README.md#背包整理和神器星级)。按当前背包快照进行客户端筛选，无需升级本地服务端或数据库。尚未发布。

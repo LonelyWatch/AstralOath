@@ -69,20 +69,49 @@ internal sealed partial class InventoryStore
                 Changes = changes.OrderBy(c => sale ? c.InstanceId : c.Slot, StringComparer.Ordinal).ToArray()
             }, cancellation);
         }
+        return EquipmentTransaction(playerId, NormalizeSingleEquipment(request), cancellation);
+    }
+
+    /// <summary>request（EquipmentMutation）是单件装备变更。返回 EquipmentMutation，统一两种回执下的参数检查和实例编号。</summary>
+    private static EquipmentMutation NormalizeSingleEquipment(EquipmentMutation request)
+    {
         if (request.Action is not ("equip" or "unequip" or "lock" or "unlock" or "sell" or "reforge") || request.Changes is { Length: > 0 })
             throw new EntryProblem(400, "invalid_equipment_operation");
-        return EquipmentTransaction(playerId, request with
+        return request with
         {
             RequestId = CanonicalId(request.RequestId),
             InstanceId = CanonicalId(request.InstanceId), Changes = null,
             HeroInstanceId = request.Action is "lock" or "unlock" or "sell" or "reforge" ? null : CanonicalId(request.HeroInstanceId)
-        }, cancellation);
+        };
     }
 
     /// <summary>在玩家库存锁内读取或更新装备。playerId（string）为玩家，request（EquipmentMutation?）为空时仅读取，
     /// cancellation（CancellationToken）控制取消。返回 Task&lt;EquipmentInventory&gt;，完成时提供快照或同请求的已存回执。</summary>
-    private async Task<EquipmentInventory> EquipmentTransaction(string playerId, EquipmentMutation? request,
-        CancellationToken cancellation)
+    private Task<EquipmentInventory> EquipmentTransaction(string playerId, EquipmentMutation? request,
+        CancellationToken cancellation) =>
+        EquipmentTransaction(playerId, request, cancellation, async (connection, tx, capacity, version) =>
+        {
+            var items = await ReadEquipmentItems(connection, tx, playerId, null, cancellation);
+            return new EquipmentInventory(capacity, items.Count, version, items,
+                await ReadEquipmentEnhancementBalances(connection, tx, playerId, items, cancellation));
+        });
+
+    /// <summary>playerId（string）为玩家，request（EquipmentMutation）为上锁或解锁动作，cancellation（CancellationToken）控制取消。
+    /// 返回 Task&lt;EquipmentLockDelta&gt;，完成时仅提供已提交的单件保护状态与版本，无需读取整份背包。</summary>
+    internal Task<EquipmentLockDelta> ChangeEquipmentLock(string playerId, EquipmentMutation request, CancellationToken cancellation)
+    {
+        if (request.Action is not ("lock" or "unlock") || request.ExpectedVersion is not long previous || previous < 0)
+            throw new EntryProblem(400, "invalid_equipment_operation");
+        var normalized = NormalizeSingleEquipment(request);
+        return EquipmentTransaction(playerId, normalized, cancellation, (_, _, _, version) =>
+            Task.FromResult(new EquipmentLockDelta(request.Action, normalized.InstanceId!, normalized.RequestId!, previous, version)));
+    }
+
+    /// <summary>在同一事务校验版本、更新和保存幂等回执。playerId（string）是玩家，request（EquipmentMutation?）为空表示仅读取，
+    /// cancellation（CancellationToken）控制取消，receipt（Func）根据连接、事务、容量与提交版本构造结果。
+    /// 返回 Task&lt;T&gt;，完成时提供本次或已保存的同类型回执。</summary>
+    private async Task<T> EquipmentTransaction<T>(string playerId, EquipmentMutation? request, CancellationToken cancellation,
+        Func<MySqlConnection, MySqlTransaction, int, long, Task<T>> receipt) where T : class
     {
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new EntryProblem(503, "database_unavailable");
@@ -119,8 +148,11 @@ internal sealed partial class InventoryStore
         byte[]? digest = null;
         if (request != null)
         {
-            digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request));
-            var saved = await ReadEquipmentReceipt(connection, tx, playerId, request.RequestId!, digest, cancellation);
+            // 保留完整快照请求原有指纹。增量模式单独标识，跨模式复用请求号必须在读回执时拒绝。
+            digest = SHA256.HashData(typeof(T) == typeof(EquipmentLockDelta)
+                ? JsonSerializer.SerializeToUtf8Bytes(new { LockDelta = 1, Request = request })
+                : JsonSerializer.SerializeToUtf8Bytes(request));
+            var saved = await ReadEquipmentReceipt<T>(connection, tx, playerId, request.RequestId!, digest, cancellation);
             if (saved != null)
             {
                 await tx.CommitAsync(cancellation);
@@ -155,9 +187,7 @@ internal sealed partial class InventoryStore
             }
         }
 
-        var items = await ReadEquipmentItems(connection, tx, playerId, null, cancellation);
-        var result = new EquipmentInventory(capacity, items.Count, version, items,
-            await ReadEquipmentEnhancementBalances(connection, tx, playerId, items, cancellation));
+        var result = await receipt(connection, tx, capacity, version);
         if (request != null)
         {
             using var save = Command(connection, tx, """
@@ -173,8 +203,10 @@ internal sealed partial class InventoryStore
         return result;
     }
 
-    private static async Task<EquipmentInventory?> ReadEquipmentReceipt(MySqlConnection connection, MySqlTransaction tx,
-        string playerId, string requestId, byte[] digest, CancellationToken ct)
+    /// <summary>connection（MySqlConnection）与 tx（MySqlTransaction）是当前事务，playerId、requestId（string）标识请求，
+    /// digest（byte[]）是请求指纹，ct（CancellationToken）控制取消。返回 Task&lt;T?&gt;，首次请求为空，否则复用相同格式的回执。</summary>
+    private static async Task<T?> ReadEquipmentReceipt<T>(MySqlConnection connection, MySqlTransaction tx,
+        string playerId, string requestId, byte[] digest, CancellationToken ct) where T : class
     {
         using var query = Command(connection, tx, """
             SELECT fingerprint, receipt FROM inventory_equipment_operation
@@ -185,7 +217,7 @@ internal sealed partial class InventoryStore
         if (!await reader.ReadAsync(ct)) return null;
         if (!reader.GetFieldValue<byte[]>(0).AsSpan().SequenceEqual(digest))
             throw new EntryProblem(409, "request_conflict");
-        return JsonSerializer.Deserialize<EquipmentInventory>(reader.GetString(1))
+        return JsonSerializer.Deserialize<T>(reader.GetString(1))
             ?? throw new InvalidDataException("Invalid equipment receipt.");
     }
 

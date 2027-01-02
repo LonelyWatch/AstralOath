@@ -56,7 +56,7 @@
 
 主动复活和苏醒等被动复活均按权威 `UnitRevived` 事件播放。当前技能、追击收势、命中反馈和目标阵亡淡出完成后，按事件顺序恢复生命值和行动条。单体技能可先取得亡者的骨骼位置，此时仍隐藏角色。
 
-参考[神圣牺牲实战 01:57–02:00](https://www.youtube.com/watch?v=8vM_8L3_mYM&t=117s)和[复活实战 00:19–00:21](https://www.youtube.com/watch?v=PgkG2kSM4j8&t=19s)，先出现竖光，再显示血条，最后人物和阴影一同显现。获得苏醒时保留 `stse_revive` 头顶羽翼。实际复活仅播放该资源的 `effecttarget` 金光层，跳过开头仅有羽翼的十帧。现有素材的可见时长约 1.2 秒。血条在进度 16% 至 33% 显示，人物和阴影在 40% 至 82% 渐显。以上时间为项目素材的采样值。
+参考[神圣牺牲实战 01:57–02:00](https://www.youtube.com/watch?v=8vM_8L3_mYM&t=117s)和[复活实战 00:19–00:21](https://www.youtube.com/watch?v=PgkG2kSM4j8&t=19s)，先出现竖光，再显示血条，最后人物和阴影一同显现。获得苏醒时保留 `stse_revive` 头顶羽翼。实际复活仅播放该资源的 `effecttarget` 金光层，跳过开头仅有羽翼的十帧。现有素材的可见时长约 1.2 秒。血条在进度 16% 至 33% 显示，人物和阴影在 40% 至 82% 渐显。以上时间为项目素材的采样值。两段参考均为神圣牺牲触发，未用来推断苏醒的独立规则。复活时把现有下层光晕调为纵向加色，在光柱退去后露出角色。血条显现前清空上一条生命的状态投影，后续新状态按事件顺序接回。`BattleUnitPresentationIntegrationTests.RecordRevivalSequences` 在显式设置 `ASTRAL_REVIVAL_RECORD_DIR` 后以 30 帧每秒分别导出技能复活与苏醒的实战帧。
 
 模型 `rise` 起身与金光共用战斗演出时钟，支持暂停和副本加速。二者都完成后才推进下一事件，自动与手动出手、回放步进和结算遵循相同约束。退出时立即释放演出。恢复已结算的快照时不补播旧事件。见[原生光层隔离测试](../../Tests/EditMode/BattleNativeFeedbackTests.cs)和[群体复活及自体复活测试](../../Tests/PlayMode/BattleUnitPresentationIntegrationTests.cs)。
 

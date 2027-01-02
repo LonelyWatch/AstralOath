@@ -330,7 +330,7 @@ namespace AstralOath.Client.Home
         // fromHero（bool）区分英雄换装与背包，slot（string）为初始部位，可为空。返回 void，打开对应页面并从首行展示。
         internal void Show(bool fromHero, string slot)
         {
-            if (busy) return;
+            if (!CanBrowseEquipment) return;
             ResetDraft();
             ResetBagSale();
             loadoutPanel.ShowWallet(false);
@@ -387,7 +387,7 @@ namespace AstralOath.Client.Home
         }
 
         // key（string）为筛选的装备部位，空值表示全部。返回 void，切换筛选时重新从首行浏览。
-        private void Filter(string key) { if (!busy) { filter = key; selected = null; Refresh(resetBagScroll:true); } }
+        private void Filter(string key) { if (CanBrowseEquipment) { filter = key; selected = null; Refresh(resetBagScroll:true); } }
         private Sprite Icon(EquipmentInventoryItem item) => slotDetails.Icon(item);
         private string ItemName(EquipmentInventoryItem item) => slotDetails.ItemName(item);
         private string ItemDescription(EquipmentInventoryItem item) => slotDetails.ItemDescription(item);
@@ -468,7 +468,7 @@ namespace AstralOath.Client.Home
             {
                 var card = CreateCard(item,Get<GameObject>("template"),content,() =>
                 {
-                    if (busy || requestId != null) return;
+                    if (!CanBrowseEquipment || requestId != null) return;
                     var current = Items.FirstOrDefault(row => row.instanceId == item.instanceId);
                     if (organizingBag)
                     {
@@ -488,11 +488,11 @@ namespace AstralOath.Client.Home
                     else selected = current;
                     PaintDetail();
                 });
-                if (picker) card.StyleManager(item.locked ? page.Require<Image>("artifactLockOn") : null);
+                if (picker) card.StyleManager(DisplayLocked(item) ? page.Require<Image>("artifactLockOn") : null);
                 else
                 {
                     card.StyleBag(caption);
-                    if (item.locked) card.ShowProtection(page.Require<Image>("artifactLockOn"));
+                    if (DisplayLocked(item)) card.ShowProtection(page.Require<Image>("artifactLockOn"));
                     BindBagHold(card, item, bagCardScope);
                     if (organizingBag)
                     {

@@ -533,6 +533,12 @@ namespace AstralOath.Client.Tests
             var queue = (Queue<BattleFlowEvent>)type.GetField("playback", Private).GetValue(simulation);
             var views = (IDictionary)type.GetField("views", Private).GetValue(simulation);
             var victim = views["ally-1"];
+            var status = Activator.CreateInstance(typeof(BattleStatusSnapshot), Private, null,
+                new object[] { BattleStatusKind.ReviveBuff, 2, 3000, "ally-1", 100UL }, null);
+            victim.GetType().GetMethod("ApplyStatus").Invoke(victim, new[] { status });
+            var shown = new List<BattleStatusSnapshot>();
+            victim.GetType().GetMethod("CopyPresentedStatuses").Invoke(victim, new object[] { shown });
+            Assert.That(shown.Any(s => s.Kind == BattleStatusKind.ReviveBuff), Is.True);
             bool Dead() => (bool)victim.GetType().GetProperty("DeathStarted").GetValue(victim);
             void Advance(float seconds) => type.GetMethod("AdvancePresentation", Private).Invoke(simulation, new object[] { seconds });
             queue.Clear();
@@ -550,12 +556,149 @@ namespace AstralOath.Client.Tests
             for (int i = 0; i < 60 && Dead(); i++) Advance(.05f);
             Assert.That(Dead(), Is.False);
             Assert.That(queue.Count, Is.EqualTo(1), "The event after self revival cannot interrupt the light.");
+            victim.GetType().GetMethod("CopyPresentedStatuses").Invoke(victim, new object[] { shown });
+            Assert.That(shown.Any(s => s.Kind == BattleStatusKind.ReviveBuff), Is.False,
+                "The consumed buff must not reappear with the revived health bar.");
             Assert.That(victim.GetType().GetProperty("PresentedHealth", Private).GetValue(victim), Is.EqualTo(300));
             Advance(.2f);
             Assert.That(queue.Count, Is.EqualTo(1));
             Advance(4f);
             Assert.That(queue, Is.Empty);
             yield return null;
+        }
+
+        // 无参数，返回 IEnumerator。仅显式设置录制目录时导出实际战斗画面，普通测试不写文件。
+        [UnityTest, Timeout(240000)]
+        public IEnumerator RecordRevivalSequences()
+        {
+            string root = Environment.GetEnvironmentVariable("ASTRAL_REVIVAL_RECORD_DIR");
+            if (string.IsNullOrWhiteSpace(root)) yield break;
+            var catalog = Newtonsoft.Json.JsonConvert.DeserializeObject<BattleCatalogData>(
+                File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
+            var hudType = typeof(BattleHudPreview);
+            // 预览器首次按四个槽位取得场景资源。后续直接安装与回归测试一致的真实对局。
+            hudType.GetField("allyHeroIds", Private).SetValue(host, new[] { "c2022", "c1001", "c1018", "c1002" });
+            hudType.GetField("enemyHeroIds", Private).SetValue(host, new[] { "c1007", "c1002", "c1001", "c1018" });
+            host.RestartBattle();
+            yield return null;
+            var units = scene.GetRootGameObjects().Single(go => go.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            // side 为 string 队伍节点名，count 为 int 实际上阵人数，返回 BattlePreviewActor[]。
+            BattlePreviewActor[] Formation(string side, int count)
+            {
+                var team = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(side));
+                for (int i = 0; i < team.childCount; i++) team.GetChild(i).gameObject.SetActive(i < count);
+                return Enumerable.Range(0, count).Select(i => team.GetChild(i).GetComponentInChildren<BattlePreviewActor>(true)).ToArray();
+            }
+
+            foreach (bool self in new[] { false, true })
+            {
+                var allies = new[] { new BattleOwnedHero("c2022", 60, 6, 6), new BattleOwnedHero("c1001", 1, 3, 0),
+                    new BattleOwnedHero("c1018", 1, 3, 0) }.Take(self ? 2 : 3).ToArray();
+                var enemies = new[] { new BattleOwnedHero("c1007", 60, 6, 6) };
+                var match = BattlePreviewFactory.CreateOwnedDuel("group-revival", 17, catalog, allies, enemies, mode: BattleMode.Pvp);
+                if (self)
+                {
+                    // 只在初始状态给第二位队员挂苏醒。伤害、阵亡和恢复时点均由战斗规则决定。
+                    var state = ((IDictionary)typeof(BattleMatch).GetField("byId", Private).GetValue(match))["ally-2"];
+                    var statuses = (IList)state.GetType().GetProperty("Statuses").GetValue(state);
+                    statuses.Add(Activator.CreateInstance(typeof(BattleStatusSnapshot), Private, null,
+                        new object[] { BattleStatusKind.ReviveBuff, 2, 3000, "ally-2", 100UL }, null));
+                    typeof(BattleMatch).GetProperty("Snapshot").SetValue(match, typeof(BattleMatch).GetMethod("Capture", Private).Invoke(match, null));
+                }
+
+                hudType.GetMethod("ClearBinding", Private).Invoke(host, null);
+                var left = Formation("Allies", allies.Length);
+                var right = Formation("Enemies", enemies.Length);
+                hudType.GetMethod("InstallBattle", Private).Invoke(host, new object[] { catalog, left, right,
+                    allies.Select(x => x.HeroId).ToArray(), enemies.Select(x => x.HeroId).ToArray(), match, null });
+                var simulation = hudType.GetField("simulation", Private).GetValue(host);
+                simulation.GetType().GetProperty("IsPaused").SetValue(simulation, true);
+                var actors = left.Concat(right).ToArray();
+                foreach (var actor in actors)
+                    typeof(BattlePreviewActor).GetField("externallyClocked", Private).SetValue(actor, true);
+                yield return RecordRevivalBattle(simulation, actors, match, self, Path.Combine(root, self ? "self" : "team"));
+            }
+        }
+
+        // simulation 为场景模拟器，actors 为 BattlePreviewActor[]，match 为真实 BattleMatch。
+        // self 为 bool，区分苏醒与技能复活。folder 为 string 帧目录。返回 IEnumerator。
+        IEnumerator RecordRevivalBattle(object simulation, BattlePreviewActor[] actors, BattleMatch match, bool self, string folder)
+        {
+            const int fps = 30;
+            const float step = 1f / fps;
+            var type = simulation.GetType();
+            var paused = type.GetProperty("IsPaused");
+            var tick = type.GetMethod("Tick");
+            var busy = type.GetProperty("Busy", Private);
+            var ambient = typeof(BattlePreviewActor).GetMethod("StepPreviewAmbient", Private);
+            var queue = (Queue<BattleFlowEvent>)type.GetField("playback", Private).GetValue(simulation);
+            var camera = map.GetComponentInParent<Canvas>().worldCamera;
+            var viewport = camera.GetComponent<BattlePreviewViewport>();
+            var apply = typeof(BattlePreviewViewport).GetMethod("ApplyScreen", Private);
+            var size = new Vector2Int(1280, 720);
+            var oldTarget = camera.targetTexture;
+            var oldActive = RenderTexture.active;
+            var oldRect = camera.rect;
+            float oldAspect = camera.aspect;
+            Directory.CreateDirectory(folder);
+            var target = RenderTexture.GetTemporary(size.x, size.y, 24);
+            var image = new Texture2D(size.x, size.y, TextureFormat.RGB24, false);
+            try
+            {
+                // 禁止宿主在让出帧期间额外推进一次时钟，暂停标志仅在手动驱动时放开。
+                camera.targetTexture = target;
+                apply.Invoke(viewport, new object[] { size, new Rect(Vector2.zero, size) });
+                yield return null;
+                camera.Render();
+                apply.Invoke(viewport, new object[] { size, new Rect(Vector2.zero, size) });
+                int commands = 0, idle = 0;
+                for (int frame = 0; frame < fps * 35; frame++)
+                {
+                    paused.SetValue(simulation, false);
+                    if (!(bool)busy.GetValue(simulation))
+                    {
+                        if (commands == 0 || (!self && commands == 1))
+                        {
+                            string skill = commands == 0 ? "c1007.s3" : "c2022.s3";
+                            string recipient = commands == 0 ? "ally-2" : "ally-1";
+                            Assert.That(type.GetMethod("Submit", Private).Invoke(simulation, new object[] { skill, recipient, false }),
+                                Is.True, skill);
+                            if (commands == 0) Assert.That(queue.Any(e => e.Kind == BattleFlowEventKind.UnitDefeated), Is.True);
+                            if (self || commands == 1)
+                                Assert.That(queue.Count(e => e.Kind == BattleFlowEventKind.UnitRevived), Is.EqualTo(self ? 1 : 2));
+                            commands++;
+                        }
+                        else
+                        {
+                            // 最后一个动作自然结束后留一小段待机，不让下一位 AI 自动出招。
+                            type.GetField("rejectedAutoSequence", Private).SetValue(simulation, match.Snapshot.LastCommandSequence);
+                            if (++idle > fps) yield break;
+                        }
+                    }
+                    foreach (var actor in actors)
+                        if (actor.isActiveAndEnabled) ambient.Invoke(actor, new object[] { step });
+                    tick.Invoke(simulation, new object[] { step });
+                    paused.SetValue(simulation, true);
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    RenderTexture.active = target;
+                    image.ReadPixels(new Rect(0, 0, size.x, size.y), 0, 0, false);
+                    RenderTexture.active = oldActive;
+                    File.WriteAllBytes(Path.Combine(folder, frame.ToString("D4") + ".png"), image.EncodeToPNG());
+                    yield return null;
+                }
+                Assert.Fail("Revival presentation did not settle within 35 seconds.");
+            }
+            finally
+            {
+                camera.targetTexture = oldTarget;
+                apply.Invoke(viewport, new object[] { new Vector2Int(Screen.width, Screen.height), Screen.safeArea });
+                camera.rect = oldRect;
+                camera.aspect = oldAspect;
+                RenderTexture.active = oldActive;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.Destroy(image);
+            }
         }
 
         [UnityTest] public IEnumerator KiseBarrierTracksAnimatedShadowBoneOnBothFacings()

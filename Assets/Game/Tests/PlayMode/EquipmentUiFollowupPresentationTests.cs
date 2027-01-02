@@ -264,14 +264,16 @@ namespace AstralOath.Client.Tests
         {
             internal int Calls;
             internal string Body, Route, Reply, SuccessMessage;
+            internal Func<HttpRequestMessage, Task<HttpResponseMessage>> Respond;
 
             /// <summary>记录 request 发出的售卖动作，token 控制取消，返回 Task&lt;HttpResponseMessage&gt; 包含剩余的已穿戴装备。</summary>
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 token.ThrowIfCancellationRequested();
                 Calls++;
-                Body = await request.Content.ReadAsStringAsync();
+                Body = request.Content == null ? null : await request.Content.ReadAsStringAsync();
                 Route = request.Method + " " + request.RequestUri.AbsolutePath;
+                if (Respond != null) return await Respond(request);
                 return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(Reply) };
             }
         }
@@ -741,6 +743,181 @@ namespace AstralOath.Client.Tests
             Assert.That(manage.GetComponent<BindingMap>().Require<GameText>("label").text, Is.EqualTo("管理"));
             Assert.That(bag.Require<GameText>("capacity").text, Is.EqualTo("2/500"));
             Assert.That(dialog.activeSelf, Is.False);
+        }
+
+        /// <summary>无参数，返回 IEnumerator。暂停锁定回执，核对背包即时反馈、切换、连续锁不同物品和增量合并。</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator EquipmentLockPreviewsBeforeAcknowledgement()
+        {
+            using var capture = new Capture();
+            var gate = new TaskCompletionSource<bool>();
+            var sent = new List<string>();
+            bool requestedDelta = false;
+            var receipt = new SaleReceipt();
+            receipt.Respond = async request =>
+            {
+                requestedDelta = request.Headers.Contains("X-Equipment-Lock-Delta");
+                var change = JsonUtility.FromJson<LockChange>(receipt.Body);
+                sent.Add(change.instanceId);
+                await gate.Task;
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(
+                    "{\"lockAction\":\"" + change.action + "\",\"requestId\":\"" + change.requestId +
+                    "\",\"instanceId\":\"" + change.instanceId + "\",\"baseVersion\":" + change.expectedVersion +
+                    ",\"version\":" + (change.expectedVersion + 1) + "}") };
+            };
+            using var inventory = new Inventory(capture, sale: receipt, batch: true);
+            inventory.Bag();
+            var binder = Field(inventory, "binder");
+            var root = inventory.Root.GetComponent<BindingMap>();
+            var gear = root.Require<BindingMap>("gearBrowser");
+            var bag = gear.Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            var original = (EquipmentInventorySnapshot)Field(binder, "snapshot");
+            var items = bag.Require<ScrollRect>("items").content;
+            var target = items.Find(NodeLabel.Format(original.items[1].instanceId));
+            var other = items.Find(NodeLabel.Format(original.items[2].instanceId));
+            var button = bag.Require<GameButton>("lock");
+            var icon = button.transform.Find("Icon").GetComponent<Image>();
+            target.GetComponent<BindingMap>().Require<GameButton>("select").onClick.Invoke();
+            Assert.That(bag.Require<GameButton>("delete").IsInteractable(), Is.True);
+            button.onClick.Invoke();
+            try
+            {
+                Assert.That(icon.color, Is.EqualTo(Color.black), "点击时就应显示闭锁");
+                Assert.That(target.Find("Protection").gameObject.activeSelf, Is.True);
+                Assert.That(original.items[1].locked, Is.False, "不能提前改写共享背包");
+                Assert.That(bag.Require<GameButton>("delete").IsInteractable(), Is.False);
+                bag.Require<GameButton>("delete").onClick.Invoke();
+                Assert.That(gear.Require<GameObject>("dialog").activeSelf, Is.False);
+                button.onClick.Invoke();
+                Assert.That(receipt.Calls, Is.EqualTo(1));
+                Assert.That(requestedDelta, Is.True);
+                yield return null;
+                capture.Frame("lock-pending");
+                other.GetComponent<BindingMap>().Require<GameButton>("select").onClick.Invoke();
+                Assert.That(icon.color, Is.EqualTo(Color.white), "等待中仍可查看别的装备");
+                Assert.That(button.IsInteractable(), Is.True);
+                button.onClick.Invoke();
+                Assert.That(other.Find("Protection").gameObject.activeSelf, Is.True);
+                Assert.That(receipt.Calls, Is.EqualTo(1), "第二件需要等待前一次库存版本");
+                Call(binder, "Hide");
+                inventory.Bag();
+                yield return null;
+                Assert.That(bag.gameObject.activeInHierarchy, Is.True);
+                var reopened = items.Find(NodeLabel.Format(original.items[1].instanceId));
+                Assert.That(reopened.Find("Protection").gameObject.activeSelf, Is.True);
+            }
+            finally { gate.TrySetResult(true); }
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(sent, Is.EqualTo(new[] { original.items[1].instanceId, original.items[2].instanceId }));
+            var fresh = (EquipmentInventorySnapshot)Field(binder, "snapshot");
+            Assert.That(fresh.version, Is.EqualTo(3));
+            Assert.That(fresh.items[0], Is.SameAs(original.items[0]));
+            Assert.That(fresh.items[1].locked && fresh.items[2].locked, Is.True);
+            Assert.That(original.items[1].locked || original.items[2].locked, Is.False);
+            Assert.That(button.IsInteractable() && bag.Require<GameButton>("review").IsInteractable(), Is.True);
+        }
+
+        [Serializable] private sealed class LockChange
+        {
+            public string action, instanceId, requestId;
+            public long expectedVersion;
+        }
+
+        /// <summary>无参数，返回 IEnumerator。锁定遇到版本冲突只查一次库存，读取期间禁止出售，随后采用服务端锁定状态。</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator EquipmentLockConflictReadsOnceAndBlocksSaleUntilVerified()
+        {
+            using var capture = new Capture();
+            var read = new TaskCompletionSource<HttpResponseMessage>();
+            var routes = new List<string>();
+            var receipt = new SaleReceipt();
+            receipt.Respond = request =>
+            {
+                routes.Add(receipt.Route);
+                if (request.Method == HttpMethod.Get) return read.Task;
+                return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.Conflict)
+                    { Content = new StringContent("{}") });
+            };
+            using var inventory = new Inventory(capture, sale: receipt);
+            inventory.Bag();
+            var binder = Field(inventory, "binder");
+            var gear = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var bag = gear.Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            var original = (EquipmentInventorySnapshot)Field(binder, "snapshot");
+            var server = JsonUtility.FromJson<EquipmentInventorySnapshot>(JsonUtility.ToJson(original));
+            server.version += 2;
+            var target = bag.Require<ScrollRect>("items").content.Find(NodeLabel.Format(original.items[1].instanceId));
+            target.GetComponent<BindingMap>().Require<GameButton>("select").onClick.Invoke();
+            var button = bag.Require<GameButton>("lock");
+            var icon = button.transform.Find("Icon").GetComponent<Image>();
+            var delete = bag.Require<GameButton>("delete");
+            Assert.That(delete.IsInteractable(), Is.True);
+            var expected = new[] { "POST /api/inventory/equipment/actions", "GET /api/inventory/equipment" };
+            button.onClick.Invoke();
+            try
+            {
+                float deadline = Time.realtimeSinceStartup + 3;
+                while (routes.Count < 2 && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(routes, Is.EqualTo(expected));
+                Assert.That(icon.color, Is.EqualTo(Color.black));
+                Assert.That(original.items[1].locked, Is.False);
+                Assert.That(button.IsInteractable() || delete.IsInteractable(), Is.False);
+                delete.onClick.Invoke();
+                button.onClick.Invoke();
+                Assert.That(gear.Require<GameObject>("dialog").activeSelf, Is.False);
+                Assert.That(routes, Is.EqualTo(expected));
+            }
+            finally
+            {
+                read.TrySetResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                    { Content = new StringContent(JsonUtility.ToJson(server)) });
+            }
+            float until = Time.realtimeSinceStartup + 3;
+            while (!button.IsInteractable() && Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(routes, Is.EqualTo(expected), "冲突后不得重发锁定请求或重复读取库存");
+            var fresh = (EquipmentInventorySnapshot)Field(binder, "snapshot");
+            Assert.That(fresh.version, Is.EqualTo(server.version));
+            Assert.That(fresh.items[1].locked, Is.False);
+            Assert.That(icon.color, Is.EqualTo(Color.white));
+            Assert.That(button.IsInteractable() && delete.IsInteractable(), Is.True);
+        }
+
+        /// <summary>无参数，返回 IEnumerator。已穿装备解锁被明确拒绝时恢复锁标，旧服务返回全量也可正常解锁。</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator EquipmentLockRevertsOnRejectionAndSupportsFullReceipts()
+        {
+            using var capture = new Capture();
+            var delay = new TaskCompletionSource<HttpResponseMessage>();
+            var receipt = new SaleReceipt { Respond = _ => delay.Task };
+            using var inventory = new Inventory(capture, sale: receipt, wornLocked: true);
+            var binder = Field(inventory, "binder");
+            var popup = inventory.Single.Require<BindingMap>("popupItem");
+            yield return Visible(inventory.Single.Require<GameObject>("popup"));
+            var button = popup.Require<GameButton>("lock");
+            var icon = button.transform.Find("Icon").GetComponent<Image>();
+            button.onClick.Invoke();
+            try
+            {
+                Assert.That(icon.color, Is.EqualTo(Color.white));
+                Assert.That(button.IsInteractable(), Is.False);
+            }
+            finally { delay.TrySetResult(new HttpResponseMessage(System.Net.HttpStatusCode.BadRequest) { Content = new StringContent("{}") }); }
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(receipt.Calls, Is.EqualTo(1), "明确拒绝不再请求全量");
+            Assert.That(icon.color, Is.EqualTo(Color.black));
+            Assert.That(button.IsInteractable(), Is.True);
+            var legacy = JsonUtility.FromJson<EquipmentInventorySnapshot>(JsonUtility.ToJson(Field(binder, "snapshot")));
+            legacy.items[0].locked = false;
+            legacy.version++;
+            receipt.Respond = null;
+            receipt.Reply = JsonUtility.ToJson(legacy);
+            button.onClick.Invoke();
+            yield return null;
+            Assert.That(receipt.Calls, Is.EqualTo(2));
+            Assert.That(((EquipmentInventorySnapshot)Field(binder, "snapshot")).items[0].locked, Is.False);
+            Assert.That(icon.color, Is.EqualTo(Color.white));
         }
 
         // 无参数，返回 IEnumerator。依次验证已锁装备、背包重排与未锁装备，确认锁与按钮底色始终可区分。

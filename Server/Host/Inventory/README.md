@@ -92,6 +92,8 @@
 
 向 `POST /api/inventory/equipment/actions` 提交 `action=lock` 或 `action=unlock`、`requestId`、装备 `instanceId` 和 `expectedVersion`。服务端在库存事务内核对玩家、区服、实例和版本，只在锁定状态变化时增加版本并记录审计。上锁后仍可穿戴、卸下和强化。客户端超时后拉取最新库存核对状态。归属校验、重试和已穿戴装备的回归用例见 [EquipmentInventoryTests](../../Tests/EquipmentInventoryTests.cs)。
 
+上锁与解锁可随请求发送 `X-Equipment-Lock-Delta: 1`。成功时返回 `lockAction`、`instanceId`、`requestId`、`baseVersion` 和 `version`，事务仅保存该回执，跳过全背包装备、重铸报价和材料查询。客户端只可在原版本与实例匹配时应用。状态未改变时版本保持不变。相同请求重试必须保留回执模式，切换模式复用请求号返回 `409 request_conflict`。未指定该请求头、其他动作以及旧服务端仍使用完整背包快照，不需新增迁移。
+
 ## 背包出售装备
 
 背包每个实例随快照返回 saleGold、salePowder 和 salePowderKind。向 `POST /api/inventory/equipment/actions` 提交 action=sell、requestId、instanceId、slot 和 expectedVersion。金额仅取服务端报价。服务端先锁定库存所有者，核对版本、装备归属、部位、锁定状态和穿戴关系。删除装备、入账、审计和保存回执同事务完成。同请求重试只读取回执。过期报价需重新确认。

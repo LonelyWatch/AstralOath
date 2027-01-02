@@ -1763,6 +1763,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     var revived = views[item.TargetId];
                     revived.Show(true);
+                    revived.ResetRevivedStatuses();
                     revived.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
                     turnHud.RestoreUnit(item.TargetId);
                     reviving = revived;
@@ -3043,6 +3044,17 @@ namespace AstralOath.Client.BattleScene
             }
 
             public void CopyPresentedStatuses(List<BattleStatusSnapshot> target)=>statusIcons.CopyPresentedTo(target);
+
+            // 无参数。返回 void。复活事件已清空上一条生命的状态；后续逐项移除通知需等演出结束才播放。
+            // 不能直接读回合末快照，否则复活后新获得的护盾等也会提前出现。
+            public void ResetRevivedStatuses()
+            {
+                statusIcons.Reconcile(Array.Empty<BattleStatusSnapshot>());
+                SetControlStates(false, false);
+                SetStealth(false);
+                invincible = false;
+                SetShield(0);
+            }
 
             public void RefreshStatuses(BattleUnitSnapshot state)
             {

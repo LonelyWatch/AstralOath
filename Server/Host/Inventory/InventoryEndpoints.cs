@@ -29,6 +29,7 @@ internal static class InventoryEndpoints
         });
     }
 
+    /// <summary>app（WebApplication）是服务宿主。返回 void，注册库存、装备锁回执协商和商店接口。</summary>
     internal static void MapInventory(this WebApplication app)
     {
         var inventory = app.MapGroup("/api/inventory");
@@ -86,8 +87,10 @@ internal static class InventoryEndpoints
             CancellationToken cancellation) => Handle(app, http, sessions, id => store.ReadEquipmentVersion(id, cancellation),
                 cancellation, version => EquipmentVersionResponse(http, version)));
         inventory.MapPost("/equipment/actions", (HttpContext http, EquipmentMutation request, ArenaStore sessions,
-            InventoryStore store, CancellationToken cancellation) => Handle(app, http, sessions,
-                id => store.ChangeEquipment(id, request, cancellation), cancellation))
+            InventoryStore store, CancellationToken cancellation) =>
+            (request.Action is "lock" or "unlock") && http.Request.Headers["X-Equipment-Lock-Delta"] == "1"
+                ? Handle(app, http, sessions, id => store.ChangeEquipmentLock(id, request, cancellation), cancellation)
+                : Handle(app, http, sessions, id => store.ChangeEquipment(id, request, cancellation), cancellation))
             // 一次提交所有勾选的部位和实例号，按 2000 格全选预留请求空间。
             .WithMetadata(new RequestSizeLimitAttribute(256 * 1024));
         inventory.MapPost("/artifacts/sell", (HttpContext http, ArtifactSale request, ArenaStore sessions,

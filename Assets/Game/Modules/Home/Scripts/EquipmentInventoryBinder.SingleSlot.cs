@@ -35,7 +35,7 @@ namespace AstralOath.Client.Home
             Hook("dismiss", () => Back());
             Hook("change", () =>
             {
-                if (busy) return;
+                if (!CanBrowseEquipment) return;
                 showingWornPopup = false;
                 candidateId = null;
                 SetSingleSlotFeedback("");
@@ -59,7 +59,7 @@ namespace AstralOath.Client.Home
 
         private bool TryShowSingleSlot(bool fromHero, string slot)
         {
-            if (busy) return true;
+            if (!CanBrowseEquipment) return true;
             ResetSingleSlot();
             string hero = currentHero()?.instanceId;
             if (!fromHero || string.IsNullOrEmpty(slot) || string.IsNullOrEmpty(hero)) return false;
@@ -91,7 +91,7 @@ namespace AstralOath.Client.Home
         private bool BackSingleSlot()
         {
             if (slotName == null) return false;
-            if (!busy) Hide();
+            if (CanBrowseEquipment) Hide();
             return true;
         }
 
@@ -150,7 +150,7 @@ namespace AstralOath.Client.Home
 
         private void ChooseSlotItem(string id)
         {
-            if (busy || slotName == null || panels.IsOpen(Get<GameObject>("dialog"))) return;
+            if (!CanBrowseEquipment || slotName == null || panels.IsOpen(Get<GameObject>("dialog"))) return;
             if (!Items.Any(i => i.instanceId == id && i.slot == slotName && i.equippedHeroId != slotHero)) return;
             if (candidateId != id) CloseDialog();
             candidateId = id;
